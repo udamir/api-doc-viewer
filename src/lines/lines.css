@@ -406,6 +406,23 @@
 .lb-jc>.lb-tk-c.lb-tk-json1{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* a pretty example scrolls inside its box: one line of the viewer never grows taller than a screen */
 .lb-jc>.lb-tk-c.lb-tk-json{display:block;-webkit-line-clamp:unset;white-space:pre;max-height:min(32em,60vh);overflow:auto}
+/* an example's value: collapsed, one line cut to its room beside Show pretty; open, the pretty value under Collapse */
+.lb-jx{display:flex;align-items:baseline;gap:8px;flex:1 1 220px;min-width:0;max-width:100%}
+.lb-jx>.lb-jx-v{flex:0 1 auto;min-width:0}
+.lb-jx.lb-open{flex-direction:column;align-items:flex-start;gap:2px;flex-basis:100%}
+.lb-jx.lb-open>.lb-jx-v{align-self:stretch}
+.lb-jx.lb-open>.lb-jbtn{order:-1}
+.lb-jx.lb-jx-txt>.lb-tk-c.lb-tk-json{white-space:pre-wrap;overflow-wrap:anywhere}
+.lb-jbtn{all:unset;flex:none;box-sizing:border-box;font:600 12px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);cursor:pointer;border-radius:4px;padding:0 2px;white-space:nowrap}
+.lb-jbtn:hover{text-decoration:underline;text-underline-offset:2px}
+.lb-jbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* an inline comparison's example: one action for both sides, on the after value */
+.lb-exside-b:has(~.lb-exside-a .lb-jbtn) .lb-jbtn{display:none}
+/* pretty JSON: keys, strings, numbers, true / false / null */
+.lb-j-k{color:var(--accent)}
+.lb-j-s{color:var(--sev-n)}
+.lb-j-n{color:var(--sev-r)}
+.lb-j-l{color:var(--sev-a)}
 /* a table in a description: compact, lined, scrolls on its own when wide */
 .lb-md .lb-md-tw{overflow-x:auto;max-width:100%;margin:4px 0}
 .lb-md table{border-collapse:collapse;font-size:13px;line-height:1.45}
@@ -457,10 +474,13 @@
 .lb-ex-d{margin:0;color:var(--muted)}
 .lb-ex-p{position:relative;display:flex;flex-direction:column;gap:4px}
 .lb-ex-l{font-size:12px;color:var(--muted)}
-.lb-ex-cp{position:absolute;right:6px;top:0;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
-.lb-ex-p:not(:has(.lb-ex-l)) .lb-ex-cp{top:6px}
-.lb-ex-cp:hover{color:var(--text)}
-.lb-ex-cp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* a part's head: its label, then Show pretty / Collapse and Copy at the right */
+.lb-ex-ph{display:flex;align-items:center;gap:4px;min-height:20px}
+.lb-ex-ph>.lb-ex-l{margin-right:auto}
+.lb-ex-ph>button:first-child{margin-left:auto}
+.lb-ex-cp,.lb-ex-tg{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
+.lb-ex-cp:hover,.lb-ex-tg:hover{color:var(--text)}
+.lb-ex-cp:focus-visible,.lb-ex-tg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lb-ex-pick{display:flex;flex-wrap:wrap;gap:4px}
 .lb-ex-pick button{font:12px/1.2 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
 .lb-ex-pick button.av-on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
@@ -475,6 +495,8 @@
 .lb-ex-removed .lb-ex-v,.lb-ex-side[data-side="before"] .lb-ex-v{background:var(--rem-bg)}
 .lb-ex-removed .lb-ex-v{text-decoration:line-through;text-decoration-color:var(--rem-fg)}
 .lb-ex-v{margin:0;padding:10px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--border);overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
+/* a collapsed value: one line, cut with an ellipsis */
+.lb-ex-v.lb-ex-v1{padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* examples in a comparison: a section's example lines are one block, each side in its column (side by side) or the
    before value above the after value (inline); each example's status as a whole, no severity (examples are data) */
 .lb-theme{--ex-bg:var(--subtle);--ex-edge:var(--border2);--ex-border:var(--border)}

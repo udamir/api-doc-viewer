@@ -1,5 +1,5 @@
 /**
- * Viewer style (docs/architecture/05 §5.4): nine parameters, one setting for every viewer on the page, kept per browser.
+ * Viewer style (docs/architecture/05 §5.4): ten parameters, one setting for every viewer on the page, kept per browser.
  */
 export interface ViewerStyle {
   blocks: 'frame' | 'gutter' | 'tree'
@@ -14,6 +14,11 @@ export interface ViewerStyle {
   annotations: boolean
   /** examples of bodies, responses and messages: in the lines, or in a panel beside them (documentation only) */
   examples: 'inline' | 'panel'
+  /**
+   * examples (bodies, responses, messages, parameter and schema examples) start pretty-printed instead of on one line;
+   * each example still has its own Show pretty / Collapse (default false: one line)
+   */
+  examplesExpanded: boolean
   /**
    * the scrollbar of every pane of lines that does not set its own `scroll`: 'preview' a miniature of the lines,
    * 'standard' a thin bar with ticks for the changes and problems; unset (the default): each component's own default
@@ -31,6 +36,7 @@ export const DEFAULT_STYLE: ViewerStyle = {
   options: 'segments',
   annotations: true,
   examples: 'inline',
+  examplesExpanded: false,
 }
 const KEY = 'avViewerStyle'
 const EVENT = 'av-style'
@@ -53,6 +59,7 @@ export function readStyle(): ViewerStyle {
             : 'segments',
       annotations: typeof g.annotations === 'boolean' ? g.annotations : DEFAULT_STYLE.annotations,
       examples: g.examples === 'panel' || g.examples === 'inline' ? g.examples : DEFAULT_STYLE.examples,
+      examplesExpanded: typeof g.examplesExpanded === 'boolean' ? g.examplesExpanded : DEFAULT_STYLE.examplesExpanded,
       ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
     }
   } catch {

@@ -15,8 +15,12 @@ export interface RenderContext {
   style: ViewerStyle
   /** Show more / Show less state, per line key (shared by both sides) */
   more: ReadonlySet<string>
-  /** keys of example lines (a body's, a response's, a message's): their JSON starts indented */
+  /** keys of example lines (a body's, a response's, a message's, a parameter's or a schema's example) */
   examples?: ReadonlySet<string>
+  /** a prefix that makes the ids of this view's example values unique on the page (aria-controls) */
+  uid?: string
+  /** the side a cell draws (side by side, an inline example's before / after): part of its example values' ids */
+  side?: 'b' | 'a'
 }
 
 const SEV_CLASS: Record<string, string> = {
@@ -64,6 +68,8 @@ const TOKEN_CLASS: Record<string, string> = {
 }
 /** details whose values are values (a default, an example): drawn like allowed values, not like code */
 const VALUE_LABELS = new Set(['Default', 'Always', 'Example', 'Examples', 'Item example', 'Allowed'])
+/** details whose values are examples (a field's, a parameter's): a long or multi-line value is collapsed like a body's */
+const EXAMPLE_LABELS = new Set(['Example', 'Examples', 'Item example'])
 const RIGHT_KINDS = new Set(['pill', 'info', 'deprecated', 'requiredText', 'errorCount', 'warningCount'])
 
 /** a method's class suffix: a known word (get, post, link, ...) or `other`; never raw document text (3.2 additionalOperations keys are arbitrary) */
@@ -75,7 +81,14 @@ export const methodClass = (m: unknown): string => {
 const num = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0)
 
 /** Token: one word or value of a line */
-export function Token(t: ViewToken, lineKey: string, i: number, ctx: RenderContext, parent: boolean): string {
+export function Token(
+  t: ViewToken,
+  lineKey: string,
+  i: number,
+  ctx: RenderContext,
+  parent: boolean,
+  example = !!ctx.examples?.has(lineKey),
+): string {
   if (t.kind === 'switch') return Switch(t.switch, ctx)
   // alternative types: fixed segments, nothing to select
   if (t.kind === 'types' && t.parts.length === 1)
@@ -95,12 +108,28 @@ export function Token(t: ViewToken, lineKey: string, i: number, ctx: RenderConte
   const text = String(t.text)
   // one open state per line for its old and new values (one Show more / Show pretty in the inline view)
   if (t.kind === 'description') return Markdown(c, text, lineKey + ':q', ctx)
-  // a JSON object or list (an example, a default): one line, Show pretty indents it
-  const json = t.kind === 'code' ? prettyJson(text, !!ctx.examples?.has(lineKey)) : undefined
+  // an example's value (a body, a message, a parameter's): one line, Show pretty draws it indented and coloured
+  if (t.kind === 'code' && example) {
+    const json = prettyJson(text, true)
+    if (json || text.includes('\n') || text.length > LONG_CODE) {
+      const key = lineKey + ':j'
+      return ExampleValue({
+        cls: c,
+        text,
+        pretty: json,
+        open: exampleOpen(ctx.more, key, ctx.style.examplesExpanded),
+        key,
+        id: `${ctx.uid ?? 'lb'}-x${hashKey(key)}${ctx.side ?? ''}${i}`,
+        act: 'pretty',
+      })
+    }
+  }
+  // a JSON object or list (a default): one line, Show pretty indents it
+  const json = t.kind === 'code' ? prettyJson(text) : undefined
   if (json) {
-    // one line until the reader asks for it indented; an example (a body, a message) starts indented
+    // one line until the reader asks for it indented
     const key = lineKey + ':j'
-    const open = ctx.examples?.has(lineKey) ? !ctx.more.has(key) : ctx.more.has(key)
+    const open = ctx.more.has(key)
     return `<span class="lb-clamp lb-jc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${open ? `<span class="${c} lb-tk-json">${esc(json)}</span>` : `<span class="${c} lb-tk-json1">${esc(text.trim())}</span>`}<span class="lb-more">${open ? 'Show less' : 'Show pretty'}</span></span>`
   }
   if (t.kind === 'code' && text.length > LONG_CODE) return Clamp(c + ' lb-cx', text, lineKey + ':c', ctx)
@@ -117,6 +146,76 @@ export function prettyJson(text: string, any = false): string | undefined {
   } catch {
     return undefined
   }
+}
+
+// ---- example values ------------------------------------------------------------------------------------------------
+/** a short, id-safe hash of a key (FNV-1a) */
+export function hashKey(s: string): string {
+  let h = 2166136261
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619)
+  return (h >>> 0).toString(36)
+}
+
+/**
+ * Whether an example value is drawn pretty: the reader's choice for it (`key` in the set: shown pretty, `key + '-'`:
+ * collapsed), else the default (the style's `examplesExpanded`). The choice is kept whatever the default becomes.
+ */
+export function exampleOpen(more: ReadonlySet<string>, key: string, dflt: boolean): boolean {
+  return more.has(key) ? true : more.has(key + '-') ? false : dflt
+}
+
+/** the reader's choice for an example value, in the set of open / more state (see exampleOpen) */
+export function setExampleOpen(more: Set<string>, key: string, open: boolean): void {
+  more.delete(key)
+  more.delete(key + '-')
+  more.add(open ? key : key + '-')
+}
+
+const JSON_TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g
+
+/** indented JSON as HTML, coloured: keys, strings, numbers, true / false / null (`lb-j-k`, `lb-j-s`, `lb-j-n`, `lb-j-l`) */
+export function jsonHtml(pretty: string): string {
+  let out = ''
+  let at = 0
+  JSON_TOKEN.lastIndex = 0
+  for (let m = JSON_TOKEN.exec(pretty); m; m = JSON_TOKEN.exec(pretty)) {
+    out += esc(pretty.slice(at, m.index))
+    if (m[1] !== undefined)
+      out += m[2] !== undefined ? `<span class="lb-j-k">${esc(m[1])}</span>${esc(m[2])}` : `<span class="lb-j-s">${esc(m[1])}</span>`
+    else if (m[3] !== undefined) out += `<span class="lb-j-n">${esc(m[3])}</span>`
+    else out += `<span class="lb-j-l">${esc(m[4])}</span>`
+    at = m.index + m[0].length
+  }
+  return out + esc(pretty.slice(at))
+}
+
+export interface ExampleValueProps {
+  /** the value's token classes */
+  cls: string
+  /** the value as written (one-line JSON for an object or a list) */
+  text: string
+  /** the value indented, when it is JSON (else Show pretty shows the text as written, on as many lines as it has) */
+  pretty?: string
+  open: boolean
+  /** the state's key (data-key of the action) */
+  key: string
+  /** the value's element id (the action's aria-controls) */
+  id: string
+  /** the action's data-act */
+  act: string
+  /** more attributes for the action (data-i, data-p, data-side of a panel's part) */
+  attrs?: string
+}
+
+/**
+ * An example's value: collapsed, one line cut with an ellipsis to the room it has; open, indented and coloured (JSON)
+ * or as written, scrolled inside a box past a screen's height. A button switches the two (Show pretty / Collapse).
+ */
+export function ExampleValue(x: ExampleValueProps): string {
+  const body = x.open
+    ? `<span class="${x.cls} lb-tk-json lb-jx-v" id="${esc(x.id)}">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
+    : `<span class="${x.cls} lb-tk-json1 lb-jx-v" id="${esc(x.id)}">${esc(x.text.trim())}</span>`
+  return `<span class="lb-jc lb-jx${x.open ? ' lb-open' : ''}${x.pretty ? '' : ' lb-jx-txt'}">${body}<button type="button" class="lb-jbtn" data-act="${esc(x.act)}" data-key="${esc(x.key)}"${x.attrs ?? ''} aria-expanded="${x.open}" aria-controls="${esc(x.id)}">${x.open ? 'Collapse' : 'Show pretty'}</button></span>`
 }
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
@@ -196,8 +295,10 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
   const firstRight = toks.findIndex((t) => RIGHT_KINDS.has(t.kind))
   // a field's line to its required / optional word, drawn on hover (CSS)
   const lead = line.role === 'field' ? '<span class="lb-lead" aria-hidden="true"></span>' : ''
+  const example =
+    !!ctx.examples?.has(line.key) || (line.role === 'detail' && toks[0]?.kind === 'detailLabel' && EXAMPLE_LABELS.has(String(toks[0].text)))
   const tok = (t: ViewToken, i: number) => {
-    const html = Token(t, line.key, i, ctx, line.parent)
+    const html = Token(t, line.key, i, ctx, line.parent, example)
     return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
   }
   if (line.role === 'detail' && toks[0]?.kind === 'detailLabel') {
@@ -265,16 +366,16 @@ function ExampleLine(l: LineView, ex: ExampleRow, ctx: RenderContext): string {
   const hint = ex.head && word ? `Example ${word}` : ''
   const gutter = `<span class="lb-g" style="--s: ${EX_STRIP[ex.status] ?? 'transparent'}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">${ex.head ? esc(glyphOf({ action })) : ''}</span>`
   const badge = ex.head && word ? `<span class="lb-exst lb-exst-${esc(ex.status)}">${esc(word)}</span>` : ''
-  const cell = (c: Cell, k: string) => {
-    if (c.missing) return CellView(k, c, l, ctx, '')
+  const cell = (c: Cell, k: string, sctx: RenderContext = ctx) => {
+    if (c.missing) return CellView(k, c, l, sctx, '')
     const marked = !two && c.tokens.some((t) => t.mark)
-    if (!marked) return CellView(k, c, l, ctx, cellBody(c.tokens.map(unmarked), l, ctx) + badge)
+    if (!marked) return CellView(k, c, l, sctx, cellBody(c.tokens.map(unmarked), l, sctx) + badge)
     // inline: the before value above the after value
     const side = (s: 'before' | 'after') =>
-      `<span class="lb-exside lb-exside-${s === 'before' ? 'b' : 'a'}"><span class="lb-exside-l">${s}</span>${cellBody(sideTokens(c.tokens, s).map(unmarked), l, ctx)}</span>`
+      `<span class="lb-exside lb-exside-${s === 'before' ? 'b' : 'a'}"><span class="lb-exside-l">${s}</span>${cellBody(sideTokens(c.tokens, s).map(unmarked), l, { ...ctx, side: s === 'before' ? 'b' : 'a' })}</span>`
     return CellView(k + ' lb-exstk', c, l, ctx, `<span class="lb-exsw">${side('before')}${side('after')}</span>` + badge)
   }
-  const cells = two ? cell(l.cells[0]!, 'lb-c lb-cb') + cell(l.cells[1]!, 'lb-c lb-ca') : cell(l.cells[0]!, 'lb-c')
+  const cells = two ? cell(l.cells[0]!, 'lb-c lb-cb', { ...ctx, side: 'b' }) + cell(l.cells[1]!, 'lb-c lb-ca') : cell(l.cells[0]!, 'lb-c')
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${gutter}${cells}</div>`
 }
 
@@ -356,7 +457,7 @@ export function Line(l: LineView, ctx: RenderContext): string {
     )
   }
   const cells = two
-    ? CellView('lb-c lb-cb', l.cells[0]!, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
+    ? CellView('lb-c lb-cb', l.cells[0]!, l, l.example ? { ...ctx, side: 'b' } : ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
     : CellView('lb-c', l.cells[0]!, l, ctx)
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${ctx.view === 'docs' ? '<span class="lb-g"></span>' : Gutter(l)}${cells}</div>`
 }
