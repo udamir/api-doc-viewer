@@ -10,7 +10,7 @@ It shows the documentation of one version, or the changes between two — side b
   <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its changed words marked" src="docs/public/screenshots/changes-light.webp">
 </picture>
 
-**[Guide](https://udamir.github.io/api-doc-viewer/guide/getting-started)** · **[API](https://udamir.github.io/api-doc-viewer/api/)** · **[Examples](https://udamir.github.io/api-doc-viewer/examples/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Changelog](https://udamir.github.io/api-doc-viewer/changelog)**
+**[Documentation](https://udamir.github.io/api-doc-viewer/)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)**
 
 ## Features
 
