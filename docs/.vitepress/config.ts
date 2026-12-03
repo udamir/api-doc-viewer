@@ -21,7 +21,7 @@ export default defineConfig({
       { text: 'API', link: '/api/', activeMatch: '/api/' },
       { text: 'Examples', link: '/examples/', activeMatch: '/examples/' },
       { text: 'Demo', link: '/demo' },
-      { text: 'Storybook', link: '/storybook' },
+      { text: 'Storybook', link: '/storybook/', target: '_blank', rel: 'noopener' },
       { text: 'Changelog', link: '/changelog' },
     ],
     sidebar: {

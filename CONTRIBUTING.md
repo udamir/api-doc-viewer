@@ -51,11 +51,24 @@ pnpm build:lib      # the package into dist/ (vp pack)
 
 ## Storybook conventions
 
-Each story keeps what it adds apart from the component it shows: the story canvas (background, caption, the story's
-own title, notes and controls) and a component frame around each component (`component(el, label)` from
-`stories/frame.ts`; the helpers of `stories/lib.ts`, `stories/live.ts` and `stories/shells/lib.ts` already use it).
-Both only wrap, so a story's DOM snapshot is the same with or without them. See the portal's
-[Storybook page](https://udamir.github.io/api-doc-viewer/storybook) for the details.
+Every story keeps what it adds apart from the component it shows:
+
+- **The story canvas** is everything a story adds: a muted, checkered background, a caption with a purple **Story** tag
+  and the story's title and name, and the story's own scaffolding (its title and note, the source and the line DSL
+  beside a case, controls). None of it is part of the component.
+- **The component frame** holds each component the story renders (`LinesView`, `EntryStack`, `Viewer`, `Embed`,
+  `Sidebar`, `Examples`), on the page's own background, with a dashed outline and a **Component · name** label. The
+  toolbar's **Bounds** global (on by default) shows or hides the outlines and labels.
+
+Both only wrap: they set no class or style on the component's elements and take no width from them, so the component
+looks exactly as it does on a page. A story wraps each component it renders with `component(el, label)` from
+`stories/frame.ts` (the helpers in `stories/lib.ts`, `stories/live.ts` and `stories/shells/lib.ts` already do); the
+preview's decorator puts every story on the canvas (`storyCanvas`). The UI regression runner reads through both wrappers
+and leaves the caption out (`test/ui/page.js`), so a story's DOM snapshot is the same with or without them.
+
+The toolbar's other globals set the page-wide viewer style (blocks, chevron, options, annotations, examples, and
+**Scrollbar**: each component's default, a preview, or the standard bar with ticks), the changes layout and the theme.
+The published Storybook is at https://udamir.github.io/api-doc-viewer/storybook/.
 
 ## The demo and the README screenshot
 
