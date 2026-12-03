@@ -7,10 +7,10 @@
  * 2. Blocks over the items shown, as today's structure computes them over its items: parents, block ends, bars with
  *    content; the entry's problem counts on its title line.
  * 3. Visibility (the open state): closed parents and closed bars hide their lines; positions; prefix sums of the line
- *    heights and of what breaks a frame's run (lines missing on a side, the operation shift). A toggle recomputes only
- *    the toggled line's block and splices it in.
+ *    heights. A toggle recomputes only the toggled line's block and splices it in.
  * 4. Line views, one line at a time (the window's): chevrons, indents, cells, frames. A frame's edges come from its
- *    neighbours; where its block's last direct child is comes from a walk over the block's children (cached per run).
+ *    neighbours; where its block's last direct child on the side is comes from a walk back over the block's children
+ *    (cached per block and side): every visible line of the block counts, never only the drawn window or one run.
  *
  * test/unit/lines/projection.test.ts checks that the views equal `layout()`'s for every fixture in many states.
  */
@@ -30,12 +30,6 @@ const A_SAME = ACTIONS.indexOf('same')
 const KIND_LINE = 0
 const KIND_FOLD = 2
 type Side = 'docs' | 'before' | 'after' | 'inline'
-
-/** what a block's lines hold (Projection.desc) */
-const D_ADD = 1
-const D_REMOVE = 2
-const D_UNSHIFTED = 4
-const D_SHIFTED = 8
 
 /** block flags */
 const B_PARENT = 1
@@ -107,8 +101,6 @@ export class Projection {
   bflag: Uint8Array = new Uint8Array(0)
   /** a block's end (the first item after its lines), a bar's end (the next bar) */
   end: Int32Array = new Int32Array(0)
-  /** what a block's lines (its descendants) hold that breaks a frame's run: lines missing on a side, each shift */
-  private desc: Uint8Array = new Uint8Array(0)
   /** the bars shown, in order */
   private bars = new I32()
   private stripModel = new Map<number, { model: SwitchModel; chosen: number }>()
@@ -130,7 +122,7 @@ export class Projection {
   private items = 0
   private step: number = METRICS.triangle.step
   private frameOff: number = METRICS.triangle.frame
-  private runCache = new Map<number, { lo: number; hi: number; last: number }[]>()
+  private runCache = new Map<number, number>()
   private runVersion = -1
 
   constructor(s: EntryStore, o: ProjectionOptions) {
@@ -358,7 +350,6 @@ export class Projection {
     this.a = grow(this.a)
     this.parent = grow(this.parent)
     this.end = grow(this.end)
-    this.desc = grow(this.desc)
     this.items = n
   }
 
@@ -460,7 +451,6 @@ export class Projection {
     this.a = new Uint8Array(Math.max(n, 16))
     this.parent = new Int32Array(Math.max(n, 16))
     this.end = new Int32Array(Math.max(n, 16))
-    this.desc = new Uint8Array(Math.max(n, 16))
   }
 
   // ---- 2: blocks ----------------------------------------------------------------------------------------------
@@ -484,7 +474,6 @@ export class Projection {
     for (let i = from; i < n; i++) {
       this.bflag[i] = 0
       this.parent[i] = -1
-      this.desc[i] = 0
       this.end[i] = i + 1
       if (!this.shown[i]) continue
       const r = s.role[i]!
@@ -513,21 +502,6 @@ export class Projection {
     for (const k of stack) this.end[k] = n
     if (bk.lastBar >= 0) this.end[bk.lastBar] = n
     bk.done = n
-    // what each block's lines hold that breaks a frame's run (bottom up: a line's own, then its ancestors')
-    const docs = this.o.view === 'docs'
-    for (let i = n - 1; i >= from; i--) {
-      if (!this.shown[i]) continue
-      const p = this.parent[i]!
-      if (p < 0) continue
-      const act = s.action[i]!
-      const bits =
-        (!docs && act === A_ADD ? D_ADD : 0) |
-        (!docs && act === A_REMOVE ? D_REMOVE : 0) |
-        (s.shift[i] ? D_SHIFTED : D_UNSHIFTED) |
-        this.desc[i]!
-      if (p >= from) this.desc[p]! |= bits
-      else for (let q = p; q >= 0 && (this.desc[q]! & bits) !== bits; q = this.parent[q]!) this.desc[q]! |= bits
-    }
   }
 
   private problemCounts(from = 0) {
@@ -792,12 +766,6 @@ export class Projection {
     return false
   }
 
-  /** a line a run of ancestor a's frame does not go through */
-  private breaks(j: number, a: number, side: Side, shift: number): boolean {
-    const s = this.s
-    return this.missing(j, side) || s.shift[j] !== shift || s.role[j] === R.section || (this.parent[j] === a && s.role[j] === R.detail)
-  }
-
   /** a direct child of a's block for the tree connectors (its innermost frame is a's) */
   private candidate(j: number, a: number) {
     const r = this.s.role[j]
@@ -807,80 +775,42 @@ export class Projection {
     return p === a
   }
 
-  /** whether a block's lines (any of them, shown or not) may break a run of a frame: missing on the side, another shift */
-  private dirty(j: number, side: Side, shift: number): boolean {
-    const d = this.desc[j]!
-    if (side === 'before' && d & D_ADD) return true
-    if (side === 'after' && d & D_REMOVE) return true
-    return (d & (shift ? D_UNSHIFTED : D_SHIFTED)) !== 0
-  }
-
-  /** the last direct child of ancestor a's block in the run of its frame through visible line k (-1: none) */
-  private lastChild(k: number, a: number, side: Side): number {
+  /**
+   * the visible line of the last direct child of ancestor a's block drawn on a side (-1: none), over all the block's
+   * visible lines: a line missing on the side (or anything else that cuts the run of a's frame) and the drawn window do
+   * not make an earlier child the last one (cached per block and side until the visible lines change)
+   */
+  private lastChild(a: number, side: Side): number {
     if (this.runVersion !== this.version) {
       this.runCache.clear()
       this.runVersion = this.version
     }
     const ck = a * 4 + (side === 'after' ? 1 : side === 'before' ? 2 : 0)
-    const hits = this.runCache.get(ck)
-    if (hits) for (const h of hits) if (k >= h.lo && k <= h.hi) return h.last
-    const s = this.s
+    const hit = this.runCache.get(ck)
+    if (hit !== undefined) return hit
     const v = this.visible
-    const N = this.count
-    const i = v[k]!
-    const shift = s.shift[i]!
-    const endA = this.end[a]!
-    let last = this.candidate(i, a) ? k : -1
-    // forward to the run's end: each child of the block is passed whole when nothing in it breaks the run
-    let q = k + 1
-    let hi = k
-    while (q < N) {
-      const j = v[q]!
-      if (j >= endA || this.breaks(j, a, side, shift)) break
-      if (this.candidate(j, a)) last = q
-      hi = q
-      // a block whose lines cannot break the run is passed whole (its lines are not a's direct children)
-      if (this.isParent(j) && !this.capHost(j) && !this.dirty(j, side, shift)) {
-        const e = this.lowerBound(this.end[j]!)
-        hi = e - 1
-        q = e
-      } else q++
-    }
-    let lo = k
-    if (last < k) {
-      // none at or after k: the last one before it in the run
-      let p = k - 1
-      while (p >= 0) {
-        const j = v[p]!
-        if (j <= a || this.breaks(j, a, side, shift)) break
-        if (this.candidate(j, a)) {
-          last = p
-          lo = p
-          break
-        }
-        // back to the child of the block that holds j
-        let x = j
-        while (x >= 0 && this.parent[x] !== a) x = this.parent[x]!
-        if (x < 0) break
-        if (x === j) {
-          lo = p
-          p--
-          continue
-        }
-        const px = this.posOf(x)
-        if (px < 0 || this.capHost(x) || this.dirty(x, side, shift)) {
-          // a block that may break the run (or one grouped by captions): its lines one by one
-          lo = p
-          p--
-          continue
-        }
-        lo = px + 1
-        p = px
+    let last = -1
+    // back from the block's end: each child's block is passed whole (its lines are not a's direct children)
+    let p = this.lowerBound(this.end[a]!) - 1
+    while (p >= 0) {
+      const j = v[p]!
+      if (j <= a) break
+      if (this.candidate(j, a) && !this.missing(j, side)) {
+        last = p
+        break
       }
+      let x = j
+      while (x >= 0 && this.parent[x] !== a) x = this.parent[x]!
+      if (x >= 0 && x !== j && this.isParent(x) && !this.capHost(x)) {
+        const px = this.posOf(x)
+        if (px >= 0 && px < p) {
+          p = px
+          continue
+        }
+      }
+      p--
     }
-    const list = this.runCache.get(ck) ?? []
-    list.push({ lo: Math.min(lo, k), hi, last })
-    this.runCache.set(ck, list)
+    this.runCache.set(ck, last)
     return last
   }
 
@@ -905,7 +835,7 @@ export class Projection {
       // tree style, on the first frame with this left: direct child, last direct child, below it
       if (seen.has(x.left)) continue
       seen.add(x.left)
-      const lc = this.lastChild(k, anc[f]!, side)
+      const lc = this.lastChild(anc[f]!, side)
       x.elbow = innermost === x.left && (r === R.field || r === R.fold)
       x.end = k === lc
       x.after = lc >= 0 && k > lc
