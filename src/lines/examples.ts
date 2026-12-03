@@ -4,7 +4,7 @@
  * it is under), its title, whether it was generated from the schema, and its parts (Headers, Payload, Value, Sent as).
  */
 import type { Line, Token } from './model'
-import { esc, prettyJson } from './render'
+import { esc, exampleOpen, hashKey, jsonHtml, prettyJson } from './render'
 
 export interface ExamplePart {
   /** Headers, Payload, Value, Sent as; empty for the example's only value */
@@ -153,19 +153,44 @@ function part(label: string, value: string): ExamplePart {
   return pretty && pretty !== value ? { label, value, pretty } : { label, value }
 }
 
-/** the panel's HTML; each value has a Copy button (data-act="copy-ex", data-i, data-p) */
-export function ExamplesPanel(items: ExampleItem[]): string {
+/** a value long enough to collapse: JSON, more than one line, or longer than a short value */
+export const foldable = (p: ExamplePart): boolean => !!p.pretty || p.value.includes('\n') || p.value.length > 80
+
+/** how a panel draws its parts: the reader's choices (see exampleOpen), the default, the ids' prefix, the action's name */
+export interface PartsState {
+  more: ReadonlySet<string>
+  /** pretty unless the reader collapsed it (the style's examplesExpanded) */
+  expanded: boolean
+  uid: string
+  act: string
+}
+
+/**
+ * One part of an example in a panel: its label, Show pretty / Collapse (a value that can collapse), Copy (always the
+ * pretty value) and the value: one line cut with an ellipsis, or indented and coloured (JSON) or as written.
+ */
+export function ExamplePartView(p: ExamplePart, key: string, attrs: string, st: PartsState, idSuffix = ''): string {
+  const fold = foldable(p)
+  const open = !fold || exampleOpen(st.more, key, st.expanded)
+  const id = `${st.uid}-e${hashKey(key)}${idSuffix}`
+  const tg = fold
+    ? `<button type="button" class="lb-ex-tg" data-act="${esc(st.act)}" data-key="${esc(key)}"${attrs} aria-expanded="${open}" aria-controls="${esc(id)}">${open ? 'Collapse' : 'Show pretty'}</button>`
+    : ''
+  const value = open ? (p.pretty ? jsonHtml(p.pretty) : esc(p.value)) : esc(p.value.trim())
+  return `<div class="lb-ex-p"><div class="lb-ex-ph">${p.label ? `<span class="lb-ex-l">${esc(p.label)}</span>` : ''}${tg}<button type="button" class="lb-ex-cp" data-act="copy-ex"${attrs}>Copy</button></div><pre class="lb-ex-v${open ? '' : ' lb-ex-v1'}" id="${esc(id)}"><code>${value}</code></pre></div>`
+}
+
+/** the panel's HTML; each value has a Copy button (data-act="copy-ex", data-i, data-p) and, when it can collapse, Show pretty (data-act="pretty-ex") */
+export function ExamplesPanel(
+  items: ExampleItem[],
+  st: PartsState = { more: new Set(), expanded: false, uid: 'lb', act: 'pretty-ex' },
+): string {
   if (!items.length)
     return `<aside class="lb-ex" aria-label="Examples"><div class="lb-ex-h">Examples</div><p class="lb-ex-none">No examples.</p></aside>`
   const body = items
     .map((x, i) => {
       const head = `<div class="lb-ex-w">${esc(x.where || 'Example')}</div>${x.title || x.generated ? `<div class="lb-ex-t">${x.title ? esc(x.title) : ''}${x.generated ? '<span class="lb-ex-g">generated</span>' : ''}</div>` : ''}${x.description ? `<p class="lb-ex-d">${esc(x.description)}</p>` : ''}`
-      const parts = x.parts
-        .map(
-          (p, k) =>
-            `<div class="lb-ex-p">${p.label ? `<span class="lb-ex-l">${esc(p.label)}</span>` : ''}<button type="button" class="lb-ex-cp" data-act="copy-ex" data-i="${i}" data-p="${k}">Copy</button><pre class="lb-ex-v"><code>${esc(p.pretty ?? p.value)}</code></pre></div>`,
-        )
-        .join('')
+      const parts = x.parts.map((p, k) => ExamplePartView(p, `ex:${i}:${k}`, ` data-i="${i}" data-p="${k}"`, st)).join('')
       return `<section class="lb-ex-i">${head}${parts}</section>`
     })
     .join('')

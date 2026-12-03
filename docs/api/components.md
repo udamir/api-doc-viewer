@@ -89,11 +89,12 @@ An entry's examples — request and response bodies, message payloads and header
 | `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` |
 | `picker` | the places picker (default `true`, shown for two places or more) |
 | `go` | each example leads to its line: its place label is a button, a click on the example emits `go` (the examples column of a stacked entry) |
+| `expanded` | values start pretty-printed (`true`) or on one line (`false`); default: the page-wide style's `examplesExpanded` (`false`), followed when it changes. Each value that can collapse has its own Show pretty / Collapse; both sides of a changed example open together |
 | `theme`, `title` | |
 
-Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part }`, `pick` `{ where }`, `go` `{ item, where, index }` (option `go`).
+Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part }` (the copied text is always the pretty value, collapsed or not), `pick` `{ where }`, `go` `{ item, where, index }` (option `go`; a click on Show pretty, Collapse or Copy is not one).
 
-DOM: `aside.lb-ex.av-examples`, `.lb-ex-pick > button[data-where]`, `section.lb-ex-i` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison; `.lb-ex-sides > .lb-ex-side[data-side]` for a changed one).
+DOM: `aside.lb-ex.av-examples`, `.lb-ex-pick > button[data-where]`, `section.lb-ex-i` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison; `.lb-ex-sides > .lb-ex-side[data-side]` for a changed one), each value `.lb-ex-p` with its head `.lb-ex-ph` (`button.lb-ex-tg[data-act="pretty-ex"][aria-expanded][aria-controls]`, `button.lb-ex-cp`) and `pre.lb-ex-v` (`lb-ex-v1` while collapsed).
 
 ## Generating examples
 

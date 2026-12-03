@@ -112,7 +112,7 @@ describe('examples columns in a stack', () => {
     expect(col(h, 'op1')).toBeNull()
     expect(h.querySelector('.av-stk-w[data-i="1"]')!.classList.contains('av-stk-x')).toBe(false)
     // documentation: the examples are out of the lines
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('"in": 0')
+    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('{"in":0}')
     stack.close('op0')
     await frames()
     expect(col(h, 'op0')).toBeNull()
@@ -192,7 +192,7 @@ describe('examples columns in a stack', () => {
     expect(where('op0')).toBe('201 Created')
     expect(titles('op0')).toEqual(['Request · application/json', '201 Created'])
     expect(marked('op0')).toEqual(['201 Created'])
-    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('"out": 0')
+    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('{"out":0}')
     // not drawn again: the same block
     expect(col(h, 'op0')!.querySelector('.lb-ex')).toBe(block)
     // the next entry, below the reading line: its first section
@@ -266,7 +266,7 @@ describe('examples columns in a stack', () => {
     await frames(4)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
     expect(h.querySelector('.av-stk-x')).toBeNull()
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).toContain('"in": 0')
+    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).toContain('{"in":0}')
     ;(stack as unknown as { resized(w: number): void }).resized(1000)
     await frames(4)
     expect(col(h, 'op0')).toBeTruthy()
