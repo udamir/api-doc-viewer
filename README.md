@@ -2,7 +2,8 @@
 
 <img alt="npm" src="https://img.shields.io/npm/v/api-doc-viewer"> <img alt="npm" src="https://img.shields.io/npm/dm/api-doc-viewer?label=npm"> ![GitHub Workflow Status (with event)](https://img.shields.io/github/actions/workflow/status/udamir/api-doc-viewer/ci.yml) <img alt="npm type definitions" src="https://img.shields.io/npm/types/api-doc-viewer"> <img alt="GitHub" src="https://img.shields.io/github/license/udamir/api-doc-viewer"> [![docs](https://img.shields.io/badge/docs-portal-blue)](https://udamir.github.io/api-doc-viewer/)
 
-A light, framework-free viewer for API documents and their changes: **OpenAPI 3.0–3.2, AsyncAPI 2.x–3.0, GraphQL (SDL), Protocol Buffers and JSON Schema**, read in one vocabulary. It shows the documentation of one version, or the changes between two — side by side or inline, classified by [api-smart-diff](https://github.com/udamir/api-smart-diff) as breaking, risky, non-breaking, deprecated or annotation — with parsing and comparison in a Web Worker and only the lines in view in the page, so documents of thousands of operations and entries of a hundred thousand lines stay fast.
+A light, framework-free viewer for API documents and their changes: **OpenAPI 3.x, AsyncAPI 2.x–3.x, GraphQL, gRPC Protobuf and JSON Schema**, read in one vocabulary. 
+It shows the documentation of one version, or the changes between two — side by side or inline, classified by [api-smart-diff](https://github.com/udamir/api-smart-diff) as breaking, risky, non-breaking, deprecated or annotation.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/changes-dark.webp">
