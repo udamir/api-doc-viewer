@@ -3,7 +3,7 @@ name: Docs
 # The documentation portal (VitePress, docs/) with Storybook at /storybook/, on GitHub Pages.
 on:
   push:
-    branches: [main]
+    branches: [master]
   workflow_dispatch:
 
 permissions:
