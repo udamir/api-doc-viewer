@@ -43,14 +43,14 @@
           <div.lb-ex-w>Request body · application/json · required</>
           <div.lb-ex-t><.lb-ex-g>generated</></>
           <div.lb-ex-p>
-           <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</>
-           <pre.lb-ex-v><code>{\n  "name": "string",\n  "species": "dog",\n  "legacyCode": "string"\n}</></>
+           <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key=ex:0:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
+           <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","species":"dog","legacyCode":"string"}</></>
          <section.lb-ex-i>
           <div.lb-ex-w>201 Created</>
           <div.lb-ex-t><.lb-ex-g>generated</></>
           <div.lb-ex-p>
-           <button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</>
-           <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "species": "dog",\n  "weightKg": 0,\n  "chip": "string",\n  "birthDate": "2024-01-15"\n}</></>
+           <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key=ex:1:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
+           <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 ## step 1: toggle a line
 <div.sb-case>
@@ -91,14 +91,14 @@
           <div.lb-ex-w>Request body · application/json · required</>
           <div.lb-ex-t><.lb-ex-g>generated</></>
           <div.lb-ex-p>
-           <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</>
-           <pre.lb-ex-v><code>{\n  "name": "string",\n  "species": "dog",\n  "legacyCode": "string"\n}</></>
+           <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key=ex:0:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
+           <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","species":"dog","legacyCode":"string"}</></>
          <section.lb-ex-i>
           <div.lb-ex-w>201 Created</>
           <div.lb-ex-t><.lb-ex-g>generated</></>
           <div.lb-ex-p>
-           <button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</>
-           <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "species": "dog",\n  "weightKg": 0,\n  "chip": "string",\n  "birthDate": "2024-01-15"\n}</></>
+           <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key=ex:1:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
+           <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <div.lb-vp tabindex=0 aria-label=Lines>
 
@@ -127,7 +127,7 @@
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Headers</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ETag</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>always sent</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Patient</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L12:j><.lb-tk-c.lb-tk-json>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "species": "dog",\n  "weightKg": 0,\n  "chip": "string",\n  "birthDate": "2024-01-15"\n}</><.lb-more>Show less</></></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L12:j>Show pretty</></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 40 chars</></></>
@@ -159,7 +159,7 @@
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Headers</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ETag</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>always sent</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Patient</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L12:j><.lb-tk-c.lb-tk-json>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "species": "dog",\n  "weightKg": 0,\n  "chip": "string",\n  "birthDate": "2024-01-15"\n}</><.lb-more>Show less</></></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L12:j>Show pretty</></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 40 chars</></></>
@@ -169,7 +169,7 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>chip</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L20><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 -- focus <div.lb-vp tabindex=0 aria-label=Lines>
-## step 2: show more
+## step 2: show pretty
 <div.sb-case>
  <div.sb-head><b>GET /patients/{patientId}</><>Get a patient</></>
  <div.sb-panes>
@@ -192,7 +192,7 @@
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Headers</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ETag</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>always sent</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Patient</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L12:j><.lb-tk-c.lb-tk-json1>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</><.lb-more>Show pretty</></></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</><.lb-jc.lb-jx.lb-open><.lb-jx-v.lb-tk-c.lb-tk-json>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"weightKg"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"chip"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</><button.lb-jbtn type=button aria-expanded=true data-act=pretty data-key=L12:j>Collapse</></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 40 chars</></></>
@@ -201,6 +201,7 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L18><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>weightKg</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>chip</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L20><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+-- focus <button.lb-jbtn type=button aria-expanded=true data-act=pretty data-key=L12:j>
 ## step 3: pick another option
 <div.sb-case>
  <div.sb-head><b>GET /patients/{patientId}</><>Get a patient</></>

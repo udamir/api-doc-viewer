@@ -47,6 +47,9 @@ export function variantStories(stories) {
 const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', nth })
 const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
 const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
+// an example starts on one line: Show pretty draws it indented (the same action again collapses it)
+const PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-pane .lb-jbtn', nth })
+const EX_PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-ex [data-act="pretty-ex"]', nth })
 const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
 const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
 const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
@@ -108,13 +111,29 @@ export const SCENARIOS = [
   { id: 'protobuf-documentation-messages-and-fields--case-03', steps: [PICK, T(0)] },
   { id: 'protobuf-changes-coverage-additions--case-05', steps: [PICK, T(0)] },
   { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
-  { id: 'edge-cases-changes-content-edge-cases--case-09', steps: [T(0), MORE] },
+  { id: 'edge-cases-changes-content-edge-cases--case-09', steps: [T(0), PRETTY()] },
   // e2e entries (the engine's own output): changes with folds, documents as one stack
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
-  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), MORE, PICK] },
+  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PRETTY(), PICK] },
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-documentation--entry-14', steps: [STK(0), STK(1), T(0)] },
   { id: 'e2e-graphql-2021-10-before-and-after-changes--entry-04', steps: [FOLD, T(0), PICK] },
-  { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, MORE, T(0)] },
+  { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, PRETTY(), T(0)] },
+  // examples: collapsed by default, Show pretty and Collapse (documentation, both comparison layouts), pretty by the
+  // viewer style (examplesExpanded)
+  { id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02', name: 'show pretty', steps: [PRETTY(), PRETTY()] },
+  {
+    id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02',
+    name: 'examples pretty',
+    globals: 'exampleView:pretty',
+    steps: [PRETTY()],
+  },
+  {
+    id: 'asyncapi-changes-design-decisions--case-08',
+    name: 'show pretty side by side',
+    globals: 'layout:side-by-side',
+    steps: [PRETTY(1), PRETTY(1)],
+  },
+  { id: 'asyncapi-changes-design-decisions--case-08', name: 'show pretty inline', globals: 'layout:inline', steps: [PRETTY(1)] },
   { id: 'e2e-asyncapi-3-0-changes-documentation--entry-06', steps: [STK(0), STK(0)] },
   { id: 'e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04', steps: [FOLD, PICK, T(0)] },
   { id: 'e2e-protobuf-proto3-changes-of-every-kind-changes--entry-01', steps: [FOLD, PICK, T(1)] },
@@ -207,6 +226,7 @@ export const SCENARIOS = [
   },
   { id: 'shells-sidebar--open-api-changes-paths', steps: [FOLDER(0), { name: 'overview', click: '.av-o-ovw' }] },
   { id: 'shells-components--examples', steps: [{ name: 'pick a place', click: '.lb-ex-pick button', nth: 1 }] },
+  { id: 'shells-components--examples-changes', name: 'show pretty', steps: [EX_PRETTY(0), EX_PRETTY(0)] },
   // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name
   {
     id: 'shells-overview--open-api-changes',

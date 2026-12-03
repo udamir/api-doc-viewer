@@ -15,7 +15,7 @@ import { type ExampleItem, ExamplesPanel } from './examples'
 import { emptyMarks, type MarkType, type MinimapSource, sameBar, type ScrollMode, type ScrollOption, scrollOptions } from './minimap'
 import type { PreviewLine, PreviewRows } from './preview'
 import type { Line, LineView, ViewMode } from './model'
-import { Legend, Line as LineHtml, Pane, type RenderContext } from './render'
+import { Legend, Line as LineHtml, Pane, type RenderContext, setExampleOpen } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
 import { LINE_KIND_IX } from './store/columns'
@@ -91,8 +91,13 @@ const MARGIN = 400
 /** the lines a view draws: lines, or a source of streams */
 export type LinesInput = Line[] | LinesSource
 
+/** the views made so far: each view's ids (its example values') are unique on the page */
+let viewUid = 0
+
 export class LinesView {
   readonly root: HTMLDivElement
+  /** the prefix of this view's element ids */
+  private readonly uid = 'lb' + (++viewUid).toString(36)
   private source: LinesSource
   private ownSource: boolean
   private opts: LinesViewOptions
@@ -325,7 +330,7 @@ export class LinesView {
   render() {
     if (this.destroyed) return
     this.closePop()
-    const ctx: RenderContext = { view: this.opts.view, style: this.style, more: this.more }
+    const ctx: RenderContext = { view: this.opts.view, style: this.style, more: this.more, uid: this.uid }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
     if (st !== this.stream) {
@@ -369,7 +374,12 @@ export class LinesView {
       this.root.appendChild(this.exCol)
       this.exSc = new StaticScroller(this.exCol, { label: 'Examples' })
     }
-    this.exSc!.el.innerHTML = ExamplesPanel(this.exItems)
+    this.exSc!.el.innerHTML = ExamplesPanel(this.exItems, {
+      more: this.more,
+      expanded: (this.ctx?.style ?? this.style).examplesExpanded,
+      uid: this.uid,
+      act: 'pretty-ex',
+    })
     this.exSc!.changed()
   }
 
@@ -475,6 +485,20 @@ export class LinesView {
     if (this.drawnTop <= 0) return
     const k = Math.min(p.count - 1, p.lineAt(Math.max(0, y)))
     this.anchorKey = { key: p.keyOf(p.visible[k]!), off: this.chromeTop + p.sums[k]! - this.drawnTop, at: this.drawnTop }
+  }
+
+  /**
+   * Keep a line where it is in the view across the next draw (an example shown pretty or collapsed: its height
+   * changes). A line that starts above the view and collapses is brought to the view's top (it would leave it).
+   */
+  private anchorLine(lineKey: string, collapse: boolean) {
+    const p = this.proj
+    if (!p || !this.win || !p.count) return
+    const k = p.posOf(p.itemOf(lineKey))
+    if (k < 0) return
+    let off = this.chromeTop + p.sums[k]! - this.drawnTop
+    if (collapse && off < 0) off = 0
+    this.anchorKey = { key: lineKey, off, at: this.drawnTop }
   }
 
   /** whether lines are still coming */
@@ -1187,6 +1211,22 @@ export class LinesView {
         return
       }
       this.opts.onCycle?.(rowId, key)
+      return
+    }
+    if (act === 'pretty' || act === 'pretty-ex') {
+      // an example's Show pretty / Collapse: the reader's choice, kept across draws, scrolling and style changes
+      const open = el.getAttribute('aria-expanded') === 'true'
+      const controls = el.getAttribute('aria-controls')
+      const focused = typeof document !== 'undefined' && document.activeElement === el
+      setExampleOpen(this.more, key, !open)
+      if (act === 'pretty') {
+        // the example's line stays where it is (the lines below it move)
+        this.anchorLine(key.replace(/:j$/, ''), open)
+        this.render()
+      } else this.panelColumn()
+      // the action drawn again keeps the focus
+      if (focused && controls)
+        this.root.querySelector<HTMLElement>(`[data-act="${act}"][aria-controls="${CSS.escape(controls)}"]`)?.focus({ preventScroll: true })
       return
     }
     if (act === 'more') {

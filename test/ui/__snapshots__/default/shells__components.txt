@@ -7,14 +7,14 @@
    <div.lb-ex-w>Request body · application/json · required</>
    <div.lb-ex-t><.lb-ex-g>generated</></>
    <div.lb-ex-p>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "name": "string",\n  "kind": "dog",\n  "tag": "string"\n}</></>
+    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
   <section.lb-ex-i>
    <div.lb-ex-w>201 Created</>
    <div.lb-ex-t><.lb-ex-g>generated</></>
    <div.lb-ex-p>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "kind": "dog",\n  "category": {\n    "name": "string",\n    "children": []\n  },\n  "owner": {\n    "id": 0,\n    "email": "user@example.com",\n    "contact": {\n      "phone": "string"\n    }\n  },\n  "vaccinated": false,\n  "birthDate": "2024-01-15"\n}</></>
+    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
 
 ### shells-components--examples-async-api
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
@@ -24,13 +24,11 @@
    <div.lb-ex-w>Message · UserSignedUp · application/json</>
    <div.lb-ex-t><.lb-ex-g>generated</></>
    <div.lb-ex-p>
-    <.lb-ex-l>Headers</>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "correlationId": "string"\n}</></>
+    <div.lb-ex-ph><.lb-ex-l>Headers</><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Message · UserSignedUp · application/json||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"correlationId":"string"}</></>
    <div.lb-ex-p>
-    <.lb-ex-l>Payload</>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=1 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "displayName": "string",\n  "email": "user@example.com",\n  "locale": "en"\n}</></>
+    <div.lb-ex-ph><.lb-ex-l>Payload</><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Message · UserSignedUp · application/json||0|1" data-p=1 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=1 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","displayName":"string","email":"user@example.com","locale":"en"}</></>
 
 ### shells-components--examples-changes
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
@@ -41,14 +39,14 @@
    <div.lb-ex-w>Request body · application/json · required</>
    <div.lb-ex-t><.lb-ex-g>generated</></>
    <div.lb-ex-p>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "name": "string",\n  "kind": "dog",\n  "tag": "string"\n}</></>
+    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
   <section.lb-ex-added.lb-ex-i>
    <div.lb-ex-w>201 Created<.lb-ex-st.lb-ex-st-added>added</></>
    <div.lb-ex-t><.lb-ex-g>generated</></>
    <div.lb-ex-p>
-    <button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</>
-    <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "kind": "dog",\n  "category": {\n    "name": "string",\n    "children": []\n  },\n  "owner": {\n    "id": 0,\n    "email": "user@example.com",\n    "contact": {\n      "phone": "string"\n    }\n  },\n  "vaccinated": false,\n  "birthDate": "2024-01-15"\n}</></>
+    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
 
 ### shells-components--sidebar
 <div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
