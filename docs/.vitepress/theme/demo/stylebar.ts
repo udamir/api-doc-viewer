@@ -1,5 +1,5 @@
 /**
- * The demo's style bar (docs/architecture/05 §5.4): the nine viewer style parameters, on the package's public style API.
+ * The demo's style bar (docs/architecture/05 §5.4): the ten viewer style parameters, on the package's public style API.
  * Choices are segments, on / off parameters are pill toggles; every control is a real button. One setting for every
  * viewer on the page: the bar writes it with `writeStyle` and follows it with `onStyle`, so bars and viewers stay in
  * sync.
@@ -10,7 +10,7 @@ const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 type ChoiceKey = 'blocks' | 'chevron' | 'options' | 'examples' | 'scroll'
-type ToggleKey = 'colored' | 'darken' | 'rounded' | 'annotations'
+type ToggleKey = 'colored' | 'darken' | 'rounded' | 'annotations' | 'examplesExpanded'
 /** a segment: value, visible text, accessible name when the text is a glyph */
 type Seg = [value: string, text: string, name?: string]
 
@@ -67,6 +67,7 @@ const TOGGLES: [ToggleKey, string][] = [
   ['colored', 'Colored'],
   ['darken', 'Darken'],
   ['rounded', 'Rounded'],
+  ['examplesExpanded', 'Pretty examples'],
 ]
 
 /** rounded corners exist on frames and trees; shading only on frames and gutters (a tree has lines, no blocks) */
@@ -86,8 +87,8 @@ function toggle([k, title]: [ToggleKey, string], s: ViewerStyle) {
 /** StyleBar: the bar's HTML for a style */
 export function StyleBar(style: ViewerStyle, label = 'Style'): string {
   const [blocks, chevron, sw, ex, scroll] = CHOICES.map((c) => choice(c, style))
-  const [annotations, colored, darken, rounded] = TOGGLES.map((t) => toggle(t, style))
-  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${scroll}</div>`
+  const [annotations, colored, darken, rounded, pretty] = TOGGLES.map((t) => toggle(t, style))
+  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${pretty}${scroll}</div>`
 }
 
 export interface StyleBarOptions {
