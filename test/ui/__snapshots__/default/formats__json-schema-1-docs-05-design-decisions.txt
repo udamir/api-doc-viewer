@@ -1,0 +1,222 @@
+### json-schema-schema-structure-documentation-design-decisions--case-01
+<div.sb-case>
+ <div.sb-head><b>Open tuple</><>additionalItems with a schema (draft-04 to 2019-09), or items after prefixItems (2020-12), adds "then …" to the type phrase and an Other items note after the positions.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>reading</><.lb-tk-t>array[1, then number]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensorId</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Other items:</><.lb-tk-t>number</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-02
+<div.sb-case>
+ <div.sb-head><b>Must contain, with an upper bound</><>maxContains (2019-09) adds an upper bound to Must contain; on its own it reads "at most".</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>roles</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Must contain</><.lb-vals><.lb-tk-x>1 to 2 items equal to</><.lb-tk-c>owner</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>approvers</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Must contain</><.lb-vals><.lb-tk-x>at most 2 items equal to</><.lb-tk-c>admin</></></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-03
+<div.sb-case>
+ <div.sb-head><b>Number of keys</><>minProperties / maxProperties (draft-04) read as a Keys detail, like Size for lists.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>attributes</><.lb-tk-t>object</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>1 to 10 keys</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>any key</><.lb-tk-t>string</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-04
+<div.sb-case>
+ <div.sb-head><b>Fields when a key is present</><>dependencies with a schema (draft-04 to draft-07) and dependentSchemas (2019-09) read like if / then: the extra fields and rules sit one level in.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftCode</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>recipient</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>recipient</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-05
+<div.sb-case>
+ <div.sb-head><b>Unevaluated keys and items</><>unevaluatedProperties / unevaluatedItems (2019-09) read like additionalProperties / additionalItems: false is a closing note, a schema reads Other keys: or Other items:.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>customer</><.lb-tk-t>combined from</><.lb-tk-l>Person</><.lb-tk-t>and</><.lb-tk-l>Contact</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>fullName</><.lb-tk-t>string</><.lb-tk-o>from Person</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-tk-o>from Contact</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No other keys allowed</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>reading</><.lb-tk-t>array[1, then number]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensorId</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Other items:</><.lb-tk-t>number</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-06
+<div.sb-case>
+ <div.sb-head><b>Reference with siblings, 2019-09 and later</><>Next to $ref (2019-09 and later), sibling annotations replace the target's and sibling constraints add details to the field.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>billTo</><.lb-tk-star>*</><.lb-tk-l>Address</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Where the invoice is sent.</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>at most 3 keys</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>street</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>city</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>postcode</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-07
+<div.sb-case>
+ <div.sb-head><b>Reference with siblings, draft-04 to draft-07</><>Before 2019-09 keywords next to $ref are ignored: they are not shown, and a warning on the field says so.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>billTo</><.lb-tk-star>*</><.lb-tk-l>Address</><.lb-tk-wrn>Ignored next to $ref</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</><.lb-tk-pcount.lb-tk-wrn>1 warning</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A postal address.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>street</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>city</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-08
+<div.sb-case>
+ <div.sb-head><b>Recursive and dynamic references</><>$recursiveRef (2019-09) and $dynamicRef (2020-12) resolve to the anchor in the same document and read as a recursive reference.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>tree</><.lb-tk-l>Tree</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>value</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=false aria-level=2 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Tree]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-09
+<div.sb-case>
+ <div.sb-head><b>Identifiers on the entry heading</><>$id (id in draft-04) may show as code on the entry heading; $anchor, $dynamicAnchor and $vocabulary are never on field lines.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Address</><.lb-tk-c>https://example.com/address.json</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>street</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>city</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-10
+<div.sb-case>
+ <div.sb-head><b>Deprecated definition</><>deprecated: true on a definition (2019-09 and later) goes on its entry heading, like a field: struck label, Deprecated at the right.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-dep.lb-tk-n>Legacy</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Use Order instead.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-11
+<div.sb-case>
+ <div.sb-head><b>Boolean items</><>items: true reads as a list of any value, items: false as an empty list (any draft that allows boolean schemas, draft-06 and later).</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>extras</><.lb-tk-t>array[any value]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>placeholder</><.lb-tk-t>empty list</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-12
+<div.sb-case>
+ <div.sb-head><b>When a key is present</><>An if (draft-07) that only requires a key reads "is present"; several conditions are joined with and.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>billing</><.lb-tk-o>is present</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>billingEmail</><.lb-tk-star>*</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>country</><.lb-tk-o>is</><.lb-tk-c>US</><.lb-tk-o>and</><.lb-tk-n.lb-tk-par>business</><.lb-tk-o>is</><.lb-tk-c>true</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>taxId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-13
+<div.sb-case>
+ <div.sb-head><b>When the value matches</><>Any other if condition (draft-07) reads "When the value matches" with the condition's fields one level in.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When the value matches</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>total</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>> 1000</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>Then</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>approvedBy</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
+### json-schema-schema-structure-documentation-design-decisions--case-14
+<div.sb-case>
+ <div.sb-head><b>Must not be a shape</><>not with a schema that is not an enum or const (any draft) reads Must not be with its type phrase, and its details one step in.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>integer</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Must not be</><.lb-vals><.lb-tk-t>string</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 2 chars</></></>

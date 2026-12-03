@@ -1,0 +1,133 @@
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-01
+<div.sb-case>
+ <div.sb-head><b>RPC GetAlbum</><>(Album) → Album</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Catalog.GetAlbum</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>Album</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>tracks</><.lb-tk-t>array[Track]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>length_s</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</><.lb-tk-o>Album</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>tracks</><.lb-tk-t>array[Track]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>length_s</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-02
+<div.sb-case>
+ <div.sb-head><b>FILE catalog.proto</><>catalog.v1</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>catalog.proto</><.lb-tk-t>edition 2024</><.lb-tk-c>catalog.v1</></></>
+   <div.av-root.sb-stack-host data-theme=light>
+    <div.av-stk.av-stk-auto>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Entries>
+       <div.lb-ly>
+        <div.av-stack-list>
+         <div.av-stk-w data-i=0>
+          <h3.av-stk-g>Service Catalog</>
+          <section.av-stk-i data-id=rpc:catalog.v1.Catalog/GetAlbum>
+           <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-rpc>RPC</><.av-stk-main>GetAlbum</><.av-stk-sub>(Album) → Album</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=1>
+          <h3.av-stk-g>Messages</>
+          <section.av-stk-i data-id=messages:catalog.v1.Track>
+           <button.av-stk-h type=button aria-expanded=false data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Track</><.av-stk-sub>catalog.v1.Track</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=2>
+          <section.av-stk-i data-id=messages:catalog.v1.Album>
+           <button.av-stk-h type=button aria-expanded=false data-i=2><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Album</><.av-stk-sub>catalog.v1.Album</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=3>
+          <section.av-stk-i data-id=messages:catalog.v1.Draft>
+           <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Draft</><.av-stk-sub>catalog.v1.Draft</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=4>
+          <h3.av-stk-g>Enums</>
+          <section.av-stk-i data-id=enums:catalog.v1.Genre>
+           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-enums>ENUM</><.av-stk-main>Genre</><.av-stk-sub>catalog.v1.Genre</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-03
+<div.sb-case>
+ <div.sb-head><b>MSG Track</><>catalog.v1.Track</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Track</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>length_s</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-04
+<div.sb-case>
+ <div.sb-head><b>MSG Album</><>catalog.v1.Album</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Album</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>local</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>tracks</><.lb-tk-t>array[Track]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L5><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>length_s</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-05
+<div.sb-case>
+ <div.sb-head><b>MSG Draft</><>catalog.v1.Draft</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Draft</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>note</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-visibility-changes-documentation--entry-06
+<div.sb-case>
+ <div.sb-head><b>ENUM Genre</><>catalog.v1.Genre</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Genre</><.lb-tk-t>enum</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>local</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>0</><.lb-tk-e>GENRE_UNSPECIFIED</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>Default</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>1</><.lb-tk-e>GENRE_JAZZ</></></>

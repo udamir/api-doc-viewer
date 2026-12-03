@@ -1,0 +1,554 @@
+{
+ "family": "protobuf",
+ "version": "proto3",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "proto3 across three files: common.proto (custom options of every descriptor option kind, enum with value options, Money), forward.proto (import public of common.proto) and shop.proto (file options, all 15 scalar types, implicit vs optional presence, repeated, packed = false, maps with string / int64 / bool keys, nested message and enum, allow_alias, reserved numbers and names in messages and enums, oneof with an option, json_name, deprecated field / enum value / rpc, comments as documentation, unary and all three streaming rpcs, method and service options).",
+ "covers": [
+  "syntax",
+  "package",
+  "import",
+  "import public",
+  "file options",
+  "custom options",
+  "scalars",
+  "implicit presence",
+  "optional",
+  "repeated",
+  "packed",
+  "map",
+  "nested message",
+  "nested enum",
+  "allow_alias",
+  "reserved",
+  "oneof",
+  "json_name",
+  "deprecated",
+  "comments",
+  "unary rpc",
+  "server streaming",
+  "client streaming",
+  "bidi streaming",
+  "idempotency_level"
+ ],
+ "labels": null,
+ "entries": 30,
+ "docs": [
+  {
+   "title": "RPC GetProduct",
+   "note": "(GetProductRequest) → Product",
+   "dsl": "=_0 m:RPC | n:Catalog.GetProduct\n=_1 q:Unary call.\n=_1 h:Safe to retry | x:yes, no side effects\n=_1 h:(timeout_ms) | c:500\nS_0 Request :: GetProductRequest\n=_0 o:#1 | n:id | t:string\nS_0 Returns :: Product\n=_0 o:#1 | n:id | t:string\n=_1 q:Trailing comment: the product id.\n=_0 o:#2 | n:name | t:string\n=_1 q:Implicit presence: an empty name is \"not set\".\n=_0 o:#3 | n:subtitle | t:string | p:may be unset\n=_1 q:Explicit presence: unset differs from an empty string.\n=_0 o:#4 | n:state | l:State\n=_1 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_0 o:#5 | n:price | l:Money\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.\n=_0 o:#6 | n:variants | t:array[Variant]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_0 o:#7 | n:tags | t:array[string]\n=_0 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_0 o:#9 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#10 | n:variants_by_id | t:map\n=_1 e:key: integer <64-bit> | l:Variant\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_0 o:#11 | n:price_by_flag | t:map\n=_1 e:key: yes / no | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_0 o:#12 | n:owner_email | t:string\n=_1 h:(sensitive) | c:true\n=_1 h:JSON name | c:ownerMail\n=_0 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_0 n:delivery | t:one of | o:or none\nT=1 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_1 o:#14 | n:download_url | t:string\n]\n[ 1\n=_1 o:#15 | n:ship_to | l:Address\n=_2 o:#1 | n:lines | t:array[string]\n=_2 o:#2 | n:postal_code | t:string\n=_2 o:#3 | n:country | t:string\n]\n[ 2\n=_1 o:#16 | n:pickup | t:yes / no\n]",
+   "source": "// The catalogue service.\nservice Catalog {\n  // Unary call.\n  rpc GetProduct(GetProductRequest) returns (Product) {\n    option idempotency_level = NO_SIDE_EFFECTS;\n    option (shop.common.v1.timeout_ms) = 500;\n  }\n}\n\nmessage GetProductRequest { string id = 1; }\n\n// A product in the catalogue.\nmessage Product {\n  option (shop.common.v1.cacheable) = true;\n\n  // Lifecycle of a product.\n  enum State {\n    STATE_UNSPECIFIED = 0;\n    DRAFT = 1;\n    ACTIVE = 2;\n    // Alias of ACTIVE kept for old clients.\n    LIVE = 2;\n    RETIRED = 3 [deprecated = true];\n    reserved 4, 10 to 12;\n    reserved \"ARCHIVED\";\n    option allow_alias = true;\n  }\n\n  // A variant of the product, nested.\n  message Variant {\n    string sku = 1;\n    shop.common.v1.Money price = 2;\n  }\n\n  string id = 1; // Trailing comment: the product id.\n  // Implicit presence: an empty name is \"not set\".\n  string name = 2;\n  // Explicit presence: unset differs from an empty string.\n  optional string subtitle = 3;\n  State state = 4;\n  shop.common.v1.Money price = 5;\n  repeated Variant variants = 6;\n  repeated string tags = 7;\n  repeated int32 ratings = 8 [packed = false];\n  map<string, string> labels = 9;\n  map<int64, Variant> variants_by_id = 10;\n  map<bool, shop.common.v1.Money> price_by_flag = 11;\n  string owner_email = 12 [(shop.common.v1.sensitive) = true, json_name = \"ownerMail\"];\n  int32 legacy_rank = 13 [deprecated = true];\n\n  // How the product is delivered: exactly one way, or none.\n  oneof delivery {\n    option (shop.common.v1.exclusive_ui) = true;\n    string download_url = 14;\n    Address ship_to = 15;\n    bool pickup = 16;\n  }\n\n  reserved 20, 30 to 39;\n  reserved \"color\", \"size\";\n}"
+  },
+  {
+   "title": "RPC ListProducts",
+   "note": "(ListProductsRequest) → ListProductsResponse",
+   "dsl": "=_0 m:RPC | N:Catalog.ListProducts | w:Deprecated\n=_1 q:Unary call, deprecated.\nS_0 Request :: ListProductsRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: ListProductsResponse\n=_0 o:#1 | n:products | t:array[ProductSummary]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string\n=_0 o:#2 | n:next_page_token | t:string",
+   "source": "// The catalogue service.\nservice Catalog {\n  // Unary call, deprecated.\n  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse) {\n    option deprecated = true;\n  }\n}\n\nmessage ListProductsRequest { int32 page_size = 1; string page_token = 2; }\n\nmessage ListProductsResponse { repeated ProductSummary products = 1; string next_page_token = 2; }"
+  },
+  {
+   "title": "RPC WatchProducts",
+   "note": "(ListProductsRequest) → stream ProductEvent",
+   "dsl": "=_0 m:RPC | n:Catalog.WatchProducts\n=_1 q:Server streaming.\nS_0 Request :: ListProductsRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ProductEvent\n=_0 o:#1 | n:product_id | t:string\n=_0 o:#2 | n:state | l:State\n=_1 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED",
+   "source": "// The catalogue service.\nservice Catalog {\n  // Server streaming.\n  rpc WatchProducts(ListProductsRequest) returns (stream ProductEvent);\n}\n\nmessage ListProductsRequest { int32 page_size = 1; string page_token = 2; }\n\nmessage ProductEvent { string product_id = 1; Product.State state = 2; }"
+  },
+  {
+   "title": "RPC UpdateStock",
+   "note": "(stream StockUpdate) → StockSummary",
+   "dsl": "=_0 m:RPC | n:Catalog.UpdateStock\n=_1 q:Client streaming.\nS_0 Request :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\nS_0 Returns :: StockSummary\n=_0 o:#1 | n:updated | t:integer <32-bit>",
+   "source": "// The catalogue service.\nservice Catalog {\n  // Client streaming.\n  rpc UpdateStock(stream StockUpdate) returns (StockSummary);\n}\n\nmessage StockUpdate { string sku = 1; sint32 delta = 2; }\n\nmessage StockSummary { int32 updated = 1; }"
+  },
+  {
+   "title": "RPC SyncStock",
+   "note": "(stream StockUpdate) → stream StockUpdate",
+   "dsl": "=_0 m:RPC | n:Catalog.SyncStock\n=_1 q:Bidirectional streaming.\nS_0 Request :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\nS_0 Returns :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag",
+   "source": "// The catalogue service.\nservice Catalog {\n  // Bidirectional streaming.\n  rpc SyncStock(stream StockUpdate) returns (stream StockUpdate);\n}\n\nmessage StockUpdate { string sku = 1; sint32 delta = 2; }"
+  },
+  {
+   "title": "FILE common.proto",
+   "note": "shop.common.v1",
+   "dsl": "=_0 l:common.proto | t:proto3 | c:shop.common.v1",
+   "source": "// Shared types and the custom options of the shop API.\nsyntax = \"proto3\";\n\npackage shop.common.v1;\n\nimport \"google/protobuf/descriptor.proto\";\n\n// Custom options: one per descriptor option message.\nextend google.protobuf.FileOptions {\n  string api_owner = 50000;\n}\nextend google.protobuf.MessageOptions {\n  bool cacheable = 50001;\n}\nextend google.protobuf.FieldOptions {\n  // Personal data: masked in logs.\n  bool sensitive = 50002;\n}\nextend google.protobuf.EnumOptions {\n  string enum_doc_url = 50003;\n}\nextend google.protobuf.EnumValueOptions {\n  string display = 50004;\n}\nextend google.protobuf.ServiceOptions {\n  string service_tier = 50005;\n}\nextend google.protobuf.MethodOptions {\n  int32 timeout_ms = 50006;\n}\nextend google.protobuf.OneofOptions {\n  bool exclusive_ui = 50007;\n}\n\n// An ISO 4217 currency.\nenum Currency {\n  option (enum_doc_url) = \"https://www.iso.org/iso-4217-currency-codes.html\";\n  CURRENCY_UNSPECIFIED = 0;\n  EUR = 1 [(display) = \"Euro\"];\n  USD = 2 [(display) = \"US dollar\"];\n}\n\n// An amount of money.\nmessage Money {\n  Currency currency = 1;\n  // Whole units.\n  int64 units = 2;\n  // Billionths of a unit.\n  int32 nanos = 3;\n}",
+   "stack": [
+    {
+     "id": "messages:shop.common.v1.Money",
+     "kind": "messages",
+     "title": "Money",
+     "subtitle": "shop.common.v1.Money",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit."
+    },
+    {
+     "id": "enums:shop.common.v1.Currency",
+     "kind": "enums",
+     "title": "Currency",
+     "subtitle": "shop.common.v1.Currency",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Currency | t:enum\n=_1 q:An ISO 4217 currency.\n=_1 o:0 | e:CURRENCY_UNSPECIFIED | p:Default\n=_1 o:1 | e:EUR\n=_2 h:(display) | c:Euro\n=_1 o:2 | e:USD\n=_2 h:(display) | c:US dollar\n=_1 h:(enum_doc_url) | c:https://www.iso.org/iso-4217-currency-codes.html"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.FileOptions",
+     "kind": "extensions",
+     "title": "FileOptions",
+     "subtitle": "extend google.protobuf.FileOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "heading": "Extensions",
+     "dsl": "=_0 l:FileOptions | t:extend\n=_1 o:#50000 | n:api_owner | t:string | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.MessageOptions",
+     "kind": "extensions",
+     "title": "MessageOptions",
+     "subtitle": "extend google.protobuf.MessageOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:MessageOptions | t:extend\n=_1 o:#50001 | n:cacheable | t:yes / no | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.FieldOptions",
+     "kind": "extensions",
+     "title": "FieldOptions",
+     "subtitle": "extend google.protobuf.FieldOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50002 | n:sensitive | t:yes / no | p:may be unset\n=_2 q:Personal data: masked in logs."
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.EnumOptions",
+     "kind": "extensions",
+     "title": "EnumOptions",
+     "subtitle": "extend google.protobuf.EnumOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:EnumOptions | t:extend\n=_1 o:#50003 | n:enum_doc_url | t:string | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.EnumValueOptions",
+     "kind": "extensions",
+     "title": "EnumValueOptions",
+     "subtitle": "extend google.protobuf.EnumValueOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:EnumValueOptions | t:extend\n=_1 o:#50004 | n:display | t:string | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.ServiceOptions",
+     "kind": "extensions",
+     "title": "ServiceOptions",
+     "subtitle": "extend google.protobuf.ServiceOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:ServiceOptions | t:extend\n=_1 o:#50005 | n:service_tier | t:string | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.MethodOptions",
+     "kind": "extensions",
+     "title": "MethodOptions",
+     "subtitle": "extend google.protobuf.MethodOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:MethodOptions | t:extend\n=_1 o:#50006 | n:timeout_ms | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "extend:common.proto|shop.common.v1|google.protobuf.OneofOptions",
+     "kind": "extensions",
+     "title": "OneofOptions",
+     "subtitle": "extend google.protobuf.OneofOptions in shop.common.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:OneofOptions | t:extend\n=_1 o:#50007 | n:exclusive_ui | t:yes / no | p:may be unset"
+    }
+   ]
+  },
+  {
+   "title": "FILE forward.proto",
+   "note": "shop.common.v1",
+   "dsl": "=_0 l:forward.proto | t:proto3 | c:shop.common.v1",
+   "source": "// Placeholder after a move: everything that imports this file also sees common.proto.\nsyntax = \"proto3\";\n\npackage shop.common.v1;\n\nimport public \"common.proto\";"
+  },
+  {
+   "title": "FILE shop.proto",
+   "note": "shop.v1",
+   "dsl": "=_0 l:shop.proto | t:proto3 | c:shop.v1",
+   "source": "// The shop API, proto3 kitchen sink.\n//\n// Detached file comment: kept as the file description.\nsyntax = \"proto3\";\n\npackage shop.v1;\n\nimport \"forward.proto\";\n\noption java_package = \"com.example.shop.v1\";\noption java_multiple_files = true;\noption go_package = \"example.com/shop/v1;shopv1\";\noption optimize_for = SPEED;\noption (shop.common.v1.api_owner) = \"team-shop\";\n\n// Every scalar type, in declaration order.\nmessage Scalars {\n  double f_double = 1;\n  float f_float = 2;\n  int32 f_int32 = 3;\n  int64 f_int64 = 4;\n  uint32 f_uint32 = 5;\n  uint64 f_uint64 = 6;\n  sint32 f_sint32 = 7;\n  sint64 f_sint64 = 8;\n  fixed32 f_fixed32 = 9;\n  fixed64 f_fixed64 = 10;\n  sfixed32 f_sfixed32 = 11;\n  sfixed64 f_sfixed64 = 12;\n  bool f_bool = 13;\n  string f_string = 14;\n  bytes f_bytes = 15;\n}\n\n// A product in the catalogue.\nmessage Product {\n  option (shop.common.v1.cacheable) = true;\n\n  // Lifecycle of a product.\n  enum State {\n    STATE_UNSPECIFIED = 0;\n    DRAFT = 1;\n    ACTIVE = 2;\n    // Alias of ACTIVE kept for old clients.\n    LIVE = 2;\n    RETIRED = 3 [deprecated = true];\n    reserved 4, 10 to 12;\n    reserved \"ARCHIVED\";\n    option allow_alias = true;\n  }\n\n  // A variant of the product, nested.\n  message Variant {\n    string sku = 1;\n    shop.common.v1.Money price = 2;\n  }\n\n  string id = 1; // Trailing comment: the product id.\n  // Implicit presence: an empty name is \"not set\".\n  string name = 2;\n  // Explicit presence: unset differs from an empty string.\n  optional string subtitle = 3;\n  State state = 4;\n  shop.common.v1.Money price = 5;\n  repeated Variant variants = 6;\n  repeated string tags = 7;\n  repeated int32 ratings = 8 [packed = false];\n  map<string, string> labels = 9;\n  map<int64, Variant> variants_by_id = 10;\n  map<bool, shop.common.v1.Money> price_by_flag = 11;\n  string owner_email = 12 [(shop.common.v1.sensitive) = true, json_name = \"ownerMail\"];\n  int32 legacy_rank = 13 [deprecated = true];\n\n  // How the product is delivered: exactly one way, or none.\n  oneof delivery {\n    option (shop.common.v1.exclusive_ui) = true;\n    string download_url = 14;\n    Address ship_to = 15;\n    bool pickup = 16;\n  }\n\n  reserved 20, 30 to 39;\n  reserved \"color\", \"size\";\n}\n\n// A postal address.\nmessage Address {\n  repeated string lines = 1;\n  string postal_code = 2;\n  string country = 3;\n}\n\nmessage GetProductRequest { string id = 1; }\nmessage ListProductsRequest { int32 page_size = 1; string page_token = 2; }\n// A short view of a product, for lists.\nmessage ProductSummary { string id = 1; string name = 2; }\nmessage ListProductsResponse { repeated ProductSummary products = 1; string next_page_token = 2; }\nmessage ProductEvent { string product_id = 1; Product.State state = 2; }\nmessage StockUpdate { string sku = 1; sint32 delta = 2; }\nmessage StockSummary { int32 updated = 1; }\n\n// The catalogue service.\nservice Catalog {\n  option (shop.common.v1.service_tier) = \"gold\";\n\n  // Unary call.\n  rpc GetProduct(GetProductRequest) returns (Product) {\n    option idempotency_level = NO_SIDE_EFFECTS;\n    option (shop.common.v1.timeout_ms) = 500;\n  }\n  // Unary call, deprecated.\n  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse) {\n    option deprecated = true;\n  }\n  // Server streaming.\n  rpc WatchProducts(ListProductsRequest) returns (stream ProductEvent);\n  // Client streaming.\n  rpc UpdateStock(stream StockUpdate) returns (StockSummary);\n  // Bidirectional streaming.\n  rpc SyncStock(stream StockUpdate) returns (stream StockUpdate);\n}",
+   "stack": [
+    {
+     "id": "rpc:shop.v1.Catalog/GetProduct",
+     "kind": "rpc",
+     "title": "GetProduct",
+     "subtitle": "(GetProductRequest) → Product",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Catalog",
+     "dsl": "=_0 m:RPC | n:Catalog.GetProduct\n=_1 q:Unary call.\n=_1 h:Safe to retry | x:yes, no side effects\n=_1 h:(timeout_ms) | c:500\nS_0 Request :: GetProductRequest\n=_0 o:#1 | n:id | t:string\nS_0 Returns :: Product\n=_0 o:#1 | n:id | t:string\n=_1 q:Trailing comment: the product id.\n=_0 o:#2 | n:name | t:string\n=_1 q:Implicit presence: an empty name is \"not set\".\n=_0 o:#3 | n:subtitle | t:string | p:may be unset\n=_1 q:Explicit presence: unset differs from an empty string.\n=_0 o:#4 | n:state | l:State\n=_1 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_0 o:#5 | n:price | l:Money\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.\n=_0 o:#6 | n:variants | t:array[Variant]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_0 o:#7 | n:tags | t:array[string]\n=_0 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_0 o:#9 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#10 | n:variants_by_id | t:map\n=_1 e:key: integer <64-bit> | l:Variant\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_0 o:#11 | n:price_by_flag | t:map\n=_1 e:key: yes / no | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_0 o:#12 | n:owner_email | t:string\n=_1 h:(sensitive) | c:true\n=_1 h:JSON name | c:ownerMail\n=_0 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_0 n:delivery | t:one of | o:or none\nT=1 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_1 o:#14 | n:download_url | t:string\n]\n[ 1\n=_1 o:#15 | n:ship_to | l:Address\n=_2 o:#1 | n:lines | t:array[string]\n=_2 o:#2 | n:postal_code | t:string\n=_2 o:#3 | n:country | t:string\n]\n[ 2\n=_1 o:#16 | n:pickup | t:yes / no\n]"
+    },
+    {
+     "id": "rpc:shop.v1.Catalog/ListProducts",
+     "kind": "rpc",
+     "title": "ListProducts",
+     "subtitle": "(ListProductsRequest) → ListProductsResponse",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | N:Catalog.ListProducts | w:Deprecated\n=_1 q:Unary call, deprecated.\nS_0 Request :: ListProductsRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: ListProductsResponse\n=_0 o:#1 | n:products | t:array[ProductSummary]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string\n=_0 o:#2 | n:next_page_token | t:string"
+    },
+    {
+     "id": "rpc:shop.v1.Catalog/WatchProducts",
+     "kind": "rpc",
+     "title": "WatchProducts",
+     "subtitle": "(ListProductsRequest) → stream ProductEvent",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | n:Catalog.WatchProducts\n=_1 q:Server streaming.\nS_0 Request :: ListProductsRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ProductEvent\n=_0 o:#1 | n:product_id | t:string\n=_0 o:#2 | n:state | l:State\n=_1 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED"
+    },
+    {
+     "id": "rpc:shop.v1.Catalog/UpdateStock",
+     "kind": "rpc",
+     "title": "UpdateStock",
+     "subtitle": "(stream StockUpdate) → StockSummary",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | n:Catalog.UpdateStock\n=_1 q:Client streaming.\nS_0 Request :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\nS_0 Returns :: StockSummary\n=_0 o:#1 | n:updated | t:integer <32-bit>"
+    },
+    {
+     "id": "rpc:shop.v1.Catalog/SyncStock",
+     "kind": "rpc",
+     "title": "SyncStock",
+     "subtitle": "(stream StockUpdate) → stream StockUpdate",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | n:Catalog.SyncStock\n=_1 q:Bidirectional streaming.\nS_0 Request :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\nS_0 Returns :: a stream of StockUpdate\n=_0 o:#1 | n:sku | t:string\n=_0 o:#2 | n:delta | t:integer <32-bit> | o:zigzag"
+    },
+    {
+     "id": "messages:shop.v1.Scalars",
+     "kind": "messages",
+     "title": "Scalars",
+     "subtitle": "shop.v1.Scalars",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:yes / no\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON"
+    },
+    {
+     "id": "messages:shop.v1.Product",
+     "kind": "messages",
+     "title": "Product",
+     "subtitle": "shop.v1.Product",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: yes / no | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:yes / no\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true"
+    },
+    {
+     "id": "messages:shop.v1.Product.Variant",
+     "kind": "messages",
+     "title": "Variant",
+     "subtitle": "shop.v1.Product.Variant",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit."
+    },
+    {
+     "id": "messages:shop.v1.Address",
+     "kind": "messages",
+     "title": "Address",
+     "subtitle": "shop.v1.Address",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string"
+    },
+    {
+     "id": "messages:shop.v1.GetProductRequest",
+     "kind": "messages",
+     "title": "GetProductRequest",
+     "subtitle": "shop.v1.GetProductRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string"
+    },
+    {
+     "id": "messages:shop.v1.ListProductsRequest",
+     "kind": "messages",
+     "title": "ListProductsRequest",
+     "subtitle": "shop.v1.ListProductsRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string"
+    },
+    {
+     "id": "messages:shop.v1.ProductSummary",
+     "kind": "messages",
+     "title": "ProductSummary",
+     "subtitle": "shop.v1.ProductSummary",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string"
+    },
+    {
+     "id": "messages:shop.v1.ListProductsResponse",
+     "kind": "messages",
+     "title": "ListProductsResponse",
+     "subtitle": "shop.v1.ListProductsResponse",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string"
+    },
+    {
+     "id": "messages:shop.v1.ProductEvent",
+     "kind": "messages",
+     "title": "ProductEvent",
+     "subtitle": "shop.v1.ProductEvent",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED"
+    },
+    {
+     "id": "messages:shop.v1.StockUpdate",
+     "kind": "messages",
+     "title": "StockUpdate",
+     "subtitle": "shop.v1.StockUpdate",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag"
+    },
+    {
+     "id": "messages:shop.v1.StockSummary",
+     "kind": "messages",
+     "title": "StockSummary",
+     "subtitle": "shop.v1.StockSummary",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>"
+    },
+    {
+     "id": "enums:shop.v1.Product.State",
+     "kind": "enums",
+     "title": "State",
+     "subtitle": "shop.v1.Product.State",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:State | t:enum | p:local\n=_1 q:Lifecycle of a product.\n=_1 o:0 | e:STATE_UNSPECIFIED | p:Default\n=_1 o:1 | e:DRAFT\n=_1 o:2 | e:ACTIVE\n=_1 o:2 | e:LIVE | o:alias of ACTIVE\n=_2 q:Alias of ACTIVE kept for old clients.\n=_1 o:3 | N:RETIRED | w:Deprecated\n=_1 h:Reserved | c:4 | c:10 to 12 | c:ARCHIVED\n=_1 h:allow_alias | c:true"
+    }
+   ]
+  },
+  {
+   "title": "MSG Money",
+   "note": "shop.common.v1.Money",
+   "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.",
+   "source": "// An amount of money.\nmessage Money {\n  Currency currency = 1;\n  // Whole units.\n  int64 units = 2;\n  // Billionths of a unit.\n  int32 nanos = 3;\n}"
+  },
+  {
+   "title": "MSG Scalars",
+   "note": "shop.v1.Scalars",
+   "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:yes / no\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON",
+   "source": "// Every scalar type, in declaration order.\nmessage Scalars {\n  double f_double = 1;\n  float f_float = 2;\n  int32 f_int32 = 3;\n  int64 f_int64 = 4;\n  uint32 f_uint32 = 5;\n  uint64 f_uint64 = 6;\n  sint32 f_sint32 = 7;\n  sint64 f_sint64 = 8;\n  fixed32 f_fixed32 = 9;\n  fixed64 f_fixed64 = 10;\n  sfixed32 f_sfixed32 = 11;\n  sfixed64 f_sfixed64 = 12;\n  bool f_bool = 13;\n  string f_string = 14;\n  bytes f_bytes = 15;\n}"
+  },
+  {
+   "title": "MSG Product",
+   "note": "shop.v1.Product",
+   "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: yes / no | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:yes / no\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true",
+   "source": "// A product in the catalogue.\nmessage Product {\n  option (shop.common.v1.cacheable) = true;\n\n  // Lifecycle of a product.\n  enum State {\n    STATE_UNSPECIFIED = 0;\n    DRAFT = 1;\n    ACTIVE = 2;\n    // Alias of ACTIVE kept for old clients.\n    LIVE = 2;\n    RETIRED = 3 [deprecated = true];\n    reserved 4, 10 to 12;\n    reserved \"ARCHIVED\";\n    option allow_alias = true;\n  }\n\n  // A variant of the product, nested.\n  message Variant {\n    string sku = 1;\n    shop.common.v1.Money price = 2;\n  }\n\n  string id = 1; // Trailing comment: the product id.\n  // Implicit presence: an empty name is \"not set\".\n  string name = 2;\n  // Explicit presence: unset differs from an empty string.\n  optional string subtitle = 3;\n  State state = 4;\n  shop.common.v1.Money price = 5;\n  repeated Variant variants = 6;\n  repeated string tags = 7;\n  repeated int32 ratings = 8 [packed = false];\n  map<string, string> labels = 9;\n  map<int64, Variant> variants_by_id = 10;\n  map<bool, shop.common.v1.Money> price_by_flag = 11;\n  string owner_email = 12 [(shop.common.v1.sensitive) = true, json_name = \"ownerMail\"];\n  int32 legacy_rank = 13 [deprecated = true];\n\n  // How the product is delivered: exactly one way, or none.\n  oneof delivery {\n    option (shop.common.v1.exclusive_ui) = true;\n    string download_url = 14;\n    Address ship_to = 15;\n    bool pickup = 16;\n  }\n\n  reserved 20, 30 to 39;\n  reserved \"color\", \"size\";\n}"
+  },
+  {
+   "title": "MSG Variant",
+   "note": "shop.v1.Product.Variant",
+   "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.",
+   "source": "// A variant of the product, nested.\nmessage Variant {\n  string sku = 1;\n  shop.common.v1.Money price = 2;\n}"
+  },
+  {
+   "title": "MSG Address",
+   "note": "shop.v1.Address",
+   "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string",
+   "source": "// A postal address.\nmessage Address {\n  repeated string lines = 1;\n  string postal_code = 2;\n  string country = 3;\n}"
+  },
+  {
+   "title": "MSG GetProductRequest",
+   "note": "shop.v1.GetProductRequest",
+   "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string",
+   "source": "message GetProductRequest { string id = 1; }"
+  },
+  {
+   "title": "MSG ListProductsRequest",
+   "note": "shop.v1.ListProductsRequest",
+   "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string",
+   "source": "message ListProductsRequest { int32 page_size = 1; string page_token = 2; }"
+  },
+  {
+   "title": "MSG ProductSummary",
+   "note": "shop.v1.ProductSummary",
+   "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string",
+   "source": "// A short view of a product, for lists.\nmessage ProductSummary { string id = 1; string name = 2; }"
+  },
+  {
+   "title": "MSG ListProductsResponse",
+   "note": "shop.v1.ListProductsResponse",
+   "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string",
+   "source": "message ListProductsResponse { repeated ProductSummary products = 1; string next_page_token = 2; }"
+  },
+  {
+   "title": "MSG ProductEvent",
+   "note": "shop.v1.ProductEvent",
+   "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED",
+   "source": "message ProductEvent { string product_id = 1; Product.State state = 2; }"
+  },
+  {
+   "title": "MSG StockUpdate",
+   "note": "shop.v1.StockUpdate",
+   "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag",
+   "source": "message StockUpdate { string sku = 1; sint32 delta = 2; }"
+  },
+  {
+   "title": "MSG StockSummary",
+   "note": "shop.v1.StockSummary",
+   "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>",
+   "source": "message StockSummary { int32 updated = 1; }"
+  },
+  {
+   "title": "ENUM Currency",
+   "note": "shop.common.v1.Currency",
+   "dsl": "=_0 l:Currency | t:enum\n=_1 q:An ISO 4217 currency.\n=_1 o:0 | e:CURRENCY_UNSPECIFIED | p:Default\n=_1 o:1 | e:EUR\n=_2 h:(display) | c:Euro\n=_1 o:2 | e:USD\n=_2 h:(display) | c:US dollar\n=_1 h:(enum_doc_url) | c:https://www.iso.org/iso-4217-currency-codes.html",
+   "source": "// An ISO 4217 currency.\nenum Currency {\n  option (enum_doc_url) = \"https://www.iso.org/iso-4217-currency-codes.html\";\n  CURRENCY_UNSPECIFIED = 0;\n  EUR = 1 [(display) = \"Euro\"];\n  USD = 2 [(display) = \"US dollar\"];\n}"
+  },
+  {
+   "title": "ENUM State",
+   "note": "shop.v1.Product.State",
+   "dsl": "=_0 l:State | t:enum | p:local\n=_1 q:Lifecycle of a product.\n=_1 o:0 | e:STATE_UNSPECIFIED | p:Default\n=_1 o:1 | e:DRAFT\n=_1 o:2 | e:ACTIVE\n=_1 o:2 | e:LIVE | o:alias of ACTIVE\n=_2 q:Alias of ACTIVE kept for old clients.\n=_1 o:3 | N:RETIRED | w:Deprecated\n=_1 h:Reserved | c:4 | c:10 to 12 | c:ARCHIVED\n=_1 h:allow_alias | c:true",
+   "source": "// Lifecycle of a product.\nenum State {\n  STATE_UNSPECIFIED = 0;\n  DRAFT = 1;\n  ACTIVE = 2;\n  // Alias of ACTIVE kept for old clients.\n  LIVE = 2;\n  RETIRED = 3 [deprecated = true];\n  reserved 4, 10 to 12;\n  reserved \"ARCHIVED\";\n  option allow_alias = true;\n}"
+  },
+  {
+   "title": "EXT FileOptions",
+   "note": "extend google.protobuf.FileOptions in shop.common.v1",
+   "dsl": "=_0 l:FileOptions | t:extend\n=_1 o:#50000 | n:api_owner | t:string | p:may be unset",
+   "source": "// Custom options: one per descriptor option message.\nextend google.protobuf.FileOptions {\n  string api_owner = 50000;\n}"
+  },
+  {
+   "title": "EXT MessageOptions",
+   "note": "extend google.protobuf.MessageOptions in shop.common.v1",
+   "dsl": "=_0 l:MessageOptions | t:extend\n=_1 o:#50001 | n:cacheable | t:yes / no | p:may be unset",
+   "source": "extend google.protobuf.MessageOptions {\n  bool cacheable = 50001;\n}"
+  },
+  {
+   "title": "EXT FieldOptions",
+   "note": "extend google.protobuf.FieldOptions in shop.common.v1",
+   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50002 | n:sensitive | t:yes / no | p:may be unset\n=_2 q:Personal data: masked in logs.",
+   "source": "extend google.protobuf.FieldOptions {\n  // Personal data: masked in logs.\n  bool sensitive = 50002;\n}"
+  },
+  {
+   "title": "EXT EnumOptions",
+   "note": "extend google.protobuf.EnumOptions in shop.common.v1",
+   "dsl": "=_0 l:EnumOptions | t:extend\n=_1 o:#50003 | n:enum_doc_url | t:string | p:may be unset",
+   "source": "extend google.protobuf.EnumOptions {\n  string enum_doc_url = 50003;\n}"
+  },
+  {
+   "title": "EXT EnumValueOptions",
+   "note": "extend google.protobuf.EnumValueOptions in shop.common.v1",
+   "dsl": "=_0 l:EnumValueOptions | t:extend\n=_1 o:#50004 | n:display | t:string | p:may be unset",
+   "source": "extend google.protobuf.EnumValueOptions {\n  string display = 50004;\n}"
+  },
+  {
+   "title": "EXT ServiceOptions",
+   "note": "extend google.protobuf.ServiceOptions in shop.common.v1",
+   "dsl": "=_0 l:ServiceOptions | t:extend\n=_1 o:#50005 | n:service_tier | t:string | p:may be unset",
+   "source": "extend google.protobuf.ServiceOptions {\n  string service_tier = 50005;\n}"
+  },
+  {
+   "title": "EXT MethodOptions",
+   "note": "extend google.protobuf.MethodOptions in shop.common.v1",
+   "dsl": "=_0 l:MethodOptions | t:extend\n=_1 o:#50006 | n:timeout_ms | t:integer <32-bit> | p:may be unset",
+   "source": "extend google.protobuf.MethodOptions {\n  int32 timeout_ms = 50006;\n}"
+  },
+  {
+   "title": "EXT OneofOptions",
+   "note": "extend google.protobuf.OneofOptions in shop.common.v1",
+   "dsl": "=_0 l:OneofOptions | t:extend\n=_1 o:#50007 | n:exclusive_ui | t:yes / no | p:may be unset",
+   "source": "extend google.protobuf.OneofOptions {\n  bool exclusive_ui = 50007;\n}"
+  }
+ ],
+ "changes": [],
+ "format": "Protobuf"
+}

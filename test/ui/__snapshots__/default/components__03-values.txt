@@ -1,0 +1,74 @@
+### components-value-chips--s-01
+<div.sb-case>
+ <div.sb-head><b>Allowed values</><>Chips that wrap under the first value.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>size</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>SMALL</><.lb-tk-e>MEDIUM</><.lb-tk-e>LARGE</></></></>
+
+### components-value-chips--s-02
+<div.sb-case>
+ <div.sb-head><b>Range and length</><>Comparison signs; exclusive bounds use > and <.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>quantity</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-tk-e>≤ 999</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ratio</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>> 0</><.lb-tk-e>< 1</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>3 chars</></></>
+
+### components-value-chips--s-03
+<div.sb-case>
+ <div.sb-head><b>Quotes</><>A string keeps quotes only when it looks like another type.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>version</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>"2"</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>open</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>flag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-c>"true"</></></></>
+
+### components-value-chips--s-04
+<div.sb-case.wide>
+ <div.sb-head><b>Range changed</><>Each bound is its own chip with its own mark.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-del.lb-tk-e>≤ 100</></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-ins.lb-tk-e>≤ 500</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-del.lb-tk-e>≤ 100</><.lb-ins.lb-tk-e>≤ 500</></></>

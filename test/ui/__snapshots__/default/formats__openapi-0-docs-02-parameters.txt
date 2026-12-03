@@ -1,0 +1,63 @@
+### openapi-documentation-parameters--case-01
+<div.sb-case>
+ <div.sb-head><b>Path and query</><>Each group is a section. How a value is written in the URL is shown as an example, not as style / explode keywords.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>petId</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Pet identifier.</></></></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>array[string]</><.lb-tk-o>?status=open,paid</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L5><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>open</><.lb-tk-e>paid</><.lb-tk-e>shipped</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer</><.lb-tk-o>?limit=20</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-tk-e>≤ 100</><.lb-tk-e>Default</><.lb-tk-e>20</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L8><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>page</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Use the cursor parameter.</></></></>
+
+### openapi-documentation-parameters--case-02
+<div.sb-case>
+ <div.sb-head><b>Query styles</><>Repeated keys, space- or pipe-separated lists and nested objects each show the URL they produce.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tag</><.lb-tk-t>array[string]</><.lb-tk-o>?tag=a&tag=b</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ids</><.lb-tk-t>array[integer]</><.lb-tk-o>?ids=1|2|3</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>filter</><.lb-tk-t>object</><.lb-tk-o>?filter[color]=red&filter[size]=s</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>color</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>size</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>q</><.lb-tk-t>string</><.lb-tk-o>sent as is, reserved characters allowed</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### openapi-documentation-parameters--case-03
+<div.sb-case>
+ <div.sb-head><b>Header and cookie</><>Header names keep their case. A JSON-encoded parameter says so and is expanded in place.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Headers</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>X-Request-Id</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>If-Match</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>ETag from the last read.</></></></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Cookies</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>session</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L6 data-key=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L7 data-key=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>where</><.lb-tk-l>Filter</><.lb-tk-o>sent as JSON</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>field</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>op</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L10><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>eq</><.lb-tk-e>lt</><.lb-tk-e>gt</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>value</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>

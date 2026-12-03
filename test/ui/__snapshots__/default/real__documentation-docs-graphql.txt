@@ -1,0 +1,73 @@
+### real-documents-documentation-library-docs-only--documentation
+<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+ <div.av-body>
+  <aside.av-outline>
+   <div.av-sb-head>
+    <div.av-sb-bar>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></></>
+     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+    <div.av-sb-menu role=menu hidden aria-label="View options"></>
+   <div.av-outline-scroll>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+      <div.av-stack.lb-ly>
+       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:queries style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Queries <.av-sb-cnt>(4)</></></>
+       <div.av-o-entry role=treeitem title="QUERY [Book!]!\nbooks" aria-level=2 aria-selected=false data-i=2 data-key=e:g:queries:queries:books style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>books</></>
+       <div.av-o-entry role=treeitem title="QUERY Book\nbook" aria-level=2 aria-selected=false data-i=3 data-key=e:g:queries:queries:book style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>book</></>
+       <div.av-o-entry role=treeitem title="QUERY Author\nauthor" aria-level=2 aria-selected=false data-i=4 data-key=e:g:queries:queries:author style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>author</></>
+       <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
+       <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
+       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</></>
+       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</></>
+       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</></>
+       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</></>
+       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-sb-empty hidden>Nothing here</>
+   <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
+  <main.av-main>
+   <div.av-entry-head></>
+   <div.av-overview>
+    <div.lb-sc.lb-sc-static style=display:none>
+     <div.lb-vp tabindex=0 aria-label=Overview>
+      <div.lb-ly></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-ovt data-facts=1>
+     <div.lb-sc.lb-sc-list>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=15>
+       <div.av-ovt-rows.av-stack.lb-ly>
+        <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
+         <div.av-ov role=gridcell aria-colspan=6>
+          <div.av-ov-kicker>GraphQL · GraphApi 1.0</>
+          <h1>GraphQL schema</>
+          <div.av-ov-stats>
+           <div.av-ov-stat><b>4</><>Queries</></>
+           <div.av-ov-stat><b>1</><>Mutations</></>
+           <div.av-ov-stat><b>0</><>Subscriptions</></>
+           <div.av-ov-stat><b>5</><>Types</></>
+        <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</></>
+        <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:queries:queries:author style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open author" href=# data-entry=queries:author>author</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Author>Author</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=7 data-i=6 data-key=e:g:queries:queries:search style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open search" href=# data-entry=queries:search>search</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[SearchResult!]!">[SearchResult!]!</><.av-ovt-qs role=gridcell title="text (required)"><.av-ovt-q.av-ovt-req title=required>text<i aria-label=required>*</></></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=8 data-i=7 data-key=g:g:mutations style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Mutations</><.av-ovt-n>1</></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=9 data-i=8 data-key=e:g:mutations:mutations:addBook style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open addBook" href=# data-entry=mutations:addBook>addBook</></>< role=gridcell><.av-sb-m.av-tok-mutation title=mutation>MUT</></><.av-ovt-path role=gridcell title="Book!">Book!</><.av-ovt-qs role=gridcell title="input (required)"><.av-ovt-q.av-ovt-req title=required>input<i aria-label=required>*</></></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=10 data-i=9 data-key=g:types style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Types</><.av-ovt-n>5</></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=11 data-i=10 data-key=e:types:type:objects/Author style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Author" href=# data-entry=type:objects/Author>Author</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=12 data-i=11 data-key=e:types:type:objects/Book style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Book" href=# data-entry=type:objects/Book>Book</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=13 data-i=12 data-key=e:types:type:inputObjects/BookInput style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open BookInput" href=# data-entry=type:inputObjects/BookInput>BookInput</></>< role=gridcell><.av-sb-m.av-tok-kind title="input type">INPUT</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=14 data-i=13 data-key=e:types:type:enums/Genre style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Genre" href=# data-entry=type:enums/Genre>Genre</></>< role=gridcell><.av-sb-m.av-tok-kind title=enum>ENUM</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=15 data-i=14 data-key=e:types:type:unions/SearchResult style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open SearchResult" href=# data-entry=type:unions/SearchResult>SearchResult</></>< role=gridcell><.av-sb-m.av-tok-kind title=union>UNION</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry style=display:none>
+    <div.av-lines-in></>
+   <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
+  <div.av-stackpane aria-label=Entries></>

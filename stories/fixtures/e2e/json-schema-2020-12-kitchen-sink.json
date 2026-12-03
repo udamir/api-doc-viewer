@@ -1,0 +1,141 @@
+{
+ "family": "json-schema",
+ "version": "2020-12",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every 2020-12 keyword a reader sees: prefixItems with items false (a closed tuple) and items as the schema of the rest, $dynamicAnchor / $dynamicRef, contains with minContains / maxContains, unevaluatedItems, unevaluatedProperties, dependentRequired, dependentSchemas, propertyNames, if / then / else, contentMediaType / contentEncoding / contentSchema, deprecated, readOnly, $comment, boolean schemas, oneOf, anyOf, allOf (merged), not, and a $ref whose sibling description applies.",
+ "covers": [
+  "prefixItems",
+  "items (rest)",
+  "items false",
+  "$dynamicRef",
+  "$dynamicAnchor",
+  "$defs",
+  "contains",
+  "minContains",
+  "maxContains",
+  "uniqueItems",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "dependentRequired",
+  "dependentSchemas",
+  "propertyNames",
+  "if / then / else",
+  "contentMediaType",
+  "contentEncoding",
+  "contentSchema",
+  "deprecated",
+  "readOnly",
+  "$comment",
+  "boolean schemas",
+  "oneOf",
+  "anyOf",
+  "allOf",
+  "not",
+  "const",
+  "enum",
+  "default",
+  "examples",
+  "exclusiveMinimum",
+  "multipleOf",
+  "type list",
+  "format",
+  "$ref with siblings"
+ ],
+ "labels": null,
+ "entries": 15,
+ "docs": [
+  {
+   "title": "ROOT Shipment",
+   "note": "",
+   "dsl": "=_0 l:Shipment\n=_1 q:A shipment, with the keywords 2020-12 changed or added: prefixItems with items as the rest, $dynamicRef / $dynamicAnchor, and format as an annotation.\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:route | l:Route | P:Required\n=_2 n:origin | l:Point | t:array[2] | P:Required\n=_3 q:Where the shipment starts (a sibling of $ref, applied).\n=_3 o:#0 | n:latitude | t:number\n=_4 h:Range | e:≥ -90 | e:≤ 90\n=_3 o:#1 | n:longitude | t:number\n=_4 h:Range | e:≥ -180 | e:≤ 180\n=_3 o:No more items\n=_2 n:stops | t:array[Point array[2]] | P:Required\n=_3 h:Size | x:1 to 20 items\n=_3 o:#0 | n:latitude | t:number\n=_4 h:Range | e:≥ -90 | e:≤ 90\n=_3 o:#1 | n:longitude | t:number\n=_4 h:Range | e:≥ -180 | e:≤ 180\n=_3 o:No more items\n=_2 n:eta | t:string <date and time>\n=_2 n:window | t:string <duration>\n=_3 h:Examples | c:PT2H\n=_2 n:deliveredAt | t:string <date and time> or null\n=_2 n:priority | t:string or integer or null\n=_3 h:Allowed | e:low | e:1 | e:null",
+   "source": "$schema: https://json-schema.org/draft/2020-12/schema\n$id: https://example.com/schemas/shipment.json\ntitle: Shipment\ndescription: \"A shipment, with the keywords 2020-12 changed or added: prefixItems with items as the rest, $dynamicRef / $dynamicAnchor, and format as an annotation.\"\ntype: object\nrequired:\n  - id\n  - route\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  route:\n    $ref: \"#/$defs/Route\"\n$defs:\n  Route:\n    type: object\n    required:\n      - origin\n      - stops\n    properties:\n      origin:\n        $ref: \"#/$defs/Point\"\n        description: Where the shipment starts (a sibling of $ref, applied).\n      stops:\n        type: array\n        minItems: 1\n        maxItems: 20\n        items:\n          $ref: \"#/$defs/Point\"\n      eta:\n        type: string\n        format: date-time\n      window:\n        type: string\n        format: duration\n        examples:\n          - PT2H\n      deliveredAt:\n        type:\n          - string\n          - \"null\"\n        format: date-time\n      priority:\n        enum:\n          - low\n          - 1\n          - null\n  Point:\n    title: Point\n    type: array\n    prefixItems:\n      - type: number\n        title: latitude\n        minimum: -90\n        maximum: 90\n      - type: number\n        title: longitude\n        minimum: -180\n        maximum: 180\n    items: false"
+  },
+  {
+   "title": "DEF Route",
+   "note": "",
+   "dsl": "=_0 l:Route\n=_1 n:origin | l:Point | t:array[2] | P:Required\n=_2 q:Where the shipment starts (a sibling of $ref, applied).\n=_2 o:#0 | n:latitude | t:number\n=_3 h:Range | e:≥ -90 | e:≤ 90\n=_2 o:#1 | n:longitude | t:number\n=_3 h:Range | e:≥ -180 | e:≤ 180\n=_2 o:No more items\n=_1 n:stops | t:array[Point array[2]] | P:Required\n=_2 h:Size | x:1 to 20 items\n=_2 o:#0 | n:latitude | t:number\n=_3 h:Range | e:≥ -90 | e:≤ 90\n=_2 o:#1 | n:longitude | t:number\n=_3 h:Range | e:≥ -180 | e:≤ 180\n=_2 o:No more items\n=_1 n:eta | t:string <date and time>\n=_1 n:window | t:string <duration>\n=_2 h:Examples | c:PT2H\n=_1 n:deliveredAt | t:string <date and time> or null\n=_1 n:priority | t:string or integer or null\n=_2 h:Allowed | e:low | e:1 | e:null",
+   "source": "type: object\nrequired:\n  - origin\n  - stops\nproperties:\n  origin:\n    $ref: \"#/$defs/Point\"\n    description: Where the shipment starts (a sibling of $ref, applied).\n  stops:\n    type: array\n    minItems: 1\n    maxItems: 20\n    items:\n      $ref: \"#/$defs/Point\"\n  eta:\n    type: string\n    format: date-time\n  window:\n    type: string\n    format: duration\n    examples:\n      - PT2H\n  deliveredAt:\n    type:\n      - string\n      - \"null\"\n    format: date-time\n  priority:\n    enum:\n      - low\n      - 1\n      - null"
+  },
+  {
+   "title": "DEF Point",
+   "note": "",
+   "dsl": "=_0 l:Point | t:array[2]\n=_1 o:#0 | n:latitude | t:number\n=_2 h:Range | e:≥ -90 | e:≤ 90\n=_1 o:#1 | n:longitude | t:number\n=_2 h:Range | e:≥ -180 | e:≤ 180\n=_1 o:No more items",
+   "source": "title: Point\ntype: array\nprefixItems:\n  - type: number\n    title: latitude\n    minimum: -90\n    maximum: 90\n  - type: number\n    title: longitude\n    minimum: -180\n    maximum: 180\nitems: false"
+  },
+  {
+   "title": "DEF Reading",
+   "note": "",
+   "dsl": "=_0 l:Reading | t:array[1, then number]\n=_1 q:A timestamp, then any number of values.\n=_1 o:#0 | t:string <date and time>\n=_1 o:Other items: | t:number",
+   "source": "type: array\nprefixItems:\n  - type: string\n    format: date-time\nitems:\n  type: number\ndescription: A timestamp, then any number of values."
+  },
+  {
+   "title": "DEF Tags",
+   "note": "",
+   "dsl": "=_0 l:Tags | t:array[string]\n=_1 h:Size | x:no duplicates\n=_1 h:Must contain | x:exactly 1 item equal to | c:fragile\n=_1 o:No more items",
+   "source": "type: array\nitems:\n  type: string\ncontains:\n  const: fragile\nminContains: 1\nmaxContains: 1\nuniqueItems: true\nunevaluatedItems: false"
+  },
+  {
+   "title": "DEF Tree",
+   "note": "",
+   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive",
+   "source": "$dynamicAnchor: node\ntype: object\nproperties:\n  label:\n    type: string\n  children:\n    type: array\n    items:\n      $dynamicRef: \"#node\""
+  },
+  {
+   "title": "DEF Package",
+   "note": "",
+   "dsl": "=_0 l:Package\n=_1 h:Key names | c:^[a-z][a-zA-Z]*$\n=_1 n:weight | t:number | P:Required\n=_2 h:Range | e:> 0 | e:≤ 1000\n=_2 h:Step | x:multiple of 0.1\n=_1 n:hazard | t:string\n=_2 h:Allowed | e:none | e:flammable | e:toxic\n=_2 h:Default | c:none\n=_1 n:insured | t:yes / no\n=_2 h:Then also | x:insuranceId becomes required\n=_1 n:insuranceId | t:string\n=_1 n:value | t:number\n=_1 n:label | t:string\n=_2 h:Media type | c:application/pdf\n=_1 n:manifest | t:string\n=_2 h:Media type | c:application/json\n=_2 C:Content | t:array[string]\n=_1 N:barcode | t:string | w:Deprecated\n=_2 q:Use label instead.\n=_1 n:notes | t:string or null\n=_2 h:Length | e:≤ 500\n=_1 o:When | n:hazard | o:is | c:toxic\n=_2 n:insured | t:yes / no | P:Required\n=_1 o:Otherwise\n=_2 n:insured | t:yes / no\n=_3 h:Default | c:false\n=_1 o:When | n:insured | o:is present\n=_2 n:value | t:number\n=_3 h:Range | e:≥ 1\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - weight\nproperties:\n  weight:\n    type: number\n    exclusiveMinimum: 0\n    maximum: 1000\n    multipleOf: 0.1\n  hazard:\n    type: string\n    enum:\n      - none\n      - flammable\n      - toxic\n    default: none\n  insured:\n    type: boolean\n  insuranceId:\n    type: string\n  value:\n    type: number\n  label:\n    type: string\n    contentMediaType: application/pdf\n    contentEncoding: base64\n  manifest:\n    type: string\n    contentMediaType: application/json\n    contentSchema:\n      type: array\n      items:\n        type: string\n  barcode:\n    type: string\n    deprecated: true\n    description: Use label instead.\n  notes:\n    type:\n      - string\n      - \"null\"\n    maxLength: 500\n    $comment: Free text.\ndependentRequired:\n  insured:\n    - insuranceId\ndependentSchemas:\n  insured:\n    properties:\n      value:\n        minimum: 1\npropertyNames:\n  pattern: ^[a-z][a-zA-Z]*$\nunevaluatedProperties: false\nif:\n  properties:\n    hazard:\n      const: toxic\n  required:\n    - hazard\nthen:\n  required:\n    - insured\nelse:\n  properties:\n    insured:\n      default: false"
+  },
+  {
+   "title": "DEF Carrier",
+   "note": "",
+   "dsl": "=_0 l:Carrier | t:one of\nT=1 *Road | Air\n[ 0\n=_1 n:plate | t:string\n]\n[ 1\n=_1 n:flight | t:string\n=_2 h:Pattern | c:^[A-Z]{2}\\d{1,4}$ | o:e.g. AB1\n]",
+   "source": "oneOf:\n  - $ref: \"#/$defs/Road\"\n  - $ref: \"#/$defs/Air\""
+  },
+  {
+   "title": "DEF Road",
+   "note": "",
+   "dsl": "=_0 l:Road\n=_1 n:plate | t:string",
+   "source": "title: Road\ntype: object\nproperties:\n  plate:\n    type: string"
+  },
+  {
+   "title": "DEF Air",
+   "note": "",
+   "dsl": "=_0 l:Air\n=_1 n:flight | t:string\n=_2 h:Pattern | c:^[A-Z]{2}\\d{1,4}$ | o:e.g. AB1",
+   "source": "title: Air\ntype: object\nproperties:\n  flight:\n    type: string\n    pattern: ^[A-Z]{2}\\d{1,4}$"
+  },
+  {
+   "title": "DEF Contact",
+   "note": "",
+   "dsl": "=_0 l:Contact | t:any of\nT=1 *string <email address> | string <URL>",
+   "source": "anyOf:\n  - type: string\n    format: email\n  - type: string\n    format: uri"
+  },
+  {
+   "title": "DEF Tracked",
+   "note": "",
+   "dsl": "=_0 l:Tracked | t:combined from | l:Road | t:and | l:Tracking\n=_1 n:plate | t:string | o:from Road\n=_1 n:trackingId | t:string | o:from Tracking",
+   "source": "allOf:\n  - $ref: \"#/$defs/Road\"\n  - title: Tracking\n    properties:\n      trackingId:\n        type: string"
+  },
+  {
+   "title": "DEF NotEmpty",
+   "note": "",
+   "dsl": "=_0 l:NotEmpty | t:string\n=_1 h:Must not be | c:\"\"",
+   "source": "type: string\nnot:\n  const: \"\""
+  },
+  {
+   "title": "DEF Anything",
+   "note": "",
+   "dsl": "=_0 l:Anything | t:any value",
+   "source": "true"
+  },
+  {
+   "title": "DEF Nothing",
+   "note": "",
+   "dsl": "=_0 l:Nothing | t:nothing allowed",
+   "source": "false"
+  }
+ ],
+ "changes": [],
+ "format": "JSON Schema"
+}

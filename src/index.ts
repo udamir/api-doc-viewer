@@ -1,0 +1,78 @@
+import './dom/styles.css'
+import './lines/lines.css'
+
+// ---- the session: parse, normalize, compare, outlines, lines sources, pointers, examples (headless) -----------------------
+export { createSession, SessionError } from './session/session'
+export type {
+  EntryExamples,
+  EntryFacts,
+  EntryInfo,
+  LinesSourceHooks,
+  Located,
+  Mode,
+  Resolution,
+  Session,
+  SessionEvents,
+  SessionInfo,
+  SessionInput,
+  SessionOptions,
+  SessionState,
+} from './session/session'
+
+// ---- the shells: the main viewer (layout axes), the embed by JSON pointer, the custom element ------------------------------
+export { createViewer } from './dom/viewer'
+export type {
+  ExamplesAt,
+  Layout,
+  Pane,
+  Theme,
+  Viewer,
+  ViewerEvents,
+  ViewerInfo,
+  ViewerMode,
+  ViewerOptions,
+  ViewerState,
+  ViewerStats,
+} from './dom/viewer'
+export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
+export { ApiViewerElement, defineApiViewer } from './dom/element'
+
+// ---- components: the navigation sidebar, the examples block ----------------------------------------------------------------
+export {
+  createSidebar,
+  type Sidebar,
+  type SidebarEvents,
+  type SidebarFilter,
+  type SidebarFilterState,
+  type SidebarOptions,
+  type SidebarStatus,
+} from './dom/sidebar'
+export { createExamples, type ExamplesBlock, type ExamplesEvents, type ExamplesOptions } from './dom/examples'
+export { pairExamples, type ExamplePair } from './lines/examples'
+export { generateExample, generateProtoExample, type GenerateExampleOptions } from './core/generate'
+
+// ---- change types: severity order (the order of `Counts`) and labels ------------------------------------------------------
+export { DIFF_LABEL, DIFF_TYPES } from './core/diff-types'
+
+// ---- formats --------------------------------------------------------------------------------------------------------------
+export { detectFormat, UnsupportedDocumentError } from './formats/registry'
+
+// ---- types a host meets: inputs, outline, entries, changes, problems -------------------------------------------------------
+export type {
+  ApiInput,
+  Badge,
+  ChangeGroup,
+  Counts,
+  DiffSummary,
+  DiffType,
+  EntryRef,
+  EntrySummary,
+  FormatId,
+  Group,
+  Outline,
+  Problem,
+  SchemaShape,
+} from './core/types'
+
+// ---- the line renderer: a lines view of lines or of a source; its style ------------------------------------------------------
+export * from './lines/index'

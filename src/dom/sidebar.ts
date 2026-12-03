@@ -1,0 +1,939 @@
+/**
+ * The navigation sidebar: a document's outline as a folder tree. On top a search field and, beside it, in a comparison a
+ * filter button that opens the change filters and a "⋯" button that opens the view options menu (the grouping: Tags,
+ * Paths or Flat; AsyncAPI Kinds, Channels or Flat; the other formats their own grouping or Flat); then the tree as a virtual list on the component's own scroller: its first row
+ * the overview (the version label of the mode, `before → after` in a comparison, and the document's own change), then
+ * the folders and entries. Fed by a session; mountable on its own (`createSidebar`) or as the main shell's outline (same DOM:
+ * `aside.av-outline`).
+ */
+import { ClickGuard } from '../lines/click-guard'
+import { HeightIndex } from '../core/heights'
+import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
+import type { DiffType, EntryRef, Outline } from '../core/types'
+import { type Mode, type Session, versionLabel } from '../session/session'
+import { esc } from './html'
+import {
+  buildTree,
+  defaultOpen,
+  DEFAULT_FILTER,
+  filterActive,
+  filterNarrows,
+  type Filtered,
+  filterTree,
+  flatten,
+  foldersOf,
+  type Leaf,
+  type Row,
+  type SidebarFilter,
+  type SidebarStatus,
+  type SidebarTree,
+  topOf,
+} from './sidebar-tree'
+import { distinctOf } from './viewer/filters'
+import { VirtualList } from './virtual-list'
+
+export type Theme = 'light' | 'dark' | 'system'
+export type { SidebarFilter, SidebarStatus }
+
+export interface SidebarOptions {
+  session: Session
+  /** the document listed (default: the session's default mode, again on every reload) */
+  mode?: Mode
+  /**
+   * OpenAPI 'tag' (default), 'path' or 'flat'; AsyncAPI 'kind' (default), 'channel' or 'flat'; GraphQL 'kind' (default) or
+   * 'flat'; Protobuf 'service' (default) or 'flat'. 'flat': no folders, one section per kind of entry (Endpoints, Webhooks,
+   * Schemas…), each sorted (paths by path then method, the rest by title). JSON Schema has one grouping.
+   */
+  grouping?: string
+  /** a comparison's change filters (default: changed only, every status and change type) */
+  filter?: Partial<SidebarFilter>
+  /** list only what a client calls (operations, rpcs, root fields, files) */
+  hideSchemas?: boolean
+  /** the selected entry (undefined: the overview, the tree's first row) */
+  selected?: string
+  /** standalone only: the theme of its own root */
+  theme?: Theme
+}
+
+/** the sidebar's search, grouping and change filters, as the `filter` event gives them */
+export interface SidebarFilterState extends SidebarFilter {
+  query: string
+  grouping: string
+}
+
+export interface SidebarEvents {
+  /**
+   * an entry was picked (click, Enter, Space); `entry` undefined: the overview row (`ref` is then the
+   * document's own entry when the format has one: OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`)
+   */
+  select: { entry: string | undefined; ref: EntryRef | undefined }
+  /** the reader changed the search, the grouping or the change filters */
+  filter: SidebarFilterState
+}
+
+export interface Sidebar {
+  readonly root: HTMLElement
+  /** the grouping in use ('tag', 'path', 'kind', 'channel', 'service', 'flat', or the outline's own for JSON Schema) */
+  readonly grouping: string
+  /** the change filters in use (a copy) */
+  readonly filter: SidebarFilter
+  /** mark an entry as selected and open its folders (undefined: the overview) */
+  select(entry: string | undefined): void
+  setMode(mode: Mode): void
+  setGrouping(grouping: string): void
+  /** set some of the change filters (the others stay); no `filter` event */
+  setFilter(filter: Partial<SidebarFilter>): void
+  setHideSchemas(hide: boolean): void
+  setTheme(theme: Theme): void
+  focusSearch(select?: boolean): void
+  /** draw again from the session (its outline, the summary) */
+  refresh(): void
+  on<E extends keyof SidebarEvents>(event: E, cb: (e: SidebarEvents[E]) => void): () => void
+  destroy(): void
+}
+
+/** row height, px */
+const ROW_H = 26
+const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
+
+const ICON = {
+  chevron:
+    '<svg class="av-sb-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
+  search:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+  filter:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>',
+  more: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
+  overview:
+    '<svg class="av-sb-oi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
+  check:
+    '<svg class="av-sb-ck" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  folder:
+    '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>',
+  folderOpen:
+    '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5V6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h7.8A1.5 1.5 0 0 1 20 8.7V10"/><path d="M3 18.5l2.6-7.4A1.5 1.5 0 0 1 7 10h14l-2.8 8.9a1.5 1.5 0 0 1-1.4 1.1H4.5A1.5 1.5 0 0 1 3 18.5z"/></svg>',
+}
+
+const HTML = `<div class="av-sb-head">
+          <div class="av-sb-bar"><div class="av-sb-search">${ICON.search}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Search entries" placeholder="Search"></div><button type="button" class="av-sb-btn av-sb-filter" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter changes" title="Filter changes" hidden>${ICON.filter}</button><button type="button" class="av-sb-btn av-sb-more" aria-haspopup="menu" aria-expanded="false" aria-label="View options" title="View options" hidden>${ICON.more}</button></div>
+          <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
+          <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
+        </div>
+        <div class="av-outline-scroll"></div>
+        <div class="av-sb-empty" hidden></div>`
+
+let uid = 0
+
+/** the one change mark of an entry: a severity dot (changed), an outlined ADDED / REMOVED badge */
+function markHtml(l: Leaf, severities: readonly DiffType[]): string {
+  if (l.status === 'added' || l.status === 'removed') return `<span class="av-sb-st av-sb-${l.status}">${STATUS_LABEL[l.status]}</span>`
+  if (l.status === 'changed') {
+    const t = topOf(l, severities) ?? 'unclassified'
+    return `<span class="av-dot av-sb-dot av-t-${t}" title="${DIFF_LABEL[t]}"></span>`
+  }
+  return ''
+}
+
+/**
+ * The sidebar as a part (the main shell drives it: `renderHead` and `build` in its own order, no session listener)
+ * or standalone (`createSidebar`: it follows the session itself).
+ */
+export class SidebarPart implements Sidebar {
+  readonly root: HTMLElement
+  private session: Session
+  private mode: Mode | undefined
+  private fixedMode: boolean
+  private hideSchemas: boolean
+  private query = ''
+  private flt: SidebarFilter
+  private group: string
+  private open = new Map<string, boolean>()
+  private selected: string | undefined
+  /** an entry to reveal at the next build (its folders opened, scrolled into view) */
+  private toReveal: string | undefined
+  /** the overview row to reveal at the next build (the overview was selected) */
+  private revealOverview = false
+  private tree: SidebarTree | undefined
+  private treeKey: unknown[] = []
+  private filtered: Filtered = { roots: [], loose: [] }
+  private filteredKey = ''
+  private rows: Row[] = []
+  /** the keyboard cursor (a row index) */
+  private cur = -1
+  private heights = new HeightIndex()
+  private list: VirtualList
+  private vp: HTMLElement
+  private listeners = new Map<string, Set<(e: any) => void>>()
+  private off: (() => void)[] = []
+  private searchEl: HTMLInputElement
+  private moreBtn: HTMLButtonElement
+  private menuEl: HTMLElement
+  private filterBtn: HTMLButtonElement
+  private popEl: HTMLElement
+  private emptyEl: HTMLElement
+  private standalone: HTMLElement | undefined
+  private uid = `av-sb-${++uid}`
+
+  constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
+    this.session = o.session
+    this.mode = o.mode
+    this.fixedMode = !!o.mode
+    this.hideSchemas = !!o.hideSchemas
+    this.group = o.grouping ?? ''
+    this.flt = {
+      changedOnly: o.filter?.changedOnly ?? true,
+      statuses: [...(o.filter?.statuses ?? [])],
+      severities: [...(o.filter?.severities ?? [])],
+    }
+    this.selected = o.selected
+    this.toReveal = o.selected
+    this.root = document.createElement('aside')
+    this.root.className = 'av-outline'
+    this.root.innerHTML = HTML
+    // alone on a page: the host is a root of its own (tokens, theme)
+    if (!managed && !host.closest('.av-root')) {
+      this.standalone = host
+      host.classList.add('av-root', 'av-sidebar-root')
+      this.setTheme(o.theme ?? 'system')
+    }
+    host.prepend(this.root)
+    const $ = <T extends HTMLElement>(sel: string) => this.root.querySelector(sel) as T
+    this.searchEl = $<HTMLInputElement>('.av-search')
+    this.moreBtn = $<HTMLButtonElement>('.av-sb-more')
+    this.menuEl = $('.av-sb-menu')
+    this.menuEl.id = `${this.uid}-menu`
+    this.moreBtn.setAttribute('aria-controls', this.menuEl.id)
+    this.filterBtn = $<HTMLButtonElement>('.av-sb-filter')
+    this.popEl = $('.av-sb-pop')
+    this.popEl.id = `${this.uid}-pop`
+    this.filterBtn.setAttribute('aria-controls', this.popEl.id)
+    this.emptyEl = $('.av-sb-empty')
+    const scroller = $('.av-outline-scroll')
+    this.list = new VirtualList({
+      host: scroller,
+      label: 'Entries',
+      keys: false,
+      heights: () => this.heights,
+      count: () => this.rows.length,
+      keyOf: (i) => this.rows[i]!.key,
+      render: (el, i) => this.renderRow(el, i),
+      overscanPx: 8 * ROW_H,
+    })
+    this.vp = this.list.sc.viewport
+    this.vp.setAttribute('role', 'tree')
+    this.wire()
+    if (!managed) {
+      this.off.push(
+        this.session.on('ready', () => {
+          if (!this.fixedMode) this.mode = undefined
+          this.group = o.grouping ?? ''
+          this.open.clear()
+          this.cur = -1
+          this.refresh()
+        }),
+        this.session.on('loading', () => this.refresh()),
+        this.session.on('destroy', () => this.refresh()),
+      )
+      this.refresh()
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- state
+
+  get grouping(): string {
+    return this.tree?.grouping ?? this.group
+  }
+
+  get filter(): SidebarFilter {
+    return { changedOnly: this.flt.changedOnly, statuses: [...this.flt.statuses], severities: [...this.flt.severities] }
+  }
+
+  private get currentMode(): Mode {
+    return this.mode ?? this.session.defaultMode()
+  }
+
+  private outline(): Outline | undefined {
+    return this.session.outline(this.currentMode)
+  }
+
+  private diffUi(): boolean {
+    return this.currentMode === 'diff' && !!this.session.info?.summary
+  }
+
+  private emit<E extends keyof SidebarEvents>(e: E, v: SidebarEvents[E]) {
+    for (const cb of [...(this.listeners.get(e) ?? [])]) cb(v)
+  }
+
+  private emitFilter() {
+    this.emit('filter', { query: this.query, grouping: this.grouping, ...this.filter })
+  }
+
+  // ---------------------------------------------------------------------------------------------- events
+
+  private wire() {
+    // the view options: a menu button beside the search field (the grouping; later more view options)
+    this.moreBtn.addEventListener('click', () => (this.menuEl.hidden ? this.openMenu() : this.closeMenu(true)))
+    this.moreBtn.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp') return
+      ev.preventDefault()
+      this.openMenu(ev.key === 'ArrowUp' ? 'last' : 'checked')
+    })
+    this.menuEl.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-g]')
+      if (b) this.chooseGrouping(b.dataset.g!)
+    })
+    this.menuEl.addEventListener('keydown', (ev) => this.onMenuKey(ev))
+    // a click on the field's frame or icon goes to the input
+    this.root.querySelector('.av-sb-search')!.addEventListener('mousedown', (ev) => {
+      const t = ev.target as Element
+      if (t === this.searchEl) return
+      ev.preventDefault()
+      this.searchEl.focus()
+    })
+    this.searchEl.addEventListener('input', () => {
+      this.query = this.searchEl.value
+      this.cur = -1
+      this.build()
+      this.list.sc.scrollTo(0)
+      this.emitFilter()
+    })
+    this.searchEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        if (this.query) this.setQuery('')
+        else this.searchEl.blur()
+      } else if (ev.key === 'ArrowDown') {
+        ev.preventDefault()
+        if (!this.rows.length) return
+        this.vp.focus()
+        this.moveTo(this.cur >= 0 ? this.cur : 0)
+      } else if (ev.key === 'Enter') {
+        ev.preventDefault()
+        const first = this.rows.findIndex((r) => r.k === 'leaf')
+        if (first >= 0) {
+          this.cur = first
+          this.activate(first)
+        }
+      }
+    })
+    // the tree: a click picks, the keys move the cursor (the scroller's own keys are off)
+    const guard = new ClickGuard(this.vp)
+    this.vp.addEventListener('click', (ev) => {
+      // selecting text over a row picks nothing and opens or closes no folder
+      if (!guard.allow(ev)) return
+      const el = (ev.target as HTMLElement).closest<HTMLElement>('[data-i]')
+      if (!el || !this.vp.contains(el)) return
+      this.cur = Number(el.dataset.i)
+      this.markCur()
+      this.activate(this.cur)
+    })
+    this.vp.addEventListener('keydown', (ev) => this.onTreeKey(ev))
+    // no redraw on focus: a click focuses the tree between mousedown and click, and must find its row in place
+    this.vp.addEventListener('focus', () => {
+      if (this.cur < 0 && this.rows.length) {
+        const sel = this.overviewSelected()
+          ? this.rows.findIndex((r) => r.k === 'overview')
+          : this.rows.findIndex((r) => r.k === 'leaf' && r.l.id === this.selected)
+        this.cur = sel >= 0 ? sel : 0
+      }
+      this.markCur()
+    })
+    this.vp.addEventListener('blur', () => this.markCur())
+    // `/` from anywhere in the sidebar (the main viewer listens on its whole root)
+    this.root.addEventListener('keydown', (ev) => {
+      if (ev.key === '/' && !ev.defaultPrevented && !(ev.target as HTMLElement).matches('input, textarea, select')) {
+        ev.preventDefault()
+        this.focusSearch()
+      }
+    })
+    // the change filters
+    this.filterBtn.addEventListener('click', () => (this.popEl.hidden ? this.openPop() : this.closePop(true)))
+    this.popEl.addEventListener('change', (ev) => {
+      const t = ev.target as HTMLInputElement
+      const f = this.flt
+      if (t.name === 'only') f.changedOnly = t.checked
+      else if (t.name === 'status') f.statuses = toggled(f.statuses, t.value as 'added', t.checked, ['added', 'removed', 'changed'])
+      else if (t.name === 'severity') f.severities = toggled(f.severities, t.value as DiffType, t.checked, DIFF_TYPES)
+      this.afterFilter()
+    })
+    this.popEl.addEventListener('click', (ev) => {
+      if (!(ev.target as HTMLElement).closest('.av-sb-reset')) return
+      this.flt = { ...DEFAULT_FILTER, statuses: [], severities: [] }
+      this.afterFilter()
+      this.popEl.querySelector<HTMLElement>('input')?.focus()
+    })
+    this.popEl.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') {
+        ev.preventDefault()
+        ev.stopPropagation()
+        this.closePop(true)
+      } else if (ev.key === 'Tab') {
+        // the focus stays in the dialog while it is open
+        const items = [...this.popEl.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
+        const i = items.indexOf(document.activeElement as HTMLElement)
+        if (ev.shiftKey && i <= 0) {
+          ev.preventDefault()
+          items.at(-1)?.focus()
+        } else if (!ev.shiftKey && i === items.length - 1) {
+          ev.preventDefault()
+          items[0]?.focus()
+        }
+      }
+    })
+  }
+
+  private onOutside = (ev: Event) => {
+    const t = ev.target as Node
+    if (!this.popEl.contains(t) && !this.filterBtn.contains(t)) this.closePop(false)
+  }
+
+  private openPop() {
+    this.closeMenu(false)
+    this.popEl.hidden = false
+    this.filterBtn.setAttribute('aria-expanded', 'true')
+    this.drawPop()
+    document.addEventListener('mousedown', this.onOutside, true)
+    this.popEl.querySelector<HTMLElement>('input')?.focus()
+  }
+
+  private closePop(focusButton: boolean) {
+    if (this.popEl.hidden) return
+    this.popEl.hidden = true
+    this.filterBtn.setAttribute('aria-expanded', 'false')
+    document.removeEventListener('mousedown', this.onOutside, true)
+    if (focusButton) this.filterBtn.focus()
+  }
+
+  // ---------------------------------------------------------------------------------------------- the view options menu
+
+  private menuItems(): HTMLElement[] {
+    return [...this.menuEl.querySelectorAll<HTMLElement>('[role^="menuitem"]')]
+  }
+
+  private onMenuOutside = (ev: Event) => {
+    const t = ev.target as Node
+    if (!this.menuEl.contains(t) && !this.moreBtn.contains(t)) this.closeMenu(false)
+  }
+
+  /** open the menu, the focus on its checked item (or its first, or its last) */
+  private openMenu(at: 'checked' | 'first' | 'last' = 'checked') {
+    this.closePop(false)
+    this.menuEl.hidden = false
+    this.moreBtn.setAttribute('aria-expanded', 'true')
+    this.drawMenu()
+    document.addEventListener('mousedown', this.onMenuOutside, true)
+    const items = this.menuItems()
+    const el =
+      at === 'last' ? items.at(-1) : at === 'first' ? items[0] : (items.find((x) => x.getAttribute('aria-checked') === 'true') ?? items[0])
+    el?.focus()
+  }
+
+  private closeMenu(focusButton: boolean) {
+    if (this.menuEl.hidden) return
+    this.menuEl.hidden = true
+    // drawn again when it opens (its checked item is the grouping then)
+    this.menuEl.innerHTML = ''
+    this.moreBtn.setAttribute('aria-expanded', 'false')
+    document.removeEventListener('mousedown', this.onMenuOutside, true)
+    if (focusButton) this.moreBtn.focus()
+  }
+
+  /** the menu's items: the groupings as radio items */
+  private drawMenu() {
+    const tree = this.tree
+    const gs = tree?.groupings ?? []
+    this.menuEl.innerHTML = `<div role="group" aria-labelledby="${this.uid}-mg"><div class="av-sb-pop-h" id="${this.uid}-mg">Group by</div>${gs
+      .map(
+        (g) =>
+          `<button type="button" role="menuitemradio" class="av-sb-mi" data-g="${g.id}" aria-checked="${g.id === tree!.grouping}" tabindex="-1">${ICON.check}<span>${esc(g.label)}</span></button>`,
+      )
+      .join('')}</div>`
+  }
+
+  private chooseGrouping(g: string) {
+    this.closeMenu(true)
+    if (g === this.grouping) return
+    this.setGrouping(g)
+    this.emitFilter()
+  }
+
+  /** the menu's keys: ↑ ↓ Home End move, Enter / Space choose, Esc closes, Tab leaves */
+  private onMenuKey(ev: KeyboardEvent) {
+    const items = this.menuItems()
+    const i = items.indexOf(document.activeElement as HTMLElement)
+    const go = (k: number) => items[(k + items.length) % items.length]?.focus()
+    switch (ev.key) {
+      case 'ArrowDown':
+        go(i + 1)
+        break
+      case 'ArrowUp':
+        go(i < 0 ? items.length - 1 : i - 1)
+        break
+      case 'Home':
+        go(0)
+        break
+      case 'End':
+        go(items.length - 1)
+        break
+      case 'Enter':
+      case ' ': {
+        const g = items[i]?.dataset.g
+        if (g) this.chooseGrouping(g)
+        break
+      }
+      case 'Escape':
+        ev.stopPropagation()
+        this.closeMenu(true)
+        break
+      case 'Tab':
+        this.closeMenu(false)
+        return
+      default:
+        return
+    }
+    ev.preventDefault()
+  }
+
+  private afterFilter() {
+    this.cur = -1
+    this.renderHead()
+    this.build()
+    this.emitFilter()
+  }
+
+  private onTreeKey(ev: KeyboardEvent) {
+    if (ev.altKey || ev.ctrlKey || ev.metaKey) return
+    const r = this.rows[this.cur]
+    const page = Math.max(1, Math.floor(this.list.sc.view / ROW_H) - 1)
+    switch (ev.key) {
+      case 'ArrowDown':
+        this.moveTo(this.cur + 1)
+        break
+      case 'ArrowUp':
+        if (this.cur <= 0) this.focusSearch()
+        else this.moveTo(this.cur - 1)
+        break
+      case 'PageDown':
+        this.moveTo(this.cur + page)
+        break
+      case 'PageUp':
+        this.moveTo(this.cur - page)
+        break
+      case 'Home':
+        this.moveTo(0)
+        break
+      case 'End':
+        this.moveTo(this.rows.length - 1)
+        break
+      case 'ArrowRight':
+        if (r?.k === 'folder') {
+          if (!r.open) this.setOpen(r.n.f.id, true)
+          else this.moveTo(this.cur + 1)
+        }
+        break
+      case 'ArrowLeft':
+        if (r?.k === 'folder' && r.open) this.setOpen(r.n.f.id, false)
+        else if (r)
+          for (let i = this.cur - 1; i >= 0; i--)
+            if (this.rows[i]!.k === 'folder' && this.rows[i]!.depth < r.depth) {
+              this.moveTo(i)
+              break
+            }
+        break
+      case 'Enter':
+      case ' ':
+        if (r) this.activate(this.cur)
+        break
+      case 'Escape':
+        if (this.query) this.setQuery('')
+        this.focusSearch()
+        break
+      default:
+        return
+    }
+    ev.preventDefault()
+  }
+
+  /** a row picked: a folder opens or closes, an entry is selected */
+  private activate(i: number) {
+    const r = this.rows[i]
+    if (!r) return
+    if (r.k === 'overview') this.pick(undefined)
+    else if (r.k === 'folder') this.setOpen(r.n.f.id, !r.open)
+    else this.pick(r.l.id)
+  }
+
+  private pick(id: string | undefined) {
+    const ref = id === undefined ? this.tree?.overview?.e : this.tree?.all.find((l) => l.id === id)?.e
+    this.emit('select', { entry: id, ref })
+  }
+
+  private setOpen(id: string, open: boolean) {
+    this.open.set(id, open)
+    this.build()
+  }
+
+  private setQuery(q: string) {
+    this.query = q
+    this.searchEl.value = q
+    this.cur = -1
+    this.build()
+    this.emitFilter()
+  }
+
+  private moveTo(i: number) {
+    if (!this.rows.length) return
+    this.cur = Math.max(0, Math.min(this.rows.length - 1, i))
+    const y = this.cur * ROW_H
+    this.list.sc.reveal(y, y + ROW_H, 'nearest')
+    this.list.sc.flush()
+    this.markCur()
+  }
+
+  /** the keyboard cursor: a ring on its row while the tree has the focus (aria-activedescendant) */
+  private markCur() {
+    const focus = document.activeElement === this.vp
+    for (const el of this.list.stack.children) {
+      const on = focus && Number((el as HTMLElement).dataset.i) === this.cur
+      el.classList.toggle('av-sb-cur', on)
+    }
+    if (focus && this.cur >= 0) this.vp.setAttribute('aria-activedescendant', `${this.uid}-${this.cur}`)
+    else this.vp.removeAttribute('aria-activedescendant')
+  }
+
+  // ---------------------------------------------------------------------------------------------- drawing
+
+  /** the tree of the outline drawn, built again when the outline, the grouping, the summary or hidden schemas change */
+  private currentTree(): SidebarTree | undefined {
+    const o = this.outline()
+    if (!o) return (this.tree = undefined)
+    const summaries = this.diffUi() ? this.session.info?.summary?.entries : undefined
+    const key = [o, this.group, summaries, this.hideSchemas]
+    if (!this.tree || key.some((k, i) => k !== this.treeKey[i])) {
+      this.tree = buildTree({ outline: o, summaries, grouping: this.group, hideSchemas: this.hideSchemas })
+      this.treeKey = key
+      this.filteredKey = ''
+    }
+    return this.tree
+  }
+
+  private overviewKey: unknown[] = []
+  private overviewFiltered: Filtered | undefined
+
+  /**
+   * @internal the tree as the overview's table lists it: the grouping and the change filters in use (a comparison),
+   * the search left out
+   */
+  overviewTree(): Filtered | undefined {
+    const tree = this.currentTree()
+    if (!tree) return undefined
+    const diff = this.diffUi()
+    const key = [tree, diff, this.flt.changedOnly, `${this.flt.statuses}`, `${this.flt.severities}`]
+    if (!this.overviewFiltered || key.some((k, i) => k !== this.overviewKey[i])) {
+      this.overviewFiltered = filterTree(tree, '', diff ? this.flt : undefined)
+      this.overviewKey = key
+    }
+    return this.overviewFiltered
+  }
+
+  /** the head: the search's placeholder, the view options button, the filter button */
+  renderHead(): void {
+    const tree = this.currentTree()
+    const diff = this.diffUi()
+    // the view options: offered while there is a choice (two groupings or more)
+    const gs = tree?.groupings ?? []
+    this.moreBtn.hidden = gs.length < 2
+    if (this.moreBtn.hidden) this.closeMenu(false)
+    else if (!this.menuEl.hidden) this.drawMenu()
+    this.searchEl.placeholder = tree ? `Search ${tree.count.toLocaleString('en-US')} ${tree.noun}` : 'Search'
+    if (document.activeElement !== this.searchEl && this.searchEl.value !== this.query) this.searchEl.value = this.query
+    this.filterBtn.hidden = !diff
+    this.filterBtn.classList.toggle('av-sb-on', diff && filterActive(this.flt))
+    if (!diff) this.closePop(false)
+    else if (!this.popEl.hidden) this.drawPop()
+  }
+
+  private overviewSelected(): boolean {
+    return this.selected === undefined || (!!this.tree?.overview && this.selected === this.tree.overview.id)
+  }
+
+  /** the filter popover: changed only, statuses, severities, each with its count over the whole document */
+  private drawPop() {
+    const all = this.tree?.all ?? []
+    const f = this.flt
+    const nStatus = (s: SidebarStatus) => all.reduce((n, l) => n + (l.status === s ? 1 : 0), 0)
+    // entries whose change list has a change of the type (each change once, at its most severe type)
+    const nSev = (i: number) => all.reduce((n, l) => n + (l.summary && distinctOf(l.summary)[i]! > 0 ? 1 : 0), 0)
+    // a status or change type the comparison does not have is not offered (unless it is checked: it can be unchecked)
+    const box = (name: string, value: string, on: boolean, label: string, n: number, sw = '') =>
+      !n && !on && name !== 'only'
+        ? ''
+        : `<label class="av-sb-opt${n ? '' : ' av-sb-none'}"><input type="checkbox" name="${name}" value="${value}"${on ? ' checked' : ''}>${sw}<span>${label}</span><span class="av-sb-n">${n}</span></label>`
+    const focused = (document.activeElement as HTMLInputElement | null)?.closest?.('.av-sb-pop')
+      ? (document.activeElement as HTMLInputElement)
+      : undefined
+    const at = focused ? `${focused.name}:${focused.value}:${focused.tagName}` : ''
+    const statuses = (['added', 'removed', 'changed'] as const)
+      .map((s) => box('status', s, f.statuses.includes(s), STATUS_LABEL[s]!, nStatus(s), `<i class="av-sb-sw av-sb-sw-${s}"></i>`))
+      .join('')
+    const severities = DIFF_TYPES.map((t, i) =>
+      box('severity', t, f.severities.includes(t), DIFF_LABEL[t], nSev(i), `<i class="av-dot av-t-${t}"></i>`),
+    ).join('')
+    this.popEl.innerHTML = `${box(
+      'only',
+      '1',
+      f.changedOnly,
+      'Changed only',
+      all.reduce((n, l) => n + (l.status !== 'unchanged' ? 1 : 0), 0),
+    )}
+      ${statuses ? `<div class="av-sb-pop-h">Status</div>${statuses}` : ''}
+      ${severities ? `<div class="av-sb-pop-h">Severity</div>${severities}` : ''}
+      <button type="button" class="av-sb-reset"${filterActive(f) ? '' : ' disabled'}>Reset filters</button>`
+    // the focus stays on the box it was on
+    if (at) {
+      const [name, value, tag] = at.split(':')
+      const el =
+        tag === 'BUTTON'
+          ? (this.popEl.querySelector<HTMLElement>('.av-sb-reset:not(:disabled)') ?? this.popEl.querySelector<HTMLElement>('input'))
+          : this.popEl.querySelector<HTMLElement>(`input[name="${name}"][value="${value}"]`)
+      el?.focus()
+    }
+  }
+
+  /** the rows: the tree under the search and the filters, its folders open or closed, the selection revealed */
+  build(): void {
+    const tree = this.currentTree()
+    const diff = this.diffUi()
+    if (!tree) {
+      this.filtered = { roots: [], loose: [] }
+      this.rows = []
+    } else {
+      const fk = `${this.query}|${diff}|${this.flt.changedOnly}|${this.flt.statuses}|${this.flt.severities}`
+      if (fk !== this.filteredKey) {
+        this.filtered = filterTree(tree, this.query, diff ? this.flt : undefined)
+        this.filteredKey = fk
+      }
+      const reveal = this.toReveal
+      this.toReveal = undefined
+      const path = reveal !== undefined ? foldersOf(this.filtered, reveal) : undefined
+      if (path) for (const id of path) this.open.set(id, true)
+      this.rows = flatten(this.filtered, this.open, defaultOpen(diff, !!this.query.trim()))
+      // the overview: the tree's first row (not while searching)
+      if (!this.query.trim()) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
+      if (this.revealOverview && this.rows[0]?.k === 'overview') this.revealRow(0)
+      this.revealOverview = false
+      if (path) {
+        const i = this.rows.findIndex((r) => r.k === 'leaf' && r.l.id === reveal)
+        if (i >= 0) this.revealRow(i)
+      }
+    }
+    if (this.cur >= this.rows.length) this.cur = this.rows.length - 1
+    this.heights.build(new Float64Array(this.rows.length).fill(ROW_H))
+    this.list.refresh()
+    this.markCur()
+    const filtered = diff && filterNarrows(this.flt)
+    this.emptyEl.hidden = !tree || this.rows.some((r) => r.k !== 'overview')
+    this.emptyEl.textContent = this.query.trim() || filtered ? 'Nothing matches' : 'Nothing here'
+  }
+
+  /** scroll a row into view, a third down when it was out of view */
+  private revealRow(i: number) {
+    const sc = this.list.sc
+    const y = i * ROW_H
+    if (y < sc.y || y + ROW_H > sc.y + sc.view) sc.scrollTo(y - sc.view / 3)
+  }
+
+  private renderRow(el: HTMLElement, i: number): void {
+    const r = this.rows[i]!
+    const cur = i === this.cur && document.activeElement === this.vp
+    el.id = `${this.uid}-${i}`
+    el.setAttribute('role', 'treeitem')
+    el.setAttribute('aria-level', String(r.depth + 1))
+    if (r.k === 'overview') return this.renderOverviewRow(el, cur)
+    if (r.k === 'folder') {
+      const f = r.n.f
+      el.className = `av-o-group${r.open ? ' av-sb-open' : ''}${cur ? ' av-sb-cur' : ''}`
+      el.setAttribute('aria-expanded', String(r.open))
+      el.removeAttribute('aria-selected')
+      el.style.paddingLeft = `${6 + r.depth * 12}px`
+      el.title = f.title ?? ''
+      // closed with changes inside: a dot in the color of the most severe of them (under the filters)
+      const top = r.n.top
+      const dot =
+        this.diffUi() && !r.open && r.n.changed && top
+          ? `<span class="av-dot av-sb-fdot av-t-${top}" title="Has changes (most severe: ${DIFF_LABEL[top].toLowerCase()})"></span>`
+          : ''
+      el.innerHTML = `${ICON.chevron}${r.open ? ICON.folderOpen : ICON.folder}<span class="av-sb-name">${esc(f.label)} <span class="av-sb-cnt">(${r.n.total})</span></span>${dot}`
+      return
+    }
+    const l = r.l
+    const e = l.e
+    const sel = this.selected === l.id
+    // a comparison: an entry without changes is grey (Changed only off, or a search)
+    const unch = this.diffUi() && l.status === 'unchanged'
+    el.className = `av-o-entry${sel ? ' av-o-sel' : ''}${e.deprecated ? ' av-o-dep' : ''}${unch ? ' av-o-unch' : ''}${cur ? ' av-sb-cur' : ''}`
+    el.removeAttribute('aria-expanded')
+    el.setAttribute('aria-selected', String(sel))
+    el.style.paddingLeft = `${r.depth > 0 ? 12 + r.depth * 12 : 10}px`
+    el.title = `${l.badgeTitle.toUpperCase()} ${l.path}${e.title !== l.path ? `\n${e.title}` : ''}${e.deprecated ? '\n(deprecated)' : ''}`
+    el.innerHTML = `<span class="av-sb-m av-tok-${esc(l.token)}">${esc(l.badge)}</span><span class="av-o-title">${esc(e.title)}</span>${
+      this.diffUi() ? markHtml(l, this.flt.severities) : ''
+    }`
+  }
+
+  /**
+   * The overview row: its icon, "Overview", the version label of the mode (`before → after`, a side's label) and in a
+   * comparison the document's own change mark; the document's title in its tooltip
+   */
+  private renderOverviewRow(el: HTMLElement, cur: boolean): void {
+    const tree = this.tree
+    const o = this.outline()
+    const sel = this.overviewSelected()
+    // the version label as the host gave it (the document's own version is not a label)
+    const version = versionLabel(this.session.info, this.currentMode)
+    const mark = this.diffUi() && tree?.overview ? markHtml(tree.overview, this.flt.severities) : ''
+    el.className = `av-o-ovw${sel ? ' av-o-sel' : ''}${cur ? ' av-sb-cur' : ''}`
+    el.removeAttribute('aria-expanded')
+    el.setAttribute('aria-selected', String(sel))
+    el.style.paddingLeft = '10px'
+    el.title = `${o?.title ?? ''}${version ? ` ${version}` : ''} (overview)`.trim()
+    el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
+  }
+
+  /** a new document: the grouping is chosen again, folders start as the mode says */
+  reset(): void {
+    this.group = ''
+    this.open.clear()
+    this.cur = -1
+    this.toReveal = this.selected
+  }
+
+  refresh(): void {
+    this.renderHead()
+    this.build()
+  }
+
+  select(entry: string | undefined): void {
+    if (entry !== this.selected) {
+      this.toReveal = entry
+      // the overview shown: its row comes into view
+      if (entry === undefined) this.revealOverview = true
+    }
+    this.selected = entry
+  }
+
+  setMode(mode: Mode): void {
+    this.useMode(mode)
+    this.fixedMode = true
+  }
+
+  /** the mode without fixing it (the main shell sets it on every navigation) */
+  useMode(mode: Mode): void {
+    // another mode, other folders open: the selection is revealed again
+    if (mode !== this.currentMode) this.toReveal = this.selected
+    this.mode = mode
+  }
+
+  setGrouping(g: string): void {
+    if (g === this.grouping) return
+    this.group = g
+    this.open.clear()
+    this.cur = -1
+    this.toReveal = this.selected
+    this.refresh()
+  }
+
+  setFilter(f: Partial<SidebarFilter>): void {
+    this.flt = {
+      changedOnly: f.changedOnly ?? this.flt.changedOnly,
+      statuses: [...(f.statuses ?? this.flt.statuses)],
+      severities: [...(f.severities ?? this.flt.severities)],
+    }
+  }
+
+  setHideSchemas(hide: boolean): void {
+    this.hideSchemas = hide
+  }
+
+  setTheme(theme: Theme): void {
+    if (!this.standalone) return
+    const dark =
+      theme === 'dark' || (theme === 'system' && typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches)
+    this.standalone.dataset.theme = dark ? 'dark' : 'light'
+  }
+
+  focusSearch(select = false): void {
+    this.searchEl.focus()
+    if (select) this.searchEl.select()
+  }
+
+  on<E extends keyof SidebarEvents>(event: E, cb: (e: SidebarEvents[E]) => void): () => void {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set())
+    this.listeners.get(event)!.add(cb)
+    return () => this.listeners.get(event)?.delete(cb)
+  }
+
+  /** the public API: every setter draws at once */
+  get api(): Sidebar {
+    const self = this
+    return {
+      root: this.root,
+      get grouping() {
+        return self.grouping
+      },
+      get filter() {
+        return self.filter
+      },
+      select: (id) => {
+        this.select(id)
+        this.build()
+      },
+      setMode: (m) => {
+        this.setMode(m)
+        this.refresh()
+      },
+      setGrouping: (g) => this.setGrouping(g),
+      setFilter: (f) => {
+        this.setFilter(f)
+        this.refresh()
+      },
+      setHideSchemas: (h) => {
+        this.setHideSchemas(h)
+        this.refresh()
+      },
+      setTheme: (t) => this.setTheme(t),
+      focusSearch: (s) => this.focusSearch(s),
+      refresh: () => this.refresh(),
+      on: (e, cb) => this.on(e, cb),
+      destroy: () => this.destroy(),
+    }
+  }
+
+  destroy(): void {
+    for (const f of this.off) f()
+    this.off = []
+    document.removeEventListener('mousedown', this.onOutside, true)
+    document.removeEventListener('mousedown', this.onMenuOutside, true)
+    this.list.destroy()
+    this.root.remove()
+    this.listeners.clear()
+    if (this.standalone) {
+      this.standalone.classList.remove('av-root', 'av-sidebar-root')
+      delete this.standalone.dataset.theme
+    }
+  }
+}
+
+/** a list with `v` in or out, in the order of `order` */
+function toggled<T>(list: readonly T[], v: T, on: boolean, order: readonly T[]): T[] {
+  const s = new Set(list)
+  if (on) s.add(v)
+  else s.delete(v)
+  return order.filter((x) => s.has(x))
+}
+
+/** a sidebar on its own, fed by a session: it follows the session's loads, and says what the reader picks */
+export function createSidebar(host: HTMLElement, options: SidebarOptions): Sidebar {
+  return new SidebarPart(host, options).api
+}

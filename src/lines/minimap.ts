@@ -1,0 +1,453 @@
+/**
+ * Minimap: the scroller's vertical bar beside the viewport, in place of a native scrollbar.
+ * Two renderings of the same bar (`scroll`):
+ *
+ * - 'standard': a thin scrollbar. A thumb shows the part in view (dragged, or a click on the bar centres the view
+ *   there; the wheel over the bar scrolls); ticks on the track show where the changes are, coloured by change type, the
+ *   problems (errors, warnings), the entries of a stack, and later search hits. Ticks are counted per pixel row of the
+ *   bar (`bucket`), from the column store and the projection, without building a line view: a 179k-line entry costs
+ *   one pass over typed arrays. Drawn on a canvas.
+ * - 'preview': a miniature of the lines (./preview.ts) with a box over the part in view. No ticks: the miniature
+ *   itself shows the changes (added, removed and changed lines coloured as in the lines).
+ *
+ * Either way the bar is `role="scrollbar"` with the same keys, values and input.
+ */
+import { geometry, PreviewLayer, type PreviewGeometry, type PreviewRows, yAtBar, yOfBox } from './preview'
+
+/** severity codes of the marks: 1 breaking … 6 unclassified (api-smart-diff's order, most severe first), 0 none */
+export const MARK_TYPES = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'] as const
+export type MarkType = (typeof MARK_TYPES)[number]
+
+/**
+ * How a pane's scrollbar looks: 'preview' a miniature of the lines with the changes highlighted, 'standard' a thin
+ * scrollbar with ticks for the changes and problems, 'none' no bar (the pane still scrolls by wheel, keys and touch)
+ */
+export type ScrollMode = 'preview' | 'standard' | 'none'
+
+/** the scroll modes the page-wide viewer style can set (its `scroll`) */
+export type StyleScroll = 'preview' | 'standard'
+
+export interface ScrollOptions {
+  /** the bar's mode; absent or 'style': as the page-wide viewer style says, else the component's default */
+  mode?: ScrollMode | 'style'
+  /** the bar's width (px; default 10 for 'standard', 80 for 'preview') */
+  width?: number
+  /** ticks of the standard bar: true (default) every change type; a list of the change types marked; false none */
+  markers?: boolean | readonly MarkType[]
+}
+
+/**
+ * The `scroll` option: a mode, or a mode with its width and ticks. 'style' (and no option at all): as the page-wide
+ * viewer style says (its `scroll`), else the component's default. Precedence: the option > the viewer style > the
+ * component's default.
+ */
+export type ScrollOption = ScrollMode | 'style' | ScrollOptions
+
+/**
+ * The `scroll` option as options with a mode: an explicit mode as given; 'style' or none: `style` (the viewer style's
+ * scroll, when it sets one), else `dflt` (the component's default)
+ */
+export function scrollOptions(o: ScrollOption | undefined, dflt: ScrollMode, style?: StyleScroll): ScrollOptions & { mode: ScrollMode } {
+  const fallback = style ?? dflt
+  if (o === undefined || o === 'style') return { mode: fallback }
+  if (typeof o === 'string') return { mode: o }
+  return { ...o, mode: !o.mode || o.mode === 'style' ? fallback : o.mode }
+}
+
+/** two resolved scroll options draw the same bar (mode, width, ticks on or off) */
+export const sameBar = (a: ScrollOptions & { mode: ScrollMode }, b: ScrollOptions & { mode: ScrollMode }): boolean =>
+  a.mode === b.mode && a.width === b.width && (a.markers === false) === (b.markers === false)
+
+/** the scroll modes (the element's `scroll` attribute) */
+export const SCROLL_MODES: readonly ScrollMode[] = ['preview', 'standard', 'none']
+
+/** the marks of every pixel row of the bar */
+export interface MinimapMarks {
+  /** change type code per row, the before side (or both sides when `split` is false) */
+  left: Uint8Array
+  /** change type code per row, the after side */
+  right: Uint8Array
+  /** side by side: left and right halves show before and after */
+  split: boolean
+  /** 1 an error, 2 a warning (the more severe kept, as for changes) */
+  problems: Uint8Array
+  /** 1 an entry starts on this row (a stack); 2 a closed entry with changes */
+  bounds?: Uint8Array
+  /** search hits (a later search marks its matches here) */
+  hits?: Uint8Array
+}
+
+/** what a minimap marks: recomputed when `version()` changes (or the bar's size) */
+export interface MinimapSource {
+  version(): number
+  marks(rows: number, total: number, types: ReadonlySet<number>): MinimapMarks | undefined
+  /** the rows of the preview (absent: the pane has no lines to preview, its bar is 'standard') */
+  rows?(): PreviewRows | undefined
+}
+
+/** the more severe of two codes (0 is none) */
+export const worse = (a: number, b: number): number => (a && b ? Math.min(a, b) : a || b)
+
+/**
+ * Put item k (its top and height in content px, its code) on the rows it covers: every row keeps its most severe code.
+ * `rows` rows stand for `total` px.
+ */
+export function bucket(out: Uint8Array, total: number, top: number, height: number, code: number): void {
+  if (!code || total <= 0) return
+  const rows = out.length
+  const r0 = Math.max(0, Math.min(rows - 1, Math.floor((top / total) * rows)))
+  const r1 = Math.max(r0, Math.min(rows - 1, Math.floor(((top + Math.max(height, 0.0001)) / total) * rows - 1e-9)))
+  for (let r = r0; r <= r1; r++) {
+    const v = out[r]!
+    out[r] = v && v < code ? v : code
+  }
+}
+
+/** a marks record of `rows` rows */
+export function emptyMarks(rows: number, split: boolean): MinimapMarks {
+  return { left: new Uint8Array(rows), right: split ? new Uint8Array(rows) : new Uint8Array(0), split, problems: new Uint8Array(rows) }
+}
+
+const COLORS = ['--sev-b', '--sev-r', '--sev-n', '--sev-d', '--sev-a', '--sev-u']
+
+/** what the minimap moves */
+interface Scrollable {
+  readonly viewport: HTMLElement
+  y: number
+  /** where the position is going (an animated jump's end) */
+  readonly goal: number
+  readonly view: number
+  readonly max: number
+  scrollTo(y: number, o?: { smooth?: boolean }): void
+  scrollBy(dy: number, o?: { smooth?: boolean }): void
+  flush(): void
+}
+
+export class Minimap {
+  readonly el: HTMLDivElement
+  /** how the bar is drawn */
+  readonly mode: 'standard' | 'preview'
+  private canvas: HTMLCanvasElement
+  private thumb: HTMLDivElement
+  private preview: PreviewLayer | undefined
+  /** the preview's geometry at the last position */
+  private g: PreviewGeometry | undefined
+  private types: Set<number>
+  private markersOn: boolean
+  private drawn = { version: -1, rows: 0, total: 0, key: '' }
+  private drag: { id: number; from: number; y: number; ratio: number; top: number; g?: PreviewGeometry } | undefined
+  private ro: ResizeObserver | undefined
+  private trackH = 0
+  private trackW = 0
+  private total = 0
+  private view = 0
+  private frame = 0
+  private theme = ''
+
+  constructor(
+    host: HTMLElement,
+    private sc: Scrollable,
+    o: ScrollOptions,
+    private source: MinimapSource | undefined,
+  ) {
+    this.mode = o.mode === 'preview' && source?.rows ? 'preview' : 'standard'
+    this.markersOn = o.markers !== false
+    this.types = new Set(
+      (Array.isArray(o.markers) ? o.markers : MARK_TYPES).map((t) => MARK_TYPES.indexOf(t as MarkType) + 1).filter((x) => x > 0),
+    )
+    this.el = document.createElement('div')
+    // the lines' colour tokens (.av), in the theme of the pane around it (copied when the markers are drawn)
+    this.el.className = 'lb-theme lb-mm lb-mm-' + this.mode
+    if (o.width) this.el.style.width = o.width + 'px'
+    this.el.setAttribute('role', 'scrollbar')
+    this.el.setAttribute('aria-orientation', 'vertical')
+    this.el.setAttribute('aria-controls', sc.viewport.id)
+    this.el.setAttribute('aria-valuemin', '0')
+    this.el.setAttribute('aria-valuemax', '0')
+    this.el.setAttribute('aria-valuenow', '0')
+    this.el.tabIndex = 0
+    if (this.mode === 'preview') this.preview = new PreviewLayer(this.el, () => this.syncTheme())
+    // the ticks' canvas: the standard bar's only (the preview has no ticks, its miniature shows the changes)
+    this.canvas = document.createElement('canvas')
+    this.canvas.className = 'lb-mm-c'
+    this.canvas.setAttribute('aria-hidden', 'true')
+    this.thumb = document.createElement('div')
+    this.thumb.className = 'lb-mm-th'
+    if (this.mode === 'standard') this.el.append(this.canvas)
+    this.el.append(this.thumb)
+    host.appendChild(this.el)
+    this.el.addEventListener('pointerdown', this.onDown)
+    this.el.addEventListener('pointermove', this.onMove)
+    this.el.addEventListener('pointerup', this.onUp)
+    this.el.addEventListener('pointercancel', this.onUp)
+    this.el.addEventListener('keydown', this.onKey)
+    this.el.addEventListener('wheel', this.onWheel, { passive: false })
+    if (typeof ResizeObserver !== 'undefined') {
+      this.ro = new ResizeObserver(() => {
+        const h = this.el.clientHeight
+        const w = this.el.clientWidth
+        if (h === this.trackH && w === this.trackW) return
+        this.trackH = h
+        this.trackW = w
+        // the track follows the pane's height: the thumb (or box) is placed again for it now
+        this.position(this.sc.y, this.view || this.sc.view, this.total)
+        this.paintSoon()
+      })
+      this.ro.observe(this.el)
+    }
+  }
+
+  /** the change types marked (a viewer's filters) */
+  setTypes(types: readonly MarkType[] | undefined): void {
+    const next = new Set((types ?? MARK_TYPES).map((t) => MARK_TYPES.indexOf(t) + 1).filter((x) => x > 0))
+    if ([...next].join() === [...this.types].join()) return
+    this.types = next
+    this.drawn.key = ''
+    this.paintSoon()
+  }
+
+  setSource(s: MinimapSource | undefined): void {
+    this.source = s
+    this.drawn.version = -1
+    this.paintSoon()
+  }
+
+  /** the markers changed (lines arrived, a line opened): drawn again soon (not in the scroll frame) */
+  invalidate(): void {
+    this.paintSoon()
+  }
+
+  /** @internal the preview's geometry at the last position (tests) */
+  get geometry(): PreviewGeometry | undefined {
+    return this.g
+  }
+
+  /** @internal the preview's layer (tests, the perf report) */
+  get layer(): PreviewLayer | undefined {
+    return this.preview
+  }
+
+  /**
+   * The thumb (or the preview's box) at the position: every frame of a scroll, a transform and a few attributes; the
+   * preview's strip moves with a transform too.
+   */
+  position(y: number, view: number, total: number): void {
+    const h = this.trackH || this.el.clientHeight
+    this.trackH = h
+    this.view = view
+    if (y !== this.lastY) {
+      this.lastY = y
+      this.movedAt = performance.now()
+    }
+    if (total !== this.total) {
+      // heights measured while scrolling move the markers by little: drawn again once the scrolling stops
+      const big = Math.abs(total - this.total) > 0.02 * Math.max(total, this.total)
+      this.total = total
+      this.paintSoon(!big)
+    }
+    const scrollable = total > view + 0.5
+    this.el.classList.toggle('lb-mm-none', !scrollable)
+    const max = Math.max(0, total - view)
+    let th: number
+    let top: number
+    if (this.preview) {
+      const rows = this.source?.rows?.()
+      const w = this.trackW || (this.trackW = this.el.clientWidth)
+      this.g = rows && h ? geometry(rows, y, view, max, h) : undefined
+      this.preview.update(rows, this.g, Math.max(0, w), h)
+      // the box over the rows in view, at their scale (nothing to scroll: over every row drawn), as VS Code's slider
+      th = this.g ? this.g.boxH : 0
+      top = this.g ? this.g.boxTop : 0
+    } else {
+      th = scrollable ? Math.max(18, Math.min(h, (view / total) * h)) : h
+      top = scrollable ? ((h - th) * y) / Math.max(1, max) : 0
+    }
+    this.thumb.style.height = th + 'px'
+    this.thumb.style.transform = `translateY(${top}px)`
+    this.el.setAttribute('aria-valuemax', String(Math.round(max)))
+    this.el.setAttribute('aria-valuenow', String(Math.round(y)))
+  }
+
+  /**
+   * Draw the markers after the scroll frames, at most every 120 ms: they are not part of a frame's budget. `lazy`
+   * (only heights changed): once the position has not moved for 300 ms.
+   */
+  private paintSoon(lazy = false) {
+    if (!lazy) this.eager = true
+    if (this.frame) return
+    const now = performance.now()
+    const wait = Math.max(0, this.paintedAt + 120 - now, this.eager ? 0 : this.movedAt + 300 - now)
+    this.frame = setTimeout(() => {
+      this.frame = 0
+      if (!this.eager && performance.now() - this.movedAt < 300) return this.paintSoon(true)
+      this.eager = false
+      this.paintedAt = performance.now()
+      this.paint()
+    }, wait) as unknown as number
+  }
+  private paintedAt = -1e9
+  private movedAt = -1e9
+  private lastY = 0
+  private eager = false
+
+  /** the theme of the pane around the bar, copied on it (its colour tokens follow) */
+  private syncTheme(): string {
+    const theme = this.el.parentElement?.closest('[data-theme]')?.getAttribute('data-theme') ?? ''
+    if ((this.el.getAttribute('data-theme') ?? '') !== theme) {
+      if (theme) this.el.setAttribute('data-theme', theme)
+      else this.el.removeAttribute('data-theme')
+    }
+    return theme
+  }
+
+  /** draw the markers on the canvas (bucketed per pixel row); the preview has none, its theme only is followed */
+  paint(): void {
+    const theme = this.syncTheme()
+    if (theme !== this.theme) {
+      this.theme = theme
+      this.preview?.invalidate()
+    }
+    if (this.preview) return
+    const h = this.el.clientHeight
+    const w = this.canvas.clientWidth
+    if (!h || !w) return
+    const dpr = Math.min(2, (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1)
+    const rows = Math.max(1, Math.round(h * dpr))
+    const total = this.total
+    const version = this.source?.version() ?? 0
+    const key = [...this.types].join() + '|' + theme
+    const d = this.drawn
+    if (d.version === version && d.rows === rows && d.total === total && d.key === key && this.canvas.width) return
+    Object.assign(d, { version, rows, total, key })
+    const cv = this.canvas
+    cv.width = Math.max(1, Math.round(w * dpr))
+    cv.height = rows
+    const ctx = cv.getContext?.('2d')
+    if (!ctx) return
+    ctx.clearRect(0, 0, cv.width, cv.height)
+    const m = this.markersOn && this.source ? this.source.marks(rows, total, this.types) : undefined
+    if (!m) return
+    const forced = (() => {
+      try {
+        return matchMedia('(forced-colors: active)').matches
+      } catch {
+        return false
+      }
+    })()
+    const cs = getComputedStyle(this.el)
+    const color = (code: number) => (forced ? 'Highlight' : cs.getPropertyValue(COLORS[code - 1]!).trim() || 'currentColor')
+    const W = cv.width
+    // problems: a strip on the right edge; changes: the rest (halves for before and after)
+    const pw = Math.max(2, Math.round(W / 4))
+    const cw = W - pw
+    const runs = (codes: Uint8Array, x: number, width: number, colorOf: (c: number) => string) => {
+      let r = 0
+      while (r < rows) {
+        const c = codes[r]!
+        if (!c) {
+          r++
+          continue
+        }
+        let e = r + 1
+        while (e < rows && codes[e] === c) e++
+        ctx.fillStyle = colorOf(c)
+        // a lone row is drawn two device px tall, so one change in a huge entry still shows
+        ctx.fillRect(x, r, width, Math.max(e - r, Math.round(2 * dpr)))
+        r = e
+      }
+    }
+    if (m.bounds) {
+      ctx.globalAlpha = 0.55
+      runs(m.bounds, 0, cw, (c) => (forced ? 'GrayText' : c === 1 ? cs.getPropertyValue('--border2').trim() || 'gray' : color(6)))
+      ctx.globalAlpha = 1
+    }
+    if (m.split) {
+      const half = Math.floor(cw / 2)
+      runs(m.left, 0, half, color)
+      runs(m.right, half, cw - half, color)
+    } else runs(m.left, 0, cw, color)
+    runs(m.problems, cw, pw, (c) => (forced ? 'CanvasText' : c === 1 ? color(1) : color(4)))
+    if (m.hits) runs(m.hits, 0, W, () => (forced ? 'Highlight' : cs.getPropertyValue('--accent').trim() || 'blue'))
+  }
+
+  // ---- input ----------------------------------------------------------------------------------------------------------
+  private onDown = (e: PointerEvent) => {
+    if (e.button !== 0) return
+    e.preventDefault()
+    const r = this.el.getBoundingClientRect()
+    const sc = this.sc
+    const rows = this.preview ? this.source?.rows?.() : undefined
+    if (rows && this.g) {
+      // the preview: a click on a row jumps there (the row in the middle of the view, animated unless the reader
+      // prefers reduced motion); a drag moves the box, from where it is going
+      const h = r.height
+      const max = sc.max
+      let g = this.g
+      if (e.target !== this.thumb) {
+        sc.scrollTo(yAtBar(rows, g, e.clientY - r.top) - sc.view / 2, { smooth: true })
+        g = geometry(rows, sc.goal, sc.view, max, h)
+      }
+      this.el.setPointerCapture?.(e.pointerId)
+      this.drag = { id: e.pointerId, from: e.clientY, y: sc.goal, ratio: 0, top: g.boxTop, g }
+      this.el.classList.add('lb-mm-drag')
+      return
+    }
+    const th = this.thumb.getBoundingClientRect()
+    const total = this.total
+    const track = r.height - th.height
+    const ratio = track > 0 ? Math.max(0, total - sc.view) / track : 0
+    if (e.target !== this.thumb) {
+      // a click on the bar: the view centred there, then a drag from there
+      const y = ((e.clientY - r.top) / r.height) * total - sc.view / 2
+      sc.scrollTo(y)
+      sc.flush()
+    }
+    this.el.setPointerCapture?.(e.pointerId)
+    this.drag = { id: e.pointerId, from: e.clientY, y: sc.y, ratio, top: 0 }
+    this.el.classList.add('lb-mm-drag')
+  }
+
+  private onMove = (e: PointerEvent) => {
+    const d = this.drag
+    if (!d || e.pointerId !== d.id) return
+    if (d.g) {
+      if (e.clientY === d.from) return
+      const rows = this.source?.rows?.()
+      if (!rows) return
+      this.sc.scrollTo(yOfBox(rows, d.g, d.top + (e.clientY - d.from), this.sc.max, this.trackH || this.el.clientHeight))
+      return
+    }
+    this.sc.scrollTo(d.y + (e.clientY - d.from) * d.ratio)
+  }
+
+  private onUp = (e: PointerEvent) => {
+    if (!this.drag || e.pointerId !== this.drag.id) return
+    this.drag = undefined
+    this.el.classList.remove('lb-mm-drag')
+    this.el.releasePointerCapture?.(e.pointerId)
+  }
+
+  private onWheel = (e: WheelEvent) => {
+    if (e.ctrlKey) return
+    e.preventDefault()
+    const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? this.sc.view : 1
+    this.sc.scrollBy((e.deltaY || (e.shiftKey ? 0 : e.deltaX)) * unit, { smooth: e.deltaMode !== 0 })
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    const page = Math.max(40, this.sc.view - 40)
+    const by: Record<string, number> = { ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page }
+    if (e.key in by) this.sc.scrollBy(by[e.key]!, { smooth: true })
+    else if (e.key === 'Home') this.sc.scrollTo(0, { smooth: true })
+    else if (e.key === 'End') this.sc.scrollTo(this.sc.max, { smooth: true })
+    else return
+    e.preventDefault()
+  }
+
+  destroy(): void {
+    if (this.frame) clearTimeout(this.frame)
+    this.ro?.disconnect()
+    this.preview?.destroy()
+    this.el.remove()
+  }
+}

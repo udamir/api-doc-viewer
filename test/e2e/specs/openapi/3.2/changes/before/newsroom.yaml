@@ -1,0 +1,147 @@
+openapi: 3.2.0
+$self: https://api.newsroom.example.com/openapi.yaml
+info:
+  title: Newsroom
+  version: 1.0.0
+servers:
+  - url: https://api.newsroom.example.com
+    name: production
+security:
+  - oauth: [news:read]
+  - legacyKey: []
+tags:
+  - name: news
+    kind: nav
+  - name: articles
+    parent: news
+    kind: nav
+  - name: live
+    kind: nav
+paths:
+  /articles:
+    get:
+      tags: [articles]
+      summary: List articles
+      operationId: listArticles
+      parameters:
+        - name: section
+          in: query
+          schema: { type: string, enum: [world, sport, weather] }
+        - name: lang
+          in: cookie
+          style: form
+          schema: { type: string }
+      responses:
+        '200':
+          summary: Articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Article' }
+    post:
+      tags: [articles]
+      summary: Publish an article
+      operationId: publishArticle
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Article' }
+      responses:
+        '201':
+          summary: Published
+        '400':
+          summary: Invalid article
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+                  field: { type: string, maxLength: 40 }
+  /articles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [articles]
+      summary: Get an article
+      operationId: getArticle
+      responses:
+        '200':
+          summary: The article
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Article' }
+    additionalOperations:
+      PURGE:
+        tags: [articles]
+        summary: Purge an article from caches
+        operationId: purgeArticle
+        responses:
+          '204':
+            description: Purged
+  /live/{channel}:
+    get:
+      tags: [live]
+      summary: Follow a live channel
+      operationId: followChannel
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema: { type: string, enum: [politics, sport] }
+      responses:
+        '200':
+          description: Updates
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                properties:
+                  event: { type: string, enum: [update] }
+                  data: { type: string }
+components:
+  schemas:
+    Article:
+      type: object
+      required: [headline]
+      xml:
+        name: article
+      properties:
+        id: { type: string, readOnly: true, xml: { attribute: true } }
+        headline: { type: string, maxLength: 120 }
+        section: { type: string, enum: [world, sport, weather] }
+        media:
+          oneOf:
+            - $ref: '#/components/schemas/Photo'
+            - $ref: '#/components/schemas/Video'
+          discriminator:
+            propertyName: kind
+    Photo:
+      type: object
+      required: [kind]
+      properties:
+        kind: { const: photo }
+        url: { type: string, format: uri }
+    Video:
+      type: object
+      required: [kind]
+      properties:
+        kind: { const: video }
+        url: { type: string, format: uri }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.newsroom.example.com/authorize
+          tokenUrl: https://auth.newsroom.example.com/token
+          scopes: { news:read: Read news, news:write: Publish news }
+    legacyKey:
+      type: apiKey
+      in: query
+      name: key

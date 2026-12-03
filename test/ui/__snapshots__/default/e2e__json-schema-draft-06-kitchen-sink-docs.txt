@@ -1,0 +1,199 @@
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-01
+<div.sb-case>
+ <div.sb-head><b>ROOT Order</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>An order of the shop, with the keywords draft-06 added: const, examples, boolean schemas, propertyNames, contains and numeric exclusive bounds.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^ORD-[0-9]{6}$</><.lb-tk-o>e.g. ORD-012345</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Examples</><.lb-vals.lb-vv><.lb-tk-c>ORD-000042</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>apiVersion</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Always</><.lb-vals.lb-vv><.lb-tk-c>2026-01</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L7 data-key=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>customer</><.lb-tk-l>Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L9><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-tk-e>≤ 100 chars</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L10><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>profile</><.lb-tk-t>string <URL reference></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>avatar</><.lb-tk-t>string <URL template></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>pointer</><.lb-tk-t>string <JSON pointer></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L14><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>middleName</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No other keys allowed</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L16><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>metadata</><.lb-tk-t>any value</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>legacy</><.lb-tk-t>nothing allowed</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-02
+<div.sb-case>
+ <div.sb-head><b>DEF Customer</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Customer</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-tk-e>≤ 100 chars</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>profile</><.lb-tk-t>string <URL reference></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>avatar</><.lb-tk-t>string <URL template></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>pointer</><.lb-tk-t>string <JSON pointer></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>middleName</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L8><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No other keys allowed</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-03
+<div.sb-case>
+ <div.sb-head><b>DEF OrderLine</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>OrderLine</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sku</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^[A-Z]{3}-\d+$</><.lb-tk-o>e.g. ABC-1042</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Examples</><.lb-vals.lb-vv><.lb-tk-c>ABC-1042</><.lb-tk-c>XYZ-7</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>quantity</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L5><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1</><.lb-tk-e>≤ 999</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>1</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Examples</><.lb-vals.lb-vv><.lb-tk-c>1</><.lb-tk-c>12</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L8><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>price</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>> 0</><.lb-tk-e>< 10 000</><.lb-tk-e>multiple of 0.01</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>discount</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L12><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 0</><.lb-tk-e>< 1</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L14><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Always</><.lb-vals.lb-vv><.lb-tk-c>EUR</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>open</><.lb-tk-e>paid</><.lb-tk-e>shipped</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>open</></></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-04
+<div.sb-case>
+ <div.sb-head><b>DEF Shapes</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Lists and maps</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>point</><.lb-tk-t>array[2]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#0</><.lb-tk-t>number</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-t>number</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No more items</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>roles</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>no duplicates</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Must contain</><.lb-vals><.lb-tk-x>at least 1 item equal to</><.lb-tk-c>owner</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>labels</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Key names</><.lb-vals><.lb-tk-x>up to 40 characters</><.lb-tk-c>^[a-z-]+$</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L10><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>any key</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>anything</><.lb-tk-t>array[any value]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>empty</><.lb-tk-t>empty list</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>open</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-05
+<div.sb-case>
+ <div.sb-head><b>DEF Payment</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Payment</><.lb-lead aria-hidden=true></><.lb-tk-pcount.lb-tk-right.lb-tk-wrn>1 warning</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>method</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Card aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-label>Card</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="Bank transfer" aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-ck>✓</><.lb-label>Card</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-ck></><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L3><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>number</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L4><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\d{16}$</><.lb-tk-o>e.g. 1042310423104231</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L6 data-key=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>payer</><.lb-tk-t>combined from</><.lb-tk-l>Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L8><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-tk-e>≤ 100 chars</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L10><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>profile</><.lb-tk-t>string <URL reference></><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>avatar</><.lb-tk-t>string <URL template></><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>pointer</><.lb-tk-t>string <JSON pointer></><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>middleName</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-tk-o>from Customer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L14><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>taxId</><.lb-tk-t>string</><.lb-tk-o>from this schema</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Must not be</><.lb-vals><.lb-tk-e>admin</><.lb-tk-e>root</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>creditCard</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Then also</><.lb-vals><.lb-tk-x>billingAddress becomes required</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>billingAddress</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L20 data-key=L20><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Customer</><.lb-tk-wrn>Ignored next to $ref</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L22><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-tk-e>≤ 100 chars</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L23><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L24><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>profile</><.lb-tk-t>string <URL reference></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L25><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>avatar</><.lb-tk-t>string <URL template></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L26><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>pointer</><.lb-tk-t>string <JSON pointer></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L27><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>middleName</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L28><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No other keys allowed</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-06
+<div.sb-case>
+ <div.sb-head><b>DEF Card</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Card</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>number</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\d{16}$</><.lb-tk-o>e.g. 1042310423104231</></></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-07
+<div.sb-case>
+ <div.sb-head><b>DEF BankTransfer</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Bank transfer</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>iban</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-08
+<div.sb-case>
+ <div.sb-head><b>DEF Anything</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Anything</><.lb-tk-t>any value</></></>
+
+### e2e-json-schema-draft-06-kitchen-sink-documentation--entry-09
+<div.sb-case>
+ <div.sb-head><b>DEF Nothing</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Nothing</><.lb-tk-t>nothing allowed</></></>

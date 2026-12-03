@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": { "type": "string", "maxLength": 12 },
+    "customer": { "$ref": "#/definitions/Customer" },
+    "lines": { "type": "array", "items": { "$ref": "#/definitions/OrderLine" } }
+  },
+  "definitions": {
+    "Customer": {
+      "type": "object",
+      "required": ["name", "email"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 100 },
+        "email": { "type": "string", "format": "email" },
+        "middleName": { "type": ["string", "null"] },
+        "website": { "type": "string", "format": "hostname" }
+      }
+    },
+    "Person": { "type": "object", "properties": { "fullName": { "type": "string" } } },
+    "OrderLine": {
+      "type": "object",
+      "required": ["sku"],
+      "properties": {
+        "sku": { "type": "string", "pattern": "^[A-Z]{3}-\\d+$" },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 999, "default": 1 },
+        "price": { "type": "number", "minimum": 0, "maximum": 10000, "multipleOf": 0.01 },
+        "weight": { "type": "integer" },
+        "status": {
+          "type": "string",
+          "enum": ["open", "paid", "shipped"],
+          "description": "Order line status."
+        }
+      }
+    },
+    "Shapes": {
+      "type": "object",
+      "properties": {
+        "point": {
+          "type": "array",
+          "items": [{ "type": "number" }, { "type": "number" }],
+          "additionalItems": false
+        },
+        "tags": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+        "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "method": { "oneOf": [{ "$ref": "#/definitions/Card" }, { "$ref": "#/definitions/BankTransfer" }] },
+        "contact": { "anyOf": [{ "type": "string", "format": "email" }, { "type": "string" }] },
+        "code": { "type": "string", "not": { "enum": ["admin", "root"] } },
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "giftCode": { "type": "string" },
+        "owner": { "$ref": "#/definitions/Customer" }
+      },
+      "dependencies": {
+        "creditCard": ["billingAddress"],
+        "giftCode": { "properties": { "giftMessage": { "type": "string", "maxLength": 200 } } }
+      }
+    },
+    "Card": {
+      "title": "Card",
+      "type": "object",
+      "required": ["number"],
+      "properties": { "number": { "type": "string", "pattern": "^\\d{16}$" } }
+    },
+    "BankTransfer": {
+      "title": "Bank transfer",
+      "type": "object",
+      "required": ["iban"],
+      "properties": { "iban": { "type": "string" } }
+    },
+    "Legacy": { "type": "object", "properties": { "code": { "type": "string" } } }
+  }
+}

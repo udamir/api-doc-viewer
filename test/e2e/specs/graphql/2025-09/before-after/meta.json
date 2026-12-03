@@ -1,0 +1,6 @@
+{
+  "title": "Before and after",
+  "notes": "Changes that only the September 2025 edition can express, in a small shop schema: an input object that becomes @oneOf, members added to @oneOf inputs, @deprecated added to and removed from arguments (root and nested) and added to input fields, argument and directive argument descriptions added and changed, an enum value description, and a directive usage whose arguments change.",
+  "covers": ["input object becomes @oneOf", "@oneOf member added", "@deprecated added on an argument", "@deprecated removed from an argument", "@deprecated added on an input field", "@deprecated without reason added", "argument description changed", "directive argument added", "directive argument description changed", "enum value description added", "enum value deprecated", "enum value added", "directive usage arguments changed", "input field added"],
+  "labels": ["v1", "v2"]
+}

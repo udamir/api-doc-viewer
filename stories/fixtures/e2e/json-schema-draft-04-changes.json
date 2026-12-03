@@ -1,0 +1,157 @@
+{
+ "family": "json-schema",
+ "version": "draft-04",
+ "name": "changes",
+ "title": "Order v1 to v2",
+ "notes": "Draft-04 v1 to v2: constraints tightened and loosened, a bound made exclusive with the boolean exclusiveMinimum, enum values, required, types, a tuple position, a oneOf variant, anyOf becoming oneOf, dependencies, defaults, descriptions, a $ref target, definitions added and removed, and changes on the root schema itself.",
+ "covers": [
+  "maxLength",
+  "maximum",
+  "exclusiveMinimum (boolean)",
+  "multipleOf",
+  "pattern",
+  "format",
+  "enum",
+  "default",
+  "description",
+  "required",
+  "type",
+  "type list",
+  "items (array)",
+  "additionalItems",
+  "maxItems",
+  "uniqueItems",
+  "additionalProperties",
+  "oneOf",
+  "anyOf",
+  "not",
+  "dependencies",
+  "$ref",
+  "definitions",
+  "root schema"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 10,
+ "docs": [
+  {
+   "title": "ROOT Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string | P:Required\n=_2 h:Length | e:≤ 10\n=_1 n:customer | l:Customer\n=_2 n:name | t:string | P:Required\n=_3 h:Length | e:≤ 60\n=_2 n:email | t:string <email address>\n=_2 n:middleName | t:string\n=_2 n:website | t:string <URL>\n=_2 n:phone | t:string\n=_2 o:No other keys allowed\n=_1 n:lines | t:array[OrderLine] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 n:sku | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 9999\n=_3 h:Default | c:2\n=_2 n:price | t:number\n=_3 h:Range | e:> 0 | e:≤ 10 000\n=_3 h:Step | x:multiple of 0.05\n=_2 n:weight | t:number\n=_2 n:status | t:string\n=_3 q:Status of the order line.\n=_3 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:note | t:string",
+   "source": "$schema: http://json-schema.org/draft-04/schema#\nid: https://example.com/schemas/order.json\ntitle: Order\ntype: object\nrequired:\n  - id\n  - lines\nproperties:\n  id:\n    type: string\n    maxLength: 10\n  customer:\n    $ref: \"#/definitions/Customer\"\n  lines:\n    type: array\n    minItems: 1\n    items:\n      $ref: \"#/definitions/OrderLine\"\n  note:\n    type: string\ndefinitions:\n  Customer:\n    type: object\n    required:\n      - name\n    properties:\n      name:\n        type: string\n        maxLength: 60\n      email:\n        type: string\n        format: email\n      middleName:\n        type: string\n      website:\n        type: string\n        format: uri\n      phone:\n        type: string\n    additionalProperties: false\n  OrderLine:\n    type: object\n    required:\n      - sku\n      - quantity\n    properties:\n      sku:\n        type: string\n        pattern: ^[A-Z]{3}-\\d{4,}$\n      quantity:\n        type: integer\n        minimum: 1\n        maximum: 9999\n        default: 2\n      price:\n        type: number\n        minimum: 0\n        exclusiveMinimum: true\n        maximum: 10000\n        multipleOf: 0.05\n      weight:\n        type: number\n      status:\n        type: string\n        enum:\n          - open\n          - paid\n          - refunded\n        description: Status of the order line."
+  },
+  {
+   "title": "DEF Customer",
+   "note": "",
+   "dsl": "=_0 l:Customer\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≤ 60\n=_1 n:email | t:string <email address>\n=_1 n:middleName | t:string\n=_1 n:website | t:string <URL>\n=_1 n:phone | t:string\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - name\nproperties:\n  name:\n    type: string\n    maxLength: 60\n  email:\n    type: string\n    format: email\n  middleName:\n    type: string\n  website:\n    type: string\n    format: uri\n  phone:\n    type: string\nadditionalProperties: false"
+  },
+  {
+   "title": "DEF Person",
+   "note": "",
+   "dsl": "=_0 l:Person\n=_1 n:fullName | t:string",
+   "source": "type: object\nproperties:\n  fullName:\n    type: string"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1 | e:≤ 9999\n=_2 h:Default | c:2\n=_1 n:price | t:number\n=_2 h:Range | e:> 0 | e:≤ 10 000\n=_2 h:Step | x:multiple of 0.05\n=_1 n:weight | t:number\n=_1 n:status | t:string\n=_2 q:Status of the order line.\n=_2 h:Allowed | e:open | e:paid | e:refunded",
+   "source": "type: object\nrequired:\n  - sku\n  - quantity\nproperties:\n  sku:\n    type: string\n    pattern: ^[A-Z]{3}-\\d{4,}$\n  quantity:\n    type: integer\n    minimum: 1\n    maximum: 9999\n    default: 2\n  price:\n    type: number\n    minimum: 0\n    exclusiveMinimum: true\n    maximum: 10000\n    multipleOf: 0.05\n  weight:\n    type: number\n  status:\n    type: string\n    enum:\n      - open\n      - paid\n      - refunded\n    description: Status of the order line."
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "",
+   "dsl": "=_0 l:Shapes\n=_1 n:point | t:array[3, then string]\n=_2 o:#0 | t:number\n=_2 o:#1 | t:number\n=_2 o:#2 | t:number\n=_2 o:Other items: | t:string\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 5 items, no duplicates\n=_1 n:labels | t:object\n=_2 e:any key | t:integer",
+   "source": "type: object\nproperties:\n  point:\n    type: array\n    items:\n      - type: number\n      - type: number\n      - type: number\n    additionalItems:\n      type: string\n  tags:\n    type: array\n    items:\n      type: string\n    maxItems: 5\n    uniqueItems: true\n  labels:\n    type: object\n    additionalProperties:\n      type: integer"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer | Cheque\n[ 0\n=_2 n:number | t:string | P:Required\n=_3 h:Pattern | c:^\\d{15,16}$ | o:e.g. 104231042310423\n]\n[ 1\n=_2 n:iban | t:string | P:Required\n]\n[ 2\n=_2 n:chequeNumber | t:string\n]\n=_1 n:contact | t:one of\nT=2 *string <email address> | string\n=_1 n:code | t:string\n=_2 h:Must not be | e:admin | e:root | e:system\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress, cardHolder become required\n=_1 n:billingAddress | t:string\n=_1 n:giftCode | t:string\n=_1 n:owner | l:Person\n=_2 n:fullName | t:string\n=_1 o:When | n:giftCode | o:is present\n=_2 n:giftMessage | t:string\n=_3 h:Length | e:≤ 100",
+   "source": "type: object\nproperties:\n  method:\n    oneOf:\n      - $ref: \"#/definitions/Card\"\n      - $ref: \"#/definitions/BankTransfer\"\n      - $ref: \"#/definitions/Cheque\"\n  contact:\n    oneOf:\n      - type: string\n        format: email\n      - type: string\n  code:\n    type: string\n    not:\n      enum:\n        - admin\n        - root\n        - system\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  giftCode:\n    type: string\n  owner:\n    $ref: \"#/definitions/Person\"\ndependencies:\n  creditCard:\n    - billingAddress\n    - cardHolder\n  giftCode:\n    properties:\n      giftMessage:\n        type: string\n        maxLength: 100"
+  },
+  {
+   "title": "DEF Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string | P:Required\n=_2 h:Pattern | c:^\\d{15,16}$ | o:e.g. 104231042310423",
+   "source": "title: Card\ntype: object\nrequired:\n  - number\nproperties:\n  number:\n    type: string\n    pattern: ^\\d{15,16}$"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string | P:Required",
+   "source": "title: Bank transfer\ntype: object\nrequired:\n  - iban\nproperties:\n  iban:\n    type: string"
+  },
+  {
+   "title": "DEF Cheque",
+   "note": "",
+   "dsl": "=_0 l:Cheque\n=_1 n:chequeNumber | t:string",
+   "source": "title: Cheque\ntype: object\nproperties:\n  chequeNumber:\n    type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Order",
+   "note": "changed · 12 breaking, 8 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string | P:Required\n~b2 h:Length | -e:≤ 12 | +e:≤ 10\n=_1 n:customer | l:Customer\n=_2 n:name | t:string | P:Required\n~b3 h:Length | -e:≤ 100 | +e:≤ 60\n~n2 n:email | t:string <email address> | -P:Required\n~b2 n:middleName | t:string | -t:or null\n~b2 n:website | t:string | -t:<host name> | +t:<URL>\n+n2 n:phone | t:string\n=_2 o:No other keys allowed\n~b1 n:lines | t:array[OrderLine] | +P:Required\n+b2 h:Size | x:at least 1 item\n=_2 n:sku | t:string | P:Required\n~b3 h:Pattern | -c:^[A-Z]{3}-\\d+$ | +c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n~n2 n:quantity | t:integer | +P:Required\n~n3 h:Range | e:≥ 1 | -e:≤ 999 | +e:≤ 9999\n~b3 h:Default | -c:1 | +c:2\n=_2 n:price | t:number\n~b3 h:Range | -e:≥ 0 | +e:> 0 | e:≤ 10 000\n~b3 h:Step | -x:multiple of 0.01 | +x:multiple of 0.05\n~n2 n:weight | -t:integer | +t:number\n=_2 n:status | t:string\n~a3 -q:Order line status. | +q:Status of the order line.\n~b3 h:Allowed | e:open | e:paid | -e:shipped | +e:refunded\n+n1 n:note | t:string",
+   "source": "breaking · [Added] required status to `lines`\nbreaking · [Replaced] maxLength validator of `id` from `12` to `10`\nnon-breaking · [Removed] required status from `customer.email`\nbreaking · [Replaced] maxLength validator of `customer.name` from `100` to `60`\nbreaking · [Removed] `null` type from `customer.middleName`\nbreaking · [Replaced] value format of `customer.website` from `hostname` to `uri`\nnon-breaking · [Added] property `phone` to `customer`\nnon-breaking · [Added] required status to `lines[].quantity`\nbreaking · [Replaced] pattern validator of `lines[].sku` from `^[A-Z]{3}-\\d+$` to `^[A-Z]{3}-\\d{4,}$`\nnon-breaking · [Replaced] maximum validator of `lines[].quantity` from `999` to `9999`\nbreaking · [Replaced] default value of `lines[].quantity` from `1` to `2`\nnon-breaking · [Removed] minimum validator with value `0` from `lines[].price`\nbreaking · [Replaced] multipleOf validator of `lines[].price` from `0.01` to `0.05`\nbreaking · [Added] exclusiveMinimum validator with value `0` to `lines[].price`\nnon-breaking · [Replaced] type definition of `lines[].weight` from `integer` to `number`\nbreaking · [Replaced] possible value of `lines[].status` from `shipped` to `refunded`\nannotation · [Replaced] annotation (description) of `lines[].status` from `Order line status.` to `Status of the order line.`\nbreaking · [Added] minItems validator with value `1` to `lines`\nnon-breaking · [Added] property `note`\nbreaking · [Replaced] pattern validator of `number` from `^\\d{16}$` to `^\\d{15,16}$`\nnon-breaking · [Added] definition `Cheque`"
+  },
+  {
+   "title": "DEF Customer",
+   "note": "changed · 4 breaking, 2 non-breaking",
+   "dsl": "=_0 l:Customer\n=_1 n:name | t:string | P:Required\n~b2 h:Length | -e:≤ 100 | +e:≤ 60\n~n1 n:email | t:string <email address> | -P:Required\n~b1 n:middleName | t:string | -t:or null\n~b1 n:website | t:string | -t:<host name> | +t:<URL>\n+n1 n:phone | t:string\n+b1 o:No other keys allowed",
+   "source": "non-breaking · [Removed] required status from `email`\nbreaking · [Replaced] maxLength validator of `name` from `100` to `60`\nbreaking · [Removed] `null` type from `middleName`\nbreaking · [Replaced] value format of `website` from `hostname` to `uri`\nnon-breaking · [Added] property `phone`\nbreaking · [Added] schema for additional properties `false` to `{.*}`"
+  },
+  {
+   "title": "DEF Person",
+   "note": "unchanged",
+   "dsl": "=_0 l:Person\n=_1 n:fullName | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "changed · 5 breaking, 4 non-breaking, 1 annotation",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n~b2 h:Pattern | -c:^[A-Z]{3}-\\d+$ | +c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n~n1 n:quantity | t:integer | +P:Required\n~n2 h:Range | e:≥ 1 | -e:≤ 999 | +e:≤ 9999\n~b2 h:Default | -c:1 | +c:2\n=_1 n:price | t:number\n~b2 h:Range | -e:≥ 0 | +e:> 0 | e:≤ 10 000\n~b2 h:Step | -x:multiple of 0.01 | +x:multiple of 0.05\n~n1 n:weight | -t:integer | +t:number\n=_1 n:status | t:string\n~a2 -q:Order line status. | +q:Status of the order line.\n~b2 h:Allowed | e:open | e:paid | -e:shipped | +e:refunded",
+   "source": "non-breaking · [Added] required status to `quantity`\nbreaking · [Replaced] pattern validator of `sku` from `^[A-Z]{3}-\\d+$` to `^[A-Z]{3}-\\d{4,}$`\nnon-breaking · [Replaced] maximum validator of `quantity` from `999` to `9999`\nbreaking · [Replaced] default value of `quantity` from `1` to `2`\nnon-breaking · [Removed] minimum validator with value `0` from `price`\nbreaking · [Replaced] multipleOf validator of `price` from `0.01` to `0.05`\nbreaking · [Added] exclusiveMinimum validator with value `0` to `price`\nnon-breaking · [Replaced] type definition of `weight` from `integer` to `number`\nbreaking · [Replaced] possible value of `status` from `shipped` to `refunded`\nannotation · [Replaced] annotation (description) of `status` from `Order line status.` to `Status of the order line.`"
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "changed · 4 breaking, 1 non-breaking",
+   "dsl": "=_0 l:Shapes\n~b1 n:point | -t:array[2] | +t:array[3, then string]\n._2 2 fields\n#_2 o:#0 | t:number\n#_2 o:#1 | t:number\n+b2 o:#2 | t:number\n~n2 o:Other items: | -t:nothing allowed | +t:string\n=_1 n:tags | t:array[string]\n~b2 h:Size | -x:up to 10 items | +x:up to 5 items, no duplicates\n=_1 n:labels | t:object\n~b2 e:any key | -t:string | +t:integer",
+   "source": "breaking · [Added] array item with index `2` to `point[]`\nnon-breaking · [Replaced] schema for additional array items `false` (no value was valid) with a schema of type `string` of `point`\nbreaking · [Replaced] maxItems validator of `tags` from `10` to `5`\nbreaking · [Added] uniqueItems validator with value `true` to `tags`\nbreaking · [Replaced] type definition of `labels{.*}` from `string` to `integer`"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "changed · 5 breaking, 4 risky, 5 non-breaking",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 Card | Bank transfer | *+Cheque\n[ 0\n=_2 n:number | t:string | P:Required\n~b3 h:Pattern | -c:^\\d{16}$ | -o:e.g. 1042310423104231 | +c:^\\d{15,16}$ | +o:e.g. 104231042310423\n]\n[ 1\n=_2 n:iban | t:string | P:Required\n]\n[ 2\n+_2 n:chequeNumber | t:string\n]\n~b1 n:contact | -t:any of | +t:one of\nT=2 *string <email address> | string\n=_1 n:code | t:string\n~b2 h:Must not be | e:admin | e:root | +e:system\n=_1 n:creditCard | t:string\n~b2 h:Then also | -x:billingAddress becomes required | +x:billingAddress, cardHolder become required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:giftCode | t:string\n~n1 n:owner | -l:Customer | +l:Person\n+n2 n:fullName | t:string\n-r2 n:name | t:string | P:Required\n-_3 h:Length | e:≤ 100\n-r2 n:email | t:string <email address> | P:Required\n-r2 n:middleName | t:string or null\n-r2 n:website | t:string <host name>\n=_1 o:When | n:giftCode | o:is present\n=_2 n:giftMessage | t:string\n~b3 h:Length | -e:≤ 200 | +e:≤ 100",
+   "source": "non-breaking · [Added] oneOf schema to `method`\nbreaking · [Renamed] combiner `anyOf` to `oneOf` of `contact`\nbreaking · [Added] possible value `system` to `code`\nnon-breaking · [Removed] required status from `owner.name`\nnon-breaking · [Removed] required status from `owner.email`\nrisky · [Removed] property `name` from `owner`\nrisky · [Removed] property `email` from `owner`\nrisky · [Removed] property `middleName` from `owner`\nrisky · [Removed] property `website` from `owner`\nnon-breaking · [Added] property `fullName` to `owner`\nbreaking · [Added] item [1] `cardHolder` to definitions.Payment.dependencies.creditCard\nbreaking · [Replaced] maxLength validator of `giftMessage` from `200` to `100`\nbreaking · [Replaced] pattern validator of `number` from `^\\d{16}$` to `^\\d{15,16}$`\nnon-breaking · [Added] definition `Cheque`"
+  },
+  {
+   "title": "DEF Card",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string | P:Required\n~b2 h:Pattern | -c:^\\d{16}$ | -o:e.g. 1042310423104231 | +c:^\\d{15,16}$ | +o:e.g. 104231042310423",
+   "source": "breaking · [Replaced] pattern validator of `number` from `^\\d{16}$` to `^\\d{15,16}$`"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "unchanged",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string | P:Required",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Cheque",
+   "note": "added · 1 non-breaking",
+   "dsl": "+n0 l:Cheque\n+_1 n:chequeNumber | t:string",
+   "source": "non-breaking · [Added] definition `Cheque`"
+  },
+  {
+   "title": "DEF Legacy",
+   "note": "removed · 1 non-breaking",
+   "dsl": "-n0 l:Legacy\n-_1 n:code | t:string",
+   "source": "non-breaking · [Removed] definition `Legacy`"
+  }
+ ],
+ "format": "JSON Schema"
+}

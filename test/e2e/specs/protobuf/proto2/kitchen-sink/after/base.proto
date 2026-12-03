@@ -1,0 +1,12 @@
+// Base types that other teams extend.
+syntax = "proto2";
+
+package library.base;
+
+// An extensible record: numbers 100 to 199 and 1000 up are left to extensions.
+message Record {
+  required string id = 1;
+  optional int64 created_ms = 2;
+  extensions 100 to 199;
+  extensions 1000 to max;
+}

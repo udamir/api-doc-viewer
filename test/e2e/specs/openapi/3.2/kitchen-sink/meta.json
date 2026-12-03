@@ -1,0 +1,5 @@
+{
+  "title": "Newsroom kitchen sink",
+  "notes": "One OpenAPI 3.2.0 document with what 3.2 adds to 3.1: $self, server names, the QUERY method, additionalOperations (LINK, PURGE), a querystring parameter, the cookie style, response summaries with optional descriptions, streaming item schemas (text/event-stream, application/jsonl), positional multipart encoding (prefixEncoding, itemEncoding), components.mediaTypes with a media type $ref, dataValue / serializedValue examples, tag summary / parent / kind, discriminator defaultMapping, xml nodeType, oauth2MetadataUrl, the device authorization flow and deprecated security schemes.",
+  "covers": ["$self", "server name", "query method", "additionalOperations", "querystring parameter", "cookie style", "response summary", "optional response description", "itemSchema", "text/event-stream", "application/jsonl", "multipart/mixed", "prefixEncoding", "itemEncoding", "components.mediaTypes", "media type $ref", "dataValue", "serializedValue", "tag summary", "tag parent", "tag kind", "discriminator defaultMapping", "xml nodeType", "oauth2MetadataUrl", "deviceAuthorization flow", "deprecated security scheme"]
+}

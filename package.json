@@ -1,0 +1,109 @@
+{
+  "name": "api-doc-viewer",
+  "version": "0.1.0",
+  "description": "Light, framework-free viewer for OpenAPI, AsyncAPI, GraphQL, Protocol Buffers and JSON Schema: documentation and changes (side by side or inline) on api-smart-diff 2.0, one reading vocabulary for every format",
+  "keywords": [
+    "openapi",
+    "asyncapi",
+    "graphql",
+    "protobuf",
+    "json-schema",
+    "api",
+    "viewer",
+    "documentation",
+    "diff",
+    "changelog",
+    "breaking-changes",
+    "api-smart-diff"
+  ],
+  "license": "MIT",
+  "author": "Damir Yusipov",
+  "homepage": "https://udamir.github.io/api-doc-viewer/",
+  "bugs": {
+    "url": "https://github.com/udamir/api-doc-viewer/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/udamir/api-doc-viewer.git"
+  },
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "module": "./dist/api-doc-viewer.js",
+  "types": "./dist/api-doc-viewer.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/api-doc-viewer.d.ts",
+      "import": "./dist/api-doc-viewer.js",
+      "default": "./dist/api-doc-viewer.js"
+    },
+    "./style.css": "./dist/api-doc-viewer.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vitepress dev docs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vp test run",
+    "test:watch": "vp test",
+    "test:ui": "node test/ui/run.mjs",
+    "test:ui:update": "node test/ui/run.mjs --update",
+    "check": "vpx test/checks/check.ts",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "stories:gen": "node stories/scripts/gen-stories.mjs",
+    "check:lines": "vpx test/checks/check-lines.ts",
+    "typecheck:stories": "tsc --noEmit -p tsconfig.stories.json",
+    "stories:real": "vpx test/fixtures/gen-real-fixtures.ts && vpx stories/scripts/gen-real-stories.ts",
+    "stories:e2e": "vpx test/fixtures/gen-e2e-fixtures.ts && node stories/scripts/gen-e2e-stories.mjs",
+    "check:e2e": "vpx test/e2e/check-e2e.ts",
+    "verify": "bash test/verify.sh",
+    "build:lib": "rm -rf dist && vp pack",
+    "test:package": "node test/package/node-import.mjs",
+    "prepublishOnly": "pnpm lint && pnpm test && pnpm verify && pnpm build:lib && pnpm test:package",
+    "perf": "node test/perf/perf.mjs",
+    "test:scroll": "node test/perf/scroll-check.mjs",
+    "lint": "vp check",
+    "format": "vp fmt",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
+  },
+  "dependencies": {
+    "api-smart-diff": "2.0.2",
+    "gqlapi": "0.6.0",
+    "protoapi": "0.1.0",
+    "yaml": "2.9.1"
+  },
+  "peerDependencies": {
+    "graphql": "^16.11.0 || ^17.0.0"
+  },
+  "peerDependenciesMeta": {
+    "graphql": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@storybook/html-vite": "11.0.1",
+    "@types/node": "26.6.11",
+    "graphql": "17.1.0",
+    "happy-dom": "21.0.4",
+    "playwright-core": "1.65.2",
+    "storybook": "11.0.1",
+    "typescript": "~7.0.2",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitepress": "1.6.4",
+    "vue": "3.5.46"
+  },
+  "packageManager": "pnpm@12.25.1"
+}

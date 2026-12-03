@@ -1,0 +1,17 @@
+allowBuilds:
+  esbuild: true
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+# releases younger than pnpm's minimum release age (one day) when they were installed; the entries can go once
+# the versions are older than that
+minimumReleaseAgeExclude:
+  - "@storybook/builder-vite@11.0.1"
+  - "@storybook/html-vite@11.0.1"
+  - "@storybook/html@11.0.1"
+  - storybook@11.0.1
+  - playwright-core@1.65.2
+overrides:
+  vite@*: "catalog:"
+  # VitePress 1 is built for Vite 5: it keeps its own
+  vitepress>vite: ^5.4.21

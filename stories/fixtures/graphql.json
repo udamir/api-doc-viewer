@@ -1,0 +1,525 @@
+{
+ "id": "graphql",
+ "label": "GraphQL",
+ "parts": [
+  {
+   "title": "GraphQL field",
+   "intro": "How a root field reads: what it does, its arguments with defaults, and what it returns, then the returned type's fields. Nullability is spelled out for people: arguments say Required, results say \"never null\". Lists, interfaces, unions, enums, input objects, scalars and directives use the same rows as the other formats.",
+   "changesIntro": "GraphQL changes read with the same rows. Nullability is judged by where it is used: an output that may now be null breaks readers, an input that becomes non-null breaks callers. Arguments, input fields, enum values, union members, interfaces, deprecations, directives and root fields each show their change in place.",
+   "docs": [
+    {
+     "title": "Root fields",
+     "note": "query, mutation, subscription read like operations",
+     "cases": [
+      {
+       "title": "Query with arguments",
+       "note": "The header is the operation kind, the field and its argument names. Each argument then gets its own line; a default is a detail line under it.",
+       "dsl": "=_0 m:QUERY | n:pets | a:species | a:first | a:after\n=_1 h:Summary | x:List pets\n=_1 q:Pets visible to the caller, newest first.\nS_0 Arguments :: 3\n=_0 n:species | l:Species\n=_1 h:Allowed | e:DOG | e:CAT | e:OTHER\n=_0 n:first | t:integer\n=_1 h:Default | c:20\n=_0 n:after | t:string <cursor>\nS_0 Returns :: array[Pet] · never null, items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:species | l:Species | p:never null\n=_1 h:Allowed | e:DOG | e:CAT | e:OTHER",
+       "source": "type Query {\n  \"Pets visible to the caller, newest first.\"\n  pets(\n    species: Species\n    first: Int = 20\n    after: String\n  ): [Pet!]!\n}"
+      },
+      {
+       "title": "Mutation with an input object",
+       "note": "An input argument opens its fields in place. Non-null input fields read as Required.",
+       "dsl": "=_0 m:MUTATION | n:createPet | a:input\n=_1 h:Summary | x:Create a pet\nS_0 Arguments :: 1\n=_0 z:▾ | n:input | l:CreatePetInput | P:Required\n=_1 n:name | t:string | P:Required\n=_1 n:species | l:Species | P:Required\n=_2 h:Allowed | e:DOG | e:CAT | e:OTHER\n=_1 n:tags | t:array[string]\n=_2 h:Default | c:[]\nS_0 Returns :: CreatePetPayload · never null\n=_0 z:▾ | n:pet | l:Pet\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_0 n:errors | t:array[string] | p:never null",
+       "source": "type Mutation {\n  createPet(input: CreatePetInput!): CreatePetPayload!\n}\ninput CreatePetInput {\n  name: String!\n  species: Species!\n  tags: [String!] = []\n}"
+      },
+      {
+       "title": "Mutation that returns an object with a field that takes arguments",
+       "note": "The returned object's fields follow RETURNS. A field with arguments shows them after its name; under it, ARGUMENTS and RETURNS start at the field's name, each with its own block, and the field's chevron opens and closes both.",
+       "dsl": "=_0 m:MUTATION | n:createPet | a:input\n=_1 h:Summary | x:Create a pet\nS_0 Arguments :: 1\n=_0 z:▾ | n:input | l:CreatePetInput | P:Required\n=_1 n:name | t:string | P:Required\n=_1 n:species | l:Species | P:Required\n=_2 h:Allowed | e:DOG | e:CAT | e:OTHER\nS_0 Returns :: CreatePetPayload · never null\n=_0 z:▾ | n:pet | l:Pet\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 z:▾ | n:photos | a:size | a:limit | t:array[Photo] | p:never null\n=_2 C:Arguments\n=_2 n:size | l:PhotoSize\n=_3 h:Allowed | e:SMALL | e:MEDIUM | e:LARGE\n=_3 h:Default | c:MEDIUM\n=_2 n:limit | t:integer\n=_3 q:At most this many photos.\n=_3 h:Default | c:5\n=_2 C:Returns | t:array[Photo]\n=_2 n:url | t:string <URL> | p:never null\n=_2 n:width | t:integer\n=_2 n:height | t:integer\n=_0 n:errors | t:array[string] | p:never null",
+       "source": "type Mutation {\n  \"Create a pet\"\n  createPet(input: CreatePetInput!): CreatePetPayload!\n}\n\ntype CreatePetPayload {\n  pet: Pet\n  errors: [String!]!\n}\n\ntype Pet {\n  id: ID!\n  name: String!\n  photos(size: PhotoSize = MEDIUM, \"At most this many photos.\" limit: Int = 5): [Photo!]!\n}\n\ntype Photo {\n  url: URL!\n  width: Int\n  height: Int\n}"
+      },
+      {
+       "title": "Subscription",
+       "note": "A subscription says \"returns a stream of\".",
+       "dsl": "=_0 m:SUBSCRIPTION | n:petAdopted | a:shelterId\n=_1 h:Summary | x:Pet adopted\nS_0 Arguments :: 1\n=_0 n:shelterId | t:ID | P:Required\nS_0 Returns :: a stream of Adoption · never null\n=_0 n:adoptedAt | l:DateTime | o:date and time | p:never null\n=_0 z:▾ | n:pet | l:Pet | p:never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null",
+       "source": "type Subscription {\n  petAdopted(shelterId: ID!): Adoption!\n}"
+      }
+     ]
+    },
+    {
+     "title": "Object types",
+     "note": "fields, field arguments, nullability, deprecation",
+     "cases": [
+      {
+       "title": "Object fields",
+       "note": "Output fields that can be null say nothing; non-null fields say \"never null\". ID reads as identifier.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:birthDate | l:Date | o:calendar date, no time\n=_1 z:▾ | n:owner | l:Person\n=_2 n:id | t:identifier | p:never null\n=_2 n:fullName | t:string\n=_1 n:tags | t:array[string] | p:never null",
+       "source": "type Pet {\n  id: ID!\n  name: String!\n  birthDate: Date\n  owner: Person\n  tags: [String!]!\n}"
+      },
+      {
+       "title": "Field with arguments",
+       "note": "The field line lists its argument names. Inside, the Arguments caption heads one line per argument, the Returns caption heads the fields it returns.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n=_1 z:▾ | n:photos | a:size | a:limit | t:array[Photo] | p:never null\n=_2 C:Arguments\n=_2 n:size | l:PhotoSize\n=_3 h:Default | c:MEDIUM\n=_3 h:Allowed | e:SMALL | e:MEDIUM | e:LARGE\n=_2 n:limit | t:integer\n=_3 h:Default | c:5\n=_2 C:Returns | t:array[Photo]\n=_2 n:url | t:string <URL> | p:never null\n=_2 n:width | t:integer",
+       "source": "type Pet {\n  photos(size: PhotoSize = MEDIUM, limit: Int = 5): [Photo!]!\n}"
+      },
+      {
+       "title": "Deprecated field",
+       "note": "The reason from @deprecated follows the struck-through name.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n=_1 N:age | t:integer | w:Deprecated\n=_2 q:Use birthDate.",
+       "source": "type Pet {\n  age: Int @deprecated(reason: \"Use birthDate.\")\n}"
+      },
+      {
+       "title": "Interface and its types",
+       "note": "An interface lists its shared fields and then the types that implement it, as tabs.",
+       "dsl": "=_0 z:▾ | n:node | l:Node | t:interface\n=_1 n:id | t:identifier | p:never null\n=_1 o:Implemented by | V:Pet | v:Person | v:Shelter\n=_1 n:name | t:string | p:never null | o:Pet only",
+       "source": "interface Node { id: ID! }\ntype Pet implements Node { id: ID!  name: String! }\ntype Person implements Node { … }\ntype Shelter implements Node { … }"
+      },
+      {
+       "title": "Union",
+       "note": "A union reads as \"one of N types\" with tabs; there are no shared fields.",
+       "dsl": "=_0 z:▾ | n:result | t:one of 3 types\n=_1 V:Pet | v:Person | v:Shelter\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:fullName | t:string | p:never null\n]\n[ 2\n=_1 n:id | t:identifier | p:never null\n=_1 n:city | t:string\n]",
+       "source": "union SearchResult = Pet | Person | Shelter\ntype Query { search(text: String!): [SearchResult!]! }"
+      }
+     ]
+    },
+    {
+     "title": "Enums, inputs, scalars, directives",
+     "note": "",
+     "cases": [
+      {
+       "title": "Enum",
+       "note": "Values are chips with their description; a deprecated value is struck through.",
+       "dsl": "=_0 z:▾ | n:species | l:Species\n=_1 e:DOG | t:Dogs of any breed\n=_1 e:CAT | t:Cats\n=_1 N:BIRD | w:Deprecated | q:Use OTHER.\n=_1 e:OTHER",
+       "source": "enum Species {\n  \"Dogs of any breed\"\n  DOG\n  \"Cats\"\n  CAT\n  BIRD @deprecated(reason: \"Use OTHER.\")\n  OTHER\n}"
+      },
+      {
+       "title": "Exactly one input field",
+       "note": "@oneOf input objects read as \"one of\" with tabs, like oneOf in JSON Schema.",
+       "dsl": "=_0 z:▾ | n:by | l:PetBy | t:one of | P:Required\n=_1 V:id | v:chip\n[ 0\n=_1 n:id | t:identifier\n]\n[ 1\n=_1 n:chip | t:string\n]",
+       "source": "input PetBy @oneOf {\n  id: ID\n  chip: String\n}\ntype Query { pet(by: PetBy!): Pet }"
+      },
+      {
+       "title": "Custom scalar",
+       "note": "A custom scalar shows its description and its specification.",
+       "dsl": "=_0 n:birthDate | l:Date\n=_1 h:Scalar | x:calendar date, no time | h:Spec | c:RFC 3339 full-date",
+       "source": "\"Calendar date, no time.\"\nscalar Date @specifiedBy(url: \"https://tools.ietf.org/html/rfc3339\")"
+      },
+      {
+       "title": "Directive usage",
+       "note": "Directives on a field are labelled details. Built-in ones are translated, custom ones keep their name and arguments.",
+       "dsl": "=_0 n:email | t:string\n=_1 h:@auth | x:requires role | c:ADMIN\n=_1 h:@cacheControl | x:cached for 60 seconds",
+       "source": "type Person {\n  email: String @auth(requires: ADMIN) @cacheControl(maxAge: 60)\n}"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "Constructs of the October 2021 and September 2025 editions that the groups above do not show, read by the rules of §5.1.",
+     "cases": [
+      {
+       "title": "Deprecated root field",
+       "note": "A root field reads like an operation: the struck name and the Deprecated badge sit on the operation line, the reason follows one step in.",
+       "dsl": "=_0 m:QUERY | N:server | w:Deprecated\n=_1 q:Not supported any more.\nS_0 Returns :: JSON",
+       "source": "type Query {\n  server: JSON @deprecated(reason: \"Not supported any more.\")\n}"
+      },
+      {
+       "title": "Argument descriptions and deprecated arguments",
+       "note": "September 2025: arguments can be deprecated. A deprecated argument is struck through with the Deprecated badge, on the root field and on a nested field alike; its description and reason hang under it.",
+       "dsl": "=_0 m:QUERY | n:products | a:first | a:page\nS_0 Arguments :: 2\n=_0 n:first | t:integer\n=_1 q:Page size.\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use first and cursors.\nS_0 Returns :: array[Product] · never null, items never null\n=_0 n:id | t:identifier | p:never null\n=_0 z:▾ | n:price | a:currency | a:inCents | l:Money | p:never null\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
+       "source": "type Query {\n  products(\n    \"Page size.\"\n    first: Int = 10\n    page: Int @deprecated(reason: \"Use first and cursors.\")\n  ): [Product!]!\n}\ntype Product {\n  id: ID!\n  price(\n    \"ISO 4217 currency.\"\n    currency: String = \"EUR\"\n    inCents: Boolean @deprecated(reason: \"Prices are always in the smallest unit.\")\n  ): Money!\n}"
+      },
+      {
+       "title": "Deprecated input field",
+       "note": "September 2025: input fields can be deprecated. Inside an input argument the field reads like any deprecated field.",
+       "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo\nS_0 Arguments :: 1\n=_0 z:▾ | n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:postalCode | t:string\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use postalCode.\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null",
+       "source": "input AddressInput {\n  street: String!\n  postalCode: String\n  zip: String @deprecated(reason: \"Use postalCode.\")\n}\ntype Mutation { placeOrder(shipTo: AddressInput!): Order! }"
+      },
+      {
+       "title": "Interface implementing an interface",
+       "note": "October 2021: an interface can implement other interfaces. It reads like a type that implements one, then lists its shared fields and the types that implement it.",
+       "dsl": "=_0 z:▾ | n:resource | l:Resource | t:interface | t:implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 o:Implemented by | V:Book | v:Video\n=_1 n:title | t:string | p:never null | o:Book only",
+       "source": "interface Node { id: ID! }\ninterface Resource implements Node { id: ID!  url: String! }\ntype Book implements Node & Resource { id: ID!  url: String!  title: String! }\ntype Video implements Node & Resource { … }\ntype Query { resource(url: String!): Resource }"
+      },
+      {
+       "title": "Root field returning an interface",
+       "note": "The Returns bar names the interface; its shared fields come first, then the implementing types as tabs, like an interface anywhere else.",
+       "dsl": "=_0 m:QUERY | n:node | a:id\n=_1 q:One node by id.\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Node\n=_0 n:id | t:identifier | p:never null\n=_0 o:Implemented by | V:Book | v:Author | v:Magazine\n=_0 n:title | t:string | p:never null | o:Book only",
+       "source": "interface Node { id: ID! }\ntype Book implements Node { id: ID!  title: String! }\ntype Author implements Node { … }\ntype Magazine implements Node { … }\ntype Query {\n  \"One node by id.\"\n  node(id: ID!): Node\n}"
+      },
+      {
+       "title": "Lists and non-null, one level",
+       "note": "The four combinations of one list. Output: never null is about the list, items never null about its items; nullable says nothing. Input: a non-null list is Required.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 n:tags | t:array[string]\n=_1 n:labels | t:array[string] | p:items never null\n=_1 n:ratings | t:array[integer] | p:never null\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 z:▾ | n:related | a:ids | a:formats | t:array[Book] | p:never null\n=_2 C:Arguments\n=_2 n:ids | t:array[identifier] | p:items never null | P:Required\n=_2 n:formats | t:array[Format]\n=_3 h:Allowed | e:PRINT | e:EBOOK\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null",
+       "source": "type Book {\n  tags: [String]\n  labels: [String!]\n  ratings: [Int]!\n  chapters: [String!]!\n  related(ids: [ID!]!, formats: [Format]): [Book]!\n}"
+      },
+      {
+       "title": "Recursive type with field arguments",
+       "note": "Where a type repeats, the field is folded and says which open field has the same fields. Its signature stays on the folded line: the arguments are part of the field, not of what it returns.",
+       "dsl": "=_0 z:▾ | n:author | l:Author\n=_1 n:name | t:string | p:never null\n=_1 z:▾ | n:books | a:first | a:after | t:array[Book] | p:never null\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:10\n=_2 n:after | t:string\n=_2 C:Returns | t:array[Book]\n=_2 n:title | t:string | p:never null\n=_2 z:▸ | n:author | l:Author | p:recursive\n=_2 z:▸ | n:sequels | a:first | t:array[Book] | p:recursive",
+       "source": "type Author {\n  name: String!\n  books(first: Int = 10, after: String): [Book!]!\n}\ntype Book {\n  title: String!\n  author: Author\n  sequels(first: Int): [Book!]\n}"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "Readings settled for constructs the line design left open (docs/coverage/graphql.md, \"Needs a design decision\").",
+     "cases": [
+      {
+       "title": "Custom root type names",
+       "note": "Custom root operation type names: a Schema entry with one line per root operation and the name of its type; a root type's description hangs under its line.",
+       "dsl": "=_0 l:Schema\n=_1 m:QUERY | l:Library\n=_1 m:MUTATION | l:LibraryMutation\n=_2 q:Writes need a librarian.\n=_1 m:SUBSCRIPTION | l:LibraryEvents",
+       "source": "schema {\n  query: Library\n  mutation: LibraryMutation\n  subscription: LibraryEvents\n}\n\"Writes need a librarian.\"\ntype LibraryMutation {\n  addBook(input: AddBookInput!): Book!\n}"
+      },
+      {
+       "title": "Schema description and directives",
+       "note": "Schema description and schema directives: in the Schema entry, the description and one labelled line per directive, as on a type.",
+       "dsl": "=_0 l:Schema\n=_1 q:The public library API.\n=_1 h:@contact | c:name: Library team | c:url: https://library.example/support\n=_1 m:QUERY | l:Query",
+       "source": "\"The public library API.\"\nschema @contact(name: \"Library team\", url: \"https://library.example/support\") {\n  query: Query\n}"
+      },
+      {
+       "title": "Directive on a type",
+       "note": "Directive usages on types: labelled lines right under the type's line, before its fields, in the same form as field directives.",
+       "dsl": "=_0 l:Author\n=_1 h:@auth | x:requires role | c:READER\n=_1 h:@tag | c:name: people\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null",
+       "source": "type Author @auth(requires: READER) @tag(name: \"people\") {\n  id: ID!\n  name: String!\n}"
+      },
+      {
+       "title": "Type directive at a usage site",
+       "note": "Directive usages on types are not repeated where a field uses the type, so a field's details stay about the field.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 n:title | t:string | p:never null\n=_1 z:▾ | n:author | l:Author | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null",
+       "source": "type Author @auth(requires: READER) {\n  id: ID!\n  name: String!\n}\ntype Book {\n  title: String!\n  author: Author!\n}"
+      },
+      {
+       "title": "Directive definition",
+       "note": "Directive definitions: the repeatable pill, locations in words, then the arguments; built-in definitions are not listed unless the document redefines them.",
+       "dsl": "=_0 l:tag | t:directive | p:repeatable\n=_1 q:Groups members for tooling.\n=_1 h:Locations | e:field | e:object | e:enum value | e:argument\n=_1 C:Arguments\n=_1 n:name | t:string | P:Required",
+       "source": "\"Groups members for tooling.\"\ndirective @tag(name: String!) repeatable on FIELD_DEFINITION | OBJECT | ENUM_VALUE | ARGUMENT_DEFINITION"
+      },
+      {
+       "title": "Field directives, known and unknown",
+       "note": "Field directives: one labelled line per directive; a known one is translated, an unknown one keeps its name with its arguments as code chips.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 z:▾ | n:cover | a:width | t:string\n=_2 h:@auth | x:requires role | c:READER\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print",
+       "source": "type Book {\n  cover(width: Int): String @auth(requires: READER) @cost(weight: 3)\n  pageCount: Int @tag(name: \"stats\") @tag(name: \"print\")\n}"
+      },
+      {
+       "title": "Deprecation reason",
+       "note": "Deprecation reason: a description under the struck name; @deprecated is not listed among the directives because the badge says it.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use pageCount.\n=_2 h:@tag | c:name: legacy\n=_1 n:pageCount | t:integer",
+       "source": "type Book {\n  pages: Int @deprecated(reason: \"Use pageCount.\") @tag(name: \"legacy\")\n  pageCount: Int\n}"
+      },
+      {
+       "title": "Non-null with a default",
+       "note": "Non-null argument or input field with a default: it can be left out, so it reads without Required, with its default.",
+       "dsl": "=_0 m:QUERY | n:books | a:first\nS_0 Arguments :: 1\n=_0 n:first | t:integer\n=_1 h:Default | c:20\nS_0 Returns :: array[Book] · never null\n=_0 n:title | t:string | p:never null",
+       "source": "type Query {\n  books(first: Int! = 20): [Book]!\n}"
+      },
+      {
+       "title": "List and input object defaults",
+       "note": "Defaults that are lists or input objects: GraphQL literals in a code chip, enum values without quotes, a Float keeps its decimal point.",
+       "dsl": "=_0 m:QUERY | n:books | a:filter\nS_0 Arguments :: 1\n=_0 z:▾ | n:filter | l:BookFilter\n=_1 h:Default | c:{formats: [PRINT]}\n=_1 n:formats | t:array[Format] | p:items never null\n=_2 h:Allowed | e:PRINT | e:EBOOK\n=_2 h:Default | c:[PRINT, EBOOK]\n=_1 n:minRating | t:number\n=_2 h:Default | c:1.0",
+       "source": "type Query {\n  books(filter: BookFilter = {formats: [PRINT]}): [Book!]!\n}\ninput BookFilter {\n  formats: [Format!] = [PRINT, EBOOK]\n  minRating: Float = 1.0\n}"
+      },
+      {
+       "title": "Nested lists",
+       "note": "Nested lists: each level is spelled out and each never-null mark names the level it is about.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:rows | t:array[array[integer]] | p:inner lists never null\n=_1 n:matrix | t:array[array[integer]] | p:never null | p:inner lists never null | p:inner items never null",
+       "source": "type Book {\n  grid: [[Int!]]\n  rows: [[Int]!]\n  matrix: [[Int!]!]!\n}"
+      },
+      {
+       "title": "Items never null is a pill",
+       "note": "\"items never null\" is a pill on outputs and inputs alike.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 n:tags | t:array[string] | p:items never null\n=_1 z:▾ | n:related | a:ids | t:array[Book] | p:never null | p:items never null\n=_2 C:Arguments\n=_2 n:ids | t:array[identifier] | P:Required | p:items never null\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null",
+       "source": "type Book {\n  id: ID!\n  tags: [String!]\n  related(ids: [ID!]!): [Book!]!\n}"
+      },
+      {
+       "title": "Type extension",
+       "note": "Type extensions: members an extend adds are shown with the type and not marked, because the viewer shows the schema, not the SDL.",
+       "dsl": "=_0 l:Book\n=_1 n:title | t:string | p:never null\n=_1 n:isbn | t:string",
+       "source": "type Book {\n  title: String!\n}\nextend type Book {\n  isbn: String\n}"
+      },
+      {
+       "title": "Subscription to an enum",
+       "note": "Subscription that returns an enum: the Returns bar says \"a stream of\", as for objects.",
+       "dsl": "=_0 m:SUBSCRIPTION | n:orderStatus | a:orderId\nS_0 Arguments :: 1\n=_0 n:orderId | t:identifier | P:Required\nS_0 Returns :: a stream of OrderStatus · never null\n=_0 h:Allowed | e:PLACED | e:SHIPPED | e:DELIVERED",
+       "source": "type Subscription {\n  orderStatus(orderId: ID!): OrderStatus!\n}\nenum OrderStatus { PLACED SHIPPED DELIVERED }"
+      },
+      {
+       "title": "Subscription to a scalar",
+       "note": "Subscription that returns a scalar: the Returns bar says \"a stream of\" too.",
+       "dsl": "=_0 m:SUBSCRIPTION | n:queueLength | a:branch\nS_0 Arguments :: 1\n=_0 n:branch | t:identifier | P:Required\nS_0 Returns :: a stream of integer · never null",
+       "source": "type Subscription {\n  queueLength(branch: ID!): Int!\n}"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Fields",
+     "note": "output fields of object types",
+     "cases": [
+      {
+       "title": "Field added and removed",
+       "note": "Adding an output field is safe. Removing one breaks every query that selects it.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n+n1 n:microchip | t:string\n-b1 n:color | t:string",
+       "source": ""
+      },
+      {
+       "title": "Field type replaced",
+       "note": "",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n~b1 n:age | -t:integer | +t:decimal number",
+       "source": ""
+      },
+      {
+       "title": "Output nullability, both ways",
+       "note": "Output: never null to nullable breaks readers; nullable to never null is safe.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n~b1 n:name | t:string | -p:never null\n~n1 z:▾ | n:owner | l:Person | +p:never null\n._2 2 fields",
+       "source": ""
+      },
+      {
+       "title": "List and item nullability",
+       "note": "List and item marks are compared separately.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n~b1 n:tags | t:array[string] | p:never null | -o:items never null | +o:items may be null",
+       "source": ""
+      },
+      {
+       "title": "Field renamed",
+       "note": "GraphQL has no rename: shown as remove + add, paired only when the type and arguments match.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n>b1 -n:birthday | +n:birthDate | l:Date | o:calendar date",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Arguments and inputs",
+     "note": "what callers send",
+     "cases": [
+      {
+       "title": "Argument added",
+       "note": "Optional or with a default is safe; required without default breaks existing queries.",
+       "dsl": "~_0 m:QUERY | n:pets | a:first | +a:shelterId | +a:sort | +a:region\nS_0 Arguments :: 4\n=_0 n:first | t:integer\n+n0 n:shelterId | t:identifier\n+n0 n:sort | l:PetSort\n+_1 h:Default | c:NEWEST\n+_1 h:Allowed | e:NEWEST | e:NAME\n+b0 n:region | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Argument became required, removed",
+       "note": "",
+       "dsl": "~_0 m:QUERY | n:pets | a:species | -a:offset\nS_0 Arguments :: 2\n~b0 n:species | l:Species | +P:Required\n=_1 h:Allowed | e:DOG | e:CAT | e:OTHER\n-b0 n:offset | t:integer",
+       "source": ""
+      },
+      {
+       "title": "Argument type and default",
+       "note": "",
+       "dsl": "=_0 m:QUERY | n:pets | a:first | a:limit\nS_0 Arguments :: 2\n~b0 n:first | -t:integer | +t:string\n=_0 n:limit | t:integer\n~r1 h:Default | -c:20 | +c:50",
+       "source": ""
+      },
+      {
+       "title": "Input field added",
+       "note": "Input objects: a new required field breaks callers, an optional one does not.",
+       "dsl": "=_0 z:▾ | n:input | l:CreatePetInput | P:Required\n+b1 n:shelterId | t:identifier | P:Required\n+n1 n:nickname | t:string\n~n1 n:tags | t:array[string] | -P:Required",
+       "source": ""
+      },
+      {
+       "title": "Field argument on a type",
+       "note": "The signature and the argument lines change together: limit is removed from both.",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n~_1 z:▾ | n:photos | a:size | -a:limit | t:array[Photo]\n=_2 C:Arguments\n=_2 n:size | l:PhotoSize\n~r3 h:Default | -c:MEDIUM | +c:SMALL\n=_3 h:Allowed | e:SMALL | e:MEDIUM | e:LARGE\n-b2 n:limit | t:integer\n=_2 C:Returns | t:array[Photo]\n._2 2 fields",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Types",
+     "note": "enums, unions, interfaces, kinds",
+     "cases": [
+      {
+       "title": "Enum value added and removed",
+       "note": "A new value is risky for readers that switch over the enum.",
+       "dsl": "=_0 z:▾ | n:species | l:Species\n~r1 e:DOG | e:CAT | +e:REPTILE\n~b1 e:DOG | -e:FISH",
+       "source": ""
+      },
+      {
+       "title": "Union member added and removed",
+       "note": "",
+       "dsl": "=_0 z:▾ | n:result | t:one of | -t:3 | +t:4 | t:types\n~r1 v:Pet | v:Person | v:Shelter | +v:Event\n[ 0\n=_1 n:name | t:string | p:never null\n=_2 q:The pet's name.\n]\n[ 1\n=_1 n:fullName | t:string | p:never null\n=_2 q:The person's full name.\n]\n[ 2\n=_1 n:city | t:string\n=_2 q:Where the shelter is.\n]\n[ 3\n+_1 n:title | t:string | p:never null\n+_2 q:The event's title.\n]\n~b1 v:Pet | -v:Product\n[ 0\n=_1 n:name | t:string | p:never null\n=_2 q:The pet's name.\n]\n[ 1\n-_1 n:sku | t:string | p:never null\n-_2 q:The product's stock keeping unit.\n]",
+       "source": ""
+      },
+      {
+       "title": "Interface added to a type",
+       "note": "",
+       "dsl": "~n0 z:▾ | n:pet | l:Pet | +t:implements | +l:Node\n=_1 n:id | t:identifier | p:never null\n._1 5 fields",
+       "source": ""
+      },
+      {
+       "title": "Type kind changed",
+       "note": "An object becoming an interface (or union) changes how it is queried.",
+       "dsl": "~b0 z:▾ | n:owner | l:Owner | -t:object | +t:interface\n=_1 n:id | t:identifier | p:never null\n+n1 o:Implemented by | V:Person | v:Shelter",
+       "source": ""
+      },
+      {
+       "title": "Root field type replaced",
+       "note": "",
+       "dsl": "~b0 m:QUERY | n:pet | -l:Pet | +l:PetResult\n~b1 h:Summary | x:returns | +x:· one of 2 types\n+n1 V:Pet | v:NotFound\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n]\n[ 1\n+_1 n:message | t:string | p:never null\n]",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Deprecation and directives",
+     "note": "",
+     "cases": [
+      {
+       "title": "Deprecated, reason changed",
+       "note": "",
+       "dsl": "=_0 z:▾ | n:pet | l:Pet\n~d1 n:age | t:integer | +w:Deprecated\n+a2 q:Use birthDate.\n~a1 n:nickname | w:Deprecated | x:Use | -x:name | +x:displayName",
+       "source": ""
+      },
+      {
+       "title": "Enum value deprecated",
+       "note": "",
+       "dsl": "=_0 z:▾ | n:species | l:Species\n~d1 e:BIRD | +w:Deprecated",
+       "source": ""
+      },
+      {
+       "title": "Directive added on a field",
+       "note": "Custom directives are compared by name and arguments.",
+       "dsl": "=_0 z:▾ | n:person | l:Person\n=_1 n:email | t:string\n+r2 h:@auth | x:requires role | c:ADMIN\n~a2 h:@cacheControl | x:cached for | -x:60 | +x:300 | x:seconds",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "Changes of the October 2021 and September 2025 editions that the groups above do not show.",
+     "cases": [
+      {
+       "title": "Root field added",
+       "note": "A new root field: the operation line carries the change, everything under it the tint of its parent.",
+       "dsl": "+n0 m:QUERY | n:shelves\nS+0 Returns :: array[Shelf] · never null, items never null\n+_0 n:code | t:string | p:never null\n+_0 n:books | t:array[Book] | p:never null",
+       "source": ""
+      },
+      {
+       "title": "Root field removed",
+       "note": "Removing a root field breaks every operation that selects it.",
+       "dsl": "-b0 m:QUERY | n:popular | a:first\nS-0 Arguments :: 1\n-_0 n:first | t:integer\nS-0 Returns :: array[Book]\n-_0 n:id | t:identifier | p:never null\n-_0 n:title | t:string | p:never null",
+       "source": ""
+      },
+      {
+       "title": "Root field may now be null",
+       "note": "Like any output, a root field that may now be null breaks readers. The change sits on the operation line, like a replaced return type.",
+       "dsl": "~b0 m:QUERY | n:author | a:id | l:Author | -p:never null\n=_1 h:Summary | x:returns\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Author\n._0 3 fields",
+       "source": ""
+      },
+      {
+       "title": "Argument no longer required",
+       "note": "The other direction of \"Argument became required\": a non-null argument that becomes nullable is safe for callers.",
+       "dsl": "=_0 m:QUERY | n:book | a:id\nS_0 Arguments :: 1\n~n0 n:id | t:identifier | -P:Required",
+       "source": ""
+      },
+      {
+       "title": "Arguments: description and deprecation",
+       "note": "September 2025: an argument is deprecated (page) or no longer deprecated (sort); a description changes (first). The reason comes and goes with the badge.",
+       "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n~a1 -q:Page size. | +q:Page size, at most 100.\n=_1 h:Default | c:10\n~d0 n:page | t:integer | +w:Deprecated\n+a1 q:Use first and cursors.\n~d0 n:sort | t:string | -w:Deprecated\n-a1 q:Sorting is fixed.",
+       "source": ""
+      },
+      {
+       "title": "Input field deprecated",
+       "note": "September 2025: deprecating an input field is a deprecation, not a break; callers can still send it.",
+       "dsl": "=_0 z:▾ | n:shipTo | l:AddressInput | P:Required\n._1 2 fields\n+n1 n:postalCode | t:string\n~d1 n:zip | t:string | +w:Deprecated\n+a2 q:Use postalCode.",
+       "source": ""
+      },
+      {
+       "title": "Interface removed from a type",
+       "note": "A type that no longer implements an interface breaks fragments on that interface; the fields that only the interface required may go with it.",
+       "dsl": "~b0 z:▾ | n:author | l:Author | t:implements | l:Node | -l:Resource\n=_1 n:id | t:identifier | p:never null\n-b1 n:url | t:string | p:never null\n._1 2 fields",
+       "source": ""
+      },
+      {
+       "title": "Interface starts implementing an interface",
+       "note": "October 2021: an interface that now implements another one gains its fields.",
+       "dsl": "~r0 z:▾ | n:resource | l:Resource | t:interface | +t:implements | +l:Node\n+n1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null",
+       "source": ""
+      },
+      {
+       "title": "Member added to a @oneOf input",
+       "note": "A new option of a @oneOf input reads like a new union member: a + on its tab. Callers that send another option are not affected.",
+       "dsl": "=_0 z:▾ | n:by | l:ProductBy | t:one of | P:Required\n~n1 v:id | v:sku | +v:gtin\n[ 0\n=_1 n:id | t:identifier\n]\n[ 1\n=_1 n:sku | t:string\n]\n[ 2\n+_1 n:gtin | t:string\n]",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "How changes read for the constructs whose reading was settled in docs/coverage/graphql.md, \"Needs a design decision\".",
+     "cases": [
+      {
+       "title": "Root type renamed",
+       "note": "Custom root operation type names: renaming a root type changes the name on its line in the Schema entry.",
+       "dsl": "=_0 l:Schema\n=_1 m:QUERY | l:Library\n~b1 m:MUTATION | -l:Mutation | +l:LibraryMutation",
+       "source": "# before\nschema { query: Library, mutation: Mutation }\n# after\nschema { query: Library, mutation: LibraryMutation }"
+      },
+      {
+       "title": "Schema directive added",
+       "note": "Schema directives: a directive added to the schema is a new labelled line in the Schema entry.",
+       "dsl": "=_0 l:Schema\n=_1 q:The public library API.\n+a1 h:@contact | c:name: Library team\n=_1 m:QUERY | l:Query",
+       "source": "# before\nschema { query: Query }\n# after\nschema @contact(name: \"Library team\") { query: Query }"
+      },
+      {
+       "title": "Directive added on a type",
+       "note": "Directive usages on types: the added directive is a new line under the type's line, before its fields.",
+       "dsl": "=_0 l:Author\n+r1 h:@auth | x:requires role | c:LIBRARIAN\n=_1 n:id | t:identifier | p:never null\n._1 2 fields",
+       "source": "# before\ntype Author { id: ID! name: String! books: [Book!]! }\n# after\ntype Author @auth(requires: LIBRARIAN) { id: ID! name: String! books: [Book!]! }"
+      },
+      {
+       "title": "Directive definition changed",
+       "note": "Directive definitions: becoming repeatable marks the pill, a removed location is struck out of the Locations line.",
+       "dsl": "~b0 l:tag | t:directive | +p:repeatable\n~b1 h:Locations | e:field | e:object | -e:argument\n=_1 C:Arguments\n=_1 n:name | t:string | P:Required",
+       "source": "# before\ndirective @tag(name: String!) on FIELD_DEFINITION | OBJECT | ARGUMENT_DEFINITION\n# after\ndirective @tag(name: String!) repeatable on FIELD_DEFINITION | OBJECT"
+      },
+      {
+       "title": "Unknown directive argument changed",
+       "note": "Field directives: an unknown directive is compared by its argument chips.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n=_1 n:cover | t:string\n~a2 h:@cost | -c:weight: 3 | +c:weight: 5",
+       "source": "# before\ntype Book { cover: String @cost(weight: 3) }\n# after\ntype Book { cover: String @cost(weight: 5) }"
+      },
+      {
+       "title": "Deprecation removed",
+       "note": "Deprecation reason: when the deprecation is removed, the reason under the name goes with the badge.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n~d1 n:isbn | t:string | -w:Deprecated\n-a2 q:Use identifiers.",
+       "source": "# before\ntype Book { isbn: String @deprecated(reason: \"Use identifiers.\") }\n# after\ntype Book { isbn: String }"
+      },
+      {
+       "title": "Non-null with a default kept",
+       "note": "Non-null argument with a default: Int = 20 becoming Int! = 20 stays optional for callers, so nothing on the lines changes.",
+       "dsl": "=_0 m:QUERY | n:books | a:first\nS_0 Arguments :: 1\n=_0 n:first | t:integer\n=_1 h:Default | c:20",
+       "source": "# before\ntype Query { books(first: Int = 20): [Book]! }\n# after\ntype Query { books(first: Int! = 20): [Book]! }"
+      },
+      {
+       "title": "List default changed",
+       "note": "Defaults that are lists: the old and new GraphQL literals side by side.",
+       "dsl": "=_0 z:▾ | n:filter | l:BookFilter\n=_1 n:formats | t:array[Format] | p:items never null\n~r2 h:Default | -c:[PRINT] | +c:[PRINT, EBOOK]",
+       "source": "# before\ninput BookFilter { formats: [Format!] = [PRINT] }\n# after\ninput BookFilter { formats: [Format!] = [PRINT, EBOOK] }"
+      },
+      {
+       "title": "Nested list item nullability",
+       "note": "Nested lists: the change marks the pill of the level that changed.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n~b1 n:grid | t:array[array[integer]] | -p:inner items never null\n~n1 n:rows | t:array[array[integer]] | +p:inner lists never null",
+       "source": "# before\ntype Book { grid: [[Int!]] rows: [[Int]] }\n# after\ntype Book { grid: [[Int]] rows: [[Int]!] }"
+      },
+      {
+       "title": "Item nullability as pills",
+       "note": "\"items never null\" is a pill in changes too: it is added or struck like never null.",
+       "dsl": "=_0 z:▾ | n:book | l:Book\n~b1 n:tags | t:array[string] | p:never null | -p:items never null\n~n1 n:ratings | t:array[integer] | +p:items never null",
+       "source": "# before\ntype Book { tags: [String!]! ratings: [Int] }\n# after\ntype Book { tags: [String]! ratings: [Int!] }"
+      },
+      {
+       "title": "Input becomes @oneOf",
+       "note": "@oneOf input that becomes one: a note on the owner's line, the fields stay as lines.",
+       "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n~b0 z:▾ | n:by | l:ProductBy | +o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string",
+       "source": "# before\ninput ProductBy { id: ID sku: String }\n# after\ninput ProductBy @oneOf { id: ID sku: String }"
+      },
+      {
+       "title": "Input stops being @oneOf",
+       "note": "@oneOf input that stops being one: the note is struck, the fields stay as lines.",
+       "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n~n0 z:▾ | n:by | l:ProductBy | -o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string",
+       "source": "# before\ninput ProductBy @oneOf { id: ID sku: String }\n# after\ninput ProductBy { id: ID sku: String }"
+      },
+      {
+       "title": "Changed through a union",
+       "note": "Entry status when only referenced types changed: QUERY search is listed as \"changed through SearchResult\" because the union it returns gained a member.",
+       "dsl": "=_0 m:QUERY | n:search | a:text\nS_0 Returns :: array[SearchResult] · never null\nT=0 *Book | Author | +Magazine\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:title | t:string | p:never null\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n]\n[ 2\n+_0 n:id | t:identifier | p:never null\n+_0 n:title | t:string | p:never null\n+_0 n:issue | t:integer\n]",
+       "source": "# before\nunion SearchResult = Book | Author\n# after\nunion SearchResult = Book | Author | Magazine\ntype Query { search(text: String!): [SearchResult]! }"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+asyncapi: 2.0.0
+id: urn:com:example:streetlights
+info:
+  title: Streetlights
+  version: 1.4.0
+  description: |
+    Turn streetlights on and off and read their light measurements.
+
+    * MQTT for the lamps, Kafka for the measurements, AMQP for maintenance orders
+  termsOfService: https://example.com/terms
+  contact:
+    name: Lighting team
+    url: https://example.com/lighting
+    email: lighting@example.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+tags:
+  - name: lighting
+    description: Lamps and their measurements
+  - name: maintenance
+externalDocs:
+  description: Operator handbook
+  url: https://example.com/handbook
+servers:
+  mqtt:
+    url: mqtt://{host}:{port}
+    protocol: mqtt
+    protocolVersion: '3.1.1'
+    description: Lamp gateway
+    variables:
+      host:
+        default: lamps.example.com
+        description: Gateway host
+      port:
+        enum: ['1883', '8883']
+        default: '1883'
+    security:
+      - userPass: []
+    bindings:
+      mqtt:
+        clientId: streetlights-api
+        cleanSession: true
+        keepAlive: 60
+        lastWill:
+          topic: smartylighting/streetlights/1/0/lastwill
+          qos: 1
+          retain: false
+  kafka:
+    url: kafka.example.com:9092
+    protocol: kafka-secure
+    description: Measurement stream
+    security:
+      - saslCert: []
+  amqp:
+    url: amqp://rabbit.example.com:5672
+    protocol: amqp
+    protocolVersion: 0.9.1
+    security:
+      - oauth: [maintenance:write]
+channels:
+  smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured:
+    description: The topic on which measured values may be produced and consumed.
+    parameters:
+      streetlightId:
+        $ref: '#/components/parameters/streetlightId'
+    bindings:
+      kafka: {}
+    publish:
+      operationId: receiveLightMeasurement
+      summary: Inform about environmental lighting conditions of a particular streetlight.
+      description: Lamps publish a measurement every minute; the application **receives** it.
+      tags:
+        - name: lighting
+      externalDocs:
+        url: https://example.com/handbook/measurements
+      traits:
+        - $ref: '#/components/operationTraits/kafka'
+      message:
+        $ref: '#/components/messages/lightMeasured'
+  smartylighting/streetlights/1/0/action/{streetlightId}/turn/on:
+    parameters:
+      streetlightId:
+        $ref: '#/components/parameters/streetlightId'
+    subscribe:
+      operationId: turnOn
+      summary: Turn a streetlight on.
+      traits:
+        - $ref: '#/components/operationTraits/mqttQos1'
+      message:
+        $ref: '#/components/messages/turnOnOff'
+  smartylighting/streetlights/1/0/action/{streetlightId}/dim:
+    parameters:
+      streetlightId:
+        description: The ID of the streetlight, inline this time.
+        schema:
+          type: string
+          pattern: '^[a-z0-9-]{3,32}$'
+        location: $message.payload#/lampId
+    subscribe:
+      operationId: dimLight
+      bindings:
+        mqtt:
+          qos: 2
+          retain: true
+      message:
+        name: dimLight
+        title: Dim light
+        summary: Command a particular streetlight to dim the lights.
+        contentType: application/json
+        payload:
+          type: object
+          required: [percentage]
+          properties:
+            lampId:
+              type: string
+            percentage:
+              type: integer
+              minimum: 0
+              maximum: 100
+              description: Percentage to which the light should be dimmed to.
+            sentAt:
+              $ref: '#/components/schemas/sentAt'
+  maintenance/orders:
+    description: Maintenance orders, routed by kind.
+    bindings:
+      amqp:
+        is: routingKey
+        exchange:
+          name: maintenance
+          type: topic
+          durable: true
+          autoDelete: false
+          vhost: /
+        bindingVersion: 0.1.0
+    subscribe:
+      operationId: sendMaintenanceOrder
+      summary: A lamp needs a technician.
+      tags:
+        - name: maintenance
+      bindings:
+        amqp:
+          expiration: 100000
+          userId: guest
+          cc: [technicians]
+          priority: 10
+          deliveryMode: 2
+          mandatory: false
+          ack: false
+          bindingVersion: 0.1.0
+      message:
+        oneOf:
+          - $ref: '#/components/messages/orderOpened'
+          - $ref: '#/components/messages/orderClosed'
+  lighting/measured/avro:
+    publish:
+      operationId: receiveMeasurementAvro
+      summary: The same measurement, as an Avro record.
+      message:
+        name: lightMeasuredAvro
+        contentType: application/vnd.apache.avro+json
+        schemaFormat: application/vnd.apache.avro+json;version=1.9.0
+        payload:
+          type: record
+          name: LightMeasured
+          namespace: com.example.lighting
+          doc: One measurement
+          fields:
+            - name: lumens
+              type: int
+            - name: sentAt
+              type: { type: long, logicalType: timestamp-millis }
+            - name: note
+              type: [ 'null', string ]
+              default: null
+  lighting/measured/legacy:
+    publish:
+      operationId: receiveMeasurementLegacy
+      summary: The same measurement in an OpenAPI 3.0 schema.
+      message:
+        schemaFormat: application/vnd.oai.openapi;version=3.0.0
+        payload:
+          type: object
+          properties:
+            lumens:
+              type: integer
+              nullable: true
+            source:
+              type: string
+              example: sensor-a
+components:
+  messages:
+    lightMeasured:
+      name: lightMeasured
+      title: Light measured
+      summary: Inform about environmental lighting conditions of a particular streetlight.
+      contentType: application/json
+      correlationId:
+        $ref: '#/components/correlationIds/byMessageId'
+      tags:
+        - name: lighting
+      externalDocs:
+        url: https://example.com/handbook/light-measured
+      bindings:
+        kafka:
+          key:
+            type: string
+            enum: [lamp-1, lamp-2]
+          bindingVersion: 0.1.0
+      traits:
+        - $ref: '#/components/messageTraits/commonHeaders'
+      payload:
+        $ref: '#/components/schemas/lightMeasuredPayload'
+      examples:
+        - headers:
+            my-app-header: 12
+          payload:
+            lumens: 120
+            sentAt: '2020-01-01T00:00:00Z'
+    turnOnOff:
+      name: turnOnOff
+      title: Turn on/off
+      summary: Command a particular streetlight to turn the lights on or off.
+      traits:
+        - $ref: '#/components/messageTraits/commonHeaders'
+      payload:
+        type: object
+        properties:
+          command:
+            type: string
+            enum: ['on', 'off']
+            description: Whether to turn on or off the light.
+          sentAt:
+            $ref: '#/components/schemas/sentAt'
+    orderOpened:
+      name: orderOpened
+      payload:
+        type: object
+        required: [orderId, lampId]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          lampId:
+            type: string
+          priority:
+            type: string
+            enum: [low, normal, urgent]
+            default: normal
+    orderClosed:
+      name: orderClosed
+      payload:
+        type: object
+        discriminator: kind
+        required: [kind]
+        properties:
+          kind:
+            type: string
+            enum: [repaired, replaced]
+          orderId:
+            type: string
+            format: uuid
+          closedAt:
+            type: string
+            format: date-time
+          technician:
+            type: string
+            deprecated: true
+            description: Use the order's assignee instead.
+  schemas:
+    lightMeasuredPayload:
+      type: object
+      properties:
+        lumens:
+          type: integer
+          minimum: 0
+          description: Light intensity measured in lumens.
+        sentAt:
+          $ref: '#/components/schemas/sentAt'
+    sentAt:
+      type: string
+      format: date-time
+      description: Date and time when the message was sent.
+  parameters:
+    streetlightId:
+      description: The ID of the streetlight.
+      schema:
+        type: string
+  correlationIds:
+    byMessageId:
+      description: Default correlation id
+      location: $message.header#/correlationId
+  securitySchemes:
+    userPass:
+      type: userPassword
+    apiKey:
+      type: apiKey
+      in: user
+      description: Provide your API key as the user and leave the password empty.
+    saslCert:
+      type: X509
+    supportedOauthFlows:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://example.com/oauth/token
+          scopes:
+            maintenance:write: Open maintenance orders
+    oauth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: https://example.com/oauth/authorize
+          scopes:
+            maintenance:write: Open maintenance orders
+    openIdConnectWellKnown:
+      type: openIdConnect
+      openIdConnectUrl: https://example.com/.well-known/openid-configuration
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    headerKey:
+      type: httpApiKey
+      name: X-Api-Key
+      in: header
+  operationTraits:
+    kafka:
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [lighting-measurements]
+          clientId:
+            type: string
+            enum: [streetlights-api]
+    mqttQos1:
+      bindings:
+        mqtt:
+          qos: 1
+  messageTraits:
+    commonHeaders:
+      headers:
+        type: object
+        required: [correlationId]
+        properties:
+          correlationId:
+            type: string
+          my-app-header:
+            type: integer
+            minimum: 0
+            maximum: 100

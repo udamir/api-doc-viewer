@@ -1,0 +1,6 @@
+{
+  "title": "Changes",
+  "notes": "Orders 1.0.0 to 2.0.0 in AsyncAPI 3.0.0: an operation renamed (its key) and described and retagged, a direction flipped (send to receive), an operation removed and one added, a channel address replaced and a parameter value added, channel messages renamed, removed and added, a reply added, content type and correlationId changed, headers added and made required, payload fields removed, replaced by a $ref, made required and given values, a Kafka channel binding changed, the server host, protocol and security changed, and an Avro payload changed.",
+  "covers": ["operation renamed", "description", "tags", "action send to receive", "operation added", "operation removed", "channel address", "channel parameter enum", "channel messages renamed / added / removed", "reply added", "contentType", "correlationId", "headers", "required", "enum", "$ref replaces a type", "channel bindings (kafka)", "server host", "server protocol", "server security", "Avro payload"],
+  "labels": ["1.0.0", "2.0.0"]
+}

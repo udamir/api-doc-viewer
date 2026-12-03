@@ -1,0 +1,124 @@
+{
+ "format": "AsyncAPI",
+ "example": "asyncapi",
+ "label": "Account events (AsyncAPI 3.0)",
+ "labels": [
+  "1.0.0",
+  "1.1.0"
+ ],
+ "entries": 5,
+ "docs": [
+  {
+   "title": "RECEIVE user/signed-up",
+   "note": "A user signed up",
+   "dsl": "=_0 m:RECEIVE | n:user/signed-up\n=_1 h:Summary | x:A user signed up\n=_1 h:Operation | c:onUserSignedUp\n=_1 h:Channel | c:userSignedUp\nS_0 Message · UserSignedUp :: application/json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\"}\n=_1 z:example | h:Payload | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"displayName\":\"string\",\"email\":\"user@example.com\",\"locale\":\"en\"}\n=_0 t:Payload\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:displayName | t:string\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:locale | t:string\n=_2 h:Allowed | e:en | e:de | e:fr\n=_0 t:Headers\n=_1 n:correlationId | t:string",
+   "source": "action: receive\nsummary: A user signed up\nchannel:\n  $ref: \"#/channels/userSignedUp\""
+  },
+  {
+   "title": "SEND user/deleted",
+   "note": "sendUserDeleted",
+   "dsl": "=_0 m:SEND | n:user/deleted\n=_1 h:Operation | c:sendUserDeleted\n=_1 h:Channel | c:userDeleted\nS_0 Message · UserDeleted\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:id | t:string\n=_1 n:reason | t:string",
+   "source": "action: send\nchannel:\n  $ref: \"#/channels/userDeleted\""
+  },
+  {
+   "title": "API Account service",
+   "note": "1.1.0",
+   "dsl": "S_0 Info :: Account service · 1.1.0\n=_0 q:Events of user accounts.",
+   "source": "title: Account service\nversion: 1.1.0\ndescription: Events of user accounts.",
+   "stack": [
+    {
+     "id": "op:onUserSignedUp",
+     "kind": "async-operation",
+     "title": "A user signed up",
+     "subtitle": "user/signed-up",
+     "badge": {
+      "text": "RECEIVE",
+      "tone": "method",
+      "token": "receive"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:RECEIVE | n:user/signed-up\n=_1 h:Summary | x:A user signed up\n=_1 h:Operation | c:onUserSignedUp\n=_1 h:Channel | c:userSignedUp\nS_0 Message · UserSignedUp :: application/json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\"}\n=_1 z:example | h:Payload | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"displayName\":\"string\",\"email\":\"user@example.com\",\"locale\":\"en\"}\n=_0 t:Payload\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:displayName | t:string\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:locale | t:string\n=_2 h:Allowed | e:en | e:de | e:fr\n=_0 t:Headers\n=_1 n:correlationId | t:string"
+    },
+    {
+     "id": "op:sendUserDeleted",
+     "kind": "async-operation",
+     "title": "sendUserDeleted",
+     "subtitle": "user/deleted",
+     "badge": {
+      "text": "SEND",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:user/deleted\n=_1 h:Operation | c:sendUserDeleted\n=_1 h:Channel | c:userDeleted\nS_0 Message · UserDeleted\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:id | t:string\n=_1 n:reason | t:string"
+    },
+    {
+     "id": "message:UserSignedUp",
+     "kind": "message",
+     "title": "UserSignedUp",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · UserSignedUp :: application/json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\"}\n=_1 z:example | h:Payload | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"displayName\":\"string\",\"email\":\"user@example.com\",\"locale\":\"en\"}\n=_0 t:Payload\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:displayName | t:string\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:locale | t:string\n=_2 h:Allowed | e:en | e:de | e:fr\n=_0 t:Headers\n=_1 n:correlationId | t:string"
+    },
+    {
+     "id": "message:UserDeleted",
+     "kind": "message",
+     "title": "UserDeleted",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · UserDeleted\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:id | t:string\n=_1 n:reason | t:string"
+    }
+   ]
+  },
+  {
+   "title": "MSG UserSignedUp",
+   "note": "",
+   "dsl": "S_0 Message · UserSignedUp :: application/json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\"}\n=_1 z:example | h:Payload | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"displayName\":\"string\",\"email\":\"user@example.com\",\"locale\":\"en\"}\n=_0 t:Payload\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:displayName | t:string\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:locale | t:string\n=_2 h:Allowed | e:en | e:de | e:fr\n=_0 t:Headers\n=_1 n:correlationId | t:string",
+   "source": "name: UserSignedUp\ncontentType: application/json\nheaders:\n  type: object\n  properties:\n    correlationId:\n      type: string\npayload:\n  type: object\n  required:\n    - id\n    - email\n  properties:\n    id:\n      type: string\n      format: uuid\n    displayName:\n      type: string\n    email:\n      type: string\n      format: email\n    locale:\n      type: string\n      enum:\n        - en\n        - de\n        - fr"
+  },
+  {
+   "title": "MSG UserDeleted",
+   "note": "",
+   "dsl": "S_0 Message · UserDeleted\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:id | t:string\n=_1 n:reason | t:string",
+   "source": "payload:\n  type: object\n  properties:\n    id:\n      type: string\n    reason:\n      type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "RECEIVE user/signed-up",
+   "note": "A user signed up · changed · 3 breaking, 1 non-breaking",
+   "dsl": "~b0 m:RECEIVE | -n:user/signedup | +n:user/signed-up\n=_1 h:Summary | x:A user signed up\n=_1 h:Operation | c:onUserSignedUp\n=_1 h:Channel | c:userSignedUp\nS_0 Message · UserSignedUp :: application/json\n=_0 t:Payload\n~b1 n:id | t:string | +t:<UUID> | P:Required\n=_1 n:displayName | t:string\n~b1 n:email | t:string <email address> | +P:Required\n+n1 n:locale | t:string\n+_2 h:Allowed | e:en | e:de | e:fr\n=_0 t:Headers\n=_1 n:correlationId | t:string",
+   "source": "breaking · [Replaced] `address` of channel `userSignedUp` from `user/signedup` to `user/signed-up`\nbreaking · [Added] required status to `email` in message payload of channel `userSignedUp`\nbreaking · [Added] value format `uuid` to `id` in message payload of channel `userSignedUp`\nnon-breaking · [Added] property `locale` in message payload of channel `userSignedUp`"
+  },
+  {
+   "title": "SEND user/deleted",
+   "note": "sendUserDeleted · changed · 1 non-breaking",
+   "dsl": "=_0 m:SEND | n:user/deleted\n=_1 h:Operation | c:sendUserDeleted\n=_1 h:Channel | c:userDeleted\nS_0 Message · UserDeleted\n=_0 t:Payload\n=_1 n:id | t:string\n+n1 n:reason | t:string",
+   "source": "non-breaking · [Added] property `reason` in message payload of channel `userDeleted`"
+  },
+  {
+   "title": "API Account service",
+   "note": "changed · 1 annotation",
+   "dsl": "S_0 Info :: Account service · 1.1.0\n~a0 h:Version | -e:1.0.0 | +e:1.1.0\n=_0 q:Events of user accounts.",
+   "source": "annotation · [Replaced] `version` of document info from `1.0.0` to `1.1.0`"
+  },
+  {
+   "title": "MSG UserSignedUp",
+   "note": "changed · 3 breaking, 1 non-breaking",
+   "dsl": "S_0 Message · UserSignedUp :: application/json\n=_0 t:Payload\n~b1 n:id | t:string | +t:<UUID> | P:Required\n=_1 n:displayName | t:string\n~b1 n:email | t:string <email address> | +P:Required\n+n1 n:locale | t:string\n+_2 h:Allowed | e:en | e:de | e:fr\n+b0 t:Headers\n+_1 n:correlationId | t:string",
+   "source": "breaking · [Added] required status to `email` in message `UserSignedUp`\nbreaking · [Added] value format `uuid` to `id` in message `UserSignedUp`\nnon-breaking · [Added] property `locale` in message `UserSignedUp`\nbreaking · [Added] `headers` to message component `UserSignedUp`"
+  },
+  {
+   "title": "MSG UserDeleted",
+   "note": "changed · 1 non-breaking",
+   "dsl": "S_0 Message · UserDeleted\n=_0 t:Payload\n=_1 n:id | t:string\n+n1 n:reason | t:string",
+   "source": "non-breaking · [Added] property `reason` in message `UserDeleted`"
+  }
+ ]
+}

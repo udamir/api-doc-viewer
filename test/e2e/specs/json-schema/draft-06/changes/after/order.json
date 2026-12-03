@@ -1,0 +1,69 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "type": "object",
+  "required": ["id", "apiVersion"],
+  "properties": {
+    "id": { "type": "string" },
+    "apiVersion": { "const": "2026-01" },
+    "lines": { "type": "array", "items": { "$ref": "#/definitions/OrderLine" } }
+  },
+  "definitions": {
+    "OrderLine": {
+      "type": "object",
+      "required": ["sku"],
+      "properties": {
+        "sku": { "type": "string", "examples": ["ABC-1042", "XYZ-7"] },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 999, "default": 1 },
+        "price": { "type": "number", "exclusiveMinimum": 1 },
+        "discount": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "currency": { "const": "USD" },
+        "status": { "enum": ["open", "paid", "refunded"], "default": "open" },
+        "metadata": { "type": "object" },
+        "legacy": false
+      }
+    },
+    "Shapes": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "enum": ["owner", "admin"] }
+        },
+        "labels": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z-]+$", "maxLength": 40 },
+          "additionalProperties": { "type": "string" }
+        },
+        "extras": { "type": "object", "additionalProperties": false },
+        "pair": {
+          "type": "array",
+          "items": [{ "type": "string" }, { "type": "number" }],
+          "additionalItems": false
+        },
+        "link": { "type": "string", "format": "uri" }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "method": { "oneOf": [{ "$ref": "#/definitions/Card" }, { "$ref": "#/definitions/BankTransfer" }] },
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "giftCode": { "type": "string" }
+      },
+      "dependencies": {
+        "creditCard": ["billingAddress"],
+        "giftCode": { "required": ["giftMessage"], "properties": { "giftMessage": { "type": "string" } } }
+      }
+    },
+    "Card": { "title": "Card", "type": "object", "properties": { "number": { "type": "string" } } },
+    "BankTransfer": {
+      "title": "Bank transfer",
+      "type": "object",
+      "properties": { "iban": { "type": "string" } }
+    }
+  }
+}

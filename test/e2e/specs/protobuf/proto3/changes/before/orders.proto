@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package orders.v1;
+
+import "types.proto";
+
+// An order.
+message Order {
+  string id = 1;
+  string customer = 2;
+  int32 total_cents = 3;
+  string code = 4;
+  sint32 balance = 5;
+  string nickname = 6;
+  string coupon = 7;
+  string color = 8;
+  string tag = 9;
+  int32 priority = 10;
+  map<string, int32> counters = 11;
+  map<string, string> labels = 12;
+  Status status = 13;
+  repeated Line lines = 14;
+  string email = 15 [(sensitive) = true];
+  string legacy_ref = 16;
+  string comment = 17;
+  oneof payment {
+    string card_token = 20;
+    string iban = 21;
+    string voucher = 22;
+  }
+  reserved 30;
+}
+
+message GetOrderRequest { string id = 1; }
+message ListOrdersRequest { int32 page_size = 1; }
+message ListOrdersResponse { repeated Order orders = 1; }
+message ExportChunk { bytes data = 1; }
+message ExportSummary { int32 rows = 1; }
+
+service Orders {
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+  rpc ImportOrders(stream Order) returns (ExportSummary);
+  rpc Export(ListOrdersRequest) returns (stream ExportChunk);
+  rpc PurgeOrders(ListOrdersRequest) returns (ExportSummary);
+  rpc FindOrder(GetOrderRequest) returns (Order);
+}

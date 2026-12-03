@@ -1,0 +1,24 @@
+node_modules
+dist
+dist-lib
+storybook-static
+/screenshots
+.DS_Store
+dist-demo
+debug-storybook.log
+docs/.vitepress/cache
+docs/.vitepress/dist
+coverage
+*.log
+test/ui/__shots__
+
+# local material kept out of the repository: prototypes and scratch work (temp/), the roadmap
+temp/
+roadmap/
+
+# local agent worktrees
+.claude/worktrees/
+.vitest/
+
+# local, third-party material (never committed or published): see private/*/README.md
+private/

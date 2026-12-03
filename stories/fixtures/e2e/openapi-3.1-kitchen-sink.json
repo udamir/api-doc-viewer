@@ -1,0 +1,378 @@
+{
+ "family": "openapi",
+ "version": "3.1",
+ "name": "kitchen-sink",
+ "title": "Bookshop kitchen sink",
+ "notes": "One OpenAPI 3.1.1 document with what 3.1 adds to 3.0: info summary and SPDX license, jsonSchemaDialect, webhooks (inline and from components.pathItems), path items by $ref, mutualTLS and roles on non-OAuth schemes, type arrays with null, const, examples arrays, numeric exclusive bounds, prefixItems, contains, propertyNames, patternProperties, if / then / else, dependentRequired, dependentSchemas, unevaluatedProperties, boolean schemas, $id, $anchor, $dynamicRef, content keywords, Reference Object description override, discriminator with const variants.",
+ "covers": [
+  "info summary",
+  "license identifier",
+  "jsonSchemaDialect",
+  "webhooks",
+  "components.pathItems",
+  "path item $ref",
+  "mutualTLS",
+  "security roles",
+  "http custom scheme",
+  "type arrays",
+  "null",
+  "const",
+  "examples array",
+  "exclusiveMinimum numeric",
+  "prefixItems",
+  "contains",
+  "minContains",
+  "propertyNames",
+  "patternProperties",
+  "if then else",
+  "dependentRequired",
+  "dependentSchemas",
+  "unevaluatedProperties",
+  "boolean schemas",
+  "$id",
+  "$anchor",
+  "$dynamicRef",
+  "$comment",
+  "contentMediaType",
+  "contentEncoding",
+  "contentSchema",
+  "reference description override",
+  "discriminator",
+  "callbacks",
+  "nested tags",
+  "media type without schema"
+ ],
+ "labels": null,
+ "entries": 19,
+ "docs": [
+  {
+   "title": "GET /books",
+   "note": "Search books",
+   "dsl": "=_0 m:GET | n:/books\n=_1 h:Summary | x:Search books\n=_1 h:Operation | c:searchBooks\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Query :: 3 parameters\n=_0 n:q | t:string or null\n=_1 h:Length | e:≥ 2\n=_1 h:Examples | c:tolkien | c:\"null\"\n=_0 n:year | t:integer\n=_1 h:Range | e:> 1450 | e:< 2100\n=_0 n:sort | t:string\n=_1 h:Allowed | e:title | e:-title | e:year | e:-year\n=_1 h:Default | c:title\nR=_ 200 OK\n=_0 q:Matching books\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"items\":[{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}],\"next\":\"https://example.com\",\"cheapest\":{\"amount\":9.99,\"currency\":\"EUR\"}}\n=_1 n:items | t:array[Book] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:title | t:string | P:Required\n=_2 n:subtitle | t:string or null\n=_3 h:Then also | x:title becomes required\n=_2 n:kind | t:string\n=_3 h:Always | c:book\n=_2 n:year | t:integer\n=_3 h:Range | e:≥ 1450\n=_2 n:authors | t:array[Person]\n=_3 h:Size | x:at least 1 item\n=_3 n:name | t:string\n=_3 n:born | t:string <date>\n=_3 o:When | n:born | o:is present\n=_4 n:died | t:string <date>\n=_2 n:dimensions | t:array[2]\n=_3 o:#0 | n:Width | t:number\n=_3 o:#1 | n:Height | t:number\n=_3 o:No more items\n=_2 n:format | t:string | P:Required\n=_3 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_2 n:fileSize | t:integer\n=_2 n:labels | t:object\n=_3 h:Key names | c:^[a-z]+$\n=_3 e:key ~ ^x- | t:string\n=_3 e:other keys | t:integer\n=_2 n:price | l:Price\n=_3 n:amount | t:number | P:Required\n=_4 h:Range | e:> 0\n=_3 n:currency | t:string | P:Required\n=_4 h:Allowed | e:EUR | e:USD | e:GBP\n=_2 n:anything | t:any value\n=_2 n:nothing | t:nothing allowed\n=_2 o:When | n:format | o:is | c:ebook\n=_3 n:fileSize | t:integer | P:Required\n=_2 o:Otherwise\n=_3 n:fileSize | t:nothing allowed\n=_2 o:No other keys allowed\n=_1 n:next | t:string <URL> or null\n=_1 n:cheapest | l:Price\n=_2 q:Lowest price among the matches (a description next to $ref)\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP",
+   "source": "tags:\n  - books\nsummary: Search books\noperationId: searchBooks\nparameters:\n  - name: q\n    in: query\n    schema:\n      type:\n        - string\n        - \"null\"\n      minLength: 2\n      examples:\n        - tolkien\n        - \"null\"\n  - name: year\n    in: query\n    schema:\n      type: integer\n      exclusiveMinimum: 1450\n      exclusiveMaximum: 2100\n  - name: sort\n    in: query\n    schema:\n      type: string\n      enum:\n        - title\n        - -title\n        - year\n        - -year\n      default: title\nresponses:\n  \"200\":\n    description: Matching books\n    content:\n      application/json:\n        schema:\n          type: object\n          required:\n            - items\n          properties:\n            items:\n              type: array\n              items:\n                $ref: \"#/components/schemas/Book\"\n            next:\n              type:\n                - string\n                - \"null\"\n              format: uri\n            cheapest:\n              $ref: \"#/components/schemas/Price\"\n              description: Lowest price among the matches (a description next to $ref)"
+  },
+  {
+   "title": "GET /books/{isbn}",
+   "note": "Get a book",
+   "dsl": "=_0 m:GET | n:/books/{isbn}\n=_1 h:Summary | x:Get a book\n=_1 h:Operation | c:getBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | o:from the path, all methods | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:The book\n=_0 t:Body | c:application/json | l:Book\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}\n=_1 q:The book, with its edition details\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed\nR=_ 404 Not Found\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":404}\n=_1 n:title | t:string\n=_1 n:status | t:integer\n=_2 h:Always | c:404",
+   "source": "tags:\n  - books\nsummary: Get a book\noperationId: getBook\nresponses:\n  \"200\":\n    description: The book\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Book\"\n          description: The book, with its edition details\n  \"404\":\n    $ref: \"#/components/responses/NotFound\""
+  },
+  {
+   "title": "DELETE /books/{isbn}",
+   "note": "Withdraw a book",
+   "dsl": "=_0 m:DELETE | n:/books/{isbn}\n=_1 h:Summary | x:Withdraw a book\n=_1 h:Operation | c:withdrawBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:admin\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | o:from the path, all methods | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 204 No Content\n=_0 q:Withdrawn\n=_0 o:No body",
+   "source": "tags:\n  - books\nsummary: Withdraw a book\noperationId: withdrawBook\nsecurity:\n  - oauth:\n      - books:admin\nresponses:\n  \"204\":\n    description: Withdrawn"
+  },
+  {
+   "title": "PUT /books/{isbn}/cover",
+   "note": "Upload a cover",
+   "dsl": "=_0 m:PUT | n:/books/{isbn}/cover\n=_1 h:Summary | x:Upload a cover\n=_1 h:Operation | c:uploadCover\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nS_0 Request body :: required\nT=0 *image/png | image/jpeg | application/json\n[ 0\n=_0 z:example | h:Example | o:generated | c:{}\n]\n[ 1\n=_0 z:example | h:Example | o:generated | c:string\n=_0 h:Media type | c:image/jpeg\n]\n[ 2\n=_0 z:example | h:Example | o:generated | c:{\"cover\":\"string\",\"meta\":\"string\"}\n=_0 n:cover | t:string\n=_1 h:Media type | c:image/png\n=_0 n:meta | t:string\n=_1 h:Media type | c:application/json\n=_1 C:Content\n=_2 n:width | t:integer\n=_2 n:height | t:integer\n]\nR=_ 204 No Content\n=_0 q:Stored\n=_0 o:No body",
+   "source": "tags:\n  - books\nsummary: Upload a cover\noperationId: uploadCover\nparameters:\n  - name: isbn\n    in: path\n    required: true\n    schema:\n      $ref: \"#/components/schemas/Isbn\"\nrequestBody:\n  required: true\n  content:\n    image/png: {}\n    image/jpeg:\n      schema:\n        type: string\n        contentMediaType: image/jpeg\n    application/json:\n      schema:\n        type: object\n        properties:\n          cover:\n            type: string\n            contentEncoding: base64\n            contentMediaType: image/png\n          meta:\n            type: string\n            contentMediaType: application/json\n            contentSchema:\n              type: object\n              properties:\n                width:\n                  type: integer\n                height:\n                  type: integer\nresponses:\n  \"204\":\n    description: Stored"
+  },
+  {
+   "title": "GET /books/{isbn}/reviews",
+   "note": "Reviews of a book",
+   "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no",
+   "source": "tags:\n  - books/reviews\nsummary: Reviews of a book\noperationId: listReviews\nparameters:\n  - name: isbn\n    in: path\n    required: true\n    schema:\n      $ref: \"#/components/schemas/Isbn\"\nresponses:\n  \"200\":\n    description: Reviews\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Review\"\n          contains:\n            properties:\n              featured:\n                const: true\n          minContains: 0\n          maxContains: 1"
+  },
+  {
+   "title": "POST /orders",
+   "note": "Place an order",
+   "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n=_1 h:Access | x:OAuth 2 with | c:orders:write\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | x:One book\n=_1 z:example | h:Value | c:{\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"tok_1\"}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:notifyUrl | t:string <URL> | i:Request only\n=_0 n:lines | t:array[object] | P:Required\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 n:payment | t:one of\n=_1 h:Chosen by | n:method\nT=1 *CardPayment | GiftCard\n[ 0\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required\n]\n[ 1\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16\n]\nR=_ 201 Created\n=_0 q:Order placed\n=_0 t:Headers\n=_1 n:Location | t:string <URL reference> | P:Always sent\n=_2 q:Where the order can be read\n=_0 t:Body | c:application/json | l:Order\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]\nS_0 Callback · shipped :: we call the URL you sent in notifyUrl\n=_0 m:POST | n:{notifyUrl} | o:Order shipped\n=_1 t:Body | c:application/json | l:ShipmentEvent\n=_2 n:orderId | t:string <UUID>\n=_2 n:carrier | t:string\n=_2 n:trackingUrl | t:string <URL> or null\n=_1 h:Reply | x:204 No Content expected, no body",
+   "source": "tags:\n  - orders\nsummary: Place an order\noperationId: placeOrder\nsecurity:\n  - oauth:\n      - orders:write\nrequestBody:\n  $ref: \"#/components/requestBodies/Order\"\nresponses:\n  \"201\":\n    $ref: \"#/components/responses/OrderPlaced\"\ncallbacks:\n  shipped:\n    \"{$request.body#/notifyUrl}\":\n      post:\n        summary: Order shipped\n        requestBody:\n          content:\n            application/json:\n              schema:\n                $ref: \"#/components/schemas/ShipmentEvent\"\n        responses:\n          \"204\":\n            description: Received"
+  },
+  {
+   "title": "POST webhook stockLow",
+   "note": "webhook stockLow",
+   "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock of a book is running low\n=_1 h:Operation | c:stockLow\n=_1 h:Access | x:HTTP | c:HMAC-SHA256\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"left\":0}\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\n=_0 n:left | t:integer | P:Required\n=_1 h:Range | e:≥ 0\nR=_ 200 OK\n=_0 q:Acknowledged\n=_0 o:No body",
+   "source": "summary: Stock of a book is running low\noperationId: stockLow\nsecurity:\n  - hmac: []\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        type: object\n        required:\n          - isbn\n          - left\n        properties:\n          isbn:\n            $ref: \"#/components/schemas/Isbn\"\n          left:\n            type: integer\n            minimum: 0\nresponses:\n  \"200\":\n    description: Acknowledged"
+  },
+  {
+   "title": "POST webhook orderCancelled",
+   "note": "webhook orderCancelled",
+   "dsl": "S_0 Webhook · orderCancelled :: we call the URL you registered\n=_0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:An order was cancelled\nS_0 Request body :: application/json\n=_0 z:example | h:Example | o:generated | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"reason\":\"customer\"}\n=_0 n:orderId | t:string <UUID>\n=_0 n:reason | t:string or null\n=_1 h:Allowed | e:customer | e:stock | e:fraud | e:null\nR=_ 204 No Content\n=_0 q:Received\n=_0 o:No body",
+   "source": "summary: An order was cancelled\nrequestBody:\n  content:\n    application/json:\n      schema:\n        type: object\n        properties:\n          orderId:\n            type: string\n            format: uuid\n          reason:\n            enum:\n              - customer\n              - stock\n              - fraud\n              - null\nresponses:\n  \"204\":\n    description: Received"
+  },
+  {
+   "title": "SCHEMA Isbn",
+   "note": "",
+   "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"",
+   "source": "$id: https://bookshop.example.com/schemas/isbn\ntype: string\npattern: ^97[89][0-9]{10}$\nexamples:\n  - \"9780261103573\""
+  },
+  {
+   "title": "SCHEMA Book",
+   "note": "",
+   "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - isbn\n  - title\n  - format\n$comment: Titles are stored in NFC\nproperties:\n  isbn:\n    $ref: \"#/components/schemas/Isbn\"\n  title:\n    type: string\n  subtitle:\n    type:\n      - string\n      - \"null\"\n  kind:\n    const: book\n  year:\n    type: integer\n    minimum: 1450\n  authors:\n    type: array\n    minItems: 1\n    items:\n      $ref: \"#/components/schemas/Person\"\n  dimensions:\n    type: array\n    prefixItems:\n      - type: number\n        title: Width\n      - type: number\n        title: Height\n    items: false\n  format:\n    type: string\n    enum:\n      - hardcover\n      - paperback\n      - ebook\n  fileSize:\n    type: integer\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z]+$\n    patternProperties:\n      ^x-:\n        type: string\n    additionalProperties:\n      type: integer\n  price:\n    $ref: \"#/components/schemas/Price\"\n  anything: true\n  nothing: false\nif:\n  properties:\n    format:\n      const: ebook\nthen:\n  required:\n    - fileSize\nelse:\n  properties:\n    fileSize: false\ndependentRequired:\n  subtitle:\n    - title\nunevaluatedProperties: false"
+  },
+  {
+   "title": "SCHEMA Person",
+   "note": "",
+   "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>",
+   "source": "type: object\n$anchor: person\nproperties:\n  name:\n    type: string\n  born:\n    type: string\n    format: date\ndependentSchemas:\n  born:\n    properties:\n      died:\n        type: string\n        format: date"
+  },
+  {
+   "title": "SCHEMA Price",
+   "note": "",
+   "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP",
+   "source": "type: object\nrequired:\n  - amount\n  - currency\nproperties:\n  amount:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    enum:\n      - EUR\n      - USD\n      - GBP\nexamples:\n  - amount: 9.99\n    currency: EUR"
+  },
+  {
+   "title": "SCHEMA Review",
+   "note": "",
+   "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no",
+   "source": "type: object\nproperties:\n  stars:\n    type: integer\n    minimum: 1\n    maximum: 5\n  text:\n    type: string\n    deprecated: true\n  body:\n    type: string\n    contentMediaType: text/markdown\n  featured:\n    type: boolean"
+  },
+  {
+   "title": "SCHEMA Tree",
+   "note": "",
+   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive",
+   "source": "$dynamicAnchor: node\ntype: object\nproperties:\n  label:\n    type: string\n  children:\n    type: array\n    items:\n      $dynamicRef: \"#node\""
+  },
+  {
+   "title": "SCHEMA Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]",
+   "source": "type: object\nrequired:\n  - lines\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  notifyUrl:\n    type: string\n    format: uri\n    writeOnly: true\n  lines:\n    type: array\n    items:\n      type: object\n      required:\n        - isbn\n        - quantity\n      properties:\n        isbn:\n          $ref: \"#/components/schemas/Isbn\"\n        quantity:\n          type: integer\n          minimum: 1\n          default: 1\n  payment:\n    oneOf:\n      - $ref: \"#/components/schemas/CardPayment\"\n      - $ref: \"#/components/schemas/GiftCard\"\n    discriminator:\n      propertyName: method\n      mapping:\n        card: \"#/components/schemas/CardPayment\"\n        gift: \"#/components/schemas/GiftCard\""
+  },
+  {
+   "title": "SCHEMA CardPayment",
+   "note": "",
+   "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required",
+   "source": "type: object\nrequired:\n  - method\n  - token\nproperties:\n  method:\n    const: card\n  token:\n    type: string"
+  },
+  {
+   "title": "SCHEMA GiftCard",
+   "note": "",
+   "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16",
+   "source": "type: object\nrequired:\n  - method\n  - code\nproperties:\n  method:\n    const: gift\n  code:\n    type: string\n    minLength: 16\n    maxLength: 16"
+  },
+  {
+   "title": "SCHEMA ShipmentEvent",
+   "note": "",
+   "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null",
+   "source": "type: object\nproperties:\n  orderId:\n    type: string\n    format: uuid\n  carrier:\n    type: string\n  trackingUrl:\n    type:\n      - string\n      - \"null\"\n    format: uri"
+  },
+  {
+   "title": "API Bookshop",
+   "note": "5.1.0",
+   "dsl": "S_0 Info\n=_0 z:entity | n:Bookshop | e:5.1.0\n=_1 h:Summary | x:Books, orders and stock events of an online bookshop.\n=_1 q:Every construct that **OpenAPI 3.1** adds to 3.0 appears at least once.\n=_1 h:Specification | c:OpenAPI 3.1.1\n=_1 h:License | c:MIT\n=_1 h:Server | c:https://api.bookshop.example.com\nS_0 Security :: 4 schemes\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.bookshop.example.com/authorize\n=_2 h:Token URL | c:https://auth.bookshop.example.com/token\n=_2 h:Scopes | e:books:read | e:books:admin | e:orders:write\n=_3 e:books:read | x:Read the catalogue\n=_3 e:books:admin | x:Change the catalogue\n=_3 e:orders:write | x:Place orders\n=_0 z:entity | n:mtls | x:client certificate\n=_1 q:Client certificate issued to partners\n=_0 z:entity | n:partnerKey | x:API key in header\n=_0 z:entity | n:hmac | x:HTTP\n=_1 q:Signature of the webhook body",
+   "source": "title: Bookshop\nsummary: Books, orders and stock events of an online bookshop.\ndescription: Every construct that **OpenAPI 3.1** adds to 3.0 appears at least once.\nversion: 5.1.0\nlicense:\n  name: MIT\n  identifier: MIT",
+   "stack": [
+    {
+     "id": "GET /books",
+     "kind": "operation",
+     "title": "Search books",
+     "subtitle": "/books",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "books",
+     "dsl": "=_0 m:GET | n:/books\n=_1 h:Summary | x:Search books\n=_1 h:Operation | c:searchBooks\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Query :: 3 parameters\n=_0 n:q | t:string or null\n=_1 h:Length | e:≥ 2\n=_1 h:Examples | c:tolkien | c:\"null\"\n=_0 n:year | t:integer\n=_1 h:Range | e:> 1450 | e:< 2100\n=_0 n:sort | t:string\n=_1 h:Allowed | e:title | e:-title | e:year | e:-year\n=_1 h:Default | c:title\nR=_ 200 OK\n=_0 q:Matching books\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"items\":[{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}],\"next\":\"https://example.com\",\"cheapest\":{\"amount\":9.99,\"currency\":\"EUR\"}}\n=_1 n:items | t:array[Book] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:title | t:string | P:Required\n=_2 n:subtitle | t:string or null\n=_3 h:Then also | x:title becomes required\n=_2 n:kind | t:string\n=_3 h:Always | c:book\n=_2 n:year | t:integer\n=_3 h:Range | e:≥ 1450\n=_2 n:authors | t:array[Person]\n=_3 h:Size | x:at least 1 item\n=_3 n:name | t:string\n=_3 n:born | t:string <date>\n=_3 o:When | n:born | o:is present\n=_4 n:died | t:string <date>\n=_2 n:dimensions | t:array[2]\n=_3 o:#0 | n:Width | t:number\n=_3 o:#1 | n:Height | t:number\n=_3 o:No more items\n=_2 n:format | t:string | P:Required\n=_3 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_2 n:fileSize | t:integer\n=_2 n:labels | t:object\n=_3 h:Key names | c:^[a-z]+$\n=_3 e:key ~ ^x- | t:string\n=_3 e:other keys | t:integer\n=_2 n:price | l:Price\n=_3 n:amount | t:number | P:Required\n=_4 h:Range | e:> 0\n=_3 n:currency | t:string | P:Required\n=_4 h:Allowed | e:EUR | e:USD | e:GBP\n=_2 n:anything | t:any value\n=_2 n:nothing | t:nothing allowed\n=_2 o:When | n:format | o:is | c:ebook\n=_3 n:fileSize | t:integer | P:Required\n=_2 o:Otherwise\n=_3 n:fileSize | t:nothing allowed\n=_2 o:No other keys allowed\n=_1 n:next | t:string <URL> or null\n=_1 n:cheapest | l:Price\n=_2 q:Lowest price among the matches (a description next to $ref)\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP"
+    },
+    {
+     "id": "GET /books/{isbn}",
+     "kind": "operation",
+     "title": "Get a book",
+     "subtitle": "/books/{isbn}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/books/{isbn}\n=_1 h:Summary | x:Get a book\n=_1 h:Operation | c:getBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | o:from the path, all methods | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:The book\n=_0 t:Body | c:application/json | l:Book\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}\n=_1 q:The book, with its edition details\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed\nR=_ 404 Not Found\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":404}\n=_1 n:title | t:string\n=_1 n:status | t:integer\n=_2 h:Always | c:404"
+    },
+    {
+     "id": "DELETE /books/{isbn}",
+     "kind": "operation",
+     "title": "Withdraw a book",
+     "subtitle": "/books/{isbn}",
+     "badge": {
+      "text": "DEL",
+      "tone": "method",
+      "token": "delete"
+     },
+     "dsl": "=_0 m:DELETE | n:/books/{isbn}\n=_1 h:Summary | x:Withdraw a book\n=_1 h:Operation | c:withdrawBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:admin\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | o:from the path, all methods | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 204 No Content\n=_0 q:Withdrawn\n=_0 o:No body"
+    },
+    {
+     "id": "PUT /books/{isbn}/cover",
+     "kind": "operation",
+     "title": "Upload a cover",
+     "subtitle": "/books/{isbn}/cover",
+     "badge": {
+      "text": "PUT",
+      "tone": "method",
+      "token": "put"
+     },
+     "dsl": "=_0 m:PUT | n:/books/{isbn}/cover\n=_1 h:Summary | x:Upload a cover\n=_1 h:Operation | c:uploadCover\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nS_0 Request body :: required\nT=0 *image/png | image/jpeg | application/json\n[ 0\n=_0 z:example | h:Example | o:generated | c:{}\n]\n[ 1\n=_0 z:example | h:Example | o:generated | c:string\n=_0 h:Media type | c:image/jpeg\n]\n[ 2\n=_0 z:example | h:Example | o:generated | c:{\"cover\":\"string\",\"meta\":\"string\"}\n=_0 n:cover | t:string\n=_1 h:Media type | c:image/png\n=_0 n:meta | t:string\n=_1 h:Media type | c:application/json\n=_1 C:Content\n=_2 n:width | t:integer\n=_2 n:height | t:integer\n]\nR=_ 204 No Content\n=_0 q:Stored\n=_0 o:No body"
+    },
+    {
+     "id": "GET /books/{isbn}/reviews",
+     "kind": "operation",
+     "title": "Reviews of a book",
+     "subtitle": "/books/{isbn}/reviews",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "books · reviews",
+     "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no"
+    },
+    {
+     "id": "POST /orders",
+     "kind": "operation",
+     "title": "Place an order",
+     "subtitle": "/orders",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "orders",
+     "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n=_1 h:Access | x:OAuth 2 with | c:orders:write\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | x:One book\n=_1 z:example | h:Value | c:{\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"tok_1\"}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:notifyUrl | t:string <URL> | i:Request only\n=_0 n:lines | t:array[object] | P:Required\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 n:payment | t:one of\n=_1 h:Chosen by | n:method\nT=1 *CardPayment | GiftCard\n[ 0\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required\n]\n[ 1\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16\n]\nR=_ 201 Created\n=_0 q:Order placed\n=_0 t:Headers\n=_1 n:Location | t:string <URL reference> | P:Always sent\n=_2 q:Where the order can be read\n=_0 t:Body | c:application/json | l:Order\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]\nS_0 Callback · shipped :: we call the URL you sent in notifyUrl\n=_0 m:POST | n:{notifyUrl} | o:Order shipped\n=_1 t:Body | c:application/json | l:ShipmentEvent\n=_2 n:orderId | t:string <UUID>\n=_2 n:carrier | t:string\n=_2 n:trackingUrl | t:string <URL> or null\n=_1 h:Reply | x:204 No Content expected, no body"
+    },
+    {
+     "id": "webhook stockLow POST",
+     "kind": "webhook",
+     "title": "Stock of a book is running low",
+     "subtitle": "webhook stockLow",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "Webhooks",
+     "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock of a book is running low\n=_1 h:Operation | c:stockLow\n=_1 h:Access | x:HTTP | c:HMAC-SHA256\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"left\":0}\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\n=_0 n:left | t:integer | P:Required\n=_1 h:Range | e:≥ 0\nR=_ 200 OK\n=_0 q:Acknowledged\n=_0 o:No body"
+    },
+    {
+     "id": "webhook orderCancelled POST",
+     "kind": "webhook",
+     "title": "An order was cancelled",
+     "subtitle": "webhook orderCancelled",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "dsl": "S_0 Webhook · orderCancelled :: we call the URL you registered\n=_0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:An order was cancelled\nS_0 Request body :: application/json\n=_0 z:example | h:Example | o:generated | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"reason\":\"customer\"}\n=_0 n:orderId | t:string <UUID>\n=_0 n:reason | t:string or null\n=_1 h:Allowed | e:customer | e:stock | e:fraud | e:null\nR=_ 204 No Content\n=_0 q:Received\n=_0 o:No body"
+    },
+    {
+     "id": "schema Isbn",
+     "kind": "schema",
+     "title": "Isbn",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\""
+    },
+    {
+     "id": "schema Book",
+     "kind": "schema",
+     "title": "Book",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed"
+    },
+    {
+     "id": "schema Person",
+     "kind": "schema",
+     "title": "Person",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>"
+    },
+    {
+     "id": "schema Price",
+     "kind": "schema",
+     "title": "Price",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP"
+    },
+    {
+     "id": "schema Review",
+     "kind": "schema",
+     "title": "Review",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no"
+    },
+    {
+     "id": "schema Tree",
+     "kind": "schema",
+     "title": "Tree",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive"
+    },
+    {
+     "id": "schema Order",
+     "kind": "schema",
+     "title": "Order",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]"
+    },
+    {
+     "id": "schema CardPayment",
+     "kind": "schema",
+     "title": "CardPayment",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required"
+    },
+    {
+     "id": "schema GiftCard",
+     "kind": "schema",
+     "title": "GiftCard",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16"
+    },
+    {
+     "id": "schema ShipmentEvent",
+     "kind": "schema",
+     "title": "ShipmentEvent",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null"
+    }
+   ]
+  }
+ ],
+ "changes": [],
+ "format": "OpenAPI"
+}

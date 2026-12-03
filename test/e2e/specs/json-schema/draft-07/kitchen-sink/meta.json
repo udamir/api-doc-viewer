@@ -1,0 +1,25 @@
+{
+ "title": "Kitchen sink",
+ "notes": "Every draft-07 keyword a reader sees, with the ones draft-07 added: if / then / else (on the root and in a definition), readOnly, writeOnly, $comment (which must not be shown), contentMediaType, contentEncoding and the formats date, time, idn-email, idn-hostname, iri, iri-reference, relative-json-pointer and regex. $ref siblings are still ignored.",
+ "covers": [
+  "if / then / else",
+  "readOnly",
+  "writeOnly",
+  "$comment",
+  "contentMediaType",
+  "contentEncoding",
+  "format date / time / idn-email / idn-hostname / iri / iri-reference / relative-json-pointer / regex",
+  "const",
+  "examples",
+  "default",
+  "exclusiveMinimum (number)",
+  "contains",
+  "propertyNames",
+  "dependencies",
+  "oneOf",
+  "boolean schemas",
+  "$ref",
+  "definitions",
+  "$id"
+ ]
+}

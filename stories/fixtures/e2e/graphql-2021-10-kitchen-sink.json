@@ -1,0 +1,538 @@
+{
+ "family": "graphql",
+ "version": "2021-10",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every type-system construct of the October 2021 edition in one small library schema: custom root type names (with a description and a directive on the query root), a schema extension that adds the subscription root, custom directives (one repeatable) used on every type-system location, @specifiedBy, interfaces implementing interfaces, unions, enums with deprecated values, recursive input and output types, every list and non-null combination, argument defaults (scalar, enum, list, input object, null), fields with arguments that return an object, a scalar, an enum and a union, and type extensions of every kind.",
+ "covers": [
+  "schema definition",
+  "custom root operation type names",
+  "schema extension",
+  "schema description",
+  "directives on the schema",
+  "custom directive definitions",
+  "repeatable directives",
+  "directive locations",
+  "directive argument defaults",
+  "custom scalars",
+  "@specifiedBy",
+  "objects",
+  "field arguments",
+  "argument defaults",
+  "input object default values",
+  "interfaces",
+  "interfaces implementing interfaces",
+  "unions",
+  "enums",
+  "enum value descriptions",
+  "@deprecated on fields",
+  "@deprecated on enum values",
+  "@deprecated without reason",
+  "input objects",
+  "recursive input objects",
+  "recursive object types",
+  "lists and non-null in every combination",
+  "nested lists",
+  "block string descriptions",
+  "markdown in descriptions",
+  "type extensions",
+  "subscriptions",
+  "root operation type description and directives",
+  "argument descriptions",
+  "null default",
+  "code blocks in descriptions",
+  "field arguments returning an enum",
+  "field arguments returning a union"
+ ],
+ "labels": null,
+ "entries": 28,
+ "docs": [
+  {
+   "title": "QUERY node",
+   "note": "Node",
+   "dsl": "=_0 m:QUERY | n:node | a:id\n=_1 q:One node by id.\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Node\n=_0 n:id | t:identifier | p:never null",
+   "source": "type Library {\n  \"One node by id.\"\n  node(id: ID!): Node\n}"
+  },
+  {
+   "title": "QUERY books",
+   "note": "[Book!]!",
+   "dsl": "=_0 m:QUERY | n:books | a:filter | a:first | a:after\nS_0 Arguments :: 3\n=_0 n:filter | l:BookFilter\n=_1 h:Default | c:{formats: [PRINT]}\n=_1 n:titleContains | t:string\n=_1 n:formats | t:array[Format] | p:items never null\n=_2 h:Default | c:[PRINT, EBOOK]\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:publishedAfter | l:DateTime\n=_1 n:minPages | t:integer\n=_2 h:Default | c:1\n=_2 h:@tag | c:name: range\n=_1 n:and | t:array[BookFilter] | p:recursive | p:items never null\n=_1 n:isbn | t:string\n=_0 n:first | t:integer\n=_1 q:Page size.\n=_1 h:Default | c:20\n=_0 n:after | t:string\n=_1 q:Cursor from the previous page; `null` starts at the top.\n=_1 h:Default | c:null\nS_0 Returns :: array[Book] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string",
+   "source": "type Library {\n  books(\n    filter: BookFilter = {formats: [PRINT]}\n    \"Page size.\"\n    first: Int = 20\n    \"Cursor from the previous page; `null` starts at the top.\"\n    after: String = null\n  ): [Book!]!\n}"
+  },
+  {
+   "title": "QUERY search",
+   "note": "[SearchResult!]!",
+   "dsl": "=_0 m:QUERY | n:search | a:text\n=_1 q:Full-text search. Example:\u0004\u0004```graphql\u0004{ search(text: \"dune\") { ... on Book { title } } }\u0004```\nS_0 Arguments :: 1\n=_0 n:text | t:string | P:Required\n=_1 h:@tag | c:name: q\nS_0 Returns :: array[SearchResult] · never null · items never null\nT=0 *Book | Author | Magazine\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_1 q:Books of the author, newest first.\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:10\n=_1 n:after | t:string\n=_1 C:Returns | t:array[Book]\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author | p:recursive\n=_1 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 2\n=_0 n:id | t:identifier | p:never null\n=_0 n:issue | t:integer | p:never null\n=_0 n:formatOf | a:issue | l:Format\n=_1 q:A field with arguments that returns an enum.\n=_1 C:Arguments\n=_1 n:issue | t:integer | P:Required\n=_1 C:Returns | l:Format\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported\n=_0 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_1 q:A field with arguments that returns a union.\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:3\n]",
+   "source": "type Library {\n  \"\"\"\n  Full-text search. Example:\n  \n  ```graphql\n  { search(text: \"dune\") { ... on Book { title } } }\n  ```\n  \"\"\"\n  search(text: String! @tag(name: \"q\")): [SearchResult!]!\n}"
+  },
+  {
+   "title": "QUERY recent",
+   "note": "[Item!]!",
+   "dsl": "=_0 m:QUERY | n:recent\n=_1 q:Recent items: books and magazines.\nS_0 Returns :: array[Item] · never null · items never null\nT=0 *Book | Magazine\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:issue | t:integer | p:never null\n=_0 n:formatOf | a:issue | l:Format\n=_1 q:A field with arguments that returns an enum.\n=_1 C:Arguments\n=_1 n:issue | t:integer | P:Required\n=_1 C:Returns | l:Format\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported\n=_0 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_1 q:A field with arguments that returns a union.\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:3\n]",
+   "source": "type Library {\n  \"Recent items: books and magazines.\"\n  recent: [Item!]!\n}"
+  },
+  {
+   "title": "QUERY server",
+   "note": "JSON",
+   "dsl": "=_0 m:QUERY | N:server | w:Deprecated\n=_1 q:Not supported any more.\nS_0 Returns :: JSON",
+   "source": "type Library {\n  server: JSON @deprecated(reason: \"Not supported any more.\")\n}"
+  },
+  {
+   "title": "MUTATION addBook",
+   "note": "Book!",
+   "dsl": "=_0 m:MUTATION | n:addBook | a:input\n=_1 h:@auth | x:requires role | c:LIBRARIAN\nS_0 Arguments :: 1\n=_0 n:input | l:AddBookInput | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:tags | t:array[string] | p:items never null\n=_2 h:Default | c:[]\nS_0 Returns :: Book · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string",
+   "source": "type LibraryMutation {\n  addBook(input: AddBookInput!): Book! @auth(requires: LIBRARIAN)\n}"
+  },
+  {
+   "title": "MUTATION removeBook",
+   "note": "Boolean!",
+   "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: yes / no · never null",
+   "source": "type LibraryMutation {\n  removeBook(id: ID!): Boolean!\n}"
+  },
+  {
+   "title": "SUB bookAdded",
+   "note": "Book!",
+   "dsl": "=_0 m:SUBSCRIPTION | n:bookAdded | a:format\nS_0 Arguments :: 1\n=_0 n:format | l:Format\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\nS_0 Returns :: a stream of Book · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string",
+   "source": "type LibraryEvents {\n  bookAdded(format: Format): Book!\n}"
+  },
+  {
+   "title": "TYPE Author",
+   "note": "",
+   "dsl": "=_0 l:Author\n=_1 h:@auth | x:requires role | c:READER\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:10\n=_2 n:after | t:string\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:url | t:string | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:subtitle | t:string\n=_2 n:format | l:Format | p:never null\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:author | l:Author\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_3 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_4 q:Books of the author, newest first.\n=_2 n:coAuthors | t:array[Author] | p:items never null\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_3 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_4 q:Books of the author, newest first.\n=_2 n:tags | t:array[string] | p:never null\n=_2 n:ratings | t:array[integer]\n=_2 n:chapters | t:array[string] | p:never null | p:items never null\n=_2 n:grid | t:array[array[integer]] | p:inner items never null\n=_2 n:publishedAt | l:DateTime\n=_2 n:metadata | l:JSON\n=_2 n:cover | a:width | a:height | a:format | t:string\n=_3 q:Cover image at a size.\n=_3 h:@cost | c:weight: 3\n=_3 C:Arguments\n=_3 n:width | t:integer\n=_4 h:Default | c:200\n=_4 h:@cost | c:weight: 2\n=_3 n:height | t:integer\n=_3 n:format | l:Format\n=_4 h:Default | c:PRINT\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 N:pages | t:integer | w:Deprecated\n=_3 q:Use `pageCount`.\n=_2 n:pageCount | t:integer\n=_3 h:@tag | c:name: stats\n=_3 h:@tag | c:name: print\n=_2 n:isbn | t:string",
+   "source": "type Author implements Node @auth(requires: READER) {\n  id: ID!\n  name: String!\n  \"Books of the author, newest first.\"\n  books(first: Int = 10, after: String): [Book!]!\n}"
+  },
+  {
+   "title": "TYPE Book",
+   "note": "",
+   "dsl": "=_0 l:Book\n=_1 h:Implements | l:Node | l:Resource\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_3 C:Arguments\n=_3 n:first | t:integer\n=_4 h:Default | c:10\n=_3 n:after | t:string\n=_3 C:Returns | t:array[Book]\n=_3 n:id | t:identifier | p:never null\n=_3 n:url | t:string | p:never null\n=_3 n:title | t:string | p:never null\n=_3 n:subtitle | t:string\n=_3 n:format | l:Format | p:never null\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 n:author | l:Author | p:recursive\n=_3 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_3 n:tags | t:array[string] | p:never null\n=_3 n:ratings | t:array[integer]\n=_3 n:chapters | t:array[string] | p:never null | p:items never null\n=_3 n:grid | t:array[array[integer]] | p:inner items never null\n=_3 n:publishedAt | l:DateTime\n=_3 n:metadata | l:JSON\n=_3 n:cover | a:width | a:height | a:format | t:string\n=_4 q:Cover image at a size.\n=_4 h:@cost | c:weight: 3\n=_4 C:Arguments\n=_4 n:width | t:integer\n=_5 h:Default | c:200\n=_5 h:@cost | c:weight: 2\n=_4 n:height | t:integer\n=_4 n:format | l:Format\n=_5 h:Default | c:PRINT\n=_5 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 N:pages | t:integer | w:Deprecated\n=_4 q:Use `pageCount`.\n=_3 n:pageCount | t:integer\n=_4 h:@tag | c:name: stats\n=_4 h:@tag | c:name: print\n=_3 n:isbn | t:string\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_3 C:Arguments\n=_3 n:first | t:integer\n=_4 h:Default | c:10\n=_3 n:after | t:string\n=_3 C:Returns | t:array[Book]\n=_3 n:id | t:identifier | p:never null\n=_3 n:url | t:string | p:never null\n=_3 n:title | t:string | p:never null\n=_3 n:subtitle | t:string\n=_3 n:format | l:Format | p:never null\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 n:author | l:Author | p:recursive\n=_3 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_3 n:tags | t:array[string] | p:never null\n=_3 n:ratings | t:array[integer]\n=_3 n:chapters | t:array[string] | p:never null | p:items never null\n=_3 n:grid | t:array[array[integer]] | p:inner items never null\n=_3 n:publishedAt | l:DateTime\n=_3 n:metadata | l:JSON\n=_3 n:cover | a:width | a:height | a:format | t:string\n=_4 q:Cover image at a size.\n=_4 h:@cost | c:weight: 3\n=_4 C:Arguments\n=_4 n:width | t:integer\n=_5 h:Default | c:200\n=_5 h:@cost | c:weight: 2\n=_4 n:height | t:integer\n=_4 n:format | l:Format\n=_5 h:Default | c:PRINT\n=_5 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 N:pages | t:integer | w:Deprecated\n=_4 q:Use `pageCount`.\n=_3 n:pageCount | t:integer\n=_4 h:@tag | c:name: stats\n=_4 h:@tag | c:name: print\n=_3 n:isbn | t:string\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string",
+   "source": "type Book implements Node & Resource {\n  id: ID!\n  url: String!\n  title: String!\n  subtitle: String\n  format: Format!\n  author: Author\n  coAuthors: [Author!]\n  tags: [String]!\n  ratings: [Int]\n  chapters: [String!]!\n  grid: [[Int!]]\n  publishedAt: DateTime\n  metadata: JSON\n  \"Cover image at a size.\"\n  cover(width: Int! = 200 @cost(weight: 2), height: Int, format: Format = PRINT): String @cost(weight: 3)\n  pages: Int @deprecated(reason: \"Use `pageCount`.\")\n  pageCount: Int @tag(name: \"stats\") @tag(name: \"print\")\n}\n\nextend type Book {\n  isbn: String\n}"
+  },
+  {
+   "title": "TYPE Magazine",
+   "note": "",
+   "dsl": "=_0 l:Magazine\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3",
+   "source": "type Magazine implements Node {\n  id: ID!\n  issue: Int!\n  \"A field with arguments that returns an enum.\"\n  formatOf(issue: Int!): Format\n  \"A field with arguments that returns a union.\"\n  staff(first: Int = 3): [Staff!]!\n}"
+  },
+  {
+   "title": "TYPE Editor",
+   "note": "",
+   "dsl": "=_0 l:Editor\n=_1 n:name | t:string | p:never null",
+   "source": "type Editor {\n  name: String!\n}"
+  },
+  {
+   "title": "TYPE Translator",
+   "note": "",
+   "dsl": "=_0 l:Translator\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null",
+   "source": "type Translator {\n  name: String!\n  languages: [String!]!\n}"
+  },
+  {
+   "title": "IFACE Node",
+   "note": "",
+   "dsl": "=_0 l:Node | t:interface\n=_1 h:@tag | c:name: global\n=_1 h:Implemented by | l:Author | l:Book | l:Magazine | l:Resource\n=_1 q:Anything with a global id.\n=_1 n:id | t:identifier | p:never null",
+   "source": "\"Anything with a global id.\"\ninterface Node {\n  id: ID!\n}\n\nextend interface Node @tag(name: \"global\")"
+  },
+  {
+   "title": "IFACE Resource",
+   "note": "",
+   "dsl": "=_0 l:Resource | t:interface\n=_1 h:@tag | c:name: web\n=_1 h:Implemented by | l:Book\n=_1 q:A node that has an address. Interfaces can implement interfaces.\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null",
+   "source": "\"A node that has an address. Interfaces can implement interfaces.\"\ninterface Resource implements Node @tag(name: \"web\") {\n  id: ID!\n  url: String!\n}"
+  },
+  {
+   "title": "UNION Staff",
+   "note": "",
+   "dsl": "=_0 l:Staff | t:one of\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]",
+   "source": "union Staff = Editor | Translator"
+  },
+  {
+   "title": "UNION SearchResult",
+   "note": "",
+   "dsl": "=_0 l:SearchResult | t:one of\n=_1 h:@tag | c:name: search\n=_1 q:Search hits.\nT=1 *Book | Author | Magazine\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:10\n=_2 n:after | t:string\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:url | t:string | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:subtitle | t:string\n=_2 n:format | l:Format | p:never null\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:author | l:Author | p:recursive\n=_2 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_2 n:tags | t:array[string] | p:never null\n=_2 n:ratings | t:array[integer]\n=_2 n:chapters | t:array[string] | p:never null | p:items never null\n=_2 n:grid | t:array[array[integer]] | p:inner items never null\n=_2 n:publishedAt | l:DateTime\n=_2 n:metadata | l:JSON\n=_2 n:cover | a:width | a:height | a:format | t:string\n=_3 q:Cover image at a size.\n=_3 h:@cost | c:weight: 3\n=_3 C:Arguments\n=_3 n:width | t:integer\n=_4 h:Default | c:200\n=_4 h:@cost | c:weight: 2\n=_3 n:height | t:integer\n=_3 n:format | l:Format\n=_4 h:Default | c:PRINT\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 N:pages | t:integer | w:Deprecated\n=_3 q:Use `pageCount`.\n=_2 n:pageCount | t:integer\n=_3 h:@tag | c:name: stats\n=_3 h:@tag | c:name: print\n=_2 n:isbn | t:string\n]\n[ 2\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3\n]",
+   "source": "\"Search hits.\"\nunion SearchResult @tag(name: \"search\") = Book | Author\n\nextend union SearchResult = Magazine"
+  },
+  {
+   "title": "UNION Item",
+   "note": "",
+   "dsl": "=_0 l:Item | t:one of\nT=1 *Book | Magazine\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3\n]",
+   "source": "union Item = Book | Magazine"
+  },
+  {
+   "title": "ENUM Role",
+   "note": "",
+   "dsl": "=_0 l:Role | t:enum\n=_1 e:READER\n=_1 e:LIBRARIAN\n=_1 e:ADMIN",
+   "source": "enum Role {\n  READER\n  LIBRARIAN\n}\n\nextend enum Role {\n  ADMIN\n}"
+  },
+  {
+   "title": "ENUM Format",
+   "note": "",
+   "dsl": "=_0 l:Format | t:enum\n=_1 h:@tag | c:name: catalog\n=_1 q:How a book is kept.\u0004\u0004- `PRINT`: on a shelf\u0004- `EBOOK`: a file\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported",
+   "source": "\"\"\"\nHow a book is kept.\n\n- `PRINT`: on a shelf\n- `EBOOK`: a file\n\"\"\"\nenum Format @tag(name: \"catalog\") {\n  \"On a shelf\"\n  PRINT\n  \"A file\"\n  EBOOK @tag(name: \"digital\")\n  AUDIO @deprecated(reason: \"Use `EBOOK` with narration.\")\n  MICROFILM @deprecated\n}"
+  },
+  {
+   "title": "INPUT BookFilter",
+   "note": "",
+   "dsl": "=_0 l:BookFilter | t:input\n=_1 h:@tag | c:name: filter\n=_1 q:Filter for books; filters nest.\n=_1 n:titleContains | t:string\n=_1 n:formats | t:array[Format] | p:items never null\n=_2 h:Default | c:[PRINT, EBOOK]\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:publishedAfter | l:DateTime\n=_1 n:minPages | t:integer\n=_2 h:Default | c:1\n=_2 h:@tag | c:name: range\n=_1 n:and | t:array[BookFilter] | p:items never null\n=_2 n:titleContains | t:string\n=_2 n:formats | t:array[Format] | p:items never null\n=_3 h:Default | c:[PRINT, EBOOK]\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:publishedAfter | l:DateTime\n=_2 n:minPages | t:integer\n=_3 h:Default | c:1\n=_3 h:@tag | c:name: range\n=_2 n:and | t:array[BookFilter] | p:recursive | p:items never null\n=_2 n:isbn | t:string\n=_1 n:isbn | t:string",
+   "source": "\"Filter for books; filters nest.\"\ninput BookFilter @tag(name: \"filter\") {\n  titleContains: String\n  formats: [Format!] = [PRINT, EBOOK]\n  publishedAfter: DateTime\n  minPages: Int = 1 @tag(name: \"range\")\n  and: [BookFilter!]\n}\n\nextend input BookFilter {\n  isbn: String\n}"
+  },
+  {
+   "title": "INPUT AddBookInput",
+   "note": "",
+   "dsl": "=_0 l:AddBookInput | t:input\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:tags | t:array[string] | p:items never null\n=_2 h:Default | c:[]",
+   "source": "input AddBookInput {\n  title: String!\n  authorId: ID!\n  format: Format! = PRINT\n  tags: [String!] = []\n}"
+  },
+  {
+   "title": "SCALAR DateTime",
+   "note": "",
+   "dsl": "=_0 l:DateTime | t:scalar\n=_1 h:@tag | c:name: time\n=_1 q:Date and time with an offset.\n=_1 h:Spec | c:https://www.rfc-editor.org/rfc/rfc3339",
+   "source": "\"Date and time with an offset.\"\nscalar DateTime @specifiedBy(url: \"https://www.rfc-editor.org/rfc/rfc3339\")\n\nextend scalar DateTime @tag(name: \"time\")"
+  },
+  {
+   "title": "SCALAR JSON",
+   "note": "",
+   "dsl": "=_0 l:JSON | t:scalar\n=_1 h:@tag | c:name: loose\n=_1 q:Any JSON value.",
+   "source": "\"Any JSON value.\"\nscalar JSON @tag(name: \"loose\")"
+  },
+  {
+   "title": "DIRECTIVE auth",
+   "note": "",
+   "dsl": "=_0 l:auth | t:directive\n=_1 q:Who may read or change a member.\n=_1 h:Locations | e:object | e:field\n=_1 C:Arguments\n=_1 n:requires | l:Role\n=_2 h:Default | c:READER\n=_2 h:Allowed | e:READER | e:LIBRARIAN | e:ADMIN",
+   "source": "\"Who may read or change a member.\"\ndirective @auth(requires: Role = READER) on OBJECT | FIELD_DEFINITION"
+  },
+  {
+   "title": "DIRECTIVE tag",
+   "note": "",
+   "dsl": "=_0 l:tag | t:directive | p:repeatable\n=_1 q:A label for tooling; may be used more than once.\n=_1 h:Locations | e:schema | e:scalar | e:object | e:field | e:argument | e:interface | e:union | e:enum | e:enum value | e:input | e:input field\n=_1 C:Arguments\n=_1 n:name | t:string | P:Required",
+   "source": "\"A label for tooling; may be used more than once.\"\ndirective @tag(name: String!) repeatable on SCHEMA | SCALAR | OBJECT | FIELD_DEFINITION | ARGUMENT_DEFINITION | INTERFACE | UNION | ENUM | ENUM_VALUE | INPUT_OBJECT | INPUT_FIELD_DEFINITION"
+  },
+  {
+   "title": "DIRECTIVE cost",
+   "note": "",
+   "dsl": "=_0 l:cost | t:directive\n=_1 q:Query cost for rate limits.\n=_1 h:Locations | e:field | e:argument\n=_1 C:Arguments\n=_1 n:weight | t:integer\n=_2 h:Default | c:1",
+   "source": "\"Query cost for rate limits.\"\ndirective @cost(weight: Int! = 1) on FIELD_DEFINITION | ARGUMENT_DEFINITION"
+  },
+  {
+   "title": "SCHEMA Schema",
+   "note": "",
+   "dsl": "S_0 Info\n=_0 l:Schema\n=_1 q:A small **library** API. Every type-system construct of the\u0004[October 2021 edition](https://spec.graphql.org/October2021/) appears once.\n=_1 h:@tag | c:name: public\n=_1 m:QUERY | l:Library\n=_1 m:MUTATION | l:LibraryMutation\n=_1 m:SUBSCRIPTION | l:LibraryEvents",
+   "source": "\"\"\"\nA small **library** API. Every type-system construct of the\n[October 2021 edition](https://spec.graphql.org/October2021/) appears once.\n\"\"\"\nschema @tag(name: \"public\") {\n  query: Library\n  mutation: LibraryMutation\n}\n\nextend schema {\n  subscription: LibraryEvents\n}",
+   "stack": [
+    {
+     "id": "queries:node",
+     "kind": "graphql-field",
+     "title": "node",
+     "subtitle": "Node",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "heading": "Queries",
+     "dsl": "=_0 m:QUERY | n:node | a:id\n=_1 q:One node by id.\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Node\n=_0 n:id | t:identifier | p:never null"
+    },
+    {
+     "id": "queries:books",
+     "kind": "graphql-field",
+     "title": "books",
+     "subtitle": "[Book!]!",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:books | a:filter | a:first | a:after\nS_0 Arguments :: 3\n=_0 n:filter | l:BookFilter\n=_1 h:Default | c:{formats: [PRINT]}\n=_1 n:titleContains | t:string\n=_1 n:formats | t:array[Format] | p:items never null\n=_2 h:Default | c:[PRINT, EBOOK]\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:publishedAfter | l:DateTime\n=_1 n:minPages | t:integer\n=_2 h:Default | c:1\n=_2 h:@tag | c:name: range\n=_1 n:and | t:array[BookFilter] | p:recursive | p:items never null\n=_1 n:isbn | t:string\n=_0 n:first | t:integer\n=_1 q:Page size.\n=_1 h:Default | c:20\n=_0 n:after | t:string\n=_1 q:Cursor from the previous page; `null` starts at the top.\n=_1 h:Default | c:null\nS_0 Returns :: array[Book] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string"
+    },
+    {
+     "id": "queries:search",
+     "kind": "graphql-field",
+     "title": "search",
+     "subtitle": "[SearchResult!]!",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:search | a:text\n=_1 q:Full-text search. Example:\u0004\u0004```graphql\u0004{ search(text: \"dune\") { ... on Book { title } } }\u0004```\nS_0 Arguments :: 1\n=_0 n:text | t:string | P:Required\n=_1 h:@tag | c:name: q\nS_0 Returns :: array[SearchResult] · never null · items never null\nT=0 *Book | Author | Magazine\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_1 q:Books of the author, newest first.\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:10\n=_1 n:after | t:string\n=_1 C:Returns | t:array[Book]\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author | p:recursive\n=_1 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 2\n=_0 n:id | t:identifier | p:never null\n=_0 n:issue | t:integer | p:never null\n=_0 n:formatOf | a:issue | l:Format\n=_1 q:A field with arguments that returns an enum.\n=_1 C:Arguments\n=_1 n:issue | t:integer | P:Required\n=_1 C:Returns | l:Format\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported\n=_0 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_1 q:A field with arguments that returns a union.\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:3\n]"
+    },
+    {
+     "id": "queries:recent",
+     "kind": "graphql-field",
+     "title": "recent",
+     "subtitle": "[Item!]!",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:recent\n=_1 q:Recent items: books and magazines.\nS_0 Returns :: array[Item] · never null · items never null\nT=0 *Book | Magazine\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:issue | t:integer | p:never null\n=_0 n:formatOf | a:issue | l:Format\n=_1 q:A field with arguments that returns an enum.\n=_1 C:Arguments\n=_1 n:issue | t:integer | P:Required\n=_1 C:Returns | l:Format\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported\n=_0 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_1 q:A field with arguments that returns a union.\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_2 h:Default | c:3\n]"
+    },
+    {
+     "id": "queries:server",
+     "kind": "graphql-field",
+     "title": "server",
+     "subtitle": "JSON",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | N:server | w:Deprecated\n=_1 q:Not supported any more.\nS_0 Returns :: JSON"
+    },
+    {
+     "id": "mutations:addBook",
+     "kind": "graphql-field",
+     "title": "addBook",
+     "subtitle": "Book!",
+     "badge": {
+      "text": "MUTATION",
+      "tone": "method",
+      "token": "mutation"
+     },
+     "heading": "Mutations",
+     "dsl": "=_0 m:MUTATION | n:addBook | a:input\n=_1 h:@auth | x:requires role | c:LIBRARIAN\nS_0 Arguments :: 1\n=_0 n:input | l:AddBookInput | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:tags | t:array[string] | p:items never null\n=_2 h:Default | c:[]\nS_0 Returns :: Book · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string"
+    },
+    {
+     "id": "mutations:removeBook",
+     "kind": "graphql-field",
+     "title": "removeBook",
+     "subtitle": "Boolean!",
+     "badge": {
+      "text": "MUTATION",
+      "tone": "method",
+      "token": "mutation"
+     },
+     "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: yes / no · never null"
+    },
+    {
+     "id": "subscriptions:bookAdded",
+     "kind": "graphql-field",
+     "title": "bookAdded",
+     "subtitle": "Book!",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "subscription"
+     },
+     "heading": "Subscriptions",
+     "dsl": "=_0 m:SUBSCRIPTION | n:bookAdded | a:format\nS_0 Arguments :: 1\n=_0 n:format | l:Format\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\nS_0 Returns :: a stream of Book · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:url | t:string | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:subtitle | t:string\n=_0 n:format | l:Format | p:never null\n=_1 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 n:author | l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:coAuthors | t:array[Author] | p:items never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_0 n:tags | t:array[string] | p:never null\n=_0 n:ratings | t:array[integer]\n=_0 n:chapters | t:array[string] | p:never null | p:items never null\n=_0 n:grid | t:array[array[integer]] | p:inner items never null\n=_0 n:publishedAt | l:DateTime\n=_0 n:metadata | l:JSON\n=_0 n:cover | a:width | a:height | a:format | t:string\n=_1 q:Cover image at a size.\n=_1 h:@cost | c:weight: 3\n=_1 C:Arguments\n=_1 n:width | t:integer\n=_2 h:Default | c:200\n=_2 h:@cost | c:weight: 2\n=_1 n:height | t:integer\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_0 N:pages | t:integer | w:Deprecated\n=_1 q:Use `pageCount`.\n=_0 n:pageCount | t:integer\n=_1 h:@tag | c:name: stats\n=_1 h:@tag | c:name: print\n=_0 n:isbn | t:string"
+    },
+    {
+     "id": "type:objects/Author",
+     "kind": "type",
+     "title": "Author",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "heading": "Objects",
+     "dsl": "=_0 l:Author\n=_1 h:@auth | x:requires role | c:READER\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:10\n=_2 n:after | t:string\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:url | t:string | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:subtitle | t:string\n=_2 n:format | l:Format | p:never null\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:author | l:Author\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_3 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_4 q:Books of the author, newest first.\n=_2 n:coAuthors | t:array[Author] | p:items never null\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_3 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_4 q:Books of the author, newest first.\n=_2 n:tags | t:array[string] | p:never null\n=_2 n:ratings | t:array[integer]\n=_2 n:chapters | t:array[string] | p:never null | p:items never null\n=_2 n:grid | t:array[array[integer]] | p:inner items never null\n=_2 n:publishedAt | l:DateTime\n=_2 n:metadata | l:JSON\n=_2 n:cover | a:width | a:height | a:format | t:string\n=_3 q:Cover image at a size.\n=_3 h:@cost | c:weight: 3\n=_3 C:Arguments\n=_3 n:width | t:integer\n=_4 h:Default | c:200\n=_4 h:@cost | c:weight: 2\n=_3 n:height | t:integer\n=_3 n:format | l:Format\n=_4 h:Default | c:PRINT\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 N:pages | t:integer | w:Deprecated\n=_3 q:Use `pageCount`.\n=_2 n:pageCount | t:integer\n=_3 h:@tag | c:name: stats\n=_3 h:@tag | c:name: print\n=_2 n:isbn | t:string"
+    },
+    {
+     "id": "type:objects/Book",
+     "kind": "type",
+     "title": "Book",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:Book\n=_1 h:Implements | l:Node | l:Resource\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_3 C:Arguments\n=_3 n:first | t:integer\n=_4 h:Default | c:10\n=_3 n:after | t:string\n=_3 C:Returns | t:array[Book]\n=_3 n:id | t:identifier | p:never null\n=_3 n:url | t:string | p:never null\n=_3 n:title | t:string | p:never null\n=_3 n:subtitle | t:string\n=_3 n:format | l:Format | p:never null\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 n:author | l:Author | p:recursive\n=_3 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_3 n:tags | t:array[string] | p:never null\n=_3 n:ratings | t:array[integer]\n=_3 n:chapters | t:array[string] | p:never null | p:items never null\n=_3 n:grid | t:array[array[integer]] | p:inner items never null\n=_3 n:publishedAt | l:DateTime\n=_3 n:metadata | l:JSON\n=_3 n:cover | a:width | a:height | a:format | t:string\n=_4 q:Cover image at a size.\n=_4 h:@cost | c:weight: 3\n=_4 C:Arguments\n=_4 n:width | t:integer\n=_5 h:Default | c:200\n=_5 h:@cost | c:weight: 2\n=_4 n:height | t:integer\n=_4 n:format | l:Format\n=_5 h:Default | c:PRINT\n=_5 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 N:pages | t:integer | w:Deprecated\n=_4 q:Use `pageCount`.\n=_3 n:pageCount | t:integer\n=_4 h:@tag | c:name: stats\n=_4 h:@tag | c:name: print\n=_3 n:isbn | t:string\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_3 C:Arguments\n=_3 n:first | t:integer\n=_4 h:Default | c:10\n=_3 n:after | t:string\n=_3 C:Returns | t:array[Book]\n=_3 n:id | t:identifier | p:never null\n=_3 n:url | t:string | p:never null\n=_3 n:title | t:string | p:never null\n=_3 n:subtitle | t:string\n=_3 n:format | l:Format | p:never null\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 n:author | l:Author | p:recursive\n=_3 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_3 n:tags | t:array[string] | p:never null\n=_3 n:ratings | t:array[integer]\n=_3 n:chapters | t:array[string] | p:never null | p:items never null\n=_3 n:grid | t:array[array[integer]] | p:inner items never null\n=_3 n:publishedAt | l:DateTime\n=_3 n:metadata | l:JSON\n=_3 n:cover | a:width | a:height | a:format | t:string\n=_4 q:Cover image at a size.\n=_4 h:@cost | c:weight: 3\n=_4 C:Arguments\n=_4 n:width | t:integer\n=_5 h:Default | c:200\n=_5 h:@cost | c:weight: 2\n=_4 n:height | t:integer\n=_4 n:format | l:Format\n=_5 h:Default | c:PRINT\n=_5 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_3 N:pages | t:integer | w:Deprecated\n=_4 q:Use `pageCount`.\n=_3 n:pageCount | t:integer\n=_4 h:@tag | c:name: stats\n=_4 h:@tag | c:name: print\n=_3 n:isbn | t:string\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string"
+    },
+    {
+     "id": "type:objects/Magazine",
+     "kind": "type",
+     "title": "Magazine",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:Magazine\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3"
+    },
+    {
+     "id": "type:objects/Editor",
+     "kind": "type",
+     "title": "Editor",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:Editor\n=_1 n:name | t:string | p:never null"
+    },
+    {
+     "id": "type:objects/Translator",
+     "kind": "type",
+     "title": "Translator",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:Translator\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null"
+    },
+    {
+     "id": "type:interfaces/Node",
+     "kind": "type",
+     "title": "Node",
+     "badge": {
+      "text": "IFACE",
+      "tone": "kind",
+      "token": "interfaces"
+     },
+     "heading": "Interfaces",
+     "dsl": "=_0 l:Node | t:interface\n=_1 h:@tag | c:name: global\n=_1 h:Implemented by | l:Author | l:Book | l:Magazine | l:Resource\n=_1 q:Anything with a global id.\n=_1 n:id | t:identifier | p:never null"
+    },
+    {
+     "id": "type:interfaces/Resource",
+     "kind": "type",
+     "title": "Resource",
+     "badge": {
+      "text": "IFACE",
+      "tone": "kind",
+      "token": "interfaces"
+     },
+     "dsl": "=_0 l:Resource | t:interface\n=_1 h:@tag | c:name: web\n=_1 h:Implemented by | l:Book\n=_1 q:A node that has an address. Interfaces can implement interfaces.\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null"
+    },
+    {
+     "id": "type:unions/Staff",
+     "kind": "type",
+     "title": "Staff",
+     "badge": {
+      "text": "UNION",
+      "tone": "kind",
+      "token": "unions"
+     },
+     "heading": "Unions",
+     "dsl": "=_0 l:Staff | t:one of\nT=1 *Editor | Translator\n[ 0\n=_1 n:name | t:string | p:never null\n]\n[ 1\n=_1 n:name | t:string | p:never null\n=_1 n:languages | t:array[string] | p:never null | p:items never null\n]"
+    },
+    {
+     "id": "type:unions/SearchResult",
+     "kind": "type",
+     "title": "SearchResult",
+     "badge": {
+      "text": "UNION",
+      "tone": "kind",
+      "token": "unions"
+     },
+     "dsl": "=_0 l:SearchResult | t:one of\n=_1 h:@tag | c:name: search\n=_1 q:Search hits.\nT=1 *Book | Author | Magazine\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | a:after | t:array[Book] | p:never null | p:items never null\n=_2 q:Books of the author, newest first.\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:10\n=_2 n:after | t:string\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:url | t:string | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:subtitle | t:string\n=_2 n:format | l:Format | p:never null\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:author | l:Author | p:recursive\n=_2 n:coAuthors | t:array[Author] | p:recursive | p:items never null\n=_2 n:tags | t:array[string] | p:never null\n=_2 n:ratings | t:array[integer]\n=_2 n:chapters | t:array[string] | p:never null | p:items never null\n=_2 n:grid | t:array[array[integer]] | p:inner items never null\n=_2 n:publishedAt | l:DateTime\n=_2 n:metadata | l:JSON\n=_2 n:cover | a:width | a:height | a:format | t:string\n=_3 q:Cover image at a size.\n=_3 h:@cost | c:weight: 3\n=_3 C:Arguments\n=_3 n:width | t:integer\n=_4 h:Default | c:200\n=_4 h:@cost | c:weight: 2\n=_3 n:height | t:integer\n=_3 n:format | l:Format\n=_4 h:Default | c:PRINT\n=_4 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 N:pages | t:integer | w:Deprecated\n=_3 q:Use `pageCount`.\n=_2 n:pageCount | t:integer\n=_3 h:@tag | c:name: stats\n=_3 h:@tag | c:name: print\n=_2 n:isbn | t:string\n]\n[ 2\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3\n]"
+    },
+    {
+     "id": "type:unions/Item",
+     "kind": "type",
+     "title": "Item",
+     "badge": {
+      "text": "UNION",
+      "tone": "kind",
+      "token": "unions"
+     },
+     "dsl": "=_0 l:Item | t:one of\nT=1 *Book | Magazine\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:url | t:string | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:subtitle | t:string\n=_1 n:format | l:Format | p:never null\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:author | l:Author\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:coAuthors | t:array[Author] | p:items never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_3 q:Books of the author, newest first.\n=_1 n:tags | t:array[string] | p:never null\n=_1 n:ratings | t:array[integer]\n=_1 n:chapters | t:array[string] | p:never null | p:items never null\n=_1 n:grid | t:array[array[integer]] | p:inner items never null\n=_1 n:publishedAt | l:DateTime\n=_1 n:metadata | l:JSON\n=_1 n:cover | a:width | a:height | a:format | t:string\n=_2 q:Cover image at a size.\n=_2 h:@cost | c:weight: 3\n=_2 C:Arguments\n=_2 n:width | t:integer\n=_3 h:Default | c:200\n=_3 h:@cost | c:weight: 2\n=_2 n:height | t:integer\n=_2 n:format | l:Format\n=_3 h:Default | c:PRINT\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 N:pages | t:integer | w:Deprecated\n=_2 q:Use `pageCount`.\n=_1 n:pageCount | t:integer\n=_2 h:@tag | c:name: stats\n=_2 h:@tag | c:name: print\n=_1 n:isbn | t:string\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:issue | t:integer | p:never null\n=_1 n:formatOf | a:issue | l:Format\n=_2 q:A field with arguments that returns an enum.\n=_2 C:Arguments\n=_2 n:issue | t:integer | P:Required\n=_2 C:Returns | l:Format\n=_2 e:PRINT\n=_3 q:On a shelf\n=_2 e:EBOOK\n=_3 q:A file\n=_3 h:@tag | c:name: digital\n=_2 N:AUDIO | w:Deprecated\n=_3 q:Use `EBOOK` with narration.\n=_2 N:MICROFILM | w:Deprecated\n=_3 q:No longer supported\n=_1 n:staff | a:first | t:array[Staff] | p:never null | p:items never null\n=_2 q:A field with arguments that returns a union.\nT=2 *Editor | Translator\n[ 0\n=_2 n:name | t:string | p:never null\n]\n[ 1\n=_2 n:name | t:string | p:never null\n=_2 n:languages | t:array[string] | p:never null | p:items never null\n]\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_3 h:Default | c:3\n]"
+    },
+    {
+     "id": "type:enums/Role",
+     "kind": "type",
+     "title": "Role",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Role | t:enum\n=_1 e:READER\n=_1 e:LIBRARIAN\n=_1 e:ADMIN"
+    },
+    {
+     "id": "type:enums/Format",
+     "kind": "type",
+     "title": "Format",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "dsl": "=_0 l:Format | t:enum\n=_1 h:@tag | c:name: catalog\n=_1 q:How a book is kept.\u0004\u0004- `PRINT`: on a shelf\u0004- `EBOOK`: a file\n=_1 e:PRINT\n=_2 q:On a shelf\n=_1 e:EBOOK\n=_2 q:A file\n=_2 h:@tag | c:name: digital\n=_1 N:AUDIO | w:Deprecated\n=_2 q:Use `EBOOK` with narration.\n=_1 N:MICROFILM | w:Deprecated\n=_2 q:No longer supported"
+    },
+    {
+     "id": "type:inputObjects/BookFilter",
+     "kind": "type",
+     "title": "BookFilter",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "heading": "Inputs",
+     "dsl": "=_0 l:BookFilter | t:input\n=_1 h:@tag | c:name: filter\n=_1 q:Filter for books; filters nest.\n=_1 n:titleContains | t:string\n=_1 n:formats | t:array[Format] | p:items never null\n=_2 h:Default | c:[PRINT, EBOOK]\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:publishedAfter | l:DateTime\n=_1 n:minPages | t:integer\n=_2 h:Default | c:1\n=_2 h:@tag | c:name: range\n=_1 n:and | t:array[BookFilter] | p:items never null\n=_2 n:titleContains | t:string\n=_2 n:formats | t:array[Format] | p:items never null\n=_3 h:Default | c:[PRINT, EBOOK]\n=_3 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_2 n:publishedAfter | l:DateTime\n=_2 n:minPages | t:integer\n=_3 h:Default | c:1\n=_3 h:@tag | c:name: range\n=_2 n:and | t:array[BookFilter] | p:recursive | p:items never null\n=_2 n:isbn | t:string\n=_1 n:isbn | t:string"
+    },
+    {
+     "id": "type:inputObjects/AddBookInput",
+     "kind": "type",
+     "title": "AddBookInput",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "dsl": "=_0 l:AddBookInput | t:input\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:format | l:Format\n=_2 h:Default | c:PRINT\n=_2 h:Allowed | e:PRINT | e:EBOOK | e:AUDIO | e:MICROFILM\n=_1 n:tags | t:array[string] | p:items never null\n=_2 h:Default | c:[]"
+    },
+    {
+     "id": "type:scalars/DateTime",
+     "kind": "type",
+     "title": "DateTime",
+     "badge": {
+      "text": "SCALAR",
+      "tone": "kind",
+      "token": "scalars"
+     },
+     "heading": "Scalars",
+     "dsl": "=_0 l:DateTime | t:scalar\n=_1 h:@tag | c:name: time\n=_1 q:Date and time with an offset.\n=_1 h:Spec | c:https://www.rfc-editor.org/rfc/rfc3339"
+    },
+    {
+     "id": "type:scalars/JSON",
+     "kind": "type",
+     "title": "JSON",
+     "badge": {
+      "text": "SCALAR",
+      "tone": "kind",
+      "token": "scalars"
+     },
+     "dsl": "=_0 l:JSON | t:scalar\n=_1 h:@tag | c:name: loose\n=_1 q:Any JSON value."
+    },
+    {
+     "id": "type:directives/auth",
+     "kind": "type",
+     "title": "auth",
+     "badge": {
+      "text": "DIRECTIVE",
+      "tone": "kind",
+      "token": "directives"
+     },
+     "heading": "Directives",
+     "dsl": "=_0 l:auth | t:directive\n=_1 q:Who may read or change a member.\n=_1 h:Locations | e:object | e:field\n=_1 C:Arguments\n=_1 n:requires | l:Role\n=_2 h:Default | c:READER\n=_2 h:Allowed | e:READER | e:LIBRARIAN | e:ADMIN"
+    },
+    {
+     "id": "type:directives/tag",
+     "kind": "type",
+     "title": "tag",
+     "badge": {
+      "text": "DIRECTIVE",
+      "tone": "kind",
+      "token": "directives"
+     },
+     "dsl": "=_0 l:tag | t:directive | p:repeatable\n=_1 q:A label for tooling; may be used more than once.\n=_1 h:Locations | e:schema | e:scalar | e:object | e:field | e:argument | e:interface | e:union | e:enum | e:enum value | e:input | e:input field\n=_1 C:Arguments\n=_1 n:name | t:string | P:Required"
+    },
+    {
+     "id": "type:directives/cost",
+     "kind": "type",
+     "title": "cost",
+     "badge": {
+      "text": "DIRECTIVE",
+      "tone": "kind",
+      "token": "directives"
+     },
+     "dsl": "=_0 l:cost | t:directive\n=_1 q:Query cost for rate limits.\n=_1 h:Locations | e:field | e:argument\n=_1 C:Arguments\n=_1 n:weight | t:integer\n=_2 h:Default | c:1"
+    }
+   ]
+  }
+ ],
+ "changes": [],
+ "format": "GraphQL"
+}

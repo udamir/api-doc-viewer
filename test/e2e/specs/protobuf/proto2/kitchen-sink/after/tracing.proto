@@ -1,0 +1,8 @@
+// Optional tracing types, imported weakly: the library builds without them.
+syntax = "proto2";
+
+package library.tracing;
+
+message TraceContext {
+  optional string trace_id = 1;
+}

@@ -1,0 +1,9 @@
+// A proto2 file, imported by an editions file.
+syntax = "proto2";
+
+package accounts.legacy;
+
+message LegacyProfile {
+  required string login = 1;
+  optional int32 age = 2 [default = 18];
+}

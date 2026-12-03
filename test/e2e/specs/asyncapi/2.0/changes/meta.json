@@ -1,0 +1,6 @@
+{
+  "title": "Changes",
+  "notes": "Shop events 1.0.0 to 1.1.0 in AsyncAPI 2.0.0: an operation renamed (operationId), retitled, described and retagged; a direction flipped (subscribe to publish); an operation removed and one added; a message removed from and added to a oneOf; content type, correlationId and headers changed; payload fields removed, replaced by a $ref, made required, given values and limits; a channel parameter's schema narrowed; a Kafka operation binding changed; the server URL, protocol and security changed; an Avro payload changed.",
+  "covers": ["operationId renamed", "summary", "description", "tags", "publish to subscribe", "operation added", "operation removed", "message oneOf", "contentType", "correlationId", "headers", "required", "enum", "format", "$ref replaces a type", "channel parameter schema", "operation bindings (kafka)", "server url", "server protocol", "server security", "Avro payload"],
+  "labels": ["1.0.0", "1.1.0"]
+}

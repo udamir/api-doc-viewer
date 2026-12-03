@@ -1,0 +1,17 @@
+{
+  "title": "Protobuf body",
+  "notes": "OpenAPI has no Protobuf schemas of its own. The viewer reads the AsyncAPI convention where a schema goes: a Multi Format Schema Object { schemaFormat: application/vnd.google.protobuf;version=3, schema: <.proto text> }, inline in a media type, behind a $ref to components.schemas, or as a $ref to a .proto file beside the document; descriptions can be a $ref to a .md file. The text is parsed with protoapi when the lines are built and its first top-level message is drawn with the Protobuf lines. The before version changes the .proto: a field type (float \u2192 double), a field added and one removed, an enum value added, and in the referenced stored.proto a field renamed with a new type.",
+  "covers": [
+    "Multi Format Schema Object (OpenAPI)",
+    "schemaFormat Protobuf 3",
+    "Protobuf schema by $ref",
+    "generated Protobuf example",
+    "$ref to a .proto file",
+    "$ref to a .md description",
+    "Protobuf schema changes"
+  ],
+  "labels": [
+    "0.9.0",
+    "1.0.0"
+  ]
+}

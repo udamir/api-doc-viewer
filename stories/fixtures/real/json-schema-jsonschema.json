@@ -1,0 +1,158 @@
+{
+ "format": "JSON Schema",
+ "example": "jsonschema",
+ "label": "Pet shop schemas (JSON Schema 2020-12)",
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 14,
+ "docs": [
+  {
+   "title": "ROOT Pet shop",
+   "note": "",
+   "dsl": "=_0 l:Pet shop\n=_1 n:order | l:Order\n=_2 q:An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\n=_2 n:id | t:string <UUID> | P:Required | i:Response only\n=_2 n:status | t:string\n=_3 h:Allowed | e:open | e:paid | e:shipped | e:refunded\n=_3 h:Default | c:open\n=_2 n:total | t:number\n=_3 h:Range | e:> 0 | e:≤ 100 000\n=_3 h:Step | x:multiple of 0.01\n=_2 n:quantity | t:integer\n=_3 h:Range | e:≥ 1 | e:≤ 500\n=_3 h:Default | c:1\n=_2 n:code | t:string\n=_3 h:Length | e:≥ 3 | e:≤ 40\n=_3 h:Pattern | c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_2 n:note | t:string or null\n=_3 h:Length | e:≤ 500\n=_3 h:Examples | c:Leave at the door | c:Call on arrival\n=_2 n:apiVersion | t:string\n=_3 h:Always | c:2026-11-01\n=_2 n:password | t:string | i:Request only\n=_3 h:Length | e:≥ 12\n=_2 n:reference | t:string\n=_3 q:A string that looks like a number keeps its quotes.\n=_3 h:Default | c:\"20\"\n=_2 n:tags | t:array[string]\n=_3 h:Size | x:up to 5 items, no duplicates\n=_3 h:Item length | e:≥ 1 | e:≤ 20\n=_2 n:labels | t:object\n=_3 e:any key | t:integer\n=_2 n:lines | t:array[OrderLine] | P:Required\n=_3 h:Size | x:at least 1 item\n=_3 h:x-internal | c:true\n=_3 n:sku | t:string | P:Required\n=_3 n:quantity | t:integer | P:Required\n=_4 h:Range | e:≥ 1\n=_2 n:payment | t:one of | P:Required\nT=3 *Card | Bank transfer | Wallet\n[ 0\n=_3 n:method | t:string | P:Required\n=_4 h:Always | c:card\n=_3 n:number | t:string | P:Required\n=_4 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n=_3 n:cvc | t:string\n=_4 h:Length | e:≥ 3 | e:≤ 4\n]\n[ 1\n=_3 n:method | t:string | P:Required\n=_4 h:Always | c:bank\n=_3 n:iban | t:string | P:Required\n]\n[ 2\n=_3 n:method | t:string\n=_4 h:Always | c:wallet\n=_3 n:provider | t:string\n=_4 h:Allowed | e:apple | e:google\n]\n=_2 n:contact | t:any of\nT=3 *Email | Phone\n[ 0\n=_3 n:email | t:string <email address>\n]\n[ 1\n=_3 n:phone | t:string\n]\n=_2 n:clerk | l:Staff\n=_3 n:fullName | t:string | P:Required | o:from Person\n=_3 n:email | t:string <email address> | o:from Person\n=_3 n:employeeId | t:string | P:Required | o:from Staff\n=_3 n:team | t:string | o:from Staff\n=_2 n:shipping | t:object\n=_3 n:street | t:string | P:Required\n=_3 n:city | t:string | P:Required\n=_2 N:coupon | t:string | w:Deprecated\n=_3 q:Use promotions instead.\n=_2 o:No other keys allowed\n=_1 n:pet | l:Pet\n=_2 n:id | t:string <UUID> | P:Required | i:Response only\n=_2 n:name | t:string | P:Required\n=_3 q:The pet's name\n=_3 h:Length | e:≤ 60\n=_2 n:kind | t:string | l:Kind | P:Required\n=_3 h:Allowed | e:dog | e:cat | e:fish\n=_2 n:category | l:Category\n=_3 q:A category tree (recursive)\n=_3 n:name | t:string\n=_3 n:children | t:array[Category] | p:recursive\n=_2 n:owner | l:Owner\n=_3 n:id | t:integer\n=_3 n:email | t:string <email address>\n=_3 n:contact | t:one of\nT=4 *Phone | Address\n[ 0\n=_4 n:phone | t:string\n=_5 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_4 n:street | t:string\n=_4 n:city | t:string\n=_4 n:zip | t:string\n]\n=_2 n:vaccinated | t:yes / no\n=_3 h:Default | c:false\n=_2 n:birthDate | t:string <date>",
+   "source": "$schema: https://json-schema.org/draft/2020-12/schema\ntitle: Pet shop\ntype: object\nproperties:\n  order:\n    $ref: \"#/$defs/Order\"\n  pet:\n    $ref: \"#/$defs/Pet\"\n$defs:\n  Order:\n    title: Order\n    type: object\n    description: \"An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\"\n    required:\n      - id\n      - lines\n      - payment\n    additionalProperties: false\n    properties:\n      id:\n        type: string\n        format: uuid\n        readOnly: true\n      status:\n        type: string\n        enum:\n          - open\n          - paid\n          - shipped\n          - refunded\n        default: open\n      total:\n        type: number\n        exclusiveMinimum: 0\n        maximum: 100000\n        multipleOf: 0.01\n      quantity:\n        type: integer\n        minimum: 1\n        maximum: 500\n        default: 1\n      code:\n        type: string\n        minLength: 3\n        maxLength: 40\n        pattern: ^[A-Z]{3}-\\d{4,}$\n      note:\n        type:\n          - string\n          - \"null\"\n        maxLength: 500\n        examples:\n          - Leave at the door\n          - Call on arrival\n      apiVersion:\n        const: 2026-11-01\n      password:\n        type: string\n        writeOnly: true\n        minLength: 12\n      reference:\n        type: string\n        default: \"20\"\n        description: A string that looks like a number keeps its quotes.\n      tags:\n        type: array\n        items:\n          type: string\n          minLength: 1\n          maxLength: 20\n        maxItems: 5\n        uniqueItems: true\n      labels:\n        type: object\n        additionalProperties:\n          type: integer\n      lines:\n        type: array\n        minItems: 1\n        items:\n# … 177 more lines"
+  },
+  {
+   "title": "DEF Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 q:An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:shipped | e:refunded\n=_2 h:Default | c:open\n=_1 n:total | t:number\n=_2 h:Range | e:> 0 | e:≤ 100 000\n=_2 h:Step | x:multiple of 0.01\n=_1 n:quantity | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 500\n=_2 h:Default | c:1\n=_1 n:code | t:string\n=_2 h:Length | e:≥ 3 | e:≤ 40\n=_2 h:Pattern | c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_1 n:note | t:string or null\n=_2 h:Length | e:≤ 500\n=_2 h:Examples | c:Leave at the door | c:Call on arrival\n=_1 n:apiVersion | t:string\n=_2 h:Always | c:2026-11-01\n=_1 n:password | t:string | i:Request only\n=_2 h:Length | e:≥ 12\n=_1 n:reference | t:string\n=_2 q:A string that looks like a number keeps its quotes.\n=_2 h:Default | c:\"20\"\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 5 items, no duplicates\n=_2 h:Item length | e:≥ 1 | e:≤ 20\n=_1 n:labels | t:object\n=_2 e:any key | t:integer\n=_1 n:lines | t:array[OrderLine] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 h:x-internal | c:true\n=_2 n:sku | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_1 n:payment | t:one of | P:Required\nT=2 *Card | Bank transfer | Wallet\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:number | t:string | P:Required\n=_3 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n=_2 n:cvc | t:string\n=_3 h:Length | e:≥ 3 | e:≤ 4\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:bank\n=_2 n:iban | t:string | P:Required\n]\n[ 2\n=_2 n:method | t:string\n=_3 h:Always | c:wallet\n=_2 n:provider | t:string\n=_3 h:Allowed | e:apple | e:google\n]\n=_1 n:contact | t:any of\nT=2 *Email | Phone\n[ 0\n=_2 n:email | t:string <email address>\n]\n[ 1\n=_2 n:phone | t:string\n]\n=_1 n:clerk | l:Staff\n=_2 n:fullName | t:string | P:Required | o:from Person\n=_2 n:email | t:string <email address> | o:from Person\n=_2 n:employeeId | t:string | P:Required | o:from Staff\n=_2 n:team | t:string | o:from Staff\n=_1 n:shipping | t:object\n=_2 n:street | t:string | P:Required\n=_2 n:city | t:string | P:Required\n=_1 N:coupon | t:string | w:Deprecated\n=_2 q:Use promotions instead.\n=_1 o:No other keys allowed",
+   "source": "title: Order\ntype: object\ndescription: \"An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\"\nrequired:\n  - id\n  - lines\n  - payment\nadditionalProperties: false\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  status:\n    type: string\n    enum:\n      - open\n      - paid\n      - shipped\n      - refunded\n    default: open\n  total:\n    type: number\n    exclusiveMinimum: 0\n    maximum: 100000\n    multipleOf: 0.01\n  quantity:\n    type: integer\n    minimum: 1\n    maximum: 500\n    default: 1\n  code:\n    type: string\n    minLength: 3\n    maxLength: 40\n    pattern: ^[A-Z]{3}-\\d{4,}$\n  note:\n    type:\n      - string\n      - \"null\"\n    maxLength: 500\n    examples:\n      - Leave at the door\n      - Call on arrival\n  apiVersion:\n    const: 2026-11-01\n  password:\n    type: string\n    writeOnly: true\n    minLength: 12\n  reference:\n    type: string\n    default: \"20\"\n    description: A string that looks like a number keeps its quotes.\n  tags:\n    type: array\n    items:\n      type: string\n      minLength: 1\n      maxLength: 20\n    maxItems: 5\n    uniqueItems: true\n  labels:\n    type: object\n    additionalProperties:\n      type: integer\n  lines:\n    type: array\n    minItems: 1\n    items:\n      $ref: \"#/$defs/OrderLine\"\n  payment:\n    oneOf:\n      - $ref: \"#/$defs/Card\"\n      - $ref: \"#/$defs/BankTransfer\"\n      - $ref: \"#/$defs/Wallet\"\n  contact:\n    anyOf:\n      - title: Email\n        type: object\n# … 26 more lines"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 h:x-internal | c:true\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1",
+   "source": "type: object\nrequired:\n  - sku\n  - quantity\nproperties:\n  sku:\n    type: string\n  quantity:\n    type: integer\n    minimum: 1\nx-internal: true"
+  },
+  {
+   "title": "DEF Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:number | t:string | P:Required\n=_2 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n=_1 n:cvc | t:string\n=_2 h:Length | e:≥ 3 | e:≤ 4",
+   "source": "title: Card\ntype: object\nrequired:\n  - method\n  - number\nproperties:\n  method:\n    const: card\n  number:\n    type: string\n    pattern: ^\\d{16}$\n  cvc:\n    type: string\n    minLength: 3\n    maxLength: 4"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:bank\n=_1 n:iban | t:string | P:Required",
+   "source": "title: Bank transfer\ntype: object\nrequired:\n  - method\n  - iban\nproperties:\n  method:\n    const: bank\n  iban:\n    type: string"
+  },
+  {
+   "title": "DEF Wallet",
+   "note": "",
+   "dsl": "=_0 l:Wallet\n=_1 n:method | t:string\n=_2 h:Always | c:wallet\n=_1 n:provider | t:string\n=_2 h:Allowed | e:apple | e:google",
+   "source": "title: Wallet\ntype: object\nproperties:\n  method:\n    const: wallet\n  provider:\n    type: string\n    enum:\n      - apple\n      - google"
+  },
+  {
+   "title": "DEF Person",
+   "note": "",
+   "dsl": "=_0 l:Person\n=_1 n:fullName | t:string | P:Required\n=_1 n:email | t:string <email address>",
+   "source": "type: object\nrequired:\n  - fullName\nproperties:\n  fullName:\n    type: string\n  email:\n    type: string\n    format: email"
+  },
+  {
+   "title": "DEF Staff",
+   "note": "",
+   "dsl": "=_0 l:Staff | t:combined from | l:Person | t:and | l:Staff\n=_1 n:fullName | t:string | P:Required | o:from Person\n=_1 n:email | t:string <email address> | o:from Person\n=_1 n:employeeId | t:string | P:Required | o:from Staff\n=_1 n:team | t:string | o:from Staff",
+   "source": "allOf:\n  - $ref: \"#/$defs/Person\"\n  - title: Staff\n    type: object\n    required:\n      - employeeId\n    properties:\n      employeeId:\n        type: string\n      team:\n        type: string"
+  },
+  {
+   "title": "DEF Kind",
+   "note": "",
+   "dsl": "=_0 l:Kind | t:string\n=_1 h:Allowed | e:dog | e:cat | e:fish",
+   "source": "type: string\nenum:\n  - dog\n  - cat\n  - fish"
+  },
+  {
+   "title": "DEF Pet",
+   "note": "",
+   "dsl": "=_0 l:Pet\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>",
+   "source": "type: object\nrequired:\n  - id\n  - name\n  - kind\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  name:\n    type: string\n    maxLength: 60\n    description: The pet's name\n    as shown on the collar: null\n  kind:\n    $ref: \"#/$defs/Kind\"\n  category:\n    $ref: \"#/$defs/Category\"\n  owner:\n    $ref: \"#/$defs/Owner\"\n  vaccinated:\n    type: boolean\n    default: false\n  birthDate:\n    type: string\n    format: date"
+  },
+  {
+   "title": "DEF NewPet",
+   "note": "",
+   "dsl": "=_0 l:NewPet\n=_1 n:name | t:string | P:Required\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 N:tag | t:string | w:Deprecated",
+   "source": "type: object\nrequired:\n  - name\n  - kind\nproperties:\n  name:\n    type: string\n  kind:\n    $ref: \"#/$defs/Kind\"\n  tag:\n    type: string\n    deprecated: true"
+  },
+  {
+   "title": "DEF Category",
+   "note": "",
+   "dsl": "=_0 l:Category\n=_1 q:A category tree (recursive)\n=_1 n:name | t:string\n=_1 n:children | t:array[Category] | p:recursive",
+   "source": "type: object\ndescription: A category tree (recursive)\nproperties:\n  name:\n    type: string\n  children:\n    type: array\n    items:\n      $ref: \"#/$defs/Category\""
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Pet shop",
+   "note": "changed · 9 breaking, 2 risky, 12 non-breaking, 1 deprecated, 1 annotation, 1 unclassified",
+   "dsl": "=_0 l:Pet shop\n=_1 n:order | l:Order\n=_2 q:An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\n=_2 n:id | t:string <UUID> | P:Required | i:Response only\n=_2 n:status | t:string\n~n3 h:Allowed | e:open | e:paid | e:shipped | +e:refunded\n=_3 h:Default | c:open\n=_2 n:total | t:number\n~n3 h:Range | e:> 0 | -e:≤ 10 000 | +e:≤ 100 000\n=_3 h:Step | x:multiple of 0.01\n=_2 n:quantity | t:integer\n~n3 h:Range | e:≥ 1 | -e:≤ 100 | +e:≤ 500\n=_3 h:Default | c:1\n=_2 n:code | t:string\n~n3 h:Length | e:≥ 3 | -e:≤ 32 | +e:≤ 40\n~b3 h:Pattern | -c:^[A-Z]{3}-\\d+$ | +c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_2 n:note | t:string or null\n=_3 h:Length | e:≤ 500\n=_3 h:Examples | c:Leave at the door | c:Call on arrival\n=_2 n:apiVersion | t:string\n~b3 h:Always | -c:2025-06-01 | +c:2026-11-01\n._2 2 fields\n#_2 n:password | t:string | i:Request only\n#_3 h:Length | e:≥ 12\n#_2 n:reference | t:string\n#_3 q:A string that looks like a number keeps its quotes.\n#_3 h:Default | c:\"20\"\n=_2 n:tags | t:array[string]\n~b3 h:Size | -x:up to 10 items, no duplicates | +x:up to 5 items, no duplicates\n=_3 h:Item length | e:≥ 1 | e:≤ 20\n=_2 n:labels | t:object\n~b3 e:any key | -t:string | +t:integer\n=_2 z:▸ | n:lines | t:array[OrderLine] | P:Required\n=_3 h:Size | x:at least 1 item\n=_3 h:x-internal | c:true\n._3 2 fields\n#_3 n:sku | t:string | P:Required\n#_3 n:quantity | t:integer | P:Required\n#_4 h:Range | e:≥ 1\n~b2 n:payment | t:one of | +P:Required\nT=3 Card | Bank transfer | *+Wallet\n[ 0\n._3 2 fields\n#_3 n:method | t:string | P:Required\n#_4 h:Always | c:card\n#_3 n:number | t:string | P:Required\n#_4 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n+n3 n:cvc | t:string\n+_4 h:Length | e:≥ 3 | e:≤ 4\n]\n[ 1\n._3 2 fields\n#_3 n:method | t:string | P:Required\n#_4 h:Always | c:bank\n#_3 n:iban | t:string | P:Required\n]\n[ 2\n+_3 n:method | t:string\n+_4 h:Always | c:wallet\n+_3 n:provider | t:string\n+_4 h:Allowed | e:apple | e:google\n]\n._2 2 fields\n#_2 n:contact | t:any of\n#_3 V:Email | v:Phone\n[ 0\n#_3 n:email | t:string <email address>\n]\n[ 1\n#_3 n:phone | t:string\n]\n#_2 n:clerk | l:Staff\n#_3 n:fullName | t:string | P:Required | o:from Person\n#_3 n:email | t:string <email address> | o:from Person\n#_3 n:employeeId | t:string | P:Required | o:from Staff\n#_3 n:team | t:string | o:from Staff\n+n2 n:shipping | t:object\n+_3 n:street | t:string | P:Required\n+_3 n:city | t:string | P:Required\n~d2 n:coupon | t:string | +w:Deprecated\n+a3 q:Use promotions instead.\n-r2 n:legacyCode | t:string\n-_3 h:Pattern | c:^L-\\d+$ | o:e.g. L-1042\n=_2 o:No other keys allowed\n=_1 n:pet | l:Pet\n~n2 n:id | -t:integer <64-bit> | +t:string <UUID> | P:Required | i:Response only\n=_2 n:name | t:string | P:Required\n=_3 q:The pet's name\n~b3 h:Length | -e:≤ 100 | +e:≤ 60\n~b2 n:kind | t:string | l:Kind | +P:Required\n~b3 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_2 z:▸ | n:category | l:Category\n=_3 q:A category tree (recursive)\n._3 2 fields\n#_3 n:name | t:string\n#_3 n:children | t:array[Category] | p:recursive\n=_2 n:owner | l:Owner\n._3 2 fields\n#_3 n:id | t:integer\n#_3 n:email | t:string <email address>\n=_3 n:contact | t:one of\nT=4 *!b1 Phone | !n1 Address\n[ 0\n=_4 n:phone | t:string\n~b5 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._4 2 fields\n#_4 n:street | t:string\n#_4 n:city | t:string\n+n4 n:zip | t:string\n]\n=_2 n:vaccinated | t:yes / no\n=_3 h:Default | c:false\n+n2 n:birthDate | t:string <date>\n-r2 n:tag | t:string",
+   "source": "breaking · [Added] required status to `order.payment`\nrisky · [Removed] property `legacyCode` from `order`\nnon-breaking · [Added] possible value `refunded` to `order.status`\nnon-breaking · [Replaced] maximum validator of `order.total` from `10000` to `100000`\nnon-breaking · [Replaced] maximum validator of `order.quantity` from `100` to `500`\nnon-breaking · [Replaced] maxLength validator of `order.code` from `32` to `40`\nbreaking · [Replaced] pattern validator of `order.code` from `^[A-Z]{3}-\\d+$` to `^[A-Z]{3}-\\d{4,}$`\nbreaking · [Replaced] constant value of `order.apiVersion` from `2025-06-01` to `2026-11-01`\nbreaking · [Replaced] maxItems validator of `order.tags` from `10` to `5`\nbreaking · [Replaced] type definition of `order.labels{.*}` from `string` to `integer`\nnon-breaking · [Added] oneOf schema to `order.payment`\ndeprecated · [Added] deprecated status to `order.coupon`\nannotation · [Added] annotation (description) `Use promotions instead.` to `order.coupon`\nnon-breaking · [Added] property `shipping` to `order`\nbreaking · [Added] required status to `pet.kind`\nrisky · [Removed] property `tag` from `pet`\nnon-breaking · [Replaced] type definition of `pet.id` from `integer` to `string`\nnon-breaking · [Replaced] value format of `pet.id` from `int64` to `uuid`\nbreaking · [Replaced] maxLength validator of `pet.name` from `100` to `60`\nunclassified · [Added] `as shown on the collar` to `pet.name`\nbreaking · [Replaced] possible value of `pet.kind` from `bird` to `fish`\nbreaking · [Replaced] pattern validator of `pet.owner.contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$`\nnon-breaking · [Added] property `zip` to `pet.owner.contact`\nnon-breaking · [Added] property `birthDate` to `pet`\nnon-breaking · [Added] property `cvc`\nnon-breaking · [Added] definition `Wallet`"
+  },
+  {
+   "title": "DEF Order",
+   "note": "changed · 5 breaking, 1 risky, 8 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "=_0 l:Order\n=_1 q:An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | e:shipped | +e:refunded\n=_2 h:Default | c:open\n=_1 n:total | t:number\n~n2 h:Range | e:> 0 | -e:≤ 10 000 | +e:≤ 100 000\n=_2 h:Step | x:multiple of 0.01\n=_1 n:quantity | t:integer\n~n2 h:Range | e:≥ 1 | -e:≤ 100 | +e:≤ 500\n=_2 h:Default | c:1\n=_1 n:code | t:string\n~n2 h:Length | e:≥ 3 | -e:≤ 32 | +e:≤ 40\n~b2 h:Pattern | -c:^[A-Z]{3}-\\d+$ | +c:^[A-Z]{3}-\\d{4,}$ | o:e.g. ABC-1042\n=_1 n:note | t:string or null\n=_2 h:Length | e:≤ 500\n=_2 h:Examples | c:Leave at the door | c:Call on arrival\n=_1 n:apiVersion | t:string\n~b2 h:Always | -c:2025-06-01 | +c:2026-11-01\n._1 2 fields\n#_1 n:password | t:string | i:Request only\n#_2 h:Length | e:≥ 12\n#_1 n:reference | t:string\n#_2 q:A string that looks like a number keeps its quotes.\n#_2 h:Default | c:\"20\"\n=_1 n:tags | t:array[string]\n~b2 h:Size | -x:up to 10 items, no duplicates | +x:up to 5 items, no duplicates\n=_2 h:Item length | e:≥ 1 | e:≤ 20\n=_1 n:labels | t:object\n~b2 e:any key | -t:string | +t:integer\n=_1 z:▸ | n:lines | t:array[OrderLine] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 h:x-internal | c:true\n._2 2 fields\n#_2 n:sku | t:string | P:Required\n#_2 n:quantity | t:integer | P:Required\n#_3 h:Range | e:≥ 1\n~b1 n:payment | t:one of | +P:Required\nT=2 Card | Bank transfer | *+Wallet\n[ 0\n._2 2 fields\n#_2 n:method | t:string | P:Required\n#_3 h:Always | c:card\n#_2 n:number | t:string | P:Required\n#_3 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n+n2 n:cvc | t:string\n+_3 h:Length | e:≥ 3 | e:≤ 4\n]\n[ 1\n._2 2 fields\n#_2 n:method | t:string | P:Required\n#_3 h:Always | c:bank\n#_2 n:iban | t:string | P:Required\n]\n[ 2\n+_2 n:method | t:string\n+_3 h:Always | c:wallet\n+_2 n:provider | t:string\n+_3 h:Allowed | e:apple | e:google\n]\n._1 2 fields\n#_1 n:contact | t:any of\n#_2 V:Email | v:Phone\n[ 0\n#_2 n:email | t:string <email address>\n]\n[ 1\n#_2 n:phone | t:string\n]\n#_1 n:clerk | l:Staff\n#_2 n:fullName | t:string | P:Required | o:from Person\n#_2 n:email | t:string <email address> | o:from Person\n#_2 n:employeeId | t:string | P:Required | o:from Staff\n#_2 n:team | t:string | o:from Staff\n+n1 n:shipping | t:object\n+_2 n:street | t:string | P:Required\n+_2 n:city | t:string | P:Required\n~d1 n:coupon | t:string | +w:Deprecated\n+a2 q:Use promotions instead.\n-r1 n:legacyCode | t:string\n-_2 h:Pattern | c:^L-\\d+$ | o:e.g. L-1042\n=_1 o:No other keys allowed",
+   "source": "breaking · [Added] required status to `payment`\nrisky · [Removed] property `legacyCode`\nnon-breaking · [Added] possible value `refunded` to `status`\nnon-breaking · [Replaced] maximum validator of `total` from `10000` to `100000`\nnon-breaking · [Replaced] maximum validator of `quantity` from `100` to `500`\nnon-breaking · [Replaced] maxLength validator of `code` from `32` to `40`\nbreaking · [Replaced] pattern validator of `code` from `^[A-Z]{3}-\\d+$` to `^[A-Z]{3}-\\d{4,}$`\nbreaking · [Replaced] constant value of `apiVersion` from `2025-06-01` to `2026-11-01`\nbreaking · [Replaced] maxItems validator of `tags` from `10` to `5`\nbreaking · [Replaced] type definition of `labels{.*}` from `string` to `integer`\nnon-breaking · [Added] oneOf schema to `payment`\ndeprecated · [Added] deprecated status to `coupon`\nannotation · [Added] annotation (description) `Use promotions instead.` to `coupon`\nnon-breaking · [Added] property `shipping`\nnon-breaking · [Added] property `cvc`\nnon-breaking · [Added] definition `Wallet`"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "unchanged",
+   "dsl": "=_0 l:OrderLine\n=_1 h:x-internal | c:true\n._1 2 fields\n#_1 n:sku | t:string | P:Required\n#_1 n:quantity | t:integer | P:Required\n#_2 h:Range | e:≥ 1",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Card",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:Card\n._1 2 fields\n#_1 n:method | t:string | P:Required\n#_2 h:Always | c:card\n#_1 n:number | t:string | P:Required\n#_2 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n+n1 n:cvc | t:string\n+_2 h:Length | e:≥ 3 | e:≤ 4",
+   "source": "non-breaking · [Added] property `cvc`"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "unchanged",
+   "dsl": "=_0 l:Bank transfer\n._1 2 fields\n#_1 n:method | t:string | P:Required\n#_2 h:Always | c:bank\n#_1 n:iban | t:string | P:Required",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Wallet",
+   "note": "added · 1 non-breaking",
+   "dsl": "+n0 l:Wallet\n+_1 n:method | t:string\n+_2 h:Always | c:wallet\n+_1 n:provider | t:string\n+_2 h:Allowed | e:apple | e:google",
+   "source": "non-breaking · [Added] definition `Wallet`"
+  },
+  {
+   "title": "DEF Person",
+   "note": "unchanged",
+   "dsl": "=_0 l:Person\n._1 2 fields\n#_1 n:fullName | t:string | P:Required\n#_1 n:email | t:string <email address>",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Staff",
+   "note": "unchanged",
+   "dsl": "=_0 l:Staff | t:combined from | l:Person | t:and | l:Staff\n._1 4 fields\n#_1 n:fullName | t:string | P:Required | o:from Person\n#_1 n:email | t:string <email address> | o:from Person\n#_1 n:employeeId | t:string | P:Required | o:from Staff\n#_1 n:team | t:string | o:from Staff",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Kind",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:Kind | t:string\n~b1 h:Allowed | e:dog | e:cat | -e:bird | +e:fish",
+   "source": "breaking · [Replaced] possible value from `bird` to `fish`"
+  },
+  {
+   "title": "DEF Pet",
+   "note": "changed · 4 breaking, 1 risky, 4 non-breaking, 1 unclassified",
+   "dsl": "=_0 l:Pet\n~n1 n:id | -t:integer <64-bit> | +t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n~b2 h:Length | -e:≤ 100 | +e:≤ 60\n~b1 n:kind | t:string | l:Kind | +P:Required\n~b2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_1 z:▸ | n:category | l:Category\n=_2 q:A category tree (recursive)\n._2 2 fields\n#_2 n:name | t:string\n#_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n._2 2 fields\n#_2 n:id | t:integer\n#_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *!b1 Phone | !n1 Address\n[ 0\n=_3 n:phone | t:string\n~b4 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._3 2 fields\n#_3 n:street | t:string\n#_3 n:city | t:string\n+n3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n+n1 n:birthDate | t:string <date>\n-r1 n:tag | t:string",
+   "source": "breaking · [Added] required status to `kind`\nrisky · [Removed] property `tag`\nnon-breaking · [Replaced] type definition of `id` from `integer` to `string`\nnon-breaking · [Replaced] value format of `id` from `int64` to `uuid`\nbreaking · [Replaced] maxLength validator of `name` from `100` to `60`\nunclassified · [Added] `as shown on the collar` to `name`\nbreaking · [Replaced] possible value of `kind` from `bird` to `fish`\nbreaking · [Replaced] pattern validator of `owner.contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$`\nnon-breaking · [Added] property `zip` to `owner.contact`\nnon-breaking · [Added] property `birthDate`"
+  },
+  {
+   "title": "DEF NewPet",
+   "note": "changed · 2 breaking, 1 deprecated",
+   "dsl": "=_0 l:NewPet\n=_1 n:name | t:string | P:Required\n~b1 n:kind | t:string | l:Kind | +P:Required\n~b2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n~d1 n:tag | t:string | +w:Deprecated",
+   "source": "breaking · [Added] required status to `kind`\nbreaking · [Replaced] possible value of `kind` from `bird` to `fish`\ndeprecated · [Added] deprecated status to `tag`"
+  },
+  {
+   "title": "DEF Category",
+   "note": "unchanged",
+   "dsl": "=_0 l:Category\n=_1 q:A category tree (recursive)\n._1 2 fields\n#_1 n:name | t:string\n#_1 n:children | t:array[Category] | p:recursive",
+   "source": "no changes"
+  }
+ ]
+}

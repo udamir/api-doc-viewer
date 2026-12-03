@@ -1,0 +1,198 @@
+/**
+ * The common line model (docs/architecture/05 §5.2): what every format adapter emits and every line component draws.
+ * Plain data, so it is built in the worker and sent once.
+ */
+
+export type Severity = 'breaking' | 'risky' | 'non-breaking' | 'deprecated' | 'annotation' | 'unclassified'
+export type LineAction = 'same' | 'add' | 'remove' | 'change' | 'rename'
+/** a token that exists only after (`add`) or only before (`remove`); absent = on both sides */
+export type TokenMark = 'add' | 'remove'
+
+export type TokenKind =
+  | 'name'
+  | 'deprecatedName'
+  | 'type'
+  | 'label'
+  | 'note'
+  | 'text'
+  | 'description'
+  | 'detailLabel'
+  | 'code'
+  | 'chip'
+  | 'choice'
+  | 'choiceOn'
+  | 'method'
+  | 'status'
+  | 'pill'
+  | 'required'
+  | 'deprecated'
+  | 'info'
+  | 'error'
+  | 'warning'
+  | 'argument'
+  | 'caption'
+  | 'expander'
+
+export interface Token {
+  kind: TokenKind
+  text: string
+  mark?: TokenMark
+}
+
+export interface Change {
+  action: LineAction
+  severity?: Severity
+  /** inside an added or removed parent: carries its tint, not its own change */
+  inherited?: boolean
+}
+
+export interface ChoiceOption {
+  label: string
+  selected?: boolean
+  mark?: TokenMark
+  /** changes inside the option */
+  changes?: number
+  severity?: Severity
+}
+
+export type LineKind = 'line' | 'section' | 'fold' | 'choices'
+
+export interface Line {
+  kind: LineKind
+  depth: number
+  change: Change
+  tokens: Token[]
+  /** section: title and subtitle */
+  title?: string
+  subtitle?: string
+  /** section that is a response (status code title) */
+  response?: boolean
+  /** fold: what is folded ("2 fields") */
+  folded?: string
+  /** choices: the option strip */
+  choices?: ChoiceOption[]
+  /** shown in documentation only (an unchanged line a fold stands for in changes) */
+  docOnly?: boolean
+  /** the line starts closed (expander ▸) */
+  closed?: boolean
+  /** a cycle (a type that contains itself): the engine row id, to show its fields on demand */
+  cycle?: string
+  /** choices: the id of this option strip (its options' lines name it in `opts`) */
+  group?: number
+  /** the options this line belongs to, outermost first: [strip group, option index] */
+  opts?: [number, number][]
+  /** a named thing that is not a field (a server, a security scheme): no required / optional badge */
+  entity?: boolean
+  /** an example (a body's, a response's, a message's): shown inline or moved to the examples panel */
+  example?: boolean
+}
+
+// ---- layout output -------------------------------------------------------------------------------------------------
+
+export type ViewMode = 'docs' | 'side-by-side' | 'inline'
+export type LineRole = 'field' | 'detail' | 'operation' | 'heading' | 'part' | 'caption' | 'section' | 'fold'
+export type ChevronState = 'none' | 'space' | 'open' | 'closed'
+export type Side = 'before' | 'after' | 'both'
+
+export interface SwitchOption {
+  /** what the segment shows (a status code for responses) */
+  label: string
+  /** full text for lists and tooltips ("412 Precondition Failed") */
+  full: string
+  selected: boolean
+  action: 'same' | 'add' | 'remove'
+  changes: number
+  severity?: Severity
+  /** index in the owner's option list (selection key) */
+  index: number
+  /** an option without fields of its own (a plain type): shown, not selectable */
+  fixed?: boolean
+}
+
+export interface SwitchModel {
+  kind: 'responses' | 'choices'
+  /** state key of the selection */
+  key: string
+  options: SwitchOption[]
+}
+
+/** a token as a view shows it: the switch and layout-only kinds are added by layout */
+export type ViewToken =
+  | (Token & { switch?: undefined })
+  | { kind: 'switch'; text: ''; switch: SwitchModel; mark?: undefined }
+  | { kind: 'star' | 'requiredText' | 'heading' | 'responseName' | 'break' | 'badge'; text: string; mark?: TokenMark }
+  /** the entry's problem counts at the right end of its title line (`2 errors`, `1 warning`) */
+  | { kind: 'errorCount' | 'warningCount'; text: string; mark?: undefined }
+  /** alternative types (`string or integer or null`) as fixed segments: shown, not selectable */
+  | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark }[]; mark?: undefined }
+
+export interface Frame {
+  /** px from the cell's left edge (before the indent offset of the operation block) */
+  left: number
+  /** depth of the block's parent (colour and shade per level) */
+  level: number
+  first: boolean
+  last: boolean
+  /** deeper than 4 levels: no more shade */
+  deep: boolean
+  /** the block's parent was added or removed: its frame exists on one side only */
+  action?: 'add' | 'remove'
+  /** tree style: the line is a direct child of the block (a connector runs to it) */
+  elbow?: boolean
+  /** tree style: the last direct child (the block's line ends at it) */
+  end?: boolean
+  /** tree style: a line below the last direct child (no line) */
+  after?: boolean
+}
+
+export interface Cell {
+  /** left padding in px */
+  indent: number
+  frames: Frame[]
+  chevron: ChevronState
+  tokens: ViewToken[]
+  /** the line does not exist on this side (hatched) */
+  missing: boolean
+}
+
+/** an example as a whole in a comparison: only after, only before, different, the same */
+export type ExampleStatus = 'added' | 'removed' | 'changed' | 'unchanged'
+
+/** a visible example line's place in its example block, in a comparison (src/lines/example-block.ts) */
+export interface ExampleRow {
+  /** the block's first line (the run of example lines starts here) */
+  first: boolean
+  /** the block's last line */
+  last: boolean
+  /** the first line of one example (its status is drawn on it) */
+  head: boolean
+  /** the example this line belongs to, as a whole */
+  status: ExampleStatus
+}
+
+export interface LineView {
+  /** a cycle line whose fields can be shown on demand: the engine row id */
+  cycle?: string
+  /** the entry's own root line (an API, a schema, a type): not a field, so not optional */
+  root?: boolean
+  /** an example line (its JSON starts indented) */
+  example?: boolean
+  /** a comparison: the example line's place in its example block (drawn as one block, each side in its column) */
+  ex?: ExampleRow
+  key: string
+  role: LineRole
+  depth: number
+  change: Change
+  glyph: string
+  hint: string
+  /** first line of an added or removed block (later lines show no glyph) */
+  firstOfRun: boolean
+  expandable: boolean
+  expanded: boolean
+  /** section title and subtitle (role section) */
+  title?: string
+  subtitle?: string
+  cells: Cell[]
+  /** the name opens a block (bold) */
+  parent: boolean
+}

@@ -1,0 +1,117 @@
+{
+ "family": "json-schema",
+ "version": "2019-09",
+ "name": "changes",
+ "title": "Catalog item v1 to v2",
+ "notes": "2019-09 v1 to v2: siblings of $ref changed (a description, a required list added next to the $ref), dependentRequired and dependentSchemas tightened, minContains / maxContains, unevaluatedItems and unevaluatedProperties closed, a property deprecated and another undeprecated, an enum value, a default and examples, contentSchema tightened, a format added, and a field added to a recursive schema.",
+ "covers": [
+  "$ref with siblings",
+  "dependentRequired",
+  "dependentSchemas",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "deprecated",
+  "enum",
+  "default",
+  "examples",
+  "contentSchema",
+  "format",
+  "$recursiveRef"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 7,
+ "docs": [
+  {
+   "title": "ROOT Catalog item",
+   "note": "",
+   "dsl": "=_0 l:Catalog item\n=_1 n:sku | t:string <UUID>\n=_1 n:price | l:Money\n=_2 q:Unit price, before tax.\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string",
+   "source": "$schema: https://json-schema.org/draft/2019-09/schema\n$id: https://example.com/schemas/catalog.json\ntitle: Catalog item\ntype: object\nproperties:\n  sku:\n    type: string\n    format: uuid\n  price:\n    $ref: \"#/$defs/Money\"\n    description: Unit price, before tax.\n    required:\n      - amount\n$defs:\n  Money:\n    type: object\n    properties:\n      amount:\n        type: number\n      currency:\n        type: string"
+  },
+  {
+   "title": "DEF Money",
+   "note": "",
+   "dsl": "=_0 l:Money\n=_1 n:amount | t:number\n=_1 n:currency | t:string",
+   "source": "type: object\nproperties:\n  amount:\n    type: number\n  currency:\n    type: string"
+  },
+  {
+   "title": "DEF Shipping",
+   "note": "",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress, cardHolder become required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
+   "source": "type: object\nproperties:\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  express:\n    type: boolean\ndependentRequired:\n  creditCard:\n    - billingAddress\n    - cardHolder\ndependentSchemas:\n  express:\n    required:\n      - deadline\n    properties:\n      deadline:\n        type: string\n        format: date-time"
+  },
+  {
+   "title": "DEF Lists",
+   "note": "",
+   "dsl": "=_0 l:Lists\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:exactly 2 items equal to | c:owner\n=_1 n:strict | t:array[1]\n=_2 o:#0 | t:string\n=_2 o:No more items\n=_1 o:No other keys allowed",
+   "source": "type: object\nproperties:\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n    minContains: 2\n    maxContains: 2\n  strict:\n    type: array\n    items:\n      - type: string\n    unevaluatedItems: false\nunevaluatedProperties: false"
+  },
+  {
+   "title": "DEF Lifecycle",
+   "note": "",
+   "dsl": "=_0 l:Lifecycle\n=_1 N:code | t:string | w:Deprecated\n=_2 q:Use sku instead.\n=_1 n:color | t:string\n=_1 n:tier | t:string\n=_2 h:Allowed | e:free | e:pro | e:team\n=_2 h:Default | c:pro\n=_2 h:Examples | c:team\n=_1 n:body | t:string\n=_2 h:Media type | c:application/json\n=_2 C:Content\n=_3 n:id | t:integer | P:Required",
+   "source": "type: object\nproperties:\n  code:\n    type: string\n    deprecated: true\n    description: Use sku instead.\n  color:\n    type: string\n  tier:\n    enum:\n      - free\n      - pro\n      - team\n    default: pro\n    examples:\n      - team\n  body:\n    type: string\n    contentMediaType: application/json\n    contentSchema:\n      type: object\n      properties:\n        id:\n          type: integer\n      required:\n        - id"
+  },
+  {
+   "title": "DEF Offer",
+   "note": "",
+   "dsl": "=_0 l:Offer\n=_1 n:price | l:Money\n=_2 q:Unit price, before tax.\n=_2 h:Keys | x:up to 2 keys\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string",
+   "source": "type: object\nproperties:\n  price:\n    $ref: \"#/$defs/Money\"\n    description: Unit price, before tax.\n    required:\n      - amount\n    maxProperties: 2"
+  },
+  {
+   "title": "DEF Category",
+   "note": "",
+   "dsl": "=_0 l:Category\n=_1 n:name | t:string\n=_1 n:children | t:array[Category] | p:recursive\n=_1 n:slug | t:string",
+   "source": "$recursiveAnchor: true\ntype: object\nproperties:\n  name:\n    type: string\n  children:\n    type: array\n    items:\n      $recursiveRef: \"#\"\n  slug:\n    type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Catalog item",
+   "note": "changed · 2 breaking, 1 annotation",
+   "dsl": "=_0 l:Catalog item\n~b1 n:sku | t:string | +t:<UUID>\n=_1 n:price | l:Money\n~a2 -q:Unit price. | +q:Unit price, before tax.\n~b2 n:amount | t:number | +P:Required\n=_2 n:currency | t:string",
+   "source": "breaking · [Added] value format `uuid` to `sku`\nannotation · [Replaced] annotation (description) of `price` from `Unit price.` to `Unit price, before tax.`\nbreaking · [Added] required status to `price.amount`"
+  },
+  {
+   "title": "DEF Money",
+   "note": "unchanged",
+   "dsl": "=_0 l:Money\n._1 2 fields\n#_1 n:amount | t:number\n#_1 n:currency | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Shipping",
+   "note": "changed · 3 breaking",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n~b2 h:Then also | -x:billingAddress becomes required | +x:billingAddress, cardHolder become required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n~b2 n:deadline | t:string | +t:<date and time> | +P:Required",
+   "source": "breaking · [Added] item [1] `cardHolder` to $defs.Shipping.dependentRequired.creditCard\nbreaking · [Added] value format `date-time` to `deadline`\nbreaking · [Added] required status to `deadline`"
+  },
+  {
+   "title": "DEF Lists",
+   "note": "changed · 4 breaking",
+   "dsl": "=_0 l:Lists\n=_1 n:roles | t:array[string]\n~b2 h:Must contain | -x:at least 1 item equal to | +x:exactly 2 items equal to | c:owner\n=_1 n:strict | t:array[1]\n=_2 o:#0 | t:string\n+b2 o:No more items\n+b1 o:No other keys allowed",
+   "source": "breaking · [Replaced] minContains validator of `roles` from `1` to `2`\nbreaking · [Added] maxContains validator with value `2` to `roles`\nbreaking · [Added] schema for unevaluated items `false` to `strict`\nbreaking · [Replaced] schema for unevaluated properties with `false` (no value is valid)"
+  },
+  {
+   "title": "DEF Lifecycle",
+   "note": "changed · 2 breaking, 1 non-breaking, 2 deprecated, 2 annotation",
+   "dsl": "=_0 l:Lifecycle\n~d1 n:code | t:string | +w:Deprecated\n+a2 q:Use sku instead.\n~d1 n:color | t:string | -w:Deprecated\n=_1 n:tier | t:string\n~n2 h:Allowed | e:free | e:pro | +e:team\n~b2 h:Default | -c:free | +c:pro\n+a2 h:Examples | c:team\n=_1 n:body | t:string\n=_2 h:Media type | c:application/json\n=_2 C:Content\n~b3 n:id | t:integer | +P:Required",
+   "source": "deprecated · [Added] deprecated status to `code`\nannotation · [Added] annotation (description) `Use sku instead.` to `code`\ndeprecated · [Removed] deprecated status from `color`\nnon-breaking · [Added] possible value `team` to `tier`\nbreaking · [Replaced] default value of `tier` from `free` to `pro`\nannotation · [Added] annotation (example) to `tier`\nbreaking · [Added] required status to `body.id`"
+  },
+  {
+   "title": "DEF Offer",
+   "note": "changed · 2 breaking, 1 annotation",
+   "dsl": "=_0 l:Offer\n=_1 n:price | l:Money\n~a2 -q:Unit price. | +q:Unit price, before tax.\n+b2 h:Keys | x:up to 2 keys\n~b2 n:amount | t:number | +P:Required\n=_2 n:currency | t:string",
+   "source": "annotation · [Replaced] annotation (description) of `price` from `Unit price.` to `Unit price, before tax.`\nbreaking · [Added] required status to `price.amount`\nbreaking · [Added] maxProperties validator with value `2` to `price`"
+  },
+  {
+   "title": "DEF Category",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:Category\n._1 2 fields\n#_1 n:name | t:string\n#_1 n:children | t:array[Category] | p:recursive\n+n1 n:slug | t:string",
+   "source": "non-breaking · [Added] property `slug`"
+  }
+ ],
+ "format": "JSON Schema"
+}

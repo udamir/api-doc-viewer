@@ -1,0 +1,134 @@
+{
+ "family": "asyncapi",
+ "version": "3.0",
+ "name": "protobuf-payload",
+ "title": "Protobuf payload",
+ "notes": "AsyncAPI 3.0.0 lists Protocol Buffers (application/vnd.google.protobuf;version=3) among the schema formats of a Multi Format Schema Object; the schema is the .proto text as a string. The engine's input sniffing sees the embedded `syntax = \"proto3\"` line and parses the whole YAML document as a .proto file, so the document cannot be opened at all. The before version has an older .proto: celsius was int32, and alert.proto had no CRITICAL level and no text field.",
+ "covers": [
+  "Multi Format Schema Object",
+  "schemaFormat Protobuf 3",
+  "$ref to a .proto file",
+  "$ref to a .md description",
+  "Protobuf payload changes"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 5,
+ "docs": [
+  {
+   "title": "SEND sensors/{sensorId}/readings",
+   "note": "Publish a sensor reading",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:celsius | t:number <double precision>",
+   "source": "action: send\nchannel:\n  $ref: \"#/channels/readings\"\nsummary: Publish a sensor reading"
+  },
+  {
+   "title": "SEND sensors/{sensorId}/alerts",
+   "note": "Raise an alert",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/alerts\n=_1 h:Summary | x:Raise an alert\n=_1 h:Operation | c:sendAlert\n=_1 h:Channel | c:alerts\n=_2 q:Alerts a sensor raises when a reading is out of range.\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | e:CRITICAL\n=_1 o:#3 | n:text | t:string",
+   "source": "action: send\nchannel:\n  $ref: \"#/channels/alerts\"\nsummary: Raise an alert"
+  },
+  {
+   "title": "API Sensor readings in Protobuf",
+   "note": "1.0.0",
+   "dsl": "S_0 Info :: Sensor readings in Protobuf · 1.0.0",
+   "source": "title: Sensor readings in Protobuf\nversion: 1.0.0",
+   "stack": [
+    {
+     "id": "op:sendReading",
+     "kind": "async-operation",
+     "title": "Publish a sensor reading",
+     "subtitle": "sensors/{sensorId}/readings",
+     "badge": {
+      "text": "SEND",
+      "tone": "method",
+      "token": "send"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:celsius | t:number <double precision>"
+    },
+    {
+     "id": "op:sendAlert",
+     "kind": "async-operation",
+     "title": "Raise an alert",
+     "subtitle": "sensors/{sensorId}/alerts",
+     "badge": {
+      "text": "SEND",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:sensors/{sensorId}/alerts\n=_1 h:Summary | x:Raise an alert\n=_1 h:Operation | c:sendAlert\n=_1 h:Channel | c:alerts\n=_2 q:Alerts a sensor raises when a reading is out of range.\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | e:CRITICAL\n=_1 o:#3 | n:text | t:string"
+    },
+    {
+     "id": "message:ReadingProto",
+     "kind": "message",
+     "title": "ReadingProto",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:celsius | t:number <double precision>"
+    },
+    {
+     "id": "message:AlertProto",
+     "kind": "message",
+     "title": "AlertProto",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | e:CRITICAL\n=_1 o:#3 | n:text | t:string"
+    }
+   ]
+  },
+  {
+   "title": "MSG ReadingProto",
+   "note": "",
+   "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:celsius | t:number <double precision>",
+   "source": "name: ReadingProto\ncontentType: application/protobuf\npayload:\n  schemaFormat: application/vnd.google.protobuf;version=3\n  schema: |\n    syntax = \"proto3\";\n    message Reading {\n      string sensor_id = 1;\n      double celsius = 2;\n    }"
+  },
+  {
+   "title": "MSG AlertProto",
+   "note": "",
+   "dsl": "S_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | e:CRITICAL\n=_1 o:#3 | n:text | t:string",
+   "source": "name: AlertProto\ncontentType: application/protobuf\npayload:\n  schemaFormat: application/vnd.google.protobuf;version=3\n  schema: |\n    syntax = \"proto3\";\n\n    message Alert {\n      enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; CRITICAL = 2; }\n      string sensor_id = 1;\n      Level level = 2;\n      string text = 3;\n    }"
+  }
+ ],
+ "changes": [
+  {
+   "title": "SEND sensors/{sensorId}/readings",
+   "note": "Publish a sensor reading · changed · 1 unclassified",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · ReadingProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
+   "source": "unclassified · [Replaced] `schema` of payload in message `ReadingProto` of channel `readings` from `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  int32 celsius = 2;\n}\n` to `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  double celsius = 2;\n}\n`"
+  },
+  {
+   "title": "SEND sensors/{sensorId}/alerts",
+   "note": "Raise an alert · changed · 1 unclassified",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/alerts\n=_1 h:Summary | x:Raise an alert\n=_1 h:Operation | c:sendAlert\n=_1 h:Channel | c:alerts\n=_2 q:Alerts a sensor raises when a reading is out of range.\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · AlertProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
+   "source": "unclassified · [Replaced] `schema` of payload in message `AlertProto` of channel `alerts` from `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; }\n  string sensor_id = 1;\n  Level level = 2;\n}\n` to `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; CRITICAL = 2; }\n  string sensor_id = 1;\n  Level level = 2;\n  string text = 3;\n}\n`"
+  },
+  {
+   "title": "API Sensor readings in Protobuf",
+   "note": "unchanged",
+   "dsl": "S_0 Info :: Sensor readings in Protobuf · 1.0.0",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG ReadingProto",
+   "note": "changed · 1 unclassified",
+   "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
+   "source": "unclassified · [Replaced] `schema` of payload in message component `ReadingProto` from `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  int32 celsius = 2;\n}\n` to `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  double celsius = 2;\n}\n`"
+  },
+  {
+   "title": "MSG AlertProto",
+   "note": "changed · 1 unclassified",
+   "dsl": "S_0 Message · AlertProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
+   "source": "unclassified · [Replaced] `schema` of payload in message component `AlertProto` from `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; }\n  string sensor_id = 1;\n  Level level = 2;\n}\n` to `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; CRITICAL = 2; }\n  string sensor_id = 1;\n  Level level = 2;\n  string text = 3;\n}\n`"
+  }
+ ],
+ "format": "AsyncAPI"
+}

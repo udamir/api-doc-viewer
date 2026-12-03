@@ -1,0 +1,241 @@
+{
+ "family": "protobuf",
+ "version": "editions-2023",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "edition 2023 across three files: accounts.proto imports a proto2 file (legacy.proto, required and default) and a proto3 file (modern.proto, implicit and optional), which editions allow. accounts.proto sets a file-level feature (utf8_validation = NONE) and uses every core feature on fields, enums and messages: field_presence LEGACY_REQUIRED / EXPLICIT (default) / IMPLICIT, [default = …], repeated_field_encoding PACKED (default) / EXPANDED, utf8_validation VERIFY, message_encoding DELIMITED, enum_type OPEN (default) / CLOSED with a non-zero first value, json_format LEGACY_BEST_EFFORT, reserved names as identifiers, json_name, deprecated, oneof, map, server streaming.",
+ "covers": [
+  "edition 2023",
+  "features.field_presence",
+  "features.enum_type",
+  "features.repeated_field_encoding",
+  "features.utf8_validation",
+  "features.message_encoding",
+  "features.json_format",
+  "file-level features",
+  "default",
+  "reserved identifiers",
+  "import proto2",
+  "import proto3",
+  "oneof",
+  "map",
+  "json_name",
+  "deprecated",
+  "server streaming"
+ ],
+ "labels": null,
+ "entries": 13,
+ "docs": [
+  {
+   "title": "RPC GetAccount",
+   "note": "(GetAccountRequest) → Account",
+   "dsl": "=_0 m:RPC | n:Accounts.GetAccount\nS_0 Request :: GetAccountRequest\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\nS_0 Returns :: Account\n=_0 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 h:Features | c:utf8_validation = NONE\n=_1 q:LEGACY_REQUIRED: the editions spelling of proto2 required.\n=_0 o:#2 | n:display_name | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_1 q:EXPLICIT is the editions default: unset differs from empty.\n=_0 o:#3 | n:version | t:integer <32-bit>\n=_1 q:IMPLICIT: the proto3 behaviour, no presence.\n=_0 o:#4 | n:greeting | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>]\n=_0 o:#6 | n:legacy_scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#7 | n:checked_name | t:string | p:may be unset\n=_0 o:#8 | n:address | l:Address | o:delimited\n=_1 q:DELIMITED: the editions spelling of a proto2 group.\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_0 o:#9 | n:attributes | t:map\n=_1 e:key: string | t:string\n=_0 o:#10 | n:previous_addresses | t:array[Address]\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_0 o:#11 | n:role | l:Role | p:may be unset\n=_1 h:Allowed | e:ROLE_UNSPECIFIED | e:ROLE_ADMIN | e:ROLE_MEMBER\n=_0 o:#12 | n:tier | l:Tier | p:may be unset | p:closed\n=_1 h:Allowed | e:TIER_FREE | e:TIER_PRO\n=_0 o:#13 | n:legacy | l:LegacyProfile\n=_1 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:18\n=_0 o:#14 | n:preferences | l:Preferences\n=_1 o:#1 | n:locale | t:string\n=_1 o:#2 | n:newsletter | t:yes / no | p:may be unset\n=_0 o:#15 | N:nickname | t:string | p:may be unset | w:Deprecated\n=_1 h:Features | c:utf8_validation = NONE\n=_1 h:JSON name | c:nick\n=_0 n:contact | t:one of | o:or none\nT=1 *email · #16 | phone · #17\n[ 0\n=_1 o:#16 | n:email | t:string\n=_2 h:Features | c:utf8_validation = NONE\n]\n[ 1\n=_1 o:#17 | n:phone | t:string\n=_2 h:Features | c:utf8_validation = NONE\n]",
+   "source": "service Accounts {\n  rpc GetAccount(GetAccountRequest) returns (Account);\n}\n\nmessage GetAccountRequest { string id = 1; }\n\n// An account. Field presence comes from features, not labels.\nmessage Account {\n  // LEGACY_REQUIRED: the editions spelling of proto2 required.\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  // EXPLICIT is the editions default: unset differs from empty.\n  string display_name = 2;\n  // IMPLICIT: the proto3 behaviour, no presence.\n  int32 version = 3 [features.field_presence = IMPLICIT];\n  string greeting = 4 [default = \"hello\"];\n  repeated int32 scores = 5;\n  repeated int32 legacy_scores = 6 [features.repeated_field_encoding = EXPANDED];\n  string checked_name = 7 [features.utf8_validation = VERIFY];\n  // DELIMITED: the editions spelling of a proto2 group.\n  Address address = 8 [features.message_encoding = DELIMITED];\n  map<string, string> attributes = 9;\n  repeated Address previous_addresses = 10;\n  Role role = 11;\n  Tier tier = 12;\n  accounts.legacy.LegacyProfile legacy = 13;\n  accounts.modern.Preferences preferences = 14;\n  string nickname = 15 [json_name = \"nick\", deprecated = true];\n\n  oneof contact {\n    string email = 16;\n    string phone = 17;\n  }\n\n  reserved 20 to 25;\n  reserved old_name, legacy_flag;\n}"
+  },
+  {
+   "title": "RPC WatchAccount",
+   "note": "(GetAccountRequest) → stream Snapshot",
+   "dsl": "=_0 m:RPC | n:Accounts.WatchAccount\nS_0 Request :: GetAccountRequest\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\nS_0 Returns :: a stream of Snapshot\n=_0 o:#1 | n:data | t:bytes | o:base64 in JSON | p:may be unset",
+   "source": "service Accounts {\n  rpc WatchAccount(GetAccountRequest) returns (stream Snapshot);\n}\n\nmessage GetAccountRequest { string id = 1; }\n\n// JSON mapping is best effort for this message only.\nmessage Snapshot {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  bytes data = 1;\n}"
+  },
+  {
+   "title": "FILE legacy.proto",
+   "note": "accounts.legacy",
+   "dsl": "=_0 l:legacy.proto | t:proto2 | c:accounts.legacy",
+   "source": "// A proto2 file, imported by an editions file.\nsyntax = \"proto2\";\n\npackage accounts.legacy;\n\nmessage LegacyProfile {\n  required string login = 1;\n  optional int32 age = 2 [default = 18];\n}",
+   "stack": [
+    {
+     "id": "messages:accounts.legacy.LegacyProfile",
+     "kind": "messages",
+     "title": "LegacyProfile",
+     "subtitle": "accounts.legacy.LegacyProfile",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:LegacyProfile\n=_1 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:18"
+    }
+   ]
+  },
+  {
+   "title": "FILE modern.proto",
+   "note": "accounts.modern",
+   "dsl": "=_0 l:modern.proto | t:proto3 | c:accounts.modern",
+   "source": "// A proto3 file, imported by an editions file.\nsyntax = \"proto3\";\n\npackage accounts.modern;\n\nmessage Preferences {\n  string locale = 1;\n  optional bool newsletter = 2;\n}",
+   "stack": [
+    {
+     "id": "messages:accounts.modern.Preferences",
+     "kind": "messages",
+     "title": "Preferences",
+     "subtitle": "accounts.modern.Preferences",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Preferences\n=_1 o:#1 | n:locale | t:string\n=_1 o:#2 | n:newsletter | t:yes / no | p:may be unset"
+    }
+   ]
+  },
+  {
+   "title": "FILE accounts.proto",
+   "note": "accounts.v1",
+   "dsl": "=_0 l:accounts.proto | t:edition 2023 | c:accounts.v1",
+   "source": "// The accounts API, edition 2023 kitchen sink.\nedition = \"2023\";\n\npackage accounts.v1;\n\nimport \"legacy.proto\";\nimport \"modern.proto\";\n\noption java_package = \"com.example.accounts.v1\";\n// File-level feature: every string in this file skips UTF-8 checks unless a field says otherwise.\noption features.utf8_validation = NONE;\n\n// An account. Field presence comes from features, not labels.\nmessage Account {\n  // LEGACY_REQUIRED: the editions spelling of proto2 required.\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  // EXPLICIT is the editions default: unset differs from empty.\n  string display_name = 2;\n  // IMPLICIT: the proto3 behaviour, no presence.\n  int32 version = 3 [features.field_presence = IMPLICIT];\n  string greeting = 4 [default = \"hello\"];\n  repeated int32 scores = 5;\n  repeated int32 legacy_scores = 6 [features.repeated_field_encoding = EXPANDED];\n  string checked_name = 7 [features.utf8_validation = VERIFY];\n  // DELIMITED: the editions spelling of a proto2 group.\n  Address address = 8 [features.message_encoding = DELIMITED];\n  map<string, string> attributes = 9;\n  repeated Address previous_addresses = 10;\n  Role role = 11;\n  Tier tier = 12;\n  accounts.legacy.LegacyProfile legacy = 13;\n  accounts.modern.Preferences preferences = 14;\n  string nickname = 15 [json_name = \"nick\", deprecated = true];\n\n  oneof contact {\n    string email = 16;\n    string phone = 17;\n  }\n\n  reserved 20 to 25;\n  reserved old_name, legacy_flag;\n}\n\nmessage Address {\n  string street = 1;\n  string city = 2;\n}\n\n// Open enum (the editions default): unknown numbers are kept.\nenum Role {\n  ROLE_UNSPECIFIED = 0;\n  ROLE_ADMIN = 1;\n  ROLE_MEMBER = 2;\n  reserved 3;\n  reserved ROLE_OWNER;\n}\n\n// Closed enum: unknown numbers go to unknown fields; the first value need not be zero.\nenum Tier {\n  option features.enum_type = CLOSED;\n  TIER_FREE = 1;\n  TIER_PRO = 2;\n}\n\n// JSON mapping is best effort for this message only.\nmessage Snapshot {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  bytes data = 1;\n}\n\nmessage GetAccountRequest { string id = 1; }\n\nservice Accounts {\n  rpc GetAccount(GetAccountRequest) returns (Account);\n  rpc WatchAccount(GetAccountRequest) returns (stream Snapshot);\n}",
+   "stack": [
+    {
+     "id": "rpc:accounts.v1.Accounts/GetAccount",
+     "kind": "rpc",
+     "title": "GetAccount",
+     "subtitle": "(GetAccountRequest) → Account",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Accounts",
+     "dsl": "=_0 m:RPC | n:Accounts.GetAccount\nS_0 Request :: GetAccountRequest\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\nS_0 Returns :: Account\n=_0 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 h:Features | c:utf8_validation = NONE\n=_1 q:LEGACY_REQUIRED: the editions spelling of proto2 required.\n=_0 o:#2 | n:display_name | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_1 q:EXPLICIT is the editions default: unset differs from empty.\n=_0 o:#3 | n:version | t:integer <32-bit>\n=_1 q:IMPLICIT: the proto3 behaviour, no presence.\n=_0 o:#4 | n:greeting | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>]\n=_0 o:#6 | n:legacy_scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#7 | n:checked_name | t:string | p:may be unset\n=_0 o:#8 | n:address | l:Address | o:delimited\n=_1 q:DELIMITED: the editions spelling of a proto2 group.\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_0 o:#9 | n:attributes | t:map\n=_1 e:key: string | t:string\n=_0 o:#10 | n:previous_addresses | t:array[Address]\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_0 o:#11 | n:role | l:Role | p:may be unset\n=_1 h:Allowed | e:ROLE_UNSPECIFIED | e:ROLE_ADMIN | e:ROLE_MEMBER\n=_0 o:#12 | n:tier | l:Tier | p:may be unset | p:closed\n=_1 h:Allowed | e:TIER_FREE | e:TIER_PRO\n=_0 o:#13 | n:legacy | l:LegacyProfile\n=_1 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:18\n=_0 o:#14 | n:preferences | l:Preferences\n=_1 o:#1 | n:locale | t:string\n=_1 o:#2 | n:newsletter | t:yes / no | p:may be unset\n=_0 o:#15 | N:nickname | t:string | p:may be unset | w:Deprecated\n=_1 h:Features | c:utf8_validation = NONE\n=_1 h:JSON name | c:nick\n=_0 n:contact | t:one of | o:or none\nT=1 *email · #16 | phone · #17\n[ 0\n=_1 o:#16 | n:email | t:string\n=_2 h:Features | c:utf8_validation = NONE\n]\n[ 1\n=_1 o:#17 | n:phone | t:string\n=_2 h:Features | c:utf8_validation = NONE\n]"
+    },
+    {
+     "id": "rpc:accounts.v1.Accounts/WatchAccount",
+     "kind": "rpc",
+     "title": "WatchAccount",
+     "subtitle": "(GetAccountRequest) → stream Snapshot",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | n:Accounts.WatchAccount\nS_0 Request :: GetAccountRequest\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\nS_0 Returns :: a stream of Snapshot\n=_0 o:#1 | n:data | t:bytes | o:base64 in JSON | p:may be unset"
+    },
+    {
+     "id": "messages:accounts.v1.Account",
+     "kind": "messages",
+     "title": "Account",
+     "subtitle": "accounts.v1.Account",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Account\n=_1 q:An account. Field presence comes from features, not labels.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_2 h:Features | c:utf8_validation = NONE\n=_2 q:LEGACY_REQUIRED: the editions spelling of proto2 required.\n=_1 o:#2 | n:display_name | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_2 q:EXPLICIT is the editions default: unset differs from empty.\n=_1 o:#3 | n:version | t:integer <32-bit>\n=_2 q:IMPLICIT: the proto3 behaviour, no presence.\n=_1 o:#4 | n:greeting | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_2 h:Default | c:hello\n=_1 o:#5 | n:scores | t:array[integer <32-bit>]\n=_1 o:#6 | n:legacy_scores | t:array[integer <32-bit>] | o:expanded\n=_1 o:#7 | n:checked_name | t:string | p:may be unset\n=_1 o:#8 | n:address | l:Address | o:delimited\n=_2 q:DELIMITED: the editions spelling of a proto2 group.\n=_2 o:#1 | n:street | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_2 o:#2 | n:city | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_1 o:#9 | n:attributes | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:previous_addresses | t:array[Address]\n=_2 o:#1 | n:street | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_2 o:#2 | n:city | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_1 o:#11 | n:role | l:Role | p:may be unset\n=_2 h:Allowed | e:ROLE_UNSPECIFIED | e:ROLE_ADMIN | e:ROLE_MEMBER\n=_1 o:#12 | n:tier | l:Tier | p:may be unset | p:closed\n=_2 h:Allowed | e:TIER_FREE | e:TIER_PRO\n=_1 o:#13 | n:legacy | l:LegacyProfile\n=_2 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_3 h:Default | c:18\n=_1 o:#14 | n:preferences | l:Preferences\n=_2 o:#1 | n:locale | t:string\n=_2 o:#2 | n:newsletter | t:yes / no | p:may be unset\n=_1 o:#15 | N:nickname | t:string | p:may be unset | w:Deprecated\n=_2 h:Features | c:utf8_validation = NONE\n=_2 h:JSON name | c:nick\n=_1 n:contact | t:one of | o:or none\nT=2 *email · #16 | phone · #17\n[ 0\n=_2 o:#16 | n:email | t:string\n=_3 h:Features | c:utf8_validation = NONE\n]\n[ 1\n=_2 o:#17 | n:phone | t:string\n=_3 h:Features | c:utf8_validation = NONE\n]\n=_1 h:Reserved | c:20 to 25 | c:legacy_flag | c:old_name"
+    },
+    {
+     "id": "messages:accounts.v1.Address",
+     "kind": "messages",
+     "title": "Address",
+     "subtitle": "accounts.v1.Address",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Address\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE"
+    },
+    {
+     "id": "messages:accounts.v1.Snapshot",
+     "kind": "messages",
+     "title": "Snapshot",
+     "subtitle": "accounts.v1.Snapshot",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Snapshot\n=_1 q:JSON mapping is best effort for this message only.\n=_1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 o:#1 | n:data | t:bytes | o:base64 in JSON | p:may be unset"
+    },
+    {
+     "id": "messages:accounts.v1.GetAccountRequest",
+     "kind": "messages",
+     "title": "GetAccountRequest",
+     "subtitle": "accounts.v1.GetAccountRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:GetAccountRequest\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE"
+    },
+    {
+     "id": "enums:accounts.v1.Role",
+     "kind": "enums",
+     "title": "Role",
+     "subtitle": "accounts.v1.Role",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Role | t:enum\n=_1 q:Open enum (the editions default): unknown numbers are kept.\n=_1 o:0 | e:ROLE_UNSPECIFIED | p:Default\n=_1 o:1 | e:ROLE_ADMIN\n=_1 o:2 | e:ROLE_MEMBER\n=_1 h:Reserved | c:3 | c:ROLE_OWNER"
+    },
+    {
+     "id": "enums:accounts.v1.Tier",
+     "kind": "enums",
+     "title": "Tier",
+     "subtitle": "accounts.v1.Tier",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "dsl": "=_0 l:Tier | t:enum | p:closed\n=_1 q:Closed enum: unknown numbers go to unknown fields; the first value need not be zero.\n=_1 o:1 | e:TIER_FREE | p:Default\n=_1 o:2 | e:TIER_PRO"
+    }
+   ]
+  },
+  {
+   "title": "MSG LegacyProfile",
+   "note": "accounts.legacy.LegacyProfile",
+   "dsl": "=_0 l:LegacyProfile\n=_1 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:18",
+   "source": "message LegacyProfile {\n  required string login = 1;\n  optional int32 age = 2 [default = 18];\n}"
+  },
+  {
+   "title": "MSG Preferences",
+   "note": "accounts.modern.Preferences",
+   "dsl": "=_0 l:Preferences\n=_1 o:#1 | n:locale | t:string\n=_1 o:#2 | n:newsletter | t:yes / no | p:may be unset",
+   "source": "message Preferences {\n  string locale = 1;\n  optional bool newsletter = 2;\n}"
+  },
+  {
+   "title": "MSG Account",
+   "note": "accounts.v1.Account",
+   "dsl": "=_0 l:Account\n=_1 q:An account. Field presence comes from features, not labels.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_2 h:Features | c:utf8_validation = NONE\n=_2 q:LEGACY_REQUIRED: the editions spelling of proto2 required.\n=_1 o:#2 | n:display_name | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_2 q:EXPLICIT is the editions default: unset differs from empty.\n=_1 o:#3 | n:version | t:integer <32-bit>\n=_2 q:IMPLICIT: the proto3 behaviour, no presence.\n=_1 o:#4 | n:greeting | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_2 h:Default | c:hello\n=_1 o:#5 | n:scores | t:array[integer <32-bit>]\n=_1 o:#6 | n:legacy_scores | t:array[integer <32-bit>] | o:expanded\n=_1 o:#7 | n:checked_name | t:string | p:may be unset\n=_1 o:#8 | n:address | l:Address | o:delimited\n=_2 q:DELIMITED: the editions spelling of a proto2 group.\n=_2 o:#1 | n:street | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_2 o:#2 | n:city | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_1 o:#9 | n:attributes | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:previous_addresses | t:array[Address]\n=_2 o:#1 | n:street | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_2 o:#2 | n:city | t:string | p:may be unset\n=_3 h:Features | c:utf8_validation = NONE\n=_1 o:#11 | n:role | l:Role | p:may be unset\n=_2 h:Allowed | e:ROLE_UNSPECIFIED | e:ROLE_ADMIN | e:ROLE_MEMBER\n=_1 o:#12 | n:tier | l:Tier | p:may be unset | p:closed\n=_2 h:Allowed | e:TIER_FREE | e:TIER_PRO\n=_1 o:#13 | n:legacy | l:LegacyProfile\n=_2 o:#1 | n:login | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:age | t:integer <32-bit> | p:may be unset\n=_3 h:Default | c:18\n=_1 o:#14 | n:preferences | l:Preferences\n=_2 o:#1 | n:locale | t:string\n=_2 o:#2 | n:newsletter | t:yes / no | p:may be unset\n=_1 o:#15 | N:nickname | t:string | p:may be unset | w:Deprecated\n=_2 h:Features | c:utf8_validation = NONE\n=_2 h:JSON name | c:nick\n=_1 n:contact | t:one of | o:or none\nT=2 *email · #16 | phone · #17\n[ 0\n=_2 o:#16 | n:email | t:string\n=_3 h:Features | c:utf8_validation = NONE\n]\n[ 1\n=_2 o:#17 | n:phone | t:string\n=_3 h:Features | c:utf8_validation = NONE\n]\n=_1 h:Reserved | c:20 to 25 | c:legacy_flag | c:old_name",
+   "source": "// An account. Field presence comes from features, not labels.\nmessage Account {\n  // LEGACY_REQUIRED: the editions spelling of proto2 required.\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  // EXPLICIT is the editions default: unset differs from empty.\n  string display_name = 2;\n  // IMPLICIT: the proto3 behaviour, no presence.\n  int32 version = 3 [features.field_presence = IMPLICIT];\n  string greeting = 4 [default = \"hello\"];\n  repeated int32 scores = 5;\n  repeated int32 legacy_scores = 6 [features.repeated_field_encoding = EXPANDED];\n  string checked_name = 7 [features.utf8_validation = VERIFY];\n  // DELIMITED: the editions spelling of a proto2 group.\n  Address address = 8 [features.message_encoding = DELIMITED];\n  map<string, string> attributes = 9;\n  repeated Address previous_addresses = 10;\n  Role role = 11;\n  Tier tier = 12;\n  accounts.legacy.LegacyProfile legacy = 13;\n  accounts.modern.Preferences preferences = 14;\n  string nickname = 15 [json_name = \"nick\", deprecated = true];\n\n  oneof contact {\n    string email = 16;\n    string phone = 17;\n  }\n\n  reserved 20 to 25;\n  reserved old_name, legacy_flag;\n}"
+  },
+  {
+   "title": "MSG Address",
+   "note": "accounts.v1.Address",
+   "dsl": "=_0 l:Address\n=_1 o:#1 | n:street | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#2 | n:city | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE",
+   "source": "message Address {\n  string street = 1;\n  string city = 2;\n}"
+  },
+  {
+   "title": "MSG Snapshot",
+   "note": "accounts.v1.Snapshot",
+   "dsl": "=_0 l:Snapshot\n=_1 q:JSON mapping is best effort for this message only.\n=_1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 o:#1 | n:data | t:bytes | o:base64 in JSON | p:may be unset",
+   "source": "// JSON mapping is best effort for this message only.\nmessage Snapshot {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  bytes data = 1;\n}"
+  },
+  {
+   "title": "MSG GetAccountRequest",
+   "note": "accounts.v1.GetAccountRequest",
+   "dsl": "=_0 l:GetAccountRequest\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE",
+   "source": "message GetAccountRequest { string id = 1; }"
+  },
+  {
+   "title": "ENUM Role",
+   "note": "accounts.v1.Role",
+   "dsl": "=_0 l:Role | t:enum\n=_1 q:Open enum (the editions default): unknown numbers are kept.\n=_1 o:0 | e:ROLE_UNSPECIFIED | p:Default\n=_1 o:1 | e:ROLE_ADMIN\n=_1 o:2 | e:ROLE_MEMBER\n=_1 h:Reserved | c:3 | c:ROLE_OWNER",
+   "source": "// Open enum (the editions default): unknown numbers are kept.\nenum Role {\n  ROLE_UNSPECIFIED = 0;\n  ROLE_ADMIN = 1;\n  ROLE_MEMBER = 2;\n  reserved 3;\n  reserved ROLE_OWNER;\n}"
+  },
+  {
+   "title": "ENUM Tier",
+   "note": "accounts.v1.Tier",
+   "dsl": "=_0 l:Tier | t:enum | p:closed\n=_1 q:Closed enum: unknown numbers go to unknown fields; the first value need not be zero.\n=_1 o:1 | e:TIER_FREE | p:Default\n=_1 o:2 | e:TIER_PRO",
+   "source": "// Closed enum: unknown numbers go to unknown fields; the first value need not be zero.\nenum Tier {\n  option features.enum_type = CLOSED;\n  TIER_FREE = 1;\n  TIER_PRO = 2;\n}"
+  }
+ ],
+ "changes": [],
+ "format": "Protobuf"
+}

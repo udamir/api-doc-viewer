@@ -1,0 +1,160 @@
+{
+ "family": "protobuf",
+ "version": "editions-2024",
+ "name": "changes",
+ "title": "Visibility changes",
+ "notes": "edition 2024 before / after: the file default visibility becomes LOCAL_ALL, a message goes from export to local (Album: other files can no longer import it), a local message becomes export (Draft), an exported enum loses its keyword and so becomes local under the new file default (Genre), and a C++ language feature changes (Track.title string_type STRING → CORD, no wire or JSON effect).",
+ "covers": [
+  "export",
+  "local",
+  "features.default_symbol_visibility",
+  "features.(pb.cpp).string_type"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 6,
+ "docs": [
+  {
+   "title": "RPC GetAlbum",
+   "note": "(Album) → Album",
+   "dsl": "=_0 m:RPC | n:Catalog.GetAlbum\nS_0 Request :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset\nS_0 Returns :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "service Catalog {\n  rpc GetAlbum(Album) returns (Album);\n}\n\nlocal message Album {\n  string id = 1;\n  repeated Track tracks = 2;\n}"
+  },
+  {
+   "title": "FILE catalog.proto",
+   "note": "catalog.v1",
+   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1",
+   "source": "edition = \"2024\";\n\npackage catalog.v1;\n\nimport \"google/protobuf/cpp_features.proto\";\n\noption features.default_symbol_visibility = LOCAL_ALL;\n\nexport message Track {\n  string id = 1;\n  string title = 2 [features.(pb.cpp).string_type = CORD];\n  int32 length_s = 3;\n}\n\nlocal message Album {\n  string id = 1;\n  repeated Track tracks = 2;\n}\n\nexport message Draft {\n  string note = 1;\n}\n\nenum Genre {\n  GENRE_UNSPECIFIED = 0;\n  GENRE_JAZZ = 1;\n}\n\nservice Catalog {\n  rpc GetAlbum(Album) returns (Album);\n}",
+   "stack": [
+    {
+     "id": "rpc:catalog.v1.Catalog/GetAlbum",
+     "kind": "rpc",
+     "title": "GetAlbum",
+     "subtitle": "(Album) → Album",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Catalog",
+     "dsl": "=_0 m:RPC | n:Catalog.GetAlbum\nS_0 Request :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset\nS_0 Returns :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "messages:catalog.v1.Track",
+     "kind": "messages",
+     "title": "Track",
+     "subtitle": "catalog.v1.Track",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Track\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "messages:catalog.v1.Album",
+     "kind": "messages",
+     "title": "Album",
+     "subtitle": "catalog.v1.Album",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Album | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:tracks | t:array[Track]\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_2 o:#2 | n:title | t:string | p:may be unset\n=_3 h:Features | c:(pb.cpp).string_type = CORD\n=_2 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "messages:catalog.v1.Draft",
+     "kind": "messages",
+     "title": "Draft",
+     "subtitle": "catalog.v1.Draft",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Draft\n=_1 o:#1 | n:note | t:string | p:may be unset"
+    },
+    {
+     "id": "enums:catalog.v1.Genre",
+     "kind": "enums",
+     "title": "Genre",
+     "subtitle": "catalog.v1.Genre",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Genre | t:enum | p:local\n=_1 o:0 | e:GENRE_UNSPECIFIED | p:Default\n=_1 o:1 | e:GENRE_JAZZ"
+    }
+   ]
+  },
+  {
+   "title": "MSG Track",
+   "note": "catalog.v1.Track",
+   "dsl": "=_0 l:Track\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "export message Track {\n  string id = 1;\n  string title = 2 [features.(pb.cpp).string_type = CORD];\n  int32 length_s = 3;\n}"
+  },
+  {
+   "title": "MSG Album",
+   "note": "catalog.v1.Album",
+   "dsl": "=_0 l:Album | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:tracks | t:array[Track]\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_2 o:#2 | n:title | t:string | p:may be unset\n=_3 h:Features | c:(pb.cpp).string_type = CORD\n=_2 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "local message Album {\n  string id = 1;\n  repeated Track tracks = 2;\n}"
+  },
+  {
+   "title": "MSG Draft",
+   "note": "catalog.v1.Draft",
+   "dsl": "=_0 l:Draft\n=_1 o:#1 | n:note | t:string | p:may be unset",
+   "source": "export message Draft {\n  string note = 1;\n}"
+  },
+  {
+   "title": "ENUM Genre",
+   "note": "catalog.v1.Genre",
+   "dsl": "=_0 l:Genre | t:enum | p:local\n=_1 o:0 | e:GENRE_UNSPECIFIED | p:Default\n=_1 o:1 | e:GENRE_JAZZ",
+   "source": "enum Genre {\n  GENRE_UNSPECIFIED = 0;\n  GENRE_JAZZ = 1;\n}"
+  }
+ ],
+ "changes": [
+  {
+   "title": "RPC GetAlbum",
+   "note": "changed · 2 risky",
+   "dsl": "=_0 m:RPC | n:Catalog.GetAlbum\nS_0 Request :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n~r2 h:Features | -c:(pb.cpp).string_type = STRING | +c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset\nS_0 Returns :: Album\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:tracks | t:array[Track]\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n~r2 h:Features | -c:(pb.cpp).string_type = STRING | +c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "risky · [Replaced] option `features.(pb.cpp).string_type` of field `title` (2) in message `catalog.v1.Track` from `STRING` to `CORD`\nrisky · [Replaced] visibility of message `catalog.v1.Album` from `export` to `local`"
+  },
+  {
+   "title": "FILE catalog.proto",
+   "note": "changed · 1 risky",
+   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1",
+   "source": "risky · [Added] option `features.default_symbol_visibility = LOCAL_ALL` to file `catalog.proto`"
+  },
+  {
+   "title": "MSG Track",
+   "note": "changed · 1 risky",
+   "dsl": "=_0 l:Track\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:title | t:string | p:may be unset\n~r2 h:Features | -c:(pb.cpp).string_type = STRING | +c:(pb.cpp).string_type = CORD\n=_1 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "risky · [Replaced] option `features.(pb.cpp).string_type` of field `title` (2) in message `catalog.v1.Track` from `STRING` to `CORD`"
+  },
+  {
+   "title": "MSG Album",
+   "note": "changed · 2 risky",
+   "dsl": "~r0 l:Album | +p:local\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:tracks | t:array[Track]\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_2 o:#2 | n:title | t:string | p:may be unset\n~r3 h:Features | -c:(pb.cpp).string_type = STRING | +c:(pb.cpp).string_type = CORD\n=_2 o:#3 | n:length_s | t:integer <32-bit> | p:may be unset",
+   "source": "risky · [Replaced] visibility of message `catalog.v1.Album` from `export` to `local`\nrisky · [Replaced] option `features.(pb.cpp).string_type` of field `title` (2) in message `catalog.v1.Track` from `STRING` to `CORD`"
+  },
+  {
+   "title": "MSG Draft",
+   "note": "changed · 1 non-breaking",
+   "dsl": "~n0 l:Draft | -p:local\n=_1 o:#1 | n:note | t:string | p:may be unset",
+   "source": "non-breaking · [Replaced] visibility of message `catalog.v1.Draft` from `local` to `export`"
+  },
+  {
+   "title": "ENUM Genre",
+   "note": "changed · 1 risky",
+   "dsl": "~r0 l:Genre | t:enum | +p:local\n._1 2 values\n#_1 o:0 | e:GENRE_UNSPECIFIED | p:Default\n#_1 o:1 | e:GENRE_JAZZ",
+   "source": "risky · [Replaced] visibility of enum `catalog.v1.Genre` from `export` to `local`"
+  }
+ ],
+ "format": "Protobuf"
+}

@@ -1,0 +1,289 @@
+openapi: 3.2.0
+$self: https://api.newsroom.example.com/openapi.yaml
+info:
+  title: Newsroom
+  summary: Articles, live feeds and searches of a news agency.
+  description: Every construct that **OpenAPI 3.2** adds to 3.1 appears at least once.
+  version: 1.0.0
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.newsroom.example.com
+    name: production
+    description: Production
+  - url: https://{region}.newsroom.example.com
+    name: regional
+    variables:
+      region: { default: eu, enum: [eu, us] }
+security:
+  - oauth: [news:read]
+tags:
+  - name: news
+    summary: News
+    description: Everything published by the agency
+    kind: nav
+  - name: articles
+    summary: Articles
+    parent: news
+    kind: nav
+  - name: live
+    summary: Live feeds
+    parent: news
+    kind: nav
+  - name: beta
+    summary: Beta
+    kind: badge
+    description: May change without notice
+paths:
+  /articles:
+    query:
+      tags: [articles, beta]
+      summary: Search articles with a query document
+      operationId: queryArticles
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string }
+                since: { type: string, format: date-time }
+                sections: { type: array, items: { type: string } }
+      responses:
+        '200':
+          summary: Matches
+          description: Articles that match the query, best first
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Article' }
+    get:
+      tags: [articles]
+      summary: List articles
+      operationId: listArticles
+      parameters:
+        - name: filter
+          in: querystring
+          description: The whole query string is one form-encoded filter
+          content:
+            application/x-www-form-urlencoded:
+              schema:
+                type: object
+                properties:
+                  section: { type: string }
+                  author: { type: array, items: { type: string } }
+              encoding:
+                author: { style: form, explode: true }
+        - name: prefs
+          in: cookie
+          style: cookie
+          explode: true
+          schema:
+            type: object
+            properties:
+              lang: { type: string, default: en }
+              theme: { type: string, enum: [light, dark] }
+      responses:
+        '200':
+          summary: Articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Article' }
+              examples:
+                one:
+                  summary: One article
+                  dataValue: [{ id: a1, headline: Rain in Spain, section: weather }]
+                  serializedValue: '[{"id":"a1","headline":"Rain in Spain","section":"weather"}]'
+  /articles/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [articles]
+      summary: Get an article
+      operationId: getArticle
+      responses:
+        '200':
+          description: The article
+          content:
+            application/json:
+              $ref: '#/components/mediaTypes/ArticleJson'
+            application/xml:
+              schema: { $ref: '#/components/schemas/Article' }
+        '404':
+          summary: Not found
+    additionalOperations:
+      LINK:
+        tags: [articles]
+        summary: Link two articles
+        operationId: linkArticles
+        parameters:
+          - name: Link
+            in: header
+            required: true
+            schema: { type: string }
+        responses:
+          '204':
+            description: Linked
+      PURGE:
+        tags: [articles]
+        summary: Purge an article from caches
+        operationId: purgeArticle
+        responses:
+          '204':
+            description: Purged
+  /live/{channel}:
+    get:
+      tags: [live]
+      summary: Follow a live channel
+      description: Server-sent events, one per update; each event is checked on its own.
+      operationId: followChannel
+      parameters:
+        - name: channel
+          in: path
+          required: true
+          schema: { type: string, enum: [politics, sport, markets] }
+      responses:
+        '200':
+          description: An endless stream of updates
+          content:
+            text/event-stream:
+              itemSchema:
+                type: object
+                required: [data]
+                properties:
+                  event: { type: string, enum: [update, correction] }
+                  id: { type: string }
+                  retry: { type: integer, minimum: 0 }
+                  data:
+                    type: string
+                    contentMediaType: application/json
+                    contentSchema: { $ref: '#/components/schemas/Update' }
+            application/jsonl:
+              itemSchema: { $ref: '#/components/schemas/Update' }
+  /bundles:
+    post:
+      tags: [articles]
+      summary: Upload an article bundle
+      operationId: uploadBundle
+      requestBody:
+        required: true
+        content:
+          multipart/mixed:
+            schema:
+              type: array
+              prefixItems:
+                - $ref: '#/components/schemas/Article'
+                - { type: string, contentMediaType: image/jpeg }
+              items: { type: string, contentMediaType: image/png }
+            prefixEncoding:
+              - contentType: application/json
+              - contentType: image/jpeg
+                headers:
+                  Content-Disposition:
+                    required: true
+                    schema: { type: string }
+            itemEncoding:
+              contentType: image/png
+      responses:
+        '201':
+          description: Stored
+  /device-login:
+    post:
+      summary: Start a device login
+      operationId: deviceLogin
+      security:
+        - device: [news:read]
+        - legacyKey: []
+      responses:
+        '200':
+          description: Codes to show on the device
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  userCode: { type: string }
+                  verificationUri: { type: string, format: uri }
+components:
+  mediaTypes:
+    ArticleJson:
+      schema: { $ref: '#/components/schemas/Article' }
+      example: { id: a1, headline: Rain in Spain, section: weather }
+  schemas:
+    Article:
+      type: object
+      required: [id, headline]
+      xml:
+        nodeType: element
+        name: article
+      properties:
+        id: { type: string, xml: { nodeType: attribute } }
+        headline: { type: string }
+        body: { type: string, xml: { nodeType: cdata } }
+        section: { type: string }
+        media:
+          oneOf:
+            - $ref: '#/components/schemas/Photo'
+            - $ref: '#/components/schemas/Video'
+            - $ref: '#/components/schemas/Embed'
+          discriminator:
+            propertyName: kind
+            mapping:
+              photo: '#/components/schemas/Photo'
+              video: '#/components/schemas/Video'
+            defaultMapping: '#/components/schemas/Embed'
+    Photo:
+      type: object
+      required: [kind, url]
+      properties:
+        kind: { const: photo }
+        url: { type: string, format: uri }
+    Video:
+      type: object
+      required: [kind, url, seconds]
+      properties:
+        kind: { const: video }
+        url: { type: string, format: uri }
+        seconds: { type: integer }
+    Embed:
+      type: object
+      properties:
+        kind: { type: string }
+        html: { type: string }
+    Update:
+      type: object
+      required: [at, text]
+      properties:
+        at: { type: string, format: date-time }
+        text: { type: string }
+        articleId: { type: [string, 'null'] }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      oauth2MetadataUrl: https://auth.newsroom.example.com/.well-known/oauth-authorization-server
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.newsroom.example.com/authorize
+          tokenUrl: https://auth.newsroom.example.com/token
+          scopes: { news:read: Read news }
+    device:
+      type: oauth2
+      flows:
+        deviceAuthorization:
+          deviceAuthorizationUrl: https://auth.newsroom.example.com/device
+          tokenUrl: https://auth.newsroom.example.com/token
+          scopes: { news:read: Read news }
+    legacyKey:
+      type: apiKey
+      in: query
+      name: key
+      deprecated: true
+      description: Use OAuth instead

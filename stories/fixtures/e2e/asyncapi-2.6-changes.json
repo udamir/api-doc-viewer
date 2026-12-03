@@ -1,0 +1,173 @@
+{
+ "family": "asyncapi",
+ "version": "2.6",
+ "name": "changes",
+ "title": "Changes",
+ "notes": "Payments 2.3.0 to 3.0.0 in AsyncAPI 2.6.0: defaultContentType replaced, a server added, server URL, protocol, tags and security changed, channel servers, description and Kafka topic / partitions changed, operation security changed, a channel parameter narrowed and its location moved, a Kafka consumer group added, a message added to a oneOf, a messageId renamed, a message key format added, payload fields retyped, made optional, deprecated, given new values and limits, a message example changed, and a header added through a message trait.",
+ "covers": [
+  "defaultContentType",
+  "servers",
+  "server tags",
+  "server security",
+  "channel servers",
+  "channel description",
+  "channel bindings (kafka)",
+  "operation security",
+  "channel parameter schema",
+  "channel parameter location",
+  "operation bindings (kafka)",
+  "message oneOf",
+  "messageId",
+  "message bindings (kafka)",
+  "payload type",
+  "required removed",
+  "deprecated",
+  "enum value removed and added",
+  "limits",
+  "message examples",
+  "message traits"
+ ],
+ "labels": [
+  "2.3.0",
+  "3.0.0"
+ ],
+ "entries": 6,
+ "docs": [
+  {
+   "title": "SUB payments.authorised",
+   "note": "A payment was authorised",
+   "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n=_1 q:One event per authorised payment, keyed by payment id.\n=_1 h:Server | c:kafka.example.com:9093 | o:Kafka over TLS | x:SASL / SCRAM-SHA-512 | o:or | c:staging.kafka.example.com:9093 | o:Kafka over TLS\n=_1 h:Access | x:SASL / SCRAM-SHA-512\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:payments.authorised.v2\n=_0 h:Partitions | c:24\nS_0 Message · Payment authorised :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | t:integer | P:Required\n=_2 q:Minor units (cents).\n=_1 n:method | t:string\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 N:payer | t:string | w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>",
+   "source": "operationId: publishPaymentAuthorised\nsummary: A payment was authorised\nsecurity:\n  - scram: []\nmessage:\n  $ref: \"#/components/messages/PaymentAuthorised\""
+  },
+  {
+   "title": "PUB payments/{paymentId}/refund",
+   "note": "A refund is requested",
+   "dsl": "=_0 m:RECEIVE | n:payments/{paymentId}/refund\n=_1 h:Summary | x:A refund is requested\n=_1 h:Operation | c:receiveRefundRequest\n=_1 h:Servers | e:production | e:staging\nS_0 Channel parameters :: 1 parameter\n=_0 n:paymentId | t:string <UUID> | P:Required\n=_1 h:Taken from | c:headers.paymentId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:refunds | c:refunds-replay\nS_0 Messages :: one of 2\nT=0 *RefundRequested | RefundCancelled\n[ 0\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0.5,\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200\n]\n[ 1\n=_0 o:document default\n=_0 h:Message id | c:refundCancelled\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string\n]",
+   "source": "operationId: receiveRefundRequest\nsummary: A refund is requested\nbindings:\n  kafka:\n    groupId:\n      type: string\n      enum:\n        - refunds\n        - refunds-replay\nmessage:\n  oneOf:\n    - $ref: \"#/components/messages/RefundRequested\"\n    - $ref: \"#/components/messages/RefundCancelled\""
+  },
+  {
+   "title": "API Payments",
+   "note": "3.0.0",
+   "dsl": "S_0 Info :: Payments · 3.0.0\n=_0 h:Content type | c:application/cloudevents+json | o:messages without their own\nS_0 Servers :: 2 servers\n=_0 z:entity | n:production | c:kafka.example.com:9093 | o:Kafka over TLS\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_0 z:entity | n:staging | c:staging.kafka.example.com:9093 | o:Kafka over TLS\nS_0 Security :: 1 scheme\n=_0 z:entity | n:scram | x:SASL / SCRAM-SHA-512",
+   "source": "title: Payments\nversion: 3.0.0",
+   "stack": [
+    {
+     "id": "subscribe:payments.authorised",
+     "kind": "async-operation",
+     "title": "A payment was authorised",
+     "subtitle": "payments.authorised",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n=_1 q:One event per authorised payment, keyed by payment id.\n=_1 h:Server | c:kafka.example.com:9093 | o:Kafka over TLS | x:SASL / SCRAM-SHA-512 | o:or | c:staging.kafka.example.com:9093 | o:Kafka over TLS\n=_1 h:Access | x:SASL / SCRAM-SHA-512\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:payments.authorised.v2\n=_0 h:Partitions | c:24\nS_0 Message · Payment authorised :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | t:integer | P:Required\n=_2 q:Minor units (cents).\n=_1 n:method | t:string\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 N:payer | t:string | w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>"
+    },
+    {
+     "id": "publish:payments/{paymentId}/refund",
+     "kind": "async-operation",
+     "title": "A refund is requested",
+     "subtitle": "payments/{paymentId}/refund",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:payments/{paymentId}/refund\n=_1 h:Summary | x:A refund is requested\n=_1 h:Operation | c:receiveRefundRequest\n=_1 h:Servers | e:production | e:staging\nS_0 Channel parameters :: 1 parameter\n=_0 n:paymentId | t:string <UUID> | P:Required\n=_1 h:Taken from | c:headers.paymentId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:refunds | c:refunds-replay\nS_0 Messages :: one of 2\nT=0 *RefundRequested | RefundCancelled\n[ 0\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0.5,\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200\n]\n[ 1\n=_0 o:document default\n=_0 h:Message id | c:refundCancelled\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string\n]"
+    },
+    {
+     "id": "message:PaymentAuthorised",
+     "kind": "message",
+     "title": "PaymentAuthorised",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · Payment authorised :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | t:integer | P:Required\n=_2 q:Minor units (cents).\n=_1 n:method | t:string\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 N:payer | t:string | w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>"
+    },
+    {
+     "id": "message:RefundRequested",
+     "kind": "message",
+     "title": "RefundRequested",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · RefundRequested :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0.5,\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200"
+    },
+    {
+     "id": "message:RefundCancelled",
+     "kind": "message",
+     "title": "RefundCancelled",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · RefundCancelled :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:refundCancelled\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string"
+    }
+   ]
+  },
+  {
+   "title": "MSG PaymentAuthorised",
+   "note": "",
+   "dsl": "S_0 Message · Payment authorised :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | t:integer | P:Required\n=_2 q:Minor units (cents).\n=_1 n:method | t:string\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 N:payer | t:string | w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>",
+   "source": "messageId: paymentAuthorisedV2\nname: PaymentAuthorised\ntitle: Payment authorised\ntraits:\n  - $ref: \"#/components/messageTraits/cloudEvent\"\nbindings:\n  kafka:\n    key:\n      type: string\n      format: uuid\npayload:\n  type: object\n  required:\n    - paymentId\n    - amount\n  properties:\n    paymentId:\n      type: string\n      format: uuid\n    amount:\n      type: integer\n      description: Minor units (cents).\n    method:\n      type: string\n      enum:\n        - card\n        - sepa\n        - wallet\n    payer:\n      type: string\n      description: Payer name\n      deprecated: true\nexamples:\n  - name: card\n    summary: A card payment\n    payload:\n      paymentId: 5f0e9a2c-0000-4000-8000-000000000001\n      amount: 1250\n      method: card"
+  },
+  {
+   "title": "MSG RefundRequested",
+   "note": "",
+   "dsl": "S_0 Message · RefundRequested :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0.5,\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200",
+   "source": "messageId: refundRequested\npayload:\n  type: object\n  required:\n    - paymentId\n    - amount\n  properties:\n    paymentId:\n      type: string\n    amount:\n      type: number\n      exclusiveMinimum: 0\n    reason:\n      type: string\n      maxLength: 200"
+  },
+  {
+   "title": "MSG RefundCancelled",
+   "note": "",
+   "dsl": "S_0 Message · RefundCancelled :: application/cloudevents+json\n=_0 o:document default\n=_0 h:Message id | c:refundCancelled\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string",
+   "source": "messageId: refundCancelled\npayload:\n  type: object\n  properties:\n    paymentId:\n      type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "SUB payments.authorised",
+   "note": "A payment was authorised · changed · 2 risky, 5 non-breaking, 1 deprecated, 3 annotation, 2 unclassified",
+   "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n~a1 -q:One event per authorised payment. | +q:One event per authorised payment, keyed by payment id.\n~a1 h:Server | -c:kafka.example.com:9092 | -o:Kafka | -x:SASL / PLAIN | +c:kafka.example.com:9093 | +o:Kafka over TLS | +x:SASL / SCRAM-SHA-512 | +o:or | +c:staging.kafka.example.com:9093 | +o:Kafka over TLS\n~b1 h:Access | -x:SASL / PLAIN | +x:SASL / SCRAM-SHA-512\nS_0 Kafka :: channel settings\n~u0 h:Topic | -c:payments.authorised | +c:payments.authorised.v2\n~u0 h:Partitions | -c:12 | +c:24\nS_0 Message · Payment authorised :: application/cloudevents+json\n~b0 o:Message · Payment authorised | -c:application/json | +c:application/cloudevents+json | o:document default\n=_0 h:Message id | c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n~n1 n:paymentId | t:string | +t:<UUID> | P:Required\n~n1 n:amount | -t:number | +t:integer | P:Required\n=_2 q:Minor units (cents).\n~r1 n:method | t:string | -P:Required\n~r2 h:Allowed | e:card | e:sepa | -e:cash | +e:wallet\n~d1 n:payer | t:string | +w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n~n1 n:ce-type | t:string | +P:Required | o:from a trait\n+n1 n:ce-id | t:string | o:from a trait\n=_0 t:Kafka bindings\n~n1 e:key | t:string | +t:<UUID>",
+   "source": "annotation · [Replaced] `description` of channel `payments.authorised` from `One event per authorised payment.` to `One event per authorised payment, keyed by payment id.`\nannotation · [Added] item [1] `staging` to servers in channel `payments.authorised`\nunclassified · [Replaced] `topic` of bindings.kafka in channel `payments.authorised` from `payments.authorised` to `payments.authorised.v2`\nunclassified · [Replaced] `partitions` of bindings.kafka in channel `payments.authorised` from `12` to `24`\nannotation · [Renamed] security scheme `plain` to `scram` in a security requirement of subscribe operation of channel `payments.authorised`\nnon-breaking · [Added] property `ce-id` in subscribe message headers of channel `payments.authorised`\nnon-breaking · [Added] required status to `ce-type` in subscribe message headers of channel `payments.authorised`\nnon-breaking · [Added] value format `uuid` in `key` of the kafka binding of subscribe operation of channel `payments.authorised`\nrisky · [Removed] required status from `method` in subscribe message payload of channel `payments.authorised`\nnon-breaking · [Added] value format `uuid` to `paymentId` in subscribe message payload of channel `payments.authorised`\nnon-breaking · [Replaced] type definition of `amount` from `number` to `integer` in subscribe message payload of channel `payments.authorised`\nrisky · [Replaced] possible value of `method` from `cash` to `wallet` in subscribe message payload of channel `payments.authorised`\ndeprecated · [Added] deprecated status to `payer` in subscribe message payload of channel `payments.authorised`"
+  },
+  {
+   "title": "PUB payments/{paymentId}/refund",
+   "note": "A refund is requested · changed · 4 breaking, 3 non-breaking",
+   "dsl": "=_0 m:RECEIVE | n:payments/{paymentId}/refund\n=_1 h:Summary | x:A refund is requested\n=_1 h:Operation | c:receiveRefundRequest\n~a1 h:Servers | e:production | +e:staging\nS_0 Channel parameters :: 1 parameter\n~b0 n:paymentId | t:string | +t:<UUID> | P:Required\n~b1 h:Taken from | -c:payload.paymentId | +c:headers.paymentId\nS_0 Kafka :: operation settings\n~n0 h:Consumer group | c:refunds | +c:refunds-replay\nS_0 Messages :: one of 2\nT=0 *!b2 RefundRequested | +RefundCancelled\n[ 0\n~b0 o:Message | -c:application/json | +c:application/cloudevents+json | o:document default\n=_0 h:Message id | c:refundRequested\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n+b2 h:Range | e:> 0\n=_1 n:reason | t:string\n+b2 h:Length | e:≤ 200\n]\n[ 1\n+_0 o:document default\n+_0 h:Message id | c:refundCancelled\n+_0 t:Payload\n+_1 n:paymentId | t:string\n]",
+   "source": "breaking · [Added] value format `uuid` in parameter `paymentId` of channel `payments/{paymentId}/refund`\nbreaking · [Replaced] `location` of parameters.paymentId in channel `payments/{paymentId}/refund` from `$message.payload#/paymentId` to `$message.header#/paymentId`\nnon-breaking · [Added] possible value `refunds-replay` in `groupId` of the kafka binding of publish operation of channel `payments/{paymentId}/refund`\nnon-breaking · [Added] item [1] `RefundCancelled` to oneOf in message of publish operation of channel `payments/{paymentId}/refund`\nbreaking · [Added] exclusiveMinimum validator with value `0` to `amount` in message `RefundRequested`\nbreaking · [Added] maxLength validator with value `200` to `reason` in message `RefundRequested`\nnon-breaking · [Added] message component `RefundCancelled`"
+  },
+  {
+   "title": "API Payments",
+   "note": "changed · 2 breaking, 7 annotation",
+   "dsl": "S_0 Info :: Payments · 3.0.0\n~a0 h:Version | -e:2.3.0 | +e:3.0.0\n~b0 h:Content type | -c:application/json | +c:application/cloudevents+json | o:messages without their own\nS_0 Servers :: 2 servers\n~a0 z:entity | n:production | -c:kafka.example.com:9092 | -o:Kafka | +c:kafka.example.com:9093 | +o:Kafka over TLS\n~a1 h:Access | -x:SASL / PLAIN | +x:SASL / SCRAM-SHA-512\n+a0 z:entity | n:staging | c:staging.kafka.example.com:9093 | o:Kafka over TLS\nS_0 Security :: 1 scheme\n>b0 z:entity | -n:plain | -x:SASL / PLAIN | +n:scram | +x:SASL / SCRAM-SHA-512",
+   "source": "breaking · [Replaced] `defaultContentType` from `application/json` to `application/cloudevents+json`\nannotation · [Replaced] `version` of document info from `2.3.0` to `3.0.0`\nannotation · [Replaced] `url` of server `production` from `kafka.example.com:9092` to `kafka.example.com:9093`\nannotation · [Replaced] `protocol` of server `production` from `kafka` to `kafka-secure`\nannotation · [Added] tag `region:eu` to server `production`\nannotation · [Renamed] security scheme `plain` to `scram` in a security requirement of server `production`\nannotation · [Added] server `staging`\nannotation · [Renamed] security scheme component `plain` to `scram`\nbreaking · [Replaced] `type` of security scheme component `scram` (renamed from `plain`) from `plain` to `scramSha512`"
+  },
+  {
+   "title": "MSG PaymentAuthorised",
+   "note": "changed · 2 risky, 5 non-breaking, 1 deprecated, 3 annotation",
+   "dsl": "S_0 Message · Payment authorised :: application/cloudevents+json\n~b0 o:Message · Payment authorised | -c:application/json | +c:application/cloudevents+json | o:document default\n~a0 h:Message id | -c:paymentAuthorised | +c:paymentAuthorisedV2\n=_0 h:Name | c:PaymentAuthorised\n~a0 z:example | h:Example | -x:card | +x:card — A card payment\n~u1 z:example | h:Payload | -c:{\"paymentId\":\"p-1\",\"amount\":12.5,\"method\":\"card\"} | +c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":1250,\"method\":\"card\"}\n=_0 t:Payload\n~n1 n:paymentId | t:string | +t:<UUID> | P:Required\n~n1 n:amount | -t:number | +t:integer | P:Required\n+a2 q:Minor units (cents).\n~r1 n:method | t:string | -P:Required\n~r2 h:Allowed | e:card | e:sepa | -e:cash | +e:wallet\n~d1 n:payer | t:string | +w:Deprecated\n=_2 q:Payer name\n=_0 t:Headers\n~n1 n:ce-type | t:string | +P:Required | o:from trait cloudEvent\n+n1 n:ce-id | t:string | o:from trait cloudEvent\n=_0 t:Kafka bindings\n~n1 e:key | t:string | +t:<UUID>",
+   "source": "annotation · [Replaced] `messageId` of message component `PaymentAuthorised` from `paymentAuthorised` to `paymentAuthorisedV2`\nnon-breaking · [Added] value format `uuid` in `key` of the kafka binding of the document\nrisky · [Removed] required status from `method` in message `PaymentAuthorised`\nnon-breaking · [Added] value format `uuid` to `paymentId` in message `PaymentAuthorised`\nnon-breaking · [Replaced] type definition of `amount` from `number` to `integer` in message `PaymentAuthorised`\nannotation · [Added] annotation (description) `Minor units (cents).` to `amount` in message `PaymentAuthorised`\nrisky · [Replaced] possible value of `method` from `cash` to `wallet` in message `PaymentAuthorised`\ndeprecated · [Added] deprecated status to `payer` in message `PaymentAuthorised`\nannotation · [Replaced] item [0] `card` of examples in message component `PaymentAuthorised`\nnon-breaking · [Added] property `ce-id` in headers of message trait component `cloudEvent`\nnon-breaking · [Added] required status to `ce-type` in headers of message trait component `cloudEvent`"
+  },
+  {
+   "title": "MSG RefundRequested",
+   "note": "changed · 2 breaking",
+   "dsl": "S_0 Message · RefundRequested :: application/cloudevents+json\n~b0 o:Message · RefundRequested | -c:application/json | +c:application/cloudevents+json | o:document default\n=_0 h:Message id | c:refundRequested\n=_0 t:Payload\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n+b2 h:Range | e:> 0\n=_1 n:reason | t:string\n+b2 h:Length | e:≤ 200",
+   "source": "breaking · [Added] exclusiveMinimum validator with value `0` to `amount` in message `RefundRequested`\nbreaking · [Added] maxLength validator with value `200` to `reason` in message `RefundRequested`"
+  },
+  {
+   "title": "MSG RefundCancelled",
+   "note": "added · 1 non-breaking",
+   "dsl": "S+0 Message · RefundCancelled :: application/cloudevents+json\n+_0 o:document default\n+_0 h:Message id | c:refundCancelled\n+_0 t:Payload\n+_1 n:paymentId | t:string",
+   "source": "non-breaking · [Added] message component `RefundCancelled`"
+  }
+ ],
+ "format": "AsyncAPI"
+}

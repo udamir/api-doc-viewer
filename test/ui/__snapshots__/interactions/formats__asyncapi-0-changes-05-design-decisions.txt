@@ -1,0 +1,75 @@
+### asyncapi-changes-design-decisions--case-16
+<div.sb-case.wide>
+ <div.sb-head><b>Payload not expanded, schema changed</><>D14: a payload the viewer cannot expand changes as one unclassified replacement of its schema value.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></></>
+         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Schema</><.lb-vals><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-del.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string"}}</><.lb-more>Show pretty</></></></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Schema</><.lb-vals><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-ins.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string","reason":"string"}}</><.lb-more>Show pretty</></></></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Schema</><.lb-vals><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-del.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string"}}</><.lb-more>Show pretty</></><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-ins.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string","reason":"string"}}</><.lb-more>Show pretty</></></></></>
+## step 1: toggle a line
+<div.sb-case.wide>
+ <div.sb-head><b>Payload not expanded, schema changed</><>D14: a payload the viewer cannot expand changes as one unclassified replacement of its schema value.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=false aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Schema</><.lb-vals><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-del.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string"}}</><.lb-more>Show pretty</></><.lb-clamp.lb-jc role=button tabindex=0 aria-expanded=false data-act=more data-key=L2:j><.lb-ins.lb-tk-c.lb-tk-json1>{"type":"object","properties":{"paymentId":"string","reason":"string"}}</><.lb-more>Show pretty</></></></></>
+-- focus <div.lb-vp tabindex=0 aria-label=Lines>
+## step 2: show more
+<div.sb-case.wide>
+ <div.sb-head><b>Payload not expanded, schema changed</><>D14: a payload the viewer cannot expand changes as one unclassified replacement of its schema value.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=false aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Schema</><.lb-vals><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L2:j><.lb-del.lb-tk-c.lb-tk-json>{\n  "type": "object",\n  "properties": {\n    "paymentId": "string"\n  }\n}</><.lb-more>Show less</></><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L2:j><.lb-ins.lb-tk-c.lb-tk-json>{\n  "type": "object",\n  "properties": {\n    "paymentId": "string",\n    "reason": "string"\n  }\n}</><.lb-more>Show less</></></></></>

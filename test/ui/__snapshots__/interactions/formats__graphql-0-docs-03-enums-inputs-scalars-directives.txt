@@ -1,0 +1,40 @@
+### graphql-documentation-enums-inputs-scalars-directives--case-02
+<div.sb-case>
+ <div.sb-head><b>Exactly one input field</><>@oneOf input objects read as "one of" with tabs, like oneOf in JSON Schema.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>by</><.lb-tk-star>*</><.lb-tk-l>PetBy</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=id aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>id</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=chip aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>chip</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>id</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>chip</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+## step 1: pick another option
+<div.sb-case>
+ <div.sb-head><b>Exactly one input field</><>@oneOf input objects read as "one of" with tabs, like oneOf in JSON Schema.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>by</><.lb-tk-star>*</><.lb-tk-l>PetBy</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title=id aria-selected=false data-act=pick data-i=0 data-key=ch:L1><.lb-label>id</><.lb-mk.lb-sev-u></></><.lb-on.lb-swi role=tab title=chip aria-selected=true data-act=pick data-i=1 data-key=ch:L1><.lb-label>chip</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=ch:L1><.lb-ck></><.lb-label>id</><.lb-mk.lb-sev-u></></><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=1 data-key=ch:L1><.lb-ck>✓</><.lb-label>chip</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>chip</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+-- focus <div.lb-vp tabindex=0 aria-label=Lines>
+## step 2: toggle a line
+<div.sb-case>
+ <div.sb-head><b>Exactly one input field</><>@oneOf input objects read as "one of" with tabs, like oneOf in JSON Schema.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=false aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-n.lb-tk-par>by</><.lb-tk-star>*</><.lb-tk-l>PetBy</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title=id aria-selected=false data-act=pick data-i=0 data-key=ch:L1><.lb-label>id</><.lb-mk.lb-sev-u></></><.lb-on.lb-swi role=tab title=chip aria-selected=true data-act=pick data-i=1 data-key=ch:L1><.lb-label>chip</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=ch:L1><.lb-ck></><.lb-label>id</><.lb-mk.lb-sev-u></></><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=1 data-key=ch:L1><.lb-ck>✓</><.lb-label>chip</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+-- focus <div.lb-vp tabindex=0 aria-label=Lines>

@@ -1,0 +1,382 @@
+openapi: 3.1.1
+jsonSchemaDialect: https://spec.openapis.org/oas/3.1/dialect/base
+info:
+  title: Bookshop
+  summary: Books, orders and stock events of an online bookshop.
+  description: Every construct that **OpenAPI 3.1** adds to 3.0 appears at least once.
+  version: 5.1.0
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.bookshop.example.com
+security:
+  - oauth: [books:read]
+  - mtls: []
+  - partnerKey: [partner]
+tags:
+  - name: books
+    description: The catalogue
+  - name: books/reviews
+    description: Reader reviews (a nested tag, by the engine's slash convention)
+  - name: orders
+paths:
+  /books:
+    get:
+      tags: [books]
+      summary: Search books
+      operationId: searchBooks
+      parameters:
+        - name: q
+          in: query
+          schema: { type: [string, 'null'], minLength: 2, examples: [tolkien, 'null'] }
+        - name: year
+          in: query
+          schema: { type: integer, exclusiveMinimum: 1450, exclusiveMaximum: 2100 }
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [title, -title, year, -year]
+            default: title
+      responses:
+        '200':
+          description: Matching books
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items: { type: array, items: { $ref: '#/components/schemas/Book' } }
+                  next: { type: [string, 'null'], format: uri }
+                  cheapest:
+                    $ref: '#/components/schemas/Price'
+                    description: Lowest price among the matches (a description next to $ref)
+  /books/{isbn}:
+    $ref: '#/components/pathItems/BookByIsbn'
+  /books/{isbn}/cover:
+    put:
+      tags: [books]
+      summary: Upload a cover
+      operationId: uploadCover
+      parameters:
+        - name: isbn
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Isbn' }
+      requestBody:
+        required: true
+        content:
+          image/png: {}
+          image/jpeg:
+            schema:
+              type: string
+              contentMediaType: image/jpeg
+          application/json:
+            schema:
+              type: object
+              properties:
+                cover:
+                  type: string
+                  contentEncoding: base64
+                  contentMediaType: image/png
+                meta:
+                  type: string
+                  contentMediaType: application/json
+                  contentSchema:
+                    type: object
+                    properties:
+                      width: { type: integer }
+                      height: { type: integer }
+      responses:
+        '204':
+          description: Stored
+  /books/{isbn}/reviews:
+    get:
+      tags: [books/reviews]
+      summary: Reviews of a book
+      operationId: listReviews
+      parameters:
+        - name: isbn
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Isbn' }
+      responses:
+        '200':
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Review' }
+                contains: { properties: { featured: { const: true } } }
+                minContains: 0
+                maxContains: 1
+  /orders:
+    post:
+      tags: [orders]
+      summary: Place an order
+      operationId: placeOrder
+      security:
+        - oauth: [orders:write]
+      requestBody:
+        $ref: '#/components/requestBodies/Order'
+      responses:
+        '201':
+          $ref: '#/components/responses/OrderPlaced'
+      callbacks:
+        shipped:
+          '{$request.body#/notifyUrl}':
+            post:
+              summary: Order shipped
+              requestBody:
+                content:
+                  application/json:
+                    schema: { $ref: '#/components/schemas/ShipmentEvent' }
+              responses:
+                '204':
+                  description: Received
+webhooks:
+  stockLow:
+    post:
+      summary: Stock of a book is running low
+      operationId: stockLow
+      security:
+        - hmac: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isbn, left]
+              properties:
+                isbn: { $ref: '#/components/schemas/Isbn' }
+                left: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Acknowledged
+  orderCancelled:
+    $ref: '#/components/pathItems/OrderCancelledHook'
+components:
+  pathItems:
+    BookByIsbn:
+      summary: One book
+      parameters:
+        - name: isbn
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Isbn' }
+      get:
+        tags: [books]
+        summary: Get a book
+        operationId: getBook
+        responses:
+          '200':
+            description: The book
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Book'
+                  description: The book, with its edition details
+          '404':
+            $ref: '#/components/responses/NotFound'
+      delete:
+        tags: [books]
+        summary: Withdraw a book
+        operationId: withdrawBook
+        security:
+          - oauth: [books:admin]
+        responses:
+          '204':
+            description: Withdrawn
+    OrderCancelledHook:
+      post:
+        summary: An order was cancelled
+        requestBody:
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId: { type: string, format: uuid }
+                  reason: { enum: [customer, stock, fraud, null] }
+        responses:
+          '204':
+            description: Received
+  schemas:
+    Isbn:
+      $id: https://bookshop.example.com/schemas/isbn
+      type: string
+      pattern: '^97[89][0-9]{10}$'
+      examples: ['9780261103573']
+    Book:
+      type: object
+      required: [isbn, title, format]
+      $comment: Titles are stored in NFC
+      properties:
+        isbn: { $ref: '#/components/schemas/Isbn' }
+        title: { type: string }
+        subtitle: { type: [string, 'null'] }
+        kind: { const: book }
+        year: { type: integer, minimum: 1450 }
+        authors:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/Person' }
+        dimensions:
+          type: array
+          prefixItems:
+            - { type: number, title: Width }
+            - { type: number, title: Height }
+          items: false
+        format: { type: string, enum: [hardcover, paperback, ebook] }
+        fileSize: { type: integer }
+        labels:
+          type: object
+          propertyNames: { pattern: '^[a-z]+$' }
+          patternProperties:
+            '^x-': { type: string }
+          additionalProperties: { type: integer }
+        price: { $ref: '#/components/schemas/Price' }
+        anything: true
+        nothing: false
+      if:
+        properties: { format: { const: ebook } }
+      then:
+        required: [fileSize]
+      else:
+        properties: { fileSize: false }
+      dependentRequired:
+        subtitle: [title]
+      unevaluatedProperties: false
+    Person:
+      type: object
+      $anchor: person
+      properties:
+        name: { type: string }
+        born: { type: string, format: date }
+      dependentSchemas:
+        born:
+          properties:
+            died: { type: string, format: date }
+    Price:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: number, exclusiveMinimum: 0 }
+        currency: { type: string, enum: [EUR, USD, GBP] }
+      examples:
+        - { amount: 9.99, currency: EUR }
+    Review:
+      type: object
+      properties:
+        stars: { type: integer, minimum: 1, maximum: 5 }
+        text: { type: string, deprecated: true }
+        body: { type: string, contentMediaType: text/markdown }
+        featured: { type: boolean }
+    Tree:
+      $dynamicAnchor: node
+      type: object
+      properties:
+        label: { type: string }
+        children:
+          type: array
+          items: { $dynamicRef: '#node' }
+    Order:
+      type: object
+      required: [lines]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        notifyUrl: { type: string, format: uri, writeOnly: true }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [isbn, quantity]
+            properties:
+              isbn: { $ref: '#/components/schemas/Isbn' }
+              quantity: { type: integer, minimum: 1, default: 1 }
+        payment:
+          oneOf:
+            - $ref: '#/components/schemas/CardPayment'
+            - $ref: '#/components/schemas/GiftCard'
+          discriminator:
+            propertyName: method
+            mapping:
+              card: '#/components/schemas/CardPayment'
+              gift: '#/components/schemas/GiftCard'
+    CardPayment:
+      type: object
+      required: [method, token]
+      properties:
+        method: { const: card }
+        token: { type: string }
+    GiftCard:
+      type: object
+      required: [method, code]
+      properties:
+        method: { const: gift }
+        code: { type: string, minLength: 16, maxLength: 16 }
+    ShipmentEvent:
+      type: object
+      properties:
+        orderId: { type: string, format: uuid }
+        carrier: { type: string }
+        trackingUrl: { type: [string, 'null'], format: uri }
+  requestBodies:
+    Order:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Order' }
+          examples:
+            single:
+              summary: One book
+              value: { lines: [{ isbn: '9780261103573', quantity: 1 }], payment: { method: card, token: tok_1 } }
+  responses:
+    OrderPlaced:
+      description: Order placed
+      headers:
+        Location:
+          $ref: '#/components/headers/Location'
+          description: Where the order can be read
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Order' }
+    NotFound:
+      description: Not found
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            properties:
+              title: { type: string }
+              status: { type: integer, const: 404 }
+  headers:
+    Location:
+      required: true
+      schema: { type: string, format: uri-reference }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.bookshop.example.com/authorize
+          tokenUrl: https://auth.bookshop.example.com/token
+          scopes:
+            books:read: Read the catalogue
+            books:admin: Change the catalogue
+            orders:write: Place orders
+    mtls:
+      type: mutualTLS
+      description: Client certificate issued to partners
+    partnerKey:
+      type: apiKey
+      in: header
+      name: X-Partner-Key
+    hmac:
+      type: http
+      scheme: HMAC-SHA256
+      description: Signature of the webhook body

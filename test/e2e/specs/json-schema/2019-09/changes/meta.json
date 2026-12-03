@@ -1,0 +1,24 @@
+{
+ "title": "Catalog item v1 to v2",
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "notes": "2019-09 v1 to v2: siblings of $ref changed (a description, a required list added next to the $ref), dependentRequired and dependentSchemas tightened, minContains / maxContains, unevaluatedItems and unevaluatedProperties closed, a property deprecated and another undeprecated, an enum value, a default and examples, contentSchema tightened, a format added, and a field added to a recursive schema.",
+ "covers": [
+  "$ref with siblings",
+  "dependentRequired",
+  "dependentSchemas",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "deprecated",
+  "enum",
+  "default",
+  "examples",
+  "contentSchema",
+  "format",
+  "$recursiveRef"
+ ]
+}

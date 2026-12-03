@@ -1,0 +1,23 @@
+// A document with mistakes protoc rejects; the viewer should show them as problems.
+syntax = "proto3";
+
+package broken.v1;
+
+enum Color {
+  // proto3: the first value must be zero.
+  RED = 1;
+  GREEN = 2;
+}
+
+message Paint {
+  string name = 1;
+  // Same number twice.
+  string code = 1;
+  // Number taken from the reserved list.
+  int32 shade = 5;
+  // Unknown option.
+  string label = 6 [(not_defined) = true];
+  // Field number in the range reserved for the protobuf implementation.
+  string internal = 19500;
+  reserved 5;
+}

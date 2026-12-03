@@ -1,0 +1,267 @@
+{
+ "family": "asyncapi",
+ "version": "2.0",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every construct of AsyncAPI 2.0.0 in one small document: servers as a map with variables and security, channel parameters (by $ref and inline, with location), publish and subscribe operations with traits, tags and externalDocs, a message oneOf, correlationId, message traits, examples, MQTT / Kafka / AMQP bindings on server, channel, operation and message, an Avro and an OpenAPI 3.0 payload (schemaFormat), and every security scheme type of 2.0.",
+ "covers": [
+  "info",
+  "id",
+  "tags",
+  "externalDocs",
+  "servers",
+  "server variables",
+  "server security",
+  "server bindings (mqtt)",
+  "channel parameters",
+  "parameter location",
+  "channel bindings (kafka, amqp)",
+  "publish",
+  "subscribe",
+  "operationId",
+  "operation traits",
+  "operation bindings (mqtt, amqp)",
+  "message",
+  "message oneOf",
+  "message traits",
+  "headers",
+  "payload",
+  "correlationId",
+  "contentType",
+  "message bindings (kafka)",
+  "examples",
+  "schemaFormat Avro 1.9",
+  "schemaFormat OpenAPI 3.0",
+  "discriminator",
+  "deprecated schema",
+  "securitySchemes",
+  "components"
+ ],
+ "labels": null,
+ "entries": 13,
+ "docs": [
+  {
+   "title": "PUB smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+   "note": "Inform about environmental lighting conditions of a particular streetlight.",
+   "dsl": "=_0 m:RECEIVE | n:smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured\n=_1 h:Summary | x:Inform about environmental lighting conditions of a particular streetlight.\n=_1 q:Lamps publish a measurement every minute; the application **receives** it.\n=_1 h:Operation | c:receiveLightMeasurement\n=_1 q:The topic on which measured values may be produced and consumed.\n=_1 h:Tags | e:lighting\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\n=_1 h:Docs | c:https://example.com/handbook/measurements\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight.\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:lighting-measurements | o:from trait kafka\n=_0 h:Client id | c:streetlights-api | o:from trait kafka\nS_0 Message · Light measured :: application/json\n=_0 q:Inform about environmental lighting conditions of a particular streetlight.\n=_0 h:Name | c:lightMeasured\n=_0 h:Tags | e:lighting\n=_0 h:Matched by | c:headers.correlationId\n=_1 q:Default correlation id\n=_0 z:example | h:Example\n=_1 z:example | h:Headers | c:{\"my-app-header\":12}\n=_1 z:example | h:Payload | c:{\"lumens\":120,\"sentAt\":\"2020-01-01T00:00:00Z\"}\n=_0 h:Docs | c:https://example.com/handbook/light-measured\n=_0 t:Payload | l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_0 t:Kafka bindings\n=_1 e:key | t:string\n=_2 h:Allowed | e:lamp-1 | e:lamp-2",
+   "source": "operationId: receiveLightMeasurement\nsummary: Inform about environmental lighting conditions of a particular streetlight.\ndescription: Lamps publish a measurement every minute; the application **receives** it.\ntags:\n  - name: lighting\nexternalDocs:\n  url: https://example.com/handbook/measurements\ntraits:\n  - $ref: \"#/components/operationTraits/kafka\"\nmessage:\n  $ref: \"#/components/messages/lightMeasured\""
+  },
+  {
+   "title": "SUB smartylighting/streetlights/1/0/action/{streetlightId}/turn/on",
+   "note": "Turn a streetlight on.",
+   "dsl": "=_0 m:SEND | n:smartylighting/streetlights/1/0/action/{streetlightId}/turn/on\n=_1 h:Summary | x:Turn a streetlight on.\n=_1 h:Operation | c:turnOn\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight.\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:1 | o:from trait mqttQos1\nS_0 Message · Turn on/off\n=_0 q:Command a particular streetlight to turn the lights on or off.\n=_0 h:Name | c:turnOnOff\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\",\"my-app-header\":0}\n=_1 z:example | h:Payload | c:{\"command\":\"on\",\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:command | t:string\n=_2 q:Whether to turn on or off the light.\n=_2 h:Allowed | e:on | e:off\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100",
+   "source": "operationId: turnOn\nsummary: Turn a streetlight on.\ntraits:\n  - $ref: \"#/components/operationTraits/mqttQos1\"\nmessage:\n  $ref: \"#/components/messages/turnOnOff\""
+  },
+  {
+   "title": "SUB smartylighting/streetlights/1/0/action/{streetlightId}/dim",
+   "note": "dimLight",
+   "dsl": "=_0 m:SEND | n:smartylighting/streetlights/1/0/action/{streetlightId}/dim\n=_1 h:Operation | c:dimLight\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight, inline this time.\n=_1 h:Pattern | c:^[a-z0-9-]{3,32}$ | o:e.g. abc\n=_1 h:Taken from | c:payload.lampId\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:2\n=_0 h:Retain | c:true\nS_0 Message · Dim light :: application/json\n=_0 q:Command a particular streetlight to dim the lights.\n=_0 h:Name | c:dimLight\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lampId\":\"string\",\"percentage\":0,\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:lampId | t:string\n=_1 n:percentage | t:integer | P:Required\n=_2 q:Percentage to which the light should be dimmed to.\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.",
+   "source": "operationId: dimLight\nbindings:\n  mqtt:\n    qos: 2\n    retain: true\nmessage:\n  name: dimLight\n  title: Dim light\n  summary: Command a particular streetlight to dim the lights.\n  contentType: application/json\n  payload:\n    type: object\n    required:\n      - percentage\n    properties:\n      lampId:\n        type: string\n      percentage:\n        type: integer\n        minimum: 0\n        maximum: 100\n        description: Percentage to which the light should be dimmed to.\n      sentAt:\n        $ref: \"#/components/schemas/sentAt\""
+  },
+  {
+   "title": "SUB maintenance/orders",
+   "note": "A lamp needs a technician.",
+   "dsl": "=_0 m:SEND | n:maintenance/orders\n=_1 h:Summary | x:A lamp needs a technician.\n=_1 h:Operation | c:sendMaintenanceOrder\n=_1 q:Maintenance orders, routed by kind.\n=_1 h:Tags | e:maintenance\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 AMQP :: operation settings\n=_0 h:Expires after | c:100000\n=_0 h:User id | c:guest\n=_0 h:Copy to | c:technicians\n=_0 h:Priority | c:10\n=_0 h:Delivery | c:2\n=_0 h:Mandatory | c:false\n=_0 h:Acknowledge | c:false\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:routingKey\n=_0 h:Exchange | c:maintenance | x:topic, durable, not auto delete, vhost /\nS_0 Messages :: one of 2\nT=0 *orderOpened | orderClosed\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lampId\":\"string\",\"priority\":\"normal\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:lampId | t:string | P:Required\n=_1 n:priority | t:string\n=_2 h:Allowed | e:low | e:normal | e:urgent\n=_2 h:Default | c:normal\n]\n[ 1\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"kind\":\"repaired\",\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"closedAt\":\"2024-01-15T09:30:00Z\",\"technician\":\"string\"}\n=_0 t:Payload\n=_1 n:kind | t:string | P:Required\n=_2 h:Allowed | e:repaired | e:replaced\n=_1 n:orderId | t:string <UUID>\n=_1 n:closedAt | t:string <date and time>\n=_1 N:technician | t:string | w:Deprecated\n=_2 q:Use the order's assignee instead.\n]",
+   "source": "operationId: sendMaintenanceOrder\nsummary: A lamp needs a technician.\ntags:\n  - name: maintenance\nbindings:\n  amqp:\n    expiration: 100000\n    userId: guest\n    cc:\n      - technicians\n    priority: 10\n    deliveryMode: 2\n    mandatory: false\n    ack: false\n    bindingVersion: 0.1.0\nmessage:\n  oneOf:\n    - $ref: \"#/components/messages/orderOpened\"\n    - $ref: \"#/components/messages/orderClosed\""
+  },
+  {
+   "title": "PUB lighting/measured/avro",
+   "note": "The same measurement, as an Avro record.",
+   "dsl": "=_0 m:RECEIVE | n:lighting/measured/avro\n=_1 h:Summary | x:The same measurement, as an Avro record.\n=_1 h:Operation | c:receiveMeasurementAvro\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Message · lightMeasuredAvro :: application/vnd.apache.avro+json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lumens\":0,\"sentAt\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:LightMeasured\n=_1 q:One measurement\n=_1 n:lumens | t:integer <32-bit> | P:Required\n=_1 n:sentAt | t:integer <date and time> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null",
+   "source": "operationId: receiveMeasurementAvro\nsummary: The same measurement, as an Avro record.\nmessage:\n  name: lightMeasuredAvro\n  contentType: application/vnd.apache.avro+json\n  schemaFormat: application/vnd.apache.avro+json;version=1.9.0\n  payload:\n    type: record\n    name: LightMeasured\n    namespace: com.example.lighting\n    doc: One measurement\n    fields:\n      - name: lumens\n        type: int\n      - name: sentAt\n        type:\n          type: long\n          logicalType: timestamp-millis\n      - name: note\n        type:\n          - \"null\"\n          - string\n        default: null"
+  },
+  {
+   "title": "PUB lighting/measured/legacy",
+   "note": "The same measurement in an OpenAPI 3.0 schema.",
+   "dsl": "=_0 m:RECEIVE | n:lighting/measured/legacy\n=_1 h:Summary | x:The same measurement in an OpenAPI 3.0 schema.\n=_1 h:Operation | c:receiveMeasurementLegacy\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Message\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lumens\":0,\"source\":\"sensor-a\"}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:lumens | t:integer or null\n=_1 n:source | t:string\n=_2 h:Example | c:sensor-a",
+   "source": "operationId: receiveMeasurementLegacy\nsummary: The same measurement in an OpenAPI 3.0 schema.\nmessage:\n  schemaFormat: application/vnd.oai.openapi;version=3.0.0\n  payload:\n    type: object\n    properties:\n      lumens:\n        type: integer\n        nullable: true\n      source:\n        type: string\n        example: sensor-a"
+  },
+  {
+   "title": "API Streetlights",
+   "note": "1.4.0",
+   "dsl": "S_0 Info :: Streetlights · 1.4.0\n=_0 q:Turn streetlights on and off and read their light measurements.\u0004\u0004* MQTT for the lamps, Kafka for the measurements, AMQP for maintenance orders\n=_0 h:Document id | c:urn:com:example:streetlights\n=_0 h:Contact | x:Lighting team | c:lighting@example.com | c:https://example.com/lighting\n=_0 h:License | x:Apache 2.0 | c:https://www.apache.org/licenses/LICENSE-2.0\n=_0 h:Terms | c:https://example.com/terms\n=_0 h:Tags | e:lighting | e:maintenance\n=_0 h:Docs | x:Operator handbook | c:https://example.com/handbook\nS_0 Servers :: 3 servers\n=_0 z:entity | n:mqtt | c:mqtt://{host}:{port} | o:MQTT 3.1.1\n=_1 q:Lamp gateway\n=_1 h:Access | x:user and password\n=_1 n:host | t:string | P:Required\n=_2 q:Gateway host\n=_2 h:Default | c:lamps.example.com\n=_1 n:port | t:string | P:Required\n=_2 h:Allowed | e:\"1883\" | e:\"8883\"\n=_2 h:Default | c:\"1883\"\n=_1 h:Client id | c:streetlights-api | o:MQTT\n=_1 h:Clean session | c:true | o:MQTT\n=_1 h:Keep alive | c:60 | o:MQTT\n=_1 h:Last will | c:smartylighting/streetlights/1/0/lastwill | x:qos 1, not retain | o:MQTT\n=_0 z:entity | n:kafka | c:kafka.example.com:9092 | o:Kafka over TLS\n=_1 q:Measurement stream\n=_1 h:Access | x:client certificate (X.509)\n=_0 z:entity | n:amqp | c:amqp://rabbit.example.com:5672 | o:AMQP 0.9.1\n=_1 h:Access | x:OAuth 2 with | c:maintenance:write\nS_0 Security :: 8 schemes\n=_0 z:entity | n:userPass | x:user and password\n=_0 z:entity | n:apiKey | x:API key as user\n=_1 q:Provide your API key as the user and leave the password empty.\n=_0 z:entity | n:saslCert | x:client certificate (X.509)\n=_0 z:entity | n:supportedOauthFlows | x:OAuth 2\n=_1 h:Client credentials flow\n=_2 h:Token URL | c:https://example.com/oauth/token\n=_2 h:Scopes | c:maintenance:write\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Implicit flow\n=_2 h:Sign-in URL | c:https://example.com/oauth/authorize\n=_2 h:Scopes | c:maintenance:write\n=_0 z:entity | n:openIdConnectWellKnown | x:OpenID Connect\n=_1 h:Discovery | c:https://example.com/.well-known/openid-configuration\n=_0 z:entity | n:bearer | x:HTTP bearer | o:JWT\n=_0 z:entity | n:headerKey | x:API key in header | c:X-Api-Key",
+   "source": "title: Streetlights\nversion: 1.4.0\ndescription: |\n  Turn streetlights on and off and read their light measurements.\n\n  * MQTT for the lamps, Kafka for the measurements, AMQP for maintenance orders\ntermsOfService: https://example.com/terms\ncontact:\n  name: Lighting team\n  url: https://example.com/lighting\n  email: lighting@example.com\nlicense:\n  name: Apache 2.0\n  url: https://www.apache.org/licenses/LICENSE-2.0",
+   "stack": [
+    {
+     "id": "publish:smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+     "kind": "async-operation",
+     "title": "Inform about environmental lighting conditions of a particular streetlight.",
+     "subtitle": "smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:RECEIVE | n:smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured\n=_1 h:Summary | x:Inform about environmental lighting conditions of a particular streetlight.\n=_1 q:Lamps publish a measurement every minute; the application **receives** it.\n=_1 h:Operation | c:receiveLightMeasurement\n=_1 q:The topic on which measured values may be produced and consumed.\n=_1 h:Tags | e:lighting\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\n=_1 h:Docs | c:https://example.com/handbook/measurements\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight.\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:lighting-measurements | o:from trait kafka\n=_0 h:Client id | c:streetlights-api | o:from trait kafka\nS_0 Message · Light measured :: application/json\n=_0 q:Inform about environmental lighting conditions of a particular streetlight.\n=_0 h:Name | c:lightMeasured\n=_0 h:Tags | e:lighting\n=_0 h:Matched by | c:headers.correlationId\n=_1 q:Default correlation id\n=_0 z:example | h:Example\n=_1 z:example | h:Headers | c:{\"my-app-header\":12}\n=_1 z:example | h:Payload | c:{\"lumens\":120,\"sentAt\":\"2020-01-01T00:00:00Z\"}\n=_0 h:Docs | c:https://example.com/handbook/light-measured\n=_0 t:Payload | l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_0 t:Kafka bindings\n=_1 e:key | t:string\n=_2 h:Allowed | e:lamp-1 | e:lamp-2"
+    },
+    {
+     "id": "subscribe:smartylighting/streetlights/1/0/action/{streetlightId}/turn/on",
+     "kind": "async-operation",
+     "title": "Turn a streetlight on.",
+     "subtitle": "smartylighting/streetlights/1/0/action/{streetlightId}/turn/on",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:smartylighting/streetlights/1/0/action/{streetlightId}/turn/on\n=_1 h:Summary | x:Turn a streetlight on.\n=_1 h:Operation | c:turnOn\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight.\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:1 | o:from trait mqttQos1\nS_0 Message · Turn on/off\n=_0 q:Command a particular streetlight to turn the lights on or off.\n=_0 h:Name | c:turnOnOff\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\",\"my-app-header\":0}\n=_1 z:example | h:Payload | c:{\"command\":\"on\",\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:command | t:string\n=_2 q:Whether to turn on or off the light.\n=_2 h:Allowed | e:on | e:off\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100"
+    },
+    {
+     "id": "subscribe:smartylighting/streetlights/1/0/action/{streetlightId}/dim",
+     "kind": "async-operation",
+     "title": "dimLight",
+     "subtitle": "smartylighting/streetlights/1/0/action/{streetlightId}/dim",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:smartylighting/streetlights/1/0/action/{streetlightId}/dim\n=_1 h:Operation | c:dimLight\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight, inline this time.\n=_1 h:Pattern | c:^[a-z0-9-]{3,32}$ | o:e.g. abc\n=_1 h:Taken from | c:payload.lampId\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:2\n=_0 h:Retain | c:true\nS_0 Message · Dim light :: application/json\n=_0 q:Command a particular streetlight to dim the lights.\n=_0 h:Name | c:dimLight\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lampId\":\"string\",\"percentage\":0,\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:lampId | t:string\n=_1 n:percentage | t:integer | P:Required\n=_2 q:Percentage to which the light should be dimmed to.\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent."
+    },
+    {
+     "id": "subscribe:maintenance/orders",
+     "kind": "async-operation",
+     "title": "A lamp needs a technician.",
+     "subtitle": "maintenance/orders",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:maintenance/orders\n=_1 h:Summary | x:A lamp needs a technician.\n=_1 h:Operation | c:sendMaintenanceOrder\n=_1 q:Maintenance orders, routed by kind.\n=_1 h:Tags | e:maintenance\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 AMQP :: operation settings\n=_0 h:Expires after | c:100000\n=_0 h:User id | c:guest\n=_0 h:Copy to | c:technicians\n=_0 h:Priority | c:10\n=_0 h:Delivery | c:2\n=_0 h:Mandatory | c:false\n=_0 h:Acknowledge | c:false\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:routingKey\n=_0 h:Exchange | c:maintenance | x:topic, durable, not auto delete, vhost /\nS_0 Messages :: one of 2\nT=0 *orderOpened | orderClosed\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lampId\":\"string\",\"priority\":\"normal\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:lampId | t:string | P:Required\n=_1 n:priority | t:string\n=_2 h:Allowed | e:low | e:normal | e:urgent\n=_2 h:Default | c:normal\n]\n[ 1\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"kind\":\"repaired\",\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"closedAt\":\"2024-01-15T09:30:00Z\",\"technician\":\"string\"}\n=_0 t:Payload\n=_1 n:kind | t:string | P:Required\n=_2 h:Allowed | e:repaired | e:replaced\n=_1 n:orderId | t:string <UUID>\n=_1 n:closedAt | t:string <date and time>\n=_1 N:technician | t:string | w:Deprecated\n=_2 q:Use the order's assignee instead.\n]"
+    },
+    {
+     "id": "publish:lighting/measured/avro",
+     "kind": "async-operation",
+     "title": "The same measurement, as an Avro record.",
+     "subtitle": "lighting/measured/avro",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:lighting/measured/avro\n=_1 h:Summary | x:The same measurement, as an Avro record.\n=_1 h:Operation | c:receiveMeasurementAvro\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Message · lightMeasuredAvro :: application/vnd.apache.avro+json\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lumens\":0,\"sentAt\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:LightMeasured\n=_1 q:One measurement\n=_1 n:lumens | t:integer <32-bit> | P:Required\n=_1 n:sentAt | t:integer <date and time> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null"
+    },
+    {
+     "id": "publish:lighting/measured/legacy",
+     "kind": "async-operation",
+     "title": "The same measurement in an OpenAPI 3.0 schema.",
+     "subtitle": "lighting/measured/legacy",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:lighting/measured/legacy\n=_1 h:Summary | x:The same measurement in an OpenAPI 3.0 schema.\n=_1 h:Operation | c:receiveMeasurementLegacy\n=_1 h:Servers | e:mqtt | e:kafka | e:amqp\nS_0 Message\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"lumens\":0,\"source\":\"sensor-a\"}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:lumens | t:integer or null\n=_1 n:source | t:string\n=_2 h:Example | c:sensor-a"
+    },
+    {
+     "id": "message:lightMeasured",
+     "kind": "message",
+     "title": "lightMeasured",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · Light measured :: application/json\n=_0 q:Inform about environmental lighting conditions of a particular streetlight.\n=_0 h:Name | c:lightMeasured\n=_0 h:Tags | e:lighting\n=_0 h:Matched by | c:headers.correlationId\n=_1 q:Default correlation id\n=_0 z:example | h:Example\n=_1 z:example | h:Headers | c:{\"my-app-header\":12}\n=_1 z:example | h:Payload | c:{\"lumens\":120,\"sentAt\":\"2020-01-01T00:00:00Z\"}\n=_0 h:Docs | c:https://example.com/handbook/light-measured\n=_0 t:Payload | l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_0 t:Kafka bindings\n=_1 e:key | t:string\n=_2 h:Allowed | e:lamp-1 | e:lamp-2"
+    },
+    {
+     "id": "message:turnOnOff",
+     "kind": "message",
+     "title": "turnOnOff",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · Turn on/off\n=_0 q:Command a particular streetlight to turn the lights on or off.\n=_0 h:Name | c:turnOnOff\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\",\"my-app-header\":0}\n=_1 z:example | h:Payload | c:{\"command\":\"on\",\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:command | t:string\n=_2 q:Whether to turn on or off the light.\n=_2 h:Allowed | e:on | e:off\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100"
+    },
+    {
+     "id": "message:orderOpened",
+     "kind": "message",
+     "title": "orderOpened",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · orderOpened\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lampId\":\"string\",\"priority\":\"normal\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:lampId | t:string | P:Required\n=_1 n:priority | t:string\n=_2 h:Allowed | e:low | e:normal | e:urgent\n=_2 h:Default | c:normal"
+    },
+    {
+     "id": "message:orderClosed",
+     "kind": "message",
+     "title": "orderClosed",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · orderClosed\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"kind\":\"repaired\",\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"closedAt\":\"2024-01-15T09:30:00Z\",\"technician\":\"string\"}\n=_0 t:Payload\n=_1 n:kind | t:string | P:Required\n=_2 h:Allowed | e:repaired | e:replaced\n=_1 n:orderId | t:string <UUID>\n=_1 n:closedAt | t:string <date and time>\n=_1 N:technician | t:string | w:Deprecated\n=_2 q:Use the order's assignee instead."
+    },
+    {
+     "id": "schema:lightMeasuredPayload",
+     "kind": "schema",
+     "title": "lightMeasuredPayload",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent."
+    },
+    {
+     "id": "schema:sentAt",
+     "kind": "schema",
+     "title": "sentAt",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent."
+    }
+   ]
+  },
+  {
+   "title": "MSG lightMeasured",
+   "note": "",
+   "dsl": "S_0 Message · Light measured :: application/json\n=_0 q:Inform about environmental lighting conditions of a particular streetlight.\n=_0 h:Name | c:lightMeasured\n=_0 h:Tags | e:lighting\n=_0 h:Matched by | c:headers.correlationId\n=_1 q:Default correlation id\n=_0 z:example | h:Example\n=_1 z:example | h:Headers | c:{\"my-app-header\":12}\n=_1 z:example | h:Payload | c:{\"lumens\":120,\"sentAt\":\"2020-01-01T00:00:00Z\"}\n=_0 h:Docs | c:https://example.com/handbook/light-measured\n=_0 t:Payload | l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100\n=_0 t:Kafka bindings\n=_1 e:key | t:string\n=_2 h:Allowed | e:lamp-1 | e:lamp-2",
+   "source": "name: lightMeasured\ntitle: Light measured\nsummary: Inform about environmental lighting conditions of a particular streetlight.\ncontentType: application/json\ncorrelationId:\n  $ref: \"#/components/correlationIds/byMessageId\"\ntags:\n  - name: lighting\nexternalDocs:\n  url: https://example.com/handbook/light-measured\nbindings:\n  kafka:\n    key:\n      type: string\n      enum:\n        - lamp-1\n        - lamp-2\n    bindingVersion: 0.1.0\ntraits:\n  - $ref: \"#/components/messageTraits/commonHeaders\"\npayload:\n  $ref: \"#/components/schemas/lightMeasuredPayload\"\nexamples:\n  - headers:\n      my-app-header: 12\n    payload:\n      lumens: 120\n      sentAt: 2020-01-01T00:00:00Z"
+  },
+  {
+   "title": "MSG turnOnOff",
+   "note": "",
+   "dsl": "S_0 Message · Turn on/off\n=_0 q:Command a particular streetlight to turn the lights on or off.\n=_0 h:Name | c:turnOnOff\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"correlationId\":\"string\",\"my-app-header\":0}\n=_1 z:example | h:Payload | c:{\"command\":\"on\",\"sentAt\":\"2024-01-15T09:30:00Z\"}\n=_0 t:Payload\n=_1 n:command | t:string\n=_2 q:Whether to turn on or off the light.\n=_2 h:Allowed | e:on | e:off\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_0 t:Headers\n=_1 n:correlationId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:my-app-header | t:integer | o:from trait commonHeaders\n=_2 h:Range | e:≥ 0 | e:≤ 100",
+   "source": "name: turnOnOff\ntitle: Turn on/off\nsummary: Command a particular streetlight to turn the lights on or off.\ntraits:\n  - $ref: \"#/components/messageTraits/commonHeaders\"\npayload:\n  type: object\n  properties:\n    command:\n      type: string\n      enum:\n        - on\n        - off\n      description: Whether to turn on or off the light.\n    sentAt:\n      $ref: \"#/components/schemas/sentAt\""
+  },
+  {
+   "title": "MSG orderOpened",
+   "note": "",
+   "dsl": "S_0 Message · orderOpened\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lampId\":\"string\",\"priority\":\"normal\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:lampId | t:string | P:Required\n=_1 n:priority | t:string\n=_2 h:Allowed | e:low | e:normal | e:urgent\n=_2 h:Default | c:normal",
+   "source": "name: orderOpened\npayload:\n  type: object\n  required:\n    - orderId\n    - lampId\n  properties:\n    orderId:\n      type: string\n      format: uuid\n    lampId:\n      type: string\n    priority:\n      type: string\n      enum:\n        - low\n        - normal\n        - urgent\n      default: normal"
+  },
+  {
+   "title": "MSG orderClosed",
+   "note": "",
+   "dsl": "S_0 Message · orderClosed\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"kind\":\"repaired\",\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"closedAt\":\"2024-01-15T09:30:00Z\",\"technician\":\"string\"}\n=_0 t:Payload\n=_1 n:kind | t:string | P:Required\n=_2 h:Allowed | e:repaired | e:replaced\n=_1 n:orderId | t:string <UUID>\n=_1 n:closedAt | t:string <date and time>\n=_1 N:technician | t:string | w:Deprecated\n=_2 q:Use the order's assignee instead.",
+   "source": "name: orderClosed\npayload:\n  type: object\n  discriminator: kind\n  required:\n    - kind\n  properties:\n    kind:\n      type: string\n      enum:\n        - repaired\n        - replaced\n    orderId:\n      type: string\n      format: uuid\n    closedAt:\n      type: string\n      format: date-time\n    technician:\n      type: string\n      deprecated: true\n      description: Use the order's assignee instead."
+  },
+  {
+   "title": "SCHEMA lightMeasuredPayload",
+   "note": "",
+   "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.",
+   "source": "type: object\nproperties:\n  lumens:\n    type: integer\n    minimum: 0\n    description: Light intensity measured in lumens.\n  sentAt:\n    $ref: \"#/components/schemas/sentAt\""
+  },
+  {
+   "title": "SCHEMA sentAt",
+   "note": "",
+   "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent.",
+   "source": "type: string\nformat: date-time\ndescription: Date and time when the message was sent."
+  }
+ ],
+ "changes": [],
+ "format": "AsyncAPI"
+}

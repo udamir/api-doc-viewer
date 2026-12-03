@@ -1,0 +1,89 @@
+{
+ "family": "openapi",
+ "version": "3.1",
+ "name": "protobuf-body",
+ "title": "Protobuf body",
+ "notes": "OpenAPI has no Protobuf schemas of its own. The viewer reads the AsyncAPI convention where a schema goes: a Multi Format Schema Object { schemaFormat: application/vnd.google.protobuf;version=3, schema: <.proto text> }, inline in a media type, behind a $ref to components.schemas, or as a $ref to a .proto file beside the document; descriptions can be a $ref to a .md file. The text is parsed with protoapi when the lines are built and its first top-level message is drawn with the Protobuf lines. The before version changes the .proto: a field type (float → double), a field added and one removed, an enum value added, and in the referenced stored.proto a field renamed with a new type.",
+ "covers": [
+  "Multi Format Schema Object (OpenAPI)",
+  "schemaFormat Protobuf 3",
+  "Protobuf schema by $ref",
+  "generated Protobuf example",
+  "$ref to a .proto file",
+  "$ref to a .md description",
+  "Protobuf schema changes"
+ ],
+ "labels": [
+  "0.9.0",
+  "1.0.0"
+ ],
+ "entries": 3,
+ "docs": [
+  {
+   "title": "POST /readings",
+   "note": "Send a reading",
+   "dsl": "=_0 m:POST | n:/readings\n=_1 h:Summary | x:Send a reading\n=_1 q:Stores one reading. Send it as `application/x-protobuf`.\n=_1 h:Operation | c:postReading\nS_0 Request body :: application/x-protobuf · required\n=_0 z:example | h:Example | o:generated | c:{\"sensorId\":\"string\",\"celsius\":0,\"tags\":[\"string\"],\"kind\":\"KIND_UNSPECIFIED\"}\n=_0 h:Schema | l:Reading | c:Protobuf 3\n=_0 o:#1 | n:sensor_id | t:string\n=_0 o:#2 | n:celsius | t:number <double precision>\n=_0 o:#3 | n:tags | t:array[string]\n=_0 o:#4 | n:kind | l:Kind\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:INDOOR | e:OUTDOOR\nR=_ 200 OK\n=_0 q:The stored reading\n=_0 t:Body | c:application/x-protobuf\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"storedAtMs\":\"0\"}\n=_1 h:Schema | l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:stored_at_ms | t:integer <64-bit> | o:string in JSON\n=_2 q:When the reading was stored, in milliseconds since the epoch.",
+   "source": "operationId: postReading\nsummary: Send a reading\ndescription: |\n  Stores one reading. Send it as `application/x-protobuf`.\nrequestBody:\n  required: true\n  content:\n    application/x-protobuf:\n      schema:\n        schemaFormat: application/vnd.google.protobuf;version=3\n        schema: |\n          syntax = \"proto3\";\n          package sensors;\n          message Reading {\n            string sensor_id = 1;\n            double celsius = 2;\n            repeated string tags = 3;\n            Kind kind = 4;\n            enum Kind { KIND_UNSPECIFIED = 0; INDOOR = 1; OUTDOOR = 2; }\n          }\nresponses:\n  \"200\":\n    description: The stored reading\n    content:\n      application/x-protobuf:\n        schema:\n          $ref: \"#/components/schemas/Stored\""
+  },
+  {
+   "title": "SCHEMA Stored",
+   "note": "",
+   "dsl": "=_0 l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:stored_at_ms | t:integer <64-bit> | o:string in JSON\n=_2 q:When the reading was stored, in milliseconds since the epoch.",
+   "source": "schemaFormat: application/vnd.google.protobuf;version=3\nschema: |\n  syntax = \"proto3\";\n  package sensors;\n\n  // A reading as it was stored.\n  message Stored {\n    string id = 1;\n    // When the reading was stored, in milliseconds since the epoch.\n    int64 stored_at_ms = 2;\n  }"
+  },
+  {
+   "title": "API Sensors over HTTP",
+   "note": "1.0.0",
+   "dsl": "S_0 Info\n=_0 z:entity | n:Sensors over HTTP | e:1.0.0\n=_1 q:Readings from **sensors**, sent over HTTP as Protocol Buffers.\u0004\u0004\u0005 Field \u0005 Unit \u0005\u0004\u0005 --- \u0005 --- \u0005\u0004\u0005 celsius \u0005 °C \u0005\n=_1 h:Specification | c:OpenAPI 3.1.0",
+   "source": "title: Sensors over HTTP\nversion: 1.0.0\ndescription: |\n  Readings from **sensors**, sent over HTTP as Protocol Buffers.\n\n  | Field | Unit |\n  | --- | --- |\n  | celsius | °C |",
+   "stack": [
+    {
+     "id": "POST /readings",
+     "kind": "operation",
+     "title": "Send a reading",
+     "subtitle": "/readings",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "default",
+     "dsl": "=_0 m:POST | n:/readings\n=_1 h:Summary | x:Send a reading\n=_1 q:Stores one reading. Send it as `application/x-protobuf`.\n=_1 h:Operation | c:postReading\nS_0 Request body :: application/x-protobuf · required\n=_0 z:example | h:Example | o:generated | c:{\"sensorId\":\"string\",\"celsius\":0,\"tags\":[\"string\"],\"kind\":\"KIND_UNSPECIFIED\"}\n=_0 h:Schema | l:Reading | c:Protobuf 3\n=_0 o:#1 | n:sensor_id | t:string\n=_0 o:#2 | n:celsius | t:number <double precision>\n=_0 o:#3 | n:tags | t:array[string]\n=_0 o:#4 | n:kind | l:Kind\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:INDOOR | e:OUTDOOR\nR=_ 200 OK\n=_0 q:The stored reading\n=_0 t:Body | c:application/x-protobuf\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"storedAtMs\":\"0\"}\n=_1 h:Schema | l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:stored_at_ms | t:integer <64-bit> | o:string in JSON\n=_2 q:When the reading was stored, in milliseconds since the epoch."
+    },
+    {
+     "id": "schema Stored",
+     "kind": "schema",
+     "title": "Stored",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:stored_at_ms | t:integer <64-bit> | o:string in JSON\n=_2 q:When the reading was stored, in milliseconds since the epoch."
+    }
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "title": "POST /readings",
+   "note": "Send a reading · changed · 2 unclassified",
+   "dsl": "=_0 m:POST | n:/readings\n=_1 h:Summary | x:Send a reading\n=_1 q:Stores one reading. Send it as `application/x-protobuf`.\n=_1 h:Operation | c:postReading\nS_0 Request body :: application/x-protobuf · required\n=_0 h:Schema | l:Reading | c:Protobuf 3\n=_0 o:#1 | n:sensor_id | t:string\n~u0 o:#2 | n:celsius | -t:number <single precision> | +t:number <double precision>\n+u0 o:#3 | n:tags | t:array[string]\n=_0 o:#4 | n:kind | l:Kind\n~u1 h:Allowed | e:KIND_UNSPECIFIED | e:INDOOR | +e:OUTDOOR\n-u0 o:#5 | n:note | t:string\nR=_ 200 OK\n=_0 q:The stored reading\n=_0 t:Body | c:application/x-protobuf\n=_1 h:Schema | l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n~u1 o:#2 | -n:stored_at | +n:stored_at_ms | -t:integer <32-bit> | +t:integer <64-bit> | +o:string in JSON\n~u2 -q:When the reading was stored, in seconds since the epoch. | +q:When the reading was stored, in milliseconds since the epoch.",
+   "source": "unclassified · [Replaced] `schema` in Request Body content (application/x-protobuf)\nunclassified · [Replaced] `schema` in Response 200 content (application/x-protobuf)"
+  },
+  {
+   "title": "SCHEMA Stored",
+   "note": "changed · 1 unclassified",
+   "dsl": "=_0 l:Stored | c:Protobuf 3\n=_1 q:A reading as it was stored.\n=_1 o:#1 | n:id | t:string\n~u1 o:#2 | -n:stored_at | +n:stored_at_ms | -t:integer <32-bit> | +t:integer <64-bit> | +o:string in JSON\n~u2 -q:When the reading was stored, in seconds since the epoch. | +q:When the reading was stored, in milliseconds since the epoch.",
+   "source": "unclassified · [Replaced] `schema` in schema component `Stored`"
+  },
+  {
+   "title": "API Sensors over HTTP",
+   "note": "changed · 1 annotation",
+   "dsl": "S_0 Info\n~a0 z:entity | n:Sensors over HTTP | -e:0.9.0 | +e:1.0.0\n=_1 q:Readings from **sensors**, sent over HTTP as Protocol Buffers.\u0004\u0004\u0005 Field \u0005 Unit \u0005\u0004\u0005 --- \u0005 --- \u0005\u0004\u0005 celsius \u0005 °C \u0005\n=_1 h:Specification | c:OpenAPI 3.1.0",
+   "source": "annotation · [Replaced] API version from `0.9.0` to `1.0.0`"
+  }
+ ],
+ "format": "OpenAPI"
+}

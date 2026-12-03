@@ -1,0 +1,55 @@
+# Documentation and changes
+
+## Two modes
+
+A viewer shows either the **documentation** of one document (`source`, `setSource`) or the **changes** between two versions (`compare`, `setCompare`). In a comparison, `navigate({ mode: 'diff' | 'before' | 'after' })` switches between the changes and the documentation of each version; `viewer.info().modes` lists the modes with their labels for a host's switch (the `labels` of `compare` as the host gives them — commit ids, branch names — else `before` and `after`; the documents' own `info.version` is not a label), `viewer.state().mode` and the `state` event say which is shown.
+
+## Severities
+
+Changes are classified by [api-smart-diff](https://github.com/udamir/api-smart-diff):
+
+| Severity | Meaning |
+| --- | --- |
+| breaking | an existing client can fail (a required field added to a request, a response field removed, a type narrowed) |
+| risky | may break some clients (an enum value added to a response, a default changed) |
+| non-breaking | safe for existing clients |
+| deprecated | something was marked deprecated |
+| annotation | descriptions, examples, titles |
+| unclassified | a change the engine does not classify (opaque values) |
+
+The overview shows the totals per severity and a table of the changed entries; each entry in the sidebar shows one mark (a dot in the colour of its worst change, or ADDED / REMOVED) and a closed folder a dot in the colour of the worst change inside; each changed line carries its severity in the gutter. `filters` (or `setFilters`) limits what counts and what the sidebar lists. The sidebar's filter button (beside its search field) opens the same setting as a dialog — the change types, plus Changed only (on at the start of a comparison) and the statuses (added, removed, changed), which narrow the sidebar and the overview's table — with each one's count; a status or change type the comparison does not have is not offered, and the overview's head, its table and the entry head show no counter for a type with no changes.
+
+## Side by side or inline
+
+```ts
+createViewer(el, { compare, layout: 'inline' })
+viewer.setLayout('side-by-side')
+```
+
+Side by side the lines have two columns, labelled with the versions (Before and After by default); `'inline'` (**Inline changes** in the demo's toolbar) draws one column, labelled Inline changes, each changed word marked in place. Documentation has one column and no label.
+
+The same schema, side by side (the default):
+
+<LiveViewer example="openapi" mode="changes" pointer="#/components/schemas/Pet" height="420px" />
+
+and as inline changes:
+
+<LiveViewer example="openapi" mode="changes" pointer="#/components/schemas/Pet" layout="inline" height="420px" />
+
+A whole comparison with inline changes:
+
+<LiveViewer example="asyncapi" mode="changes" layout="inline" height="560px" />
+
+## Words that changed
+
+Every line is computed for both versions and the two are compared word by word, so a change marks only what changed: `integer` → `string` on a type, `≤ 40` → `≤ 80` on a length, a value added to an allowed list. A renamed field, a moved parameter, a response status folded into a range (`422` → `4XX`) each read as one line.
+
+## Navigating changes
+
+`n` / `p` (or `viewer.nextChange(±1)`) step through the changes of the open entry; the entry head lists them grouped (one line for the same change at many usages, and its counts count each change once). A click on a change of that list (or Enter on it) shows **that change's line**: what hides it opens (a closed parent, an option or a response not chosen, a type laid out above), it scrolls into the middle of the view and is highlighted, and `n` / `p` go on from it; a change seen at several usages goes to the next usage on each click. `viewer.revealChange(entry, change)` does the same from a host (a change of `session.changes(entries)`, or a merged document pointer). Unchanged fields fold behind "N fields unchanged"; **hide unchanged** (option `hideUnchanged`, `viewer.setHideUnchanged(on)`) decides whether folds start closed. The change counts per type for filter chips are `viewer.info().counts`; `setFilters(types)` sets which types the outline, the overview and the entry head list.
+
+## The overview
+
+The overview (the sidebar's first row) has the document's head — its title, the version label of the mode shown (`before → after`, or one side's label; none for one document) and description, its stats; in a comparison the totals per change type — and a table of the entries, grouped as the sidebar groups them (Tags, Paths or Flat, a folder per service…; Flat has only the kind sections, Endpoints, Webhooks, Schemas, as group rows) and under the sidebar's change filters: the name (a click opens the entry), the method or kind, the path with its `{parameters}` marked, the query parameters (required first, marked `*`; GraphQL: the arguments), the description as text (cut; the whole of it in the tooltip, and in a row of its own when the entry is opened), and in a comparison the entry's status or its counts per change type. The column headers stay at the top of the view while the table scrolls. A click on Name, Method, Path, Query or (in a comparison) Changes sorts the entries of each group by that column — ascending, descending, then the sidebar's order again; Changes sorts from the most severe change; equal entries keep the sidebar's order (`aria-sort` says which). An entry opens (its ▸ button, a click on the row, → on the keyboard) to the changes it has, as the entry head lists them, with their severity, each change once (a change in a shared or recursive type reached through several usages is one row, and the counts count it once); a click on one opens the entry at that change's line. The table is a tree grid read by screen readers as one, and a virtual list: on a document of thousands of operations only the rows in view are drawn.
+
+<LiveViewer example="openapi" mode="changes" height="560px" />

@@ -1,0 +1,12 @@
+edition = "2023";
+
+package settings.v1;
+
+// File-level feature: every field below loses presence.
+option features.field_presence = IMPLICIT;
+
+message Settings {
+  string theme = 1;
+  int32 font_size = 2;
+  bool dark_mode = 3;
+}

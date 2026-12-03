@@ -1,0 +1,76 @@
+// The accounts API, edition 2023 kitchen sink.
+edition = "2023";
+
+package accounts.v1;
+
+import "legacy.proto";
+import "modern.proto";
+
+option java_package = "com.example.accounts.v1";
+// File-level feature: every string in this file skips UTF-8 checks unless a field says otherwise.
+option features.utf8_validation = NONE;
+
+// An account. Field presence comes from features, not labels.
+message Account {
+  // LEGACY_REQUIRED: the editions spelling of proto2 required.
+  string id = 1 [features.field_presence = LEGACY_REQUIRED];
+  // EXPLICIT is the editions default: unset differs from empty.
+  string display_name = 2;
+  // IMPLICIT: the proto3 behaviour, no presence.
+  int32 version = 3 [features.field_presence = IMPLICIT];
+  string greeting = 4 [default = "hello"];
+  repeated int32 scores = 5;
+  repeated int32 legacy_scores = 6 [features.repeated_field_encoding = EXPANDED];
+  string checked_name = 7 [features.utf8_validation = VERIFY];
+  // DELIMITED: the editions spelling of a proto2 group.
+  Address address = 8 [features.message_encoding = DELIMITED];
+  map<string, string> attributes = 9;
+  repeated Address previous_addresses = 10;
+  Role role = 11;
+  Tier tier = 12;
+  accounts.legacy.LegacyProfile legacy = 13;
+  accounts.modern.Preferences preferences = 14;
+  string nickname = 15 [json_name = "nick", deprecated = true];
+
+  oneof contact {
+    string email = 16;
+    string phone = 17;
+  }
+
+  reserved 20 to 25;
+  reserved old_name, legacy_flag;
+}
+
+message Address {
+  string street = 1;
+  string city = 2;
+}
+
+// Open enum (the editions default): unknown numbers are kept.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  ROLE_ADMIN = 1;
+  ROLE_MEMBER = 2;
+  reserved 3;
+  reserved ROLE_OWNER;
+}
+
+// Closed enum: unknown numbers go to unknown fields; the first value need not be zero.
+enum Tier {
+  option features.enum_type = CLOSED;
+  TIER_FREE = 1;
+  TIER_PRO = 2;
+}
+
+// JSON mapping is best effort for this message only.
+message Snapshot {
+  option features.json_format = LEGACY_BEST_EFFORT;
+  bytes data = 1;
+}
+
+message GetAccountRequest { string id = 1; }
+
+service Accounts {
+  rpc GetAccount(GetAccountRequest) returns (Account);
+  rpc WatchAccount(GetAccountRequest) returns (stream Snapshot);
+}

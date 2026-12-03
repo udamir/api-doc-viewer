@@ -1,0 +1,132 @@
+"""
+Shop API. Shows what the [September 2025 edition](https://spec.graphql.org/September2025/) adds:
+`@oneOf` input objects, `@deprecated` on arguments and input fields, and descriptions on every definition.
+"""
+schema {
+  query: Query
+  mutation: Mutation
+  subscription: Subscription
+}
+
+"Marks a field whose result may be cached."
+directive @cacheControl(
+  "Seconds the result stays fresh."
+  maxAge: Int! = 0
+  "Who may cache it."
+  scope: CacheScope = PUBLIC
+) on FIELD_DEFINITION | OBJECT
+
+enum CacheScope {
+  PUBLIC
+  PRIVATE
+}
+
+"An amount of money in the smallest currency unit, e.g. `1999` for 19,99 €."
+scalar Money @specifiedBy(url: "https://example.com/spec/money")
+
+"""
+Find a product by **exactly one** key.
+
+| key | example |
+| --- | --- |
+| `id` | `p_1` |
+| `sku` | `ABC-1` |
+"""
+input ProductBy @oneOf {
+  "Global id."
+  id: ID
+  "Stock keeping unit."
+  sku: String
+  "Name and brand together."
+  nameAndBrand: NameAndBrand
+}
+
+input NameAndBrand {
+  name: String!
+  brand: String!
+}
+
+"Where an order is shipped."
+input AddressInput {
+  street: String!
+  city: String!
+  "Two-letter code."
+  country: String! = "DE"
+  zip: String @deprecated(reason: "Use `postalCode`.")
+  postalCode: String
+}
+
+"How payment is made: one method only."
+input PaymentInput @oneOf {
+  card: CardInput
+  invoice: Boolean
+  voucher: String @deprecated(reason: "Vouchers end in 2026.")
+}
+
+input CardInput {
+  token: String!
+}
+
+enum OrderStatus {
+  "Placed, not paid yet."
+  OPEN
+  PAID
+  SHIPPED
+  CANCELLED @deprecated(reason: "Orders are `REFUNDED` now.")
+  REFUNDED
+}
+
+interface Node {
+  "Opaque global id."
+  id: ID!
+}
+
+type Product implements Node @cacheControl(maxAge: 60) {
+  id: ID!
+  "Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸)."
+  name: String!
+  price(
+    "ISO 4217 currency."
+    currency: String = "EUR"
+    "Use `currency`."
+    inCents: Boolean @deprecated(reason: "Prices are always in the smallest unit.")
+  ): Money!
+}
+
+type Order implements Node {
+  id: ID!
+  status: OrderStatus!
+  lines: [OrderLine!]!
+  total: Money!
+}
+
+type OrderLine {
+  product: Product!
+  quantity: Int!
+}
+
+type Query {
+  "Exactly one key identifies the product."
+  product(by: ProductBy!): Product
+  products(
+    first: Int = 10
+    "Old paging."
+    page: Int @deprecated(reason: "Use `first` and cursors.")
+  ): [Product!]!
+  order(id: ID!): Order
+}
+
+type Mutation {
+  "Place an order."
+  placeOrder(
+    lines: [ID!]!
+    shipTo: AddressInput!
+    payment: PaymentInput!
+    note: String @deprecated
+  ): Order!
+}
+
+type Subscription {
+  "Status changes of one order."
+  orderStatus(orderId: ID!): OrderStatus!
+}

@@ -1,0 +1,239 @@
+{
+ "family": "asyncapi",
+ "version": "2.6",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "What AsyncAPI 2.1 to 2.6 added on top of 2.0, in one small document: defaultContentType, server tags, server variables and servers by $ref from components, channel servers, a channel by $ref from components, operation security, messageId, named message examples, SCRAM / PLAIN / GSSAPI security schemes, Kafka (server, channel, operation, message), WebSocket and HTTP bindings, a RAML and a JSON Schema draft-07 payload next to an Avro one in a message oneOf.",
+ "covers": [
+  "defaultContentType",
+  "server variables ($ref)",
+  "components.servers",
+  "components.serverVariables",
+  "server tags",
+  "server security",
+  "channel servers",
+  "components.channels",
+  "operation security",
+  "messageId",
+  "message examples (name, summary)",
+  "message oneOf",
+  "message traits",
+  "operation traits",
+  "correlationId ($ref)",
+  "bindings (kafka, ws, http)",
+  "schemaFormat RAML 1.0",
+  "schemaFormat JSON Schema draft-07",
+  "schemaFormat Avro 1.9",
+  "oneOf with null",
+  "additionalProperties map",
+  "securitySchemes scramSha512, plain, gssapi, httpApiKey, http, oauth2"
+ ],
+ "labels": null,
+ "entries": 12,
+ "docs": [
+  {
+   "title": "SUB payments.authorised",
+   "note": "A payment was authorised",
+   "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n=_1 q:One event per authorised payment.\n=_1 h:Server | c:{env}.kafka.example.com:{port} | o:Kafka 3.6 over TLS | x:SASL / SCRAM-SHA-512\n=_1 h:Access | x:SASL / SCRAM-SHA-512\nS_0 Kafka :: operation settings\n=_0 h:Client id | c:payments-api | o:from trait kafkaProducer\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:payments.authorised.v2\n=_0 h:Partitions | c:12\n=_0 h:Replicas | c:3\n=_0 h:topicConfiguration | x:cleanup.policy [\"delete\"], retention.ms 604800000\nS_0 Message · Payment authorised :: application/json\n=_0 q:A payment was authorised by the issuer.\n=_0 h:Message id | c:paymentAuthorised\n=_0 h:Name | c:PaymentAuthorised\n=_0 h:Tags | e:payments\n=_0 h:Matched by | c:payload.paymentId\n=_1 q:Matches the authorisation to the original request.\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Headers | c:{\"ce-type\":\"payment.authorised\"}\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":{\"value\":12.5,\"currency\":\"EUR\"},\"method\":\"card\"}\n=_0 h:Docs | c:https://example.com/docs/payment-authorised\n=_0 t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-time | t:string <date and time> | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>\n=_1 e:schemaIdLocation | c:payload",
+   "source": "operationId: publishPaymentAuthorised\nsummary: A payment was authorised\nsecurity:\n  - scram: []\ntraits:\n  - $ref: \"#/components/operationTraits/kafkaProducer\"\nmessage:\n  $ref: \"#/components/messages/PaymentAuthorised\""
+  },
+  {
+   "title": "PUB payments/{paymentId}/refund",
+   "note": "A refund is requested",
+   "dsl": "=_0 m:RECEIVE | n:payments/{paymentId}/refund\n=_1 h:Summary | x:A refund is requested\n=_1 h:Operation | c:receiveRefundRequest\n=_1 h:Tags | e:payments\n=_1 h:Servers | e:production | e:feed\nS_0 Channel parameters :: 1 parameter\n=_0 n:paymentId | t:string <UUID> | P:Required\n=_1 q:The payment.\n=_1 h:Taken from | c:payload.paymentId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:refunds\nS_0 Messages :: one of 2\nT=0 *RefundRequested | RefundRequestedAvro\n[ 0\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200\n]\n[ 1\n=_0 h:Message id | c:refundRequestedAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0,\"reason\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:RefundRequested\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number <double precision> | P:Required\n=_1 n:reason | t:string or null\n=_2 h:Default | c:null\n]",
+   "source": "operationId: receiveRefundRequest\nsummary: A refund is requested\ntags:\n  - name: payments\nbindings:\n  kafka:\n    groupId:\n      type: string\n      enum:\n        - refunds\n    bindingVersion: 0.4.0\nmessage:\n  oneOf:\n    - $ref: \"#/components/messages/RefundRequested\"\n    - $ref: \"#/components/messages/RefundRequestedAvro\""
+  },
+  {
+   "title": "SUB dashboard",
+   "note": "Totals for a merchant, every few seconds",
+   "dsl": "=_0 m:SEND | n:dashboard\n=_1 h:Summary | x:Totals for a merchant, every few seconds\n=_1 h:Operation | c:sendDashboardTotals\n=_1 q:Live payment totals for dashboards.\n=_1 h:Tags | e:dashboards\n=_1 h:Server | c:\nS_0 WebSocket :: channel settings\n=_0 h:Method | c:GET\n=_0 t:Query\n=_1 n:merchant | t:string\nS_0 Message · DashboardTotals :: application/json\n=_0 o:document default\n=_0 h:Message id | c:dashboardTotals\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"merchant\":\"string\",\"total\":0,\"byMethod\":{\"key\":0}}\n=_0 t:Payload\n=_1 n:merchant | t:string | P:Required\n=_1 n:total | t:number | P:Required\n=_1 n:byMethod | t:object\n=_2 e:any key | t:number",
+   "source": "operationId: sendDashboardTotals\nsummary: Totals for a merchant, every few seconds\ntags:\n  - name: dashboards\nmessage:\n  $ref: \"#/components/messages/DashboardTotals\""
+  },
+  {
+   "title": "SUB callbacks/settled",
+   "note": "Settlement callback to the merchant",
+   "dsl": "=_0 m:SEND | n:callbacks/settled\n=_1 h:Summary | x:Settlement callback to the merchant\n=_1 h:Operation | c:sendSettlementCallback\n=_1 h:Servers | e:production | e:feed\n=_1 h:Access | x:HTTP bearer | o:JWT\nS_0 HTTP :: operation settings\n=_0 h:Type | c:request\n=_0 h:Method | c:POST\nS_0 HTTP :: channel settings\n=_0 h:Type | c:request\n=_0 h:Method | c:POST\nS_0 Message · Settlement callback :: application/json\n=_0 o:document default\n=_0 h:Message id | c:settlementCallback\n=_0 h:Name | c:SettlementCallback\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"paymentId\":\"string\",\"settledAt\":\"datetime\",\"amount\":{\"type\":\"number\",\"minimum\":0}}}\n=_0 t:HTTP bindings\n=_1 e:headers\n=_2 n:X-Signature | t:string",
+   "source": "operationId: sendSettlementCallback\nsummary: Settlement callback to the merchant\nsecurity:\n  - bearer: []\nbindings:\n  http:\n    type: request\n    method: POST\n    bindingVersion: 0.1.0\nmessage:\n  messageId: settlementCallback\n  name: SettlementCallback\n  title: Settlement callback\n  schemaFormat: application/raml+yaml;version=1.0\n  bindings:\n    http:\n      headers:\n        type: object\n        properties:\n          X-Signature:\n            type: string\n      bindingVersion: 0.1.0\n  payload:\n    type: object\n    properties:\n      paymentId: string\n      settledAt: datetime\n      amount:\n        type: number\n        minimum: 0"
+  },
+  {
+   "title": "API Payments",
+   "note": "2.3.0",
+   "dsl": "S_0 Info :: Payments · 2.3.0\n=_0 q:Payment events over Kafka, a WebSocket feed for dashboards and HTTP callbacks.\n=_0 h:Document id | c:urn:com:example:payments\n=_0 h:Contact | x:Payments team | c:payments@example.com\n=_0 h:License | x:MIT\n=_0 h:Tags | e:payments | e:dashboards\n=_0 h:Content type | c:application/json | o:messages without their own\nS_0 Servers :: 2 servers\n=_0 z:entity | n:production | c:{env}.kafka.example.com:{port} | o:Kafka 3.6 over TLS\n=_1 q:Production cluster\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_1 n:env | t:string | P:Required\n=_1 n:port | t:string | P:Required\n=_2 h:Allowed | e:\"9092\" | e:\"9093\"\n=_2 h:Default | c:\"9093\"\n=_1 h:Schema registry | c:https://registry.example.com | o:Kafka\n=_1 h:Schema registry vendor | c:confluent | o:Kafka\nS_0 Security :: 6 schemes\n=_0 z:entity | n:scram | x:SASL / SCRAM-SHA-512\n=_1 q:SASL/SCRAM-SHA-512\n=_0 z:entity | n:plain | x:SASL / PLAIN\n=_0 z:entity | n:gssapi | x:SASL / GSSAPI (Kerberos)\n=_0 z:entity | n:apiKeyHeader | x:API key in header | c:X-Api-Key\n=_0 z:entity | n:bearer | x:HTTP bearer | o:JWT\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Client credentials flow\n=_2 h:Token URL | c:https://auth.example.com/token\n=_2 h:Scopes | c:payments:read",
+   "source": "title: Payments\nversion: 2.3.0\ndescription: Payment events over Kafka, a WebSocket feed for dashboards and HTTP callbacks.\ncontact:\n  name: Payments team\n  email: payments@example.com\nlicense:\n  name: MIT",
+   "stack": [
+    {
+     "id": "subscribe:payments.authorised",
+     "kind": "async-operation",
+     "title": "A payment was authorised",
+     "subtitle": "payments.authorised",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n=_1 q:One event per authorised payment.\n=_1 h:Server | c:{env}.kafka.example.com:{port} | o:Kafka 3.6 over TLS | x:SASL / SCRAM-SHA-512\n=_1 h:Access | x:SASL / SCRAM-SHA-512\nS_0 Kafka :: operation settings\n=_0 h:Client id | c:payments-api | o:from trait kafkaProducer\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:payments.authorised.v2\n=_0 h:Partitions | c:12\n=_0 h:Replicas | c:3\n=_0 h:topicConfiguration | x:cleanup.policy [\"delete\"], retention.ms 604800000\nS_0 Message · Payment authorised :: application/json\n=_0 q:A payment was authorised by the issuer.\n=_0 h:Message id | c:paymentAuthorised\n=_0 h:Name | c:PaymentAuthorised\n=_0 h:Tags | e:payments\n=_0 h:Matched by | c:payload.paymentId\n=_1 q:Matches the authorisation to the original request.\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Headers | c:{\"ce-type\":\"payment.authorised\"}\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":{\"value\":12.5,\"currency\":\"EUR\"},\"method\":\"card\"}\n=_0 h:Docs | c:https://example.com/docs/payment-authorised\n=_0 t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-time | t:string <date and time> | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>\n=_1 e:schemaIdLocation | c:payload"
+    },
+    {
+     "id": "publish:payments/{paymentId}/refund",
+     "kind": "async-operation",
+     "title": "A refund is requested",
+     "subtitle": "payments/{paymentId}/refund",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:payments/{paymentId}/refund\n=_1 h:Summary | x:A refund is requested\n=_1 h:Operation | c:receiveRefundRequest\n=_1 h:Tags | e:payments\n=_1 h:Servers | e:production | e:feed\nS_0 Channel parameters :: 1 parameter\n=_0 n:paymentId | t:string <UUID> | P:Required\n=_1 q:The payment.\n=_1 h:Taken from | c:payload.paymentId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:refunds\nS_0 Messages :: one of 2\nT=0 *RefundRequested | RefundRequestedAvro\n[ 0\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200\n]\n[ 1\n=_0 h:Message id | c:refundRequestedAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0,\"reason\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:RefundRequested\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number <double precision> | P:Required\n=_1 n:reason | t:string or null\n=_2 h:Default | c:null\n]"
+    },
+    {
+     "id": "subscribe:dashboard",
+     "kind": "async-operation",
+     "title": "Totals for a merchant, every few seconds",
+     "subtitle": "dashboard",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:dashboard\n=_1 h:Summary | x:Totals for a merchant, every few seconds\n=_1 h:Operation | c:sendDashboardTotals\n=_1 q:Live payment totals for dashboards.\n=_1 h:Tags | e:dashboards\n=_1 h:Server | c:\nS_0 WebSocket :: channel settings\n=_0 h:Method | c:GET\n=_0 t:Query\n=_1 n:merchant | t:string\nS_0 Message · DashboardTotals :: application/json\n=_0 o:document default\n=_0 h:Message id | c:dashboardTotals\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"merchant\":\"string\",\"total\":0,\"byMethod\":{\"key\":0}}\n=_0 t:Payload\n=_1 n:merchant | t:string | P:Required\n=_1 n:total | t:number | P:Required\n=_1 n:byMethod | t:object\n=_2 e:any key | t:number"
+    },
+    {
+     "id": "subscribe:callbacks/settled",
+     "kind": "async-operation",
+     "title": "Settlement callback to the merchant",
+     "subtitle": "callbacks/settled",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:callbacks/settled\n=_1 h:Summary | x:Settlement callback to the merchant\n=_1 h:Operation | c:sendSettlementCallback\n=_1 h:Servers | e:production | e:feed\n=_1 h:Access | x:HTTP bearer | o:JWT\nS_0 HTTP :: operation settings\n=_0 h:Type | c:request\n=_0 h:Method | c:POST\nS_0 HTTP :: channel settings\n=_0 h:Type | c:request\n=_0 h:Method | c:POST\nS_0 Message · Settlement callback :: application/json\n=_0 o:document default\n=_0 h:Message id | c:settlementCallback\n=_0 h:Name | c:SettlementCallback\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"paymentId\":\"string\",\"settledAt\":\"datetime\",\"amount\":{\"type\":\"number\",\"minimum\":0}}}\n=_0 t:HTTP bindings\n=_1 e:headers\n=_2 n:X-Signature | t:string"
+    },
+    {
+     "id": "message:DashboardTotals",
+     "kind": "message",
+     "title": "DashboardTotals",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · DashboardTotals :: application/json\n=_0 o:document default\n=_0 h:Message id | c:dashboardTotals\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"merchant\":\"string\",\"total\":0,\"byMethod\":{\"key\":0}}\n=_0 t:Payload\n=_1 n:merchant | t:string | P:Required\n=_1 n:total | t:number | P:Required\n=_1 n:byMethod | t:object\n=_2 e:any key | t:number"
+    },
+    {
+     "id": "message:PaymentAuthorised",
+     "kind": "message",
+     "title": "PaymentAuthorised",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · Payment authorised :: application/json\n=_0 q:A payment was authorised by the issuer.\n=_0 h:Message id | c:paymentAuthorised\n=_0 h:Name | c:PaymentAuthorised\n=_0 h:Tags | e:payments\n=_0 h:Matched by | c:payload.paymentId\n=_1 q:Matches the authorisation to the original request.\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Headers | c:{\"ce-type\":\"payment.authorised\"}\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":{\"value\":12.5,\"currency\":\"EUR\"},\"method\":\"card\"}\n=_0 h:Docs | c:https://example.com/docs/payment-authorised\n=_0 t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-time | t:string <date and time> | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>\n=_1 e:schemaIdLocation | c:payload"
+    },
+    {
+     "id": "message:RefundRequested",
+     "kind": "message",
+     "title": "RefundRequested",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · RefundRequested :: application/json\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200"
+    },
+    {
+     "id": "message:RefundRequestedAvro",
+     "kind": "message",
+     "title": "RefundRequestedAvro",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · RefundRequestedAvro :: application/vnd.apache.avro+json\n=_0 h:Message id | c:refundRequestedAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0,\"reason\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:RefundRequested\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number <double precision> | P:Required\n=_1 n:reason | t:string or null\n=_2 h:Default | c:null"
+    },
+    {
+     "id": "schema:Payment",
+     "kind": "schema",
+     "title": "Payment",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string"
+    },
+    {
+     "id": "schema:Money",
+     "kind": "schema",
+     "title": "Money",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC"
+    },
+    {
+     "id": "schema:Card",
+     "kind": "schema",
+     "title": "Card",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex"
+    }
+   ]
+  },
+  {
+   "title": "MSG DashboardTotals",
+   "note": "",
+   "dsl": "S_0 Message · DashboardTotals :: application/json\n=_0 o:document default\n=_0 h:Message id | c:dashboardTotals\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"merchant\":\"string\",\"total\":0,\"byMethod\":{\"key\":0}}\n=_0 t:Payload\n=_1 n:merchant | t:string | P:Required\n=_1 n:total | t:number | P:Required\n=_1 n:byMethod | t:object\n=_2 e:any key | t:number",
+   "source": "messageId: dashboardTotals\nname: DashboardTotals\nschemaFormat: application/schema+json;version=draft-07\npayload:\n  type: object\n  required:\n    - merchant\n    - total\n  properties:\n    merchant:\n      type: string\n    total:\n      type: number\n    byMethod:\n      type: object\n      additionalProperties:\n        type: number"
+  },
+  {
+   "title": "MSG PaymentAuthorised",
+   "note": "",
+   "dsl": "S_0 Message · Payment authorised :: application/json\n=_0 q:A payment was authorised by the issuer.\n=_0 h:Message id | c:paymentAuthorised\n=_0 h:Name | c:PaymentAuthorised\n=_0 h:Tags | e:payments\n=_0 h:Matched by | c:payload.paymentId\n=_1 q:Matches the authorisation to the original request.\n=_0 z:example | h:Example | x:card — A card payment\n=_1 z:example | h:Headers | c:{\"ce-type\":\"payment.authorised\"}\n=_1 z:example | h:Payload | c:{\"paymentId\":\"5f0e9a2c-0000-4000-8000-000000000001\",\"amount\":{\"value\":12.5,\"currency\":\"EUR\"},\"method\":\"card\"}\n=_0 h:Docs | c:https://example.com/docs/payment-authorised\n=_0 t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_0 t:Headers\n=_1 n:ce-type | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-id | t:string | P:Required | o:from trait cloudEvent\n=_1 n:ce-time | t:string <date and time> | o:from trait cloudEvent\n=_0 t:Kafka bindings\n=_1 e:key | t:string <UUID>\n=_1 e:schemaIdLocation | c:payload",
+   "source": "messageId: paymentAuthorised\nname: PaymentAuthorised\ntitle: Payment authorised\nsummary: A payment was authorised by the issuer.\ncontentType: application/json\ntags:\n  - name: payments\nexternalDocs:\n  url: https://example.com/docs/payment-authorised\ncorrelationId:\n  $ref: \"#/components/correlationIds/paymentId\"\ntraits:\n  - $ref: \"#/components/messageTraits/cloudEvent\"\nbindings:\n  kafka:\n    key:\n      type: string\n      format: uuid\n    schemaIdLocation: payload\n    bindingVersion: 0.4.0\npayload:\n  $ref: \"#/components/schemas/Payment\"\nexamples:\n  - name: card\n    summary: A card payment\n    headers:\n      ce-type: payment.authorised\n    payload:\n      paymentId: 5f0e9a2c-0000-4000-8000-000000000001\n      amount:\n        value: 12.5\n        currency: EUR\n      method: card"
+  },
+  {
+   "title": "MSG RefundRequested",
+   "note": "",
+   "dsl": "S_0 Message · RefundRequested :: application/json\n=_0 o:document default\n=_0 h:Message id | c:refundRequested\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:reason | t:string\n=_2 h:Length | e:≤ 200",
+   "source": "messageId: refundRequested\nname: RefundRequested\npayload:\n  type: object\n  required:\n    - paymentId\n    - amount\n  properties:\n    paymentId:\n      type: string\n      format: uuid\n    amount:\n      $ref: \"#/components/schemas/Money\"\n    reason:\n      type: string\n      maxLength: 200"
+  },
+  {
+   "title": "MSG RefundRequestedAvro",
+   "note": "",
+   "dsl": "S_0 Message · RefundRequestedAvro :: application/vnd.apache.avro+json\n=_0 h:Message id | c:refundRequestedAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"paymentId\":\"string\",\"amount\":0,\"reason\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:RefundRequested\n=_1 n:paymentId | t:string | P:Required\n=_1 n:amount | t:number <double precision> | P:Required\n=_1 n:reason | t:string or null\n=_2 h:Default | c:null",
+   "source": "messageId: refundRequestedAvro\nname: RefundRequestedAvro\ncontentType: application/vnd.apache.avro+json\nschemaFormat: application/vnd.apache.avro+json;version=1.9.0\npayload:\n  type: record\n  name: RefundRequested\n  namespace: com.example.payments\n  fields:\n    - name: paymentId\n      type:\n        type: string\n        logicalType: uuid\n    - name: amount\n      type: double\n    - name: reason\n      type:\n        - \"null\"\n        - string\n      default: null"
+  },
+  {
+   "title": "SCHEMA Payment",
+   "note": "",
+   "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string",
+   "source": "type: object\nrequired:\n  - paymentId\n  - amount\n  - method\nproperties:\n  paymentId:\n    type: string\n    format: uuid\n  amount:\n    $ref: \"#/components/schemas/Money\"\n  method:\n    type: string\n    enum:\n      - card\n      - sepa\n      - wallet\n  card:\n    oneOf:\n      - $ref: \"#/components/schemas/Card\"\n      - type: \"null\"\n  metadata:\n    type: object\n    additionalProperties:\n      type: string\n    maxProperties: 20"
+  },
+  {
+   "title": "SCHEMA Money",
+   "note": "",
+   "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC",
+   "source": "type: object\nrequired:\n  - value\n  - currency\nproperties:\n  value:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    pattern: ^[A-Z]{3}$"
+  },
+  {
+   "title": "SCHEMA Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex",
+   "source": "type: object\nproperties:\n  last4:\n    type: string\n    minLength: 4\n    maxLength: 4\n  brand:\n    type: string\n    enum:\n      - visa\n      - mastercard\n      - amex"
+  }
+ ],
+ "changes": [],
+ "format": "AsyncAPI"
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "https://example.com/schemas/catalog.json",
+  "title": "Catalog item",
+  "description": "A catalog item, with the keywords 2019-09 added: $defs, $anchor, $recursiveRef / $recursiveAnchor, dependentRequired, dependentSchemas, minContains / maxContains, unevaluatedItems, unevaluatedProperties, deprecated, contentSchema, and $ref that applies next to its siblings.",
+  "type": "object",
+  "required": ["sku"],
+  "properties": {
+    "sku": { "type": "string", "format": "uuid" },
+    "leadTime": { "type": "string", "format": "duration" },
+    "price": {
+      "$ref": "#/$defs/Money",
+      "description": "Applies in 2019-09: the price of one unit.",
+      "required": ["currency"]
+    },
+    "category": { "$ref": "#/$defs/Category" },
+    "seller": { "$ref": "#seller" }
+  },
+  "unevaluatedProperties": false,
+  "$defs": {
+    "Money": {
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number", "exclusiveMinimum": 0 },
+        "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }
+      }
+    },
+    "Category": {
+      "$recursiveAnchor": true,
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "children": { "type": "array", "items": { "$recursiveRef": "#" } }
+      }
+    },
+    "Seller": {
+      "$anchor": "seller",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "rating": { "type": "number", "minimum": 0, "maximum": 5 }
+      }
+    },
+    "Shipping": {
+      "type": "object",
+      "properties": {
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "express": { "type": "boolean" }
+      },
+      "dependentRequired": { "creditCard": ["billingAddress"] },
+      "dependentSchemas": {
+        "express": {
+          "required": ["deadline"],
+          "properties": { "deadline": { "type": "string", "format": "date-time" } }
+        }
+      }
+    },
+    "Lists": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "const": "owner" },
+          "minContains": 1,
+          "maxContains": 2
+        },
+        "point": {
+          "type": "array",
+          "items": [{ "type": "number" }, { "type": "number" }],
+          "additionalItems": false
+        },
+        "strict": { "type": "array", "items": [{ "type": "string" }], "unevaluatedItems": false }
+      }
+    },
+    "Payload": {
+      "type": "object",
+      "properties": {
+        "body": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentEncoding": "base64",
+          "contentSchema": {
+            "type": "object",
+            "required": ["id"],
+            "properties": { "id": { "type": "integer" } }
+          }
+        }
+      }
+    },
+    "Lifecycle": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "deprecated": true, "description": "Use sku instead." },
+        "id": { "type": "string", "readOnly": true },
+        "secret": { "type": "string", "writeOnly": true },
+        "tier": { "enum": ["free", "pro"], "default": "free", "examples": ["pro"] },
+        "kind": { "const": "item" }
+      }
+    },
+    "Offer": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "$ref": "#/$defs/Money",
+          "description": "Applies in 2019-09: the price of one unit.",
+          "required": ["currency"]
+        },
+        "seller": { "$ref": "#seller", "description": "A reference to a plain-name fragment ($anchor)." }
+      }
+    },
+    "Legacy": { "deprecated": true, "type": "object", "properties": { "code": { "type": "string" } } }
+  }
+}

@@ -1,0 +1,92 @@
+### shells-components--examples
+<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
+ <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+  <div.lb-ex-h>Examples</>
+  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
+  <section.lb-ex-i>
+   <div.lb-ex-w>Request body · application/json · required</>
+   <div.lb-ex-t><.lb-ex-g>generated</></>
+   <div.lb-ex-p>
+    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</>
+    <pre.lb-ex-v><code>{\n  "name": "string",\n  "kind": "dog",\n  "tag": "string"\n}</></>
+  <section.lb-ex-i>
+   <div.lb-ex-w>201 Created</>
+   <div.lb-ex-t><.lb-ex-g>generated</></>
+   <div.lb-ex-p>
+    <button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</>
+    <pre.lb-ex-v><code>{\n  "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",\n  "name": "string",\n  "kind": "dog",\n  "category": {\n    "name": "string",\n    "children": []\n  },\n  "owner": {\n    "id": 0,\n    "email": "user@example.com",\n    "contact": {\n      "phone": "string"\n    }\n  },\n  "vaccinated": false,\n  "birthDate": "2024-01-15"\n}</></>
+## step 1: pick a place
+<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
+ <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+  <div.lb-ex-h>Examples</>
+  <div.lb-ex-pick role=tablist><button role=tab type=button aria-selected=false>All</><button.av-on role=tab type=button aria-selected=true data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
+  <section.lb-ex-i>
+   <div.lb-ex-w>Request body · application/json · required</>
+   <div.lb-ex-t><.lb-ex-g>generated</></>
+   <div.lb-ex-p>
+    <button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</>
+    <pre.lb-ex-v><code>{\n  "name": "string",\n  "kind": "dog",\n  "tag": "string"\n}</></>
+
+### shells-components--sidebar
+<div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
+ <aside.av-outline>
+  <div.av-sb-head>
+   <div.av-sb-bar>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+    <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+    <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+   <div.av-sb-menu role=menu hidden aria-label="View options"></>
+  <div.av-outline-scroll>
+   <div.lb-sc.lb-sc-list>
+    <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+     <div.av-stack.lb-ly>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+      <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:tag:owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
+      <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=7 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</></>
+      <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=8 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</></>
+      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=9 data-key=f:schemas style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(6)</></></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Category" aria-level=2 aria-selected=false data-i=10 data-key="e:schemas:schema Category" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Category</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=11 data-key="e:schemas:schema Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=2 aria-selected=false data-i=12 data-key="e:schemas:schema Kind" style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=2 aria-selected=false data-i=13 data-key="e:schemas:schema NewPet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=2 aria-selected=false data-i=14 data-key="e:schemas:schema Owner" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=2 aria-selected=false data-i=15 data-key="e:schemas:schema Pet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.av-sb-empty hidden>Nothing here</>
+## step 1: close a folder
+<div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
+ <aside.av-outline>
+  <div.av-sb-head>
+   <div.av-sb-bar>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+    <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+    <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+   <div.av-sb-menu role=menu hidden aria-label="View options"></>
+  <div.av-outline-scroll>
+   <div.lb-sc.lb-sc-list>
+    <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-6 aria-label=Entries>
+     <div.av-stack.lb-ly>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+      <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+      <div.av-o-group.av-sb-cur role=treeitem title aria-expanded=false aria-level=1 data-i=6 data-key=f:g:tag:owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
+      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=7 data-key=f:schemas style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(6)</></></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Category" aria-level=2 aria-selected=false data-i=8 data-key="e:schemas:schema Category" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Category</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=9 data-key="e:schemas:schema Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=2 aria-selected=false data-i=10 data-key="e:schemas:schema Kind" style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=2 aria-selected=false data-i=11 data-key="e:schemas:schema NewPet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=2 aria-selected=false data-i=12 data-key="e:schemas:schema Owner" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=2 aria-selected=false data-i=13 data-key="e:schemas:schema Pet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.av-sb-empty hidden>Nothing here</>
+-- focus <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-6 aria-label=Entries>

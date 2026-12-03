@@ -1,0 +1,1 @@
+{ "title": "File-level feature changed", "notes": "edition 2023: one line at the top of the file (option features.field_presence = IMPLICIT) changes the presence of every field in it, without touching any field declaration.", "covers": ["file-level features", "features.field_presence"], "labels": ["v1", "v2"] }

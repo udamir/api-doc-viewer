@@ -1,0 +1,49 @@
+// The media API, edition 2024 kitchen sink.
+edition = "2024";
+
+package media.v1;
+
+import "types.proto";
+import "google/protobuf/cpp_features.proto";
+import option "annotations.proto";
+
+// Edition 2024 feature with no 2023 equivalent: symbols are local unless exported.
+option features.default_symbol_visibility = LOCAL_ALL;
+option java_package = "com.example.media.v1";
+
+// A video. Exported, because the file default is LOCAL_ALL.
+export message Video {
+  option (media.annotations.owner_team) = "video-platform";
+
+  string id = 1 [features.field_presence = LEGACY_REQUIRED];
+  string title = 2;
+  media.types.Duration length = 3;
+  media.types.Codec codec = 4;
+  media.types.Holder.Visible ref = 5;
+  string uploader_email = 6 [(media.annotations.redact) = "email"];
+  string description = 7 [features.(pb.cpp).string_type = CORD];
+  repeated string tags = 8;
+  int32 views = 9 [features.field_presence = IMPLICIT];
+  reserved 20;
+  reserved draft_title;
+}
+
+// Local to this file.
+local message Thumbnail {
+  bytes jpeg = 1;
+}
+
+export message GetVideoRequest {
+  string id = 1;
+}
+
+export enum Visibility {
+  VISIBILITY_UNSPECIFIED = 0;
+  VISIBILITY_PUBLIC = 1;
+  VISIBILITY_PRIVATE = 2;
+}
+
+service Videos {
+  rpc GetVideo(GetVideoRequest) returns (Video);
+  rpc StreamVideo(GetVideoRequest) returns (stream Video);
+}

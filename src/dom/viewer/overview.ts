@@ -1,0 +1,205 @@
+// The overview page of a loaded document: its head (title, version, description and stats; a comparison's totals per
+// severity and its issues) and the endpoints table (./overview-table.ts) whose rows this module computes: the
+// sidebar's folders as group rows, every entry a row (name, method, path, query parameters, description, its changes),
+// an entry opened to its changes (and its whole description) as rows under it.
+import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
+import { markdownToHtml } from '../../core/markdown'
+import type { ChangeGroup, DiffSummary, DiffType, FormatId, Outline } from '../../core/types'
+import { FORMAT_LABEL } from '../../formats/registry'
+import type { EntryFacts } from '../../worker/facts'
+import { esc } from '../html'
+import { type Filtered, type FNode, type Leaf, methodRank } from '../sidebar-tree'
+import { distinctOf } from './filters'
+
+/** comparison issues listed */
+const ISSUES_MAX = 20
+/** a description longer than this (characters) has a row of its own when its entry is opened */
+export const SHORT_DESCRIPTION = 110
+
+export interface OverviewHeadInput {
+  format: FormatId
+  outline: Outline
+  /** a comparison (undefined: documentation) */
+  summary?: DiffSummary
+  /** the version label of the mode drawn (`before → after`, a side's label; none for one document) */
+  label?: string
+  convertMs?: number
+}
+
+/** the head of the overview: what the document is, its stats, or a comparison's totals and issues */
+export function overviewHeadHtml(v: OverviewHeadInput): string {
+  const o = v.outline
+  const idx = v.summary
+  let html = `<div class="av-ov-kicker">${esc(FORMAT_LABEL[v.format])}${o.specVersion ? ` · ${esc(o.specVersion)}` : ''}</div><h1>${esc(o.title)}</h1>`
+  // the version label as the host gave it (the document's own version is not shown as one)
+  if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
+  if (!idx) {
+    if (o.description) html += `<div class="av-md av-ov-desc">${markdownToHtml(o.description)}</div>`
+    html += `<div class="av-ov-stats">${o.stats.map((s) => `<div class="av-ov-stat"><b>${s.value}</b><span>${esc(s.label)}</span></div>`).join('')}</div>`
+    return html
+  }
+  const t = idx.totals
+  // each change once (a change in a shared or recursive type, reported at every usage, counts once)
+  const u = idx.totalsDeduped
+  // no counter for a change type the comparison does not have
+  const stats = DIFF_TYPES.map((d, i) =>
+    u[i]
+      ? `<div class="av-ov-stat"${u[i] !== t[i] ? ` title="${t[i]} with repeated usages"` : ''}><b><span class="av-dot av-t-${d}"></span>${u[i]}</b><span>${DIFF_LABEL[d]}</span></div>`
+      : '',
+  ).join('')
+  html += stats ? `<div class="av-ov-stats">${stats}</div>` : '<div class="av-ov-none">No changes</div>'
+  html += `<div class="av-ov-meta">${idx.stats.diffs} diffs · ${idx.stats.marks} marks in the merged document · compare ${idx.stats.compareMs.toFixed(0)} ms · index ${idx.stats.indexMs.toFixed(0)} ms${v.convertMs ? ` · convert ${v.convertMs.toFixed(0)} ms` : ''}${idx.stats.unresolved ? ` · ${idx.stats.unresolved} diff(s) not located` : ''}</div>`
+  if (idx.errors.length)
+    html += `<div class="av-ov-errors"><b>${idx.errors.length} comparison issue(s)</b><ul>${idx.errors
+      .slice(0, ISSUES_MAX)
+      .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
+      .join('')}</ul></div>`
+  return html
+}
+
+// ------------------------------------------------------------------------------------------------ the table's rows
+
+export interface TableInput {
+  /** the sidebar's tree under its change filters (its search left out) */
+  filtered: Filtered
+  /** a comparison: a column of changes, entries open to their changes */
+  diff: boolean
+  /** the keys of the entry rows opened */
+  open: ReadonlySet<string>
+  /** the change lists received so far, by entry */
+  changes: ReadonlyMap<string, ChangeGroup[]>
+  /** the entries' descriptions and query parameters, once received */
+  facts?: ReadonlyMap<string, EntryFacts>
+  /** the change types listed (the viewer's filters) */
+  types: ReadonlySet<DiffType>
+  /** the entries of each folder sorted by a column (default: the sidebar's order) */
+  sort?: TableSort
+}
+
+/** the columns the table sorts by (`changes`: a comparison's, by the most severe change) */
+export type SortColumn = 'name' | 'method' | 'path' | 'query' | 'changes'
+export interface TableSort {
+  col: SortColumn
+  dir: 'asc' | 'desc'
+}
+
+const text = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })
+
+/**
+ * The order of a column, ascending: names and paths alphabetically, methods as a path item lists them, query by how
+ * many parameters (then their names), changes from the most severe (added and removed by their severity, unchanged
+ * last, then by how many changes).
+ */
+export function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 'types'>): (a: Leaf, b: Leaf) => number {
+  switch (col) {
+    case 'name':
+      return (a, b) => text(a.e.title, b.e.title)
+    case 'method':
+      return (a, b) => methodRank(a) - methodRank(b) || text(a.badge, b.badge)
+    case 'path':
+      return (a, b) => text(a.path, b.path)
+    case 'query': {
+      const q = (l: Leaf) => t.facts?.get(l.id)?.q ?? []
+      return (a, b) =>
+        q(a).length - q(b).length ||
+        text(
+          q(a)
+            .map((x) => x[0])
+            .join(','),
+          q(b)
+            .map((x) => x[0])
+            .join(','),
+        )
+    }
+    case 'changes': {
+      const rank = (l: Leaf) => {
+        if (l.status === 'unchanged') return DIFF_TYPES.length + 1
+        const top = topType(l.summary ? distinctOf(l.summary) : undefined, t.types)
+        return top ? DIFF_TYPES.indexOf(top) : DIFF_TYPES.length
+      }
+      const n = (l: Leaf) => (l.summary ? distinctOf(l.summary) : []).reduce((s, c, i) => s + (t.types.has(DIFF_TYPES[i]!) ? c : 0), 0)
+      return (a, b) => rank(a) - rank(b) || n(b) - n(a)
+    }
+  }
+}
+
+/** a folder's entries in the order asked (a stable sort: equal ones keep the sidebar's order) */
+export function sortedLeaves(leaves: readonly Leaf[], t: Pick<TableInput, 'facts' | 'types' | 'sort'>): readonly Leaf[] {
+  if (!t.sort) return leaves
+  const cmp = sortKeyCompare(t.sort.col, t)
+  const sign = t.sort.dir === 'asc' ? 1 : -1
+  return leaves
+    .map((l, i) => ({ l, i }))
+    .sort((a, b) => sign * cmp(a.l, b.l) || a.i - b.i)
+    .map((x) => x.l)
+}
+
+export type TableRow =
+  | { k: 'head'; key: string }
+  | { k: 'cols'; key: string }
+  | { k: 'group'; key: string; n: FNode; depth: number }
+  | { k: 'entry'; key: string; l: Leaf; depth: number; open: boolean; expandable: boolean }
+  | { k: 'desc'; key: string; l: Leaf; depth: number; text: string; parent: string }
+  | { k: 'change'; key: string; l: Leaf; depth: number; g: ChangeGroup; parent: string }
+  | { k: 'note'; key: string; depth: number; text: string; parent?: string }
+
+/** whether an entry row opens: a comparison's entry with changes, or a description longer than its cell shows */
+export function expandable(l: Leaf, diff: boolean, facts?: ReadonlyMap<string, EntryFacts>): boolean {
+  if (diff && l.status !== 'unchanged') return true
+  const f = facts?.get(l.id)
+  return !!f?.d && (!!f.more || f.d.length > SHORT_DESCRIPTION)
+}
+
+/**
+ * The rows of the endpoints table: the document's head, the column headers, then the folders of the sidebar's tree
+ * as group rows (in its order, sub-folders first) with their entries; an opened entry has its whole description and
+ * its changes (of the types listed) under it. Entries outside any folder come last.
+ */
+export function tableRows(t: TableInput): TableRow[] {
+  const rows: TableRow[] = [
+    { k: 'head', key: 'head' },
+    { k: 'cols', key: 'cols' },
+  ]
+  const entry = (l: Leaf, depth: number, folder: string) => {
+    const key = `e:${folder}:${l.id}`
+    const can = expandable(l, t.diff, t.facts)
+    const open = can && t.open.has(key)
+    rows.push({ k: 'entry', key, l, depth, open, expandable: can })
+    if (!open) return
+    const f = t.facts?.get(l.id)
+    if (f?.d && (f.more || f.d.length > SHORT_DESCRIPTION))
+      rows.push({ k: 'desc', key: `${key}|d`, l, depth: depth + 1, text: f.more ? `${f.d}…` : f.d, parent: key })
+    if (!t.diff || l.status === 'unchanged') return
+    const list = t.changes.get(l.id)
+    if (!list) {
+      rows.push({ k: 'note', key: `${key}|wait`, depth: depth + 1, text: 'Loading changes…', parent: key })
+      return
+    }
+    const shown = list.filter((g) => t.types.has(g.type))
+    for (const g of shown) rows.push({ k: 'change', key: `${key}|${g.key}`, l, depth: depth + 1, g, parent: key })
+    if (!shown.length)
+      rows.push({
+        k: 'note',
+        key: `${key}|none`,
+        depth: depth + 1,
+        text: list.length ? 'No changes of the types shown' : 'No change records',
+        parent: key,
+      })
+  }
+  const walk = (ns: FNode[], depth: number) => {
+    for (const n of ns) {
+      rows.push({ k: 'group', key: `g:${n.f.id}`, n, depth })
+      walk(n.folders, depth + 1)
+      for (const l of sortedLeaves(n.leaves, t)) entry(l, depth + 1, n.f.id)
+    }
+  }
+  walk(t.filtered.roots, 0)
+  for (const l of sortedLeaves(t.filtered.loose, t)) entry(l, 0, '')
+  if (rows.length === 2)
+    rows.push({ k: 'note', key: 'empty', depth: 0, text: t.diff ? 'No differences under the filters.' : 'Nothing listed.' })
+  return rows
+}
+
+/** a path with its parameters marked (`/pets/{petId}`, `orders.{id}`, `:id`) */
+export const pathHtml = (path: string): string =>
+  esc(path).replace(/\{[^}]*\}|(?<=\/):[A-Za-z_][\w-]*/g, (m) => `<span class="av-ovt-param">${m}</span>`)

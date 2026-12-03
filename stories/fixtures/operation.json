@@ -1,0 +1,15 @@
+{
+ "title": "Operation in context",
+ "dsl": "=_0 m:PUT | n:/pets/{petId}\n=_1 h:Summary | x:Replace a pet\n=_1 q:Replaces every field of the pet. Fields you leave out are cleared.\n=_1 h:Operation | c:replacePet\n=_1 h:Tags | v:Pets\n~b1 h:Access | x:OAuth 2 with | c:pets:write | +c:pets:admin\nS_0 Path :: 1 parameter\n>n0 -n:id | +n:petId | t:string <UUID> | P:Required\nS_0 Header :: 1 parameter\n+b0 n:If-Match | t:string | P:Required\n+_1 q:ETag from the last read. The request fails if the pet changed since.\nS_0 Request body :: application/json · required\n=_0 n:name | t:string | P:Required\n~b1 h:Length | e:≥ 1 | -e:≤ 60 | +e:≤ 40\n=_0 n:species | t:string | P:Required\n~n1 h:Allowed | e:dog | e:cat | e:bird | +e:reptile\n>b0 -n:customer | +n:ownerId | t:string <UUID>\n-b0 n:tag | t:string\n-_1 h:Length | e:≤ 20\n+n0 z:▾ | n:microchip | t:object\n+_1 n:code | t:string | P:Required\n+_2 h:Pattern | c:^\\d{15}$\n+_1 n:implantedAt | t:string <date>\n~r0 z:▾ | n:adoptionFee | t:one of | -t:2 | +t:3\n=_1 V:Free | v:Fixed | +v:Donation\n[ 0\n._1 2 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:free\n]\n[ 1\n._1 3 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:fixed\n#_1 n:amount | t:number | P:Required\n]\n[ 2\n+_1 n:kind | t:string | P:Required\n+_2 h:Always | c:donation\n+_1 n:suggestedAmount | t:number\n]\n=_0 n:vaccinated | t:yes / no\n=_1 h:Default | c:false\nR=_ 200 OK :: Pet replaced\n=_0 z:▾ | t:Headers\n+n1 n:ETag | t:string | P:Always sent\n=_0 z:▾ | t:Body | c:application/json | l:Pet\n~b1 n:id | -t:integer | +t:string <UUID> | i:Response only\n._1 5 fields\n#_1 n:name | t:string | P:Required\n#_1 n:species | t:string | P:Required\n#_1 n:ownerId | t:string <UUID>\n#_1 n:microchip | t:object\n#_1 n:vaccinated | t:yes / no\n~n1 n:updatedAt | t:string <date and time> | +P:Required\nR-b 202 Accepted :: Queued for processing\n-_0 o:No body\nR+r 412 Precondition Failed :: The pet changed since you read it\n+_0 z:▾ | t:Body | c:application/problem+json | l:Problem\n+_1 n:title | t:string | P:Required\n+_1 n:status | t:integer | P:Required\nR=_ 404 Not Found :: No pet with this id\n=_0 z:▾ | t:Body | c:application/problem+json | l:Problem\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required",
+ "examples": [
+  {
+   "title": "Request example",
+   "text": "PUT /pets/7c0e9a2e-…\nIf-Match: \"a1f3\"\n\n{\n  \"name\": \"Rex\",\n  \"species\": \"dog\",\n  \"ownerId\": \"1b9d6bcd-…\",\n  \"microchip\": {\n    \"code\": \"985112003456789\",\n    \"implantedAt\": \"2023-02-11\"\n  },\n  \"adoptionFee\": { \"kind\": \"free\" },\n  \"vaccinated\": true\n}"
+  },
+  {
+   "title": "200 OK",
+   "text": "ETag: \"b7c2\"\n\n{\n  \"id\": \"7c0e9a2e-…\",\n  \"name\": \"Rex\",\n  \"updatedAt\": \"2026-11-27T10:04:00Z\"\n}"
+  }
+ ],
+ "exampleDiff": "  {\n    \"name\": \"Rex\",\n    \"species\": \"dog\",\n-   \"customer\": \"1b9d6bcd-…\",\n-   \"tag\": \"good boy\",\n+   \"ownerId\": \"1b9d6bcd-…\",\n+   \"microchip\": { \"code\": \"985112003456789\" },\n    \"adoptionFee\": { \"kind\": \"free\" },\n    \"vaccinated\": true\n  }"
+}

@@ -1,0 +1,118 @@
+asyncapi: 2.0.0
+info:
+  title: Shop events
+  version: 1.0.0
+servers:
+  production:
+    url: broker.example.com:9092
+    protocol: kafka
+    security:
+      - cert: []
+channels:
+  orders/created:
+    publish:
+      operationId: onOrderCreated
+      summary: Order created
+      tags:
+        - name: orders
+      message:
+        $ref: '#/components/messages/OrderCreated'
+  orders/{orderId}/shipped:
+    parameters:
+      orderId:
+        description: The order.
+        schema:
+          type: string
+    subscribe:
+      operationId: sendOrderShipped
+      summary: Order shipped
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [shipping]
+      message:
+        $ref: '#/components/messages/OrderShipped'
+  orders/archived:
+    subscribe:
+      operationId: archiveOrder
+      summary: Archive an order
+      message:
+        payload:
+          type: object
+          properties:
+            orderId:
+              type: string
+  orders/events:
+    publish:
+      operationId: onOrderEvent
+      summary: Any order event
+      message:
+        oneOf:
+          - $ref: '#/components/messages/OrderCreated'
+          - $ref: '#/components/messages/OrderCancelled'
+  orders/avro:
+    publish:
+      operationId: onOrderAvro
+      summary: Order created, Avro
+      message:
+        $ref: '#/components/messages/OrderAvro'
+components:
+  messages:
+    OrderCreated:
+      contentType: application/json
+      correlationId:
+        location: $message.header#/correlationId
+      headers:
+        type: object
+        properties:
+          traceId:
+            type: string
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderShipped:
+      payload:
+        type: object
+        required: [orderId]
+        properties:
+          orderId:
+            type: string
+          carrier:
+            type: string
+            enum: [dhl, ups]
+    OrderCancelled:
+      payload:
+        type: object
+        properties:
+          orderId:
+            type: string
+          reason:
+            type: string
+    OrderAvro:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      payload:
+        type: record
+        name: Order
+        namespace: com.shop
+        fields:
+          - name: orderId
+            type: string
+          - name: total
+            type: float
+  schemas:
+    Order:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: string
+        total:
+          type: number
+        legacyId:
+          type: integer
+        status:
+          type: string
+          enum: [open, paid]
+  securitySchemes:
+    cert:
+      type: X509

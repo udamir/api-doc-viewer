@@ -1,0 +1,108 @@
+"A library API with digital lending."
+schema {
+  query: Query
+  mutation: LibraryMutation
+}
+
+"Who may read a member."
+directive @auth(requires: Role = READER) on FIELD_DEFINITION | OBJECT
+
+"A label for tooling."
+directive @tag(name: String!, note: String) repeatable on FIELD_DEFINITION | OBJECT | ENUM_VALUE
+
+scalar DateTime @specifiedBy(url: "https://example.com/datetime-v2")
+
+enum Role {
+  READER
+  LIBRARIAN
+  ADMIN
+}
+
+enum Format {
+  PRINT
+  EBOOK
+  AUDIO @deprecated(reason: "Use `EBOOK`.")
+  PODCAST @tag(name: "new")
+}
+
+interface Node {
+  id: ID!
+}
+
+interface Resource implements Node {
+  id: ID!
+  url: String!
+}
+
+type Author implements Node {
+  id: ID!
+  name: String!
+  "A short biography, in Markdown."
+  bio: String
+  books(first: Int = 10, after: String): [Book!]!
+}
+
+type Book implements Node & Resource @tag(name: "catalog") @tag(name: "lending") {
+  id: ID!
+  url: String!
+  title: String
+  subtitle: String!
+  format: Format!
+  author: Author
+  tags: [String]
+  ratings: [Int!]!
+  cover(width: Int = 300, height: Int, size: String!, scale: Float! = 1.0): String
+  pages: Int @deprecated(reason: "Use `pageCount` (counted without covers).")
+  pageCount: Int
+  isbn: String
+  price: Float
+  shelf: String @tag(name: "internal", note: "not public")
+  publishedAt: DateTime
+  identifiers: [String!]!
+}
+
+type Magazine implements Node {
+  id: ID!
+  issue: Int!
+}
+
+interface Owner {
+  id: ID!
+  name: String
+}
+
+type Shelf {
+  code: String!
+  books: [Book!]!
+}
+
+union SearchResult = Book | Author | Shelf
+
+input BookFilter {
+  titleContains: String
+  format: Format
+  minPages: Int = 10
+  language: String!
+  available: Boolean
+}
+
+input AddBookInput {
+  title: String!
+  authorId: ID!
+  format: Format = PRINT
+}
+
+type Query {
+  "Books in the catalog, newest first."
+  books(filter: BookFilter, first: Int! = 20, language: String!): [Book!]!
+  book(id: ID): Book!
+  author(id: ID!): Author
+  search(text: String!): [SearchResult!]!
+  owner: Owner
+  shelves: [Shelf!]!
+}
+
+type LibraryMutation {
+  addBook(input: AddBookInput!): Book!
+  removeBook(id: ID!): Boolean!
+}

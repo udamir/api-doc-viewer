@@ -1,0 +1,371 @@
+/**
+ * The embedded shell: what one JSON pointer addresses — the whole document stacked,
+ * an entry (an operation, a schema, a type, a message, an rpc, a file), or any node's subtree — drawn as lines only:
+ * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
+ * is an entry of the document is a `link` event for the host.
+ */
+import type { ApiInput, EntryRef } from '../core/types'
+import type { ViewMode } from '../lines/model'
+import type { ScrollOption } from '../lines/minimap'
+import type { LinesViewOptions } from '../lines/view'
+import { createSession, type Mode, type Resolution, type Session } from '../session/session'
+import { createExamples, type ExamplesBlock } from './examples'
+import { esc } from './html'
+import type { ExamplesAt, Layout, Theme } from './viewer/context'
+import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
+import { EntryStack } from './stack'
+import { LinesView } from '../lines/view'
+import { AUTO_MAX, type ScrollHeight, StaticScroller } from '../lines/scroller'
+
+export interface EmbedOptions {
+  /** a session to draw (shared: not destroyed with the embed); else the embed makes its own */
+  session?: Session
+  source?: ApiInput
+  compare?: { before: ApiInput; after: ApiInput; labels?: [string, string] }
+  /** its own session: in a Web Worker (default true) */
+  worker?: boolean
+  /** what to show: '' or '#' the whole document stacked; an entry's or any node's pointer (#/paths/~1pets/get) */
+  pointer: string
+  /** documentation of a side, or the changes (default: changes for a comparison, else the document) */
+  mode?: Mode
+  /** changes: side by side or inline */
+  layout?: Layout
+  theme?: Theme
+  /** changes: unchanged lines behind folds (default true) */
+  hideUnchanged?: boolean
+  /** examples as the viewer style says (default), in the lines, or in a panel beside them */
+  examples?: ExamplesAt
+  /** the whole document's stack: entries open at the start */
+  expand?: 'none' | 'all' | 'first'
+  /** only what a client calls in the whole document's stack */
+  hideSchemas?: boolean
+  /** the whole document's stack: the widest its content is, centred (px or a CSS length; default the whole width) */
+  stackMaxWidth?: number | string
+  /**
+   * the scrollbar beside the lines: 'standard' a thin scrollbar with ticks for the changes and problems, 'preview' a
+   * miniature of the lines with the changes highlighted (no ticks), 'none' no bar; `{ mode, width, markers }`.
+   * 'style' (the default): as the page-wide viewer style's `scroll` says, else 'standard'. Changed later with
+   * `setScroll`.
+   */
+  scroll?: ScrollOption
+  /**
+   * 'auto' (default): the embed is as tall as its lines up to `maxHeight`, then they scroll (it fits an auto-height
+   * parent, a page's flow). 'fill': it fills its host, which must give it a height.
+   */
+  height?: ScrollHeight
+  /** 'auto': the largest height of the lines, px or a CSS length ('80vh', '30rem'; 'none': no limit); default '80vh' */
+  maxHeight?: number | string
+}
+
+export interface EmbedEvents {
+  /** the pointer was resolved and its lines are on the way */
+  ready: { resolution: Resolution }
+  /** a type name that is an entry of the document was clicked */
+  link: { pointer: string; entry: string; text: string }
+  error: { kind: string; message: string }
+}
+
+export interface Embed {
+  readonly session: Session
+  readonly resolution: Resolution | undefined
+  setPointer(pointer: string): Promise<Resolution | undefined>
+  setMode(mode: Mode): void
+  setLayout(layout: Layout): void
+  setTheme(theme: Theme): void
+  /** the scrollbar: 'standard', 'preview', 'none' or 'style' (or with its width and ticks); the position stays */
+  setScroll(scroll: ScrollOption): void
+  expandAll(): void
+  collapseAll(): void
+  on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
+  destroy(): void
+}
+
+/** entry kinds a type name can link to */
+const LINKABLE = new Set(['schema', 'type', 'message', 'messages', 'enums'])
+
+export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
+  const listeners = new Map<string, Set<(e: any) => void>>()
+  const emit = <E extends keyof EmbedEvents>(e: E, v: EmbedEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
+  const own = !options.session
+  const session = options.session ?? createSession(undefined, { worker: options.worker })
+  let pointer = options.pointer
+  let mode: Mode | undefined = options.mode
+  let layout: Layout = options.layout ?? 'side-by-side'
+  let theme: Theme = options.theme ?? 'system'
+  const hideUnchanged = options.hideUnchanged ?? true
+  const examples: ExamplesAt = options.examples ?? 'style'
+  let resolution: Resolution | undefined
+  let seq = 0
+  const size = { height: options.height ?? 'auto', maxHeight: options.maxHeight ?? AUTO_MAX } as const
+
+  host.classList.add('av-root', 'av-embed')
+  if (size.height === 'auto') host.classList.add('av-embed-auto')
+  // the lines (or the stack) scroll themselves: as tall as they are up to a maximum ('auto'), or as the host ('fill')
+  host.innerHTML = '<div class="av-embed-body"><div class="av-embed-in"></div></div>'
+  const body = host.querySelector<HTMLElement>('.av-embed-body')!
+  const inner = host.querySelector<HTMLElement>('.av-embed-in')!
+
+  const media = window.matchMedia('(prefers-color-scheme: dark)')
+  const themeOf = (): 'light' | 'dark' => (theme === 'system' ? (media.matches ? 'dark' : 'light') : theme)
+  const applyTheme = () => {
+    host.dataset.theme = themeOf()
+  }
+  media.addEventListener('change', applyTheme)
+  applyTheme()
+
+  const currentMode = (): Mode => {
+    const m = mode ?? session.defaultMode()
+    return m !== 'after' && !session.info?.diff ? 'after' : m
+  }
+  const view = (): ViewMode => (currentMode() === 'diff' ? layout : 'docs')
+  let scroll: ScrollOption = options.scroll ?? 'style'
+  const cycleState = new Map<string, Set<string>>()
+  const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => ({
+    view: view(),
+    labels: session.info?.labels ?? ['before', 'after'],
+    theme: themeOf(),
+    showUnchanged: !hideUnchanged,
+    ...(examples === 'panel' ? { examples: 'external' as const } : examples === 'inline' ? { examples: 'inline' as const } : {}),
+    scroll,
+    // the embed's own default when neither its option nor the page-wide style sets one
+    scrollDefault: 'standard',
+  })
+  const paneHost: EntryPaneHost = {
+    session,
+    mode: currentMode,
+    lines: lineOptions,
+    opened(id) {
+      const k = `${currentMode()}|${id}`
+      let s = cycleState.get(k)
+      if (!s) cycleState.set(k, (s = new Set()))
+      return s
+    },
+    hideSchemas: options.hideSchemas,
+    size,
+    grouping: () => '',
+    onError: (message) => emit('error', { kind: 'lines', message }),
+  }
+  const pane = new EntryPane(paneHost, inner)
+  let stack: EntryStack | undefined
+  let nodeView: LinesView | undefined
+  let exBlock: ExamplesBlock | undefined
+  let exEl: HTMLElement | undefined
+  let exSc: StaticScroller | undefined
+
+  function clear(): void {
+    pane.close()
+    stack?.destroy()
+    stack = undefined
+    nodeView?.destroy()
+    nodeView = undefined
+    inner.innerHTML = ''
+  }
+
+  function message(text: string): void {
+    clear()
+    inner.innerHTML = `<div class="av-embed-msg">${esc(text)}</div>`
+  }
+
+  function examplesFor(entry: string | undefined): void {
+    if (examples !== 'panel') return
+    // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it. A
+    // comparison has none: its examples are in the lines, each side in its column
+    if (stack || currentMode() === 'diff') {
+      exSc?.destroy()
+      exEl?.remove()
+      exBlock?.destroy()
+      exBlock = exSc = exEl = undefined
+      host.classList.remove('av-ex-panel')
+      return
+    }
+    if (!exBlock) {
+      exEl = document.createElement('aside')
+      exEl.className = 'av-expane'
+      body.appendChild(exEl)
+      exSc = new StaticScroller(exEl, { label: 'Examples' })
+      host.classList.add('av-ex-panel')
+      exBlock = createExamples(exSc.el, { session, theme: themeOf() })
+    }
+    void exBlock.show(entry, currentMode())
+  }
+
+  async function draw(): Promise<Resolution | undefined> {
+    const my = ++seq
+    const info = session.info
+    host.classList.toggle('av-diff', currentMode() === 'diff')
+    host.classList.toggle('av-inline', layout === 'inline')
+    if (!info) {
+      clear()
+      return undefined
+    }
+    let r: Resolution
+    try {
+      r = await session.resolve(pointer, currentMode())
+    } catch (e) {
+      if (my !== seq) return undefined
+      message(String((e as Error)?.message ?? e))
+      emit('error', { kind: 'resolve', message: String((e as Error)?.message ?? e) })
+      return undefined
+    }
+    if (my !== seq) return undefined
+    resolution = r
+    clear()
+    const current = () => my === seq && !!session.info
+    if (r.kind === 'missing') {
+      message(`Nothing at ${r.pointer || '#'}.`)
+      emit('error', { kind: 'missing', message: `nothing at ${r.pointer}` })
+      return r
+    }
+    emit('ready', { resolution: r })
+    if (r.kind === 'document') {
+      const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode())), options.expand)
+      if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
+      // examples 'panel': the stack's column in each open entry (the lines of one entry keep the column beside them)
+      if (examples === 'panel') so.lines = () => ({ ...lineOptions(), examples: 'panel' })
+      stack = new EntryStack(inner, so)
+      examplesFor(undefined)
+      return r
+    }
+    if (r.kind === 'node') {
+      const e: EntryRef = { id: r.entry, kind: 'node', title: r.title, pointer: r.pointer }
+      nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size })
+      examplesFor(r.entry)
+      return r
+    }
+    const e = session.entry(r.entry, currentMode())
+    if (!e) {
+      message(`No entry ${r.entry}.`)
+      return r
+    }
+    examplesFor(e.id)
+    try {
+      await pane.open(e, current)
+    } catch (err) {
+      if (current()) {
+        message(String((err as Error)?.message ?? err))
+        emit('error', { kind: 'lines', message: String((err as Error)?.message ?? err) })
+      }
+    }
+    return r
+  }
+
+  // ---- links: a type name that names an entry of the document
+  function linkOf(el: Element): { pointer: string; entry: string; text: string } | undefined {
+    const raw = el.textContent?.trim()
+    // a type label names the entry; a type (`array[Pet]`) names it in brackets
+    const text = el.classList.contains('lb-tk-t') ? raw?.match(/\[([^\]]+)\]$/)?.[1] : raw
+    const o = session.outline(currentMode())
+    if (!text || !o) return undefined
+    let hit: EntryRef | undefined
+    for (const e of o.entries.values()) {
+      if (!LINKABLE.has(e.kind)) continue
+      if (e.title === text || e.subtitle === text) {
+        hit = e
+        break
+      }
+    }
+    if (!hit) return undefined
+    // the entry drawn links nowhere
+    if (resolution?.kind === 'entry' && resolution.entry === hit.id) return undefined
+    return { pointer: `#${hit.pointer}`, entry: hit.id, text }
+  }
+  const LINK = '.lb-tk-l, .lb-tk-t'
+  const onOver = (ev: MouseEvent) => {
+    const el = (ev.target as HTMLElement).closest?.(LINK)
+    if (el && !el.classList.contains('av-link') && linkOf(el)) el.classList.add('av-link')
+  }
+  const onClick = (ev: MouseEvent) => {
+    const el = (ev.target as HTMLElement).closest?.(LINK)
+    if (!el) return
+    const l = linkOf(el)
+    if (l) emit('link', l)
+  }
+  inner.addEventListener('mouseover', onOver)
+  inner.addEventListener('click', onClick)
+
+  const offSession = [
+    session.on('ready', () => {
+      cycleState.clear()
+      void draw()
+    }),
+    session.on('error', (e) => {
+      message(`${e.kind}: ${e.message}`)
+      emit('error', e)
+    }),
+    session.on('destroy', () => clear()),
+  ]
+
+  const api: Embed = {
+    session,
+    get resolution() {
+      return resolution
+    },
+    setPointer(p) {
+      pointer = p
+      return draw()
+    },
+    setMode(m) {
+      mode = m
+      void draw()
+    },
+    setLayout(l) {
+      layout = l
+      host.classList.toggle('av-inline', layout === 'inline')
+      const patch = { view: view() }
+      pane.update(patch)
+      stack?.update(patch)
+      nodeView?.update(patch)
+    },
+    setTheme(t) {
+      theme = t
+      applyTheme()
+      const patch = { theme: themeOf() }
+      pane.update(patch)
+      stack?.update(patch)
+      nodeView?.update(patch)
+      exBlock?.setTheme(themeOf())
+    },
+    setScroll(s) {
+      scroll = s
+      const patch = { scroll }
+      pane.update(patch)
+      stack?.update(patch)
+      nodeView?.update(patch)
+    },
+    expandAll() {
+      if (stack) return stack.expandAll()
+      if (nodeView) return nodeView.expandAll()
+      pane.expandAll()
+    },
+    collapseAll() {
+      if (stack) return stack.collapseAll()
+      if (nodeView) return nodeView.collapseAll()
+      pane.collapseAll()
+    },
+    on(event, cb) {
+      if (!listeners.has(event)) listeners.set(event, new Set())
+      listeners.get(event)!.add(cb)
+      return () => listeners.get(event)!.delete(cb)
+    },
+    destroy() {
+      seq++
+      for (const f of offSession) f()
+      inner.removeEventListener('mouseover', onOver)
+      inner.removeEventListener('click', onClick)
+      media.removeEventListener('change', applyTheme)
+      clear()
+      exBlock?.destroy()
+      exSc?.destroy()
+      if (own) session.destroy()
+      host.innerHTML = ''
+      host.classList.remove('av-root', 'av-embed', 'av-embed-auto', 'av-diff', 'av-inline', 'av-ex-panel')
+      delete host.dataset.theme
+      listeners.clear()
+    },
+  }
+
+  if (options.compare) void session.load({ ...options.compare }).catch(() => undefined)
+  else if (options.source) void session.load(options.source).catch(() => undefined)
+  else if (session.info) void draw()
+  return api
+}

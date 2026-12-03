@@ -1,0 +1,60 @@
+{
+ "family": "protobuf",
+ "version": "editions-2023",
+ "name": "file-features",
+ "title": "File-level feature changed",
+ "notes": "edition 2023: one line at the top of the file (option features.field_presence = IMPLICIT) changes the presence of every field in it, without touching any field declaration.",
+ "covers": [
+  "file-level features",
+  "features.field_presence"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 2,
+ "docs": [
+  {
+   "title": "FILE settings.proto",
+   "note": "settings.v1",
+   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1",
+   "source": "edition = \"2023\";\n\npackage settings.v1;\n\n// File-level feature: every field below loses presence.\noption features.field_presence = IMPLICIT;\n\nmessage Settings {\n  string theme = 1;\n  int32 font_size = 2;\n  bool dark_mode = 3;\n}",
+   "stack": [
+    {
+     "id": "messages:settings.v1.Settings",
+     "kind": "messages",
+     "title": "Settings",
+     "subtitle": "settings.v1.Settings",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:yes / no"
+    }
+   ]
+  },
+  {
+   "title": "MSG Settings",
+   "note": "settings.v1.Settings",
+   "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:yes / no",
+   "source": "message Settings {\n  string theme = 1;\n  int32 font_size = 2;\n  bool dark_mode = 3;\n}"
+  }
+ ],
+ "changes": [
+  {
+   "title": "FILE settings.proto",
+   "note": "changed · 1 annotation",
+   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1",
+   "source": "annotation · [Added] option `features.field_presence = IMPLICIT` to file `settings.proto`"
+  },
+  {
+   "title": "MSG Settings",
+   "note": "changed · 3 risky",
+   "dsl": "=_0 l:Settings\n~r1 o:#1 | n:theme | t:string | -p:may be unset\n~r1 o:#2 | n:font_size | t:integer <32-bit> | -p:may be unset\n~r1 o:#3 | n:dark_mode | t:yes / no | -p:may be unset",
+   "source": "risky · [Removed] explicit presence from field `theme` (1) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)\nrisky · [Removed] explicit presence from field `font_size` (2) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)\nrisky · [Removed] explicit presence from field `dark_mode` (3) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)"
+  }
+ ],
+ "format": "Protobuf"
+}

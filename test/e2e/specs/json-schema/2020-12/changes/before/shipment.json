@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/shipment.json",
+  "title": "Shipment",
+  "type": "object",
+  "required": ["id"],
+  "properties": { "id": { "type": "string" }, "route": { "$ref": "#/$defs/Route" } },
+  "$defs": {
+    "Route": {
+      "type": "object",
+      "required": ["origin"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/Point", "description": "Start." },
+        "stops": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/Point" } },
+        "carrier": { "$ref": "#/$defs/Road" }
+      }
+    },
+    "Point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number", "title": "latitude" }, { "type": "number", "title": "longitude" }]
+    },
+    "Reading": {
+      "type": "array",
+      "prefixItems": [{ "type": "string", "format": "date-time" }],
+      "items": { "type": "number" }
+    },
+    "Tags": { "type": "array", "items": { "type": "string" }, "contains": { "const": "fragile" } },
+    "Tree": {
+      "$dynamicAnchor": "node",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "children": { "type": "array", "items": { "$dynamicRef": "#node" } }
+      }
+    },
+    "Package": {
+      "type": "object",
+      "properties": {
+        "weight": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "hazard": { "type": "string", "enum": ["none", "flammable"], "default": "none" },
+        "insured": { "type": "boolean" },
+        "insuranceId": { "type": "string" },
+        "barcode": { "type": "string" },
+        "manifest": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentSchema": { "type": "array" }
+        }
+      },
+      "if": { "properties": { "hazard": { "const": "flammable" } } },
+      "then": { "required": ["insured"] }
+    },
+    "Carrier": { "oneOf": [{ "$ref": "#/$defs/Road" }, { "$ref": "#/$defs/Air" }] },
+    "Road": { "title": "Road", "type": "object", "properties": { "plate": { "type": "string" } } },
+    "Air": { "title": "Air", "type": "object", "properties": { "flight": { "type": "string" } } },
+    "Sea": { "title": "Sea", "type": "object", "properties": { "vessel": { "type": "string" } } },
+    "Metadata": true
+  }
+}

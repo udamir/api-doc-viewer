@@ -1,0 +1,48 @@
+# createEmbed
+
+```ts
+function createEmbed(host: HTMLElement, options: EmbedOptions): Embed
+```
+
+The embedded shell: the lines of what one JSON pointer addresses, with no outline or entry head. Mode, layout and theme come from the options.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `pointer` | `string` | — | `''` or `#`: the whole document, stacked; an entry's pointer; any node's pointer |
+| `session` | [`Session`](/api/session) | — | a shared session (else its own, from `source` / `compare`, destroyed with the embed) |
+| `source`, `compare`, `worker` | | | as [`createViewer`](/api/) |
+| `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
+| `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
+| `hideUnchanged` | `boolean` | `true` | unchanged lines behind folds |
+| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | `'panel'`: the examples beside the lines (documentation; a comparison draws them in its lines, each side in its column) |
+| `expand`, `hideSchemas` | | | the whole document's stack |
+| `scroll` | `'style' \| 'standard' \| 'preview' \| 'none' \| { mode?, width?, markers? }` | `'style'` | the scrollbar: a thin bar with ticks for the changes and problems, a preview of the lines (no ticks), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'standard'`; `setScroll` changes it |
+| `height` | `'auto' \| 'fill'` | `'auto'` | `'auto'`: as tall as the lines up to `maxHeight`, then they scroll (fits a page's flow and any auto-height parent); `'fill'`: fills the host, which must give it a height |
+| `maxHeight` | `number \| string` | `'80vh'` | `'auto'`: the largest height, px or a CSS length (`'none'`: no limit) |
+| `stackMaxWidth` | `number \| string` | the whole width | the whole document's stack (`pointer: '#'`): the widest its content is, centred (px or a CSS length) |
+
+| Member | Meaning |
+| --- | --- |
+| `session`, `resolution` | the session; what the pointer resolved to |
+| `setPointer(pointer): Promise<Resolution>` | show another pointer |
+| `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
+| `expandAll()`, `collapseAll()` | |
+| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ pointer, entry, text }`, `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
+| `destroy()` | |
+
+The embed scrolls itself: by default it is as tall as its lines up to `maxHeight` and scrolls past it; with `height: 'fill'` its host gives it a height. Either way the lines are drawn as they come into view (see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)). DOM: the host gets `av-root av-embed` (`av-embed-auto` with `height: 'auto'`, `av-diff`, `av-inline`); the lines are in `.av-embed-in`; a message (nothing at the pointer, an error) is `.av-embed-msg`. A type name that is an entry of the document (a schema, a GraphQL type, a message) gets `av-link` on hover and emits `link` on click.
+
+## Pointers
+
+A pointer is an RFC 6901 JSON pointer into the **normalized document** — the document as the viewer reads it, after conversion: `''`, `#`, `/a/b` and `#/a/b` (percent-decoded) are accepted.
+
+| Format | Normalized document | Entries | Nodes |
+| --- | --- | --- | --- |
+| OpenAPI 3.x | the document | `#/paths/~1pets/get`, `#/webhooks/newPet/post`, `#/components/schemas/Pet`, `#/info` (the document entry) | `#/components/schemas/Pet/properties/name`, `#/paths/~1pets/get/responses/200/content/application~1json/schema` |
+| AsyncAPI 2.x / 3.0 | the document | `#/operations/sendLight` (3.0), `#/channels/light/publish` (2.x), `#/components/messages/Light`, `#/components/schemas/Light` | `#/components/messages/Light/payload`, `#/components/schemas/Light/properties/lumens` |
+| GraphQL SDL | GraphApi (gqlapi) | `#/queries/books`, `#/mutations/addBook`, `#/components/objects/Book` (`interfaces`, `inputObjects`, `enums`, `unions`, `scalars`, `directives`) | `#/components/objects/Book/methods/author`, `#/queries/books/args/genre` |
+| Protocol Buffers | ProtoApi (protoapi) | `#/services/shop.v1.Shop/methods/GetOrder`, `#/components/messages/shop.v1.Order`, `#/components/enums/shop.v1.Status`, `#/files/shop~1v1~1shop.proto` | `#/components/messages/shop.v1.Order/properties/items` |
+| JSON Schema | the schema | `#/$defs/Order` (or `definitions`) | `#/$defs/Order/properties/lines`, `#/properties/id` |
+
+Resolution: `''` is the whole document; a pointer equal to an entry's is that entry; any other object, array or boolean schema at the pointer is a node, drawn as a type (its label, its members one step in). In `diff` mode the pointer is looked up in the new version first, then in the old one (a removed entry or node); the node is drawn from the merged document. A node has no change list of its own.

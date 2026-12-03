@@ -1,0 +1,6 @@
+{
+  "title": "Kitchen sink",
+  "notes": "What the September 2025 edition adds, in a small shop schema: @oneOf input objects (as an argument, with a nested input member and a deprecated member), @deprecated on root and nested field arguments and on input fields (with and without a reason), descriptions on directive arguments, input fields, enum values and arguments, a markdown table in a block string, Unicode text, and an explicit schema definition with the default root names.",
+  "covers": ["@oneOf input objects", "@deprecated on arguments", "@deprecated on input fields", "@deprecated without reason", "descriptions on arguments", "descriptions on input fields", "descriptions on directive arguments", "descriptions on enum values", "markdown tables in descriptions", "Unicode text", "custom scalars", "@specifiedBy", "directive definitions with argument defaults", "directives on objects", "interfaces", "subscriptions", "explicit schema definition"],
+  "labels": null
+}

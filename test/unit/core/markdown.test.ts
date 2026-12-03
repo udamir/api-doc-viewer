@@ -1,0 +1,105 @@
+// Markdown descriptions come from untrusted API documents: link targets are limited to http(s), mailto, anchors and
+// relative URLs whatever the spelling, the link pattern runs in linear time, and emphasis never reaches into a link.
+import { describe, expect, it } from 'vite-plus/test'
+import { markdownToHtml, markdownToText, safeUrl } from '../../../src/core/markdown'
+
+const hrefOf = (md: string) => /href="([^"]*)"/.exec(markdownToHtml(md))?.[1]
+
+describe('markdown links: safe targets only', () => {
+  const unsafe = [
+    'javascript:alert(1)',
+    'JaVaScRiPt:alert(1)',
+    '\u0001javascript:alert(1)',
+    '\u001fjavascript:alert(1)',
+    'java\u0000script:alert(1)',
+    'java\u0008script:alert(1)',
+    ' javascript:alert(1)',
+    '﻿javascript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'DATA:text/html;base64,PHNjcmlwdD4=',
+    'vbscript:msgbox(1)',
+    'file:///etc/passwd',
+    '&#106;avascript:alert(1)',
+    '&#x6A;avascript:alert(1)',
+    'javascript&colon;alert(1)',
+    'jav&#x09;ascript:alert(1)',
+    'java&Tab;script:alert(1)',
+  ]
+  it.each(unsafe)('%j becomes #', (u) => {
+    expect(hrefOf(`[x](${u})`) ?? '#').toBe('#')
+    expect(safeUrl(u)).toBe('#')
+  })
+
+  it('whitespace inside a target is refused (java\\tscript:)', () => {
+    expect(safeUrl('java\tscript:alert(1)')).toBe('#')
+    expect(safeUrl('java\nscript:alert(1)')).toBe('#')
+    expect(safeUrl(' javascript:alert(1)')).toBe('#')
+    // the link pattern does not take whitespace in a target: no anchor at all
+    expect(markdownToHtml('[x](java\tscript:alert(1))')).not.toContain('<a ')
+  })
+
+  const safe = [
+    'https://example.com/a?b=1&c=2#d',
+    'http://example.com',
+    'HTTPS://EXAMPLE.COM/',
+    'mailto:someone@example.com',
+    '#section',
+    '/relative/path',
+    './sibling',
+    '../parent',
+    'page.html',
+    '//cdn.example.com/x',
+  ]
+  it.each(safe)('%j stays as it is', (u) => {
+    const escaped = u.replace(/&/g, '&amp;')
+    expect(hrefOf(`[x](${u})`)).toBe(escaped)
+  })
+
+  it('a link renders with its attributes', () => {
+    expect(markdownToHtml('see [the docs](https://example.com)')).toBe(
+      '<p>see <a href="https://example.com" target="_blank" rel="noopener noreferrer">the docs</a></p>',
+    )
+  })
+})
+
+describe('markdown: linear time on hostile input', () => {
+  const time = (f: () => unknown) => {
+    const t0 = performance.now()
+    f()
+    return performance.now() - t0
+  }
+  it.each([
+    ['[a', '[a'.repeat(20000)],
+    ['[a](b', '[a](b'.repeat(10000)],
+    ['[a]', '[a]'.repeat(20000)],
+    ['](', ']('.repeat(20000)],
+  ])('%s repeated runs in < 50 ms', (_n, s) => {
+    markdownToHtml('warm [a](b) up')
+    expect(time(() => markdownToHtml(s))).toBeLessThan(50)
+    expect(time(() => markdownToText(s))).toBeLessThan(50)
+  })
+})
+
+describe('markdown: emphasis next to links', () => {
+  it('foo _bar [x](y) baz: a valid anchor', () => {
+    const html = markdownToHtml('foo _bar [x](y) baz')
+    expect(html).toContain('<a href="y" target="_blank" rel="noopener noreferrer">x</a>')
+    expect(html).toBe('<p>foo _bar <a href="y" target="_blank" rel="noopener noreferrer">x</a> baz</p>')
+  })
+
+  it('underscores and stars in a URL stay in the URL', () => {
+    expect(hrefOf('a _b [x](https://e.com/_c_/d) e_')).toBe('https://e.com/_c_/d')
+    expect(hrefOf('**[x](https://e.com/**y**)**')).toBe('https://e.com/**y**')
+    const html = markdownToHtml('a _b [x](https://e.com/_c_/d) e_')
+    expect(html).not.toMatch(/href="[^"]*<em>/)
+  })
+
+  it('emphasis around and inside a link', () => {
+    expect(markdownToHtml('**[x](y)**')).toBe('<p><strong><a href="y" target="_blank" rel="noopener noreferrer">x</a></strong></p>')
+    expect(markdownToHtml('[**x**](y)')).toBe('<p><a href="y" target="_blank" rel="noopener noreferrer"><strong>x</strong></a></p>')
+  })
+
+  it('a NUL in the text cannot forge a link placeholder', () => {
+    expect(markdownToHtml('a \u00000\u0000 [x](y)')).toBe('<p>a 0 <a href="y" target="_blank" rel="noopener noreferrer">x</a></p>')
+  })
+})

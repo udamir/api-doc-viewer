@@ -1,0 +1,41 @@
+edition = "2023";
+
+package profiles.v1;
+
+message Profile {
+  string id = 1 [features.field_presence = LEGACY_REQUIRED];
+  string name = 2;
+  int32 age = 3 [features.field_presence = IMPLICIT];
+  string motto = 4 [default = "hi"];
+  repeated int32 scores = 5;
+  string bio = 6;
+  Address home = 7;
+  Level level = 8;
+  Kind kind = 9;
+  string email = 10;
+  reserved old_field;
+}
+
+message Address {
+  string city = 1;
+}
+
+enum Level {
+  LEVEL_UNSPECIFIED = 0;
+  LEVEL_BASIC = 1;
+  LEVEL_GOLD = 2;
+}
+
+enum Kind {
+  option features.enum_type = CLOSED;
+  KIND_PERSON = 1;
+  KIND_COMPANY = 2;
+}
+
+message Export {
+  bytes payload = 1;
+}
+
+service Profiles {
+  rpc GetProfile(Profile) returns (Profile);
+}

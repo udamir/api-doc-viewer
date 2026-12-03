@@ -1,0 +1,7 @@
+syntax = "proto3";
+
+message Alert {
+  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; }
+  string sensor_id = 1;
+  Level level = 2;
+}

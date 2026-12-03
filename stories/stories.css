@@ -1,0 +1,52 @@
+/* story frame: a case is its title and note, the viewer pane, and the source it came from */
+:root{--sb-bg:#ffffff;--sb-text:#1b2230;--sb-muted:#525c6e;--sb-faint:#646e82;--sb-border:#dfe3ea;--sb-code:#eceef3;--sb-canvas:#eef0f4;--sb-check:#e6e9ef;--sb-story:#7c5cc4;--sb-story-soft:#efe9fb;--sb-edge:#8a93a6}
+:root[data-sb-theme="dark"]{--sb-bg:#12151b;--sb-text:#e4e8ef;--sb-muted:#a9b2c1;--sb-faint:#8e98a9;--sb-border:#2a303b;--sb-code:#1f242d;--sb-canvas:#0b0d11;--sb-check:#0f1217;--sb-story:#a68be8;--sb-story-soft:#251d38;--sb-edge:#5d6678;color-scheme:dark}
+body{background:var(--sb-bg);color:var(--sb-text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.sb-case{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start;max-width:1280px}
+.sb-case.wide{grid-template-columns:minmax(0,1fr)}
+.sb-head{grid-column:1 / -1}
+.sb-head b{display:block;font-size:14px;font-weight:650}
+.sb-head span{display:block;font-size:12.5px;color:var(--sb-muted);margin-top:3px;max-width:80ch}
+.sb-panes{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sb-src{min-width:0}
+.sb-lab{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--sb-faint);margin-bottom:4px}
+.sb-code{font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--sb-code);border-radius:9px;padding:9px 12px;overflow:auto;white-space:pre;margin:0}
+.sb-dsl{margin-top:10px}
+.sb-stack{display:flex;flex-direction:column;gap:18px;max-width:1280px}
+@media (max-width: 860px){.sb-case{grid-template-columns:minmax(0,1fr)}}
+
+/* a file case: its declarations stacked under it, drawn by the viewer's stack */
+.sb-stack-host { display: block; height: auto; overflow: visible; background: transparent; margin-top: 14px; }
+.sb-stack-host .av-stack-list { max-width: none; }
+
+/* the live viewer: the page height, its own scroll inside */
+.sb-live{height:100vh;min-height:0}
+/* the page-wide scrollbar: a viewer above an embed */
+.sb-pagescroll{display:flex;flex-direction:column;gap:12px;height:100vh}
+.sb-pagescroll .sb-pagescroll-viewer{height:auto;flex:1 1 0;min-height:0}
+.sb-pagescroll > .sb-comp:has(> .sb-pagescroll-viewer){flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+
+/* Story and component (stories/frame.ts; docs/storybook.md): the story canvas is everything a story adds (a muted,
+   checkered background, the "Story" caption, the story's titles, notes, sources and controls); each component the story
+   renders sits in a component frame (a dashed outline, "Component · name"), on the page's own background. Nothing here
+   reaches the component's elements, and nothing takes width from them: the outline and the labels are drawn outside
+   their box. The Bounds global turns the frames off. */
+body:has(> #storybook-root > .sb-canvas),body:has(> #storybook-root > .sb-canvas) #storybook-root{background:var(--sb-canvas)}
+.sb-canvas{position:relative;background-color:var(--sb-canvas);background-image:conic-gradient(var(--sb-check) 25%,transparent 0 50%,var(--sb-check) 0 75%,transparent 0);background-size:16px 16px}
+.sb-cap{display:flex;align-items:center;gap:8px;height:22px;margin-bottom:6px;font:11px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--sb-faint);white-space:nowrap;overflow:hidden}
+.sb-cap-tag{padding:3px 7px;border-radius:4px;background:var(--sb-story);color:#fff;font-weight:650;letter-spacing:.06em;text-transform:uppercase;font-size:9.5px}
+.sb-cap-name{overflow:hidden;text-overflow:ellipsis}
+.sb-canvas-full .sb-cap{margin:0;padding:0 10px;height:24px;background:var(--sb-canvas)}
+/* the story's own scaffolding: a story-coloured rule beside its titles and notes, its sources on the canvas */
+.sb-canvas .sb-head{border-left:3px solid var(--sb-story);padding-left:9px}
+.sb-canvas .sb-src .sb-lab,.sb-canvas .sb-dsl .sb-lab{color:var(--sb-story)}
+/* the component frame: on the page's background; with bounds, a dashed outline and a label above its top right corner */
+.sb-comp{position:relative;min-width:0;background:var(--sb-bg)}
+.sb-bounds .sb-comp{outline:1px dashed var(--sb-edge);outline-offset:3px}
+.sb-bounds .sb-comp::before{content:"Component · " attr(data-sb-label);position:absolute;right:-3px;top:-17px;z-index:5;padding:0 6px;border-radius:3px 3px 0 0;background:var(--sb-edge);color:var(--sb-bg);font:600 9px/13px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.03em;pointer-events:none;white-space:nowrap}
+/* fullscreen: the caption bar holds the story's name on its right and each frame's label on its left; the outline is a
+   dashed line over the frame's edge (an overlay that takes no events), the page having no room around it */
+.sb-canvas-full .sb-cap{justify-content:flex-end}
+.sb-canvas-full.sb-bounds .sb-comp{outline:0}
+.sb-canvas-full.sb-bounds .sb-comp::after{content:"";position:absolute;inset:0;z-index:5;border:1px dashed var(--sb-edge);pointer-events:none}
+.sb-canvas-full.sb-bounds .sb-comp::before{top:-20px;left:6px;right:auto;border-radius:3px}

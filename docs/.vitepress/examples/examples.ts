@@ -1,0 +1,660 @@
+import type { ApiInput } from '../../../src/core/types'
+import { generatedText, generatedHugeText } from './gen-client'
+import { cyclicSdl, dereference, generateCyclicPair } from './generate-cyclic'
+
+export interface Example {
+  id: string
+  label: string
+  group: string
+  before?: () => ApiInput | Promise<ApiInput>
+  after: () => ApiInput | Promise<ApiInput>
+  labels?: [string, string]
+}
+
+const petsBefore = `openapi: 3.1.0
+info:
+  title: Pet store
+  version: 1.4.0
+  description: |
+    Sample API for the **api-viewer** prototype. Pets, owners and a recursive \`Category\` tree.
+tags:
+  - name: pets
+    description: Everything about pets
+  - name: owners
+  - name: pets/photos
+paths:
+  /pets:
+    get:
+      tags: [pets]
+      summary: List pets
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          description: How many items to return at one time (max 100)
+          schema: { type: integer, format: int32, maximum: 100 }
+        - name: kind
+          in: query
+          schema: { $ref: '#/components/schemas/Kind' }
+      responses:
+        '200':
+          description: A paged array of pets
+          headers:
+            x-next:
+              description: A link to the next page of responses
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pet' }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      tags: [pets]
+      summary: Create a pet
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '201': { description: Created }
+  /pets/{petId}:
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      tags: [pets]
+      summary: Info for a specific pet
+      operationId: showPetById
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+    delete:
+      tags: [pets]
+      summary: Delete a pet
+      operationId: deletePet
+      responses:
+        '204': { description: Deleted }
+  /pets/{petId}/photos:
+    get:
+      tags: [pets/photos]
+      summary: List photos of a pet
+      parameters:
+        - { name: petId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Photos
+          content:
+            application/json:
+              schema: { type: array, items: { type: string, format: uri } }
+  /owners/{ownerId}:
+    get:
+      tags: [owners]
+      summary: Get an owner
+      parameters:
+        - { name: ownerId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Owner' }
+components:
+  schemas:
+    Kind:
+      type: string
+      enum: [dog, cat, bird]
+    Pet:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, format: int64, readOnly: true }
+        name: { type: string, maxLength: 100, description: The pet's name }
+        kind: { $ref: '#/components/schemas/Kind' }
+        tag: { type: string }
+        category: { $ref: '#/components/schemas/Category' }
+        owner: { $ref: '#/components/schemas/Owner' }
+        vaccinated: { type: boolean, default: false }
+    NewPet:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        kind: { $ref: '#/components/schemas/Kind' }
+        tag: { type: string }
+    Category:
+      type: object
+      description: A category tree (recursive)
+      properties:
+        name: { type: string }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/Category' }
+    Owner:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        contact:
+          oneOf:
+            - { type: object, title: Phone, properties: { phone: { type: string, pattern: '^\\+[0-9]+$' } } }
+            - { type: object, title: Address, properties: { street: { type: string }, city: { type: string } } }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer, format: int32 }
+        message: { type: string }
+`
+
+const petsAfter = `openapi: 3.1.0
+info:
+  title: Pet store
+  version: 2.0.0
+  description: |
+    Sample API for the **api-viewer** prototype. Pets, owners and a recursive \`Category\` tree.
+
+    Version 2 adds owners' pets and paging cursors.
+tags:
+  - name: pets
+    description: Everything about pets
+  - name: owners
+  - name: pets/photos
+paths:
+  /pets:
+    get:
+      tags: [pets]
+      summary: List pets
+      operationId: listPets
+      parameters:
+        - name: limit
+          in: query
+          description: How many items to return at one time (max 50)
+          schema: { type: integer, format: int32, maximum: 50 }
+        - name: kind
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/Kind' }
+        - name: cursor
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: A paged array of pets
+          headers:
+            x-next:
+              description: A link to the next page of responses
+              schema: { type: string, format: uri }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pet' }
+        default:
+          description: unexpected error
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      tags: [pets]
+      summary: Create a pet
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPet' }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets/{petId}:
+    parameters:
+      - name: petId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [pets]
+      summary: Info for a specific pet
+      operationId: showPetById
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }
+  /pets/{petId}/photos:
+    get:
+      tags: [pets/photos]
+      summary: List photos of a pet
+      deprecated: true
+      parameters:
+        - { name: petId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Photos
+          content:
+            application/json:
+              schema: { type: array, items: { type: string, format: uri } }
+  /owners/{ownerId}:
+    get:
+      tags: [owners]
+      summary: Get an owner
+      parameters:
+        - { name: ownerId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Owner' }
+  /owners/{ownerId}/pets:
+    get:
+      tags: [owners]
+      summary: List an owner's pets
+      parameters:
+        - { name: ownerId, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: Pets of the owner
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Pet' } }
+components:
+  schemas:
+    Kind:
+      type: string
+      enum: [dog, cat, fish]
+    Pet:
+      type: object
+      required: [id, name, kind]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        name: { type: string, maxLength: 60, description: The pet's name, as shown on the collar }
+        kind: { $ref: '#/components/schemas/Kind' }
+        category: { $ref: '#/components/schemas/Category' }
+        owner: { $ref: '#/components/schemas/Owner' }
+        vaccinated: { type: boolean, default: false }
+        birthDate: { type: string, format: date }
+    NewPet:
+      type: object
+      required: [name, kind]
+      properties:
+        name: { type: string }
+        kind: { $ref: '#/components/schemas/Kind' }
+        tag: { type: string, deprecated: true }
+    Category:
+      type: object
+      description: A category tree (recursive)
+      properties:
+        name: { type: string }
+        children:
+          type: array
+          items: { $ref: '#/components/schemas/Category' }
+    Owner:
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string, format: email }
+        contact:
+          oneOf:
+            - { type: object, title: Phone, properties: { phone: { type: string, pattern: '^\\+[0-9]{6,}$' } } }
+            - { type: object, title: Address, properties: { street: { type: string }, city: { type: string }, zip: { type: string } } }
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer, format: int32 }
+        message: { type: string }
+        details: { type: array, items: { type: string } }
+`
+
+const asyncBefore = `asyncapi: 3.0.0
+info:
+  title: Account service
+  version: 1.0.0
+  description: Events of user accounts.
+channels:
+  userSignedUp:
+    address: user/signedup
+    messages:
+      UserSignedUp: { $ref: '#/components/messages/UserSignedUp' }
+  userDeleted:
+    address: user/deleted
+    messages:
+      UserDeleted: { $ref: '#/components/messages/UserDeleted' }
+operations:
+  onUserSignedUp:
+    action: receive
+    summary: A user signed up
+    channel: { $ref: '#/channels/userSignedUp' }
+  sendUserDeleted:
+    action: send
+    channel: { $ref: '#/channels/userDeleted' }
+components:
+  messages:
+    UserSignedUp:
+      name: UserSignedUp
+      contentType: application/json
+      payload:
+        type: object
+        required: [id]
+        properties:
+          id: { type: string }
+          displayName: { type: string }
+          email: { type: string, format: email }
+    UserDeleted:
+      payload:
+        type: object
+        properties:
+          id: { type: string }
+`
+const asyncAfter = `asyncapi: 3.0.0
+info:
+  title: Account service
+  version: 1.1.0
+  description: Events of user accounts.
+channels:
+  userSignedUp:
+    address: user/signed-up
+    messages:
+      UserSignedUp: { $ref: '#/components/messages/UserSignedUp' }
+  userDeleted:
+    address: user/deleted
+    messages:
+      UserDeleted: { $ref: '#/components/messages/UserDeleted' }
+operations:
+  onUserSignedUp:
+    action: receive
+    summary: A user signed up
+    channel: { $ref: '#/channels/userSignedUp' }
+  sendUserDeleted:
+    action: send
+    channel: { $ref: '#/channels/userDeleted' }
+components:
+  messages:
+    UserSignedUp:
+      name: UserSignedUp
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          correlationId: { type: string }
+      payload:
+        type: object
+        required: [id, email]
+        properties:
+          id: { type: string, format: uuid }
+          displayName: { type: string }
+          email: { type: string, format: email }
+          locale: { type: string, enum: [en, de, fr] }
+    UserDeleted:
+      payload:
+        type: object
+        properties:
+          id: { type: string }
+          reason: { type: string }
+`
+
+const gqlBefore = `"""A library API"""
+type Query {
+  "Books in the catalog"
+  books(limit: Int = 20, after: String): [Book!]!
+  book(id: ID!): Book
+  author(id: ID!): Author
+}
+type Mutation {
+  addBook(input: BookInput!): Book!
+}
+type Book {
+  id: ID!
+  title: String
+  genre: Genre
+  author: Author!
+  pages: Int @deprecated(reason: "use pageCount")
+}
+type Author {
+  id: ID!
+  name: String!
+  books: [Book!]!
+}
+enum Genre { FICTION SCIENCE HISTORY }
+input BookInput {
+  title: String!
+  authorId: ID!
+}
+union SearchResult = Book | Author
+`
+const gqlAfter = `"""A library API"""
+type Query {
+  "Books in the catalog"
+  books(limit: Int = 20, after: String, genre: Genre!): [Book!]!
+  book(id: ID!): Book
+  author(id: ID!): Author
+  search(text: String!): [SearchResult!]!
+}
+type Mutation {
+  addBook(input: BookInput!): Book!
+}
+type Book {
+  id: ID!
+  title: String!
+  genre: Genre
+  author: Author!
+  pageCount: Int
+  publishedAt: String
+}
+type Author {
+  id: ID!
+  name: String!
+  books(first: Int): [Book!]!
+}
+enum Genre { FICTION SCIENCE POETRY }
+input BookInput {
+  title: String!
+  authorId: ID!
+  genre: Genre
+}
+union SearchResult = Book | Author
+`
+
+const protoBefore = `syntax = "proto3";
+package shop.v1;
+
+// The shop service.
+service Shop {
+  // Get one order.
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc ListOrders(ListOrdersRequest) returns (ListOrdersResponse);
+}
+
+message GetOrderRequest {
+  string id = 1;
+}
+
+message ListOrdersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListOrdersResponse {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+}
+
+// An order.
+message Order {
+  string id = 1;
+  string customer = 2;
+  int32 total_cents = 3;
+  Status status = 4;
+  map<string, string> labels = 5;
+  repeated Item items = 6;
+}
+
+message Item {
+  string sku = 1;
+  int32 quantity = 2;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_OPEN = 1;
+  STATUS_SHIPPED = 2;
+}
+`
+const protoAfter = `syntax = "proto3";
+package shop.v1;
+
+// The shop service.
+service Shop {
+  // Get one order.
+  rpc GetOrder(GetOrderRequest) returns (Order);
+  rpc ListOrders(ListOrdersRequest) returns (stream ListOrdersResponse);
+  rpc CancelOrder(CancelOrderRequest) returns (Order);
+}
+
+message GetOrderRequest {
+  string id = 1;
+  bool include_items = 2;
+}
+
+message ListOrdersRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListOrdersResponse {
+  repeated Order orders = 1;
+  string next_page_token = 2;
+}
+
+message CancelOrderRequest {
+  string id = 1;
+  string reason = 2;
+}
+
+// An order.
+message Order {
+  string id = 1;
+  string customer_id = 2;
+  int64 total_cents = 3;
+  Status status = 4;
+  map<string, string> labels = 5;
+  repeated Item items = 6;
+}
+
+message Item {
+  string sku = 1;
+  int32 quantity = 2;
+  optional string note = 3;
+}
+
+enum Status {
+  STATUS_UNSPECIFIED = 0;
+  STATUS_OPEN = 1;
+  STATUS_SHIPPED = 2;
+  STATUS_CANCELLED = 3;
+}
+`
+
+export const EXAMPLES: Example[] = [
+  {
+    id: 'openapi',
+    label: 'Pet store (OpenAPI 3.1)',
+    group: 'Changes',
+    before: () => ({ text: petsBefore, name: 'pets-v1.yaml' }),
+    after: () => ({ text: petsAfter, name: 'pets-v2.yaml' }),
+    labels: ['v1.4.0', 'v2.0.0'],
+  },
+  {
+    id: 'asyncapi',
+    label: 'Account events (AsyncAPI 3.0)',
+    group: 'Changes',
+    before: () => ({ text: asyncBefore }),
+    after: () => ({ text: asyncAfter }),
+    labels: ['1.0.0', '1.1.0'],
+  },
+  {
+    id: 'graphql',
+    label: 'Library (GraphQL SDL)',
+    group: 'Changes',
+    before: () => ({ graphql: gqlBefore }),
+    after: () => ({ graphql: gqlAfter }),
+    labels: ['main', 'feature'],
+  },
+  {
+    id: 'proto',
+    label: 'Shop (Protocol Buffers)',
+    group: 'Changes',
+    before: () => ({ proto: { 'shop/v1/shop.proto': protoBefore } }),
+    after: () => ({ proto: { 'shop/v1/shop.proto': protoAfter } }),
+    labels: ['v1', 'v1-next'],
+  },
+  ...[300, 2000, 6000].map((n) => ({
+    id: `big-${n}`,
+    label: `Generated OpenAPI, ${n.toLocaleString()} operations`,
+    group: 'Performance',
+    before: async () => ({ text: (await generatedText(n)).before, name: 'base.json' }),
+    after: async () => ({ text: (await generatedText(n)).after, name: 'changed.json' }),
+    labels: ['base', 'changed'] as [string, string],
+  })),
+  ...[
+    { id: 'huge-op-20k', label: 'One huge PUT, entity of ~19k schema nodes', size: { breadth: 150, depth: 5, fanout: 9 } },
+    { id: 'huge-op-100k', label: 'One huge PUT, entity of ~100k schema nodes', size: { breadth: 300, depth: 5, fanout: 12 } },
+  ].map(({ id, label, size }) => ({
+    id,
+    label,
+    group: 'Huge operation',
+    before: async () => ({ text: (await generatedHugeText(size)).before, name: 'entity-v1.json' }),
+    after: async () => ({ text: (await generatedHugeText(size)).after, name: 'entity-v2.json' }),
+    labels: ['v1', 'v2'] as [string, string],
+  })),
+  {
+    id: 'cyclic',
+    label: '30 mutually recursive schemas ($ref)',
+    group: 'Cycles',
+    before: () => ({ document: generateCyclicPair().before }),
+    after: () => ({ document: generateCyclicPair().after }),
+    labels: ['v1', 'v2'],
+  },
+  {
+    id: 'cyclic-deref',
+    label: 'Same, dereferenced (real object cycles)',
+    group: 'Cycles',
+    before: () => ({ document: dereference(generateCyclicPair().before) }),
+    after: () => ({ document: dereference(generateCyclicPair().after) }),
+    labels: ['v1', 'v2'],
+  },
+  {
+    id: 'cyclic-graphql',
+    label: '30 mutually recursive GraphQL types',
+    group: 'Cycles',
+    before: () => ({ graphql: cyclicSdl() }),
+    after: () => ({ graphql: cyclicSdl(30, 4, true) }),
+    labels: ['v1', 'v2'],
+  },
+  { id: 'docs-openapi', label: 'Pet store, docs only', group: 'Documentation', after: () => ({ text: petsAfter }) },
+  { id: 'docs-graphql', label: 'Library, docs only', group: 'Documentation', after: () => ({ graphql: gqlAfter }) },
+  { id: 'docs-proto', label: 'Shop, docs only', group: 'Documentation', after: () => ({ proto: { 'shop/v1/shop.proto': protoAfter } }) },
+  {
+    id: 'docs-big',
+    label: 'Generated OpenAPI 6,000 operations, docs only',
+    group: 'Documentation',
+    after: async () => ({ text: (await generatedText(6000)).after, name: 'changed.json' }),
+  },
+]

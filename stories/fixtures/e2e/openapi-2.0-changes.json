@@ -1,0 +1,37 @@
+{
+ "family": "openapi",
+ "version": "2.0",
+ "name": "changes",
+ "title": "Kennel v2 to v3",
+ "notes": "Two Swagger / OpenAPI 2.0 versions with one change of every kind: basePath and schemes, a parameter removed and added, a query parameter that became a multi-valued list with a new value, a body that became required, an operation id changed, a status replaced, a path parameter type replaced, a form field made required, a formData field added, an operation deprecated, a definition property renamed, required added, a security alternative and its securityDefinitions entry added.",
+ "covers": [
+  "basePath changed",
+  "schemes changed",
+  "parameter removed",
+  "parameter added",
+  "collectionFormat added",
+  "enum value added",
+  "body parameter required",
+  "operationId changed",
+  "status replaced",
+  "response added",
+  "response header added",
+  "path parameter type replaced",
+  "formData parameter required",
+  "formData parameter added",
+  "operation deprecated",
+  "definition property added and removed",
+  "required added",
+  "maxLength tightened",
+  "security alternative added",
+  "securityDefinitions added"
+ ],
+ "labels": [
+  "2.3.0",
+  "3.0.0"
+ ],
+ "entries": 0,
+ "docs": [],
+ "changes": [],
+ "error": "Swagger 2.0 is not supported: convert it to OpenAPI 3 first"
+}

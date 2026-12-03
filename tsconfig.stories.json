@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "resolveJsonModule": true, "noUncheckedIndexedAccess": true },
+  "include": ["src/lines", "stories", ".storybook", "test/helpers/dsl.ts"],
+  "exclude": ["stories/scripts"]
+}

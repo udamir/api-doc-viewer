@@ -1,0 +1,32 @@
+// Shared types. Edition 2024 default visibility is EXPORT_TOP_LEVEL: top-level types are importable, nested ones are not.
+edition = "2024";
+
+package media.types;
+
+// Explicitly exported: importable from other files.
+export message Duration {
+  int64 millis = 1;
+}
+
+// Local: usable only inside this file.
+local message Cache {
+  string key = 1;
+}
+
+message Holder {
+  Cache cache = 1;
+  // Nested and marked export, so other files may use it despite the default.
+  export message Visible {
+    string id = 1;
+  }
+  message Hidden {
+    string id = 1;
+  }
+  Hidden hidden = 2;
+}
+
+export enum Codec {
+  CODEC_UNSPECIFIED = 0;
+  CODEC_H264 = 1;
+  CODEC_AV1 = 2;
+}

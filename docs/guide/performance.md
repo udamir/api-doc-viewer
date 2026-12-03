@@ -1,0 +1,31 @@
+# Performance
+
+## How it stays fast
+
+- **Documents stay in a worker, and so do an entry's lines.** Parsing, conversion, the comparison and the lines of the entry you open are built in a Web Worker. The page receives the outline once, then each entry's structure in chunks, in document order, as compact columns (about 85 bytes per line on the page instead of a few kilobytes of objects).
+- **The first lines come first.** The first chunk holds a screenful of lines and is drawn at once; the rest follows while you read. The content's height includes the lines still to come, and where the view reaches past them a placeholder shows until they arrive.
+- **The component scrolls itself.** There is no native vertical scrolling: the frame that shows a position draws its lines first, so a fling, a scrollbar drag or End never shows an empty band, and no element is as tall as the entry (an entry of a million lines is past the browser's element height limit and still scrolls). The line at the top of the view stays in place while heights are measured.
+- **Opening, closing, picking an option, opening a fold are page work.** None of them asks the worker again: a toggle recomputes only its own block (a few ms even on 178,000 lines), a pick or a fold recomputes what is shown in one pass.
+- **Only the lines in view are in the DOM.** An entry of any length keeps about 50 lines drawn; views of lines are built only for those. The scrollbar's ticks come from the entry's columns in one pass, and the preview reads its rows from them too (token kinds, text lengths, the change of each line), drawn in cached chunks of 128 rows outside the scroll frames; a scroll frame only moves the thumb or the preview's box. On the 178,629-line entry a scroll frame costs the same with the preview as without (about 0.8 ms of script and layout, 2.8 ms flinging 2,000 px per frame); drawing every chunk of its miniature (sampled to 14,293 rows) takes about 28 ms in all, in slices of at most 6 ms; a chunk that comes into view is drawn in the frame that shows it, so the preview never shows a blank band.
+- **Stacks are windowed twice.** A stack of 6,000 operations keeps 25–40 bars in the DOM; one scroller for the stack draws the part of an open entry that shows; entries far out of view release their lines and stop their work in the worker.
+- **Nothing is pre-expanded to fill a budget.** Recursive types, repeated types and deep levels open on demand, so an entry costs what is open.
+- **Without a worker** (`worker: false`) the same pipeline runs on the page in short tasks.
+
+## Measured
+
+Chrome on a laptop at normal CPU speed, the harnesses in `test/perf/`.
+
+| Scenario | Result |
+| --- | --- |
+| Open a generated PUT of 178,629 lines (a 100,000-node schema) | first lines 0.8 s, all of it 2.3 s; no main-thread task over 50 ms; 15 MB of page heap |
+| Open or close a line in it | about 3 ms of script |
+| Expand all in it | about 30 ms |
+| The same without a worker | first lines 0.8 s; longest task 0.3 s (cutting the entry out of the document) |
+| Pet store, any entry | first lines about 5 ms after navigating |
+| Stack of 6,000 operations, jumping after Expand all | one frame per jump (33 ms click to second frame) |
+| Scroll the 178,625 lines after Expand all (120 px per frame) | every frame on time (p95 16.8 ms), about 0.7 ms of script and layout per frame |
+| Fling through it (2,000 px per frame) | every frame on time, about 2.6 ms of script and layout per frame, no frame without its lines |
+| Overview of the generated 6,000-operation comparison | 27 rows in the DOM; open again in about 35 ms; scrolling it every frame on time (p95 17.6 ms), no long task; an entry's changes open in about 60 ms; a click on a change draws its line in about 110 ms |
+| The overview's requests in the worker (6,000 operations) | the descriptions and query parameters of every entry in 13 ms (185 kB); a change's line (`locate`) in 0.1 ms once the entry's lines are built (p95 14 ms, the first of an entry builds them) |
+
+Try them in the [large documents examples](/examples/large) or the [demo](/demo).
