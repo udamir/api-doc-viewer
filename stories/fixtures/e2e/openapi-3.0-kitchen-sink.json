@@ -1,0 +1,493 @@
+{
+ "family": "openapi",
+ "version": "3.0",
+ "name": "kitchen-sink",
+ "title": "Pet clinic kitchen sink",
+ "notes": "One OpenAPI 3.0.4 document that uses every construct of the version once: info, servers with variables, shared path parameters, every method but QUERY, every parameter location and style, content parameters, $ref to every component kind, request bodies with encoding, multipart and forms, response ranges, default, headers, links, callbacks, every security scheme type and OAuth flow, nullable, discriminator, xml, externalDocs, example and examples.",
+ "covers": [
+  "info",
+  "servers",
+  "server variables",
+  "path item summary",
+  "shared path parameters",
+  "get",
+  "put",
+  "post",
+  "patch",
+  "delete",
+  "head",
+  "options",
+  "trace",
+  "operation externalDocs",
+  "operation servers",
+  "parameter styles",
+  "allowReserved",
+  "allowEmptyValue",
+  "content parameter",
+  "components.parameters",
+  "components.headers",
+  "components.responses",
+  "components.requestBodies",
+  "components.examples",
+  "components.callbacks",
+  "components.links",
+  "multipart encoding",
+  "form encoding",
+  "response ranges",
+  "default response",
+  "links",
+  "callbacks",
+  "security schemes",
+  "OAuth flows",
+  "public operation",
+  "optional security",
+  "nullable",
+  "discriminator",
+  "xml",
+  "readOnly",
+  "writeOnly",
+  "deprecated"
+ ],
+ "labels": null,
+ "entries": 25,
+ "docs": [
+  {
+   "title": "GET /patients",
+   "note": "List patients",
+   "dsl": "=_0 m:GET | n:/patients\n=_1 h:Summary | x:List patients\n=_1 q:Returns patients page by page. Filter by **species** or owner.\n=_1 h:Operation | c:listPatients\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\n=_1 h:Docs | x:Paging rules | c:https://clinic.example.com/docs/paging\nS_0 Query :: 8 parameters\n=_0 n:limit | t:integer\n=_1 q:Page size\n=_1 h:Range | e:≥ 1 | e:≤ 100\n=_1 h:Default | c:20\n=_0 N:cursor | t:string | w:Deprecated\n=_1 q:Use the Link header instead.\n=_0 n:species | t:array[string] | o:?species=dog,cat,bird\n=_1 q:Only these species\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:tag | t:array[string] | o:?tag=a%20b%20c\n=_0 n:ids | t:array[integer] | o:?ids=1\u00052\u00053\n=_0 n:filter | t:object | o:?filter[ownerName]=…&filter[chipped]=…\n=_1 n:ownerName | t:string\n=_1 n:chipped | t:yes / no\n=_0 n:q | t:string | o:sent as is, reserved characters allowed | o:may be sent empty: ?q=\n=_0 n:where | l:Filter | o:sent as JSON\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string\nS_0 Header :: 1 parameter\n=_0 n:X-Request-Id | t:string <UUID>\nS_0 Cookie :: 1 parameter\n=_0 n:session | t:string | P:Required\nR=_ 200 OK\n=_0 q:One page of patients\n=_0 t:Headers\n=_1 n:X-Rate-Limit-Remaining | t:integer\n=_2 q:Calls left in this hour\n=_1 n:Link | t:string\n=_2 q:Next and previous pages\n=_0 t:Body | c:application/json | t:array[Patient]\n=_1 z:example | h:Example | c:[{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}]\n=_0 h:Next calls | x:first | c:getPatient | x:with | n:patientId | o:= | c:body.0.id\n=_1 q:An animal treated at the clinic.\n=_1 h:Item docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 4XX Any client error\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string\nR=_ Any other status\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string",
+   "source": "tags:\n  - patients\nsummary: List patients\ndescription: Returns patients page by page. Filter by **species** or owner.\noperationId: listPatients\nexternalDocs:\n  description: Paging rules\n  url: https://clinic.example.com/docs/paging\nparameters:\n  - $ref: \"#/components/parameters/Limit\"\n  - $ref: \"#/components/parameters/Cursor\"\n  - name: species\n    in: query\n    description: Only these species\n    style: form\n    explode: false\n    schema:\n      type: array\n      items:\n        type: string\n        enum:\n          - dog\n          - cat\n          - bird\n          - reptile\n  - name: tag\n    in: query\n    style: spaceDelimited\n    schema:\n      type: array\n      items:\n        type: string\n  - name: ids\n    in: query\n    style: pipeDelimited\n    schema:\n      type: array\n      items:\n        type: integer\n  - name: filter\n    in: query\n    style: deepObject\n    explode: true\n    schema:\n      type: object\n      properties:\n        ownerName:\n          type: string\n        chipped:\n          type: boolean\n  - name: q\n    in: query\n    allowReserved: true\n    allowEmptyValue: true\n    schema:\n      type: string\n  - name: where\n    in: query\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Filter\"\n  - name: X-Request-Id\n    in: header\n    schema:\n      type: string\n      format: uuid\n  - name: session\n    in: cookie\n    required: true\n    schema:\n      type: string\nresponses:\n  \"200\":\n    description: One page of patients\n    headers:\n      X-Rate-Limit-Remaining:\n        $ref: \"#/components/headers/RateLimit\"\n      Link:\n        description: Next and previous pages\n# … 22 more lines"
+  },
+  {
+   "title": "POST /patients",
+   "note": "Register a patient",
+   "dsl": "=_0 m:POST | n:/patients\n=_1 h:Summary | x:Register a patient\n=_1 q:Every animal that ever had an appointment.\n=_1 h:Operation | c:createPatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:write\nS_0 Request body :: application/json · required\n=_0 q:The patient to register\n=_0 z:example | h:Example | c:{\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\nR=_ 201 Created\n=_0 q:Registered\n=_0 t:Headers\n=_1 n:Location | t:string <URL> | P:Always sent\n=_0 t:Body | c:application/json | l:Patient\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 h:Next calls | x:The new patient | c:GET /patients/{patientId} | x:with | n:patientId | o:= | c:body.id\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 409 Conflict\n=_0 q:A patient with this chip number exists\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Register a patient\noperationId: createPatient\nsecurity:\n  - oauth:\n      - clinic:write\nrequestBody:\n  $ref: \"#/components/requestBodies/NewPatient\"\nresponses:\n  \"201\":\n    description: Registered\n    headers:\n      Location:\n        required: true\n        schema:\n          type: string\n          format: uri\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Patient\"\n    links:\n      self:\n        operationRef: \"#/paths/~1patients~1{patientId}/get\"\n        parameters:\n          patientId: $response.body#/id\n        description: The new patient\n  \"409\":\n    description: A patient with this chip number exists"
+  },
+  {
+   "title": "GET /patients/{patientId}",
+   "note": "Get a patient",
+   "dsl": "=_0 m:GET | n:/patients/{patientId}\n=_1 h:Summary | x:Get a patient\n=_1 h:Operation | c:getPatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 200 OK\n=_0 q:The patient\n=_0 t:Body\nT=1 *application/json | application/xml\n[ 0\n=_1 z:example | h:Example | x:A dog\n=_2 z:example | q:A dog with an owner.\n=_2 z:example | h:Value | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\",\"owner\":{\"name\":\"Ann\"}}\n=_1 z:example | h:Example | x:A parrot\n=_2 z:example | h:Value | x:at | c:https://clinic.example.com/examples/parrot.json\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | o:attribute | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string] | o:wrapped: <tags><tags/></tags>\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n]\nR=_ 404 Not Found\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string",
+   "source": "tags:\n  - patients\nsummary: Get a patient\noperationId: getPatient\nresponses:\n  \"200\":\n    description: The patient\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Patient\"\n        examples:\n          dog:\n            $ref: \"#/components/examples/Dog\"\n          parrot:\n            summary: A parrot\n            externalValue: https://clinic.example.com/examples/parrot.json\n      application/xml:\n        schema:\n          $ref: \"#/components/schemas/Patient\"\n  \"404\":\n    $ref: \"#/components/responses/Problem\""
+  },
+  {
+   "title": "PUT /patients/{patientId}",
+   "note": "Replace a patient",
+   "dsl": "=_0 m:PUT | n:/patients/{patientId}\n=_1 h:Summary | x:Replace a patient\n=_1 h:Operation | c:replacePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nS_0 Header :: 1 parameter\n=_0 n:If-Match | t:string | P:Required\n=_1 q:ETag from the last read\nS_0 Request body :: required\nT=0 *application/json | application/x-www-form-urlencoded\n[ 0\n=_0 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\n]\n[ 1\n=_0 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\n]\nR=_ 200 OK\n=_0 q:Replaced\n=_0 t:Body | c:application/json | l:Patient\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 412 Precondition Failed\n=_0 q:Changed since the last read\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Replace a patient\noperationId: replacePatient\nparameters:\n  - name: If-Match\n    in: header\n    required: true\n    description: ETag from the last read\n    schema:\n      type: string\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        $ref: \"#/components/schemas/Patient\"\n    application/x-www-form-urlencoded:\n      schema:\n        $ref: \"#/components/schemas/Patient\"\n      encoding:\n        tags:\n          style: form\n          explode: true\nresponses:\n  \"200\":\n    description: Replaced\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Patient\"\n  \"412\":\n    description: Changed since the last read"
+  },
+  {
+   "title": "DELETE /patients/{patientId}",
+   "note": "Remove a patient",
+   "dsl": "=_0 m:DELETE | N:/patients/{patientId} | w:Deprecated\n=_1 h:Summary | x:Remove a patient\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Remove a patient\noperationId: deletePatient\ndeprecated: true\ndescription: Patients are archived now; use `POST /patients/{patientId}/archive`.\nresponses:\n  \"204\":\n    description: Removed"
+  },
+  {
+   "title": "PATCH /patients/{patientId}",
+   "note": "Update a patient",
+   "dsl": "=_0 m:PATCH | n:/patients/{patientId}\n=_1 h:Summary | x:Update a patient\n=_1 h:Operation | c:updatePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nS_0 Request body :: application/merge-patch+json\n=_0 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"weightKg\":0}\n=_0 n:name | t:string or null\n=_0 n:weightKg | t:number <single precision> or null\nR=_ 200 OK\n=_0 q:Updated\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Update a patient\noperationId: updatePatient\nrequestBody:\n  content:\n    application/merge-patch+json:\n      schema:\n        type: object\n        properties:\n          name:\n            type: string\n            nullable: true\n          weightKg:\n            type: number\n            format: float\n            nullable: true\nresponses:\n  \"200\":\n    description: Updated"
+  },
+  {
+   "title": "GET /patients/{patientId}/photo",
+   "note": "Download the photo",
+   "dsl": "=_0 m:GET | n:/patients/{patientId}/photo\n=_1 h:Summary | x:Download the photo\n=_1 h:Operation | c:getPhoto\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\nR=_ 200 OK\n=_0 q:The photo\n=_0 t:Body | c:image/* | t:file\nR=_ 3XX Any redirect\n=_0 q:Stored elsewhere\n=_0 t:Headers\n=_1 n:Location | t:string <URL>\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Download the photo\noperationId: getPhoto\nresponses:\n  \"200\":\n    description: The photo\n    content:\n      image/*:\n        schema:\n          type: string\n          format: binary\n  3XX:\n    description: Stored elsewhere\n    headers:\n      Location:\n        schema:\n          type: string\n          format: uri"
+  },
+  {
+   "title": "PUT /patients/{patientId}/photo",
+   "note": "Upload a photo",
+   "dsl": "=_0 m:PUT | n:/patients/{patientId}/photo\n=_1 h:Summary | x:Upload a photo\n=_1 h:Operation | c:uploadPhoto\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\nS_0 Request body :: required\nT=0 *multipart/form-data | image/png\n[ 0\n=_0 z:example | h:Example | o:generated | c:{\"photo\":\"<binary>\",\"caption\":\"string\",\"meta\":{\"takenAt\":\"2024-01-15T09:30:00Z\",\"camera\":\"string\"}}\n=_0 n:photo | t:file | o:part header X-Checksum | P:Required\n=_1 h:Accepts | c:image/png | c:image/jpeg\n=_0 n:caption | t:string\n=_1 h:Length | e:≤ 140\n=_0 n:meta | l:PhotoMeta | o:sent as JSON part\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string\n]\nR=_ 204 No Content\n=_0 q:Stored\n=_0 o:No body",
+   "source": "tags:\n  - patients\nsummary: Upload a photo\noperationId: uploadPhoto\nrequestBody:\n  required: true\n  content:\n    multipart/form-data:\n      schema:\n        type: object\n        required:\n          - photo\n        properties:\n          photo:\n            type: string\n            format: binary\n          caption:\n            type: string\n            maxLength: 140\n          meta:\n            $ref: \"#/components/schemas/PhotoMeta\"\n      encoding:\n        photo:\n          contentType: image/png, image/jpeg\n          headers:\n            X-Checksum:\n              schema:\n                type: string\n        meta:\n          contentType: application/json\n    image/png:\n      schema:\n        type: string\n        format: binary\nresponses:\n  \"204\":\n    description: Stored"
+  },
+  {
+   "title": "GET /calendar/{day}/{view}",
+   "note": "Appointments of a day",
+   "dsl": "=_0 m:GET | n:/calendar/{day}/{view}\n=_1 h:Summary | x:Appointments of a day\n=_1 h:Operation | c:listAppointments\n=_1 h:Tags | e:appointments\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\n=_1 h:Server | c:https://bookings.clinic.example.com | o:Booking service\nS_0 Path :: 2 parameters\n=_0 n:day | t:string <date> | o:.5 | P:Required\n=_0 n:view | t:object | o:;view=5 | P:Required\n=_1 n:vet | t:string\n=_1 n:room | t:integer\nR=_ 200 OK\n=_0 q:Appointments\n=_0 t:Body\nT=1 *application/json | text/csv\n[ 0\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}]\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:string\n]",
+   "source": "tags:\n  - appointments\nsummary: Appointments of a day\noperationId: listAppointments\nservers:\n  - url: https://bookings.clinic.example.com\n    description: Booking service\nparameters:\n  - name: day\n    in: path\n    required: true\n    style: label\n    schema:\n      type: string\n      format: date\n  - name: view\n    in: path\n    required: true\n    style: matrix\n    explode: true\n    schema:\n      type: object\n      properties:\n        vet:\n          type: string\n        room:\n          type: integer\nresponses:\n  \"200\":\n    description: Appointments\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Appointment\"\n      text/csv:\n        schema:\n          type: string"
+  },
+  {
+   "title": "POST /appointments",
+   "note": "Book an appointment",
+   "dsl": "=_0 m:POST | n:/appointments\n=_1 h:Summary | x:Book an appointment\n=_1 h:Operation | c:bookAppointment\n=_1 h:Tags | e:appointments\n=_1 h:Access | x:OAuth 2 with | c:clinic:write | o:and | x:API key in header | c:X-Client-Cert\nS_0 Request body :: application/json · required\n=_0 q:The slot to book\n=_0 z:example | h:Example | o:generated | c:{\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_0 n:slot | t:string <date and time> | P:Required\n=_0 n:callbackUrl | t:string <URL>\n=_0 n:kind | t:one of | P:Required\n=_1 h:Chosen by | n:type\nT=1 *Checkup | Surgery\n[ 0\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:yes / no | o:from this schema\n=_2 h:Default | c:true\n]\nR=_ 201 Created\n=_0 q:Booked\n=_0 t:Body | c:application/json | l:Appointment\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]\nS_0 Callback · reminder :: we call the URL you sent in callbackUrl\n=_0 m:POST | n:{callbackUrl}/reminder | o:Appointment reminder\n=_1 t:Body | c:application/json\n=_2 n:appointmentId | t:string <UUID>\n=_2 n:startsAt | t:string <date and time>\n=_1 h:Reply | x:204 No Content expected, no body\nS_0 Callback · statusChanged :: we call the URL you sent in callbackUrl\n=_0 m:POST | n:{callbackUrl} | o:Appointment status changed\n=_1 t:Body | c:application/json\n=_2 n:appointmentId | t:string <UUID> | P:Required\n=_2 n:status | t:string | P:Required\n=_3 h:Allowed | e:confirmed | e:cancelled\n=_1 h:Reply | x:200 OK expected, no body",
+   "source": "tags:\n  - appointments\nsummary: Book an appointment\noperationId: bookAppointment\nsecurity:\n  - oauth:\n      - clinic:write\n    mutualCert: []\nrequestBody:\n  required: true\n  description: The slot to book\n  content:\n    application/json:\n      schema:\n        $ref: \"#/components/schemas/Appointment\"\ncallbacks:\n  reminder:\n    $ref: \"#/components/callbacks/Reminder\"\n  statusChanged:\n    \"{$request.body#/callbackUrl}\":\n      post:\n        summary: Appointment status changed\n        requestBody:\n          content:\n            application/json:\n              schema:\n                type: object\n                required:\n                  - appointmentId\n                  - status\n                properties:\n                  appointmentId:\n                    type: string\n                    format: uuid\n                  status:\n                    type: string\n                    enum:\n                      - confirmed\n                      - cancelled\n        responses:\n          \"200\":\n            description: Received\nresponses:\n  \"201\":\n    description: Booked\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Appointment\""
+  },
+  {
+   "title": "GET /health",
+   "note": "Health check",
+   "dsl": "=_0 m:GET | n:/health\n=_1 h:Summary | x:Health check\n=_1 h:Operation | c:health\n=_1 h:Access | x:public, no sign-in\nR=_ 200 OK\n=_0 q:Up\n=_0 t:Body | c:text/plain | t:string\n=_1 z:example | h:Example | o:generated | c:ok\n=_1 h:Example | c:ok",
+   "source": "summary: Health check\noperationId: health\nsecurity: []\nresponses:\n  \"200\":\n    description: Up\n    content:\n      text/plain:\n        schema:\n          type: string\n          example: ok"
+  },
+  {
+   "title": "OPTIONS /health",
+   "note": "Allowed methods",
+   "dsl": "=_0 m:OPTIONS | n:/health\n=_1 h:Summary | x:Allowed methods\n=_1 h:Operation | c:healthOptions\n=_1 h:Access | x:public, no sign-in\nR=_ 204 No Content\n=_0 q:No body\n=_0 t:Headers\n=_1 n:Allow | t:array[string]\n=_0 o:No body",
+   "source": "summary: Allowed methods\noperationId: healthOptions\nsecurity: []\nresponses:\n  \"204\":\n    description: No body\n    headers:\n      Allow:\n        schema:\n          type: array\n          items:\n            type: string\n        explode: false"
+  },
+  {
+   "title": "HEAD /health",
+   "note": "Health check without a body",
+   "dsl": "=_0 m:HEAD | n:/health\n=_1 h:Summary | x:Health check without a body\n=_1 h:Operation | c:healthHead\n=_1 h:Access | x:no sign-in\nR=_ 200 OK\n=_0 q:Up\n=_0 o:No body",
+   "source": "summary: Health check without a body\noperationId: healthHead\nsecurity:\n  - {}\nresponses:\n  \"200\":\n    description: Up"
+  },
+  {
+   "title": "TRACE /health",
+   "note": "Echo the request",
+   "dsl": "=_0 m:TRACE | n:/health\n=_1 h:Summary | x:Echo the request\n=_1 h:Operation | c:healthTrace\n=_1 h:Access | x:public, no sign-in\nR=_ 200 OK\n=_0 q:The request as received\n=_0 t:Body | c:message/http | t:string\n=_1 z:example | h:Example | o:generated | c:string",
+   "source": "summary: Echo the request\noperationId: healthTrace\nsecurity: []\nresponses:\n  \"200\":\n    description: The request as received\n    content:\n      message/http:\n        schema:\n          type: string"
+  },
+  {
+   "title": "GET /invoices/{invoiceId}",
+   "note": "Get an invoice",
+   "dsl": "=_0 m:GET | n:/invoices/{invoiceId}\n=_1 h:Summary | x:Get an invoice\n=_1 h:Operation | c:getInvoice\n=_1 h:Tags | e:billing\n=_1 h:Access | x:HTTP basic | o:or | x:bearer token | c:JWT | o:or | x:OpenID Connect with | c:invoices\nS_0 Path :: 1 parameter\n=_0 n:invoiceId | t:string | P:Required\n=_1 h:Pattern | c:^INV-[0-9]{6}$ | o:e.g. INV-012345\n=_1 h:Example | c:INV-000042\nS_0 Header :: 1 parameter, 1 ignored\n=_0 N:Accept | t:string | o:ignored: set by the response media types\n=_1 q:Ignored by OpenAPI; the response media types decide it\nR=_ 200 OK\n=_0 q:The invoice\n=_0 t:Body\nT=1 *application/json | application/pdf\n[ 0\n=_1 z:example | h:Example | o:generated | c:{\"number\":\"string\",\"total\":0,\"currency\":\"EUR\",\"paidWith\":{\"last4\":\"stri\"}}\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string\n]",
+   "source": "tags:\n  - billing\nsummary: Get an invoice\noperationId: getInvoice\nsecurity:\n  - basic: []\n  - bearer: []\n  - openId:\n      - invoices\nparameters:\n  - name: invoiceId\n    in: path\n    required: true\n    schema:\n      type: string\n      pattern: ^INV-[0-9]{6}$\n    example: INV-000042\n  - name: Accept\n    in: header\n    description: Ignored by OpenAPI; the response media types decide it\n    schema:\n      type: string\nresponses:\n  \"200\":\n    description: The invoice\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Invoice\"\n      application/pdf:\n        schema:\n          type: string\n          format: binary"
+  },
+  {
+   "title": "SCHEMA Patient",
+   "note": "",
+   "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string",
+   "source": "type: object\ndescription: An animal treated at the clinic.\nrequired:\n  - id\n  - name\n  - species\nexternalDocs:\n  url: https://clinic.example.com/docs/patient\nxml:\n  name: patient\nproperties:\n  id:\n    type: integer\n    format: int64\n    readOnly: true\n    xml:\n      attribute: true\n  name:\n    type: string\n    minLength: 1\n    maxLength: 60\n  species:\n    type: string\n    enum:\n      - dog\n      - cat\n      - bird\n      - reptile\n  birthDate:\n    type: string\n    format: date\n  weightKg:\n    type: number\n    format: float\n    exclusiveMinimum: true\n    minimum: 0\n    multipleOf: 0.1\n  chip:\n    type: string\n    nullable: true\n    pattern: ^[0-9]{15}$\n  tags:\n    type: array\n    uniqueItems: true\n    maxItems: 10\n    items:\n      type: string\n    xml:\n      name: tags\n      wrapped: true\n  owner:\n    $ref: \"#/components/schemas/Owner\"\n  notes:\n    type: string\n    writeOnly: true\n    description: Internal notes\n    never returned: null\n  legacyCode:\n    type: string\n    deprecated: true\n  attributes:\n    type: object\n    additionalProperties:\n      type: string\nexample:\n  id: 7\n  name: Rex\n  species: dog"
+  },
+  {
+   "title": "SCHEMA Owner",
+   "note": "",
+   "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - name\nadditionalProperties: false\nproperties:\n  name:\n    type: string\n  email:\n    type: string\n    format: email\n  phone:\n    type: string\n    x-sensitive: true"
+  },
+  {
+   "title": "SCHEMA PhotoMeta",
+   "note": "",
+   "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string",
+   "source": "type: object\nproperties:\n  takenAt:\n    type: string\n    format: date-time\n  camera:\n    type: string"
+  },
+  {
+   "title": "SCHEMA Filter",
+   "note": "",
+   "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string",
+   "source": "type: object\nrequired:\n  - field\nproperties:\n  field:\n    type: string\n  op:\n    type: string\n    enum:\n      - eq\n      - lt\n      - gt\n    default: eq\n  value:\n    type: string"
+  },
+  {
+   "title": "SCHEMA Appointment",
+   "note": "",
+   "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]",
+   "source": "type: object\nrequired:\n  - patientId\n  - slot\n  - kind\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  patientId:\n    type: integer\n    format: int64\n  slot:\n    type: string\n    format: date-time\n  callbackUrl:\n    type: string\n    format: uri\n  kind:\n    oneOf:\n      - $ref: \"#/components/schemas/Checkup\"\n      - $ref: \"#/components/schemas/Surgery\"\n    discriminator:\n      propertyName: type\n      mapping:\n        checkup: \"#/components/schemas/Checkup\"\n        surgery: \"#/components/schemas/Surgery\""
+  },
+  {
+   "title": "SCHEMA Visit",
+   "note": "",
+   "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30",
+   "source": "type: object\nrequired:\n  - type\nproperties:\n  type:\n    type: string\n  durationMin:\n    type: integer\n    minimum: 15\n    maximum: 240\n    default: 30\ndiscriminator:\n  propertyName: type"
+  },
+  {
+   "title": "SCHEMA Checkup",
+   "note": "",
+   "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema",
+   "source": "allOf:\n  - $ref: \"#/components/schemas/Visit\"\n  - type: object\n    properties:\n      vaccines:\n        type: array\n        items:\n          type: string"
+  },
+  {
+   "title": "SCHEMA Surgery",
+   "note": "",
+   "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:yes / no | o:from this schema\n=_2 h:Default | c:true",
+   "source": "allOf:\n  - $ref: \"#/components/schemas/Visit\"\n  - type: object\n    required:\n      - surgeon\n    properties:\n      surgeon:\n        type: string\n      anesthesia:\n        type: boolean\n        default: true"
+  },
+  {
+   "title": "SCHEMA Invoice",
+   "note": "",
+   "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string",
+   "source": "type: object\nproperties:\n  number:\n    type: string\n  total:\n    type: number\n    minimum: 0\n  currency:\n    type: string\n    enum:\n      - EUR\n      - USD\n    default: EUR\n  paidWith:\n    anyOf:\n      - type: object\n        title: Card\n        properties:\n          last4:\n            type: string\n            minLength: 4\n            maxLength: 4\n      - type: object\n        title: Cash\n        properties:\n          receipt:\n            type: string\n  discount:\n    not:\n      type: string"
+  },
+  {
+   "title": "API Pet clinic",
+   "note": "3.4.0",
+   "dsl": "S_0 Info\n=_0 z:entity | n:Pet clinic | e:3.4.0\n=_1 q:Appointments, patients and invoices of a veterinary clinic. Every construct of **OpenAPI 3.0.4** appears at least once.\n=_1 h:Specification | c:OpenAPI 3.0.4\n=_1 h:Contact | x:Clinic API team | c:api@clinic.example.com | c:https://clinic.example.com/support\n=_1 h:License | c:Apache 2.0\n=_1 h:Terms | c:https://clinic.example.com/terms\n=_1 h:Docs | x:Developer guide | c:https://clinic.example.com/docs\n=_1 h:Server | c:https://{region}.clinic.example.com/{basePath} | o:Production | o:or | c:https://sandbox.clinic.example.com/v3 | o:Sandbox\n=_2 n:region | t:string\n=_3 h:Allowed | e:eu | e:us | h:Default | c:eu\n=_3 q:Data region\n=_2 n:basePath | t:string\n=_3 h:Default | c:v3\nS_0 Security :: 8 schemes\n=_0 z:entity | n:apiKey | x:API key in header\n=_1 q:Key from the partner portal\n=_0 z:entity | n:queryKey | x:API key in query\n=_0 z:entity | n:cookieKey | x:API key in cookie\n=_0 z:entity | n:basic | x:HTTP basic\n=_0 z:entity | n:bearer | x:bearer token\n=_1 h:Format | c:JWT\n=_0 z:entity | n:mutualCert | x:API key in header\n=_1 q:3.0 has no mutualTLS type; the certificate goes in a header from the gateway\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Flow | x:implicit\n=_2 h:Authorization URL | c:https://auth.clinic.example.com/authorize\n=_2 h:Scopes | e:clinic:read\n=_3 e:clinic:read | x:Read clinic data\n=_1 h:Flow | x:password\n=_2 h:Token URL | c:https://auth.clinic.example.com/token\n=_2 h:Scopes | e:clinic:read\n=_3 e:clinic:read | x:Read clinic data\n=_1 h:Flow | x:client credentials\n=_2 h:Token URL | c:https://auth.clinic.example.com/token\n=_2 h:Refresh URL | c:https://auth.clinic.example.com/refresh\n=_2 h:Scopes | e:clinic:read | e:clinic:write\n=_3 e:clinic:read | x:Read clinic data\n=_3 e:clinic:write | x:Change clinic data\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.clinic.example.com/authorize\n=_2 h:Token URL | c:https://auth.clinic.example.com/token\n=_2 h:Scopes | e:clinic:read | e:clinic:write\n=_3 e:clinic:read | x:Read clinic data\n=_3 e:clinic:write | x:Change clinic data\n=_0 z:entity | n:openId | x:OpenID Connect\n=_1 h:Discovery URL | c:https://auth.clinic.example.com/.well-known/openid-configuration",
+   "source": "title: Pet clinic\ndescription: |\n  Appointments, patients and invoices of a veterinary clinic. Every construct of **OpenAPI 3.0.4** appears at least once.\ntermsOfService: https://clinic.example.com/terms\ncontact:\n  name: Clinic API team\n  url: https://clinic.example.com/support\n  email: api@clinic.example.com\nlicense:\n  name: Apache 2.0\n  url: https://www.apache.org/licenses/LICENSE-2.0.html\nversion: 3.4.0",
+   "stack": [
+    {
+     "id": "GET /patients",
+     "kind": "operation",
+     "title": "List patients",
+     "subtitle": "/patients",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "patients",
+     "dsl": "=_0 m:GET | n:/patients\n=_1 h:Summary | x:List patients\n=_1 q:Returns patients page by page. Filter by **species** or owner.\n=_1 h:Operation | c:listPatients\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\n=_1 h:Docs | x:Paging rules | c:https://clinic.example.com/docs/paging\nS_0 Query :: 8 parameters\n=_0 n:limit | t:integer\n=_1 q:Page size\n=_1 h:Range | e:≥ 1 | e:≤ 100\n=_1 h:Default | c:20\n=_0 N:cursor | t:string | w:Deprecated\n=_1 q:Use the Link header instead.\n=_0 n:species | t:array[string] | o:?species=dog,cat,bird\n=_1 q:Only these species\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:tag | t:array[string] | o:?tag=a%20b%20c\n=_0 n:ids | t:array[integer] | o:?ids=1\u00052\u00053\n=_0 n:filter | t:object | o:?filter[ownerName]=…&filter[chipped]=…\n=_1 n:ownerName | t:string\n=_1 n:chipped | t:yes / no\n=_0 n:q | t:string | o:sent as is, reserved characters allowed | o:may be sent empty: ?q=\n=_0 n:where | l:Filter | o:sent as JSON\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string\nS_0 Header :: 1 parameter\n=_0 n:X-Request-Id | t:string <UUID>\nS_0 Cookie :: 1 parameter\n=_0 n:session | t:string | P:Required\nR=_ 200 OK\n=_0 q:One page of patients\n=_0 t:Headers\n=_1 n:X-Rate-Limit-Remaining | t:integer\n=_2 q:Calls left in this hour\n=_1 n:Link | t:string\n=_2 q:Next and previous pages\n=_0 t:Body | c:application/json | t:array[Patient]\n=_1 z:example | h:Example | c:[{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}]\n=_0 h:Next calls | x:first | c:getPatient | x:with | n:patientId | o:= | c:body.0.id\n=_1 q:An animal treated at the clinic.\n=_1 h:Item docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 4XX Any client error\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string\nR=_ Any other status\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string"
+    },
+    {
+     "id": "POST /patients",
+     "kind": "operation",
+     "title": "Register a patient",
+     "subtitle": "/patients",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "dsl": "=_0 m:POST | n:/patients\n=_1 h:Summary | x:Register a patient\n=_1 q:Every animal that ever had an appointment.\n=_1 h:Operation | c:createPatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:write\nS_0 Request body :: application/json · required\n=_0 q:The patient to register\n=_0 z:example | h:Example | c:{\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\nR=_ 201 Created\n=_0 q:Registered\n=_0 t:Headers\n=_1 n:Location | t:string <URL> | P:Always sent\n=_0 t:Body | c:application/json | l:Patient\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 h:Next calls | x:The new patient | c:GET /patients/{patientId} | x:with | n:patientId | o:= | c:body.id\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 409 Conflict\n=_0 q:A patient with this chip number exists\n=_0 o:No body"
+    },
+    {
+     "id": "GET /patients/{patientId}",
+     "kind": "operation",
+     "title": "Get a patient",
+     "subtitle": "/patients/{patientId}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/patients/{patientId}\n=_1 h:Summary | x:Get a patient\n=_1 h:Operation | c:getPatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 200 OK\n=_0 q:The patient\n=_0 t:Body\nT=1 *application/json | application/xml\n[ 0\n=_1 z:example | h:Example | x:A dog\n=_2 z:example | q:A dog with an owner.\n=_2 z:example | h:Value | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\",\"owner\":{\"name\":\"Ann\"}}\n=_1 z:example | h:Example | x:A parrot\n=_2 z:example | h:Value | x:at | c:https://clinic.example.com/examples/parrot.json\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | o:attribute | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string] | o:wrapped: <tags><tags/></tags>\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n]\nR=_ 404 Not Found\n=_0 q:Something went wrong\n=_0 t:Body | c:application/problem+json\n=_1 z:example | h:Example | o:generated | c:{\"title\":\"string\",\"status\":0,\"detail\":\"string\"}\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string"
+    },
+    {
+     "id": "PUT /patients/{patientId}",
+     "kind": "operation",
+     "title": "Replace a patient",
+     "subtitle": "/patients/{patientId}",
+     "badge": {
+      "text": "PUT",
+      "tone": "method",
+      "token": "put"
+     },
+     "dsl": "=_0 m:PUT | n:/patients/{patientId}\n=_1 h:Summary | x:Replace a patient\n=_1 h:Operation | c:replacePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nS_0 Header :: 1 parameter\n=_0 n:If-Match | t:string | P:Required\n=_1 q:ETag from the last read\nS_0 Request body :: required\nT=0 *application/json | application/x-www-form-urlencoded\n[ 0\n=_0 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\n]\n[ 1\n=_0 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_0 q:An animal treated at the clinic.\n=_0 h:Docs | c:https://clinic.example.com/docs/patient\n=_0 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_0 n:birthDate | t:string <date>\n=_0 n:weightKg | t:number <single precision>\n=_1 h:Range | e:> 0\n=_1 h:Step | x:multiple of 0.1\n=_0 n:chip | t:string or null\n=_1 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_0 n:owner | l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_0 n:notes | t:string | i:Request only\n=_1 q:Internal notes\n=_0 N:legacyCode | t:string | w:Deprecated\n=_0 n:attributes | t:object\n=_1 e:any key | t:string\n]\nR=_ 200 OK\n=_0 q:Replaced\n=_0 t:Body | c:application/json | l:Patient\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\nR=_ 412 Precondition Failed\n=_0 q:Changed since the last read\n=_0 o:No body"
+    },
+    {
+     "id": "DELETE /patients/{patientId}",
+     "kind": "operation",
+     "title": "Remove a patient",
+     "subtitle": "/patients/{patientId}",
+     "badge": {
+      "text": "DEL",
+      "tone": "method",
+      "token": "delete"
+     },
+     "dsl": "=_0 m:DELETE | N:/patients/{patientId} | w:Deprecated\n=_1 h:Summary | x:Remove a patient\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body"
+    },
+    {
+     "id": "PATCH /patients/{patientId}",
+     "kind": "operation",
+     "title": "Update a patient",
+     "subtitle": "/patients/{patientId}",
+     "badge": {
+      "text": "PATCH",
+      "tone": "method",
+      "token": "patch"
+     },
+     "dsl": "=_0 m:PATCH | n:/patients/{patientId}\n=_1 h:Summary | x:Update a patient\n=_1 h:Operation | c:updatePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nS_0 Request body :: application/merge-patch+json\n=_0 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"weightKg\":0}\n=_0 n:name | t:string or null\n=_0 n:weightKg | t:number <single precision> or null\nR=_ 200 OK\n=_0 q:Updated\n=_0 o:No body"
+    },
+    {
+     "id": "GET /patients/{patientId}/photo",
+     "kind": "operation",
+     "title": "Download the photo",
+     "subtitle": "/patients/{patientId}/photo",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/patients/{patientId}/photo\n=_1 h:Summary | x:Download the photo\n=_1 h:Operation | c:getPhoto\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\nR=_ 200 OK\n=_0 q:The photo\n=_0 t:Body | c:image/* | t:file\nR=_ 3XX Any redirect\n=_0 q:Stored elsewhere\n=_0 t:Headers\n=_1 n:Location | t:string <URL>\n=_0 o:No body"
+    },
+    {
+     "id": "PUT /patients/{patientId}/photo",
+     "kind": "operation",
+     "title": "Upload a photo",
+     "subtitle": "/patients/{patientId}/photo",
+     "badge": {
+      "text": "PUT",
+      "tone": "method",
+      "token": "put"
+     },
+     "dsl": "=_0 m:PUT | n:/patients/{patientId}/photo\n=_1 h:Summary | x:Upload a photo\n=_1 h:Operation | c:uploadPhoto\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\nS_0 Request body :: required\nT=0 *multipart/form-data | image/png\n[ 0\n=_0 z:example | h:Example | o:generated | c:{\"photo\":\"<binary>\",\"caption\":\"string\",\"meta\":{\"takenAt\":\"2024-01-15T09:30:00Z\",\"camera\":\"string\"}}\n=_0 n:photo | t:file | o:part header X-Checksum | P:Required\n=_1 h:Accepts | c:image/png | c:image/jpeg\n=_0 n:caption | t:string\n=_1 h:Length | e:≤ 140\n=_0 n:meta | l:PhotoMeta | o:sent as JSON part\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string\n]\nR=_ 204 No Content\n=_0 q:Stored\n=_0 o:No body"
+    },
+    {
+     "id": "GET /calendar/{day}/{view}",
+     "kind": "operation",
+     "title": "Appointments of a day",
+     "subtitle": "/calendar/{day}/{view}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "appointments",
+     "dsl": "=_0 m:GET | n:/calendar/{day}/{view}\n=_1 h:Summary | x:Appointments of a day\n=_1 h:Operation | c:listAppointments\n=_1 h:Tags | e:appointments\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\n=_1 h:Server | c:https://bookings.clinic.example.com | o:Booking service\nS_0 Path :: 2 parameters\n=_0 n:day | t:string <date> | o:.5 | P:Required\n=_0 n:view | t:object | o:;view=5 | P:Required\n=_1 n:vet | t:string\n=_1 n:room | t:integer\nR=_ 200 OK\n=_0 q:Appointments\n=_0 t:Body\nT=1 *application/json | text/csv\n[ 0\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}]\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:string\n]"
+    },
+    {
+     "id": "POST /appointments",
+     "kind": "operation",
+     "title": "Book an appointment",
+     "subtitle": "/appointments",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "dsl": "=_0 m:POST | n:/appointments\n=_1 h:Summary | x:Book an appointment\n=_1 h:Operation | c:bookAppointment\n=_1 h:Tags | e:appointments\n=_1 h:Access | x:OAuth 2 with | c:clinic:write | o:and | x:API key in header | c:X-Client-Cert\nS_0 Request body :: application/json · required\n=_0 q:The slot to book\n=_0 z:example | h:Example | o:generated | c:{\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_0 n:slot | t:string <date and time> | P:Required\n=_0 n:callbackUrl | t:string <URL>\n=_0 n:kind | t:one of | P:Required\n=_1 h:Chosen by | n:type\nT=1 *Checkup | Surgery\n[ 0\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:yes / no | o:from this schema\n=_2 h:Default | c:true\n]\nR=_ 201 Created\n=_0 q:Booked\n=_0 t:Body | c:application/json | l:Appointment\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]\nS_0 Callback · reminder :: we call the URL you sent in callbackUrl\n=_0 m:POST | n:{callbackUrl}/reminder | o:Appointment reminder\n=_1 t:Body | c:application/json\n=_2 n:appointmentId | t:string <UUID>\n=_2 n:startsAt | t:string <date and time>\n=_1 h:Reply | x:204 No Content expected, no body\nS_0 Callback · statusChanged :: we call the URL you sent in callbackUrl\n=_0 m:POST | n:{callbackUrl} | o:Appointment status changed\n=_1 t:Body | c:application/json\n=_2 n:appointmentId | t:string <UUID> | P:Required\n=_2 n:status | t:string | P:Required\n=_3 h:Allowed | e:confirmed | e:cancelled\n=_1 h:Reply | x:200 OK expected, no body"
+    },
+    {
+     "id": "GET /invoices/{invoiceId}",
+     "kind": "operation",
+     "title": "Get an invoice",
+     "subtitle": "/invoices/{invoiceId}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "billing",
+     "dsl": "=_0 m:GET | n:/invoices/{invoiceId}\n=_1 h:Summary | x:Get an invoice\n=_1 h:Operation | c:getInvoice\n=_1 h:Tags | e:billing\n=_1 h:Access | x:HTTP basic | o:or | x:bearer token | c:JWT | o:or | x:OpenID Connect with | c:invoices\nS_0 Path :: 1 parameter\n=_0 n:invoiceId | t:string | P:Required\n=_1 h:Pattern | c:^INV-[0-9]{6}$ | o:e.g. INV-012345\n=_1 h:Example | c:INV-000042\nS_0 Header :: 1 parameter, 1 ignored\n=_0 N:Accept | t:string | o:ignored: set by the response media types\n=_1 q:Ignored by OpenAPI; the response media types decide it\nR=_ 200 OK\n=_0 q:The invoice\n=_0 t:Body\nT=1 *application/json | application/pdf\n[ 0\n=_1 z:example | h:Example | o:generated | c:{\"number\":\"string\",\"total\":0,\"currency\":\"EUR\",\"paidWith\":{\"last4\":\"stri\"}}\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string\n]"
+    },
+    {
+     "id": "GET /health",
+     "kind": "operation",
+     "title": "Health check",
+     "subtitle": "/health",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "Other tags · default",
+     "dsl": "=_0 m:GET | n:/health\n=_1 h:Summary | x:Health check\n=_1 h:Operation | c:health\n=_1 h:Access | x:public, no sign-in\nR=_ 200 OK\n=_0 q:Up\n=_0 t:Body | c:text/plain | t:string\n=_1 z:example | h:Example | o:generated | c:ok\n=_1 h:Example | c:ok"
+    },
+    {
+     "id": "OPTIONS /health",
+     "kind": "operation",
+     "title": "Allowed methods",
+     "subtitle": "/health",
+     "badge": {
+      "text": "OPTIONS",
+      "tone": "method",
+      "token": "options"
+     },
+     "dsl": "=_0 m:OPTIONS | n:/health\n=_1 h:Summary | x:Allowed methods\n=_1 h:Operation | c:healthOptions\n=_1 h:Access | x:public, no sign-in\nR=_ 204 No Content\n=_0 q:No body\n=_0 t:Headers\n=_1 n:Allow | t:array[string]\n=_0 o:No body"
+    },
+    {
+     "id": "HEAD /health",
+     "kind": "operation",
+     "title": "Health check without a body",
+     "subtitle": "/health",
+     "badge": {
+      "text": "HEAD",
+      "tone": "method",
+      "token": "head"
+     },
+     "dsl": "=_0 m:HEAD | n:/health\n=_1 h:Summary | x:Health check without a body\n=_1 h:Operation | c:healthHead\n=_1 h:Access | x:no sign-in\nR=_ 200 OK\n=_0 q:Up\n=_0 o:No body"
+    },
+    {
+     "id": "TRACE /health",
+     "kind": "operation",
+     "title": "Echo the request",
+     "subtitle": "/health",
+     "badge": {
+      "text": "TRACE",
+      "tone": "method",
+      "token": "trace"
+     },
+     "dsl": "=_0 m:TRACE | n:/health\n=_1 h:Summary | x:Echo the request\n=_1 h:Operation | c:healthTrace\n=_1 h:Access | x:public, no sign-in\nR=_ 200 OK\n=_0 q:The request as received\n=_0 t:Body | c:message/http | t:string\n=_1 z:example | h:Example | o:generated | c:string"
+    },
+    {
+     "id": "schema Patient",
+     "kind": "schema",
+     "title": "Patient",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string"
+    },
+    {
+     "id": "schema Owner",
+     "kind": "schema",
+     "title": "Owner",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed"
+    },
+    {
+     "id": "schema PhotoMeta",
+     "kind": "schema",
+     "title": "PhotoMeta",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string"
+    },
+    {
+     "id": "schema Filter",
+     "kind": "schema",
+     "title": "Filter",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string"
+    },
+    {
+     "id": "schema Appointment",
+     "kind": "schema",
+     "title": "Appointment",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:yes / no | o:from this schema\n=_3 h:Default | c:true\n]"
+    },
+    {
+     "id": "schema Visit",
+     "kind": "schema",
+     "title": "Visit",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30"
+    },
+    {
+     "id": "schema Checkup",
+     "kind": "schema",
+     "title": "Checkup",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema"
+    },
+    {
+     "id": "schema Surgery",
+     "kind": "schema",
+     "title": "Surgery",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:yes / no | o:from this schema\n=_2 h:Default | c:true"
+    },
+    {
+     "id": "schema Invoice",
+     "kind": "schema",
+     "title": "Invoice",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string"
+    }
+   ]
+  }
+ ],
+ "changes": [],
+ "format": "OpenAPI"
+}

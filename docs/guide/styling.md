@@ -1,0 +1,116 @@
+# Themes and style
+
+## Theme
+
+`theme: 'light' | 'dark' | 'system'` (default `'system'`, following the operating system), `setTheme()` at any time; `viewer.state().appliedTheme` is the theme drawn (`'system'` resolved).
+
+## Viewer style
+
+One style is shared by every viewer and lines view on the page (kept in `localStorage`); `writeStyle` sets it, `onStyle` listens (the **Style** menu of the demo's bar, `docs/.vitepress/theme/demo/stylebar.ts`, is written on these three):
+
+```ts
+import { writeStyle, readStyle, onStyle } from 'api-doc-viewer'
+
+writeStyle({ blocks: 'frame', chevron: 'chevron', annotations: false })
+const off = onStyle(() => console.log(readStyle()))
+```
+
+| Option | Values | Default |
+| --- | --- | --- |
+| `blocks` | `'tree'`, `'frame'`, `'gutter'` — how nested fields are framed | `'tree'` |
+| `colored` | color each nesting level | `false` |
+| `darken` | darken each nesting level | `true` |
+| `rounded` | rounded frames and tree corners | `true` |
+| `chevron` | `'triangle'`, `'chevron'`, `'round'` | `'triangle'` |
+| `options` | choices as `'segments'`, a `'dropdown'` or an inline `'list'` | `'segments'` |
+| `annotations` | show descriptions, examples, docs and extensions (rules always show) | `true` |
+| `examples` | `'inline'` or in a `'panel'` beside the lines (documentation; in a stack, a column in each open entry; a comparison always draws them in its lines, see [Examples in a comparison](#examples-in-a-comparison)) | `'inline'` |
+| `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
+
+The scrollbar is chosen in this order: the component's own `scroll` option (`'preview'`, `'standard'`, `'none'`), else the
+viewer style's `scroll`, else the component's default. `scroll: 'style'` (the default of every component) follows the
+style; `setScroll('style')` goes back to it after an explicit mode. A style change switches every following pane in
+place (the position stays): `writeStyle({ scroll: 'standard' })` gives every viewer and embed on the page the thin bar,
+`writeStyle({ scroll: undefined })` gives each its default again. The demo's toolbar (**Preview** / **Bar**) and its
+Style menu (**Scrollbar**), and the Storybook toolbar's **Scrollbar**, set it.
+
+## CSS
+
+The stylesheet uses custom properties (`--av-*` for the viewer shell, the lines' own tokens for content); override them on the host element to match a site.
+
+### Class names and scope
+
+Every class the package writes or styles is prefixed: `lb-` for the lines and what is drawn with them (the scroller and
+its scrollbar, the examples block, the line tokens `lb-tk-*`), `av-` for the shells (the viewer, the embed, the sidebar,
+the examples column). Every rule of the stylesheet starts at one of the package's roots, so none of it reaches the host
+page's own elements:
+
+| Root | What it is |
+| --- | --- |
+| `.av-root` | a shell: the viewer, an embed (`.av-embed`), a standalone sidebar (`.av-sidebar-root`) or examples block (`.av-examples-root`) |
+| `.lb-root.lb-theme` | a lines view (its style classes beside them: `lb-nb-tree`, `lb-nb-frame`, `lb-nb-gutter`, `lb-nb-color`, `lb-nb-dark`, `lb-nbc-triangle`, `lb-sw-segments`, …) |
+| `#lb-layer` | the layer that holds a dropdown's list above the page |
+
+Classes a host may theme (they are kept from one release to the next):
+
+| Class | Element |
+| --- | --- |
+| `lb-pane` | the lines of an entry (`lb-inl` inline or documentation, `lb-docs` documentation) |
+| `lb-r` | one line; `lb-r-add`, `lb-r-rem`, `lb-r-chg` a change; `lb-rfield`, `lb-rhline`, `lb-rdet` its role |
+| `lb-sec` | a section bar (Request, Responses, a message) |
+| `lb-tk-n`, `lb-tk-t`, `lb-tk-l`, `lb-tk-q`, `lb-tk-c` | a field's name, type, type label, description, code |
+| `lb-tk-m-get`, `lb-tk-m-post`, … | an operation's method |
+| `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
+| `lb-ex`, `lb-ex-i` | the examples block and one example |
+| `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
+| `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
+| `av-stk-h`, `av-expane`, `av-stk-ex` | a stack's bar, the examples column, a stacked entry's examples column |
+| `av-outline`, `av-o-group`, `av-o-entry`, `av-o-sel`, `av-o-unch`, `av-o-ovw`, `av-sb-pop`, `av-sb-menu` | the sidebar, a folder, an entry, the selected entry, an entry without changes in a comparison (grey), the overview row, the filter dialog, the view options menu |
+| `av-sb-resize` | the sidebar's resize handle (`av-sb-resizing` on the root while it is dragged) |
+
+Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--av-bg`, `--av-bg-subtle`, `--av-panel`,
+`--av-text`, `--av-text-muted`, `--av-text-faint`, `--av-border`, `--av-accent`, `--av-accent-soft`, the change colours
+(`--av-add-bg`, `--av-add-fg`, `--av-remove-bg`, `--av-remove-fg`, `--av-change-bg`), the severities
+(`--av-sev-breaking`, `--av-sev-risky`, `--av-sev-non-breaking`, `--av-sev-deprecated`, `--av-sev-annotation`,
+`--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
+`--panel`, `--border`, `--text`, `--muted`, `--faint`, `--accent`, `--sev-b`, `--sev-r`, `--sev-n`, `--sev-d`, `--sev-a`,
+`--sev-u`, `--add-bg`, `--add-fg`, `--rem-bg`, `--rem-fg`, `--chg-bg`, `--m-get`, … and the field look `--fl-name`,
+`--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the
+system's dark mode with `theme: 'system'`).
+
+### Examples in a comparison
+
+A comparison draws a section's examples as one block in its lines (documentation keeps the `examples` placement):
+side by side the before example in the left column and the after one in the right, row by row (a side without the
+example shaded as any added or removed line); inline the before value above the after value. Each example's status is
+drawn as a whole — the row tint of an added, removed or changed example and a badge on its first line — with no severity
+strip and no added / removed marks inside the value: examples are data. Its colours come from the lines' tokens
+(`--add-*`, `--rem-*`, `--chg-bg`) and, on `.lb-theme`:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--ex-bg` | an unchanged example's background (and the shown side of an added or removed one, outside its tint) | `--subtle` |
+| `--ex-edge` | the rule along the block's left edge | `--border2` |
+| `--ex-border` | the block's top and bottom edges | `--border` |
+| `--ex-chg-fg` | the gutter strip of a changed example | `--faint` |
+
+### The scrollbar's colours
+
+Both scrollbars take their colours from the lines' tokens above (the change colours, the severities, the field look), so
+a theme set there applies to them too. To change only the scrollbar, set these custom properties on the viewer's root (or
+any ancestor of the panes); each falls back to the token named:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--sb-thumb`, `--sb-thumb-active` | the standard bar's thumb, idle and hovered or dragged | translucent grey |
+| `--sb-track` | the standard bar's track while hovered or dragged | translucent grey |
+| `--mm-bg` | the preview's background | `--subtle` |
+| `--mm-box`, `--mm-box-active`, `--mm-box-border` | the preview's box over the part in view (always shown; `--mm-box-active` while the pointer is over the bar or it is dragged) | translucent grey |
+| `--mm-name`, `--mm-type`, `--mm-value`, `--mm-keyword`, `--mm-text`, `--mm-heading` | a token's block by kind (names; types and choices; values, codes, methods; keywords such as required and deprecated; descriptions and notes; headings and labels) | `--fl-name`, `--m-rpc`, `--m-put`, `--sev-a`, `--faint`, `--text` |
+| `--mm-error`, `--mm-warning` | a problem's block | `--sev-b`, `--sev-d` |
+| `--mm-add`, `--mm-remove`, `--mm-change`, `--mm-missing` | a line's background: added, removed, changed, absent on its side | `--add-fg`, `--rem-fg`, `--sev-d` at low opacity; `--hatch` |
+| `--mm-add-text`, `--mm-remove-text` | a token added or removed inside a changed line | `--add-fg`, `--rem-fg` |
+| `--mm-band`, `--mm-bar` | a heading's band; a closed entry's bar in a stack | `--sunken`; `--border2` |
+
+A `--mm-*` value is used as it is (at full opacity); the token it falls back to is drawn with the opacity listed. Under
+`forced-colors: active` both bars draw with system colours (`CanvasText`, `Highlight`, `GrayText`).

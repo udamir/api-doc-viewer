@@ -1,0 +1,360 @@
+{
+ "family": "graphql",
+ "version": "2025-09",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "What the September 2025 edition adds, in a small shop schema: @oneOf input objects (as an argument, with a nested input member and a deprecated member), @deprecated on root and nested field arguments and on input fields (with and without a reason), descriptions on directive arguments, input fields, enum values and arguments, a markdown table in a block string, Unicode text, and an explicit schema definition with the default root names.",
+ "covers": [
+  "@oneOf input objects",
+  "@deprecated on arguments",
+  "@deprecated on input fields",
+  "@deprecated without reason",
+  "descriptions on arguments",
+  "descriptions on input fields",
+  "descriptions on directive arguments",
+  "descriptions on enum values",
+  "markdown tables in descriptions",
+  "Unicode text",
+  "custom scalars",
+  "@specifiedBy",
+  "directive definitions with argument defaults",
+  "directives on objects",
+  "interfaces",
+  "subscriptions",
+  "explicit schema definition"
+ ],
+ "labels": null,
+ "entries": 19,
+ "docs": [
+  {
+   "title": "QUERY product",
+   "note": "Product",
+   "dsl": "=_0 m:QUERY | n:product | a:by\n=_1 q:Exactly one key identifies the product.\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_2 q:Global id.\n=_1 n:sku | t:string\n=_2 q:Stock keeping unit.\n=_1 n:nameAndBrand | l:NameAndBrand\n=_2 q:Name and brand together.\n=_2 n:name | t:string | P:Required\n=_2 n:brand | t:string | P:Required\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_1 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_0 n:price | a:currency | a:inCents | l:Money | p:never null\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Use `currency`.\n=_2 q:Prices are always in the smallest unit.",
+   "source": "type Query {\n  \"Exactly one key identifies the product.\"\n  product(by: ProductBy!): Product\n}"
+  },
+  {
+   "title": "QUERY products",
+   "note": "[Product!]!",
+   "dsl": "=_0 m:QUERY | n:products | a:first | a:page\nS_0 Arguments :: 2\n=_0 n:first | t:integer\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Old paging.\n=_1 q:Use `first` and cursors.\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_1 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_0 n:price | a:currency | a:inCents | l:Money | p:never null\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Use `currency`.\n=_2 q:Prices are always in the smallest unit.",
+   "source": "type Query {\n  products(\n    first: Int = 10\n    \"Old paging.\"\n    page: Int @deprecated(reason: \"Use `first` and cursors.\")\n  ): [Product!]!\n}"
+  },
+  {
+   "title": "QUERY order",
+   "note": "Order",
+   "dsl": "=_0 m:QUERY | n:order | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Order\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_0 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null\n=_0 n:total | l:Money | p:never null",
+   "source": "type Query {\n  order(id: ID!): Order\n}"
+  },
+  {
+   "title": "MUTATION placeOrder",
+   "note": "Order!",
+   "dsl": "=_0 m:MUTATION | n:placeOrder | a:lines | a:shipTo | a:payment | a:note\n=_1 q:Place an order.\nS_0 Arguments :: 4\n=_0 n:lines | t:array[identifier] | P:Required | p:items never null\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:country | t:string\n=_2 q:Two-letter code.\n=_2 h:Default | c:DE\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | l:CardInput\n=_2 n:token | t:string | P:Required\n=_1 n:invoice | t:yes / no\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_0 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null\n=_0 n:total | l:Money | p:never null",
+   "source": "type Mutation {\n  \"Place an order.\"\n  placeOrder(\n    lines: [ID!]!\n    shipTo: AddressInput!\n    payment: PaymentInput!\n    note: String @deprecated\n  ): Order!\n}"
+  },
+  {
+   "title": "SUB orderStatus",
+   "note": "OrderStatus!",
+   "dsl": "=_0 m:SUBSCRIPTION | n:orderStatus | a:orderId\n=_1 q:Status changes of one order.\nS_0 Arguments :: 1\n=_0 n:orderId | t:identifier | P:Required\nS_0 Returns :: a stream of OrderStatus · never null\n=_0 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED",
+   "source": "type Subscription {\n  \"Status changes of one order.\"\n  orderStatus(orderId: ID!): OrderStatus!\n}"
+  },
+  {
+   "title": "TYPE Product",
+   "note": "",
+   "dsl": "=_0 l:Product\n=_1 h:@cacheControl | c:maxAge: 60\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_2 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_1 n:price | a:currency | a:inCents | l:Money | p:never null\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:yes / no | w:Deprecated\n=_3 q:Use `currency`.\n=_3 q:Prices are always in the smallest unit.",
+   "source": "type Product implements Node @cacheControl(maxAge: 60) {\n  id: ID!\n  \"Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\"\n  name: String!\n  price(\n    \"ISO 4217 currency.\"\n    currency: String = \"EUR\"\n    \"Use `currency`.\"\n    inCents: Boolean @deprecated(reason: \"Prices are always in the smallest unit.\")\n  ): Money!\n}"
+  },
+  {
+   "title": "TYPE Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:status | l:OrderStatus | p:never null\n=_2 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_1 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_2 n:product | l:Product | p:never null\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_4 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_3 n:price | a:currency | a:inCents | l:Money | p:never null\n=_4 C:Arguments\n=_4 n:currency | t:string\n=_5 q:ISO 4217 currency.\n=_5 h:Default | c:EUR\n=_4 N:inCents | t:yes / no | w:Deprecated\n=_5 q:Use `currency`.\n=_5 q:Prices are always in the smallest unit.\n=_2 n:quantity | t:integer | p:never null\n=_1 n:total | l:Money | p:never null",
+   "source": "type Order implements Node {\n  id: ID!\n  status: OrderStatus!\n  lines: [OrderLine!]!\n  total: Money!\n}"
+  },
+  {
+   "title": "TYPE OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null",
+   "source": "type OrderLine {\n  product: Product!\n  quantity: Int!\n}"
+  },
+  {
+   "title": "IFACE Node",
+   "note": "",
+   "dsl": "=_0 l:Node | t:interface\n=_1 h:Implemented by | l:Order | l:Product\n=_1 n:id | t:identifier | p:never null\n=_2 q:Opaque global id.",
+   "source": "interface Node {\n  \"Opaque global id.\"\n  id: ID!\n}"
+  },
+  {
+   "title": "ENUM CacheScope",
+   "note": "",
+   "dsl": "=_0 l:CacheScope | t:enum\n=_1 e:PUBLIC\n=_1 e:PRIVATE",
+   "source": "enum CacheScope {\n  PUBLIC\n  PRIVATE\n}"
+  },
+  {
+   "title": "ENUM OrderStatus",
+   "note": "",
+   "dsl": "=_0 l:OrderStatus | t:enum\n=_1 e:OPEN\n=_2 q:Placed, not paid yet.\n=_1 e:PAID\n=_1 e:SHIPPED\n=_1 N:CANCELLED | w:Deprecated\n=_2 q:Orders are `REFUNDED` now.\n=_1 e:REFUNDED",
+   "source": "enum OrderStatus {\n  \"Placed, not paid yet.\"\n  OPEN\n  PAID\n  SHIPPED\n  CANCELLED @deprecated(reason: \"Orders are `REFUNDED` now.\")\n  REFUNDED\n}"
+  },
+  {
+   "title": "INPUT ProductBy",
+   "note": "",
+   "dsl": "=_0 l:ProductBy | t:input | o:exactly one field\n=_1 q:Find a product by **exactly one** key.\u0004\u0004\u0005 key \u0005 example \u0005\u0004\u0005 --- \u0005 --- \u0005\u0004\u0005 `id` \u0005 `p_1` \u0005\u0004\u0005 `sku` \u0005 `ABC-1` \u0005\n=_1 n:id | t:identifier\n=_2 q:Global id.\n=_1 n:sku | t:string\n=_2 q:Stock keeping unit.\n=_1 n:nameAndBrand | l:NameAndBrand\n=_2 q:Name and brand together.\n=_2 n:name | t:string | P:Required\n=_2 n:brand | t:string | P:Required",
+   "source": "\"\"\"\nFind a product by **exactly one** key.\n\n| key | example |\n| --- | --- |\n| `id` | `p_1` |\n| `sku` | `ABC-1` |\n\"\"\"\ninput ProductBy @oneOf {\n  \"Global id.\"\n  id: ID\n  \"Stock keeping unit.\"\n  sku: String\n  \"Name and brand together.\"\n  nameAndBrand: NameAndBrand\n}"
+  },
+  {
+   "title": "INPUT NameAndBrand",
+   "note": "",
+   "dsl": "=_0 l:NameAndBrand | t:input\n=_1 n:name | t:string | P:Required\n=_1 n:brand | t:string | P:Required",
+   "source": "input NameAndBrand {\n  name: String!\n  brand: String!\n}"
+  },
+  {
+   "title": "INPUT AddressInput",
+   "note": "",
+   "dsl": "=_0 l:AddressInput | t:input\n=_1 q:Where an order is shipped.\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:country | t:string\n=_2 q:Two-letter code.\n=_2 h:Default | c:DE\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string",
+   "source": "\"Where an order is shipped.\"\ninput AddressInput {\n  street: String!\n  city: String!\n  \"Two-letter code.\"\n  country: String! = \"DE\"\n  zip: String @deprecated(reason: \"Use `postalCode`.\")\n  postalCode: String\n}"
+  },
+  {
+   "title": "INPUT PaymentInput",
+   "note": "",
+   "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | l:CardInput\n=_2 n:token | t:string | P:Required\n=_1 n:invoice | t:yes / no\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.",
+   "source": "\"How payment is made: one method only.\"\ninput PaymentInput @oneOf {\n  card: CardInput\n  invoice: Boolean\n  voucher: String @deprecated(reason: \"Vouchers end in 2026.\")\n}"
+  },
+  {
+   "title": "INPUT CardInput",
+   "note": "",
+   "dsl": "=_0 l:CardInput | t:input\n=_1 n:token | t:string | P:Required",
+   "source": "input CardInput {\n  token: String!\n}"
+  },
+  {
+   "title": "SCALAR Money",
+   "note": "",
+   "dsl": "=_0 l:Money | t:scalar\n=_1 q:An amount of money in the smallest currency unit, e.g. `1999` for 19,99 €.\n=_1 h:Spec | c:https://example.com/spec/money",
+   "source": "\"An amount of money in the smallest currency unit, e.g. `1999` for 19,99 €.\"\nscalar Money @specifiedBy(url: \"https://example.com/spec/money\")"
+  },
+  {
+   "title": "DIRECTIVE cacheControl",
+   "note": "",
+   "dsl": "=_0 l:cacheControl | t:directive\n=_1 q:Marks a field whose result may be cached.\n=_1 h:Locations | e:field | e:object\n=_1 C:Arguments\n=_1 n:maxAge | t:integer\n=_2 q:Seconds the result stays fresh.\n=_2 h:Default | c:0\n=_1 n:scope | l:CacheScope\n=_2 q:Who may cache it.\n=_2 h:Default | c:PUBLIC\n=_2 h:Allowed | e:PUBLIC | e:PRIVATE",
+   "source": "\"Marks a field whose result may be cached.\"\ndirective @cacheControl(\n  \"Seconds the result stays fresh.\"\n  maxAge: Int! = 0\n  \"Who may cache it.\"\n  scope: CacheScope = PUBLIC\n) on FIELD_DEFINITION | OBJECT"
+  },
+  {
+   "title": "SCHEMA Schema",
+   "note": "",
+   "dsl": "S_0 Info\n=_0 l:Schema\n=_1 q:Shop API. Shows what the [September 2025 edition](https://spec.graphql.org/September2025/) adds:\u0004`@oneOf` input objects, `@deprecated` on arguments and input fields, and descriptions on every definition.\n=_1 m:QUERY | l:Query\n=_1 m:MUTATION | l:Mutation\n=_1 m:SUBSCRIPTION | l:Subscription",
+   "source": "\"\"\"\nShop API. Shows what the [September 2025 edition](https://spec.graphql.org/September2025/) adds:\n`@oneOf` input objects, `@deprecated` on arguments and input fields, and descriptions on every definition.\n\"\"\"\nschema {\n  query: Query\n  mutation: Mutation\n  subscription: Subscription\n}",
+   "stack": [
+    {
+     "id": "queries:product",
+     "kind": "graphql-field",
+     "title": "product",
+     "subtitle": "Product",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "heading": "Queries",
+     "dsl": "=_0 m:QUERY | n:product | a:by\n=_1 q:Exactly one key identifies the product.\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_2 q:Global id.\n=_1 n:sku | t:string\n=_2 q:Stock keeping unit.\n=_1 n:nameAndBrand | l:NameAndBrand\n=_2 q:Name and brand together.\n=_2 n:name | t:string | P:Required\n=_2 n:brand | t:string | P:Required\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_1 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_0 n:price | a:currency | a:inCents | l:Money | p:never null\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Use `currency`.\n=_2 q:Prices are always in the smallest unit."
+    },
+    {
+     "id": "queries:products",
+     "kind": "graphql-field",
+     "title": "products",
+     "subtitle": "[Product!]!",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:products | a:first | a:page\nS_0 Arguments :: 2\n=_0 n:first | t:integer\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Old paging.\n=_1 q:Use `first` and cursors.\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_1 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_0 n:price | a:currency | a:inCents | l:Money | p:never null\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Use `currency`.\n=_2 q:Prices are always in the smallest unit."
+    },
+    {
+     "id": "queries:order",
+     "kind": "graphql-field",
+     "title": "order",
+     "subtitle": "Order",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:order | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Order\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_0 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null\n=_0 n:total | l:Money | p:never null"
+    },
+    {
+     "id": "mutations:placeOrder",
+     "kind": "graphql-field",
+     "title": "placeOrder",
+     "subtitle": "Order!",
+     "badge": {
+      "text": "MUTATION",
+      "tone": "method",
+      "token": "mutation"
+     },
+     "heading": "Mutations",
+     "dsl": "=_0 m:MUTATION | n:placeOrder | a:lines | a:shipTo | a:payment | a:note\n=_1 q:Place an order.\nS_0 Arguments :: 4\n=_0 n:lines | t:array[identifier] | P:Required | p:items never null\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:country | t:string\n=_2 q:Two-letter code.\n=_2 h:Default | c:DE\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | l:CardInput\n=_2 n:token | t:string | P:Required\n=_1 n:invoice | t:yes / no\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_0 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null\n=_0 n:total | l:Money | p:never null"
+    },
+    {
+     "id": "subscriptions:orderStatus",
+     "kind": "graphql-field",
+     "title": "orderStatus",
+     "subtitle": "OrderStatus!",
+     "badge": {
+      "text": "SUB",
+      "tone": "method",
+      "token": "subscription"
+     },
+     "heading": "Subscriptions",
+     "dsl": "=_0 m:SUBSCRIPTION | n:orderStatus | a:orderId\n=_1 q:Status changes of one order.\nS_0 Arguments :: 1\n=_0 n:orderId | t:identifier | P:Required\nS_0 Returns :: a stream of OrderStatus · never null\n=_0 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED"
+    },
+    {
+     "id": "type:objects/Product",
+     "kind": "type",
+     "title": "Product",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "heading": "Objects",
+     "dsl": "=_0 l:Product\n=_1 h:@cacheControl | c:maxAge: 60\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_2 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_1 n:price | a:currency | a:inCents | l:Money | p:never null\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:yes / no | w:Deprecated\n=_3 q:Use `currency`.\n=_3 q:Prices are always in the smallest unit."
+    },
+    {
+     "id": "type:objects/Order",
+     "kind": "type",
+     "title": "Order",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:Order\n=_1 h:Implements | l:Node\n=_1 n:id | t:identifier | p:never null\n=_1 n:status | l:OrderStatus | p:never null\n=_2 h:Allowed | e:OPEN | e:PAID | e:SHIPPED | e:CANCELLED | e:REFUNDED\n=_1 n:lines | t:array[OrderLine] | p:never null | p:items never null\n=_2 n:product | l:Product | p:never null\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_4 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_3 n:price | a:currency | a:inCents | l:Money | p:never null\n=_4 C:Arguments\n=_4 n:currency | t:string\n=_5 q:ISO 4217 currency.\n=_5 h:Default | c:EUR\n=_4 N:inCents | t:yes / no | w:Deprecated\n=_5 q:Use `currency`.\n=_5 q:Prices are always in the smallest unit.\n=_2 n:quantity | t:integer | p:never null\n=_1 n:total | l:Money | p:never null"
+    },
+    {
+     "id": "type:objects/OrderLine",
+     "kind": "type",
+     "title": "OrderLine",
+     "badge": {
+      "text": "TYPE",
+      "tone": "kind",
+      "token": "objects"
+     },
+     "dsl": "=_0 l:OrderLine\n=_1 n:product | l:Product | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_3 q:Display name; may contain emoji 🛒 and non-Latin text (Größe, 尺寸).\n=_2 n:price | a:currency | a:inCents | l:Money | p:never null\n=_3 C:Arguments\n=_3 n:currency | t:string\n=_4 q:ISO 4217 currency.\n=_4 h:Default | c:EUR\n=_3 N:inCents | t:yes / no | w:Deprecated\n=_4 q:Use `currency`.\n=_4 q:Prices are always in the smallest unit.\n=_1 n:quantity | t:integer | p:never null"
+    },
+    {
+     "id": "type:interfaces/Node",
+     "kind": "type",
+     "title": "Node",
+     "badge": {
+      "text": "IFACE",
+      "tone": "kind",
+      "token": "interfaces"
+     },
+     "heading": "Interfaces",
+     "dsl": "=_0 l:Node | t:interface\n=_1 h:Implemented by | l:Order | l:Product\n=_1 n:id | t:identifier | p:never null\n=_2 q:Opaque global id."
+    },
+    {
+     "id": "type:enums/CacheScope",
+     "kind": "type",
+     "title": "CacheScope",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:CacheScope | t:enum\n=_1 e:PUBLIC\n=_1 e:PRIVATE"
+    },
+    {
+     "id": "type:enums/OrderStatus",
+     "kind": "type",
+     "title": "OrderStatus",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "dsl": "=_0 l:OrderStatus | t:enum\n=_1 e:OPEN\n=_2 q:Placed, not paid yet.\n=_1 e:PAID\n=_1 e:SHIPPED\n=_1 N:CANCELLED | w:Deprecated\n=_2 q:Orders are `REFUNDED` now.\n=_1 e:REFUNDED"
+    },
+    {
+     "id": "type:inputObjects/ProductBy",
+     "kind": "type",
+     "title": "ProductBy",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "heading": "Inputs",
+     "dsl": "=_0 l:ProductBy | t:input | o:exactly one field\n=_1 q:Find a product by **exactly one** key.\u0004\u0004\u0005 key \u0005 example \u0005\u0004\u0005 --- \u0005 --- \u0005\u0004\u0005 `id` \u0005 `p_1` \u0005\u0004\u0005 `sku` \u0005 `ABC-1` \u0005\n=_1 n:id | t:identifier\n=_2 q:Global id.\n=_1 n:sku | t:string\n=_2 q:Stock keeping unit.\n=_1 n:nameAndBrand | l:NameAndBrand\n=_2 q:Name and brand together.\n=_2 n:name | t:string | P:Required\n=_2 n:brand | t:string | P:Required"
+    },
+    {
+     "id": "type:inputObjects/NameAndBrand",
+     "kind": "type",
+     "title": "NameAndBrand",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "dsl": "=_0 l:NameAndBrand | t:input\n=_1 n:name | t:string | P:Required\n=_1 n:brand | t:string | P:Required"
+    },
+    {
+     "id": "type:inputObjects/AddressInput",
+     "kind": "type",
+     "title": "AddressInput",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "dsl": "=_0 l:AddressInput | t:input\n=_1 q:Where an order is shipped.\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:country | t:string\n=_2 q:Two-letter code.\n=_2 h:Default | c:DE\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string"
+    },
+    {
+     "id": "type:inputObjects/PaymentInput",
+     "kind": "type",
+     "title": "PaymentInput",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | l:CardInput\n=_2 n:token | t:string | P:Required\n=_1 n:invoice | t:yes / no\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026."
+    },
+    {
+     "id": "type:inputObjects/CardInput",
+     "kind": "type",
+     "title": "CardInput",
+     "badge": {
+      "text": "INPUT",
+      "tone": "kind",
+      "token": "inputObjects"
+     },
+     "dsl": "=_0 l:CardInput | t:input\n=_1 n:token | t:string | P:Required"
+    },
+    {
+     "id": "type:scalars/Money",
+     "kind": "type",
+     "title": "Money",
+     "badge": {
+      "text": "SCALAR",
+      "tone": "kind",
+      "token": "scalars"
+     },
+     "heading": "Scalars",
+     "dsl": "=_0 l:Money | t:scalar\n=_1 q:An amount of money in the smallest currency unit, e.g. `1999` for 19,99 €.\n=_1 h:Spec | c:https://example.com/spec/money"
+    },
+    {
+     "id": "type:directives/cacheControl",
+     "kind": "type",
+     "title": "cacheControl",
+     "badge": {
+      "text": "DIRECTIVE",
+      "tone": "kind",
+      "token": "directives"
+     },
+     "heading": "Directives",
+     "dsl": "=_0 l:cacheControl | t:directive\n=_1 q:Marks a field whose result may be cached.\n=_1 h:Locations | e:field | e:object\n=_1 C:Arguments\n=_1 n:maxAge | t:integer\n=_2 q:Seconds the result stays fresh.\n=_2 h:Default | c:0\n=_1 n:scope | l:CacheScope\n=_2 q:Who may cache it.\n=_2 h:Default | c:PUBLIC\n=_2 h:Allowed | e:PUBLIC | e:PRIVATE"
+    }
+   ]
+  }
+ ],
+ "changes": [],
+ "format": "GraphQL"
+}

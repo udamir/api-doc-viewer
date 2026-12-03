@@ -1,0 +1,70 @@
+### components-tokens--s-01
+<div.sb-case>
+ <div.sb-head><b>Names</><>Plain, required, deprecated and parent names.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>nickname</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Person</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### components-tokens--s-02
+<div.sb-case>
+ <div.sb-head><b>Type phrases and labels</><>Types read as words; formats go in brackets; references are labelled by title or name.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>createdAt</><.lb-tk-t>string <date and time></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array[OrderItem]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>labels</><.lb-tk-t>map of string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>price</><.lb-tk-t>number <double></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>payload</><.lb-tk-t>any value</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### components-tokens--s-03
+<div.sb-case>
+ <div.sb-head><b>Method badges</><>HTTP methods and operation kinds of every format.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-put>PUT</><.lb-tk-n>/pets/{id}</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-patch>PATCH</><.lb-tk-n>/pets/{id}</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-delete>DELETE</><.lb-tk-n>/pets/{id}</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>pets</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-mutation>MUTATION</><.lb-tk-n>createPet</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-subscription>SUBSCRIPTION</><.lb-tk-n>petAdopted</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>order.created</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>order.shipped</></></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>GetPet</></></>
+
+### components-tokens--s-04
+<div.sb-case>
+ <div.sb-head><b>Notes, text and code</><>Small words after a field, plain text, inline code.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>array[string]</><.lb-tk-o>?status=open,paid</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Access</><.lb-vals><.lb-tk-x>OAuth 2 with</><.lb-tk-c>pets:read</><.lb-tk-o>or</><.lb-tk-x>API key in header</><.lb-tk-c>X-Api-Key</></></></>

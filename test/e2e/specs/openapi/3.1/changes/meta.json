@@ -1,0 +1,6 @@
+{
+  "title": "Bookshop v4 to v5",
+  "notes": "Two OpenAPI 3.1.1 versions: what changes in 3.1 constructs (type arrays with null, const, examples arrays, numeric exclusive bounds, prefixItems positions, webhooks added, removed and changed, mutualTLS alternative and combination, SPDX license) next to the common kinds (operations added, removed and deprecated, parameters added and made optional, enum values added, a status folded into a range, a choice variant added, a property removed, a schema added, a component parameter described).",
+  "covers": ["type array with null", "const changed", "examples changed", "exclusiveMinimum changed", "prefixItems position added", "webhook added", "webhook removed", "webhook changed", "mutualTLS", "security AND", "license identifier", "info summary", "operation added", "operation removed", "operation deprecated", "parameter added", "required removed", "enum value added", "response added", "status folded into range", "oneOf variant added", "property removed", "required added", "schema added", "components.parameters description", "servers changed", "deprecated property"],
+  "labels": ["4.2.0", "5.0.0"]
+}

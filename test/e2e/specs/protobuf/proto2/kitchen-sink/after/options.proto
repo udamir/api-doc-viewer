@@ -1,0 +1,15 @@
+// Custom options of the library API (proto2).
+syntax = "proto2";
+
+package library.options;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  // Unit of a numeric field.
+  optional string unit = 51000;
+  repeated string aliases = 51001;
+}
+extend google.protobuf.MessageOptions {
+  optional int32 schema_version = 51002 [default = 1];
+}

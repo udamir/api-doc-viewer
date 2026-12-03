@@ -1,0 +1,76 @@
+{
+ "family": "json-schema",
+ "version": "draft-07",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every draft-07 keyword a reader sees, with the ones draft-07 added: if / then / else (on the root and in a definition), readOnly, writeOnly, $comment (which must not be shown), contentMediaType, contentEncoding and the formats date, time, idn-email, idn-hostname, iri, iri-reference, relative-json-pointer and regex. $ref siblings are still ignored.",
+ "covers": [
+  "if / then / else",
+  "readOnly",
+  "writeOnly",
+  "$comment",
+  "contentMediaType",
+  "contentEncoding",
+  "format date / time / idn-email / idn-hostname / iri / iri-reference / relative-json-pointer / regex",
+  "const",
+  "examples",
+  "default",
+  "exclusiveMinimum (number)",
+  "contains",
+  "propertyNames",
+  "dependencies",
+  "oneOf",
+  "boolean schemas",
+  "$ref",
+  "definitions",
+  "$id"
+ ],
+ "labels": null,
+ "entries": 7,
+ "docs": [
+  {
+   "title": "ROOT Account",
+   "note": "",
+   "dsl": "=_0 l:Account\n=_1 q:A shop account, with the keywords draft-07 added: if / then / else, readOnly, writeOnly, $comment, contentMediaType, contentEncoding and the new formats.\n=_1 n:id | t:string <URL> | P:Required | i:Response only\n=_1 n:password | t:string | i:Request only\n=_2 h:Length | e:≥ 12\n=_1 n:country | t:string | P:Required\n=_2 h:Allowed | e:US | e:DE | e:FR\n=_1 n:postcode | t:string\n=_1 n:address | l:Address\n=_2 n:street | t:string | P:Required\n=_3 h:Length | e:≥ 1\n=_2 n:country | t:string\n=_3 h:Allowed | e:US | e:DE | e:FR\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is | c:DE\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 10\n=_1 o:When | n:country | o:is | c:US\n=_2 n:postcode | t:string | P:Required\n=_3 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_1 o:Otherwise\n=_2 n:postcode | t:string\n=_3 h:Length | e:≤ 10",
+   "source": "$schema: http://json-schema.org/draft-07/schema#\n$id: https://example.com/schemas/account.json\ntitle: Account\ndescription: \"A shop account, with the keywords draft-07 added: if / then / else, readOnly, writeOnly, $comment, contentMediaType, contentEncoding and the new formats.\"\n$comment: \"Authors only: draft-07 says a viewer must not show $comment to end users.\"\ntype: object\nrequired:\n  - id\n  - country\nproperties:\n  id:\n    type: string\n    format: iri\n    readOnly: true\n  password:\n    type: string\n    minLength: 12\n    writeOnly: true\n  country:\n    type: string\n    enum:\n      - US\n      - DE\n      - FR\n  postcode:\n    type: string\n  address:\n    $ref: \"#/definitions/Address\"\nif:\n  properties:\n    country:\n      const: US\nthen:\n  required:\n    - postcode\n  properties:\n    postcode:\n      pattern: ^\\d{5}$\nelse:\n  properties:\n    postcode:\n      maxLength: 10\ndefinitions:\n  Address:\n    type: object\n    required:\n      - street\n    $comment: Shared by Account and Order.\n    properties:\n      street:\n        type: string\n        minLength: 1\n      country:\n        type: string\n        enum:\n          - US\n          - DE\n          - FR\n      zip:\n        type: string\n    if:\n      properties:\n        country:\n          const: DE\n      required:\n        - country\n    then:\n      properties:\n        zip:\n          pattern: ^\\d{5}$\n    else:\n      properties:\n        zip:\n          maxLength: 10"
+  },
+  {
+   "title": "DEF Address",
+   "note": "",
+   "dsl": "=_0 l:Address\n=_1 n:street | t:string | P:Required\n=_2 h:Length | e:≥ 1\n=_1 n:country | t:string\n=_2 h:Allowed | e:US | e:DE | e:FR\n=_1 n:zip | t:string\n=_1 o:When | n:country | o:is | c:DE\n=_2 n:zip | t:string\n=_3 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_1 o:Otherwise\n=_2 n:zip | t:string\n=_3 h:Length | e:≤ 10",
+   "source": "type: object\nrequired:\n  - street\n$comment: Shared by Account and Order.\nproperties:\n  street:\n    type: string\n    minLength: 1\n  country:\n    type: string\n    enum:\n      - US\n      - DE\n      - FR\n  zip:\n    type: string\nif:\n  properties:\n    country:\n      const: DE\n  required:\n    - country\nthen:\n  properties:\n    zip:\n      pattern: ^\\d{5}$\nelse:\n  properties:\n    zip:\n      maxLength: 10"
+  },
+  {
+   "title": "DEF Formats",
+   "note": "",
+   "dsl": "=_0 l:Formats\n=_1 q:The formats draft-07 added.\n=_1 n:birthDate | t:string <date>\n=_1 n:opensAt | t:string <time>\n=_1 n:email | t:string <email address>\n=_1 n:host | t:string <host name>\n=_1 n:link | t:string <URL reference>\n=_1 n:parent | t:string <relative JSON pointer>\n=_1 n:rule | t:string <regular expression>",
+   "source": "title: Formats\ndescription: The formats draft-07 added.\ntype: object\nproperties:\n  birthDate:\n    type: string\n    format: date\n  opensAt:\n    type: string\n    format: time\n  email:\n    type: string\n    format: idn-email\n  host:\n    type: string\n    format: idn-hostname\n  link:\n    type: string\n    format: iri-reference\n  parent:\n    type: string\n    format: relative-json-pointer\n  rule:\n    type: string\n    format: regex"
+  },
+  {
+   "title": "DEF Attachment",
+   "note": "",
+   "dsl": "=_0 l:Attachment\n=_1 n:data | t:string | P:Required\n=_2 h:Media type | c:image/png\n=_1 n:meta | t:string\n=_2 h:Media type | c:application/json\n=_1 n:createdAt | t:string <date and time> | i:Response only",
+   "source": "type: object\nrequired:\n  - data\nproperties:\n  data:\n    type: string\n    contentMediaType: image/png\n    contentEncoding: base64\n  meta:\n    type: string\n    contentMediaType: application/json\n  createdAt:\n    type: string\n    format: date-time\n    readOnly: true"
+  },
+  {
+   "title": "DEF Settings",
+   "note": "",
+   "dsl": "=_0 l:Settings\n=_1 n:locale | t:string\n=_2 h:Default | c:en\n=_2 h:Examples | c:en | c:de-DE\n=_1 n:apiVersion | t:string\n=_2 h:Always | c:2026-01\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 100\n=_2 h:Default | c:20\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n=_3 h:Range | e:≥ 1 | e:≤ 21\n]\n[ 1\n=_2 n:dim | t:yes / no\n=_3 h:Default | c:false\n]\n=_1 n:backupEmail | t:string <email address>\n=_2 h:Then also | x:backupPhone becomes required\n=_1 n:backupPhone | t:string\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:street | t:string | P:Required\n=_3 h:Length | e:≥ 1\n=_2 n:country | t:string\n=_3 h:Allowed | e:US | e:DE | e:FR\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is | c:DE\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 10\n=_1 n:extra | t:any value",
+   "source": "type: object\nproperties:\n  locale:\n    type: string\n    default: en\n    examples:\n      - en\n      - de-DE\n  apiVersion:\n    const: 2026-01\n  limit:\n    type: integer\n    exclusiveMinimum: 0\n    maximum: 100\n    default: 20\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z-]+$\n    additionalProperties:\n      type: string\n  theme:\n    oneOf:\n      - $ref: \"#/definitions/Light\"\n      - $ref: \"#/definitions/Dark\"\n  backupEmail:\n    type: string\n    format: email\n  backupPhone:\n    type: string\n  home:\n    $ref: \"#/definitions/Address\"\n    description: \"Ignored: draft-07 ignores the siblings of $ref.\"\n  extra: true\ndependencies:\n  backupEmail:\n    - backupPhone"
+  },
+  {
+   "title": "DEF Light",
+   "note": "",
+   "dsl": "=_0 l:Light\n=_1 n:contrast | t:number\n=_2 h:Range | e:≥ 1 | e:≤ 21",
+   "source": "title: Light\ntype: object\nproperties:\n  contrast:\n    type: number\n    minimum: 1\n    maximum: 21"
+  },
+  {
+   "title": "DEF Dark",
+   "note": "",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no\n=_2 h:Default | c:false",
+   "source": "title: Dark\ntype: object\nproperties:\n  dim:\n    type: boolean\n    default: false"
+  }
+ ],
+ "changes": [],
+ "format": "JSON Schema"
+}

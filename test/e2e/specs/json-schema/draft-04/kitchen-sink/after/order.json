@@ -1,0 +1,130 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "description": "An order of the shop, written with draft-04 keywords only.",
+  "type": "object",
+  "required": ["id", "lines"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^ORD-[0-9]{6}$", "minLength": 10, "maxLength": 10 },
+    "customer": { "$ref": "#/definitions/Customer" },
+    "lines": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "$ref": "#/definitions/OrderLine" }
+    },
+    "payment": { "$ref": "#/definitions/Payment" }
+  },
+  "definitions": {
+    "Customer": {
+      "type": "object",
+      "required": ["name", "email"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email" },
+        "middleName": { "type": ["string", "null"] },
+        "id": { "type": ["integer", "string"] }
+      },
+      "additionalProperties": false
+    },
+    "Formats": {
+      "title": "Formats",
+      "description": "The six formats draft-04 defines.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email" },
+        "website": { "type": "string", "format": "uri" },
+        "host": { "type": "string", "format": "hostname" },
+        "lastIp": { "type": "string", "format": "ipv4" },
+        "lastIp6": { "type": "string", "format": "ipv6" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "OrderLine": {
+      "type": "object",
+      "required": ["sku", "quantity"],
+      "properties": {
+        "sku": { "type": "string", "pattern": "^[A-Z]{3}-\\d+$" },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 999, "default": 1 },
+        "price": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMinimum": true,
+          "maximum": 10000,
+          "exclusiveMaximum": true,
+          "multipleOf": 0.01
+        },
+        "status": { "type": "string", "enum": ["open", "paid", "shipped"], "default": "open" },
+        "gift": { "type": "boolean", "default": false }
+      }
+    },
+    "Shapes": {
+      "title": "Lists and maps",
+      "type": "object",
+      "properties": {
+        "point": {
+          "type": "array",
+          "items": [{ "type": "number" }, { "type": "number" }],
+          "additionalItems": false
+        },
+        "series": {
+          "type": "array",
+          "items": [{ "type": "string" }],
+          "additionalItems": { "type": "number" }
+        },
+        "tags": { "type": "array", "items": { "type": "string" }, "uniqueItems": true, "maxItems": 10 },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "minProperties": 1,
+          "maxProperties": 10
+        },
+        "headers": {
+          "type": "object",
+          "patternProperties": { "^x-": { "type": "string" } },
+          "additionalProperties": false
+        }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "method": { "oneOf": [{ "$ref": "#/definitions/Card" }, { "$ref": "#/definitions/BankTransfer" }] },
+        "contact": {
+          "anyOf": [{ "type": "string", "format": "email" }, { "type": "string", "pattern": "^\\+[0-9]+$" }]
+        },
+        "payer": {
+          "allOf": [{ "$ref": "#/definitions/Customer" }, { "properties": { "taxId": { "type": "string" } } }]
+        },
+        "code": { "type": "string", "not": { "enum": ["admin", "root"] } },
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "giftCode": { "type": "string" },
+        "owner": {
+          "$ref": "#/definitions/Customer",
+          "description": "Ignored: draft-04 ignores the siblings of $ref."
+        }
+      },
+      "dependencies": {
+        "creditCard": ["billingAddress"],
+        "giftCode": {
+          "required": ["giftMessage"],
+          "properties": { "giftMessage": { "type": "string", "maxLength": 200 } }
+        }
+      }
+    },
+    "Card": {
+      "title": "Card",
+      "type": "object",
+      "required": ["number"],
+      "properties": { "number": { "type": "string", "pattern": "^\\d{16}$" } }
+    },
+    "BankTransfer": {
+      "title": "Bank transfer",
+      "type": "object",
+      "required": ["iban"],
+      "properties": { "iban": { "type": "string" } }
+    }
+  }
+}

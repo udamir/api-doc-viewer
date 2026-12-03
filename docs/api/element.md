@@ -1,0 +1,56 @@
+# Custom element
+
+```ts
+import { defineApiViewer } from 'api-doc-viewer'
+defineApiViewer()          // registers <api-viewer>
+defineApiViewer('my-api')  // or another tag name
+```
+
+One element for both shells: without a `pointer` attribute it is the [main viewer](/api/), with one (any value, `""` too) the [embed](/api/embed).
+
+```html
+<api-viewer src="/specs/petstore.yaml"></api-viewer>
+<api-viewer before="/v1.yaml" after="/v2.yaml" before-label="v1" after-label="v2" layout="inline" filters="breaking,risky"></api-viewer>
+<api-viewer src="/specs/petstore.yaml" pane="stacked" sidebar="false" examples="panel"></api-viewer>
+<api-viewer src="/specs/petstore.yaml" pointer="#/components/schemas/Pet"></api-viewer>
+```
+
+| Attribute | Applies to | Meaning |
+| --- | --- | --- |
+| `src` | both | URL of the document to show |
+| `before`, `after`, `before-label`, `after-label` | both | two versions to compare and their names |
+| `pointer` | embed | the JSON pointer shown |
+| `mode` | both | `diff`, `before` or `after` |
+| `layout` | both | `side-by-side` or `inline` |
+| `theme` | both | `light`, `dark` or `system` |
+| `examples` | both | `style`, `inline` or `panel` |
+| `filters` | viewer | comma-separated severities |
+| `pane` | viewer | `single` or `stacked` |
+| `sidebar` | viewer | `false` hides the outline |
+| `sidebar-width` | viewer | the sidebar's default width in px (180 to 640) |
+| `stack-max-width` | both | the widest a stack's content is, centred: px (`stack-max-width="960"`) or a CSS length (`70rem`, `90%`); default the whole width |
+| `expand` | both | `none`, `all` or `first` (stacks) |
+| `hide-schemas` | both | present: list only what a client calls |
+| `hide-unchanged` | both | `false`: unchanged lines shown |
+| `keys` | viewer | `false`: the viewer's keys off |
+| `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
+| `height` | embed | `auto` (default): as tall as the lines up to `max-height`; `fill`: fills the element (give it a height) |
+| `max-height` | embed | the largest height with `height="auto"`: px (`max-height="400"`) or a CSS length (`60vh`, `30rem`; default `80vh`) |
+| `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
+| `worker` | both | `false`: parse and build on the page |
+
+Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+
+| Property | Meaning |
+| --- | --- |
+| `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
+| `viewer` / `embed` | the shell's API |
+
+Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-link` (embed), with the shell's event as `detail`.
+
+```ts
+const session = createSession({ graphql: sdl })
+document.querySelectorAll('api-viewer').forEach((el) => ((el as ApiViewerElement).session = session))
+```
+
+Disconnecting the element destroys its shell (and its own session); moving it in the DOM keeps them.

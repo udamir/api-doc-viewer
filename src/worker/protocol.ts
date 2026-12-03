@@ -1,0 +1,175 @@
+import type { ApiInput, ChangeGroup, DiffSummaryData, EntryDiffData, FormatId, Outline, Problem } from '../core/types'
+import type { ExampleItem } from '../lines/examples'
+import type { EntryFacts } from './facts'
+import type { StoreChunk, Variant } from '../lines/store/structure'
+
+/** which document of the session: the merged diff, or one side's documentation */
+export type DocKey = 'merged' | 'before' | 'after'
+
+export type Request =
+  | { id: number; type: 'load'; input: ApiInput }
+  | { id: number; type: 'compare'; before: ApiInput; after: ApiInput }
+  /** `full`: the whole entry at once, no stubs (scripts and tests read entries this way) */
+  | { id: number; type: 'slice'; doc: DocKey; entry: string; full?: boolean }
+  | { id: number; type: 'subtree'; doc: DocKey; pointers: string[] }
+  /**
+   * An entry's structure for a variant: its lines are built here in document
+   * order, each chunk's structure is sent as columns (`linesChunk`, buffers transferred), then `linesDone`.
+   * `opened`: rows opened on demand; `part`: the k-th part of a document entry (its stack); `first` / `chunk`: lines of
+   * the first and of the next chunks (default 400 and 2,000).
+   */
+  | {
+      id: number
+      type: 'lines'
+      doc: DocKey
+      entry: string
+      opened: string[]
+      variant: Variant
+      part?: number
+      first?: number
+      chunk?: number
+    }
+  /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
+  | { id: number; type: 'entryInfo'; doc: DocKey; entry: string }
+  /** stop a stream between chunks (read as soon as it arrives, not queued) */
+  | { id: number; type: 'cancel'; target: number }
+  /** a JSON pointer into the normalized document: the whole document, an entry, a node (src/session/resolve.ts) */
+  | { id: number; type: 'resolve'; doc: DocKey; pointer: string }
+  /** an entry's examples (its production pulled to the end) */
+  | { id: number; type: 'examples'; doc: DocKey; entry: string; opened: string[] }
+  /**
+   * The line of a document pointer in an entry's lines (a change's merged pointer): the pointers are tried in order,
+   * the first that lands on a line deeper than the entry's own line wins. `opened` as the lines request's.
+   */
+  | { id: number; type: 'locate'; doc: DocKey; entry: string; opened: string[]; pointers: string[] }
+  /** a comparison: the change lists of these entries (the entry head's, without building their lines) */
+  | { id: number; type: 'changes'; entries: string[] }
+  /** what the overview table shows of each entry: a short description, the query parameters */
+  | { id: number; type: 'facts'; doc: DocKey }
+
+/**
+ * Documents stay in the worker: the main thread receives outlines and the diff index once, then the structure of the
+ * entries it opens (docs/architecture/03 §3.4).
+ */
+export type Response =
+  | { id: number; type: 'loaded'; format: FormatId; outlines: Partial<Record<DocKey, Outline>>; ms: number }
+  | {
+      id: number
+      type: 'compared'
+      format: FormatId
+      outlines: Partial<Record<DocKey, Outline>>
+      summary: DiffSummaryData
+      convertMs: number
+      ms: number
+    }
+  | { id: number; type: 'slice'; doc: unknown; diff?: EntryDiffData; stubs: number; roots: string[]; problems?: Problem[]; ms: number }
+  | LinesChunk
+  | LinesDone
+  | EntryInfoResponse
+  | ExamplesResponse
+  | { id: number; type: 'resolved'; resolution: Resolution }
+  | LocatedResponse
+  | { id: number; type: 'changes'; groups: [string, ChangeGroup[]][] }
+  | { id: number; type: 'facts'; facts: [string, EntryFacts][] }
+  | ErrorResponse
+
+/**
+ * Where a pointer is in an entry's lines: `key` the line (`L12`; a document entry: in its part `part`), `exact` when the
+ * line stands for the pointer itself (else for its closest container drawn); `open`: the line is a part not laid out
+ * (a type shown above, a level deeper) and the pointer is inside it: open that row (`LinesSource.openPart`) and ask
+ * again. No key: the entry draws no line for it.
+ */
+export interface LocatedResponse {
+  id: number
+  type: 'located'
+  key?: string
+  part?: number
+  exact: boolean
+  /**
+   * how the line stands for the pointer: `exact` the line is the pointer's own; `container` the closest container drawn;
+   * `inside` the first line drawn inside it (an added schema's first field); `reference` the line that uses the type
+   * it is in (a type the entry only names); `entry` none of these, the entry's first line
+   */
+  how?: 'exact' | 'container' | 'inside' | 'reference' | 'entry'
+  open?: string
+  /** the pointer that was found (one of those asked) */
+  pointer?: string
+}
+
+/** what a pointer addresses */
+export type Resolution =
+  | { kind: 'document'; pointer: '' }
+  | { kind: 'entry'; pointer: string; entry: string; side?: 'before' | 'after' }
+  | { kind: 'node'; pointer: string; entry: string; within?: string; title: string; side?: 'before' | 'after' }
+  | { kind: 'missing'; pointer: string }
+
+export interface ExamplesResponse {
+  id: number
+  type: 'examples'
+  items: ExampleItem[]
+}
+
+/** one chunk of a lines request (more follow until `linesDone`) */
+export interface LinesChunk {
+  id: number
+  type: 'linesChunk'
+  chunk: StoreChunk
+  /** production lines expected in all (the entry's rows), for the scroll height */
+  estimate: number
+  /** first chunk: the entry's change list (the entry head) */
+  groups?: ChangeGroup[]
+  /** the examples panel's items, when they changed */
+  examples?: ExampleItem[]
+  /** worker ms since the request arrived; first chunk: the entry's preparation (slice, rows) */
+  ms: { since: number; prepare?: number }
+}
+
+/** the end of a lines request */
+export interface LinesDone {
+  id: number
+  type: 'linesDone'
+  /** production lines of the entry */
+  lines: number
+  chunks: number
+  examples: ExampleItem[]
+  /** the entry's errors and warnings (a stack bar shows them) */
+  problems: { errors: number; warnings: number }
+  cancelled?: boolean
+  ms: { total: number; prepare: number; produce: number; structure: number }
+}
+
+export interface EntryInfoResponse {
+  id: number
+  type: 'entryInfo'
+  /** the entry's change list */
+  groups: ChangeGroup[]
+  /** a document entry: its parts (one stack item each) and its title */
+  parts?: { n: number; title: string; subtitle?: string; problems: { errors: number; warnings: number } }[]
+  title?: { text: string; version?: string }
+  /** a Protobuf file: what it declares, in order, with a heading at each group's first, and their problem counts */
+  declarations?: { id: string; heading?: string; problems?: { errors: number; warnings: number } }[]
+}
+
+/** a failed request: the input (parse, unsupported) or the comparison failed, or the worker itself (worker) */
+export interface ErrorResponse {
+  id: number
+  type: 'error'
+  message: string
+  kind: 'parse' | 'unsupported' | 'compare' | 'worker' | 'lines'
+}
+
+/** the answer to each request type (besides an error) */
+export interface ResponseOf {
+  load: Extract<Response, { type: 'loaded' }>
+  compare: Extract<Response, { type: 'compared' }>
+  slice: Extract<Response, { type: 'slice' }>
+  subtree: Extract<Response, { type: 'slice' }>
+  lines: LinesDone
+  entryInfo: EntryInfoResponse
+  cancel: ErrorResponse
+  resolve: Extract<Response, { type: 'resolved' }>
+  examples: ExamplesResponse
+  locate: LocatedResponse
+  changes: Extract<Response, { type: 'changes' }>
+  facts: Extract<Response, { type: 'facts' }>
+}

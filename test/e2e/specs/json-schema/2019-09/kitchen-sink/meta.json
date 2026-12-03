@@ -1,0 +1,31 @@
+{
+ "title": "Kitchen sink",
+ "notes": "Every 2019-09 keyword a reader sees, with the ones 2019-09 added: $defs, $anchor (a $ref to a plain-name fragment), $recursiveAnchor / $recursiveRef (a recursive tree), dependentRequired, dependentSchemas, minContains / maxContains, unevaluatedItems, unevaluatedProperties, deprecated, contentSchema, and the formats duration and uuid. From 2019-09 the siblings of $ref apply: price carries a description and a required list next to its $ref.",
+ "covers": [
+  "$defs",
+  "$anchor",
+  "$recursiveRef",
+  "$recursiveAnchor",
+  "dependentRequired",
+  "dependentSchemas",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "deprecated",
+  "contentSchema",
+  "contentMediaType",
+  "contentEncoding",
+  "format uuid / duration",
+  "$ref with siblings",
+  "items (array)",
+  "additionalItems",
+  "contains",
+  "readOnly",
+  "writeOnly",
+  "enum",
+  "const",
+  "default",
+  "examples"
+ ]
+}

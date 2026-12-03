@@ -1,0 +1,984 @@
+{
+ "id": "json-schema",
+ "label": "JSON Schema",
+ "parts": [
+  {
+   "title": "Schema values",
+   "intro": "How a single value is shown: its type in words, formats, allowed values, ranges, defaults, presence (required, optional, null, who sends it), deprecation, descriptions and examples. The same rows are used for OpenAPI and AsyncAPI schemas, JSON Schema, GraphQL scalars and protobuf fields.",
+   "changesIntro": "Every kind of change to a single value, each shown side by side (left) and inline (right) in the same human-readable rows as the documentation. Severity depends on direction: the same edit can break a request and be safe in a response, so several cases show both. Rename is shown when the removed and added fields have the same shape and are paired by the viewer; otherwise they stay a remove and an add.",
+   "docs": [
+    {
+     "title": "Strings",
+     "note": "length, pattern and format are written out",
+     "cases": [
+      {
+       "title": "Length and pattern",
+       "note": "minLength / maxLength become one phrase; the pattern keeps its text, with an example of a match.",
+       "dsl": "=_0 n:sku | t:string | P:Required\n=_1 h:Length | e:≥ 3 | e:≤ 32\n=_1 h:Pattern | c:^[A-Z]{3}-\\d+$ | o:e.g. ABC-1042\n=_1 q:Stock keeping unit, unique per product.",
+       "source": "sku:\n  type: string\n  minLength: 3\n  maxLength: 32\n  pattern: '^[A-Z]{3}-\\d+$'\n  description: Stock keeping unit, unique per product.\n# and in the parent: required: [sku]"
+      },
+      {
+       "title": "Formats",
+       "note": "A format becomes words after the type. Binary strings read as files.",
+       "dsl": "=_0 n:email | t:string <email address>\n=_0 n:website | t:string <URL>\n=_0 n:birthDate | t:string <date> | o:2021-04-18\n=_0 n:createdAt | t:string <date and time> | o:ISO 8601\n=_0 n:ip | t:string <IPv4 address>\n=_0 n:avatar | t:file",
+       "source": "email:     { type: string, format: email }\nwebsite:   { type: string, format: uri }\nbirthDate: { type: string, format: date }\ncreatedAt: { type: string, format: date-time }\nip:        { type: string, format: ipv4 }\navatar:    { type: string, format: binary }"
+      },
+      {
+       "title": "Allowed values and default",
+       "note": "enum shows every value as a chip; the default is a separate detail.",
+       "dsl": "=_0 n:status | t:string | P:Required\n=_1 h:Allowed | e:open | e:paid | e:shipped | e:refunded\n=_1 h:Default | c:open",
+       "source": "status:\n  type: string\n  enum: [open, paid, shipped, refunded]\n  default: open"
+      },
+      {
+       "title": "Always one value",
+       "note": "const reads as Always; a one-value enum reads the same.",
+       "dsl": "=_0 n:apiVersion | t:string\n=_1 h:Always | c:2026-11-01",
+       "source": "apiVersion:\n  const: \"2026-11-01\"\n# same as: enum: [\"2026-11-01\"]"
+      }
+     ]
+    },
+    {
+     "title": "Numbers and booleans",
+     "note": "ranges in words, bounds included or not",
+     "cases": [
+      {
+       "title": "Integer range with default",
+       "note": "minimum and maximum become chips: ≥ 1 and ≤ 999 (both bounds included).",
+       "dsl": "=_0 n:quantity | t:integer | P:Required\n=_1 h:Range | e:≥ 1 | e:≤ 999\n=_1 h:Default | c:1",
+       "source": "quantity:\n  type: integer\n  minimum: 1\n  maximum: 999\n  default: 1"
+      },
+      {
+       "title": "Exclusive bounds and step",
+       "note": "Exclusive bounds use > and <; multipleOf reads as a step. The 3.0 boolean form and the 3.1 number form render the same.",
+       "dsl": "=_0 n:price | t:number <decimal> | P:Required\n=_1 h:Range | e:> 0 | e:≤ 1 000 000\n=_1 h:Step | x:multiple of 0.01",
+       "source": "price:\n  type: number\n  format: decimal\n  exclusiveMinimum: 0      # 3.1\n  maximum: 1000000\n  multipleOf: 0.01\n# 3.0: minimum: 0, exclusiveMinimum: true"
+      },
+      {
+       "title": "Number sizes",
+       "note": "int32 / int64 / float / double become plain sizes.",
+       "dsl": "=_0 n:count | t:integer <32-bit>\n=_0 n:bytes | t:integer <64-bit>\n=_0 n:ratio | t:number <double precision>",
+       "source": "count: { type: integer, format: int32 }\nbytes: { type: integer, format: int64 }\nratio: { type: number,  format: double }"
+      },
+      {
+       "title": "Boolean",
+       "note": "A boolean with its default.",
+       "dsl": "=_0 n:vaccinated | t:yes / no\n=_1 h:Default | c:false",
+       "source": "vaccinated:\n  type: boolean\n  default: false"
+      }
+     ]
+    },
+    {
+     "title": "Presence and lifecycle",
+     "note": "who sends a value, whether it may be missing or null, whether it is going away",
+     "cases": [
+      {
+       "title": "Required, optional, nullable",
+       "note": "Optional is the default and has no label. Null is part of the type phrase, never a separate pill.",
+       "dsl": "=_0 n:name | t:string | P:Required\n=_0 n:nickname | t:string\n=_0 n:middleName | t:string or null\n=_0 n:deletedAt | t:string <date and time> or null",
+       "source": "required: [name]\nproperties:\n  name:       { type: string }\n  nickname:   { type: string }\n  middleName: { type: [string, \"null\"] }\n  deletedAt:  { type: [string, \"null\"], format: date-time }\n# 3.0: nullable: true"
+      },
+      {
+       "title": "Response only, request only",
+       "note": "readOnly and writeOnly say who sends the value.",
+       "dsl": "=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:password | t:string | i:Request only\n=_1 h:Length | e:≥ 12",
+       "source": "id:       { type: string, format: uuid, readOnly: true }\npassword: { type: string, writeOnly: true, minLength: 12 }"
+      },
+      {
+       "title": "Deprecated",
+       "note": "The name is struck through; the reason (x-deprecated-reason or the description) follows.",
+       "dsl": "=_0 N:tag | t:string | w:Deprecated\n=_1 q:Use labels instead. Removed after January 2027.",
+       "source": "tag:\n  type: string\n  deprecated: true\n  description: Use labels instead. Removed after January 2027."
+      }
+     ]
+    },
+    {
+     "title": "Text, examples and the rest",
+     "note": "descriptions, examples, any value, vendor extensions",
+     "cases": [
+      {
+       "title": "Description and examples",
+       "note": "Markdown is rendered; several examples are listed as chips.",
+       "dsl": "=_0 n:note | t:string\n=_1 h:Length | e:≤ 500\n=_1 q:Shown to the courier. Supports bold text and links.\n=_1 h:Examples | c:Leave at the door | c:Call on arrival",
+       "source": "note:\n  type: string\n  maxLength: 500\n  description: Shown to the courier. Supports **bold** text and [links](…).\n  examples: [\"Leave at the door\", \"Call on arrival\"]"
+      },
+      {
+       "title": "Long description",
+       "note": "Descriptions use the same small text as other details. Anything longer than two lines is clamped, with Show more to read the rest in place.",
+       "dsl": "=_0 n:attributes | t:object\n=_1 q:Holds the attributes of the item as a set of key-value pairs, where the key is an attribute name and the value is the attribute value, i.e. the property name is equal to the attribute name. Values are validated against the catalog entry of the item: unknown names are rejected, and attributes with several values are passed as a comma-separated list. Changing an attribute of a shipped item opens a return request; changing it on a new item updates that item in place.\n=_1 h:Example | c:{\"color\":\"Silver\"}\n=_1 e:any key | t:string",
+       "source": "attributes:\n  type: object\n  additionalProperties: { type: string }\n  description: >-\n    Holds the attributes of the item as a set of key-value\n    pairs, where the key is an attribute name … (5 lines)"
+      },
+      {
+       "title": "Any value, nothing allowed",
+       "note": "An empty schema or true reads as any value; false reads as nothing allowed.",
+       "dsl": "=_0 n:metadata | t:any value\n=_0 n:legacy | t:nothing allowed",
+       "source": "metadata: {}        # or: true\nlegacy: false"
+      },
+      {
+       "title": "Vendor extensions",
+       "note": "x- keys are shown as labelled details, after the standard ones.",
+       "dsl": "=_0 n:region | t:string\n=_1 h:x-internal | c:true\n=_1 h:x-owner | c:team-geo",
+       "source": "region:\n  type: string\n  x-internal: true\n  x-owner: team-geo"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "keywords and rules from §5.1 the cases above did not show yet",
+     "cases": [
+      {
+       "title": "Exact length, exact value",
+       "note": "When the lower and upper bound are the same number, Length and Range read as one chip with =.",
+       "dsl": "=_0 n:pin | t:string | P:Required\n=_1 h:Length | e:= 4\n=_0 n:seats | t:integer\n=_1 h:Range | e:= 2",
+       "source": "pin:\n  type: string\n  minLength: 4\n  maxLength: 4\nseats:\n  type: integer\n  minimum: 2\n  maximum: 2\n# and in the parent: required: [pin]"
+      },
+      {
+       "title": "Values that would read as another type",
+       "note": "A string keeps its quotes only when it would read as a number, true, false, null, or is empty or padded. Everything else is shown as written.",
+       "dsl": "=_0 n:code | t:string\n=_1 h:Allowed | e:\"001\" | e:\"true\" | e:none\n=_1 h:Default | c:\"001\"\n=_0 n:suffix | t:string\n=_1 h:Default | c:\"\"\n=_0 n:separator | t:string\n=_1 h:Always | c:\" - \"",
+       "source": "code:\n  type: string\n  enum: [\"001\", \"true\", none]\n  default: \"001\"\nsuffix:\n  type: string\n  default: \"\"\nseparator:\n  const: \" - \""
+      },
+      {
+       "title": "Exclusive bounds, draft-04 form",
+       "note": "Draft-04 writes an exclusive bound as a boolean next to minimum or maximum; draft-06 and later write the bound itself. Both read the same: > and <.",
+       "dsl": "=_0 n:price | t:number | P:Required\n=_1 h:Range | e:> 0 | e:< 100",
+       "source": "# draft-04\nprice:\n  type: number\n  minimum: 0\n  exclusiveMinimum: true\n  maximum: 100\n  exclusiveMaximum: true\n# draft-06 and later\n#   exclusiveMinimum: 0\n#   exclusiveMaximum: 100"
+      },
+      {
+       "title": "Every badge at once",
+       "note": "Badges sit at the right end in a fixed order: who sends it, then Deprecated, then required.",
+       "dsl": "=_0 N:legacyId | t:string <UUID> | i:Response only | w:Deprecated | P:Required\n=_1 q:Use id instead.",
+       "source": "legacyId:\n  type: string\n  format: uuid\n  readOnly: true\n  deprecated: true      # 2019-09 and later\n  description: Use id instead.\n# and in the parent: required: [legacyId]"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "readings settled after the coverage audit: content, mixed enums, format words, $comment",
+     "cases": [
+      {
+       "title": "Encoded content",
+       "note": "contentEncoding (draft-07) goes into the type phrase, contentMediaType becomes a Media type detail, and contentSchema (2019-09) lists the decoded fields under a Content caption.",
+       "dsl": "=_0 z:▾ | n:payload | t:string <base64> | P:Required\n=_1 h:Media type | c:application/json\n=_1 C:Content\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number",
+       "source": "payload:\n  type: string\n  contentEncoding: base64          # draft-07 and later\n  contentMediaType: application/json\n  contentSchema:                   # 2019-09 and later\n    required: [orderId]\n    properties:\n      orderId: { type: string }\n      total:   { type: number }\n# and in the parent: required: [payload]"
+      },
+      {
+       "title": "Allowed values of mixed types",
+       "note": "An enum whose values have different types (any draft) reads as those types joined like a type list.",
+       "dsl": "=_0 n:priority | t:string or integer or null\n=_1 h:Allowed | e:low | e:1 | e:null",
+       "source": "priority:\n  enum: [low, 1, null]"
+      },
+      {
+       "title": "More format words",
+       "note": "The draft-06 and draft-07 formats uri-template, json-pointer, relative-json-pointer, idn-hostname and iri-reference get plain words.",
+       "dsl": "=_0 n:link | t:string <URL template>\n=_0 n:path | t:string <JSON pointer>\n=_0 n:relativePath | t:string <relative JSON pointer>\n=_0 n:host | t:string <host name>\n=_0 n:ref | t:string <URL reference>",
+       "source": "link:         { type: string, format: uri-template }           # draft-06\npath:         { type: string, format: json-pointer }           # draft-06\nrelativePath: { type: string, format: relative-json-pointer }  # draft-07\nhost:         { type: string, format: idn-hostname }           # draft-07\nref:          { type: string, format: iri-reference }          # draft-07"
+      },
+      {
+       "title": "Comment is not shown",
+       "note": "$comment (draft-07 and later) is a note for schema authors: it is never shown.",
+       "dsl": "=_0 n:sku | t:string | P:Required\n=_1 h:Length | e:≤ 32",
+       "source": "sku:\n  type: string\n  maxLength: 32\n  $comment: Matches the column size in the warehouse database.\n# and in the parent: required: [sku]"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Properties",
+     "note": "add, remove, rename, replace the type",
+     "cases": [
+      {
+       "title": "Optional property added",
+       "note": "Old clients ignore it; new clients may send it.",
+       "dsl": "=_0 n:name | t:string | P:Required\n+n0 n:nickname | t:string\n+_1 h:Length | e:≤ 30",
+       "source": ""
+      },
+      {
+       "title": "Required property added to a request",
+       "note": "Existing callers do not send it, so their requests start failing.",
+       "dsl": "S_0 Request body :: application/json\n=_0 n:name | t:string | P:Required\n+b0 n:taxId | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Property removed from a response",
+       "note": "Clients reading it get nothing. Its detail rows go with it, faded.",
+       "dsl": "S_0 200 OK :: application/json\n=_0 n:id | t:string <UUID>\n-b0 n:legacyCode | t:string\n-_1 h:Pattern | c:^L-\\d+$\n._0 4 fields",
+       "source": ""
+      },
+      {
+       "title": "Property renamed",
+       "note": "Removed and added names with the same type are paired into one row with an arrow.",
+       "dsl": "=_0 n:id | t:string <UUID> | P:Required\n>b0 -n:customer | +n:customerId | t:string <UUID> | P:Required\n=_0 z:▸ | n:total | l:Money | o:2 fields",
+       "source": ""
+      },
+      {
+       "title": "Type replaced",
+       "note": "Only the words that changed are marked; name and pills stay plain.",
+       "dsl": "~b0 n:id | -t:integer | +t:string <UUID> | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Format added, changed, removed",
+       "note": "A format is part of the type phrase, so it is marked inside it.",
+       "dsl": "~r0 n:createdAt | t:string | +t:<date and time>\n~b0 n:website | t:string | -t:<hostname> | +t:<URL>\n~n0 n:ref | t:string | -t:<UUID>",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Presence",
+     "note": "required, null, who sends it, deprecated",
+     "cases": [
+      {
+       "title": "Became required",
+       "note": "In a request: callers that omit it now fail.",
+       "dsl": "~b0 n:email | t:string <email address> | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "No longer required",
+       "note": "In a response: clients that always read it may now get nothing.",
+       "dsl": "~b0 n:email | t:string <email address> | -P:Required",
+       "source": ""
+      },
+      {
+       "title": "Same change, two directions",
+       "note": "The viewer judges each occurrence where it is used. The pill differs, the mark is the same.",
+       "dsl": "S_0 Request body :: CreateOrder\n~b0 n:phone | t:string | +P:Required\nS_0 200 OK :: Order\n~n0 n:phone | t:string | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Became nullable",
+       "note": "A response can now return null; a request can now accept it.",
+       "dsl": "S_0 200 OK\n~b0 n:middleName | t:string | +t:or null\nS_0 Request body\n~n0 n:middleName | t:string | +t:or null",
+       "source": ""
+      },
+      {
+       "title": "Who sends it",
+       "note": "Response only added: callers may no longer send it.",
+       "dsl": "~b0 n:id | t:string <UUID> | +i:Response only\n~n0 n:password | t:string | -i:Request only",
+       "source": ""
+      },
+      {
+       "title": "Deprecated and back",
+       "note": "Deprecation is its own colour. The reason is an added detail row.",
+       "dsl": "~d0 n:tag | t:string | +w:Deprecated\n+a1 q:Use labels instead. Removed after January 2027.\n~n0 n:color | t:string | -w:Deprecated",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Details",
+     "note": "descriptions, defaults, examples, constants",
+     "cases": [
+      {
+       "title": "Description changed",
+       "note": "Word-level marks inside the text. Annotations never break anything.",
+       "dsl": "=_0 n:note | t:string\n~a1 x:Shown to the courier | +x:and to the shop | x:. Supports bold text and links.",
+       "source": ""
+      },
+      {
+       "title": "Long description changed",
+       "note": "Old and new text are each clamped to two lines; Show more opens either one in place.",
+       "dsl": "=_0 n:bundleItemQty | t:integer <64-bit>\n~a1 -q:Quantity of the bundle item that should be added to the cart. The value is validated against the minimum and maximum quantity defined in the catalog entry of the bundle; when it is omitted, the default quantity of the item is used. | +q:Quantity of the bundle item. Deprecated: use the quantity of the cart line instead. The value is still validated against the minimum and maximum quantity defined in the catalog entry of the bundle, and the default quantity is used when it is omitted.",
+       "source": ""
+      },
+      {
+       "title": "Description added or removed",
+       "note": "",
+       "dsl": "=_0 n:sku | t:string\n+a1 q:Stock keeping unit, unique per product.\n=_0 n:batch | t:string\n-a1 q:Internal batch code.",
+       "source": ""
+      },
+      {
+       "title": "Default changed",
+       "note": "Clients that omit the value now get different behaviour.",
+       "dsl": "=_0 n:limit | t:integer\n~r1 h:Default | -c:20 | +c:50",
+       "source": ""
+      },
+      {
+       "title": "Default added, default removed",
+       "note": "Adding a default is safe. Removing one means the server no longer fills it in.",
+       "dsl": "=_0 n:status | t:string\n+n1 h:Default | c:open\n=_0 n:currency | t:string\n-r1 h:Default | c:EUR",
+       "source": ""
+      },
+      {
+       "title": "Example changed",
+       "note": "",
+       "dsl": "=_0 n:name | t:string\n~a1 h:Example | -c:Rex | +c:Bella",
+       "source": ""
+      },
+      {
+       "title": "Constant changed",
+       "note": "An Always value is a contract: any change breaks.",
+       "dsl": "=_0 n:apiVersion | t:string\n~b1 h:Always | -c:2025-06-01 | +c:2026-11-01",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Constraints",
+     "note": "tighter, looser, added, removed",
+     "cases": [
+      {
+       "title": "Tightened",
+       "note": "In a request: values that used to be valid are now rejected.",
+       "dsl": "=_0 n:name | t:string | P:Required\n~b1 h:Length | e:≥ 1 | -e:≤ 60 | +e:≤ 40",
+       "source": ""
+      },
+      {
+       "title": "Loosened, two directions",
+       "note": "Safe for what the server accepts; risky for what it returns.",
+       "dsl": "S_0 Request body\n~n1 h:Range | e:≥ 1 | -e:≤ 100 | +e:≤ 500\nS_0 200 OK\n~r1 h:Range | e:≥ 1 | -e:≤ 100 | +e:≤ 500",
+       "source": ""
+      },
+      {
+       "title": "Constraint added and removed",
+       "note": "",
+       "dsl": "=_0 n:code | t:string\n+b1 h:Pattern | c:^[A-Z]{3}$ | o:e.g. EUR\n=_0 n:comment | t:string\n-n1 h:Length | e:≤ 200",
+       "source": ""
+      },
+      {
+       "title": "Pattern changed",
+       "note": "Patterns are compared as text; the whole value is marked.",
+       "dsl": "=_0 n:postcode | t:string\n~b1 h:Pattern | -c:^\\d{5}$ | +c:^\\d{5}(-\\d{4})?$",
+       "source": ""
+      },
+      {
+       "title": "Bound became exclusive",
+       "note": "Only the lower bound changes: ≥ 0 becomes > 0.",
+       "dsl": "=_0 n:price | t:number\n~b1 h:Range | -e:≥ 0 | +e:> 0 | e:≤ 100",
+       "source": ""
+      },
+      {
+       "title": "Step and size",
+       "note": "",
+       "dsl": "=_0 n:amount | t:number\n+b1 h:Step | x:multiple of 0.01\n=_0 n:tags | t:array[string]\n~n1 h:Size | x:up to 10 items | -x:, no duplicates",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Allowed values",
+     "note": "enum values one by one",
+     "cases": [
+      {
+       "title": "Value added, two directions",
+       "note": "A request accepts more; a response may return a value old clients do not know.",
+       "dsl": "S_0 Request body\n~n1 h:Allowed | e:open | e:paid | +e:refunded\nS_0 200 OK\n~r1 h:Allowed | e:open | e:paid | +e:refunded",
+       "source": ""
+      },
+      {
+       "title": "Value removed",
+       "note": "",
+       "dsl": "=_0 n:status | t:string\n~b1 h:Allowed | e:open | -e:paid | e:shipped",
+       "source": ""
+      },
+      {
+       "title": "Value replaced",
+       "note": "A spelling fix is a replace: one chip out, one in.",
+       "dsl": "=_0 n:status | t:string\n~b1 h:Allowed | e:open | -e:canceled | +e:cancelled",
+       "source": ""
+      },
+      {
+       "title": "List of values added or dropped",
+       "note": "A free string that gets allowed values is narrowed; dropping the list widens it.",
+       "dsl": "=_0 n:species | t:string\n+b1 h:Allowed | e:dog | e:cat | e:bird\n=_0 n:color | t:string\n-n1 h:Allowed | e:red | e:green",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Type shape",
+     "note": "when a value turns into something else",
+     "cases": [
+      {
+       "title": "Text becomes an object",
+       "note": "The row is replaced and the new fields appear under it as added children.",
+       "dsl": "~b0 z:▾ | n:address | -t:string | +t:object\n+_1 n:street | t:string | P:Required\n+_1 n:city | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Single value becomes a list",
+       "note": "",
+       "dsl": "~b0 n:tags | +t:array[string]",
+       "source": ""
+      },
+      {
+       "title": "Number size changed",
+       "note": "32-bit to 64-bit: larger values may overflow old clients.",
+       "dsl": "~r0 n:count | t:integer | -t:<32-bit> | +t:<64-bit>",
+       "source": ""
+      },
+      {
+       "title": "Integer becomes number, any becomes object",
+       "note": "",
+       "dsl": "~b0 n:quantity | -t:integer | +t:number\n~b0 n:metadata | -t:any value | +t:object",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "token marks on bounds, quotes and badges",
+     "cases": [
+      {
+       "title": "Exact length loosened into a range",
+       "note": "Only the chips that changed are marked: = 4 goes, ≥ 4 and ≤ 6 come. In a request this accepts more values.",
+       "dsl": "=_0 n:pin | t:string | P:Required\n~n1 h:Length | -e:= 4 | +e:≥ 4 | +e:≤ 6",
+       "source": ""
+      },
+      {
+       "title": "Default changes from text to a number",
+       "note": "The quotes are the change: \"10\" was a string, 10 is a number.",
+       "dsl": "=_0 n:limit | t:integer\n~r1 h:Default | -c:\"10\" | +c:10",
+       "source": ""
+      },
+      {
+       "title": "Deprecated next to other badges",
+       "note": "The new badge takes its place in the fixed order; the badges that did not change stay plain.",
+       "dsl": "~d0 N:legacyId | t:string <UUID> | i:Response only | +w:Deprecated | P:Required\n+a1 q:Use id instead.",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "readings settled after the coverage audit: content, mixed enums, format words, $comment",
+     "cases": [
+      {
+       "title": "Encoding and media type changed",
+       "note": "contentEncoding (draft-07) changes inside the type phrase; contentMediaType changes as a detail; a field added to contentSchema (2019-09) is shown under Content.",
+       "dsl": "~b0 z:▾ | n:payload | t:string | -t:<base64> | +t:<base64url> | P:Required\n~b1 h:Media type | -c:application/json | +c:application/xml\n=_1 C:Content\n=_1 n:orderId | t:string | P:Required\n+b1 n:currency | t:string | P:Required",
+       "source": "# v1\npayload: { type: string, contentEncoding: base64, contentMediaType: application/json,\n           contentSchema: { required: [orderId], properties: { orderId: … } } }\n# v2\npayload: { type: string, contentEncoding: base64url, contentMediaType: application/xml,\n           contentSchema: { required: [orderId, currency], properties: { orderId: …, currency: … } } }"
+      },
+      {
+       "title": "Value of another type added",
+       "note": "Adding null to a mixed-type enum (any draft) adds a chip and the matching word in the type phrase.",
+       "dsl": "S_0 200 OK\n~r0 n:priority | t:string or integer | +t:or null\n~r1 h:Allowed | e:low | e:1 | +e:null",
+       "source": "# v1\npriority: { enum: [low, 1] }\n# v2\npriority: { enum: [low, 1, null] }"
+      },
+      {
+       "title": "Format word changed",
+       "note": "uri becoming uri-template (draft-06) changes only the words in brackets.",
+       "dsl": "~b0 n:link | t:string | -t:<URL> | +t:<URL template>",
+       "source": "# v1\nlink: { type: string, format: uri }\n# v2\nlink: { type: string, format: uri-template }"
+      },
+      {
+       "title": "Only the comment changed",
+       "note": "A $comment edit (draft-07 and later) is never counted: nothing is marked.",
+       "dsl": "=_0 n:sku | t:string | P:Required\n=_1 h:Length | e:≤ 32",
+       "source": "# v1\nsku: { type: string, maxLength: 32, $comment: Matches the column size. }\n# v2\nsku: { type: string, maxLength: 32, $comment: Keep in sync with the warehouse DB. }"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Schema structure",
+   "intro": "How shapes are shown: objects by indentation, every $ref expanded in place and labelled by its title (or its name when it has none), recursion that stops, other keys, lists and maps in the type phrase, tuples, and combinations (oneOf, anyOf, allOf, not, if / then / else) as sentences and tabs. The schema keywords themselves never appear as rows.",
+   "changesIntro": "Changes to shapes: nested objects, references, recursion, other keys, lists, maps, tuples and combinations. Every reference is expanded in place and labelled by its title (or its schema name when it has no title), never linked, so a change inside a shared schema is shown under every field that uses it and readers see the effect where it happens. Added or removed branches show their children faded, with one pill on the branch itself.",
+   "docs": [
+    {
+     "title": "Objects",
+     "note": "nesting by indent, every reference expanded in place, cycles stop",
+     "cases": [
+      {
+       "title": "Nested object",
+       "note": "Children are indented under their parent. The chevron folds the branch; no \"properties\" or \"type: object\" rows exist.",
+       "dsl": "=_0 z:▾ | n:address | t:object | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:postcode | t:string\n=_2 h:Pattern | c:^\\d{5}$ | o:e.g. 10115",
+       "source": "address:\n  type: object\n  required: [street, city]\n  properties:\n    street:   { type: string }\n    city:     { type: string }\n    postcode: { type: string, pattern: '^\\d{5}$' }"
+      },
+      {
+       "title": "Reference, expanded in place",
+       "note": "A $ref is replaced by its content at every place it is used. The label is plain text, not a link: there is nowhere to jump to. Each use is expanded on its own.",
+       "dsl": "=_0 z:▾ | n:owner | l:Person | P:Required\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:fullName | t:string\n=_0 z:▾ | n:coOwner | l:Person\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:fullName | t:string",
+       "source": "owner:   { $ref: '#/components/schemas/Person' }\ncoOwner: { $ref: '#/components/schemas/Person' }\n# Person: { id: uuid (readOnly), fullName: string }\n# required: [owner]"
+      },
+      {
+       "title": "Label: title first, then name",
+       "note": "The label is the schema title. Only when there is no title does the schema name appear. A folded branch opens in place and says how many fields it holds.",
+       "dsl": "=_0 z:▾ | n:shipTo | l:Delivery address\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_0 z:▸ | n:billTo | l:Address | o:2 fields",
+       "source": "shipTo: { $ref: '#/components/schemas/ShippingAddress' }\nbillTo: { $ref: '#/components/schemas/Address' }\nShippingAddress:\n  title: Delivery address      # title wins\n  properties: { street: …, city: … }\nAddress:                       # no title: the name is used\n  properties: { street: …, city: … }"
+      },
+      {
+       "title": "Recursive schema",
+       "note": "Expanded in place like any reference. Where it repeats, the row is folded and says which open field has the same fields; opening it expands one more level right there.",
+       "dsl": "=_0 z:▾ | n:category | l:Category\n=_1 n:name | t:string\n=_1 z:▸ | n:parent | l:Category | p:recursive\n=_1 z:▾ | n:children | t:array[Category]\n=_2 n:name | t:string\n=_2 z:▸ | n:parent | l:Category | p:recursive\n=_2 z:▸ | n:children | t:array[Category] | p:recursive",
+       "source": "Category:\n  type: object\n  properties:\n    name:     { type: string }\n    parent:   { $ref: '#/components/schemas/Category' }\n    children:\n      type: array\n      items: { $ref: '#/components/schemas/Category' }"
+      },
+      {
+       "title": "Other properties",
+       "note": "additionalProperties: false reads as a closing note; a schema reads as the value of any other key.",
+       "dsl": "=_0 z:▾ | n:labels | t:object\n=_1 n:color | t:string\n=_1 e:other keys | t:string\n=_0 z:▾ | n:filter | t:object\n=_1 n:field | t:string | P:Required\n=_1 o:No other keys allowed",
+       "source": "labels:\n  properties: { color: { type: string } }\n  additionalProperties: { type: string }\nfilter:\n  required: [field]\n  properties: { field: { type: string } }\n  additionalProperties: false"
+      },
+      {
+       "title": "Key rules",
+       "note": "patternProperties and propertyNames describe the keys themselves.",
+       "dsl": "=_0 z:▾ | n:headers | t:object\n=_1 h:Key names | x:1 to 40 characters, lowercase\n=_1 e:key ~ ^x- | t:string",
+       "source": "headers:\n  patternProperties:\n    '^x-': { type: string }\n  propertyNames:\n    minLength: 1\n    maxLength: 40\n    pattern: '^[a-z-]+$'"
+      },
+      {
+       "title": "Depends on",
+       "note": "dependentRequired / dependentSchemas read as a rule under the property it depends on.",
+       "dsl": "=_0 n:creditCard | t:string\n=_1 h:Then also | x:billingAddress becomes required\n=_0 n:billingAddress | t:string",
+       "source": "properties:\n  creditCard:     { type: string }\n  billingAddress: { type: string }\ndependentRequired:\n  creditCard: [billingAddress]"
+      }
+     ]
+    },
+    {
+     "title": "Lists and maps",
+     "note": "the container is part of the type phrase",
+     "cases": [
+      {
+       "title": "List of values",
+       "note": "Item constraints sit under the list; list size and uniqueness are details of the list.",
+       "dsl": "=_0 n:tags | t:array[string]\n=_1 h:Size | x:up to 10 items, no duplicates\n=_1 h:Each item | x:1 to 20 characters",
+       "source": "tags:\n  type: array\n  maxItems: 10\n  uniqueItems: true\n  items:\n    type: string\n    minLength: 1\n    maxLength: 20"
+      },
+      {
+       "title": "List of objects",
+       "note": "Item fields are indented one level under the list; no \"items\" row.",
+       "dsl": "=_0 z:▾ | n:lines | t:array[OrderLine] | P:Required\n=_1 h:Size | x:at least 1 item\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_1 n:note | t:string",
+       "source": "lines:\n  type: array\n  minItems: 1\n  items: { $ref: '#/components/schemas/OrderLine' }"
+      },
+      {
+       "title": "List of lists",
+       "note": "Nested containers chain in words.",
+       "dsl": "=_0 n:matrix | t:array[array[number]]\n=_1 h:Size | x:exactly 3 items",
+       "source": "matrix:\n  type: array\n  minItems: 3\n  maxItems: 3\n  items: { type: array, items: { type: number } }"
+      },
+      {
+       "title": "Tuple",
+       "note": "prefixItems list positions; items: false reads as \"no more items\".",
+       "dsl": "=_0 z:▾ | n:point | t:array[3]\n=_1 f:#1 | n:latitude | t:number\n=_1 f:#2 | n:longitude | t:number\n=_1 f:#3 | n:altitude | t:number or null\n=_1 o:No more items",
+       "source": "point:\n  type: array\n  prefixItems:\n    - { type: number, title: latitude }\n    - { type: number, title: longitude }\n    - { type: [number, \"null\"], title: altitude }\n  items: false"
+      },
+      {
+       "title": "Contains",
+       "note": "contains is a rule on the list, not a type.",
+       "dsl": "=_0 n:roles | t:array[string]\n=_1 h:Must contain | x:at least 1 item equal to | c:owner",
+       "source": "roles:\n  type: array\n  items: { type: string }\n  contains: { const: owner }\n  minContains: 1"
+      },
+      {
+       "title": "Map",
+       "note": "An object with only additionalProperties reads as a map from string keys to values.",
+       "dsl": "=_0 z:▾ | n:prices | t:object\n=_1 e:any key | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_0 n:counters | t:object\n=_1 e:any key | t:integer",
+       "source": "prices:\n  type: object\n  additionalProperties: { $ref: '#/components/schemas/Money' }\ncounters:\n  type: object\n  additionalProperties: { type: integer }"
+      }
+     ]
+    },
+    {
+     "title": "Combinations",
+     "note": "oneOf, anyOf, allOf, not, if / then: one phrase and tabs, never raw keywords",
+     "cases": [
+      {
+       "title": "Exactly one of, with a discriminator",
+       "note": "oneOf reads as \"one of\". Tabs pick a variant; the fields of the picked one follow. The discriminator is the Chosen by attribute.",
+       "dsl": "=_0 z:▾ | n:payment | t:one of | P:Required\n=_1 h:Chosen by | n:method\n=_1 V:Card | v:Bank transfer | v:Wallet\n[ 0\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:cardNumber | t:string | P:Required\n=_1 n:expiry | t:string | P:Required\n=_2 h:Pattern | c:^\\d{2}/\\d{2}$ | o:e.g. 09/28\n]\n[ 1\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:bank\n=_1 n:iban | t:string | P:Required\n]\n[ 2\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:wallet\n=_1 n:walletId | t:string | P:Required\n]",
+       "source": "payment:\n  oneOf:\n    - $ref: '#/components/schemas/Card'\n    - $ref: '#/components/schemas/BankTransfer'\n    - $ref: '#/components/schemas/Wallet'\n  discriminator:\n    propertyName: method\n    mapping: { card: Card, bank: BankTransfer, wallet: Wallet }"
+      },
+      {
+       "title": "At least one of",
+       "note": "anyOf reads as \"any of\". Options without a name read by their type: object, object.",
+       "dsl": "=_0 z:▾ | n:contact | t:any of\n=_1 V:object | v:object\n[ 0\n=_1 n:email | t:string <email address> | P:Required\n]\n[ 1\n=_1 n:phone | t:string | P:Required\n]",
+       "source": "contact:\n  anyOf:\n    - { required: [email], properties: { email: { type: string, format: email } } }\n    - { required: [phone], properties: { phone: { type: string } } }"
+      },
+      {
+       "title": "Simple choice of types",
+       "note": "A type list reads inline as \"A or B\"; an anyOf of plain types is a choice with options named by their type.",
+       "dsl": "=_0 n:id | t:string or integer\n=_0 n:value | t:any of\n=_1 V:string | v:array[string]",
+       "source": "id:    { type: [string, integer] }\nvalue:\n  anyOf:\n    - { type: string }\n    - { type: array, items: { type: string } }"
+      },
+      {
+       "title": "Combined from",
+       "note": "allOf is merged into one set of fields. Each field says which part it came from.",
+       "dsl": "=_0 z:▾ | n:employee | t:combined from | l:Person | t:and | l:Staff\n=_1 n:fullName | t:string | P:Required | o:from Person\n=_1 n:email | t:string <email address> | o:from Person\n=_1 n:employeeId | t:string | P:Required | o:from Staff\n=_1 n:team | t:string | o:from this schema",
+       "source": "employee:\n  allOf:\n    - $ref: '#/components/schemas/Person'\n    - $ref: '#/components/schemas/Staff'\n    - properties: { team: { type: string } }"
+      },
+      {
+       "title": "Not",
+       "note": "not reads as a rule: \"must not be …\".",
+       "dsl": "=_0 n:code | t:string\n=_1 h:Must not be | e:admin | e:root",
+       "source": "code:\n  type: string\n  not: { enum: [admin, root] }"
+      },
+      {
+       "title": "If, then, else",
+       "note": "Conditional rules read as a sentence, with the extra fields under each branch.",
+       "dsl": "=_0 n:country | t:string | P:Required\n=_0 n:postcode | t:string\n=_0 o:When | n:country | o:is | c:US\n=_1 n:postcode | t:string | P:Required\n=_2 h:Pattern | c:^\\d{5}$\n=_0 o:Otherwise\n=_1 n:postcode | t:string\n=_2 h:Length | e:≤ 10",
+       "source": "properties: { country: {…}, postcode: {…} }\nif:   { properties: { country: { const: US } } }\nthen: { required: [postcode],\n        properties: { postcode: { pattern: '^\\d{5}$' } } }\nelse: { properties: { postcode: { maxLength: 10 } } }"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "draft-04 to 2019-09 forms of keywords the cases above show in 2020-12 form",
+     "cases": [
+      {
+       "title": "Closed tuple, items as a list",
+       "note": "Before 2020-12 a tuple is items as a list with additionalItems: false. It reads like prefixItems with items: false.",
+       "dsl": "=_0 z:▾ | n:point | t:array[2]\n=_1 o:#1 | n:latitude | t:number\n=_1 o:#2 | n:longitude | t:number\n=_1 o:No more items",
+       "source": "# draft-04 to 2019-09\npoint:\n  type: array\n  items:\n    - { type: number, title: latitude }\n    - { type: number, title: longitude }\n  additionalItems: false\n# 2020-12: prefixItems: [...], items: false"
+      },
+      {
+       "title": "definitions and $defs",
+       "note": "Where the schema is kept does not change the label: the title, else the schema name.",
+       "dsl": "=_0 z:▾ | n:home | l:Address\n=_1 n:street | t:string | P:Required\n=_0 z:▾ | n:work | l:Office address\n=_1 n:street | t:string | P:Required",
+       "source": "home: { $ref: \"#/definitions/Address\" }   # draft-04 to draft-07\nwork: { $ref: \"#/$defs/Office\" }         # 2019-09 and later\n# Address: { required: [street], properties: { street: { type: string } } }\n# Office:  { title: Office address, required: [street], properties: { street: … } }"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "readings settled after the coverage audit: tuples, contains, keys, dependencies, unevaluated*, $ref, identifiers, conditions",
+     "cases": [
+      {
+       "title": "Open tuple",
+       "note": "additionalItems with a schema (draft-04 to 2019-09), or items after prefixItems (2020-12), adds \"then …\" to the type phrase and an Other items note after the positions.",
+       "dsl": "=_0 z:▾ | n:reading | t:array[1, then number]\n=_1 f:#1 | n:sensorId | t:string\n=_1 o:Other items: | t:number",
+       "source": "# 2020-12\nreading:\n  type: array\n  prefixItems:\n    - { type: string, title: sensorId }\n  items: { type: number }\n# draft-04 to 2019-09: items: [ … ], additionalItems: { type: number }"
+      },
+      {
+       "title": "Must contain, with an upper bound",
+       "note": "maxContains (2019-09) adds an upper bound to Must contain; on its own it reads \"at most\".",
+       "dsl": "=_0 n:roles | t:array[string]\n=_1 h:Must contain | x:1 to 2 items equal to | c:owner\n=_0 n:approvers | t:array[string]\n=_1 h:Must contain | x:at most 2 items equal to | c:admin",
+       "source": "roles:\n  type: array\n  items: { type: string }\n  contains: { const: owner }\n  minContains: 1\n  maxContains: 2\napprovers:\n  type: array\n  items: { type: string }\n  contains: { const: admin }\n  maxContains: 2"
+      },
+      {
+       "title": "Number of keys",
+       "note": "minProperties / maxProperties (draft-04) read as a Keys detail, like Size for lists.",
+       "dsl": "=_0 n:attributes | t:object\n=_1 h:Keys | x:1 to 10 keys\n=_1 e:any key | t:string",
+       "source": "attributes:\n  type: object\n  additionalProperties: { type: string }\n  minProperties: 1\n  maxProperties: 10"
+      },
+      {
+       "title": "Fields when a key is present",
+       "note": "dependencies with a schema (draft-04 to draft-07) and dependentSchemas (2019-09) read like if / then: the extra fields and rules sit one level in.",
+       "dsl": "=_0 n:giftCode | t:string\n=_0 n:recipient | t:string\n=_0 o:When | n:giftCode | o:is present\n=_1 n:recipient | t:string | P:Required\n=_2 h:Length | e:≤ 60",
+       "source": "properties:\n  giftCode:  { type: string }\n  recipient: { type: string }\ndependentSchemas:                 # 2019-09; draft-04 to 07: dependencies\n  giftCode:\n    required: [recipient]\n    properties: { recipient: { maxLength: 60 } }"
+      },
+      {
+       "title": "Unevaluated keys and items",
+       "note": "unevaluatedProperties / unevaluatedItems (2019-09) read like additionalProperties / additionalItems: false is a closing note, a schema reads Other keys: or Other items:.",
+       "dsl": "=_0 z:▾ | n:customer | t:combined from | l:Person | t:and | l:Contact\n=_1 n:fullName | t:string | o:from Person\n=_1 n:email | t:string <email address> | o:from Contact\n=_1 o:No other keys allowed\n=_0 z:▾ | n:reading | t:array[1, then number]\n=_1 f:#1 | n:sensorId | t:string\n=_1 o:Other items: | t:number",
+       "source": "customer:\n  allOf: [ { $ref: '#/$defs/Person' }, { $ref: '#/$defs/Contact' } ]\n  unevaluatedProperties: false\nreading:\n  type: array\n  prefixItems: [ { type: string, title: sensorId } ]\n  unevaluatedItems: { type: number }"
+      },
+      {
+       "title": "Reference with siblings, 2019-09 and later",
+       "note": "Next to $ref (2019-09 and later), sibling annotations replace the target's and sibling constraints add details to the field.",
+       "dsl": "=_0 z:▾ | n:billTo | l:Address | P:Required\n=_1 q:Where the invoice is sent.\n=_1 h:Keys | x:at most 3 keys\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 n:postcode | t:string",
+       "source": "billTo:\n  $ref: '#/$defs/Address'\n  description: Where the invoice is sent.   # replaces \"A postal address.\"\n  maxProperties: 3                          # adds a detail\n# Address: { description: A postal address., required: [street, city],\n#            properties: { street, city, postcode } }\n# and in the parent: required: [billTo]"
+      },
+      {
+       "title": "Reference with siblings, draft-04 to draft-07",
+       "note": "Before 2019-09 keywords next to $ref are ignored: they are not shown, and a warning on the field says so.",
+       "dsl": "=_0 z:▾ | n:billTo | l:Address | P:Required | Y:Ignored next to $ref\n=_1 q:A postal address.\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required",
+       "source": "# draft-07\nbillTo:\n  $ref: '#/definitions/Address'\n  description: Where the invoice is sent.   # ignored\n# Address: { description: A postal address., required: [street, city], properties: { … } }\n# and in the parent: required: [billTo]"
+      },
+      {
+       "title": "Recursive and dynamic references",
+       "note": "$recursiveRef (2019-09) and $dynamicRef (2020-12) resolve to the anchor in the same document and read as a recursive reference.",
+       "dsl": "=_0 z:▾ | n:tree | l:Tree\n=_1 n:value | t:string\n=_1 z:▸ | n:children | t:array[Tree] | p:recursive",
+       "source": "# 2020-12\nTree:\n  $dynamicAnchor: node\n  type: object\n  properties:\n    value:    { type: string }\n    children: { type: array, items: { $dynamicRef: '#node' } }\n# 2019-09: $recursiveAnchor: true and $recursiveRef: '#'"
+      },
+      {
+       "title": "Identifiers on the entry heading",
+       "note": "$id (id in draft-04) may show as code on the entry heading; $anchor, $dynamicAnchor and $vocabulary are never on field lines.",
+       "dsl": "=_0 l:Address | c:https://example.com/address.json\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required",
+       "source": "Address:\n  $id: https://example.com/address.json    # draft-04: id\n  $anchor: address\n  required: [street, city]\n  properties:\n    street: { type: string }\n    city:   { type: string }"
+      },
+      {
+       "title": "Deprecated definition",
+       "note": "deprecated: true on a definition (2019-09 and later) goes on its entry heading, like a field: struck label, Deprecated at the right.",
+       "dsl": "=_0 N:Legacy | w:Deprecated\n=_1 q:Use Order instead.\n=_1 n:id | t:string",
+       "source": "Legacy:\n  deprecated: true\n  description: Use Order instead.\n  properties:\n    id: { type: string }"
+      },
+      {
+       "title": "Boolean items",
+       "note": "items: true reads as a list of any value, items: false as an empty list (any draft that allows boolean schemas, draft-06 and later).",
+       "dsl": "=_0 n:extras | t:array[any value]\n=_0 n:placeholder | t:empty list",
+       "source": "extras:      { type: array, items: true }\nplaceholder: { type: array, items: false }"
+      },
+      {
+       "title": "When a key is present",
+       "note": "An if (draft-07) that only requires a key reads \"is present\"; several conditions are joined with and.",
+       "dsl": "=_0 o:When | n:billing | o:is present\n=_1 n:billingEmail | t:string <email address> | P:Required\n=_0 o:When | n:country | o:is | c:US | o:and | n:business | o:is | c:true\n=_1 n:taxId | t:string | P:Required",
+       "source": "allOf:\n  - if:   { required: [billing] }\n    then: { required: [billingEmail] }\n  - if:   { properties: { country: { const: US }, business: { const: true } },\n           required: [country, business] }\n    then: { required: [taxId] }"
+      },
+      {
+       "title": "When the value matches",
+       "note": "Any other if condition (draft-07) reads \"When the value matches\" with the condition's fields one level in.",
+       "dsl": "=_0 o:When the value matches\n=_1 n:total | t:number\n=_2 h:Range | e:> 1000\n=_0 o:Then\n=_1 n:approvedBy | t:string | P:Required",
+       "source": "if:\n  properties: { total: { exclusiveMinimum: 1000 } }\nthen:\n  required: [approvedBy]"
+      },
+      {
+       "title": "Must not be a shape",
+       "note": "not with a schema that is not an enum or const (any draft) reads Must not be with its type phrase, and its details one step in.",
+       "dsl": "=_0 n:code | t:string or integer\n=_1 h:Must not be | t:string\n=_2 h:Length | e:≤ 2",
+       "source": "code:\n  type: [string, integer]\n  not: { type: string, maxLength: 2 }"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Objects",
+     "note": "branches, references, recursion, other keys",
+     "cases": [
+      {
+       "title": "Nested object added",
+       "note": "One pill on the branch. Its children are tinted with a faded strip and carry no pills of their own.",
+       "dsl": "=_0 n:name | t:string | P:Required\n+n0 z:▾ | n:shipping | t:object\n+_1 n:street | t:string | P:Required\n+_1 n:city | t:string | P:Required\n+_1 n:postcode | t:string",
+       "source": ""
+      },
+      {
+       "title": "Nested object removed, folded",
+       "note": "A removed branch is folded by default; the count says how much went away.",
+       "dsl": "-b0 z:▸ | n:billing | l:Address | o:4 fields\n=_0 z:▾ | n:total | l:Money\n._1 2 fields",
+       "source": ""
+      },
+      {
+       "title": "Reference points at another schema",
+       "note": "The label changes, and the two schemas are compared field by field right there, as if the object had been edited.",
+       "dsl": "~b0 z:▾ | n:owner | -l:Person | +l:Customer | P:Required\n=_1 n:id | t:string <UUID>\n-_1 n:fullName | t:string\n+_1 n:displayName | t:string",
+       "source": ""
+      },
+      {
+       "title": "Schema renamed",
+       "note": "Same content under a new name. Without a title only the label changes (an annotation); with a title the reader sees no change at all.",
+       "dsl": ">a0 z:▾ | n:owner | -l:Person | +l:Party\n._1 2 fields\n=_0 z:▾ | n:coOwner | l:Owner details\n._1 2 fields",
+       "source": ""
+      },
+      {
+       "title": "Change inside a shared schema",
+       "note": "Each use is expanded, so the change is shown under every field that uses the schema. The label says which schema it is.",
+       "dsl": "=_0 z:▾ | n:owner | l:Person\n=_1 n:id | t:string <UUID>\n~b1 n:email | t:string <email address> | +P:Required\n=_0 z:▾ | n:coOwner | l:Person\n=_1 n:id | t:string <UUID>\n~b1 n:email | t:string <email address> | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Change in a recursive schema",
+       "note": "The change is shown where the schema is open. The folded repeat below has the same change inside and opens in place.",
+       "dsl": "=_0 z:▾ | n:category | l:Category\n=_1 n:name | t:string\n+n1 n:slug | t:string\n=_1 z:▸ | n:parent | l:Category | o:1 change inside | p:recursive",
+       "source": ""
+      },
+      {
+       "title": "Other keys",
+       "note": "Closing an object breaks clients that send extra keys; changing the type of other keys is a replace.",
+       "dsl": "=_0 z:▾ | n:filter | t:object\n+b1 o:No other keys allowed\n=_0 z:▾ | n:labels | t:object\n~b1 e:other keys | -t:string | +t:integer",
+       "source": ""
+      },
+      {
+       "title": "Key rules and dependencies",
+       "note": "",
+       "dsl": "=_0 z:▾ | n:headers | t:object\n~b1 -e:key ~ ^x- | +e:key ~ ^x-[a-z]+$ | t:string\n=_0 n:creditCard | t:string\n+b1 h:Then also | x:billingAddress becomes required",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Lists, maps, tuples",
+     "note": "the container and its items",
+     "cases": [
+      {
+       "title": "Item type replaced",
+       "note": "The changed words are inside the type phrase.",
+       "dsl": "~b0 n:ids | -t:array[integer] | +t:array[string]",
+       "source": ""
+      },
+      {
+       "title": "Items point at another schema",
+       "note": "The item label changes; the fields below compare like any object.",
+       "dsl": "~b0 z:▾ | n:lines | -t:array[OrderLine] | +t:array[CartItem] | P:Required\n=_1 n:sku | t:string | P:Required\n>r1 -n:qty | +n:quantity | t:integer | P:Required",
+       "source": ""
+      },
+      {
+       "title": "List rules",
+       "note": "",
+       "dsl": "=_0 n:tags | t:array[string]\n~b1 h:Size | x:up to | -x:10 | +x:5 | x:items\n+b1 h:Each item | x:no duplicates\n~b1 h:Each item | x:1 to 20 characters | +x:, lowercase",
+       "source": ""
+      },
+      {
+       "title": "List becomes a map",
+       "note": "A container change replaces the whole phrase.",
+       "dsl": "~b0 z:▾ | n:prices | -t:array[Money]\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Map value type",
+       "note": "",
+       "dsl": "~b0 n:counters | t:object\n~b1 e:any key | -t:integer | +t:number",
+       "source": ""
+      },
+      {
+       "title": "Tuple position added",
+       "note": "Positions are compared by number, not by name.",
+       "dsl": "=_0 z:▾ | n:point | -t:array[2] | +t:array[3]\n=_1 f:#1 | n:latitude | t:number\n=_1 f:#2 | n:longitude | t:number\n+n1 f:#3 | n:altitude | t:number or null",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Combinations",
+     "note": "oneOf, anyOf, allOf, not, if / then",
+     "cases": [
+      {
+       "title": "Variant added",
+       "note": "The tabs show the change: the new tab is green. In a response, an unknown variant is risky for clients.",
+       "dsl": "~r0 z:▾ | n:payment | t:one of | -t:2 | +t:3\n=_1 v:Card | v:Bank transfer | +v:Wallet",
+       "source": ""
+      },
+      {
+       "title": "Variant removed",
+       "note": "",
+       "dsl": "~b0 z:▾ | n:payment | t:one of | -t:3 | +t:2\n=_1 v:Card | -v:Cheque | v:Bank transfer",
+       "source": ""
+      },
+      {
+       "title": "Variant replaced",
+       "note": "One tab out, one in, at the same position.",
+       "dsl": "~b0 z:▾ | n:contact | t:any of\n=_1 v:Email | -v:Fax | +v:Phone",
+       "source": ""
+      },
+      {
+       "title": "Change inside a variant",
+       "note": "The tab with changes carries a dot; the open tab shows the changed fields.",
+       "dsl": "=_0 z:▾ | n:payment | t:one of\n~b1 V:Card • | v:Bank transfer | v:Wallet\n[ 0\n=_1 n:cardNumber | t:string | P:Required\n+b1 n:cvc | t:string | P:Required\n]\n[ 1\n=_1 n:iban | t:string | P:Required\n]\n[ 2\n=_1 n:walletId | t:string | P:Required\n]",
+       "source": ""
+      },
+      {
+       "title": "Exactly one becomes at least one",
+       "note": "The combination word changes; variants stay.",
+       "dsl": "~r0 n:contact | -t:one of | +t:any of",
+       "source": ""
+      },
+      {
+       "title": "Single type becomes a choice",
+       "note": "A plain value turns into variants, shown as tabs under it.",
+       "dsl": "~b0 z:▾ | n:id | -t:string | +t:string or integer",
+       "source": ""
+      },
+      {
+       "title": "Chosen by another field",
+       "note": "The discriminator is a detail row; changing it breaks clients that switch on it.",
+       "dsl": "=_0 z:▾ | n:payment | t:one of\n~b1 h:Chosen by | -n:type | +n:method",
+       "source": ""
+      },
+      {
+       "title": "Part added to a combined object",
+       "note": "allOf parts are named by title or schema name, as plain labels; the fields they add appear in place with \"from\".",
+       "dsl": "~n0 z:▾ | n:employee | t:combined from | l:Person | +t:and | +l:Audit\n+n1 n:createdAt | t:string <date and time> | o:from Audit",
+       "source": ""
+      },
+      {
+       "title": "Rules changed",
+       "note": "not and if / then are rule rows; they change like any detail.",
+       "dsl": "=_0 n:code | t:string\n~b1 h:Must not be | e:admin | e:root | +e:system\n~b0 o:When | n:country | o:is | -c:US | +c:US or CA",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "tuples closed, schemas moved",
+     "cases": [
+      {
+       "title": "Tuple closed",
+       "note": "Adding additionalItems: false (or items: false after prefixItems) is a closing note, like additionalProperties: false: lists with extra items are now rejected.",
+       "dsl": "=_0 z:▾ | n:point | t:array[2]\n._1 2 fields\n+b1 o:No more items",
+       "source": ""
+      },
+      {
+       "title": "Schema moved from definitions to $defs",
+       "note": "The same schema under the same name: the label does not change, so the reader sees no change.",
+       "dsl": "=_0 z:▾ | n:home | l:Address\n._1 2 fields",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "readings settled after the coverage audit: tuples, contains, keys, dependencies, unevaluated*, $ref, identifiers, conditions",
+     "cases": [
+      {
+       "title": "Other items type changed",
+       "note": "Changing additionalItems (draft-04 to 2019-09) or items after prefixItems (2020-12) changes the type phrase and the Other items note.",
+       "dsl": "~b0 z:▾ | n:reading | t:array[1, then] | -t:number | +t:integer\n=_1 f:#1 | n:sensorId | t:string\n~b1 o:Other items: | -t:number | +t:integer",
+       "source": "# v1\nreading: { prefixItems: [ { type: string } ], items: { type: number } }\n# v2\nreading: { prefixItems: [ { type: string } ], items: { type: integer } }"
+      },
+      {
+       "title": "Upper bound added to contains",
+       "note": "Adding maxContains (2019-09) turns at least into a range: lists with more matches are now rejected.",
+       "dsl": "=_0 n:roles | t:array[string]\n~b1 h:Must contain | -x:at least 1 item | +x:1 to 2 items | x:equal to | c:owner",
+       "source": "# v1\nroles: { contains: { const: owner }, minContains: 1 }\n# v2\nroles: { contains: { const: owner }, minContains: 1, maxContains: 2 }"
+      },
+      {
+       "title": "Fewer keys allowed",
+       "note": "Lowering maxProperties (draft-04) changes the Keys detail like any bound.",
+       "dsl": "=_0 n:attributes | t:object\n~b1 h:Keys | x:1 to | -x:20 | +x:10 | x:keys\n=_1 e:any key | t:string",
+       "source": "# v1\nattributes: { minProperties: 1, maxProperties: 20 }\n# v2\nattributes: { minProperties: 1, maxProperties: 10 }"
+      },
+      {
+       "title": "Dependent fields added",
+       "note": "A new dependentSchemas entry (2019-09; dependencies before) is an added rule with its fields under it.",
+       "dsl": "=_0 n:giftCode | t:string\n+b0 o:When | n:giftCode | o:is present\n+_1 n:recipient | t:string | P:Required",
+       "source": "# v2 adds\ndependentSchemas:\n  giftCode: { required: [recipient] }"
+      },
+      {
+       "title": "Unevaluated keys closed",
+       "note": "Adding unevaluatedProperties: false (2019-09) is the same closing note as additionalProperties: false.",
+       "dsl": "=_0 z:▾ | n:customer | t:combined from | l:Person | t:and | l:Contact\n._1 2 fields\n+b1 o:No other keys allowed",
+       "source": "# v2 adds\ncustomer:\n  unevaluatedProperties: false"
+      },
+      {
+       "title": "Siblings next to a reference changed",
+       "note": "In 2019-09 and later a sibling description replaces the target's, and a sibling constraint is an added detail.",
+       "dsl": "=_0 z:▾ | n:billTo | l:Address | P:Required\n~a1 -q:A postal address. | +q:Where the invoice is sent.\n+b1 h:Keys | x:at most 3 keys\n._1 3 fields",
+       "source": "# v1\nbillTo: { $ref: '#/$defs/Address' }\n# v2\nbillTo: { $ref: '#/$defs/Address', description: Where the invoice is sent., maxProperties: 3 }"
+      },
+      {
+       "title": "Ignored siblings changed",
+       "note": "In draft-04 to draft-07 keywords next to $ref are ignored, so changing them is not shown and not counted.",
+       "dsl": "=_0 z:▾ | n:billTo | l:Address | P:Required\n=_1 q:A postal address.\n._1 2 fields",
+       "source": "# draft-07, v1\nbillTo: { $ref: '#/definitions/Address', description: Billing address. }\n# v2\nbillTo: { $ref: '#/definitions/Address', description: Where the invoice is sent. }"
+      },
+      {
+       "title": "Change behind a dynamic reference",
+       "note": "A field added to a schema reached by $dynamicRef (2020-12) or $recursiveRef (2019-09) shows where it is open; the folded repeat says it has the change inside.",
+       "dsl": "=_0 z:▾ | n:tree | l:Tree\n=_1 n:value | t:string\n+n1 n:label | t:string\n=_1 z:▸ | n:children | t:array[Tree] | o:1 change inside | p:recursive",
+       "source": "# v2 adds to Tree\nproperties:\n  label: { type: string }"
+      },
+      {
+       "title": "Identifier changed",
+       "note": "A new $id (draft-06 and later; id in draft-04) changes the code on the entry heading; the fields are not touched.",
+       "dsl": "~a0 l:Address | -c:https://example.com/v1/address.json | +c:https://example.com/v2/address.json\n._1 2 fields",
+       "source": "# v1\nAddress: { $id: https://example.com/v1/address.json, … }\n# v2\nAddress: { $id: https://example.com/v2/address.json, … }"
+      },
+      {
+       "title": "Definition deprecated",
+       "note": "deprecated: true added to a definition (2019-09 and later) marks its entry heading.",
+       "dsl": "~d0 N:Legacy | +w:Deprecated\n+a1 q:Use Order instead.\n._1 1 field",
+       "source": "# v2 adds\nLegacy:\n  deprecated: true\n  description: Use Order instead."
+      },
+      {
+       "title": "Boolean items flipped",
+       "note": "items: true becoming items: false (draft-06 and later) replaces the whole type phrase.",
+       "dsl": "~b0 n:extras | -t:array[any value] | +t:empty list",
+       "source": "# v1\nextras: { type: array, items: true }\n# v2\nextras: { type: array, items: false }"
+      },
+      {
+       "title": "Condition narrowed",
+       "note": "A second condition joined to an if (draft-07) with and: fewer values need the extra field.",
+       "dsl": "~n0 o:When | n:country | o:is | c:US | +o:and | +n:business | +o:is | +c:true\n=_1 n:taxId | t:string | P:Required",
+       "source": "# v1\nif:   { properties: { country: { const: US } } }\n# v2\nif:   { properties: { country: { const: US }, business: { const: true } } }\nthen: { required: [taxId] }"
+      },
+      {
+       "title": "Must not be widened",
+       "note": "A looser bound inside not (any draft) excludes more values.",
+       "dsl": "=_0 n:code | t:string or integer\n=_1 h:Must not be | t:string\n~b2 h:Length | -e:≤ 2 | +e:≤ 3",
+       "source": "# v1\ncode: { not: { type: string, maxLength: 2 } }\n# v2\ncode: { not: { type: string, maxLength: 3 } }"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

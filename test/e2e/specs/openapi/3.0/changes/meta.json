@@ -1,0 +1,6 @@
+{
+  "title": "Pet clinic v1 to v2",
+  "notes": "Two OpenAPI 3.0.4 versions with one change of every kind: operations added, removed and deprecated, a path parameter renamed, parameters added, removed, moved, made optional and restyled, enum values added and removed, required and nullable toggled, types replaced, a body that became required, a media type removed, responses added and replaced, response headers, a choice variant added, servers, global and operation security.",
+  "covers": ["operation added", "operation removed", "operation deprecated", "path parameter renamed", "parameter added", "parameter removed", "parameter moved", "required toggled", "enum value added", "enum value removed", "default changed", "range changed", "type replaced", "nullable added", "property added", "property removed", "body became required", "media type removed", "response added", "response status replaced", "response header added and removed", "oneOf variant added", "schema added", "schema removed", "servers changed", "server variable enum", "global security", "operation security", "public operation secured", "operationId changed", "summary changed", "deprecated parameter", "deprecated property"],
+  "labels": ["1.8.0", "2.0.0"]
+}

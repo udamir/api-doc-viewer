@@ -1,0 +1,8 @@
+syntax = "proto2";
+
+package inventory.base;
+
+message Record {
+  required string id = 1;
+  extensions 100 to 199;
+}

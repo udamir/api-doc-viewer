@@ -1,0 +1,210 @@
+openapi: 3.1.1
+info:
+  title: Bookshop
+  summary: Books and orders
+  version: 5.0.0
+  license:
+    name: Apache 2.0
+    identifier: Apache-2.0
+servers:
+  - url: https://api.bookshop.example.com/v5
+security:
+  - oauth: [books:read]
+  - mtls: []
+tags:
+  - name: books
+  - name: orders
+paths:
+  /books:
+    get:
+      tags: [books]
+      summary: Search books
+      operationId: searchBooks
+      parameters:
+        - name: q
+          in: query
+          schema: { type: [string, 'null'], minLength: 3 }
+        - name: year
+          in: query
+          schema: { type: integer, exclusiveMinimum: 1500 }
+        - name: format
+          in: query
+          schema: { type: string, enum: [hardcover, paperback, ebook, audiobook] }
+        - name: inStock
+          in: query
+          schema: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Matching books
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Book' }
+  /books/{isbn}:
+    get:
+      tags: [books]
+      summary: Get a book
+      operationId: getBook
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '200':
+          description: The book
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Book' }
+        '404':
+          description: No such book
+    delete:
+      tags: [books]
+      summary: Withdraw a book
+      operationId: withdrawBook
+      deprecated: true
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '204':
+          description: Withdrawn
+  /books/{isbn}/stock:
+    get:
+      tags: [books]
+      summary: Stock of a book
+      operationId: getStock
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '200':
+          description: Copies in stock
+          content:
+            application/json:
+              schema: { type: object, properties: { copies: { type: integer, minimum: 0 } } }
+  /orders:
+    post:
+      tags: [orders]
+      summary: Place an order
+      operationId: placeOrder
+      security:
+        - oauth: [orders:write]
+          mtls: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Order' }
+      responses:
+        '201':
+          description: Placed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '4XX':
+          description: Invalid order
+webhooks:
+  stockLow:
+    post:
+      summary: Stock is running low
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isbn, left]
+              properties:
+                isbn: { type: string }
+                left: { type: [integer, 'null'] }
+      responses:
+        '200':
+          description: Acknowledged
+  orderCancelled:
+    post:
+      summary: An order was cancelled
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                orderId: { type: string }
+                reason: { enum: [customer, stock, null] }
+      responses:
+        '204':
+          description: Received
+components:
+  parameters:
+    Isbn:
+      name: isbn
+      in: path
+      required: true
+      description: ISBN-13 without dashes
+      schema: { type: string, pattern: '^97[89][0-9]{10}$' }
+  schemas:
+    Book:
+      type: object
+      required: [isbn, title, format]
+      properties:
+        isbn: { type: string }
+        title: { type: string }
+        subtitle: { type: [string, 'null'] }
+        kind: { const: printed-book }
+        format: { type: string, enum: [hardcover, paperback, ebook, audiobook] }
+        dimensions:
+          type: array
+          prefixItems:
+            - { type: number, title: Width }
+            - { type: number, title: Height }
+            - { type: number, title: Depth }
+        tags: { type: array, items: { type: string }, deprecated: true }
+    Price:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: number, exclusiveMinimum: 0 }
+        currency: { type: string, enum: [EUR, USD, GBP] }
+      examples:
+        - { amount: 12.5, currency: GBP }
+    Order:
+      type: object
+      required: [lines, payment]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        lines:
+          type: array
+          minItems: 1
+          items:
+            type: object
+            required: [isbn, quantity]
+            properties:
+              isbn: { type: string }
+              quantity: { type: integer, minimum: 1, maximum: 20 }
+        payment:
+          oneOf:
+            - $ref: '#/components/schemas/CardPayment'
+            - $ref: '#/components/schemas/GiftCard'
+            - $ref: '#/components/schemas/Invoice'
+    CardPayment:
+      type: object
+      properties:
+        method: { const: card }
+        token: { type: string }
+    GiftCard:
+      type: object
+      properties:
+        method: { const: gift }
+        code: { type: string, minLength: 16 }
+    Invoice:
+      type: object
+      properties:
+        method: { const: invoice }
+        vatId: { type: string }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.bookshop.example.com/authorize
+          tokenUrl: https://auth.bookshop.example.com/token
+          scopes: { books:read: Read, orders:write: Order }
+    mtls:
+      type: mutualTLS

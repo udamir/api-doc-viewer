@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: voidzero-dev/setup-vp@v1.22.0
+        with:
+          node-version: 22
+          cache: true
+          run-install: |
+            args: ['--frozen-lockfile']
+      - run: vp run lint
+      - run: vp run test
+      # regenerates every fixture and runs the headless checks; the committed fixtures must match the regenerated ones
+      - run: vp run verify
+      - run: git diff --exit-code -- stories test/e2e
+      - run: vp run build:lib
+      - run: vp run build-storybook

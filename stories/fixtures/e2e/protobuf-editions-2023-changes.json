@@ -1,0 +1,188 @@
+{
+ "family": "protobuf",
+ "version": "editions-2023",
+ "name": "changes",
+ "title": "Feature changes",
+ "notes": "edition 2023 before / after where nearly every change is a feature value: field_presence LEGACY_REQUIRED → EXPLICIT (id), EXPLICIT → LEGACY_REQUIRED (name), IMPLICIT → EXPLICIT (age), EXPLICIT → IMPLICIT (email), default changed (motto), repeated_field_encoding PACKED → EXPANDED (scores), utf8_validation VERIFY → NONE (bio), message_encoding LENGTH_PREFIXED → DELIMITED (home), enum_type OPEN → CLOSED (Level) and CLOSED → OPEN with a new zero value (Kind), json_format ALLOW → LEGACY_BEST_EFFORT (Export), reserved name added.",
+ "covers": [
+  "features.field_presence",
+  "default",
+  "features.repeated_field_encoding",
+  "features.utf8_validation",
+  "features.message_encoding",
+  "features.enum_type",
+  "features.json_format",
+  "reserved identifiers"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 7,
+ "docs": [
+  {
+   "title": "RPC GetProfile",
+   "note": "(Profile) → Profile",
+   "dsl": "=_0 m:RPC | n:Profiles.GetProfile\nS_0 Request :: Profile\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_0 o:#7 | n:home | l:Address | o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n=_0 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_0 o:#9 | n:kind | l:Kind | p:may be unset\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_0 o:#10 | n:email | t:string\nS_0 Returns :: Profile\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_0 o:#7 | n:home | l:Address | o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n=_0 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_0 o:#9 | n:kind | l:Kind | p:may be unset\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_0 o:#10 | n:email | t:string",
+   "source": "service Profiles {\n  rpc GetProfile(Profile) returns (Profile);\n}\n\nmessage Profile {\n  string id = 1;\n  string name = 2 [features.field_presence = LEGACY_REQUIRED];\n  int32 age = 3;\n  string motto = 4 [default = \"hello\"];\n  repeated int32 scores = 5 [features.repeated_field_encoding = EXPANDED];\n  string bio = 6 [features.utf8_validation = NONE];\n  Address home = 7 [features.message_encoding = DELIMITED];\n  Level level = 8;\n  Kind kind = 9;\n  string email = 10 [features.field_presence = IMPLICIT];\n  reserved old_field, legacy_name;\n}"
+  },
+  {
+   "title": "FILE profiles.proto",
+   "note": "profiles.v1",
+   "dsl": "=_0 l:profiles.proto | t:edition 2023 | c:profiles.v1",
+   "source": "edition = \"2023\";\n\npackage profiles.v1;\n\nmessage Profile {\n  string id = 1;\n  string name = 2 [features.field_presence = LEGACY_REQUIRED];\n  int32 age = 3;\n  string motto = 4 [default = \"hello\"];\n  repeated int32 scores = 5 [features.repeated_field_encoding = EXPANDED];\n  string bio = 6 [features.utf8_validation = NONE];\n  Address home = 7 [features.message_encoding = DELIMITED];\n  Level level = 8;\n  Kind kind = 9;\n  string email = 10 [features.field_presence = IMPLICIT];\n  reserved old_field, legacy_name;\n}\n\nmessage Address {\n  string city = 1;\n}\n\nenum Level {\n  option features.enum_type = CLOSED;\n  LEVEL_UNSPECIFIED = 0;\n  LEVEL_BASIC = 1;\n  LEVEL_GOLD = 2;\n}\n\nenum Kind {\n  KIND_UNSPECIFIED = 0;\n  KIND_PERSON = 1;\n  KIND_COMPANY = 2;\n}\n\nmessage Export {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  bytes payload = 1;\n}\n\nservice Profiles {\n  rpc GetProfile(Profile) returns (Profile);\n}",
+   "stack": [
+    {
+     "id": "rpc:profiles.v1.Profiles/GetProfile",
+     "kind": "rpc",
+     "title": "GetProfile",
+     "subtitle": "(Profile) → Profile",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Profiles",
+     "dsl": "=_0 m:RPC | n:Profiles.GetProfile\nS_0 Request :: Profile\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_0 o:#7 | n:home | l:Address | o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n=_0 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_0 o:#9 | n:kind | l:Kind | p:may be unset\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_0 o:#10 | n:email | t:string\nS_0 Returns :: Profile\n=_0 o:#1 | n:id | t:string | p:may be unset\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n=_1 h:Default | c:hello\n=_0 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n=_1 h:Features | c:utf8_validation = NONE\n=_0 o:#7 | n:home | l:Address | o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n=_0 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_0 o:#9 | n:kind | l:Kind | p:may be unset\n=_1 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_0 o:#10 | n:email | t:string"
+    },
+    {
+     "id": "messages:profiles.v1.Profile",
+     "kind": "messages",
+     "title": "Profile",
+     "subtitle": "profiles.v1.Profile",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Profile\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_1 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_1 o:#4 | n:motto | t:string | p:may be unset\n=_2 h:Default | c:hello\n=_1 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_1 o:#6 | n:bio | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#7 | n:home | l:Address | o:delimited\n=_2 o:#1 | n:city | t:string | p:may be unset\n=_1 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_1 o:#9 | n:kind | l:Kind | p:may be unset\n=_2 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_1 o:#10 | n:email | t:string\n=_1 h:Reserved | c:legacy_name | c:old_field"
+    },
+    {
+     "id": "messages:profiles.v1.Address",
+     "kind": "messages",
+     "title": "Address",
+     "subtitle": "profiles.v1.Address",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Address\n=_1 o:#1 | n:city | t:string | p:may be unset"
+    },
+    {
+     "id": "messages:profiles.v1.Export",
+     "kind": "messages",
+     "title": "Export",
+     "subtitle": "profiles.v1.Export",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Export\n=_1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 o:#1 | n:payload | t:bytes | o:base64 in JSON | p:may be unset"
+    },
+    {
+     "id": "enums:profiles.v1.Level",
+     "kind": "enums",
+     "title": "Level",
+     "subtitle": "profiles.v1.Level",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Level | t:enum | p:closed\n=_1 o:0 | e:LEVEL_UNSPECIFIED | p:Default\n=_1 o:1 | e:LEVEL_BASIC\n=_1 o:2 | e:LEVEL_GOLD"
+    },
+    {
+     "id": "enums:profiles.v1.Kind",
+     "kind": "enums",
+     "title": "Kind",
+     "subtitle": "profiles.v1.Kind",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "dsl": "=_0 l:Kind | t:enum\n=_1 o:0 | e:KIND_UNSPECIFIED | p:Default\n=_1 o:1 | e:KIND_PERSON\n=_1 o:2 | e:KIND_COMPANY"
+    }
+   ]
+  },
+  {
+   "title": "MSG Profile",
+   "note": "profiles.v1.Profile",
+   "dsl": "=_0 l:Profile\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_1 o:#3 | n:age | t:integer <32-bit> | p:may be unset\n=_1 o:#4 | n:motto | t:string | p:may be unset\n=_2 h:Default | c:hello\n=_1 o:#5 | n:scores | t:array[integer <32-bit>] | o:expanded\n=_1 o:#6 | n:bio | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 o:#7 | n:home | l:Address | o:delimited\n=_2 o:#1 | n:city | t:string | p:may be unset\n=_1 o:#8 | n:level | l:Level | p:may be unset | p:closed\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n=_1 o:#9 | n:kind | l:Kind | p:may be unset\n=_2 h:Allowed | e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n=_1 o:#10 | n:email | t:string\n=_1 h:Reserved | c:legacy_name | c:old_field",
+   "source": "message Profile {\n  string id = 1;\n  string name = 2 [features.field_presence = LEGACY_REQUIRED];\n  int32 age = 3;\n  string motto = 4 [default = \"hello\"];\n  repeated int32 scores = 5 [features.repeated_field_encoding = EXPANDED];\n  string bio = 6 [features.utf8_validation = NONE];\n  Address home = 7 [features.message_encoding = DELIMITED];\n  Level level = 8;\n  Kind kind = 9;\n  string email = 10 [features.field_presence = IMPLICIT];\n  reserved old_field, legacy_name;\n}"
+  },
+  {
+   "title": "MSG Address",
+   "note": "profiles.v1.Address",
+   "dsl": "=_0 l:Address\n=_1 o:#1 | n:city | t:string | p:may be unset",
+   "source": "message Address {\n  string city = 1;\n}"
+  },
+  {
+   "title": "MSG Export",
+   "note": "profiles.v1.Export",
+   "dsl": "=_0 l:Export\n=_1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 o:#1 | n:payload | t:bytes | o:base64 in JSON | p:may be unset",
+   "source": "message Export {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  bytes payload = 1;\n}"
+  },
+  {
+   "title": "ENUM Level",
+   "note": "profiles.v1.Level",
+   "dsl": "=_0 l:Level | t:enum | p:closed\n=_1 o:0 | e:LEVEL_UNSPECIFIED | p:Default\n=_1 o:1 | e:LEVEL_BASIC\n=_1 o:2 | e:LEVEL_GOLD",
+   "source": "enum Level {\n  option features.enum_type = CLOSED;\n  LEVEL_UNSPECIFIED = 0;\n  LEVEL_BASIC = 1;\n  LEVEL_GOLD = 2;\n}"
+  },
+  {
+   "title": "ENUM Kind",
+   "note": "profiles.v1.Kind",
+   "dsl": "=_0 l:Kind | t:enum\n=_1 o:0 | e:KIND_UNSPECIFIED | p:Default\n=_1 o:1 | e:KIND_PERSON\n=_1 o:2 | e:KIND_COMPANY",
+   "source": "enum Kind {\n  KIND_UNSPECIFIED = 0;\n  KIND_PERSON = 1;\n  KIND_COMPANY = 2;\n}"
+  }
+ ],
+ "changes": [
+  {
+   "title": "RPC GetProfile",
+   "note": "changed · 5 breaking, 4 risky, 3 non-breaking, 1 annotation",
+   "dsl": "=_0 m:RPC | n:Profiles.GetProfile\nS_0 Request :: Profile\n~b0 o:#1 | n:id | t:string | -P:Required | -o:on the wire | +p:may be unset\n~b0 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~r0 o:#3 | n:age | t:integer <32-bit> | +p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n~b1 h:Default | -c:hi | +c:hello\n~a0 o:#5 | n:scores | t:array[integer <32-bit>] | +o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n+r1 h:Features | c:utf8_validation = NONE\n~b0 o:#7 | n:home | l:Address | +o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n~u0 o:#8 | n:level | l:Level | p:may be unset | +p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n~b0 o:#9 | n:kind | l:Kind | p:may be unset | -p:closed\n-b1 h:Default | c:KIND_PERSON\n~n1 h:Allowed | +e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n~r0 o:#10 | n:email | t:string | -p:may be unset\nS_0 Returns :: Profile\n~b0 o:#1 | n:id | t:string | -P:Required | -o:on the wire | +p:may be unset\n~b0 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~r0 o:#3 | n:age | t:integer <32-bit> | +p:may be unset\n=_0 o:#4 | n:motto | t:string | p:may be unset\n~b1 h:Default | -c:hi | +c:hello\n~a0 o:#5 | n:scores | t:array[integer <32-bit>] | +o:expanded\n=_0 o:#6 | n:bio | t:string | p:may be unset\n+r1 h:Features | c:utf8_validation = NONE\n~b0 o:#7 | n:home | l:Address | +o:delimited\n=_1 o:#1 | n:city | t:string | p:may be unset\n~u0 o:#8 | n:level | l:Level | p:may be unset | +p:closed\n=_1 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n~b0 o:#9 | n:kind | l:Kind | p:may be unset | -p:closed\n-b1 h:Default | c:KIND_PERSON\n~n1 h:Allowed | +e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n~r0 o:#10 | n:email | t:string | -p:may be unset",
+   "source": "breaking · [Removed] required label from field `id` (1) in message `profiles.v1.Profile` (`features.field_presence = LEGACY_REQUIRED`)\nbreaking · [Added] required label to field `name` (2) in message `profiles.v1.Profile` (`features.field_presence = LEGACY_REQUIRED`)\nrisky · [Added] explicit presence to field `age` (3) in message `profiles.v1.Profile` (`features.field_presence = EXPLICIT`)\nbreaking · [Replaced] default value of field `motto` (4) in message `profiles.v1.Profile` from `\"hi\"` to `\"hello\"`\nannotation · [Added] expanded encoding to field `scores` (5) in message `profiles.v1.Profile`\nrisky · [Removed] UTF-8 validation from field `bio` (6) in message `profiles.v1.Profile`\nbreaking · [Added] delimited encoding to field `home` (7) in message `profiles.v1.Profile`\nbreaking · [Replaced] default value of field `kind` (9) in message `profiles.v1.Profile` from `KIND_PERSON` (implicit) to `KIND_UNSPECIFIED` (implicit)\nrisky · [Removed] explicit presence from field `email` (10) in message `profiles.v1.Profile` (`features.field_presence = EXPLICIT`)\nnon-breaking · [Added] reserved name `legacy_name` to message `profiles.v1.Profile`\nrisky · [Replaced] enum type of enum `profiles.v1.Level` from `open` to `closed`\nnon-breaking · [Replaced] enum type of enum `profiles.v1.Kind` from `closed` to `open`\nnon-breaking · [Added] value `KIND_UNSPECIFIED` (0) to enum `profiles.v1.Kind`"
+  },
+  {
+   "title": "FILE profiles.proto",
+   "note": "unchanged",
+   "dsl": "=_0 l:profiles.proto | t:edition 2023 | c:profiles.v1",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG Profile",
+   "note": "changed · 5 breaking, 4 risky, 3 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Profile\n~b1 o:#1 | n:id | t:string | -P:Required | -o:on the wire | +p:may be unset\n~b1 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~r1 o:#3 | n:age | t:integer <32-bit> | +p:may be unset\n=_1 o:#4 | n:motto | t:string | p:may be unset\n~b2 h:Default | -c:hi | +c:hello\n~a1 o:#5 | n:scores | t:array[integer <32-bit>] | +o:expanded\n=_1 o:#6 | n:bio | t:string | p:may be unset\n+r2 h:Features | c:utf8_validation = NONE\n~b1 o:#7 | n:home | l:Address | +o:delimited\n=_2 o:#1 | n:city | t:string | p:may be unset\n~u1 o:#8 | n:level | l:Level | p:may be unset | +p:closed\n=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:LEVEL_BASIC | e:LEVEL_GOLD\n~b1 o:#9 | n:kind | l:Kind | p:may be unset | -p:closed\n-b2 h:Default | c:KIND_PERSON\n~n2 h:Allowed | +e:KIND_UNSPECIFIED | e:KIND_PERSON | e:KIND_COMPANY\n~r1 o:#10 | n:email | t:string | -p:may be unset\n~n1 h:Reserved | +c:legacy_name | c:old_field",
+   "source": "breaking · [Removed] required label from field `id` (1) in message `profiles.v1.Profile` (`features.field_presence = LEGACY_REQUIRED`)\nbreaking · [Added] required label to field `name` (2) in message `profiles.v1.Profile` (`features.field_presence = LEGACY_REQUIRED`)\nrisky · [Added] explicit presence to field `age` (3) in message `profiles.v1.Profile` (`features.field_presence = EXPLICIT`)\nbreaking · [Replaced] default value of field `motto` (4) in message `profiles.v1.Profile` from `\"hi\"` to `\"hello\"`\nannotation · [Added] expanded encoding to field `scores` (5) in message `profiles.v1.Profile`\nrisky · [Removed] UTF-8 validation from field `bio` (6) in message `profiles.v1.Profile`\nbreaking · [Added] delimited encoding to field `home` (7) in message `profiles.v1.Profile`\nbreaking · [Replaced] default value of field `kind` (9) in message `profiles.v1.Profile` from `KIND_PERSON` (implicit) to `KIND_UNSPECIFIED` (implicit)\nrisky · [Removed] explicit presence from field `email` (10) in message `profiles.v1.Profile` (`features.field_presence = EXPLICIT`)\nnon-breaking · [Added] reserved name `legacy_name` to message `profiles.v1.Profile`\nrisky · [Replaced] enum type of enum `profiles.v1.Level` from `open` to `closed`\nnon-breaking · [Replaced] enum type of enum `profiles.v1.Kind` from `closed` to `open`\nnon-breaking · [Added] value `KIND_UNSPECIFIED` (0) to enum `profiles.v1.Kind`"
+  },
+  {
+   "title": "MSG Address",
+   "note": "unchanged",
+   "dsl": "=_0 l:Address\n=_1 o:#1 | n:city | t:string | p:may be unset",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG Export",
+   "note": "changed · 1 risky",
+   "dsl": "=_0 l:Export\n+r1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 o:#1 | n:payload | t:bytes | o:base64 in JSON | p:may be unset",
+   "source": "risky · [Replaced] JSON format of message `profiles.v1.Export` from `ALLOW` to `LEGACY_BEST_EFFORT`"
+  },
+  {
+   "title": "ENUM Level",
+   "note": "changed · 1 risky",
+   "dsl": "~r0 l:Level | t:enum | +p:closed\n._1 3 values\n#_1 o:0 | e:LEVEL_UNSPECIFIED | p:Default\n#_1 o:1 | e:LEVEL_BASIC\n#_1 o:2 | e:LEVEL_GOLD",
+   "source": "risky · [Replaced] enum type of enum `profiles.v1.Level` from `open` to `closed`"
+  },
+  {
+   "title": "ENUM Kind",
+   "note": "changed · 2 non-breaking",
+   "dsl": "~n0 l:Kind | t:enum | -p:closed\n+n1 o:0 | e:KIND_UNSPECIFIED | p:Default\n._1 2 values\n#_1 o:1 | e:KIND_PERSON\n#_1 o:2 | e:KIND_COMPANY",
+   "source": "non-breaking · [Replaced] enum type of enum `profiles.v1.Kind` from `closed` to `open`\nnon-breaking · [Added] value `KIND_UNSPECIFIED` (0) to enum `profiles.v1.Kind`"
+  }
+ ],
+ "format": "Protobuf"
+}

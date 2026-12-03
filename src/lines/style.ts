@@ -1,0 +1,107 @@
+/**
+ * Viewer style (docs/architecture/05 §5.4): nine parameters, one setting for every viewer on the page, kept per browser.
+ */
+export interface ViewerStyle {
+  blocks: 'frame' | 'gutter' | 'tree'
+  colored: boolean
+  darken: boolean
+  /** rounded corners: a frame's corners, a tree's connector to each block's last child (not for gutters) */
+  rounded: boolean
+  chevron: 'chevron' | 'triangle' | 'round'
+  /** how the options of a choice show: segments, a dropdown, or every option listed inline under its caption */
+  options: 'segments' | 'dropdown' | 'list'
+  /** show descriptions, examples, docs and extensions; rules always show */
+  annotations: boolean
+  /** examples of bodies, responses and messages: in the lines, or in a panel beside them (documentation only) */
+  examples: 'inline' | 'panel'
+  /**
+   * the scrollbar of every pane of lines that does not set its own `scroll`: 'preview' a miniature of the lines,
+   * 'standard' a thin bar with ticks for the changes and problems; unset (the default): each component's own default
+   * (the viewer and a lines view 'preview', the embed 'standard')
+   */
+  scroll?: 'preview' | 'standard'
+}
+
+export const DEFAULT_STYLE: ViewerStyle = {
+  blocks: 'tree',
+  colored: false,
+  darken: true,
+  rounded: true,
+  chevron: 'triangle',
+  options: 'segments',
+  annotations: true,
+  examples: 'inline',
+}
+const KEY = 'avViewerStyle'
+const EVENT = 'av-style'
+
+export function readStyle(): ViewerStyle {
+  try {
+    const g = JSON.parse(localStorage.getItem(KEY) || '{}') || {}
+    return {
+      blocks: g.blocks === 'frame' || g.blocks === 'gutter' || g.blocks === 'tree' ? g.blocks : DEFAULT_STYLE.blocks,
+      colored: g.colored ?? (g.levelColors !== undefined ? g.levelColors === 'on' : DEFAULT_STYLE.colored),
+      darken: g.darken ?? (g.shade !== undefined ? g.shade === 'on' : DEFAULT_STYLE.darken),
+      rounded: g.rounded ?? (g.corners !== undefined ? g.corners === 'rounded' : DEFAULT_STYLE.rounded),
+      chevron: g.chevron === 'chevron' || g.chevron === 'triangle' || g.chevron === 'round' ? g.chevron : DEFAULT_STYLE.chevron,
+      // `switch` is the parameter's earlier name
+      options:
+        g.options === 'dropdown' || g.options === 'list' || g.options === 'segments'
+          ? g.options
+          : g.switch === 'dropdown'
+            ? 'dropdown'
+            : 'segments',
+      annotations: typeof g.annotations === 'boolean' ? g.annotations : DEFAULT_STYLE.annotations,
+      examples: g.examples === 'panel' || g.examples === 'inline' ? g.examples : DEFAULT_STYLE.examples,
+      ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
+    }
+  } catch {
+    return { ...DEFAULT_STYLE }
+  }
+}
+
+/**
+ * Save and tell every viewer on the page (and other tabs, through the storage event). `scroll: undefined` clears the
+ * page-wide scrollbar (each component's own default again).
+ */
+export function writeStyle(patch: Partial<ViewerStyle>) {
+  const next = { ...readStyle(), ...patch }
+  if (next.scroll !== 'preview' && next.scroll !== 'standard') delete next.scroll
+  try {
+    localStorage.setItem(KEY, JSON.stringify(next))
+  } catch {
+    /* private mode: this page only */
+  }
+  try {
+    window.dispatchEvent(new CustomEvent(EVENT, { detail: next }))
+  } catch {
+    /* not in a browser */
+  }
+  return next
+}
+
+export function onStyle(fn: () => void): () => void {
+  const a = () => fn()
+  const b = (e: StorageEvent) => {
+    if (!e.key || e.key === KEY) fn()
+  }
+  window.addEventListener(EVENT, a)
+  window.addEventListener('storage', b)
+  return () => {
+    window.removeEventListener(EVENT, a)
+    window.removeEventListener('storage', b)
+  }
+}
+
+/** root classes the stylesheet reads */
+export const styleClasses = (s: ViewerStyle) =>
+  'lb-theme lb-nb lb-nb-' +
+  s.blocks +
+  (s.colored ? ' lb-nb-color' : '') +
+  (s.darken ? ' lb-nb-dark' : '') +
+  (s.blocks === 'frame' && s.rounded ? ' lb-nb-round' : '') +
+  (s.blocks === 'tree' && s.rounded ? ' lb-nb-tround' : '') +
+  ' lb-nbc-' +
+  s.chevron +
+  ' lb-sw-' +
+  s.options

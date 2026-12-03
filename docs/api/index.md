@@ -1,0 +1,151 @@
+# createViewer
+
+```ts
+function createViewer(host: HTMLElement, options?: ViewerOptions): Viewer
+```
+
+The main shell: sidebar, entries (one at a time or stacked) and an optional examples column. It has **no toolbar and no status bar**: the title, mode switch, layout and filter controls, style and theme buttons, or a line of stats are the host's to draw, on the state, info and stats below and their events ([Build your own bar](#build-your-own-bar)). Mounts into `host` (which needs a height) and returns its API. It draws a [session](/api/session): one given in `session` (shared with other shells, never destroyed by the viewer), or its own, made from `source` / `compare` (or loaded later with `setSource` / `setCompare`) and destroyed with it.
+
+## ViewerOptions
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `session` | [`Session`](/api/session) | — | a session to draw, shared with other shells |
+| `source` | [`ApiInput`](/api/types#apiinput) | — | the document to show (own session) |
+| `compare` | `{ before: ApiInput; after: ApiInput; labels?: [string, string] }` | — | two versions to compare; `labels` name them in the UI (commit ids, branch names…; default `before` and `after`): the modes, the sidebar, the overview's head, the side-by-side columns, the stack's title. The documents' own `info.version` is never used as a label |
+| `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
+| `filters` | [`DiffType`](/api/types#difftype)`[]` | all | severities counted and listed |
+| `hideUnchanged` | `boolean` | `true` | unchanged fields start folded in changes |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | color theme |
+| `worker` | `boolean` | `true` | own session: parse, compare and build the entries' lines in a Web Worker (`false`: on the page, in short tasks) |
+| `sidebar` | `boolean` | `true` | layout axis: the outline beside the entries |
+| `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |
+| `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |
+| `stackMaxWidth` | `number \| string` | the whole width | the widest a stack's content is — its title, bars, open entries and their examples columns — centred in the pane: px or a CSS length (`'960px'`, `'70rem'`, `'90%'`); the stacked pane and a document's stack in the single pane |
+| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | layout axis: examples as the [viewer style](/guide/styling) says, in the lines, or in a column beside the entry; in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). Documentation only: a comparison has no column, its examples are in the lines, one block per section with the before example beside the after one ([Examples in a comparison](/guide/styling#examples-in-a-comparison)) |
+| `routing` | `'hash' \| 'none'` | `'hash'` | keep the open entry and mode in `location.hash` |
+| `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
+| `hideSchemas` | `boolean` | `false` | list only what a client calls (operations, rpcs, root fields) plus the document and files |
+| `keys` | `boolean` | `true` | the viewer's [keys](#keys); `false` leaves every key to the page |
+| `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems, or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
+
+## Viewer
+
+| Member | Meaning |
+| --- | --- |
+| `session` | the session drawn |
+| `state(): ViewerState` | the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme (a copy; also the `state` event) |
+| `info(): ViewerInfo \| undefined` | the document shown: title, version, format, its modes with their labels, change counts per type; `undefined` before a load |
+| `setSource(input): Promise<void>` | show one document (in a shared session: every shell on it reloads) |
+| `setCompare(before, after, labels?): Promise<void>` | compare two versions |
+| `navigate({ entry?, mode? })` | open an entry (its id; `undefined` for the overview) and/or switch `'diff' \| 'before' \| 'after'` |
+| `setPane('single' \| 'stacked')` | one entry at a time, or every entry stacked |
+| `setSidebar(on)` | show or hide the outline |
+| `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
+| `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
+| `setExamples('style' \| 'inline' \| 'panel')` | where examples go |
+| `setLayout('side-by-side' \| 'inline')` | switch the layout of changes |
+| `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked) |
+| `setHideUnchanged(on)` | unchanged fields folded (`true`) or shown |
+| `setTheme(theme)` | `'light'`, `'dark'` or `'system'` |
+| `setScroll(scroll)` | the panes' scrollbar: `'preview'`, `'standard'`, `'none'` (or with its width), `'style'` to follow the viewer style again; the position stays (`state().scroll`: the mode drawn, also after a style change) |
+| `nextChange(dir = 1)` | go to the next (`1`) or previous (`-1`) change of the open entry (where it stopped: `stats().change`) |
+| `revealChange(entry, change, { usage? }): Promise<boolean>` | a comparison: open an entry at one of its changes — its line scrolls into view and is highlighted, what hides it opens first (a closed parent, an option or a response not chosen, a part not laid out); `change` is a `ChangeGroup` of the entry's change list (`session.changes`, the entry head's; `usage`: which of its usages) or a merged document pointer; switches to the changes when a version is shown; resolves whether a line was shown. `nextChange` goes on from it |
+| `expandAll()` / `collapseAll()` | open or close every line of the open entry (or every entry of the stack) |
+| `stats(): ViewerStats` | timings and sizes of the last load and the open entry, the change position |
+| `on(event, callback): () => void` | listen; returns the function that stops listening |
+| `destroy()` | remove the viewer and its listeners (and its own session with its worker) |
+
+A failed load or draw does not throw: the viewer shows the message and emits `error`.
+
+## Events
+
+| Event | Payload | When |
+| --- | --- | --- |
+| `ready` | `{ format: FormatId }` | a document or comparison finished loading |
+| `navigate` | `{ entry?: string; mode: Mode }` | an entry or mode was opened (from the UI, the hash or `navigate`) |
+| `state` | `ViewerState` | the state changed: navigation, a load, any setter, the system theme (with `theme: 'system'`) |
+| `error` | `{ kind: string; message: string }` | loading, comparing or drawing failed (`kind`: `parse`, `unsupported`, `compare`, `worker`, `slice`, `lines`, `load`) |
+| `stats` | `ViewerStats` | the stats changed (an entry opened, its lines arrived, `n` / `p`) |
+
+```ts
+const viewer = createViewer(el, { source: { url: '/openapi.yaml' } })
+viewer.on('ready', ({ format }) => console.log('loaded', format))
+viewer.on('navigate', ({ entry }) => history.replaceState(null, '', `?entry=${entry ?? ''}`))
+viewer.on('error', ({ kind, message }) => console.error(kind, message))
+```
+
+## ViewerStats
+
+| Field | Meaning |
+| --- | --- |
+| `format` | the loaded format |
+| `rows` | lines of the open entry received so far (all of them once its lines have all arrived) |
+| `dom` | DOM nodes inside the viewer |
+| `convertMs`, `compareMs`, `indexMs`, `hydrateMs` | load timings |
+| `diffs`, `marks`, `unresolved` | comparison sizes |
+| `firstLinesMs` | time from opening the entry to its first lines |
+| `buildMs` | time from opening the entry to its last lines |
+| `change` | `{ position, total }`: the change `n` / `p` (or `nextChange`) stopped at in the open entry, 1-based (`total: 0`: no changes); `undefined` before |
+
+## ViewerState
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `mode` | `'diff' \| 'before' \| 'after'` | the changes, or the documentation of one version (`'after'` for one document) |
+| `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview |
+| `pane`, `layout`, `sidebar`, `examples` | | the layout axes and the layout of changes |
+| `sidebarWidth` | `number` | the sidebar's width, px |
+| `filters` | [`DiffType`](/api/types#difftype)`[]` | the change types listed, in severity order |
+| `hideUnchanged` | `boolean` | unchanged fields folded |
+| `theme` | `'light' \| 'dark' \| 'system'` | as set |
+| `appliedTheme` | `'light' \| 'dark'` | as drawn (`'system'` resolved) |
+
+## ViewerInfo
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `format` | [`FormatId`](/api/types#formatid) | the format |
+| `title`, `version?`, `specVersion?` | `string` | of the version shown (in `'before'` mode: the before document's); `version` is the document's own `info.version`, metadata the viewer does not show as a version label |
+| `diff` | `boolean` | a comparison |
+| `labels` | `[string, string]` | the versions' labels: `compare.labels` as given, else `['before', 'after']` |
+| `modes` | `{ mode, label }[]` | `diff` ("Changes"), `before` and `after` (their labels) for a comparison; `after` alone for one document |
+| `counts?` | `Record<DiffType, number>` | a comparison: changes per type over the whole document, each change once (a change in a shared or recursive type reported at many usages counts once; in [`DIFF_TYPES`](/api/types#difftype) order; the same in every mode) |
+
+## Build your own bar
+
+Everything a toolbar shows comes from `info()` and `state()`, and follows the `state` event; every control is one call. The portal's [demo](/demo) has one, written this way: `docs/.vitepress/theme/demo/toolbar.ts` (title, modes, Single / Stacked, Side by side / Inline changes, the change-type chips, hide unchanged, Expand all / Collapse, the style bar, the theme) and `docs/.vitepress/theme/demo/statusbar.ts` (the stats line and the keys).
+
+```ts
+import { createViewer, DIFF_LABEL, DIFF_TYPES } from 'api-doc-viewer'
+
+const viewer = createViewer(el, { compare: { before, after, labels: ['v1', 'v2'] } })
+
+function render() {
+  const s = viewer.state()
+  const info = viewer.info()
+  title.textContent = info ? `${info.title}${info.diff ? ` ${info.labels[0]} → ${info.labels[1]}` : ''}` : ''
+  modes.innerHTML = (info?.diff ? info.modes : [])
+    .map((m) => `<button data-mode="${m.mode}" aria-pressed="${m.mode === s.mode}">${m.label}</button>`)
+    .join('')
+  chips.innerHTML = info?.counts && s.mode === 'diff'
+    ? DIFF_TYPES.map((t) => `<button data-type="${t}" aria-pressed="${s.filters.includes(t)}">${DIFF_LABEL[t]} ${info.counts![t]}</button>`).join('')
+    : ''
+}
+viewer.on('state', render)
+modes.onclick = (e) => {
+  const m = (e.target as HTMLElement).dataset.mode
+  if (m) viewer.navigate({ mode: m as 'diff' | 'before' | 'after' })
+}
+// and so on: setPane, setLayout, setFilters, setHideUnchanged, expandAll / collapseAll, setTheme, setScroll;
+// the viewer style: readStyle / writeStyle / onStyle (/guide/styling)
+viewer.on('stats', (st) => (status.textContent = `${st.rows} lines${st.change ? ` · change ${st.change.position}/${st.change.total}` : ''}`))
+```
+
+## DOM
+
+Every pane scrolls with the component's own scroller (`.lb-sc` > `.lb-vp` viewport and `.lb-mm` scrollbar, `.lb-mm-preview` or `.lb-mm-standard`; no native scrollbar): the entry pane, the stack, the outline, the change list, the overview and the examples column. The root gets `av-root`, `av-diff` (changes shown), `av-inline`, and per layout axis `av-stacked` (stacked pane), `av-sidebar-off` (single pane without sidebar), `av-sidebar-on` (stacked pane with sidebar), `av-ex-panel` (the single pane's examples column, `aside.av-expane`). In the stacked pane an open entry with examples gets `av-stk-x` and its column `aside.av-stk-ex` (head `.av-stk-exh`: `.av-stk-exl`, `.av-stk-exs` the section), placed by a transform. The outline is `aside.av-outline` (the [sidebar component](/api/components#sidebar)). The overview is `.av-overview`: its endpoints table `.av-ovt` (`av-ovt-diff` in a comparison; `data-facts="1"` once the descriptions and query parameters are drawn) is a `role="treegrid"` viewport of rows `.av-ovt-row`: the document's head `.av-ovt-head` (`.av-ov`), the column headers `.av-ovt-cols` (`role="columnheader"` with `aria-sort`; the sortable ones hold a `button.av-ovt-sort[data-sort]`; a copy, `.av-ovt-sticky`, stays at the top of the view once they scroll away), folders `.av-ovt-group`, entries `.av-ovt-entry` (`.av-ovt-open` opened, `.av-ovt-dep` deprecated; `a.av-ovt-name[data-entry]`, the open button `.av-ovt-x`, `.av-ovt-path` with `.av-ovt-param`, `.av-ovt-qs` with `.av-ovt-q` / `.av-ovt-req`, `.av-ovt-d`, `.av-ovt-ch`), and under an opened entry `.av-ovt-descrow` and `.av-ovt-change` rows.
+
+## Keys
+
+Scrolling keys (arrows, Page Up / Down, Space, Home / End) act in the pane that has the focus. The viewer's own keys act only where the focus is in the viewer: in the entry pane `n` / `p` next and previous change, `e` / `E` expand and collapse all (also on a bar of the stacked pane); in the entry head's change list Enter or Space shows the focused change at its line; in the overview's table ↑ ↓, Page Up / Down, Home / End move, → opens an entry (its changes or its description), ← closes it or goes back to its entry, Enter opens the entry or shows the change, Space opens or closes; on its header row ← → choose a column and Enter or Space sorts by it; anywhere in the viewer `/` (or Ctrl/⌘ F) focuses the entry search. Enter / Space open or close the focused line. `keys: false` turns off `n`, `p`, `e`, `E`, `/` and Ctrl/⌘ F (a host that binds them itself calls `nextChange`, `expandAll`, `collapseAll`). The viewer shows no hint for them: that is the host's (the demo's status bar lists them).

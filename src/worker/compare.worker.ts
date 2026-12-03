@@ -1,0 +1,28 @@
+/// <reference lib="webworker" />
+import { handle } from './handle'
+import { cancelled, transferOf } from './lines'
+import type { Request, Response } from './protocol'
+
+// the column buffers of a lines chunk move to the page (transfer list), they are not copied
+const post = (res: Response) => (self as unknown as Worker).postMessage(res, transferOf(res))
+
+// requests are handled one at a time; a newer request makes older queued ones obsolete (the client drops their results).
+// A failure answers that request with an error and leaves the queue working for the next ones.
+let queue = Promise.resolve()
+self.onmessage = (e: MessageEvent<Request>) => {
+  const req = e.data
+  // a cancel is read at once (a stream checks it between chunks), not behind the stream it stops
+  if (req.type === 'cancel') {
+    cancelled.add(req.target)
+    return
+  }
+  queue = queue
+    .then(async () => post(await handle(req, post)))
+    .catch((err: unknown) => {
+      try {
+        post({ id: req.id, type: 'error', kind: 'worker', message: String((err as Error)?.message ?? err) })
+      } catch {
+        /* the error itself cannot be sent */
+      }
+    })
+}

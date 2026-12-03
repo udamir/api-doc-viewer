@@ -1,0 +1,253 @@
+import type { ApiInput, DiffType } from '../core/types'
+import { SCROLL_MODES, type ScrollMode } from '../lines/minimap'
+import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
+import { createEmbed, type Embed } from './embed'
+import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
+
+const input = (v: string): ApiInput => ({ url: v })
+
+/** attributes the shell cannot change in place: the shell is made again */
+const RECREATE = new Set(['routing', 'worker', 'hide-schemas', 'expand', 'hide-unchanged', 'keys', 'height', 'max-height'])
+/** a length attribute: digits are px, anything else a CSS length */
+const lengthOf = (v: string | null): number | string | undefined =>
+  v === null || v === '' ? undefined : /^\d+(\.\d+)?$/.test(v) ? Number(v) : v
+/** attributes that load the document again */
+const RELOAD = new Set(['src', 'before', 'after', 'before-label', 'after-label'])
+
+const list = (v: string | null) =>
+  v
+    ?.split(',')
+    .map((s) => s.trim())
+    .filter(Boolean)
+const flag = (v: string | null, dflt: boolean) => (v === null ? dflt : v !== 'false')
+/**
+ * the `scroll` attribute: 'preview', 'standard', 'none' or 'style'; anything else (or none) follows the page-wide
+ * viewer style, else the shell's default
+ */
+const scrollOf = (v: string | null): ScrollMode | 'style' | undefined =>
+  SCROLL_MODES.includes(v as ScrollMode) || v === 'style' ? (v as ScrollMode | 'style') : undefined
+
+/**
+ * `<api-viewer src="spec.yaml">`, `<api-viewer before="a.yaml" after="b.yaml" layout="inline" filters="breaking,risky">`:
+ * the main shell (layout axes `sidebar`, `pane`, `examples`). With a `pointer` attribute the embedded shell:
+ * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
+ * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
+ * Attributes take URLs; the `session` property shares a session between elements (and takes objects, SDL or `.proto`
+ * sources through `createSession`). Every attribute is observed; changes are applied once per microtask.
+ */
+// Importing the package must not need a DOM (server rendering, Node scripts that use the headless session): without
+// HTMLElement the class extends a placeholder, and defineApiViewer() is the only thing that needs the real one.
+const ElementBase = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement
+
+export class ApiViewerElement extends ElementBase {
+  static observedAttributes = [
+    'src',
+    'before',
+    'after',
+    'before-label',
+    'after-label',
+    'pointer',
+    'mode',
+    'layout',
+    'theme',
+    'filters',
+    'pane',
+    'sidebar',
+    'examples',
+    'hide-unchanged',
+    'hide-schemas',
+    'expand',
+    'routing',
+    'worker',
+    'keys',
+    'scroll',
+    'height',
+    'max-height',
+    'sidebar-width',
+    'stack-max-width',
+  ]
+  /** the main shell (no `pointer` attribute) */
+  viewer?: Viewer
+  /** the embedded shell (a `pointer` attribute) */
+  embed?: Embed
+  private shared?: Session
+  private ownSession?: Session
+  private dirty = new Set<string>()
+  private queued = false
+  private loadedKey = ''
+
+  /** the session drawn; set one to share it with other elements or shells (it is never destroyed by the element) */
+  get session(): Session | undefined {
+    return this.shared ?? this.ownSession
+  }
+  set session(s: Session | undefined) {
+    if (s === this.shared) return
+    this.shared = s
+    if (this.isConnected) this.recreate()
+  }
+
+  connectedCallback(): void {
+    if (!this.style.display) this.style.display = 'block'
+    if (!this.viewer && !this.embed) this.recreate()
+  }
+
+  attributeChangedCallback(name: string, old: string | null, value: string | null): void {
+    if (old === value || (!this.viewer && !this.embed)) return
+    this.dirty.add(name)
+    if (this.queued) return
+    this.queued = true
+    queueMicrotask(() => this.flush())
+  }
+
+  /** apply the attribute changes of this task at once (setting `before` then `after` loads once) */
+  private flush(): void {
+    this.queued = false
+    const d = this.dirty
+    this.dirty = new Set()
+    if (!this.isConnected) return
+    const embedNow = this.hasAttribute('pointer')
+    if ((embedNow && !this.embed) || (!embedNow && !this.viewer) || [...d].some((n) => RECREATE.has(n))) {
+      this.recreate(d.has('worker'))
+      return
+    }
+    const a = (n: string) => this.getAttribute(n)
+    if (this.viewer) {
+      const v = this.viewer
+      if (d.has('layout') && a('layout')) v.setLayout(a('layout') as Layout)
+      if (d.has('theme') && a('theme')) v.setTheme(a('theme') as Theme)
+      if (d.has('filters')) v.setFilters((list(a('filters')) ?? []) as DiffType[])
+      if (d.has('pane')) v.setPane(a('pane') === 'stacked' ? 'stacked' : 'single')
+      if (d.has('sidebar')) v.setSidebar(flag(a('sidebar'), true))
+      if (d.has('examples')) v.setExamples((a('examples') as ExamplesAt) ?? 'style')
+      if (d.has('mode') && a('mode')) v.navigate({ mode: a('mode') as Mode })
+      if (d.has('scroll')) v.setScroll(scrollOf(a('scroll')) ?? 'style')
+      if (d.has('sidebar-width') && typeof lengthOf(a('sidebar-width')) === 'number')
+        v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
+      if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
+    }
+    if (this.embed) {
+      const e = this.embed
+      if (d.has('layout') && a('layout')) e.setLayout(a('layout') as Layout)
+      if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
+      if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
+      if (d.has('scroll')) e.setScroll(scrollOf(a('scroll')) ?? 'style')
+      if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
+      if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
+        this.recreate()
+        return
+      }
+    }
+    if ([...d].some((n) => RELOAD.has(n))) this.load()
+  }
+
+  /** the input the attributes name */
+  private inputOf(): SessionInput | undefined {
+    const before = this.getAttribute('before')
+    const after = this.getAttribute('after')
+    const src = this.getAttribute('src')
+    if (before && after)
+      return {
+        before: input(before),
+        after: input(after),
+        labels: [this.getAttribute('before-label') ?? 'before', this.getAttribute('after-label') ?? 'after'],
+      }
+    if (src) return input(src)
+    return undefined
+  }
+
+  /** load the attributes' document into the element's own session (a shared session is the host's to load) */
+  private load(): void {
+    if (this.shared || !this.ownSession) return
+    const inp = this.inputOf()
+    const key = JSON.stringify(inp ?? null)
+    if (!inp || key === this.loadedKey) return
+    this.loadedKey = key
+    void this.ownSession.load(inp).catch(() => undefined)
+  }
+
+  /** make the shell again (and the own session when the worker option changed or none exists) */
+  private recreate(newWorker = false): void {
+    this.teardown(newWorker)
+    const a = (n: string) => this.getAttribute(n)
+    if (!this.shared && !this.ownSession) {
+      this.ownSession = createSession(undefined, { worker: flag(a('worker'), true) })
+      this.loadedKey = ''
+    }
+    const session = this.session!
+    const theme = (a('theme') as Theme) ?? undefined
+    const mode = (a('mode') as Mode) ?? undefined
+    const examples = (a('examples') as ExamplesAt) ?? undefined
+    if (this.hasAttribute('pointer')) {
+      this.embed = createEmbed(this, {
+        session,
+        pointer: a('pointer') ?? '',
+        ...(mode ? { mode } : {}),
+        layout: (a('layout') as Layout) ?? undefined,
+        theme,
+        hideUnchanged: flag(a('hide-unchanged'), true),
+        ...(examples ? { examples } : {}),
+        expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
+        hideSchemas: flag(a('hide-schemas'), false),
+        ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
+        ...(scrollOf(a('scroll')) ? { scroll: scrollOf(a('scroll')) } : {}),
+        ...(a('height') === 'fill' || a('height') === 'auto' ? { height: a('height') as 'fill' | 'auto' } : {}),
+        ...(a('max-height') ? { maxHeight: /^\d+(\.\d+)?$/.test(a('max-height')!) ? Number(a('max-height')) : a('max-height')! } : {}),
+      })
+      this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
+      this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
+      this.embed.on('link', (e) => this.dispatchEvent(new CustomEvent('av-link', { detail: e })))
+    } else {
+      this.viewer = createViewer(this, {
+        session,
+        layout: (a('layout') as Layout) ?? undefined,
+        theme,
+        filters: list(a('filters')) as DiffType[] | undefined,
+        routing: (a('routing') as 'hash' | 'none') ?? 'none',
+        pane: a('pane') === 'stacked' ? 'stacked' : 'single',
+        sidebar: flag(a('sidebar'), true),
+        ...(examples ? { examples } : {}),
+        hideUnchanged: flag(a('hide-unchanged'), true),
+        expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
+        hideSchemas: flag(a('hide-schemas'), false),
+        keys: flag(a('keys'), true),
+        ...(scrollOf(a('scroll')) ? { scroll: scrollOf(a('scroll')) } : {}),
+        ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
+        ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
+      })
+      this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
+      this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
+      this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
+      if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
+    }
+    this.load()
+  }
+
+  /** drop the shell (and the own session with `dropSession`) */
+  private teardown(dropSession: boolean): void {
+    this.viewer?.destroy()
+    this.viewer = undefined
+    this.embed?.destroy()
+    this.embed = undefined
+    if ((dropSession || this.shared) && this.ownSession) {
+      this.ownSession.destroy()
+      this.ownSession = undefined
+      this.loadedKey = ''
+    }
+  }
+
+  disconnectedCallback(): void {
+    // a move in the DOM (disconnect and connect in one task) keeps the shell
+    queueMicrotask(() => {
+      if (this.isConnected) return
+      this.teardown(true)
+    })
+  }
+}
+
+export function defineApiViewer(tag = 'api-viewer'): void {
+  // no DOM (a server render, a Node script): nothing to register
+  if (typeof customElements === 'undefined') return
+  if (!(ApiViewerElement.prototype instanceof HTMLElement))
+    throw new Error('api-doc-viewer: the package was imported before HTMLElement existed, so <api-viewer> cannot be registered')
+  if (!customElements.get(tag)) customElements.define(tag, ApiViewerElement)
+}

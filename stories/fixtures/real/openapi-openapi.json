@@ -1,0 +1,158 @@
+{
+ "format": "OpenAPI",
+ "example": "openapi",
+ "label": "Pet store (OpenAPI 3.1)",
+ "labels": [
+  "v1.4.0",
+  "v2.0.0"
+ ],
+ "entries": 14,
+ "docs": [
+  {
+   "title": "GET /pets",
+   "note": "List pets",
+   "dsl": "=_0 m:GET | n:/pets\n=_1 h:Summary | x:List pets\n=_1 h:Operation | c:listPets\n=_1 h:Tags | e:pets\nS_0 Query :: 3 parameters\n=_0 n:kind | t:string | l:Kind | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:fish\n=_0 n:limit | t:integer <32-bit>\n=_1 q:How many items to return at one time (max 50)\n=_1 h:Range | e:≤ 50\n=_0 n:cursor | t:string\nR=_ 200 OK\n=_0 q:A paged array of pets\n=_0 t:Headers\n=_1 n:x-next | t:string <URL>\n=_2 q:A link to the next page of responses\n=_0 t:Body | c:application/json | t:array[Pet]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"name\":\"string\",\"kind\":\"dog\",\"category\":{\"name\":\"string\",\"children\":[]},\"owner\":{\"id\":0,\"email\":\"user@example.com\",\"contact\":{\"phone\":\"string\"}},\"vaccinated\":false,\"birthDate\":\"2024-01-15\"}]\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>\nR=_ Any other status\n=_0 q:unexpected error\n=_0 t:Body | c:application/json | l:Error\n=_1 z:example | h:Example | o:generated | c:{\"code\":0,\"message\":\"string\",\"details\":[\"string\"]}\n=_1 n:code | t:integer <32-bit> | P:Required\n=_1 n:message | t:string | P:Required\n=_1 n:details | t:array[string]",
+   "source": "tags:\n  - pets\nsummary: List pets\noperationId: listPets\nparameters:\n  - name: limit\n    in: query\n    description: How many items to return at one time (max 50)\n    schema:\n      type: integer\n      format: int32\n      maximum: 50\n  - name: kind\n    in: query\n    required: true\n    schema:\n      $ref: \"#/components/schemas/Kind\"\n  - name: cursor\n    in: query\n    schema:\n      type: string\nresponses:\n  \"200\":\n    description: A paged array of pets\n    headers:\n      x-next:\n        description: A link to the next page of responses\n        schema:\n          type: string\n          format: uri\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Pet\"\n  default:\n    description: unexpected error\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Error\""
+  },
+  {
+   "title": "POST /pets",
+   "note": "Create a pet",
+   "dsl": "=_0 m:POST | n:/pets\n=_1 h:Summary | x:Create a pet\n=_1 h:Operation | c:createPet\n=_1 h:Tags | e:pets\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"kind\":\"dog\",\"tag\":\"string\"}\n=_0 n:name | t:string | P:Required\n=_0 n:kind | t:string | l:Kind | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:fish\n=_0 N:tag | t:string | w:Deprecated\nR=_ 201 Created\n=_0 t:Body | c:application/json | l:Pet\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"name\":\"string\",\"kind\":\"dog\",\"category\":{\"name\":\"string\",\"children\":[]},\"owner\":{\"id\":0,\"email\":\"user@example.com\",\"contact\":{\"phone\":\"string\"}},\"vaccinated\":false,\"birthDate\":\"2024-01-15\"}\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>",
+   "source": "tags:\n  - pets\nsummary: Create a pet\noperationId: createPet\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        $ref: \"#/components/schemas/NewPet\"\nresponses:\n  \"201\":\n    description: Created\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Pet\""
+  },
+  {
+   "title": "GET /pets/{petId}",
+   "note": "Info for a specific pet",
+   "dsl": "=_0 m:GET | n:/pets/{petId}\n=_1 h:Summary | x:Info for a specific pet\n=_1 h:Operation | c:showPetById\n=_1 h:Tags | e:pets\nS_0 Path :: 1 parameter\n=_0 n:petId | t:string <UUID> | P:Required\nR=_ 200 OK\n=_0 q:Expected response to a valid request\n=_0 t:Body | c:application/json | l:Pet\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"name\":\"string\",\"kind\":\"dog\",\"category\":{\"name\":\"string\",\"children\":[]},\"owner\":{\"id\":0,\"email\":\"user@example.com\",\"contact\":{\"phone\":\"string\"}},\"vaccinated\":false,\"birthDate\":\"2024-01-15\"}\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>",
+   "source": "tags:\n  - pets\nsummary: Info for a specific pet\noperationId: showPetById\nresponses:\n  \"200\":\n    description: Expected response to a valid request\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Pet\""
+  },
+  {
+   "title": "GET /pets/{petId}/photos",
+   "note": "List photos of a pet",
+   "dsl": "=_0 m:GET | N:/pets/{petId}/photos | w:Deprecated\n=_1 h:Summary | x:List photos of a pet\n=_1 h:Tags | e:pets/photos\nS_0 Path :: 1 parameter\n=_0 n:petId | t:string | P:Required\nR=_ 200 OK\n=_0 q:Photos\n=_0 t:Body | c:application/json | t:array[string <URL>]\n=_1 z:example | h:Example | o:generated | c:[\"https://example.com\"]",
+   "source": "tags:\n  - pets/photos\nsummary: List photos of a pet\ndeprecated: true\nparameters:\n  - name: petId\n    in: path\n    required: true\n    schema:\n      type: string\nresponses:\n  \"200\":\n    description: Photos\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            type: string\n            format: uri"
+  },
+  {
+   "title": "GET /owners/{ownerId}",
+   "note": "Get an owner",
+   "dsl": "=_0 m:GET | n:/owners/{ownerId}\n=_1 h:Summary | x:Get an owner\n=_1 h:Tags | e:owners\nS_0 Path :: 1 parameter\n=_0 n:ownerId | t:integer | P:Required\nR=_ 200 OK\n=_0 q:The owner\n=_0 t:Body | c:application/json | l:Owner\n=_1 z:example | h:Example | o:generated | c:{\"id\":0,\"email\":\"user@example.com\",\"contact\":{\"phone\":\"string\"}}\n=_1 n:id | t:integer\n=_1 n:email | t:string <email address>\n=_1 n:contact | t:one of\nT=2 *Phone | Address\n[ 0\n=_2 n:phone | t:string\n=_3 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_2 n:street | t:string\n=_2 n:city | t:string\n=_2 n:zip | t:string\n]",
+   "source": "tags:\n  - owners\nsummary: Get an owner\nparameters:\n  - name: ownerId\n    in: path\n    required: true\n    schema:\n      type: integer\nresponses:\n  \"200\":\n    description: The owner\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Owner\""
+  },
+  {
+   "title": "GET /owners/{ownerId}/pets",
+   "note": "List an owner's pets",
+   "dsl": "=_0 m:GET | n:/owners/{ownerId}/pets\n=_1 h:Summary | x:List an owner's pets\n=_1 h:Tags | e:owners\nS_0 Path :: 1 parameter\n=_0 n:ownerId | t:integer | P:Required\nR=_ 200 OK\n=_0 q:Pets of the owner\n=_0 t:Body | c:application/json | t:array[Pet]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"name\":\"string\",\"kind\":\"dog\",\"category\":{\"name\":\"string\",\"children\":[]},\"owner\":{\"id\":0,\"email\":\"user@example.com\",\"contact\":{\"phone\":\"string\"}},\"vaccinated\":false,\"birthDate\":\"2024-01-15\"}]\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>",
+   "source": "tags:\n  - owners\nsummary: List an owner's pets\nparameters:\n  - name: ownerId\n    in: path\n    required: true\n    schema:\n      type: integer\nresponses:\n  \"200\":\n    description: Pets of the owner\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Pet\""
+  },
+  {
+   "title": "SCHEMA Kind",
+   "note": "",
+   "dsl": "=_0 l:Kind | t:string\n=_1 h:Allowed | e:dog | e:cat | e:fish",
+   "source": "type: string\nenum:\n  - dog\n  - cat\n  - fish"
+  },
+  {
+   "title": "SCHEMA Pet",
+   "note": "",
+   "dsl": "=_0 l:Pet\n=_1 n:id | t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n=_2 h:Length | e:≤ 60\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 n:category | l:Category\n=_2 q:A category tree (recursive)\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n=_2 n:id | t:integer\n=_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *Phone | Address\n[ 0\n=_3 n:phone | t:string\n=_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_3 n:street | t:string\n=_3 n:city | t:string\n=_3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n=_1 n:birthDate | t:string <date>",
+   "source": "type: object\nrequired:\n  - id\n  - name\n  - kind\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  name:\n    type: string\n    maxLength: 60\n    description: The pet's name\n    as shown on the collar: null\n  kind:\n    $ref: \"#/components/schemas/Kind\"\n  category:\n    $ref: \"#/components/schemas/Category\"\n  owner:\n    $ref: \"#/components/schemas/Owner\"\n  vaccinated:\n    type: boolean\n    default: false\n  birthDate:\n    type: string\n    format: date"
+  },
+  {
+   "title": "SCHEMA NewPet",
+   "note": "",
+   "dsl": "=_0 l:NewPet\n=_1 n:name | t:string | P:Required\n=_1 n:kind | t:string | l:Kind | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:fish\n=_1 N:tag | t:string | w:Deprecated",
+   "source": "type: object\nrequired:\n  - name\n  - kind\nproperties:\n  name:\n    type: string\n  kind:\n    $ref: \"#/components/schemas/Kind\"\n  tag:\n    type: string\n    deprecated: true"
+  },
+  {
+   "title": "SCHEMA Category",
+   "note": "",
+   "dsl": "=_0 l:Category\n=_1 q:A category tree (recursive)\n=_1 n:name | t:string\n=_1 n:children | t:array[Category] | p:recursive",
+   "source": "type: object\ndescription: A category tree (recursive)\nproperties:\n  name:\n    type: string\n  children:\n    type: array\n    items:\n      $ref: \"#/components/schemas/Category\""
+  },
+  {
+   "title": "SCHEMA Owner",
+   "note": "",
+   "dsl": "=_0 l:Owner\n=_1 n:id | t:integer\n=_1 n:email | t:string <email address>\n=_1 n:contact | t:one of\nT=2 *Phone | Address\n[ 0\n=_2 n:phone | t:string\n=_3 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n=_2 n:street | t:string\n=_2 n:city | t:string\n=_2 n:zip | t:string\n]",
+   "source": "type: object\nproperties:\n  id:\n    type: integer\n  email:\n    type: string\n    format: email\n  contact:\n    oneOf:\n      - type: object\n        title: Phone\n        properties:\n          phone:\n            type: string\n            pattern: ^\\+[0-9]{6,}$\n      - type: object\n        title: Address\n        properties:\n          street:\n            type: string\n          city:\n            type: string\n          zip:\n            type: string"
+  },
+  {
+   "title": "SCHEMA Error",
+   "note": "",
+   "dsl": "=_0 l:Error\n=_1 n:code | t:integer <32-bit> | P:Required\n=_1 n:message | t:string | P:Required\n=_1 n:details | t:array[string]",
+   "source": "type: object\nrequired:\n  - code\n  - message\nproperties:\n  code:\n    type: integer\n    format: int32\n  message:\n    type: string\n  details:\n    type: array\n    items:\n      type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "GET /pets",
+   "note": "List pets · changed · 6 breaking, 1 risky, 8 non-breaking, 1 annotation, 1 unclassified",
+   "dsl": "=_0 m:GET | n:/pets\n=_1 h:Summary | x:List pets\n=_1 h:Operation | c:listPets\n=_1 h:Tags | e:pets\nS_0 Query :: 3 parameters\n~b0 n:kind | t:string | +P:Required\n~b1 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_0 n:limit | t:integer <32-bit>\n~a1 -q:How many items to return at one time (max 100) | +q:How many items to return at one time (max 50)\n~b1 h:Range | -e:≤ 100 | +e:≤ 50\n+n0 n:cursor | t:string\nR=_ 200 OK\n=_0 q:A paged array of pets\n=_0 t:Headers\n~n1 n:x-next | t:string | +t:<URL>\n=_2 q:A link to the next page of responses\n=_0 t:Body | c:application/json | t:array[Pet]\n~b1 n:id | -t:integer <64-bit> | +t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n~n2 h:Length | -e:≤ 100 | +e:≤ 60\n~n1 n:kind | t:string | l:Kind | +P:Required\n~r2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_1 z:▸ | n:category | l:Category\n=_2 q:A category tree (recursive)\n._2 2 fields\n#_2 n:name | t:string\n#_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n._2 2 fields\n#_2 n:id | t:integer\n#_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *!b1 Phone | !n1 Address\n[ 0\n=_3 n:phone | t:string\n~b4 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._3 2 fields\n#_3 n:street | t:string\n#_3 n:city | t:string\n+n3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n+n1 n:birthDate | t:string <date>\n-n1 n:tag | t:string\nR=_ Any other status\n=_0 q:unexpected error\n=_0 t:Body | c:application/json | l:Error\n._1 2 fields\n#_1 n:code | t:integer <32-bit> | P:Required\n#_1 n:message | t:string | P:Required\n+n1 n:details | t:array[string]",
+   "source": "annotation · [Replaced] annotation (description) of query parameter `limit` from `How many items to return at one time (max 100)` to `How many items to return at one time (max 50)`\nbreaking · [Replaced] maximum validator from `100` to `50` in query parameter `limit`\nbreaking · [Replaced] possible value from `bird` to `fish` in query parameter `kind` (×2)\nbreaking · [Added] required status to query parameter `kind`\nnon-breaking · [Added] query parameter `cursor`\nnon-breaking · [Added] value format `uri` in Response 200 header `x-next`\nnon-breaking · [Added] required status to `[].kind` in Response 200 content (application/json)\nnon-breaking · [Removed] property `tag` from `[]` in Response 200 content (application/json)\nbreaking · [Replaced] type definition of `[].id` from `integer` to `string` in Response 200 content (application/json)\nbreaking · [Replaced] value format of `[].id` from `int64` to `uuid` in Response 200 content (application/json)\nnon-breaking · [Replaced] maxLength validator of `[].name` from `100` to `60` in Response 200 content (application/json)\nunclassified · [Added] `as shown on the collar` to `[].name` in Response 200 content (application/json)\nbreaking · [Replaced] pattern validator of `[].owner.contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in Response 200 content (application/json)\nnon-breaking · [Added] property `zip` to `[].owner.contact` in Response 200 content (application/json)\nnon-breaking · [Added] property `birthDate` to `[]` in Response 200 content (application/json)\nnon-breaking · [Added] property `details` in Response default content (application/json)"
+  },
+  {
+   "title": "POST /pets",
+   "note": "Create a pet · changed · 6 breaking, 6 non-breaking, 1 deprecated, 1 unclassified",
+   "dsl": "=_0 m:POST | n:/pets\n=_1 h:Summary | x:Create a pet\n=_1 h:Operation | c:createPet\n=_1 h:Tags | e:pets\nS_0 Request body :: application/json · required\n=_0 n:name | t:string | P:Required\n~b0 n:kind | t:string | l:Kind | +P:Required\n~b1 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n~d0 n:tag | t:string | +w:Deprecated\nR=_ 201 Created\n+n0 t:Body | c:application/json | l:Pet\n+_1 n:id | t:string <UUID> | P:Required | i:Response only\n+_1 n:name | t:string | P:Required\n+_2 q:The pet's name\n+_2 h:Length | e:≤ 60\n+_1 n:kind | t:string | l:Kind | P:Required\n+_2 h:Allowed | e:dog | e:cat | e:fish\n+_1 n:category | l:Category\n+_2 q:A category tree (recursive)\n+_2 n:name | t:string\n+_2 n:children | t:array[Category] | p:recursive\n+_1 n:owner | l:Owner\n+_2 n:id | t:integer\n+_2 n:email | t:string <email address>\n+_2 n:contact | t:one of\nT+3 *Phone | Address\n[ 0\n+_3 n:phone | t:string\n+_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n+_3 n:street | t:string\n+_3 n:city | t:string\n+_3 n:zip | t:string\n]\n+_1 n:vaccinated | t:yes / no\n+_2 h:Default | c:false\n+_1 n:birthDate | t:string <date>",
+   "source": "breaking · [Added] required status to `kind` in Request Body content (application/json)\nbreaking · [Replaced] possible value of `kind` from `bird` to `fish` in Request Body content (application/json) (×2)\ndeprecated · [Added] deprecated status to `tag` in Request Body content (application/json)\nnon-breaking · [Added] media type `application/json` to Response 201\nnon-breaking · [Added] required status to `kind` in schema component `Pet`\nnon-breaking · [Removed] property `tag` in schema component `Pet`\nbreaking · [Replaced] type definition of `id` from `integer` to `string` in schema component `Pet`\nbreaking · [Replaced] value format of `id` from `int64` to `uuid` in schema component `Pet`\nnon-breaking · [Replaced] maxLength validator of `name` from `100` to `60` in schema component `Pet`\nunclassified · [Added] `as shown on the collar` to `name` in schema component `Pet`\nnon-breaking · [Added] property `birthDate` in schema component `Pet`\nbreaking · [Replaced] pattern validator of `contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in schema component `Owner`\nnon-breaking · [Added] property `zip` to `contact` in schema component `Owner`"
+  },
+  {
+   "title": "GET /pets/{petId}",
+   "note": "Info for a specific pet · changed · 4 breaking, 1 risky, 5 non-breaking, 1 unclassified",
+   "dsl": "=_0 m:GET | n:/pets/{petId}\n=_1 h:Summary | x:Info for a specific pet\n=_1 h:Operation | c:showPetById\n=_1 h:Tags | e:pets\nS_0 Path :: 1 parameter\n~b0 n:petId | t:string | +t:<UUID> | P:Required\nR=_ 200 OK\n=_0 q:Expected response to a valid request\n=_0 t:Body | c:application/json | l:Pet\n~b1 n:id | -t:integer <64-bit> | +t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n~n2 h:Length | -e:≤ 100 | +e:≤ 60\n~n1 n:kind | t:string | l:Kind | +P:Required\n~r2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_1 z:▸ | n:category | l:Category\n=_2 q:A category tree (recursive)\n._2 2 fields\n#_2 n:name | t:string\n#_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n._2 2 fields\n#_2 n:id | t:integer\n#_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *!b1 Phone | !n1 Address\n[ 0\n=_3 n:phone | t:string\n~b4 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._3 2 fields\n#_3 n:street | t:string\n#_3 n:city | t:string\n+n3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n+n1 n:birthDate | t:string <date>\n-n1 n:tag | t:string",
+   "source": "non-breaking · [Added] required status to `kind` in Response 200 content (application/json)\nnon-breaking · [Removed] property `tag` in Response 200 content (application/json)\nbreaking · [Replaced] type definition of `id` from `integer` to `string` in Response 200 content (application/json)\nbreaking · [Replaced] value format of `id` from `int64` to `uuid` in Response 200 content (application/json)\nnon-breaking · [Replaced] maxLength validator of `name` from `100` to `60` in Response 200 content (application/json)\nunclassified · [Added] `as shown on the collar` to `name` in Response 200 content (application/json)\nrisky · [Replaced] possible value of `kind` from `bird` to `fish` in Response 200 content (application/json)\nbreaking · [Replaced] pattern validator of `owner.contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in Response 200 content (application/json)\nnon-breaking · [Added] property `zip` to `owner.contact` in Response 200 content (application/json)\nnon-breaking · [Added] property `birthDate` in Response 200 content (application/json)\nbreaking · [Added] value format `uuid` in path parameter `petId`"
+  },
+  {
+   "title": "DELETE /pets/{petId}",
+   "note": "Delete a pet · removed · 1 breaking",
+   "dsl": "-b0 m:DELETE | n:/pets/{petId}\n-_1 h:Summary | x:Delete a pet\n-_1 h:Operation | c:deletePet\n-_1 h:Tags | e:pets\nS-0 Path :: 1 parameter\n-_0 n:petId | t:string | P:Required\nR-_ 204 No Content\n-_0 q:Deleted\n-_0 o:No body",
+   "source": "breaking · [Removed] operation `DELETE /pets/{petId}`"
+  },
+  {
+   "title": "GET /pets/{petId}/photos",
+   "note": "List photos of a pet · changed · 1 deprecated",
+   "dsl": "~d0 m:GET | n:/pets/{petId}/photos | +w:Deprecated\n=_1 h:Summary | x:List photos of a pet\n=_1 h:Tags | e:pets/photos\nS_0 Path :: 1 parameter\n=_0 n:petId | t:string | P:Required\nR=_ 200 OK\n=_0 q:Photos\n=_0 t:Body | c:application/json | t:array[string <URL>]",
+   "source": "deprecated · [Added] deprecated status to operation `GET /pets/{petId}/photos`"
+  },
+  {
+   "title": "GET /owners/{ownerId}",
+   "note": "Get an owner · changed · 1 breaking, 1 non-breaking",
+   "dsl": "=_0 m:GET | n:/owners/{ownerId}\n=_1 h:Summary | x:Get an owner\n=_1 h:Tags | e:owners\nS_0 Path :: 1 parameter\n=_0 n:ownerId | t:integer | P:Required\nR=_ 200 OK\n=_0 q:The owner\n=_0 t:Body | c:application/json | l:Owner\n._1 2 fields\n#_1 n:id | t:integer\n#_1 n:email | t:string <email address>\n=_1 n:contact | t:one of\nT=2 *!b1 Phone | !n1 Address\n[ 0\n=_2 n:phone | t:string\n~b3 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._2 2 fields\n#_2 n:street | t:string\n#_2 n:city | t:string\n+n2 n:zip | t:string\n]",
+   "source": "breaking · [Replaced] pattern validator of `contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in Response 200 content (application/json)\nnon-breaking · [Added] property `zip` to `contact` in Response 200 content (application/json)"
+  },
+  {
+   "title": "GET /owners/{ownerId}/pets",
+   "note": "List an owner's pets · added · 4 breaking, 6 non-breaking, 1 unclassified",
+   "dsl": "+n0 m:GET | n:/owners/{ownerId}/pets\n+_1 h:Summary | x:List an owner's pets\n+_1 h:Tags | e:owners\nS+0 Path :: 1 parameter\n+_0 n:ownerId | t:integer | P:Required\nR+_ 200 OK\n+_0 q:Pets of the owner\n+_0 t:Body | c:application/json | t:array[Pet]\n+_1 n:id | t:string <UUID> | P:Required | i:Response only\n+_1 n:name | t:string | P:Required\n+_2 q:The pet's name\n+_2 h:Length | e:≤ 60\n+_1 n:kind | t:string | l:Kind | P:Required\n+_2 h:Allowed | e:dog | e:cat | e:fish\n+_1 n:category | l:Category\n+_2 q:A category tree (recursive)\n+_2 n:name | t:string\n+_2 n:children | t:array[Category] | p:recursive\n+_1 n:owner | l:Owner\n+_2 n:id | t:integer\n+_2 n:email | t:string <email address>\n+_2 n:contact | t:one of\nT+3 *Phone | Address\n[ 0\n+_3 n:phone | t:string\n+_4 h:Pattern | c:^\\+[0-9]{6,}$ | o:e.g. +012345\n]\n[ 1\n+_3 n:street | t:string\n+_3 n:city | t:string\n+_3 n:zip | t:string\n]\n+_1 n:vaccinated | t:yes / no\n+_2 h:Default | c:false\n+_1 n:birthDate | t:string <date>",
+   "source": "non-breaking · [Added] operation `GET /owners/{ownerId}/pets`\nbreaking · [Replaced] possible value from `bird` to `fish` in schema component `Kind`\nnon-breaking · [Added] required status to `kind` in schema component `Pet`\nnon-breaking · [Removed] property `tag` in schema component `Pet`\nbreaking · [Replaced] type definition of `id` from `integer` to `string` in schema component `Pet`\nbreaking · [Replaced] value format of `id` from `int64` to `uuid` in schema component `Pet`\nnon-breaking · [Replaced] maxLength validator of `name` from `100` to `60` in schema component `Pet`\nunclassified · [Added] `as shown on the collar` to `name` in schema component `Pet`\nnon-breaking · [Added] property `birthDate` in schema component `Pet`\nbreaking · [Replaced] pattern validator of `contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in schema component `Owner`\nnon-breaking · [Added] property `zip` to `contact` in schema component `Owner`"
+  },
+  {
+   "title": "SCHEMA Kind",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:Kind | t:string\n~b1 h:Allowed | e:dog | e:cat | -e:bird | +e:fish",
+   "source": "breaking · [Replaced] possible value from `bird` to `fish` in schema component `Kind`"
+  },
+  {
+   "title": "SCHEMA Pet",
+   "note": "changed · 4 breaking, 5 non-breaking, 1 unclassified",
+   "dsl": "=_0 l:Pet\n~b1 n:id | -t:integer <64-bit> | +t:string <UUID> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 q:The pet's name\n~n2 h:Length | -e:≤ 100 | +e:≤ 60\n~n1 n:kind | t:string | l:Kind | +P:Required\n~b2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n=_1 z:▸ | n:category | l:Category\n=_2 q:A category tree (recursive)\n._2 2 fields\n#_2 n:name | t:string\n#_2 n:children | t:array[Category] | p:recursive\n=_1 n:owner | l:Owner\n._2 2 fields\n#_2 n:id | t:integer\n#_2 n:email | t:string <email address>\n=_2 n:contact | t:one of\nT=3 *!b1 Phone | !n1 Address\n[ 0\n=_3 n:phone | t:string\n~b4 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._3 2 fields\n#_3 n:street | t:string\n#_3 n:city | t:string\n+n3 n:zip | t:string\n]\n=_1 n:vaccinated | t:yes / no\n=_2 h:Default | c:false\n+n1 n:birthDate | t:string <date>\n-n1 n:tag | t:string",
+   "source": "non-breaking · [Added] required status to `kind` in schema component `Pet`\nnon-breaking · [Removed] property `tag` in schema component `Pet`\nbreaking · [Replaced] type definition of `id` from `integer` to `string` in schema component `Pet`\nbreaking · [Replaced] value format of `id` from `int64` to `uuid` in schema component `Pet`\nnon-breaking · [Replaced] maxLength validator of `name` from `100` to `60` in schema component `Pet`\nunclassified · [Added] `as shown on the collar` to `name` in schema component `Pet`\nnon-breaking · [Added] property `birthDate` in schema component `Pet`\nbreaking · [Replaced] possible value from `bird` to `fish` in schema component `Kind`\nbreaking · [Replaced] pattern validator of `contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in schema component `Owner`\nnon-breaking · [Added] property `zip` to `contact` in schema component `Owner`"
+  },
+  {
+   "title": "SCHEMA NewPet",
+   "note": "changed · 2 breaking, 1 deprecated",
+   "dsl": "=_0 l:NewPet\n=_1 n:name | t:string | P:Required\n~b1 n:kind | t:string | l:Kind | +P:Required\n~b2 h:Allowed | e:dog | e:cat | -e:bird | +e:fish\n~d1 n:tag | t:string | +w:Deprecated",
+   "source": "breaking · [Added] required status to `kind` in schema component `NewPet`\ndeprecated · [Added] deprecated status to `tag` in schema component `NewPet`\nbreaking · [Replaced] possible value from `bird` to `fish` in schema component `Kind`"
+  },
+  {
+   "title": "SCHEMA Category",
+   "note": "unchanged",
+   "dsl": "=_0 l:Category\n=_1 q:A category tree (recursive)\n._1 2 fields\n#_1 n:name | t:string\n#_1 n:children | t:array[Category] | p:recursive",
+   "source": "no changes"
+  },
+  {
+   "title": "SCHEMA Owner",
+   "note": "changed · 1 breaking, 1 non-breaking",
+   "dsl": "=_0 l:Owner\n._1 2 fields\n#_1 n:id | t:integer\n#_1 n:email | t:string <email address>\n=_1 n:contact | t:one of\nT=2 *!b1 Phone | !n1 Address\n[ 0\n=_2 n:phone | t:string\n~b3 h:Pattern | -c:^\\+[0-9]+$ | -o:e.g. +0123 | +c:^\\+[0-9]{6,}$ | +o:e.g. +012345\n]\n[ 1\n._2 2 fields\n#_2 n:street | t:string\n#_2 n:city | t:string\n+n2 n:zip | t:string\n]",
+   "source": "breaking · [Replaced] pattern validator of `contact.phone` from `^\\+[0-9]+$` to `^\\+[0-9]{6,}$` in schema component `Owner`\nnon-breaking · [Added] property `zip` to `contact` in schema component `Owner`"
+  }
+ ]
+}

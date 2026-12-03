@@ -1,0 +1,333 @@
+{
+ "family": "asyncapi",
+ "version": "2.0",
+ "name": "changes",
+ "title": "Changes",
+ "notes": "Shop events 1.0.0 to 1.1.0 in AsyncAPI 2.0.0: an operation renamed (operationId), retitled, described and retagged; a direction flipped (subscribe to publish); an operation removed and one added; a message removed from and added to a oneOf; content type, correlationId and headers changed; payload fields removed, replaced by a $ref, made required, given values and limits; a channel parameter's schema narrowed; a Kafka operation binding changed; the server URL, protocol and security changed; an Avro payload changed.",
+ "covers": [
+  "operationId renamed",
+  "summary",
+  "description",
+  "tags",
+  "publish to subscribe",
+  "operation added",
+  "operation removed",
+  "message oneOf",
+  "contentType",
+  "correlationId",
+  "headers",
+  "required",
+  "enum",
+  "format",
+  "$ref replaces a type",
+  "channel parameter schema",
+  "operation bindings (kafka)",
+  "server url",
+  "server protocol",
+  "server security",
+  "Avro payload"
+ ],
+ "labels": [
+  "1.0.0",
+  "1.1.0"
+ ],
+ "entries": 15,
+ "docs": [
+  {
+   "title": "PUB orders/created",
+   "note": "An order was created",
+   "dsl": "=_0 m:RECEIVE | n:orders/created\n=_1 h:Summary | x:An order was created\n=_1 q:Sent once per order, after payment is authorised.\n=_1 h:Operation | c:handleOrderCreated\n=_1 h:Tags | e:orders | e:billing\n=_1 h:Servers | e:production\nS_0 Message · OrderCreated :: application/cloudevents+json\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required",
+   "source": "operationId: handleOrderCreated\nsummary: An order was created\ndescription: Sent once per order, after payment is authorised.\ntags:\n  - name: orders\n  - name: billing\nmessage:\n  $ref: \"#/components/messages/OrderCreated\""
+  },
+  {
+   "title": "PUB orders/{orderId}/shipped",
+   "note": "Order shipped",
+   "dsl": "=_0 m:RECEIVE | n:orders/{orderId}/shipped\n=_1 h:Summary | x:Order shipped\n=_1 h:Operation | c:onOrderShipped\n=_1 h:Servers | e:production\nS_0 Channel parameters :: 1 parameter\n=_0 n:orderId | t:string <UUID> | P:Required\n=_1 q:The order.\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:shipping | c:billing\nS_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:carrier | t:string\n=_2 h:Allowed | e:dhl | e:ups | e:fedex",
+   "source": "operationId: onOrderShipped\nsummary: Order shipped\nbindings:\n  kafka:\n    groupId:\n      type: string\n      enum:\n        - shipping\n        - billing\nmessage:\n  $ref: \"#/components/messages/OrderShipped\""
+  },
+  {
+   "title": "PUB orders/refunded",
+   "note": "Order refunded",
+   "dsl": "=_0 m:RECEIVE | n:orders/refunded\n=_1 h:Summary | x:Order refunded\n=_1 h:Operation | c:onOrderRefunded\n=_1 h:Servers | e:production\nS_0 Message · OrderRefunded\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0",
+   "source": "operationId: onOrderRefunded\nsummary: Order refunded\nmessage:\n  $ref: \"#/components/messages/OrderRefunded\""
+  },
+  {
+   "title": "PUB orders/events",
+   "note": "Any order event",
+   "dsl": "=_0 m:RECEIVE | n:orders/events\n=_1 h:Summary | x:Any order event\n=_1 h:Operation | c:onOrderEvent\n=_1 h:Servers | e:production\nS_0 Messages :: one of 2\nT=0 *OrderCreated | OrderRefunded\n[ 0\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required\n]\n[ 1\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n]",
+   "source": "operationId: onOrderEvent\nsummary: Any order event\nmessage:\n  oneOf:\n    - $ref: \"#/components/messages/OrderCreated\"\n    - $ref: \"#/components/messages/OrderRefunded\""
+  },
+  {
+   "title": "PUB orders/avro",
+   "note": "Order created, Avro",
+   "dsl": "=_0 m:RECEIVE | n:orders/avro\n=_1 h:Summary | x:Order created, Avro\n=_1 h:Operation | c:onOrderAvro\n=_1 h:Servers | e:production\nS_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number <double precision> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null",
+   "source": "operationId: onOrderAvro\nsummary: Order created, Avro\nmessage:\n  $ref: \"#/components/messages/OrderAvro\""
+  },
+  {
+   "title": "API Shop events",
+   "note": "1.1.0",
+   "dsl": "S_0 Info :: Shop events · 1.1.0\nS_0 Servers :: 1 server\n=_0 z:entity | n:production | c:events.example.com:9093 | o:Kafka over TLS\n=_1 h:Access | x:user and password\nS_0 Security :: 1 scheme\n=_0 z:entity | n:userPass | x:user and password",
+   "source": "title: Shop events\nversion: 1.1.0",
+   "stack": [
+    {
+     "id": "publish:orders/created",
+     "kind": "async-operation",
+     "title": "An order was created",
+     "subtitle": "orders/created",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:RECEIVE | n:orders/created\n=_1 h:Summary | x:An order was created\n=_1 q:Sent once per order, after payment is authorised.\n=_1 h:Operation | c:handleOrderCreated\n=_1 h:Tags | e:orders | e:billing\n=_1 h:Servers | e:production\nS_0 Message · OrderCreated :: application/cloudevents+json\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required"
+    },
+    {
+     "id": "publish:orders/{orderId}/shipped",
+     "kind": "async-operation",
+     "title": "Order shipped",
+     "subtitle": "orders/{orderId}/shipped",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:orders/{orderId}/shipped\n=_1 h:Summary | x:Order shipped\n=_1 h:Operation | c:onOrderShipped\n=_1 h:Servers | e:production\nS_0 Channel parameters :: 1 parameter\n=_0 n:orderId | t:string <UUID> | P:Required\n=_1 q:The order.\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:shipping | c:billing\nS_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:carrier | t:string\n=_2 h:Allowed | e:dhl | e:ups | e:fedex"
+    },
+    {
+     "id": "publish:orders/refunded",
+     "kind": "async-operation",
+     "title": "Order refunded",
+     "subtitle": "orders/refunded",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:orders/refunded\n=_1 h:Summary | x:Order refunded\n=_1 h:Operation | c:onOrderRefunded\n=_1 h:Servers | e:production\nS_0 Message · OrderRefunded\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0"
+    },
+    {
+     "id": "publish:orders/events",
+     "kind": "async-operation",
+     "title": "Any order event",
+     "subtitle": "orders/events",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:orders/events\n=_1 h:Summary | x:Any order event\n=_1 h:Operation | c:onOrderEvent\n=_1 h:Servers | e:production\nS_0 Messages :: one of 2\nT=0 *OrderCreated | OrderRefunded\n[ 0\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required\n]\n[ 1\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n]"
+    },
+    {
+     "id": "publish:orders/avro",
+     "kind": "async-operation",
+     "title": "Order created, Avro",
+     "subtitle": "orders/avro",
+     "badge": {
+      "text": "PUB",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:orders/avro\n=_1 h:Summary | x:Order created, Avro\n=_1 h:Operation | c:onOrderAvro\n=_1 h:Servers | e:production\nS_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number <double precision> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null"
+    },
+    {
+     "id": "message:OrderCreated",
+     "kind": "message",
+     "title": "OrderCreated",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · OrderCreated :: application/cloudevents+json\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required"
+    },
+    {
+     "id": "message:OrderShipped",
+     "kind": "message",
+     "title": "OrderShipped",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:carrier | t:string\n=_2 h:Allowed | e:dhl | e:ups | e:fedex"
+    },
+    {
+     "id": "message:OrderRefunded",
+     "kind": "message",
+     "title": "OrderRefunded",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · OrderRefunded\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0"
+    },
+    {
+     "id": "message:OrderAvro",
+     "kind": "message",
+     "title": "OrderAvro",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number <double precision> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null"
+    },
+    {
+     "id": "schema:Order",
+     "kind": "schema",
+     "title": "Order",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20"
+    },
+    {
+     "id": "schema:Money",
+     "kind": "schema",
+     "title": "Money",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3"
+    }
+   ]
+  },
+  {
+   "title": "MSG OrderCreated",
+   "note": "",
+   "dsl": "S_0 Message · OrderCreated :: application/cloudevents+json\n=_0 h:Matched by | c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_0 t:Headers\n=_1 n:traceId | t:string\n=_1 n:tenant | t:string | P:Required",
+   "source": "contentType: application/cloudevents+json\ncorrelationId:\n  location: $message.header#/requestId\nheaders:\n  type: object\n  required:\n    - tenant\n  properties:\n    traceId:\n      type: string\n    tenant:\n      type: string\npayload:\n  $ref: \"#/components/schemas/Order\""
+  },
+  {
+   "title": "MSG OrderShipped",
+   "note": "",
+   "dsl": "S_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:carrier | t:string\n=_2 h:Allowed | e:dhl | e:ups | e:fedex",
+   "source": "payload:\n  type: object\n  required:\n    - orderId\n  properties:\n    orderId:\n      type: string\n      format: uuid\n    carrier:\n      type: string\n      enum:\n        - dhl\n        - ups\n        - fedex"
+  },
+  {
+   "title": "MSG OrderRefunded",
+   "note": "",
+   "dsl": "S_0 Message · OrderRefunded\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0",
+   "source": "payload:\n  type: object\n  required:\n    - orderId\n    - amount\n  properties:\n    orderId:\n      type: string\n    amount:\n      type: number\n      exclusiveMinimum: 0"
+  },
+  {
+   "title": "MSG OrderAvro",
+   "note": "",
+   "dsl": "S_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"total\":0,\"note\":null}\n=_0 t:Payload | c:Avro 1.9.0 | l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number <double precision> | P:Required\n=_1 n:note | t:string or null\n=_2 h:Default | c:null",
+   "source": "schemaFormat: application/vnd.apache.avro;version=1.9.0\npayload:\n  type: record\n  name: Order\n  namespace: com.shop\n  fields:\n    - name: orderId\n      type: string\n    - name: total\n      type: double\n    - name: note\n      type:\n        - \"null\"\n        - string\n      default: null"
+  },
+  {
+   "title": "SCHEMA Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20",
+   "source": "type: object\nrequired:\n  - orderId\n  - couponCode\nproperties:\n  orderId:\n    type: string\n  total:\n    $ref: \"#/components/schemas/Money\"\n  status:\n    type: string\n    enum:\n      - open\n      - paid\n      - refunded\n  couponCode:\n    type: string\n    maxLength: 20"
+  },
+  {
+   "title": "SCHEMA Money",
+   "note": "",
+   "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3",
+   "source": "type: object\nrequired:\n  - amount\n  - currency\nproperties:\n  amount:\n    type: number\n  currency:\n    type: string\n    minLength: 3\n    maxLength: 3"
+  }
+ ],
+ "changes": [
+  {
+   "title": "PUB orders/created",
+   "note": "An order was created · changed · 11 breaking, 1 risky, 1 non-breaking, 3 annotation",
+   "dsl": "=_0 m:RECEIVE | n:orders/created\n~a1 h:Summary | -x:Order created | +x:An order was created\n+a1 q:Sent once per order, after payment is authorised.\n~b1 h:Operation | -c:onOrderCreated | +c:handleOrderCreated\n~a1 h:Tags | e:orders | +e:billing\n=_1 h:Servers | e:production\nS_0 Message :: application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +t:object\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required",
+   "source": "breaking · [Replaced] `operationId` of publish operation of channel `orders/created` from `onOrderCreated` to `handleOrderCreated`\nannotation · [Replaced] `summary` of publish operation of channel `orders/created` from `Order created` to `An order was created`\nannotation · [Added] tag `billing` to publish operation of channel `orders/created`\nbreaking · [Replaced] `location` of correlationId in message of publish operation of channel `orders/created` from `$message.header#/correlationId` to `$message.header#/requestId`\nbreaking · [Added] property `tenant` in publish message headers of channel `orders/created`\nbreaking · [Added] required status to `tenant` in publish message headers of channel `orders/created`\nbreaking · [Added] required status to `couponCode` in publish message payload of channel `orders/created`\nrisky · [Removed] property `legacyId` in publish message payload of channel `orders/created`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in publish message payload of channel `orders/created`\nbreaking · [Added] required status to `total.amount` in publish message payload of channel `orders/created`\nbreaking · [Added] required status to `total.currency` in publish message payload of channel `orders/created`\nbreaking · [Added] property `amount` to `total` in publish message payload of channel `orders/created`\nbreaking · [Added] property `currency` to `total` in publish message payload of channel `orders/created`\nnon-breaking · [Added] possible value `refunded` to `status` in publish message payload of channel `orders/created`\nbreaking · [Added] property `couponCode` in publish message payload of channel `orders/created`\nannotation · [Added] `description` `Sent once per order, after payment is authorised.` to publish operation of channel `orders/created`"
+  },
+  {
+   "title": "PUB orders/{orderId}/shipped",
+   "note": "Order shipped · added · 2 breaking, 1 risky, 1 non-breaking",
+   "dsl": "+n0 m:RECEIVE | n:orders/{orderId}/shipped\n+_1 h:Summary | x:Order shipped\n+_1 h:Operation | c:onOrderShipped\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:orderId | t:string <UUID> | P:Required\n+_1 q:The order.\nS+0 Kafka :: operation settings\n+_0 h:Consumer group | c:shipping | c:billing\nS+0 Message · OrderShipped\n+_0 t:Payload\n+_1 n:orderId | t:string <UUID> | P:Required\n+_1 n:carrier | t:string\n+_2 h:Allowed | e:dhl | e:ups | e:fedex",
+   "source": "breaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nnon-breaking · [Added] publish operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
+  },
+  {
+   "title": "SUB orders/{orderId}/shipped",
+   "note": "Order shipped · removed · 3 breaking, 1 risky",
+   "dsl": "-b0 m:SEND | n:orders/{orderId}/shipped\n-_1 h:Summary | x:Order shipped\n-_1 h:Operation | c:sendOrderShipped\n-_1 h:Servers | e:production\nS-0 Channel parameters :: 1 parameter\n-_0 n:orderId | t:string | P:Required\n-_1 q:The order.\nS-0 Kafka :: operation settings\n-_0 h:Consumer group | c:shipping\nS-0 Message · OrderShipped\n-_0 t:Payload\n-_1 n:orderId | t:string | P:Required\n-_1 n:carrier | t:string\n-_2 h:Allowed | e:dhl | e:ups",
+   "source": "breaking · [Removed] subscribe operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
+  },
+  {
+   "title": "PUB orders/refunded",
+   "note": "Order refunded · added · 2 non-breaking",
+   "dsl": "+n0 m:RECEIVE | n:orders/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Servers | e:production\nS+0 Message · OrderRefunded\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
+   "source": "non-breaking · [Added] channel `orders/refunded`\nnon-breaking · [Added] message component `OrderRefunded`"
+  },
+  {
+   "title": "PUB orders/events",
+   "note": "Any order event · changed · 14 breaking, 2 risky, 1 non-breaking",
+   "dsl": "=_0 m:RECEIVE | n:orders/events\n=_1 h:Summary | x:Any order event\n=_1 h:Operation | c:onOrderEvent\n=_1 h:Servers | e:production\nS_0 Messages :: one of 2\nT=0 *!b4 OrderCreated | !b4 #2\n[ 0\n~b0 o:Message | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required\n]\n[ 1\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n+b1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0\n-r1 n:reason | t:string\n]",
+   "source": "risky · [Removed] property `reason` in publish message payload of channel `orders/events`\nbreaking · [Added] property `amount` in publish message payload of channel `orders/events`\nbreaking · [Added] required status to `orderId` in publish message payload of channel `orders/events`\nbreaking · [Added] required status to `amount` in publish message payload of channel `orders/events`\nbreaking · [Replaced] `contentType` of message component `OrderCreated` from `application/json` to `application/cloudevents+json`\nbreaking · [Replaced] `location` of correlationId in message component `OrderCreated` from `$message.header#/correlationId` to `$message.header#/requestId`\nbreaking · [Added] property `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
+  },
+  {
+   "title": "PUB orders/avro",
+   "note": "Order created, Avro · unchanged",
+   "dsl": "=_0 m:RECEIVE | n:orders/avro\n=_1 h:Summary | x:Order created, Avro\n=_1 h:Operation | c:onOrderAvro\n=_1 h:Servers | e:production\nS_0 Message\n=_0 t:Payload | c:Avro 1.9.0 | l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
+   "source": "no changes"
+  },
+  {
+   "title": "SUB orders/archived",
+   "note": "Archive an order · removed · 1 breaking",
+   "dsl": "-b0 m:SEND | n:orders/archived\n-_1 h:Summary | x:Archive an order\n-_1 h:Operation | c:archiveOrder\n-_1 h:Servers | e:production\nS-0 Message\n-_0 t:Payload\n-_1 n:orderId | t:string",
+   "source": "breaking · [Removed] channel `orders/archived`"
+  },
+  {
+   "title": "API Shop events",
+   "note": "changed · 1 breaking, 5 annotation",
+   "dsl": "S_0 Info :: Shop events · 1.1.0\n~a0 h:Version | -e:1.0.0 | +e:1.1.0\nS_0 Servers :: 1 server\n~a0 z:entity | n:production | -c:broker.example.com:9092 | -o:Kafka | +c:events.example.com:9093 | +o:Kafka over TLS\n~a1 h:Access | -x:client certificate (X.509) | +x:user and password\nS_0 Security :: 1 scheme\n>b0 z:entity | -n:cert | -x:client certificate (X.509) | +n:userPass | +x:user and password",
+   "source": "annotation · [Replaced] `version` of document info from `1.0.0` to `1.1.0`\nannotation · [Replaced] `url` of server `production` from `broker.example.com:9092` to `events.example.com:9093`\nannotation · [Replaced] `protocol` of server `production` from `kafka` to `kafka-secure`\nannotation · [Renamed] security scheme `cert` to `userPass` in a security requirement of server `production`\nannotation · [Renamed] security scheme component `cert` to `userPass`\nbreaking · [Replaced] `type` of security scheme component `userPass` (renamed from `cert`) from `X509` to `userPassword`"
+  },
+  {
+   "title": "MSG OrderCreated",
+   "note": "changed · 11 breaking, 1 risky, 1 non-breaking",
+   "dsl": "S_0 Message · OrderCreated :: application/cloudevents+json\n~b0 o:Message · OrderCreated | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required",
+   "source": "breaking · [Replaced] `contentType` of message component `OrderCreated` from `application/json` to `application/cloudevents+json`\nbreaking · [Replaced] `location` of correlationId in message component `OrderCreated` from `$message.header#/correlationId` to `$message.header#/requestId`\nbreaking · [Added] property `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
+  },
+  {
+   "title": "MSG OrderShipped",
+   "note": "changed · 1 breaking, 1 risky",
+   "dsl": "S_0 Message · OrderShipped\n=_0 t:Payload\n~b1 n:orderId | t:string | +t:<UUID> | P:Required\n=_1 n:carrier | t:string\n~r2 h:Allowed | e:dhl | e:ups | +e:fedex",
+   "source": "breaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
+  },
+  {
+   "title": "MSG OrderRefunded",
+   "note": "added · 1 non-breaking",
+   "dsl": "S+0 Message · OrderRefunded\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
+   "source": "non-breaking · [Added] message component `OrderRefunded`"
+  },
+  {
+   "title": "MSG OrderAvro",
+   "note": "changed · 1 unclassified",
+   "dsl": "S_0 Message · OrderAvro\n~u0 t:Payload | c:Avro 1.9.0 | -t:record | +l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
+   "source": "unclassified · [Replaced] `payload` of message component `OrderAvro`"
+  },
+  {
+   "title": "MSG OrderCancelled",
+   "note": "removed · 1 breaking",
+   "dsl": "S-0 Message · OrderCancelled\n-_0 t:Payload\n-_1 n:orderId | t:string\n-_1 n:reason | t:string",
+   "source": "breaking · [Removed] message component `OrderCancelled`"
+  },
+  {
+   "title": "SCHEMA Order",
+   "note": "changed · 7 breaking, 1 risky, 1 non-breaking",
+   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer",
+   "source": "breaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
+  },
+  {
+   "title": "SCHEMA Money",
+   "note": "added · 1 non-breaking",
+   "dsl": "+n0 l:Money\n+_1 n:amount | t:number | P:Required\n+_1 n:currency | t:string | P:Required\n+_2 h:Length | e:= 3",
+   "source": "non-breaking · [Added] schema component `Money`"
+  }
+ ],
+ "format": "AsyncAPI"
+}

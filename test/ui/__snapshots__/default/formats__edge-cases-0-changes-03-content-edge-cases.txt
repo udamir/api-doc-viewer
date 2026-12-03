@@ -1,0 +1,273 @@
+### edge-cases-changes-content-edge-cases--case-01
+<div.sb-case.wide>
+ <div.sb-head><b>Media type parameter changed</><>charset or version on the same media type: annotation, unless the version changes the schema.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-del.lb-tk-x>charset=iso-8859-1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-ins.lb-tk-x>charset=utf-8</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-del.lb-tk-x>charset=iso-8859-1</><.lb-ins.lb-tk-x>charset=utf-8</></></>
+
+### edge-cases-changes-content-edge-cases--case-02
+<div.sb-case.wide>
+ <div.sb-head><b>Wildcard narrowed</><>*/* becomes application/json: clients sending other types now fail.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Body</><.lb-del.lb-tk-c>*/*</><.lb-del.lb-tk-t>any type</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Body</><.lb-ins.lb-tk-c>application/json</><.lb-ins.lb-tk-l>Order</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Body</><.lb-del.lb-tk-c>*/*</><.lb-ins.lb-tk-c>application/json</><.lb-del.lb-tk-t>any type</><.lb-ins.lb-tk-l>Order</></></>
+
+### edge-cases-changes-content-edge-cases--case-03
+<div.sb-case.wide>
+ <div.sb-head><b>Body becomes a list</><>The top-level shape changes; the item fields are compared in place.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r-chg.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-ins.lb-tk-t>array[Order]</></></>
+         <div.lb-r.lb-rfold data-k=L2><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 12 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 12 fields unchanged</></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-ins.lb-tk-t>array[Order]</></></>
+         <div.lb-r.lb-r1.lb-rfold data-k=L2><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 12 fields unchanged</></>
+
+### edge-cases-changes-content-edge-cases--case-04
+<div.sb-case.wide>
+ <div.sb-head><b>Schema removed, media type kept</><>Clients lose the description of the shape.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/pdf</><.lb-del.lb-tk-t>file</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/pdf</><.lb-ins.lb-tk-t>any content of this type</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/pdf</><.lb-del.lb-tk-t>file</><.lb-ins.lb-tk-t>any content of this type</></></>
+
+### edge-cases-changes-content-edge-cases--case-05
+<div.sb-case.wide>
+ <div.sb-head><b>Media type segments with markers</><>When a response has several media types, its segments carry markers like variants.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=application/json aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><.lb-rem.lb-swi role=tab title=text/xml aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>text/xml</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>text/xml</><.lb-mk.lb-mk-rem>−</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=application/json aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><.lb-add.lb-swi role=tab title=text/csv aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>text/csv</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>text/csv</><.lb-mk.lb-mk-add>+</></></></></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-del.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-ins.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-r>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-r>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=application/json aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><.lb-rem.lb-swi role=tab title=text/xml aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>text/xml</><.lb-mk.lb-mk-rem>−</></><.lb-add.lb-swi role=tab title=text/csv aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>text/csv</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>application/json</><.lb-mk.lb-sev-r>● 3</></><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>text/csv</><.lb-mk.lb-mk-add>+</></><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>text/xml</><.lb-mk.lb-mk-rem>−</></></></></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-del.lb-tk-t>number</><.lb-ins.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### edge-cases-changes-content-edge-cases--case-06
+<div.sb-case.wide>
+ <div.sb-head><b>XML name changed</><>JSON clients do not notice; XML clients do.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/xml</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/xml</></></>
+         <div.lb-r.lb-r-chg.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-l>Pet</><.lb-tk-o>element</><.lb-del.lb-tk-o><pet></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-l>Pet</><.lb-tk-o>element</><.lb-ins.lb-tk-o><animal></></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-del.lb-tk-o>not wrapped</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-ins.lb-tk-o>wrapped: <tags><tag/></tags></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/xml</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-l>Pet</><.lb-tk-o>element</><.lb-del.lb-tk-o><pet></><.lb-ins.lb-tk-o><animal></></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-del.lb-tk-o>not wrapped</><.lb-ins.lb-tk-o>wrapped: <tags><tag/></tags></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+
+### edge-cases-changes-content-edge-cases--case-07
+<div.sb-case.wide>
+ <div.sb-head><b>Multipart part type changed</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>multipart form</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>multipart form</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>photo</><.lb-tk-star>*</><.lb-tk-t>file</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>photo</><.lb-tk-star>*</><.lb-tk-t>file</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Accepts</><.lb-vals><.lb-tk-c>image/png</><.lb-del.lb-tk-c>image/gif</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Accepts</><.lb-vals><.lb-tk-c>image/png</><.lb-ins.lb-tk-c>image/webp</></></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>multipart form</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>photo</><.lb-tk-star>*</><.lb-tk-t>file</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Accepts</><.lb-vals><.lb-tk-c>image/png</><.lb-del.lb-tk-c>image/gif</><.lb-ins.lb-tk-c>image/webp</></></></>
+
+### edge-cases-changes-content-edge-cases--case-08
+<div.sb-case.wide>
+ <div.sb-head><b>Stream format changed</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-del.lb-tk-c>application/x-ndjson</><.lb-tk-t>a stream of</><.lb-tk-l>UsageRecord</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-ins.lb-tk-c>text/event-stream</><.lb-tk-t>a stream of</><.lb-tk-l>UsageRecord</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-del.lb-tk-c>application/x-ndjson</><.lb-ins.lb-tk-c>text/event-stream</><.lb-tk-t>a stream of</><.lb-tk-l>UsageRecord</></></>
+
+### edge-cases-changes-content-edge-cases--case-09
+<div.sb-case.wide>
+ <div.sb-head><b>Only the example changed</><>Examples are annotations; the change shows in the example panel and as one row.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed.lb-rex-f.lb-rex-h.lb-rex-l role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Example changed" data-hint="Example changed" style="--s:var(--ex-chg-fg,var(--faint))">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L1:j><.lb-tk-c.lb-tk-json>{\n  "status": "ok"\n}</><.lb-more>Show less</></></><.lb-exst.lb-exst-changed>changed</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L1:j><.lb-tk-c.lb-tk-json>{\n  "status": "ok",\n  "items": []\n}</><.lb-more>Show less</></></><.lb-exst.lb-exst-changed>changed</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-a>● 1</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-a>● 1</></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/json</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet.lb-rex.lb-rex-changed.lb-rex-f.lb-rex-h.lb-rex-l role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Example changed" data-hint="Example changed" style="--s:var(--ex-chg-fg,var(--faint))">~</><.lb-c.lb-exstk style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-exsw><.lb-exside.lb-exside-b><.lb-exside-l>before</><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L1:j><.lb-tk-c.lb-tk-json>{\n  "status": "ok"\n}</><.lb-more>Show less</></></></><.lb-exside.lb-exside-a><.lb-exside-l>after</><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-clamp.lb-jc.lb-open role=button tabindex=0 aria-expanded=true data-act=more data-key=L1:j><.lb-tk-c.lb-tk-json>{\n  "status": "ok",\n  "items": []\n}</><.lb-more>Show less</></></></></><.lb-exst.lb-exst-changed>changed</></></>
+
+### edge-cases-changes-content-edge-cases--case-10
+<div.sb-case.wide>
+ <div.sb-head><b>Responses as segments, with markers</><>The same strip for responses: changed, added and removed statuses at a glance.</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swi role=tab title="400 Bad Request" aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-label>400</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="404 Not Found" aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-label>404</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title="202 Accepted" aria-selected=false data-act=pick data-i=3 data-key=rs:L0><.lb-label>202</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=3 data-key=rs:L0><.lb-ck></><.lb-label>202 Accepted</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-ck></><.lb-label>400 Bad Request</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-ck></><.lb-label>404 Not Found</><.lb-mk.lb-sev-u></></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swi role=tab title="400 Bad Request" aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-label>400</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="404 Not Found" aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-label>404</><.lb-mk.lb-sev-u></></><.lb-add.lb-swi role=tab title="503 Service Unavailable" aria-selected=false data-act=pick data-i=4 data-key=rs:L0><.lb-label>503</><.lb-mk.lb-mk-add>+</></><.lb-add.lb-swi role=tab title="504 Gateway Timeout" aria-selected=false data-act=pick data-i=5 data-key=rs:L0><.lb-label>504</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=4 data-key=rs:L0><.lb-ck></><.lb-label>503 Service Unavailable</><.lb-mk.lb-mk-add>+</></><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=5 data-key=rs:L0><.lb-ck></><.lb-label>504 Gateway Timeout</><.lb-mk.lb-mk-add>+</></><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-ck></><.lb-label>400 Bad Request</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-ck></><.lb-label>404 Not Found</><.lb-mk.lb-sev-u></></></></></></>
+         <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>Order found</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>Order found</></></>
+         <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Order</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>description</><.lb-del.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>description</><.lb-ins.lb-tk-t>any value</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-b>● 1</></><.lb-swi role=tab title="400 Bad Request" aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-label>400</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="404 Not Found" aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-label>404</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title="202 Accepted" aria-selected=false data-act=pick data-i=3 data-key=rs:L0><.lb-label>202</><.lb-mk.lb-mk-rem>−</></><.lb-add.lb-swi role=tab title="503 Service Unavailable" aria-selected=false data-act=pick data-i=4 data-key=rs:L0><.lb-label>503</><.lb-mk.lb-mk-add>+</></><.lb-add.lb-swi role=tab title="504 Gateway Timeout" aria-selected=false data-act=pick data-i=5 data-key=rs:L0><.lb-label>504</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 1</></><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=4 data-key=rs:L0><.lb-ck></><.lb-label>503 Service Unavailable</><.lb-mk.lb-mk-add>+</></><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=5 data-key=rs:L0><.lb-ck></><.lb-label>504 Gateway Timeout</><.lb-mk.lb-mk-add>+</></><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=3 data-key=rs:L0><.lb-ck></><.lb-label>202 Accepted</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-ck></><.lb-label>400 Bad Request</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=rs:L0><.lb-ck></><.lb-label>404 Not Found</><.lb-mk.lb-sev-u></></></></></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>Order found</></></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>description</><.lb-del.lb-tk-t>string</><.lb-ins.lb-tk-t>any value</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>

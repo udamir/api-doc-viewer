@@ -1,0 +1,301 @@
+{
+ "family": "asyncapi",
+ "version": "3.0",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "AsyncAPI 3.0.0 in one small document: operations separate from channels with send and receive, channel addresses with parameters (enum, default, examples, location) and a null address, a channel messages map, operations listing a subset of messages or none, request / reply with a reply address and a reply by $ref from components, operation and message traits, correlationId, servers with host / protocol / pathname / variables / security by $ref, an inline security scheme with scopes, tags and externalDocs by $ref, Kafka / AMQP / MQTT bindings, and payloads as Multi Format Schema Objects in Avro, OpenAPI 3.0, RAML and JSON Schema draft-07. The Protobuf schema format is in its own document (protobuf-payload), because the engine cannot read a YAML document that embeds one.",
+ "covers": [
+  "operations",
+  "action send",
+  "action receive",
+  "channel address",
+  "channel address null",
+  "channel parameters (enum, default, examples, location)",
+  "channel messages",
+  "operation messages subset",
+  "operation without messages",
+  "reply",
+  "reply address",
+  "reply channel",
+  "reply messages",
+  "components.replies",
+  "components.replyAddresses",
+  "operation traits",
+  "message traits",
+  "correlationId",
+  "servers host, protocol, pathname",
+  "server variables",
+  "server security ($ref)",
+  "security scopes",
+  "components.tags",
+  "components.externalDocs",
+  "bindings (kafka, amqp, mqtt)",
+  "Multi Format Schema Object",
+  "schemaFormat Avro",
+  "schemaFormat OpenAPI 3.0",
+  "schemaFormat RAML",
+  "schemaFormat JSON Schema draft-07",
+  "message examples",
+  "title / summary / description"
+ ],
+ "labels": null,
+ "entries": 15,
+ "docs": [
+  {
+   "title": "RECEIVE users/{userId}/signedup",
+   "note": "On user signed up",
+   "dsl": "=_0 m:RECEIVE | n:users/{userId}/signedup\n=_1 h:Title | x:On user signed up\n=_1 h:Summary | x:Welcome the new user\n=_1 q:Sends the welcome e-mail. **Idempotent** by `userId`.\n=_1 h:Operation | c:onUserSignedUp\n=_1 h:Channel | c:userSignedUp | t:User signed up\n=_2 q:One event per new account\n=_2 q:Emitted after the e-mail address is confirmed.\n=_2 h:Tags | e:accounts\n=_1 h:Tags | e:accounts\n=_1 h:Server | c:{region}.broker.example.com:{port}/ | o:Kafka 3.6 over TLS | x:SASL / SCRAM-SHA-512\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_1 h:Docs | c:https://example.com/docs/welcome\nS_0 Channel parameters :: 1 parameter\n=_0 n:userId | t:string | P:Required\n=_1 q:The account id.\n=_1 h:Allowed | e:u-1 | e:u-2\n=_1 h:Default | c:u-1\n=_1 h:Examples | c:u-1\n=_1 h:Taken from | c:payload.userId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:welcome-mailer\n=_0 h:Client id | c:shop | o:from trait kafkaConsumer\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:users.signedup\n=_0 h:Partitions | c:6\n=_0 h:Replicas | c:3\nS_0 Message · User signed up :: application/json\n=_0 q:A new account\n=_0 h:Name | c:UserSignedUp\n=_0 h:Tags | e:accounts\n=_0 z:example | h:Example | x:minimal — Only the required fields\n=_1 z:example | h:Payload | c:{\"userId\":\"u-1\",\"email\":\"ada@example.com\"}\n=_0 t:Payload | l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_0 t:Headers\n=_1 n:traceparent | t:string\n=_0 t:Kafka bindings\n=_1 e:key | t:string",
+   "source": "action: receive\nchannel:\n  $ref: \"#/channels/userSignedUp\"\ntitle: On user signed up\nsummary: Welcome the new user\ndescription: Sends the welcome e-mail. **Idempotent** by `userId`.\nsecurity:\n  - $ref: \"#/components/securitySchemes/scram\"\ntags:\n  - name: accounts\nexternalDocs:\n  url: https://example.com/docs/welcome\ntraits:\n  - $ref: \"#/components/operationTraits/kafkaConsumer\"\nbindings:\n  kafka:\n    groupId:\n      type: string\n      enum:\n        - welcome-mailer\n    bindingVersion: 0.5.0\nmessages:\n  - $ref: \"#/channels/userSignedUp/messages/UserSignedUp\""
+  },
+  {
+   "title": "SEND orders.requests",
+   "note": "Place an order and wait for the answer",
+   "dsl": "=_0 m:SEND | n:orders.requests\n=_1 h:Summary | x:Place an order and wait for the answer\n=_1 h:Operation | c:placeOrder\n=_1 h:Channel | c:orderRequests\n=_1 h:Server | c:rabbit.example.com:5671/shop | o:AMQP over TLS | x:OAuth 2 with | c:orders:write\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:queue\n=_0 h:Queue | c:orders.requests | x:durable, not exclusive\nS_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 t:Message one of\nT=1 *OrderAccepted | OrderRejected\n[ 0\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>\n]\n[ 1\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked\n]",
+   "source": "action: send\nchannel:\n  $ref: \"#/channels/orderRequests\"\nsummary: Place an order and wait for the answer\nmessages:\n  - $ref: \"#/channels/orderRequests/messages/PlaceOrder\"\nreply:\n  address:\n    description: The reply queue named by the client.\n    location: $message.header#/replyTo\n  channel:\n    $ref: \"#/channels/orderReplies\"\n  messages:\n    - $ref: \"#/channels/orderReplies/messages/OrderAccepted\"\n    - $ref: \"#/channels/orderReplies/messages/OrderRejected\""
+  },
+  {
+   "title": "RECEIVE orders.requests",
+   "note": "Accept or reject an order",
+   "dsl": "=_0 m:RECEIVE | n:orders.requests\n=_1 h:Summary | x:Accept or reject an order\n=_1 h:Operation | c:handleOrder\n=_1 h:Channel | c:orderRequests\n=_1 h:Server | c:rabbit.example.com:5671/shop | o:AMQP over TLS | x:OAuth 2 with | c:orders:write\n=_1 h:Access | x:OAuth 2 with | c:orders:write\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:queue\n=_0 h:Queue | c:orders.requests | x:durable, not exclusive\nS_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 t:Message one of\nT=1 *OrderAccepted | OrderRejected\n[ 0\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>\n]\n[ 1\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked\n]",
+   "source": "action: receive\nchannel:\n  $ref: \"#/channels/orderRequests\"\nsummary: Accept or reject an order\nsecurity:\n  - type: oauth2\n    flows:\n      clientCredentials:\n        tokenUrl: https://auth.example.com/token\n        availableScopes:\n          orders:write: Place and answer orders\n    scopes:\n      - orders:write\nreply:\n  $ref: \"#/components/replies/orderReply\""
+  },
+  {
+   "title": "SEND sensors/{sensorId}/readings",
+   "note": "Publish a sensor reading",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\n=_1 h:Server | c:mqtt.example.com | o:MQTT over TLS\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\n=_1 h:Examples | c:s-001\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:1\n=_0 h:Retain | c:false\nS_0 Messages :: one of 3\nT=0 *ReadingAvro | ReadingOpenApi | ReadingRaml\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required\n]\n[ 1\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null\n]\n[ 2\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}\n]",
+   "source": "action: send\nchannel:\n  $ref: \"#/channels/readings\"\nsummary: Publish a sensor reading\nbindings:\n  mqtt:\n    qos: 1\n    retain: false\n    bindingVersion: 0.2.0\nmessages:\n  - $ref: \"#/channels/readings/messages/ReadingAvro\"\n  - $ref: \"#/channels/readings/messages/ReadingOpenApi\"\n  - $ref: \"#/channels/readings/messages/ReadingRaml\""
+  },
+  {
+   "title": "RECEIVE sensors/{sensorId}/readings",
+   "note": "Every reading, whatever its format (no messages listed)",
+   "dsl": "=_0 m:RECEIVE | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Every reading, whatever its format (no messages listed)\n=_1 h:Operation | c:auditReadings\n=_1 h:Channel | c:readings\n=_1 h:Server | c:mqtt.example.com | o:MQTT over TLS\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\n=_1 h:Examples | c:s-001\nS_0 Messages :: one of 3\nT=0 *ReadingAvro | ReadingOpenApi | ReadingRaml\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required\n]\n[ 1\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null\n]\n[ 2\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}\n]",
+   "source": "action: receive\nchannel:\n  $ref: \"#/channels/readings\"\nsummary: Every reading, whatever its format (no messages listed)"
+  },
+  {
+   "title": "API Shop",
+   "note": "4.0.0",
+   "dsl": "S_0 Info :: Shop · 4.0.0\n=_0 q:Accounts, orders with request / reply, and sensor readings in several schema languages.\n=_0 h:Document id | c:urn:com:example:shop\n=_0 h:Contact | x:Shop platform | c:platform@example.com\n=_0 h:License | x:Apache 2.0 | c:https://www.apache.org/licenses/LICENSE-2.0\n=_0 h:Terms | c:https://example.com/terms\n=_0 h:Tags | e:accounts\n=_0 h:Content type | c:application/json | o:messages without their own\nS_0 Servers :: 3 servers\n=_0 z:entity | n:production | c:{region}.broker.example.com:{port}/ | o:Kafka 3.6 over TLS\n=_1 t:Production\n=_1 q:SASL over TLS.\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_1 n:region | t:string | P:Required\n=_2 h:Allowed | e:eu | e:us\n=_2 h:Default | c:eu\n=_1 n:port | t:string | P:Required\n=_1 h:Schema registry | c:https://registry.example.com | o:Kafka\n=_0 z:entity | n:rabbit | c:rabbit.example.com:5671/shop | o:AMQP over TLS\n=_1 h:Access | x:OAuth 2 with | c:orders:write\nS_0 Security :: 4 schemes\n=_0 z:entity | n:scram | x:SASL / SCRAM-SHA-512\n=_1 q:SASL/SCRAM-SHA-512\n=_0 z:entity | n:oauth | x:OAuth 2 with | c:orders:write\n=_1 h:Client credentials flow\n=_2 h:Token URL | c:https://auth.example.com/token\n=_2 h:Scopes | c:orders:write | c:orders:read\n=_0 z:entity | n:openId | x:OpenID Connect with | c:openid\n=_1 h:Discovery | c:https://auth.example.com/.well-known/openid-configuration\n=_0 z:entity | n:cert | x:client certificate (X.509)",
+   "source": "title: Shop\nversion: 4.0.0\ndescription: Accounts, orders with request / reply, and sensor readings in several schema languages.\ntermsOfService: https://example.com/terms\ncontact:\n  name: Shop platform\n  email: platform@example.com\nlicense:\n  name: Apache 2.0\n  url: https://www.apache.org/licenses/LICENSE-2.0\ntags:\n  - $ref: \"#/components/tags/orders\"\n  - name: accounts\nexternalDocs:\n  $ref: \"#/components/externalDocs/handbook\"",
+   "stack": [
+    {
+     "id": "op:onUserSignedUp",
+     "kind": "async-operation",
+     "title": "On user signed up",
+     "subtitle": "users/{userId}/signedup",
+     "badge": {
+      "text": "RECEIVE",
+      "tone": "method",
+      "token": "receive"
+     },
+     "heading": "Operations",
+     "dsl": "=_0 m:RECEIVE | n:users/{userId}/signedup\n=_1 h:Title | x:On user signed up\n=_1 h:Summary | x:Welcome the new user\n=_1 q:Sends the welcome e-mail. **Idempotent** by `userId`.\n=_1 h:Operation | c:onUserSignedUp\n=_1 h:Channel | c:userSignedUp | t:User signed up\n=_2 q:One event per new account\n=_2 q:Emitted after the e-mail address is confirmed.\n=_2 h:Tags | e:accounts\n=_1 h:Tags | e:accounts\n=_1 h:Server | c:{region}.broker.example.com:{port}/ | o:Kafka 3.6 over TLS | x:SASL / SCRAM-SHA-512\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_1 h:Docs | c:https://example.com/docs/welcome\nS_0 Channel parameters :: 1 parameter\n=_0 n:userId | t:string | P:Required\n=_1 q:The account id.\n=_1 h:Allowed | e:u-1 | e:u-2\n=_1 h:Default | c:u-1\n=_1 h:Examples | c:u-1\n=_1 h:Taken from | c:payload.userId\nS_0 Kafka :: operation settings\n=_0 h:Consumer group | c:welcome-mailer\n=_0 h:Client id | c:shop | o:from trait kafkaConsumer\nS_0 Kafka :: channel settings\n=_0 h:Topic | c:users.signedup\n=_0 h:Partitions | c:6\n=_0 h:Replicas | c:3\nS_0 Message · User signed up :: application/json\n=_0 q:A new account\n=_0 h:Name | c:UserSignedUp\n=_0 h:Tags | e:accounts\n=_0 z:example | h:Example | x:minimal — Only the required fields\n=_1 z:example | h:Payload | c:{\"userId\":\"u-1\",\"email\":\"ada@example.com\"}\n=_0 t:Payload | l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_0 t:Headers\n=_1 n:traceparent | t:string\n=_0 t:Kafka bindings\n=_1 e:key | t:string"
+    },
+    {
+     "id": "op:placeOrder",
+     "kind": "async-operation",
+     "title": "Place an order and wait for the answer",
+     "subtitle": "orders.requests",
+     "badge": {
+      "text": "SEND",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:orders.requests\n=_1 h:Summary | x:Place an order and wait for the answer\n=_1 h:Operation | c:placeOrder\n=_1 h:Channel | c:orderRequests\n=_1 h:Server | c:rabbit.example.com:5671/shop | o:AMQP over TLS | x:OAuth 2 with | c:orders:write\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:queue\n=_0 h:Queue | c:orders.requests | x:durable, not exclusive\nS_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 t:Message one of\nT=1 *OrderAccepted | OrderRejected\n[ 0\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>\n]\n[ 1\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked\n]"
+    },
+    {
+     "id": "op:handleOrder",
+     "kind": "async-operation",
+     "title": "Accept or reject an order",
+     "subtitle": "orders.requests",
+     "badge": {
+      "text": "RECEIVE",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:orders.requests\n=_1 h:Summary | x:Accept or reject an order\n=_1 h:Operation | c:handleOrder\n=_1 h:Channel | c:orderRequests\n=_1 h:Server | c:rabbit.example.com:5671/shop | o:AMQP over TLS | x:OAuth 2 with | c:orders:write\n=_1 h:Access | x:OAuth 2 with | c:orders:write\nS_0 AMQP :: channel settings\n=_0 h:Kind | c:queue\n=_0 h:Queue | c:orders.requests | x:durable, not exclusive\nS_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 t:Message one of\nT=1 *OrderAccepted | OrderRejected\n[ 0\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>\n]\n[ 1\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked\n]"
+    },
+    {
+     "id": "op:sendReading",
+     "kind": "async-operation",
+     "title": "Publish a sensor reading",
+     "subtitle": "sensors/{sensorId}/readings",
+     "badge": {
+      "text": "SEND",
+      "tone": "method",
+      "token": "send"
+     },
+     "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\n=_1 h:Server | c:mqtt.example.com | o:MQTT over TLS\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\n=_1 h:Examples | c:s-001\nS_0 MQTT :: operation settings\n=_0 h:Delivery | c:1\n=_0 h:Retain | c:false\nS_0 Messages :: one of 3\nT=0 *ReadingAvro | ReadingOpenApi | ReadingRaml\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required\n]\n[ 1\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null\n]\n[ 2\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}\n]"
+    },
+    {
+     "id": "op:auditReadings",
+     "kind": "async-operation",
+     "title": "Every reading, whatever its format (no messages listed)",
+     "subtitle": "sensors/{sensorId}/readings",
+     "badge": {
+      "text": "RECEIVE",
+      "tone": "method",
+      "token": "receive"
+     },
+     "dsl": "=_0 m:RECEIVE | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Every reading, whatever its format (no messages listed)\n=_1 h:Operation | c:auditReadings\n=_1 h:Channel | c:readings\n=_1 h:Server | c:mqtt.example.com | o:MQTT over TLS\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\n=_1 h:Examples | c:s-001\nS_0 Messages :: one of 3\nT=0 *ReadingAvro | ReadingOpenApi | ReadingRaml\n[ 0\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required\n]\n[ 1\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null\n]\n[ 2\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}\n]"
+    },
+    {
+     "id": "message:UserSignedUp",
+     "kind": "message",
+     "title": "UserSignedUp",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "S_0 Message · User signed up :: application/json\n=_0 q:A new account\n=_0 h:Name | c:UserSignedUp\n=_0 h:Tags | e:accounts\n=_0 z:example | h:Example | x:minimal — Only the required fields\n=_1 z:example | h:Payload | c:{\"userId\":\"u-1\",\"email\":\"ada@example.com\"}\n=_0 t:Payload | l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_0 t:Headers\n=_1 n:traceparent | t:string\n=_0 t:Kafka bindings\n=_1 e:key | t:string"
+    },
+    {
+     "id": "message:PlaceOrder",
+     "kind": "message",
+     "title": "PlaceOrder",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders"
+    },
+    {
+     "id": "message:OrderAccepted",
+     "kind": "message",
+     "title": "OrderAccepted",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · OrderAccepted :: application/json\n=_0 o:document default\n=_0 h:Matched by | c:headers.requestId\n=_1 q:Same value in the request and its reply.\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"eta\":\"2024-01-15\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>"
+    },
+    {
+     "id": "message:OrderRejected",
+     "kind": "message",
+     "title": "OrderRejected",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · OrderRejected :: application/json\n=_0 o:document default\n=_0 h:Matched by | c:headers.requestId\n=_1 q:Same value in the request and its reply.\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"reason\":\"out-of-stock\"}\n=_0 t:Payload\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked"
+    },
+    {
+     "id": "message:ReadingAvro",
+     "kind": "message",
+     "title": "ReadingAvro",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · ReadingAvro :: application/vnd.apache.avro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required"
+    },
+    {
+     "id": "message:ReadingOpenApi",
+     "kind": "message",
+     "title": "ReadingOpenApi",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · ReadingOpenApi :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null"
+    },
+    {
+     "id": "message:ReadingRaml",
+     "kind": "message",
+     "title": "ReadingRaml",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "S_0 Message · ReadingRaml :: application/json\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}"
+    },
+    {
+     "id": "schema:User",
+     "kind": "schema",
+     "title": "User",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer"
+    },
+    {
+     "id": "schema:Referrer",
+     "kind": "schema",
+     "title": "Referrer",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF"
+    }
+   ]
+  },
+  {
+   "title": "MSG UserSignedUp",
+   "note": "",
+   "dsl": "S_0 Message · User signed up :: application/json\n=_0 q:A new account\n=_0 h:Name | c:UserSignedUp\n=_0 h:Tags | e:accounts\n=_0 z:example | h:Example | x:minimal — Only the required fields\n=_1 z:example | h:Payload | c:{\"userId\":\"u-1\",\"email\":\"ada@example.com\"}\n=_0 t:Payload | l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_0 t:Headers\n=_1 n:traceparent | t:string\n=_0 t:Kafka bindings\n=_1 e:key | t:string",
+   "source": "name: UserSignedUp\ntitle: User signed up\nsummary: A new account\ncontentType: application/json\ntags:\n  - name: accounts\nheaders:\n  type: object\n  properties:\n    traceparent:\n      type: string\npayload:\n  $ref: \"#/components/schemas/User\"\nbindings:\n  kafka:\n    key:\n      type: string\n    bindingVersion: 0.5.0\nexamples:\n  - name: minimal\n    summary: Only the required fields\n    payload:\n      userId: u-1\n      email: ada@example.com"
+  },
+  {
+   "title": "MSG PlaceOrder",
+   "note": "",
+   "dsl": "S_0 Message · PlaceOrder :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | c:{\"requestId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"replyTo\":\"string\"}\n=_1 z:example | h:Payload | c:{\"sku\":\"string\",\"quantity\":1}\n=_0 t:Payload\n=_1 n:sku | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1\n=_2 h:Default | c:1\n=_0 t:Headers\n=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders\n=_1 n:replyTo | t:string | o:from trait requestHeaders",
+   "source": "name: PlaceOrder\ntraits:\n  - $ref: \"#/components/messageTraits/requestHeaders\"\npayload:\n  type: object\n  required:\n    - sku\n    - quantity\n  properties:\n    sku:\n      type: string\n    quantity:\n      type: integer\n      minimum: 1\n      default: 1"
+  },
+  {
+   "title": "MSG OrderAccepted",
+   "note": "",
+   "dsl": "S_0 Message · OrderAccepted :: application/json\n=_0 o:document default\n=_0 h:Matched by | c:headers.requestId\n=_1 q:Same value in the request and its reply.\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"eta\":\"2024-01-15\"}\n=_0 t:Payload\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>",
+   "source": "name: OrderAccepted\ncorrelationId:\n  $ref: \"#/components/correlationIds/byRequestId\"\npayload:\n  type: object\n  properties:\n    orderId:\n      type: string\n      format: uuid\n    eta:\n      type: string\n      format: date"
+  },
+  {
+   "title": "MSG OrderRejected",
+   "note": "",
+   "dsl": "S_0 Message · OrderRejected :: application/json\n=_0 o:document default\n=_0 h:Matched by | c:headers.requestId\n=_1 q:Same value in the request and its reply.\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"reason\":\"out-of-stock\"}\n=_0 t:Payload\n=_1 n:reason | t:string\n=_2 h:Allowed | e:out-of-stock | e:blocked",
+   "source": "name: OrderRejected\ncorrelationId:\n  $ref: \"#/components/correlationIds/byRequestId\"\npayload:\n  type: object\n  properties:\n    reason:\n      type: string\n      enum:\n        - out-of-stock\n        - blocked"
+  },
+  {
+   "title": "MSG ReadingAvro",
+   "note": "",
+   "dsl": "S_0 Message · ReadingAvro :: application/vnd.apache.avro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0,\"at\":0}\n=_0 t:Payload | c:Avro 1.9.0 | l:Reading\n=_1 n:sensorId | t:string | P:Required\n=_1 n:celsius | t:number <double precision> | P:Required\n=_1 n:at | t:integer <date and time> | P:Required",
+   "source": "name: ReadingAvro\ncontentType: application/vnd.apache.avro\npayload:\n  schemaFormat: application/vnd.apache.avro;version=1.9.0\n  schema:\n    type: record\n    name: Reading\n    namespace: com.example.sensors\n    fields:\n      - name: sensorId\n        type: string\n      - name: celsius\n        type: double\n      - name: at\n        type:\n          type: long\n          logicalType: timestamp-millis"
+  },
+  {
+   "title": "MSG ReadingOpenApi",
+   "note": "",
+   "dsl": "S_0 Message · ReadingOpenApi :: application/json\n=_0 o:document default\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"celsius\":0}\n=_0 t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null",
+   "source": "name: ReadingOpenApi\npayload:\n  schemaFormat: application/vnd.oai.openapi+json;version=3.0.0\n  schema:\n    type: object\n    properties:\n      celsius:\n        type: number\n        nullable: true"
+  },
+  {
+   "title": "MSG ReadingRaml",
+   "note": "",
+   "dsl": "S_0 Message · ReadingRaml :: application/json\n=_0 o:document default\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"celsius\":\"number\"}}",
+   "source": "name: ReadingRaml\npayload:\n  schemaFormat: application/raml+yaml;version=1.0\n  schema:\n    type: object\n    properties:\n      celsius: number"
+  },
+  {
+   "title": "SCHEMA User",
+   "note": "",
+   "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer",
+   "source": "type: object\nrequired:\n  - userId\n  - email\nproperties:\n  userId:\n    type: string\n  email:\n    type: string\n    format: email\n  plan:\n    type: string\n    enum:\n      - free\n      - pro\n    default: free\n  referrer:\n    $ref: \"#/components/schemas/Referrer\""
+  },
+  {
+   "title": "SCHEMA Referrer",
+   "note": "",
+   "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF",
+   "source": "schemaFormat: application/schema+json;version=draft-07\nschema:\n  type: object\n  properties:\n    code:\n      type: string\n      pattern: ^[A-Z0-9]{6}$"
+  }
+ ],
+ "changes": [],
+ "format": "AsyncAPI"
+}

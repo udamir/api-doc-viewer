@@ -1,0 +1,176 @@
+### e2e-asyncapi-3-0-protobuf-payload-changes--entry-01
+<div.sb-case.wide>
+ <div.sb-head><b>SEND sensors/{sensorId}/readings</><>Publish a sensor reading · changed · 1 unclassified</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/readings</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/readings</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Publish a sensor reading</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Publish a sensor reading</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendReading</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendReading</></></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>readings</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>readings</></></></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L7 data-key=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-ins.lb-tk-t>number <double precision></></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/readings</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Publish a sensor reading</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendReading</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>readings</></></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L7 data-key=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></><.lb-ins.lb-tk-t>number <double precision></></></>
+
+### e2e-asyncapi-3-0-protobuf-payload-changes--entry-02
+<div.sb-case.wide>
+ <div.sb-head><b>SEND sensors/{sensorId}/alerts</><>Raise an alert · changed · 1 unclassified</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/alerts</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/alerts</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Raise an alert</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Raise an alert</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendAlert</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendAlert</></></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>alerts</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>alerts</></></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:40px;--d:2"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Alerts a sensor raises when a reading is out of range.</></></><.lb-c.lb-ca style="padding-left:40px;--d:2"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Alerts a sensor raises when a reading is out of range.</></></></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-ins.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g aria-label="Added · unclassified" data-hint="Added · unclassified" style="--s:var(--sev-u)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/alerts</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Raise an alert</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendAlert</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>alerts</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:40px;--d:2"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Alerts a sensor raises when a reading is out of range.</></></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</><.lb-tk-o>1 parameter</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-ins.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r-add.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g aria-label="Added · unclassified" data-hint="Added · unclassified" style="--s:var(--sev-u)">+</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+
+### e2e-asyncapi-3-0-protobuf-payload-changes--entry-03
+<div.sb-case.wide>
+ <div.sb-head><b>API Sensor readings in Protobuf</><>unchanged</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rh>Info</><.lb-tk-o>Sensor readings in Protobuf · 1.0.0</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rh>Info</><.lb-tk-o>Sensor readings in Protobuf · 1.0.0</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Info</><.lb-tk-o>Sensor readings in Protobuf · 1.0.0</></></>
+
+### e2e-asyncapi-3-0-protobuf-payload-changes--entry-04
+<div.sb-case.wide>
+ <div.sb-head><b>MSG ReadingProto</><>changed · 1 unclassified</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-ins.lb-tk-t>number <double precision></></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></><.lb-ins.lb-tk-t>number <double precision></></></>
+
+### e2e-asyncapi-3-0-protobuf-payload-changes--entry-05
+<div.sb-case.wide>
+ <div.sb-head><b>MSG AlertProto</><>changed · 1 unclassified</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-pane role=tree>
+         <div.lb-cols><></><>Before</><>After</></>
+         <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-ins.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="Added · unclassified" data-hint="Added · unclassified" style="--s:var(--sev-u)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-inl.lb-pane role=tree>
+         <div.lb-cols.lb-cols1><></><>Inline changes</></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-ins.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r-add.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="Added · unclassified" data-hint="Added · unclassified" style="--s:var(--sev-u)">+</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>

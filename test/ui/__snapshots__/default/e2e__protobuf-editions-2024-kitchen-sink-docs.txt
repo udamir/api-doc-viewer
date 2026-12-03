@@ -1,0 +1,373 @@
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-01
+<div.sb-case>
+ <div.sb-head><b>RPC GetVideo</><>(GetVideoRequest) → Video</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Videos.GetVideo</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>GetVideoRequest</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</><.lb-tk-o>Video</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-o>on the wire</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L6 data-key=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n.lb-tk-par>length</><.lb-tk-l>Duration</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>millis</><.lb-tk-t>integer <64-bit></><.lb-tk-o>string in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#4</><.lb-tk-n>codec</><.lb-tk-l>Codec</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>CODEC_UNSPECIFIED</><.lb-tk-e>CODEC_H264</><.lb-tk-e>CODEC_AV1</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#5</><.lb-tk-n.lb-tk-par>ref</><.lb-tk-l>Visible</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L12><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#6</><.lb-tk-n>uploader_email</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>(redact)</><.lb-vals><.lb-tk-c>email</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L14><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#7</><.lb-tk-n>description</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L16><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#8</><.lb-tk-n>tags</><.lb-tk-t>array[string]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L17><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#9</><.lb-tk-n>views</><.lb-tk-t>integer <32-bit></></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-02
+<div.sb-case>
+ <div.sb-head><b>RPC StreamVideo</><>(GetVideoRequest) → stream Video</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Videos.StreamVideo</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>GetVideoRequest</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</><.lb-tk-o>a stream of Video</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-o>on the wire</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L6 data-key=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n.lb-tk-par>length</><.lb-tk-l>Duration</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>millis</><.lb-tk-t>integer <64-bit></><.lb-tk-o>string in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#4</><.lb-tk-n>codec</><.lb-tk-l>Codec</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>CODEC_UNSPECIFIED</><.lb-tk-e>CODEC_H264</><.lb-tk-e>CODEC_AV1</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#5</><.lb-tk-n.lb-tk-par>ref</><.lb-tk-l>Visible</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L12><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#6</><.lb-tk-n>uploader_email</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>(redact)</><.lb-vals><.lb-tk-c>email</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L14><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#7</><.lb-tk-n>description</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L16><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#8</><.lb-tk-n>tags</><.lb-tk-t>array[string]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L17><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#9</><.lb-tk-n>views</><.lb-tk-t>integer <32-bit></></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-03
+<div.sb-case>
+ <div.sb-head><b>FILE annotations.proto</><>media.annotations</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>annotations.proto</><.lb-tk-t>edition 2024</><.lb-tk-c>media.annotations</></></>
+   <div.av-root.sb-stack-host data-theme=light>
+    <div.av-stk.av-stk-auto>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Entries>
+       <div.lb-ly>
+        <div.av-stack-list>
+         <div.av-stk-w data-i=0>
+          <h3.av-stk-g>Extensions</>
+          <section.av-stk-i data-id="extend:annotations.proto|media.annotations|google.protobuf.FieldOptions">
+           <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-extensions>EXT</><.av-stk-main>FieldOptions</><.av-stk-sub>extend google.protobuf.FieldOptions in media.annotations</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=1>
+          <section.av-stk-i data-id="extend:annotations.proto|media.annotations|google.protobuf.MessageOptions">
+           <button.av-stk-h type=button aria-expanded=false data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-extensions>EXT</><.av-stk-main>MessageOptions</><.av-stk-sub>extend google.protobuf.MessageOptions in media.annotations</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-04
+<div.sb-case>
+ <div.sb-head><b>FILE types.proto</><>media.types</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>types.proto</><.lb-tk-t>edition 2024</><.lb-tk-c>media.types</></></>
+   <div.av-root.sb-stack-host data-theme=light>
+    <div.av-stk.av-stk-auto>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Entries>
+       <div.lb-ly>
+        <div.av-stack-list>
+         <div.av-stk-w data-i=0>
+          <h3.av-stk-g>Messages</>
+          <section.av-stk-i data-id=messages:media.types.Duration>
+           <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Duration</><.av-stk-sub>media.types.Duration</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=1>
+          <section.av-stk-i data-id=messages:media.types.Cache>
+           <button.av-stk-h type=button aria-expanded=false data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Cache</><.av-stk-sub>media.types.Cache</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=2>
+          <section.av-stk-i data-id=messages:media.types.Holder>
+           <button.av-stk-h type=button aria-expanded=false data-i=2><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Holder</><.av-stk-sub>media.types.Holder</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=3>
+          <section.av-stk-i data-id=messages:media.types.Holder.Visible>
+           <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Visible</><.av-stk-sub>media.types.Holder.Visible</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=4>
+          <section.av-stk-i data-id=messages:media.types.Holder.Hidden>
+           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Hidden</><.av-stk-sub>media.types.Holder.Hidden</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=5>
+          <h3.av-stk-g>Enums</>
+          <section.av-stk-i data-id=enums:media.types.Codec>
+           <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-enums>ENUM</><.av-stk-main>Codec</><.av-stk-sub>media.types.Codec</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-05
+<div.sb-case>
+ <div.sb-head><b>FILE media.proto</><>media.v1</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>media.proto</><.lb-tk-t>edition 2024</><.lb-tk-c>media.v1</></></>
+   <div.av-root.sb-stack-host data-theme=light>
+    <div.av-stk.av-stk-auto>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Entries>
+       <div.lb-ly>
+        <div.av-stack-list>
+         <div.av-stk-w data-i=0>
+          <h3.av-stk-g>Service Videos</>
+          <section.av-stk-i data-id=rpc:media.v1.Videos/GetVideo>
+           <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-rpc>RPC</><.av-stk-main>GetVideo</><.av-stk-sub>(GetVideoRequest) → Video</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=1>
+          <section.av-stk-i data-id=rpc:media.v1.Videos/StreamVideo>
+           <button.av-stk-h type=button aria-expanded=false data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-rpc>RPC</><.av-stk-main>StreamVideo</><.av-stk-sub>(GetVideoRequest) → stream Video</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=2>
+          <h3.av-stk-g>Messages</>
+          <section.av-stk-i data-id=messages:media.v1.Video>
+           <button.av-stk-h type=button aria-expanded=false data-i=2><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Video</><.av-stk-sub>media.v1.Video</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=3>
+          <section.av-stk-i data-id=messages:media.v1.Thumbnail>
+           <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>Thumbnail</><.av-stk-sub>media.v1.Thumbnail</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=4>
+          <section.av-stk-i data-id=messages:media.v1.GetVideoRequest>
+           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-messages>MSG</><.av-stk-main>GetVideoRequest</><.av-stk-sub>media.v1.GetVideoRequest</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+         <div.av-stk-w data-i=5>
+          <h3.av-stk-g>Enums</>
+          <section.av-stk-i data-id=enums:media.v1.Visibility>
+           <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-enums>ENUM</><.av-stk-main>Visibility</><.av-stk-sub>media.v1.Visibility</><.av-stk-prob.lb-theme data-theme=light></></>
+           <div.av-stk-b hidden></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-06
+<div.sb-case>
+ <div.sb-head><b>MSG Duration</><>media.types.Duration</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Duration</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Explicitly exported: importable from other files.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>millis</><.lb-tk-t>integer <64-bit></><.lb-tk-o>string in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-07
+<div.sb-case>
+ <div.sb-head><b>MSG Cache</><>media.types.Cache</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Cache</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>local</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Local: usable only inside this file.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>key</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-08
+<div.sb-case>
+ <div.sb-head><b>MSG Holder</><>media.types.Holder</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Holder</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n.lb-tk-par>cache</><.lb-tk-l>Cache</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>key</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>hidden</><.lb-tk-l>Hidden</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-09
+<div.sb-case>
+ <div.sb-head><b>MSG Visible</><>media.types.Holder.Visible</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Visible</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Nested and marked export, so other files may use it despite the default.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-10
+<div.sb-case>
+ <div.sb-head><b>MSG Hidden</><>media.types.Holder.Hidden</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Hidden</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>local</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-11
+<div.sb-case>
+ <div.sb-head><b>MSG Video</><>media.v1.Video</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Video</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A video. Exported, because the file default is LOCAL_ALL.</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L16><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Reserved</><.lb-vals><.lb-tk-c>20</><.lb-tk-c>draft_title</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>(owner_team)</><.lb-vals><.lb-tk-c>video-platform</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-o>on the wire</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>title</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n.lb-tk-par>length</><.lb-tk-l>Duration</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L5><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>millis</><.lb-tk-t>integer <64-bit></><.lb-tk-o>string in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#4</><.lb-tk-n>codec</><.lb-tk-l>Codec</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>CODEC_UNSPECIFIED</><.lb-tk-e>CODEC_H264</><.lb-tk-e>CODEC_AV1</></></></>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#5</><.lb-tk-n.lb-tk-par>ref</><.lb-tk-l>Visible</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#6</><.lb-tk-n>uploader_email</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>(redact)</><.lb-vals><.lb-tk-c>email</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#7</><.lb-tk-n>description</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Features</><.lb-vals><.lb-tk-c>(pb.cpp).string_type = CORD</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#8</><.lb-tk-n>tags</><.lb-tk-t>array[string]</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#9</><.lb-tk-n>views</><.lb-tk-t>integer <32-bit></></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-12
+<div.sb-case>
+ <div.sb-head><b>MSG Thumbnail</><>media.v1.Thumbnail</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Thumbnail</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>local</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Local to this file.</></></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>jpeg</><.lb-tk-t>bytes</><.lb-tk-o>base64 in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-13
+<div.sb-case>
+ <div.sb-head><b>MSG GetVideoRequest</><>media.v1.GetVideoRequest</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>GetVideoRequest</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-14
+<div.sb-case>
+ <div.sb-head><b>ENUM Codec</><>media.types.Codec</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Codec</><.lb-tk-t>enum</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>0</><.lb-tk-e>CODEC_UNSPECIFIED</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>Default</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>1</><.lb-tk-e>CODEC_H264</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>2</><.lb-tk-e>CODEC_AV1</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-15
+<div.sb-case>
+ <div.sb-head><b>ENUM Visibility</><>media.v1.Visibility</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Visibility</><.lb-tk-t>enum</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>0</><.lb-tk-e>VISIBILITY_UNSPECIFIED</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>Default</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>1</><.lb-tk-e>VISIBILITY_PUBLIC</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>2</><.lb-tk-e>VISIBILITY_PRIVATE</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-16
+<div.sb-case>
+ <div.sb-head><b>EXT FieldOptions</><>extend google.protobuf.FieldOptions in media.annotations</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>FieldOptions</><.lb-tk-t>extend</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#52000</><.lb-tk-n>redact</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+
+### e2e-protobuf-editions-2024-kitchen-sink-documentation--entry-17
+<div.sb-case>
+ <div.sb-head><b>EXT MessageOptions</><>extend google.protobuf.MessageOptions in media.annotations</></>
+ <div.sb-panes>
+  <div>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+    <div.lb-main>
+     <div.lb-sc.lb-sc-auto>
+      <div.lb-vp tabindex=0 aria-label=Lines>
+       <div.lb-ly>
+        <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>MessageOptions</><.lb-tk-t>extend</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#52001</><.lb-tk-n>owner_team</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>

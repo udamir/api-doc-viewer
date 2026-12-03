@@ -1,0 +1,78 @@
+# Layouts and embedding
+
+The package has two shells over one [session](/api/session): the **main viewer** (`createViewer`: sidebar, entries, examples column) and the **embed** (`createEmbed`: the lines of one JSON pointer, nothing else). Both read the same session, so several of them on a page parse the document once, in one worker.
+
+Neither draws a toolbar or a status bar. The live components on these pages are the library's own, each made by the call shown above it with only the options that section is about; the [demo](/demo) adds the demo's bars (`docs/.vitepress/theme/demo/toolbar.ts`, `docs/.vitepress/theme/demo/statusbar.ts`), built on the viewer's public API: `state()`, `info()`, `stats()`, the `state` and `stats` events and the setters ([Build your own bar](/api/#build-your-own-bar)).
+
+## Layout axes of the main viewer
+
+Three independent options; any combination works, and each can change at run time.
+
+| Axis | Option | Values | Method |
+| --- | --- | --- | --- |
+| Sidebar | `sidebar` | `true` (default) / `false` | `viewer.setSidebar(on)` |
+| Pane | `pane` | `'single'` (default): one entry at a time; `'stacked'`: every entry a bar that opens in place, like a Swagger page | `viewer.setPane(pane)` |
+| Examples | `examples` | `'style'` (default: as the viewer style says), `'inline'` in the lines, `'panel'` in a column beside the entry (stacked: in each open entry) | `viewer.setExamples(x)` |
+
+```ts
+createViewer(el, { source, pane: 'stacked', sidebar: true, examples: 'panel' })
+```
+
+The **sidebar** is a folder tree: on top a search field (`/` focuses it, Enter opens the first match, the arrows move through the tree) and beside it, as buttons of their own, in a comparison a filter button for Changed only, the statuses and the change types, and a `⋯` view options menu (Group by: Tags, Paths or Flat; AsyncAPI Kinds, Channels or Flat; GraphQL Kinds or Flat; Protocol Buffers Services or Flat — Flat lists the entries without folders, one section per kind: Endpoints, Webhooks, Schemas…); its right edge is a handle that resizes it (drag it, or focus it and use the arrow keys; a double click goes back to the default; the width is kept page-wide; option `sidebarWidth`); then the tree: its first row is the **Overview** (an overview icon, the version label; a click opens it), then folders with their counts and entries with their method or kind. A folder that only holds one sub-folder is one folder (`core/symbols`). Documentation starts with the first level of folders open, a comparison with the folders that hold changes open and with Changed only on; a closed folder with changes shows a dot in the colour of its most severe change; the open entry's folders open by themselves. The overview row opens the **overview**: the document's head and a table of its entries grouped as the sidebar groups them, each opening to its changes ([The overview](/guide/changes#the-overview)). The same component works on its own: [`createSidebar`](/api/components#sidebar).
+
+With the sidebar beside a stack, a click in the outline opens that entry in the stack and scrolls to it. In the single pane the examples column beside the entry shows its examples. In the stacked pane **each open entry has its own examples column**, beside its lines (`min(40%, 360px)` wide): it stays at the top of the view while you read the entry and stops at the entry's top and bottom; it shows every example of the entry in the order of its sections — the request body's and each response's (a message's) — each titled by its section and media type (`Request · application/json`, `201 Created · application/json`; not "required", which the lines say), the section you are reading named in its head, its examples marked and scrolled into view; a click on an example (or its place) scrolls to that example's line in the entry. A column taller than the view scrolls on its own (the wheel scrolls it first, then the stack). Entries without examples have no column, and below 720 px of width the examples go back into the lines. The viewer style's examples panel does the same in the stacked pane. In a comparison there is no column (single or stacked pane, and in the embed): the examples are in the lines, one block right in each section (the request body's, each response's, a message's) — side by side the before example in the left column and the after one in the right, row by row, a side without it shaded; inline the before value above the after value — each example marked added, removed or changed as a whole, without severity colours (examples are data).
+
+<LiveViewer example="docs-openapi" pane="stacked" height="520px" />
+
+Every entry stacked, without the sidebar:
+
+<LiveViewer example="docs-openapi" pane="stacked" :sidebar="false" height="460px" />
+
+One entry with the examples column:
+
+<LiveViewer example="openapi" mode="changes" examples="panel" height="520px" />
+
+The columns in each stacked entry need a stack at least 720 px wide, wider than this page's viewers (they show the examples in the lines): see them in the [demo](/demo) with Stacked and Examples: column.
+
+Only the bars and lines in view are in the DOM, so a stack of thousands of operations scrolls like a short one. The stack scrolls as one pane, with one scrollbar over it. The preview draws the open entries' lines and each closed entry as one bar in its most severe change's colour; the standard bar ticks where each entry starts, the changes of the open entries at their lines, and a closed entry's most severe change over its bar.
+
+## Embedding one operation, schema or field
+
+`createEmbed` draws what a JSON pointer into the document addresses, with no outline or entry head:
+
+- `''` or `#`: the whole document, stacked;
+- an entry's pointer: an operation (`#/paths/~1pets/get`), a schema (`#/components/schemas/Pet`), a GraphQL type (`#/components/objects/Book`), an rpc (`#/services/shop.v1.Shop/methods/GetOrder`), a message;
+- any other node: its subtree (`#/components/schemas/Pet/properties/category`, an inline response schema, a GraphQL field).
+
+```ts
+import { createEmbed } from 'api-doc-viewer'
+
+const embed = createEmbed(el, { source: { url: '/specs/petstore.yaml' }, pointer: '#/paths/~1pets/post' })
+embed.on('link', ({ pointer }) => embed.setPointer(pointer))
+```
+
+<LiveViewer example="docs-openapi" pointer="#/paths/~1pets/post" height="420px" />
+
+A type name in the lines that is an entry of the document (a schema, a type, a message) is a link: clicking it emits `link` with that entry's pointer; the page decides what to do. In a comparison (`mode: 'diff'`, the default for two versions) the pointer is looked up in the new version first and in the old one for what was removed. See [the pointers of each format](/api/embed#pointers).
+
+<LiveViewer example="openapi" mode="changes" pointer="#/components/schemas/Pet" height="420px" />
+
+## Several shells, one session
+
+```ts
+import { createSession, createViewer, createEmbed } from 'api-doc-viewer'
+
+const session = createSession({ url: '/specs/petstore.yaml' })
+createViewer(document.getElementById('viewer')!, { session })
+createEmbed(document.getElementById('pet')!, { session, pointer: '#/components/schemas/Pet' })
+```
+
+A shell given a session never destroys it; `session.destroy()` stops its worker. Loading another document into a shared session (`session.load`, or `setSource` on any viewer on it) reloads every shell on it.
+
+## Hiding schemas
+
+`hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used.
+
+## Routing
+
+With `routing: 'hash'` (the default) the open entry and mode live in `location.hash` (`#mode=diff&entry=GET%20%2Fpets`), so back / forward and links work; other hash parameters are kept.

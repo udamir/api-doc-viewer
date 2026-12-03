@@ -1,0 +1,27 @@
+{
+ "title": "Account v1 to v2",
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "notes": "Draft-07 v1 to v2: if / then / else on the root (then tightened, else added) and in a definition (the condition and the else branch changed), readOnly added, writeOnly removed, contentMediaType changed and contentEncoding removed, a format, a default and a description, $comment changed (not a change a reader should see), anyOf becoming oneOf, a range made exclusive and tightened, contains added, and a description next to a $ref that draft-07 ignores.",
+ "covers": [
+  "if / then / else",
+  "readOnly",
+  "writeOnly",
+  "contentMediaType",
+  "contentEncoding",
+  "$comment",
+  "format",
+  "default",
+  "description",
+  "anyOf",
+  "oneOf",
+  "exclusiveMinimum (number)",
+  "maximum",
+  "contains",
+  "$ref siblings",
+  "required",
+  "root schema"
+ ]
+}

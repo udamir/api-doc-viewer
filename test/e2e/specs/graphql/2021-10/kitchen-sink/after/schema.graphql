@@ -1,0 +1,179 @@
+"""
+A small **library** API. Every type-system construct of the
+[October 2021 edition](https://spec.graphql.org/October2021/) appears once.
+"""
+schema @tag(name: "public") {
+  query: Library
+  mutation: LibraryMutation
+}
+
+# Subscriptions arrive through a schema extension.
+extend schema {
+  subscription: LibraryEvents
+}
+
+"Who may read or change a member."
+directive @auth(requires: Role = READER) on OBJECT | FIELD_DEFINITION
+
+"A label for tooling; may be used more than once."
+directive @tag(name: String!) repeatable on SCHEMA | SCALAR | OBJECT | FIELD_DEFINITION | ARGUMENT_DEFINITION | INTERFACE | UNION | ENUM | ENUM_VALUE | INPUT_OBJECT | INPUT_FIELD_DEFINITION
+
+"Query cost for rate limits."
+directive @cost(weight: Int! = 1) on FIELD_DEFINITION | ARGUMENT_DEFINITION
+
+"Date and time with an offset."
+scalar DateTime @specifiedBy(url: "https://www.rfc-editor.org/rfc/rfc3339")
+
+"Any JSON value."
+scalar JSON @tag(name: "loose")
+
+enum Role {
+  READER
+  LIBRARIAN
+}
+
+"""
+How a book is kept.
+
+- `PRINT`: on a shelf
+- `EBOOK`: a file
+"""
+enum Format @tag(name: "catalog") {
+  "On a shelf"
+  PRINT
+  "A file"
+  EBOOK @tag(name: "digital")
+  AUDIO @deprecated(reason: "Use `EBOOK` with narration.")
+  MICROFILM @deprecated
+}
+
+"Anything with a global id."
+interface Node {
+  id: ID!
+}
+
+"A node that has an address. Interfaces can implement interfaces."
+interface Resource implements Node @tag(name: "web") {
+  id: ID!
+  url: String!
+}
+
+type Author implements Node @auth(requires: READER) {
+  id: ID!
+  name: String!
+  "Books of the author, newest first."
+  books(first: Int = 10, after: String): [Book!]!
+}
+
+type Book implements Node & Resource {
+  id: ID!
+  url: String!
+  title: String!
+  subtitle: String
+  format: Format!
+  author: Author
+  coAuthors: [Author!]
+  tags: [String]!
+  ratings: [Int]
+  chapters: [String!]!
+  grid: [[Int!]]
+  publishedAt: DateTime
+  metadata: JSON
+  "Cover image at a size."
+  cover(width: Int! = 200 @cost(weight: 2), height: Int, format: Format = PRINT): String @cost(weight: 3)
+  pages: Int @deprecated(reason: "Use `pageCount`.")
+  pageCount: Int @tag(name: "stats") @tag(name: "print")
+}
+
+type Magazine implements Node {
+  id: ID!
+  issue: Int!
+  "A field with arguments that returns an enum."
+  formatOf(issue: Int!): Format
+  "A field with arguments that returns a union."
+  staff(first: Int = 3): [Staff!]!
+}
+
+type Editor {
+  name: String!
+}
+
+type Translator {
+  name: String!
+  languages: [String!]!
+}
+
+union Staff = Editor | Translator
+
+"Search hits."
+union SearchResult @tag(name: "search") = Book | Author
+
+"Filter for books; filters nest."
+input BookFilter @tag(name: "filter") {
+  titleContains: String
+  formats: [Format!] = [PRINT, EBOOK]
+  publishedAfter: DateTime
+  minPages: Int = 1 @tag(name: "range")
+  and: [BookFilter!]
+}
+
+input AddBookInput {
+  title: String!
+  authorId: ID!
+  format: Format! = PRINT
+  tags: [String!] = []
+}
+
+"Entry points for reading. The query root has a custom name."
+type Library @auth(requires: READER) {
+  "One node by id."
+  node(id: ID!): Node
+  books(
+    filter: BookFilter = {formats: [PRINT]}
+    "Page size."
+    first: Int = 20
+    "Cursor from the previous page; `null` starts at the top."
+    after: String = null
+  ): [Book!]!
+  """
+  Full-text search. Example:
+
+  ```graphql
+  { search(text: "dune") { ... on Book { title } } }
+  ```
+  """
+  search(text: String! @tag(name: "q")): [SearchResult!]!
+  "Recent items: books and magazines."
+  recent: [Item!]!
+  server: JSON @deprecated(reason: "Not supported any more.")
+}
+
+union Item = Book | Magazine
+
+type LibraryMutation {
+  addBook(input: AddBookInput!): Book! @auth(requires: LIBRARIAN)
+  removeBook(id: ID!): Boolean!
+}
+
+type LibraryEvents {
+  bookAdded(format: Format): Book!
+}
+
+# Extensions merge into the definitions above.
+extend type Book {
+  isbn: String
+}
+
+extend interface Node @tag(name: "global")
+
+extend union SearchResult = Magazine
+
+extend enum Role {
+  ADMIN
+}
+
+extend input BookFilter {
+  isbn: String
+}
+
+extend scalar DateTime @tag(name: "time")

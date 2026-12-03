@@ -1,0 +1,61 @@
+"Shop API."
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"Marks a field whose result may be cached."
+directive @cacheControl(
+  "Seconds the result stays fresh."
+  maxAge: Int! = 0
+) on FIELD_DEFINITION
+
+"Find a product by one of its keys."
+input ProductBy {
+  id: ID
+  sku: String
+}
+
+"How payment is made: one method only."
+input PaymentInput @oneOf {
+  card: String
+  invoice: Boolean
+  voucher: String
+}
+
+input AddressInput {
+  street: String!
+  city: String!
+  zip: String
+}
+
+enum OrderStatus {
+  OPEN
+  PAID
+  CANCELLED
+}
+
+type Product {
+  id: ID!
+  name: String!
+  price(currency: String = "EUR", inCents: Boolean): Int! @cacheControl(maxAge: 60)
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+}
+
+type Query {
+  product(by: ProductBy!): Product
+  products(
+    "Page size."
+    first: Int = 10
+    page: Int
+    sort: String @deprecated(reason: "Sorting is fixed.")
+  ): [Product!]!
+}
+
+type Mutation {
+  placeOrder(shipTo: AddressInput!, payment: PaymentInput!, note: String): Order!
+}

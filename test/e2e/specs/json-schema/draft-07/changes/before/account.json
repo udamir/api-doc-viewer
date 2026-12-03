@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/account.json",
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "country": { "type": "string" },
+    "postcode": { "type": "string" },
+    "profile": { "$ref": "#/definitions/Profile" }
+  },
+  "if": { "properties": { "country": { "const": "US" } } },
+  "then": { "properties": { "postcode": { "pattern": "^\\d{5}$" } } },
+  "definitions": {
+    "Profile": {
+      "type": "object",
+      "required": ["id"],
+      "$comment": "v1",
+      "properties": {
+        "id": { "type": "string" },
+        "password": { "type": "string", "writeOnly": true },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "avatar": { "type": "string", "contentMediaType": "image/png", "contentEncoding": "base64" },
+        "birthDate": { "type": "string", "format": "date" },
+        "timezone": { "type": "string", "default": "UTC", "description": "IANA zone name." }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": { "country": { "type": "string" }, "zip": { "type": "string" } },
+      "if": { "properties": { "country": { "const": "DE" } } },
+      "then": { "properties": { "zip": { "pattern": "^\\d{5}$" } } },
+      "else": { "properties": { "zip": { "maxLength": 10 } } }
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "theme": { "anyOf": [{ "$ref": "#/definitions/Light" }, { "$ref": "#/definitions/Dark" }] },
+        "limit": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "home": { "$ref": "#/definitions/Address", "description": "Home address (ignored next to $ref)." }
+      }
+    },
+    "Light": { "title": "Light", "type": "object", "properties": { "contrast": { "type": "number" } } },
+    "Dark": { "title": "Dark", "type": "object", "properties": { "dim": { "type": "boolean" } } }
+  }
+}

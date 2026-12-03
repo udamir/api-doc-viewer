@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/shipment.json",
+  "title": "Shipment",
+  "type": "object",
+  "required": ["id", "route"],
+  "properties": { "id": { "type": "string", "format": "uuid" }, "route": { "$ref": "#/$defs/Route" } },
+  "$defs": {
+    "Route": {
+      "type": "object",
+      "required": ["origin", "stops"],
+      "properties": {
+        "origin": { "$ref": "#/$defs/Point", "description": "Where the shipment starts." },
+        "stops": { "type": "array", "maxItems": 20, "items": { "$ref": "#/$defs/Point" }, "minItems": 1 },
+        "carrier": { "$ref": "#/$defs/Carrier" }
+      }
+    },
+    "Point": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "title": "latitude" },
+        { "type": "number", "title": "longitude" },
+        { "type": ["number", "null"], "title": "altitude" }
+      ],
+      "items": false
+    },
+    "Reading": {
+      "type": "array",
+      "prefixItems": [{ "type": "string", "format": "date-time" }],
+      "items": { "type": "integer" }
+    },
+    "Tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "contains": { "const": "fragile" },
+      "minContains": 1,
+      "maxContains": 1,
+      "unevaluatedItems": false
+    },
+    "Tree": {
+      "$dynamicAnchor": "node",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "children": { "type": "array", "items": { "$dynamicRef": "#node" }, "maxItems": 50 }
+      }
+    },
+    "Package": {
+      "type": "object",
+      "properties": {
+        "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "hazard": { "type": "string", "enum": ["none", "flammable", "toxic"], "default": "none" },
+        "insured": { "type": "boolean" },
+        "insuranceId": { "type": "string" },
+        "barcode": { "type": "string", "deprecated": true, "description": "Use label instead." },
+        "manifest": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentSchema": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "if": { "properties": { "hazard": { "enum": ["flammable", "toxic"] } } },
+      "then": { "required": ["insured", "insuranceId"] },
+      "required": ["weight"],
+      "else": { "properties": { "insured": { "default": false } } },
+      "dependentRequired": { "insured": ["insuranceId"] },
+      "unevaluatedProperties": false
+    },
+    "Carrier": { "oneOf": [{ "$ref": "#/$defs/Road" }, { "$ref": "#/$defs/Sea" }] },
+    "Road": { "title": "Road", "type": "object", "properties": { "plate": { "type": "string" } } },
+    "Air": {
+      "title": "Air",
+      "type": "object",
+      "properties": { "flight": { "type": "string", "pattern": "^[A-Z]{2}\\d{1,4}$" } }
+    },
+    "Sea": { "title": "Sea", "type": "object", "properties": { "vessel": { "type": "string" } } },
+    "Metadata": { "type": "object" }
+  }
+}

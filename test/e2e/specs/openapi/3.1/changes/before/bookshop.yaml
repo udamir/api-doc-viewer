@@ -1,0 +1,187 @@
+openapi: 3.1.1
+info:
+  title: Bookshop
+  version: 4.2.0
+  license:
+    name: MIT
+    identifier: MIT
+servers:
+  - url: https://api.bookshop.example.com/v4
+security:
+  - oauth: [books:read]
+tags:
+  - name: books
+  - name: orders
+paths:
+  /books:
+    get:
+      tags: [books]
+      summary: Search books
+      operationId: searchBooks
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2 }
+        - name: year
+          in: query
+          schema: { type: integer, exclusiveMinimum: 1450 }
+        - name: format
+          in: query
+          schema: { type: string, enum: [hardcover, paperback, ebook] }
+      responses:
+        '200':
+          description: Matching books
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Book' }
+  /books/{isbn}:
+    get:
+      tags: [books]
+      summary: Get a book
+      operationId: getBook
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '200':
+          description: The book
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Book' }
+    delete:
+      tags: [books]
+      summary: Withdraw a book
+      operationId: withdrawBook
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '204':
+          description: Withdrawn
+  /books/{isbn}/price:
+    get:
+      tags: [books]
+      summary: Price of a book
+      operationId: getPrice
+      parameters:
+        - $ref: '#/components/parameters/Isbn'
+      responses:
+        '200':
+          description: The price
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Price' }
+  /orders:
+    post:
+      tags: [orders]
+      summary: Place an order
+      operationId: placeOrder
+      security:
+        - oauth: [orders:write]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Order' }
+      responses:
+        '201':
+          description: Placed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Order' }
+        '422':
+          description: Invalid order
+webhooks:
+  stockLow:
+    post:
+      summary: Stock is running low
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [isbn]
+              properties:
+                isbn: { type: string }
+                left: { type: integer }
+      responses:
+        '200':
+          description: Acknowledged
+  priceChanged:
+    post:
+      summary: A price changed
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Price' }
+      responses:
+        '200':
+          description: Acknowledged
+components:
+  parameters:
+    Isbn:
+      name: isbn
+      in: path
+      required: true
+      schema: { type: string, pattern: '^97[89][0-9]{10}$' }
+  schemas:
+    Book:
+      type: object
+      required: [isbn, title]
+      properties:
+        isbn: { type: string }
+        title: { type: string }
+        subtitle: { type: string }
+        kind: { const: book }
+        format: { type: string, enum: [hardcover, paperback, ebook] }
+        dimensions:
+          type: array
+          prefixItems:
+            - { type: number, title: Width }
+            - { type: number, title: Height }
+        tags: { type: array, items: { type: string } }
+    Price:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount: { type: number, exclusiveMinimum: 0 }
+        currency: { type: string, enum: [EUR, USD] }
+      examples:
+        - { amount: 9.99, currency: EUR }
+    Order:
+      type: object
+      required: [lines]
+      properties:
+        id: { type: string, readOnly: true }
+        lines:
+          type: array
+          items:
+            type: object
+            required: [isbn]
+            properties:
+              isbn: { type: string }
+              quantity: { type: integer, minimum: 1 }
+        payment:
+          oneOf:
+            - $ref: '#/components/schemas/CardPayment'
+            - $ref: '#/components/schemas/GiftCard'
+        coupon: { type: string }
+    CardPayment:
+      type: object
+      properties:
+        method: { const: card }
+        token: { type: string }
+    GiftCard:
+      type: object
+      properties:
+        method: { const: gift }
+        code: { type: string }
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.bookshop.example.com/authorize
+          tokenUrl: https://auth.bookshop.example.com/token
+          scopes: { books:read: Read, orders:write: Order }

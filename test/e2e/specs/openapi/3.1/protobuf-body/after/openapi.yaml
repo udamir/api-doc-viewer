@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Sensors over HTTP
+  version: 1.0.0
+  description:
+    $ref: ./intro.md
+paths:
+  /readings:
+    post:
+      operationId: postReading
+      summary: Send a reading
+      description:
+        $ref: ./readings.md
+      requestBody:
+        required: true
+        content:
+          application/x-protobuf:
+            schema:
+              schemaFormat: application/vnd.google.protobuf;version=3
+              schema: |
+                syntax = "proto3";
+                package sensors;
+                message Reading {
+                  string sensor_id = 1;
+                  double celsius = 2;
+                  repeated string tags = 3;
+                  Kind kind = 4;
+                  enum Kind { KIND_UNSPECIFIED = 0; INDOOR = 1; OUTDOOR = 2; }
+                }
+      responses:
+        "200":
+          description: The stored reading
+          content:
+            application/x-protobuf:
+              schema:
+                $ref: "#/components/schemas/Stored"
+components:
+  schemas:
+    Stored:
+      $ref: ./stored.proto

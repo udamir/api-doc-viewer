@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/account.json",
+  "title": "Account",
+  "description": "A shop account, with the keywords draft-07 added: if / then / else, readOnly, writeOnly, $comment, contentMediaType, contentEncoding and the new formats.",
+  "$comment": "Authors only: draft-07 says a viewer must not show $comment to end users.",
+  "type": "object",
+  "required": ["id", "country"],
+  "properties": {
+    "id": { "type": "string", "format": "iri", "readOnly": true },
+    "password": { "type": "string", "minLength": 12, "writeOnly": true },
+    "country": { "type": "string", "enum": ["US", "DE", "FR"] },
+    "postcode": { "type": "string" },
+    "address": { "$ref": "#/definitions/Address" }
+  },
+  "if": { "properties": { "country": { "const": "US" } } },
+  "then": { "required": ["postcode"], "properties": { "postcode": { "pattern": "^\\d{5}$" } } },
+  "else": { "properties": { "postcode": { "maxLength": 10 } } },
+  "definitions": {
+    "Address": {
+      "type": "object",
+      "required": ["street"],
+      "$comment": "Shared by Account and Order.",
+      "properties": {
+        "street": { "type": "string", "minLength": 1 },
+        "country": { "type": "string", "enum": ["US", "DE", "FR"] },
+        "zip": { "type": "string" }
+      },
+      "if": { "properties": { "country": { "const": "DE" } }, "required": ["country"] },
+      "then": { "properties": { "zip": { "pattern": "^\\d{5}$" } } },
+      "else": { "properties": { "zip": { "maxLength": 10 } } }
+    },
+    "Formats": {
+      "title": "Formats",
+      "description": "The formats draft-07 added.",
+      "type": "object",
+      "properties": {
+        "birthDate": { "type": "string", "format": "date" },
+        "opensAt": { "type": "string", "format": "time" },
+        "email": { "type": "string", "format": "idn-email" },
+        "host": { "type": "string", "format": "idn-hostname" },
+        "link": { "type": "string", "format": "iri-reference" },
+        "parent": { "type": "string", "format": "relative-json-pointer" },
+        "rule": { "type": "string", "format": "regex" }
+      }
+    },
+    "Attachment": {
+      "type": "object",
+      "required": ["data"],
+      "properties": {
+        "data": { "type": "string", "contentMediaType": "image/png", "contentEncoding": "base64" },
+        "meta": { "type": "string", "contentMediaType": "application/json" },
+        "createdAt": { "type": "string", "format": "date-time", "readOnly": true }
+      }
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "locale": { "type": "string", "default": "en", "examples": ["en", "de-DE"] },
+        "apiVersion": { "const": "2026-01" },
+        "limit": { "type": "integer", "exclusiveMinimum": 0, "maximum": 100, "default": 20 },
+        "roles": { "type": "array", "items": { "type": "string" }, "contains": { "const": "owner" } },
+        "labels": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z-]+$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "theme": { "oneOf": [{ "$ref": "#/definitions/Light" }, { "$ref": "#/definitions/Dark" }] },
+        "backupEmail": { "type": "string", "format": "email" },
+        "backupPhone": { "type": "string" },
+        "home": {
+          "$ref": "#/definitions/Address",
+          "description": "Ignored: draft-07 ignores the siblings of $ref."
+        },
+        "extra": true
+      },
+      "dependencies": { "backupEmail": ["backupPhone"] }
+    },
+    "Light": {
+      "title": "Light",
+      "type": "object",
+      "properties": { "contrast": { "type": "number", "minimum": 1, "maximum": 21 } }
+    },
+    "Dark": {
+      "title": "Dark",
+      "type": "object",
+      "properties": { "dim": { "type": "boolean", "default": false } }
+    }
+  }
+}

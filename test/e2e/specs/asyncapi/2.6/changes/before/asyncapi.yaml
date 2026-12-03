@@ -1,0 +1,100 @@
+asyncapi: 2.6.0
+defaultContentType: application/json
+info:
+  title: Payments
+  version: 2.3.0
+servers:
+  production:
+    url: kafka.example.com:9092
+    protocol: kafka
+    tags:
+      - name: env:production
+    security:
+      - plain: []
+channels:
+  payments.authorised:
+    description: One event per authorised payment.
+    servers: [production]
+    bindings:
+      kafka:
+        topic: payments.authorised
+        partitions: 12
+        bindingVersion: 0.4.0
+    subscribe:
+      operationId: publishPaymentAuthorised
+      summary: A payment was authorised
+      security:
+        - plain: []
+      message:
+        $ref: '#/components/messages/PaymentAuthorised'
+  payments/{paymentId}/refund:
+    parameters:
+      paymentId:
+        schema:
+          type: string
+        location: $message.payload#/paymentId
+    publish:
+      operationId: receiveRefundRequest
+      summary: A refund is requested
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [refunds]
+      message:
+        oneOf:
+          - $ref: '#/components/messages/RefundRequested'
+components:
+  messages:
+    PaymentAuthorised:
+      messageId: paymentAuthorised
+      name: PaymentAuthorised
+      title: Payment authorised
+      traits:
+        - $ref: '#/components/messageTraits/cloudEvent'
+      bindings:
+        kafka:
+          key:
+            type: string
+      payload:
+        type: object
+        required: [paymentId, amount, method]
+        properties:
+          paymentId:
+            type: string
+          amount:
+            type: number
+          method:
+            type: string
+            enum: [card, sepa, cash]
+          payer:
+            type: string
+            description: Payer name
+      examples:
+        - name: card
+          payload:
+            paymentId: p-1
+            amount: 12.5
+            method: card
+    RefundRequested:
+      messageId: refundRequested
+      payload:
+        type: object
+        required: [paymentId, amount]
+        properties:
+          paymentId:
+            type: string
+          amount:
+            type: number
+          reason:
+            type: string
+  messageTraits:
+    cloudEvent:
+      headers:
+        type: object
+        properties:
+          ce-type:
+            type: string
+  securitySchemes:
+    plain:
+      type: plain

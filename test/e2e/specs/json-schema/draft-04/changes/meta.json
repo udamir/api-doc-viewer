@@ -1,0 +1,34 @@
+{
+ "title": "Order v1 to v2",
+ "notes": "Draft-04 v1 to v2: constraints tightened and loosened, a bound made exclusive with the boolean exclusiveMinimum, enum values, required, types, a tuple position, a oneOf variant, anyOf becoming oneOf, dependencies, defaults, descriptions, a $ref target, definitions added and removed, and changes on the root schema itself.",
+ "covers": [
+  "maxLength",
+  "maximum",
+  "exclusiveMinimum (boolean)",
+  "multipleOf",
+  "pattern",
+  "format",
+  "enum",
+  "default",
+  "description",
+  "required",
+  "type",
+  "type list",
+  "items (array)",
+  "additionalItems",
+  "maxItems",
+  "uniqueItems",
+  "additionalProperties",
+  "oneOf",
+  "anyOf",
+  "not",
+  "dependencies",
+  "$ref",
+  "definitions",
+  "root schema"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ]
+}

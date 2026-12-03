@@ -1,0 +1,132 @@
+/*
+ * Width: the page uses the screen (up to 1680 px) so live components and tables have room; prose keeps a readable
+ * measure (headings, paragraphs, lists, notes and code stay within 820 px) while the components, their captions and
+ * the tables take the content's whole width (a table wider than that scrolls inside its own box).
+ */
+:root {
+  --vp-layout-max-width: 1680px;
+}
+@media (min-width: 960px) {
+  .VPDoc .container,
+  .VPDoc .content,
+  .VPDoc.has-aside .content-container,
+  .VPDoc:not(.has-sidebar) .content,
+  .VPDoc:not(.has-sidebar) .container {
+    max-width: none !important;
+  }
+}
+.vp-doc > div > :is(p, ul, ol, dl, blockquote, hr, h1, h2, h3, h4, h5, h6, .custom-block, div[class*='language-']) {
+  max-width: 820px;
+}
+.vp-doc table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+/* a live component: the call that made it, then the component in a framed box */
+.live {
+  margin: 16px 0;
+}
+.live-call {
+  margin-bottom: 6px;
+  font-size: 12px;
+  color: var(--vp-c-text-2);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.live-call code {
+  font-size: 12px;
+}
+.live-viewer {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+}
+.live-side {
+  max-width: 360px;
+}
+.live-viewer-host {
+  flex: 1;
+  min-height: 0;
+}
+.live-viewer-error {
+  position: absolute;
+  left: 12px;
+  bottom: 8px;
+  margin: 0;
+  color: var(--vp-c-danger-1);
+  font-size: 13px;
+}
+/* the demo: the whole page below the navigation bar */
+.viewer-demo {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--vp-nav-height));
+  overflow: hidden;
+}
+.viewer-demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--vp-c-divider);
+  background: var(--vp-c-bg-soft);
+  font-size: 13px;
+}
+.viewer-demo-bar select {
+  margin-left: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+}
+.viewer-demo-files input {
+  max-width: 190px;
+  font-size: 12px;
+}
+.viewer-demo-status {
+  margin-left: auto;
+  color: var(--vp-c-text-2);
+}
+.viewer-demo-bar input[type='text'] {
+  width: 220px;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  background: var(--vp-c-bg);
+  font: 12px var(--vp-font-family-mono);
+}
+.viewer-demo-bar button {
+  padding: 0 6px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  line-height: 20px;
+}
+.viewer-demo-bar label[hidden] {
+  display: none;
+}
+.viewer-demo-host {
+  flex: 1;
+  min-height: 0;
+}
+/* the embedded shell under the viewer (the Embed pointer) */
+.viewer-demo-embed {
+  flex: 0 0 38%;
+  min-height: 0;
+  border-top: 2px solid var(--vp-c-divider);
+}
+.viewer-demo-embed[hidden] {
+  display: none;
+}
+/* the Storybook page */
+.storybook-frame {
+  width: 100%;
+  height: calc(100vh - var(--vp-nav-height) - 140px);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 8px;
+}

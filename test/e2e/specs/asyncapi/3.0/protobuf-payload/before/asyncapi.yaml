@@ -1,0 +1,54 @@
+asyncapi: 3.0.0
+info:
+  title: Sensor readings in Protobuf
+  version: 1.0.0
+channels:
+  readings:
+    address: sensors/{sensorId}/readings
+    parameters:
+      sensorId:
+        description: Sensor serial number.
+    messages:
+      ReadingProto:
+        $ref: '#/components/messages/ReadingProto'
+  alerts:
+    address: sensors/{sensorId}/alerts
+    description:
+      $ref: ./alerts.md
+    parameters:
+      sensorId:
+        description: Sensor serial number.
+    messages:
+      AlertProto:
+        $ref: '#/components/messages/AlertProto'
+operations:
+  sendReading:
+    action: send
+    channel:
+      $ref: '#/channels/readings'
+    summary: Publish a sensor reading
+  sendAlert:
+    action: send
+    channel:
+      $ref: '#/channels/alerts'
+    summary: Raise an alert
+components:
+  messages:
+    ReadingProto:
+      name: ReadingProto
+      contentType: application/protobuf
+      payload:
+        schemaFormat: application/vnd.google.protobuf;version=3
+        schema: |
+          syntax = "proto3";
+          message Reading {
+            string sensor_id = 1;
+            int32 celsius = 2;
+          }
+    AlertProto:
+      name: AlertProto
+      contentType: application/protobuf
+      payload:
+        schemaFormat: application/vnd.google.protobuf;version=3
+        schema:
+          $ref: ./alert.proto

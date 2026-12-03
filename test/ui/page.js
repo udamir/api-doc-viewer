@@ -1,0 +1,291 @@
+// In-page part of the UI regression runner (test/ui/run.mjs): injected into every story frame with addInitScript.
+// window.__ui.ready() waits until a story has rendered and the DOM is quiet; window.__ui.snap() returns the normalized
+// DOM of the story as text lines; window.__ui.scrolled() collects every line of a windowed (virtual) pane by scrolling it.
+;(() => {
+  if (window.__ui) return
+  /** block elements: printed on lines of their own; everything else stays on its parent's line */
+  const BLOCK = new Set(
+    'DIV SECTION ASIDE MAIN HEADER FOOTER NAV DETAILS SUMMARY UL OL LI TABLE THEAD TBODY TR PRE P H1 H2 H3 H4 H5 H6 FORM BLOCKQUOTE'.split(
+      ' ',
+    ),
+  )
+  /** story chrome, not rendering: the source and the line DSL beside a case, the story canvas's caption */
+  const SKIP = '.sb-src, .sb-dsl, .sb-cap, script, style, link, noscript'
+  /**
+   * story wrappers (stories/frame.ts): the story canvas and the component frames are read through, their children
+   * written where they are, so a story's snapshot is the same with or without them (only the component and the story's
+   * own scaffolding are compared)
+   */
+  const THROUGH = '.sb-canvas, .sb-comp'
+  /** style properties that depend on measured or estimated heights and on scroll positions (spacers, virtual lists) */
+  const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width'])
+  /** the one line per element: a line row of a pane, a section bar, a column header, a row of the overview's table */
+  const ROW = '.lb-pane > *, .av-stk-h, .av-o-entry, .av-o-group, .av-ovt-row'
+  const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected']
+
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+  const frames = (n = 2) =>
+    new Promise((r) =>
+      (function f(k) {
+        k ? requestAnimationFrame(() => f(k - 1)) : r()
+      })(n),
+    )
+
+  /** resolves once nothing in the document changed for `quietMs` (or after `maxMs`) */
+  function quiet(quietMs = 150, maxMs = 15000) {
+    return new Promise((resolve) => {
+      const t0 = performance.now()
+      let last = performance.now()
+      // an attribute set to the value it has is no change (a stack re-opening its open entry on every frame)
+      const mo = new MutationObserver((recs) => {
+        for (const r of recs)
+          if (r.type === 'childList' || (r.type === 'attributes' ? r.target.getAttribute(r.attributeName) : r.target.data) !== r.oldValue) {
+            last = performance.now()
+            return
+          }
+      })
+      mo.observe(document.documentElement, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        characterData: true,
+        attributeOldValue: true,
+        characterDataOldValue: true,
+      })
+      const tick = () => {
+        const now = performance.now()
+        if (now - last >= quietMs || now - t0 > maxMs) {
+          mo.disconnect()
+          resolve(now - t0 > maxMs ? 'timeout' : 'quiet')
+        } else setTimeout(tick, 30)
+      }
+      setTimeout(tick, 30)
+    })
+  }
+
+  const visible = (el) => !!el && el.offsetParent !== null && getComputedStyle(el).display !== 'none'
+
+  /** the live viewer is done: no loading veil, and an overview, a stack or lines are drawn */
+  function liveDone(root) {
+    // a story that says when it is drawn (the shells and components stories)
+    const flag = root.querySelector('[data-ui-ready]')
+    if (flag) return flag.dataset.uiReady === '1' && !flag.querySelector('.av-stk-wait')
+    const v = root.querySelector('.av-root, .sb-live')
+    if (!v) return false
+    if (v.classList.contains('sb-live') && !v.firstElementChild) return /No example/.test(v.textContent)
+    const loading = v.querySelector('.av-loading')
+    if (loading && loading.style.display !== 'none') return false
+    if (v.querySelector('.av-stk-wait')) return false
+    // "No document loaded." is the state before the load starts
+    return !!v.querySelector('.av-ov > :not(.av-ov-empty), .av-stack-list > *, .av-lines-in > *')
+  }
+
+  async function ready({ live = false, maxMs = 20000 } = {}) {
+    const t0 = performance.now()
+    const root = document.getElementById('storybook-root')
+    for (;;) {
+      if (document.body.classList.contains('sb-show-errordisplay')) break
+      if (root?.firstElementChild && (live ? liveDone(root) : true)) break
+      if (performance.now() - t0 > maxMs) return 'timeout'
+      await sleep(25)
+    }
+    await document.fonts?.ready
+    await frames(2)
+    const q = await quiet(live ? 300 : 150, maxMs)
+    await frames(2)
+    return q
+  }
+
+  const sortClass = (c) => c.split(/\s+/).filter(Boolean).sort().join('.')
+  function normStyle(s) {
+    return s
+      .split(';')
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => {
+        const i = p.indexOf(':')
+        return [p.slice(0, i).trim(), p.slice(i + 1).trim()]
+      })
+      .filter(([k]) => !VOLATILE_STYLE.has(k))
+      .map(([k, v]) => `${k}:${v}`)
+      .join(';')
+  }
+  const q = (s) => (/^[\w#:.,/+-]*$/.test(s) && s !== '' ? s : JSON.stringify(s))
+  /** timings and DOM node counts (status bar, overview): they change from run to run */
+  const normText = (t, el) => {
+    let s = t.replace(/\n/g, '\\n')
+    if (!el.closest('.lb-pane')) s = s.replace(/\d[\d,.]*\s*ms\b/g, '# ms').replace(/[\d,]+ DOM nodes/g, '# DOM nodes')
+    return s
+  }
+
+  /**
+   * The component's scroller: the viewport's position state and the minimap's values follow measured heights (they
+   * differ between machines and as lines get measured), so they are left out; the minimap is written as what it is.
+   */
+  const VOLATILE_ATTR = new Set(['data-top', 'data-end', 'aria-valuenow', 'aria-valuemax', 'aria-controls'])
+  const VOLATILE_CLASS = new Set(['lb-mm-none', 'lb-mm-drag', 'lb-win-mid', 'lb-win-more'])
+  /**
+   * The scrollbar is written as what it is, on one line: its mode ('standard', 'preview') and role. Its inside (a canvas of
+   * ticks, a thumb or box, the preview's chunk canvases attached as the miniature scrolls) is drawn after the frames and
+   * follows measured heights: left out.
+   */
+  const bar = (el) =>
+    `<div.lb-mm.lb-mm-${el.classList.contains('lb-mm-preview') ? 'preview' : 'standard'}.lb-theme role=scrollbar aria-orientation=vertical></>`
+  function open(el) {
+    if (el.classList?.contains('lb-mm')) return bar(el).slice(0, -3)
+    // <span> is most elements: written as < with its classes only
+    let s = '<' + (el.tagName === 'SPAN' ? '' : el.tagName.toLowerCase())
+    const cls = el
+      .getAttribute('class')
+      ?.split(/\s+/)
+      .filter((c) => !VOLATILE_CLASS.has(c))
+      .join(' ')
+    if (cls) s += '.' + sortClass(cls)
+    for (const a of ATTRS) if (el.hasAttribute(a)) s += ' ' + a + (el.getAttribute(a) ? '=' + q(el.getAttribute(a)) : '')
+    const extra = []
+    for (const a of el.attributes)
+      if ((a.name.startsWith('aria-') || (a.name.startsWith('data-') && a.name !== 'data-sb-theme')) && !VOLATILE_ATTR.has(a.name))
+        extra.push(a)
+    extra.sort((a, b) => (a.name < b.name ? -1 : 1))
+    for (const a of extra) s += ' ' + a.name + '=' + q(a.value)
+    const st = el.getAttribute('style')
+    if (st) {
+      const n = normStyle(st)
+      if (n) s += ' style=' + q(n)
+    }
+    if (el.tagName === 'INPUT') s += ' value=' + q(el.type === 'checkbox' ? String(el.checked) : el.value)
+    if (el.tagName === 'SELECT') s += ' value=' + q(el.value)
+    return s + '>'
+  }
+
+  /** the children of an element read through (a story wrapper), on one line */
+  function inlineChildren(el) {
+    let s = ''
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) {
+        if (n.data.trim()) s += normText(n.data, el)
+      } else if (n.nodeType === 1 && !n.matches(SKIP)) s += inline(n)
+    }
+    return s
+  }
+
+  /** the whole subtree on one line */
+  function inline(el) {
+    if (el.classList?.contains('lb-mm')) return bar(el)
+    if (el.matches?.(THROUGH)) return inlineChildren(el)
+    let s = open(el)
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) {
+        if (n.data.trim()) s += normText(n.data, el)
+      } else if (n.nodeType === 1 && !n.matches(SKIP)) s += inline(n)
+    }
+    return s + '</>'
+  }
+
+  const hasBlock = (el) => {
+    for (const c of el.querySelectorAll('*')) if (BLOCK.has(c.tagName)) return true
+    return false
+  }
+
+  function walk(el, depth, out) {
+    if (el.matches(SKIP)) return
+    if (el.matches(THROUGH)) {
+      for (const n of el.childNodes) {
+        if (n.nodeType === 3) {
+          if (n.data.trim()) out.push(' '.repeat(Math.min(depth, 30)) + JSON.stringify(normText(n.data.trim(), el)))
+        } else if (n.nodeType === 1) walk(n, depth, out)
+      }
+      return
+    }
+    const pad = ' '.repeat(Math.min(depth, 30))
+    if (el.classList.contains('lb-mm')) {
+      out.push(pad + bar(el))
+      return
+    }
+    if (el.matches(ROW) || !hasBlock(el)) {
+      out.push(pad + inline(el))
+      return
+    }
+    out.push(pad + open(el))
+    for (const n of el.childNodes) {
+      if (n.nodeType === 3) {
+        if (n.data.trim()) out.push(pad + ' ' + JSON.stringify(normText(n.data.trim(), el)))
+      } else if (n.nodeType === 1) walk(n, depth + 1, out)
+    }
+  }
+
+  /** the normalized DOM of the story (its root and the popup layer), as lines */
+  function snap() {
+    const out = []
+    const root = document.getElementById('storybook-root')
+    if (document.body.classList.contains('sb-show-errordisplay'))
+      out.push('! story error: ' + (document.querySelector('#error-message')?.textContent ?? '').trim().slice(0, 300))
+    if (root) for (const c of root.children) walk(c, 0, out)
+    const layer = document.getElementById('lb-layer')
+    if (layer?.childElementCount) {
+      out.push('-- popup layer')
+      walk(layer, 0, out)
+    }
+    const active = document.activeElement
+    if (active && active !== document.body && root?.contains(active)) out.push('-- focus ' + open(active))
+    return out
+  }
+
+  /**
+   * Every line of a windowed pane, in order: scroll it from top to bottom collecting the drawn rows by key, then
+   * back to the top. Independent of the window size and of how many lines are drawn ahead. The pane scrolls itself:
+   * it is moved through its scroller (the viewport's `__scroller`), the way a wheel moves it.
+   */
+  async function scrolled(paneSel, maxRows = 4000) {
+    const pane = document.querySelector(paneSel)
+    const vp = pane?.querySelector('.lb-vp')
+    const sc = vp?.__scroller
+    if (!sc || !visible(vp) || !pane.querySelector('.lb-pane')) return null
+    const rows = new Map()
+    const keyOf = (r) => (r.closest('.av-stk-i')?.dataset.id ?? '') + '|' + (r.dataset.k ?? 'sec:' + r.textContent)
+    // a pane can keep drawing at some positions (lines arriving): wait a little, then take the rows of a few frames
+    const settle = async () => {
+      await frames(2)
+      await quiet(80, 1500)
+    }
+    const to = (y) => {
+      sc.scrollTo(y)
+      sc.flush()
+    }
+    const take = async () => {
+      let met = false
+      const fresh = []
+      for (let f = 0; f < 3; f++) {
+        for (const r of vp.querySelectorAll('.lb-pane > [data-k], .lb-pane > .lb-sec')) {
+          const k = keyOf(r)
+          if (rows.has(k)) met = true
+          else if (!fresh.some(([x]) => x === k)) fresh.push([k, inline(r)])
+        }
+        await frames(1)
+      }
+      return { met, fresh }
+    }
+    to(0)
+    await settle()
+    let step = Math.max(200, sc.view)
+    for (let guard = 0; guard < 3000; guard++) {
+      const { met, fresh } = await take()
+      // the drawn rows must meet the ones collected so far: no row may slip between two positions
+      if (rows.size && !met && step > 50) {
+        to(sc.y - Math.floor(step / 2))
+        step = Math.floor(step / 2)
+        await settle()
+        continue
+      }
+      for (const [k, v] of fresh) rows.set(k, v)
+      if (rows.size >= maxRows || sc.y >= sc.max - 1) break
+      to(sc.y + step)
+      await settle()
+    }
+    to(0)
+    await settle()
+    return [...rows.values()]
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames }
+})()

@@ -1,0 +1,382 @@
+{
+ "family": "openapi",
+ "version": "3.1",
+ "name": "changes",
+ "title": "Bookshop v4 to v5",
+ "notes": "Two OpenAPI 3.1.1 versions: what changes in 3.1 constructs (type arrays with null, const, examples arrays, numeric exclusive bounds, prefixItems positions, webhooks added, removed and changed, mutualTLS alternative and combination, SPDX license) next to the common kinds (operations added, removed and deprecated, parameters added and made optional, enum values added, a status folded into a range, a choice variant added, a property removed, a schema added, a component parameter described).",
+ "covers": [
+  "type array with null",
+  "const changed",
+  "examples changed",
+  "exclusiveMinimum changed",
+  "prefixItems position added",
+  "webhook added",
+  "webhook removed",
+  "webhook changed",
+  "mutualTLS",
+  "security AND",
+  "license identifier",
+  "info summary",
+  "operation added",
+  "operation removed",
+  "operation deprecated",
+  "parameter added",
+  "required removed",
+  "enum value added",
+  "response added",
+  "status folded into range",
+  "oneOf variant added",
+  "property removed",
+  "required added",
+  "schema added",
+  "components.parameters description",
+  "servers changed",
+  "deprecated property"
+ ],
+ "labels": [
+  "4.2.0",
+  "5.0.0"
+ ],
+ "entries": 16,
+ "docs": [
+  {
+   "title": "GET /books",
+   "note": "Search books",
+   "dsl": "=_0 m:GET | n:/books\n=_1 h:Summary | x:Search books\n=_1 h:Operation | c:searchBooks\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Query :: 4 parameters\n=_0 n:q | t:string or null\n=_1 h:Length | e:≥ 3\n=_0 n:year | t:integer\n=_1 h:Range | e:> 1500\n=_0 n:format | t:string\n=_1 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_0 n:inStock | t:yes / no\n=_1 h:Default | c:true\nR=_ 200 OK\n=_0 q:Matching books\n=_0 t:Body | c:application/json | t:array[Book]\n=_1 z:example | h:Example | o:generated | c:[{\"isbn\":\"string\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"printed-book\",\"format\":\"hardcover\",\"dimensions\":[0,0,0],\"tags\":[\"string\"]}]\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated",
+   "source": "tags:\n  - books\nsummary: Search books\noperationId: searchBooks\nparameters:\n  - name: q\n    in: query\n    schema:\n      type:\n        - string\n        - \"null\"\n      minLength: 3\n  - name: year\n    in: query\n    schema:\n      type: integer\n      exclusiveMinimum: 1500\n  - name: format\n    in: query\n    schema:\n      type: string\n      enum:\n        - hardcover\n        - paperback\n        - ebook\n        - audiobook\n  - name: inStock\n    in: query\n    schema:\n      type: boolean\n      default: true\nresponses:\n  \"200\":\n    description: Matching books\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Book\""
+  },
+  {
+   "title": "GET /books/{isbn}",
+   "note": "Get a book",
+   "dsl": "=_0 m:GET | n:/books/{isbn}\n=_1 h:Summary | x:Get a book\n=_1 h:Operation | c:getBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 200 OK\n=_0 q:The book\n=_0 t:Body | c:application/json | l:Book\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"string\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"printed-book\",\"format\":\"hardcover\",\"dimensions\":[0,0,0],\"tags\":[\"string\"]}\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated\nR=_ 404 Not Found\n=_0 q:No such book\n=_0 o:No body",
+   "source": "tags:\n  - books\nsummary: Get a book\noperationId: getBook\nparameters:\n  - $ref: \"#/components/parameters/Isbn\"\nresponses:\n  \"200\":\n    description: The book\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Book\"\n  \"404\":\n    description: No such book"
+  },
+  {
+   "title": "DELETE /books/{isbn}",
+   "note": "Withdraw a book",
+   "dsl": "=_0 m:DELETE | N:/books/{isbn} | w:Deprecated\n=_1 h:Summary | x:Withdraw a book\n=_1 h:Operation | c:withdrawBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 204 No Content\n=_0 q:Withdrawn\n=_0 o:No body",
+   "source": "tags:\n  - books\nsummary: Withdraw a book\noperationId: withdrawBook\ndeprecated: true\nparameters:\n  - $ref: \"#/components/parameters/Isbn\"\nresponses:\n  \"204\":\n    description: Withdrawn"
+  },
+  {
+   "title": "GET /books/{isbn}/stock",
+   "note": "Stock of a book",
+   "dsl": "=_0 m:GET | n:/books/{isbn}/stock\n=_1 h:Summary | x:Stock of a book\n=_1 h:Operation | c:getStock\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 200 OK\n=_0 q:Copies in stock\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"copies\":0}\n=_1 n:copies | t:integer\n=_2 h:Range | e:≥ 0",
+   "source": "tags:\n  - books\nsummary: Stock of a book\noperationId: getStock\nparameters:\n  - $ref: \"#/components/parameters/Isbn\"\nresponses:\n  \"200\":\n    description: Copies in stock\n    content:\n      application/json:\n        schema:\n          type: object\n          properties:\n            copies:\n              type: integer\n              minimum: 0"
+  },
+  {
+   "title": "POST /orders",
+   "note": "Place an order",
+   "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n=_1 h:Access | x:OAuth 2 with | c:orders:write | o:and | x:client certificate\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"lines\":[{\"isbn\":\"string\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:lines | t:array[object] | P:Required\n=_1 h:Size | x:at least 1 item\n=_1 n:isbn | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1 | e:≤ 20\n=_0 n:payment | t:one of | P:Required\nT=1 *CardPayment | GiftCard | Invoice\n[ 0\n=_1 n:method | t:string\n=_2 h:Always | c:card\n=_1 n:token | t:string\n]\n[ 1\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n=_2 h:Length | e:≥ 16\n]\n[ 2\n=_1 n:method | t:string\n=_2 h:Always | c:invoice\n=_1 n:vatId | t:string\n]\nR=_ 201 Created\n=_0 q:Placed\n=_0 t:Body | c:application/json | l:Order\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lines\":[{\"isbn\":\"string\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 20\n=_1 n:payment | t:one of | P:Required\nT=2 *CardPayment | GiftCard | Invoice\n[ 0\n=_2 n:method | t:string\n=_3 h:Always | c:card\n=_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n=_3 h:Length | e:≥ 16\n]\n[ 2\n=_2 n:method | t:string\n=_3 h:Always | c:invoice\n=_2 n:vatId | t:string\n]\nR=_ 4XX Any client error\n=_0 q:Invalid order\n=_0 o:No body",
+   "source": "tags:\n  - orders\nsummary: Place an order\noperationId: placeOrder\nsecurity:\n  - oauth:\n      - orders:write\n    mtls: []\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        $ref: \"#/components/schemas/Order\"\nresponses:\n  \"201\":\n    description: Placed\n    content:\n      application/json:\n        schema:\n          $ref: \"#/components/schemas/Order\"\n  4XX:\n    description: Invalid order"
+  },
+  {
+   "title": "POST webhook stockLow",
+   "note": "webhook stockLow",
+   "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock is running low\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"isbn\":\"string\",\"left\":0}\n=_0 n:isbn | t:string | P:Required\n=_0 n:left | t:integer or null | P:Required\nR=_ 200 OK\n=_0 q:Acknowledged\n=_0 o:No body",
+   "source": "summary: Stock is running low\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        type: object\n        required:\n          - isbn\n          - left\n        properties:\n          isbn:\n            type: string\n          left:\n            type:\n              - integer\n              - \"null\"\nresponses:\n  \"200\":\n    description: Acknowledged"
+  },
+  {
+   "title": "POST webhook orderCancelled",
+   "note": "webhook orderCancelled",
+   "dsl": "S_0 Webhook · orderCancelled :: we call the URL you registered\n=_0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:An order was cancelled\nS_0 Request body :: application/json\n=_0 z:example | h:Example | o:generated | c:{\"orderId\":\"string\",\"reason\":\"customer\"}\n=_0 n:orderId | t:string\n=_0 n:reason | t:string or null\n=_1 h:Allowed | e:customer | e:stock | e:null\nR=_ 204 No Content\n=_0 q:Received\n=_0 o:No body",
+   "source": "summary: An order was cancelled\nrequestBody:\n  content:\n    application/json:\n      schema:\n        type: object\n        properties:\n          orderId:\n            type: string\n          reason:\n            enum:\n              - customer\n              - stock\n              - null\nresponses:\n  \"204\":\n    description: Received"
+  },
+  {
+   "title": "SCHEMA Book",
+   "note": "",
+   "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated",
+   "source": "type: object\nrequired:\n  - isbn\n  - title\n  - format\nproperties:\n  isbn:\n    type: string\n  title:\n    type: string\n  subtitle:\n    type:\n      - string\n      - \"null\"\n  kind:\n    const: printed-book\n  format:\n    type: string\n    enum:\n      - hardcover\n      - paperback\n      - ebook\n      - audiobook\n  dimensions:\n    type: array\n    prefixItems:\n      - type: number\n        title: Width\n      - type: number\n        title: Height\n      - type: number\n        title: Depth\n  tags:\n    type: array\n    items:\n      type: string\n    deprecated: true"
+  },
+  {
+   "title": "SCHEMA Price",
+   "note": "",
+   "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP",
+   "source": "type: object\nrequired:\n  - amount\n  - currency\nproperties:\n  amount:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    enum:\n      - EUR\n      - USD\n      - GBP\nexamples:\n  - amount: 12.5\n    currency: GBP"
+  },
+  {
+   "title": "SCHEMA Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 20\n=_1 n:payment | t:one of | P:Required\nT=2 *CardPayment | GiftCard | Invoice\n[ 0\n=_2 n:method | t:string\n=_3 h:Always | c:card\n=_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n=_3 h:Length | e:≥ 16\n]\n[ 2\n=_2 n:method | t:string\n=_3 h:Always | c:invoice\n=_2 n:vatId | t:string\n]",
+   "source": "type: object\nrequired:\n  - lines\n  - payment\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  lines:\n    type: array\n    minItems: 1\n    items:\n      type: object\n      required:\n        - isbn\n        - quantity\n      properties:\n        isbn:\n          type: string\n        quantity:\n          type: integer\n          minimum: 1\n          maximum: 20\n  payment:\n    oneOf:\n      - $ref: \"#/components/schemas/CardPayment\"\n      - $ref: \"#/components/schemas/GiftCard\"\n      - $ref: \"#/components/schemas/Invoice\""
+  },
+  {
+   "title": "SCHEMA CardPayment",
+   "note": "",
+   "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string\n=_2 h:Always | c:card\n=_1 n:token | t:string",
+   "source": "type: object\nproperties:\n  method:\n    const: card\n  token:\n    type: string"
+  },
+  {
+   "title": "SCHEMA GiftCard",
+   "note": "",
+   "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n=_2 h:Length | e:≥ 16",
+   "source": "type: object\nproperties:\n  method:\n    const: gift\n  code:\n    type: string\n    minLength: 16"
+  },
+  {
+   "title": "SCHEMA Invoice",
+   "note": "",
+   "dsl": "=_0 l:Invoice\n=_1 n:method | t:string\n=_2 h:Always | c:invoice\n=_1 n:vatId | t:string",
+   "source": "type: object\nproperties:\n  method:\n    const: invoice\n  vatId:\n    type: string"
+  },
+  {
+   "title": "API Bookshop",
+   "note": "5.0.0",
+   "dsl": "S_0 Info\n=_0 z:entity | n:Bookshop | e:5.0.0\n=_1 h:Summary | x:Books and orders\n=_1 h:Specification | c:OpenAPI 3.1.1\n=_1 h:License | c:Apache-2.0\n=_1 h:Server | c:https://api.bookshop.example.com/v5\nS_0 Security :: 2 schemes\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.bookshop.example.com/authorize\n=_2 h:Token URL | c:https://auth.bookshop.example.com/token\n=_2 h:Scopes | e:books:read | e:orders:write\n=_3 e:books:read | x:Read\n=_3 e:orders:write | x:Order\n=_0 z:entity | n:mtls | x:client certificate",
+   "source": "title: Bookshop\nsummary: Books and orders\nversion: 5.0.0\nlicense:\n  name: Apache 2.0\n  identifier: Apache-2.0",
+   "stack": [
+    {
+     "id": "GET /books",
+     "kind": "operation",
+     "title": "Search books",
+     "subtitle": "/books",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "books",
+     "dsl": "=_0 m:GET | n:/books\n=_1 h:Summary | x:Search books\n=_1 h:Operation | c:searchBooks\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Query :: 4 parameters\n=_0 n:q | t:string or null\n=_1 h:Length | e:≥ 3\n=_0 n:year | t:integer\n=_1 h:Range | e:> 1500\n=_0 n:format | t:string\n=_1 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_0 n:inStock | t:yes / no\n=_1 h:Default | c:true\nR=_ 200 OK\n=_0 q:Matching books\n=_0 t:Body | c:application/json | t:array[Book]\n=_1 z:example | h:Example | o:generated | c:[{\"isbn\":\"string\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"printed-book\",\"format\":\"hardcover\",\"dimensions\":[0,0,0],\"tags\":[\"string\"]}]\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated"
+    },
+    {
+     "id": "GET /books/{isbn}",
+     "kind": "operation",
+     "title": "Get a book",
+     "subtitle": "/books/{isbn}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/books/{isbn}\n=_1 h:Summary | x:Get a book\n=_1 h:Operation | c:getBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 200 OK\n=_0 q:The book\n=_0 t:Body | c:application/json | l:Book\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"string\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"printed-book\",\"format\":\"hardcover\",\"dimensions\":[0,0,0],\"tags\":[\"string\"]}\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated\nR=_ 404 Not Found\n=_0 q:No such book\n=_0 o:No body"
+    },
+    {
+     "id": "DELETE /books/{isbn}",
+     "kind": "operation",
+     "title": "Withdraw a book",
+     "subtitle": "/books/{isbn}",
+     "badge": {
+      "text": "DEL",
+      "tone": "method",
+      "token": "delete"
+     },
+     "dsl": "=_0 m:DELETE | N:/books/{isbn} | w:Deprecated\n=_1 h:Summary | x:Withdraw a book\n=_1 h:Operation | c:withdrawBook\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 204 No Content\n=_0 q:Withdrawn\n=_0 o:No body"
+    },
+    {
+     "id": "GET /books/{isbn}/stock",
+     "kind": "operation",
+     "title": "Stock of a book",
+     "subtitle": "/books/{isbn}/stock",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/books/{isbn}/stock\n=_1 h:Summary | x:Stock of a book\n=_1 h:Operation | c:getStock\n=_1 h:Tags | e:books\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | P:Required\n=_1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 200 OK\n=_0 q:Copies in stock\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"copies\":0}\n=_1 n:copies | t:integer\n=_2 h:Range | e:≥ 0"
+    },
+    {
+     "id": "POST /orders",
+     "kind": "operation",
+     "title": "Place an order",
+     "subtitle": "/orders",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "orders",
+     "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n=_1 h:Access | x:OAuth 2 with | c:orders:write | o:and | x:client certificate\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"lines\":[{\"isbn\":\"string\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_0 n:id | t:string <UUID> | i:Response only\n=_0 n:lines | t:array[object] | P:Required\n=_1 h:Size | x:at least 1 item\n=_1 n:isbn | t:string | P:Required\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1 | e:≤ 20\n=_0 n:payment | t:one of | P:Required\nT=1 *CardPayment | GiftCard | Invoice\n[ 0\n=_1 n:method | t:string\n=_2 h:Always | c:card\n=_1 n:token | t:string\n]\n[ 1\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n=_2 h:Length | e:≥ 16\n]\n[ 2\n=_1 n:method | t:string\n=_2 h:Always | c:invoice\n=_1 n:vatId | t:string\n]\nR=_ 201 Created\n=_0 q:Placed\n=_0 t:Body | c:application/json | l:Order\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"lines\":[{\"isbn\":\"string\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 20\n=_1 n:payment | t:one of | P:Required\nT=2 *CardPayment | GiftCard | Invoice\n[ 0\n=_2 n:method | t:string\n=_3 h:Always | c:card\n=_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n=_3 h:Length | e:≥ 16\n]\n[ 2\n=_2 n:method | t:string\n=_3 h:Always | c:invoice\n=_2 n:vatId | t:string\n]\nR=_ 4XX Any client error\n=_0 q:Invalid order\n=_0 o:No body"
+    },
+    {
+     "id": "webhook stockLow POST",
+     "kind": "webhook",
+     "title": "Stock is running low",
+     "subtitle": "webhook stockLow",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "Webhooks",
+     "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock is running low\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"isbn\":\"string\",\"left\":0}\n=_0 n:isbn | t:string | P:Required\n=_0 n:left | t:integer or null | P:Required\nR=_ 200 OK\n=_0 q:Acknowledged\n=_0 o:No body"
+    },
+    {
+     "id": "webhook orderCancelled POST",
+     "kind": "webhook",
+     "title": "An order was cancelled",
+     "subtitle": "webhook orderCancelled",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "dsl": "S_0 Webhook · orderCancelled :: we call the URL you registered\n=_0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:An order was cancelled\nS_0 Request body :: application/json\n=_0 z:example | h:Example | o:generated | c:{\"orderId\":\"string\",\"reason\":\"customer\"}\n=_0 n:orderId | t:string\n=_0 n:reason | t:string or null\n=_1 h:Allowed | e:customer | e:stock | e:null\nR=_ 204 No Content\n=_0 q:Received\n=_0 o:No body"
+    },
+    {
+     "id": "schema Book",
+     "kind": "schema",
+     "title": "Book",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_1 n:kind | t:string\n=_2 h:Always | c:printed-book\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook | e:audiobook\n=_1 n:dimensions | t:array[3]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:#2 | n:Depth | t:number\n=_1 N:tags | t:array[string] | w:Deprecated"
+    },
+    {
+     "id": "schema Price",
+     "kind": "schema",
+     "title": "Price",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP"
+    },
+    {
+     "id": "schema Order",
+     "kind": "schema",
+     "title": "Order",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n=_2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 20\n=_1 n:payment | t:one of | P:Required\nT=2 *CardPayment | GiftCard | Invoice\n[ 0\n=_2 n:method | t:string\n=_3 h:Always | c:card\n=_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n=_3 h:Length | e:≥ 16\n]\n[ 2\n=_2 n:method | t:string\n=_3 h:Always | c:invoice\n=_2 n:vatId | t:string\n]"
+    },
+    {
+     "id": "schema CardPayment",
+     "kind": "schema",
+     "title": "CardPayment",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string\n=_2 h:Always | c:card\n=_1 n:token | t:string"
+    },
+    {
+     "id": "schema GiftCard",
+     "kind": "schema",
+     "title": "GiftCard",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n=_2 h:Length | e:≥ 16"
+    },
+    {
+     "id": "schema Invoice",
+     "kind": "schema",
+     "title": "Invoice",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Invoice\n=_1 n:method | t:string\n=_2 h:Always | c:invoice\n=_1 n:vatId | t:string"
+    }
+   ]
+  }
+ ],
+ "changes": [
+  {
+   "title": "GET /books",
+   "note": "Search books · changed · 4 breaking, 1 risky, 7 non-breaking, 1 deprecated",
+   "dsl": "=_0 m:GET | n:/books\n=_1 h:Summary | x:Search books\n=_1 h:Operation | c:searchBooks\n=_1 h:Tags | e:books\n~n1 h:Access | x:OAuth 2 with | c:books:read | +o:or | +x:client certificate\nS_0 Query :: 4 parameters\n~n0 n:q | t:string | -P:Required | +t:or null\n~b1 h:Length | -e:≥ 2 | +e:≥ 3\n=_0 n:year | t:integer\n~b1 h:Range | -e:> 1450 | +e:> 1500\n=_0 n:format | t:string\n~n1 h:Allowed | e:hardcover | e:paperback | e:ebook | +e:audiobook\n+n0 n:inStock | t:yes / no\n+_1 h:Default | c:true\nR=_ 200 OK\n=_0 q:Matching books\n=_0 t:Body | c:application/json | t:array[Book]\n._1 2 fields\n#_1 n:isbn | t:string | P:Required\n#_1 n:title | t:string | P:Required\n~b1 n:subtitle | t:string | +t:or null\n=_1 n:kind | t:string\n~b2 h:Always | -c:book | +c:printed-book\n~n1 n:format | t:string | +P:Required\n~r2 h:Allowed | e:hardcover | e:paperback | e:ebook | +e:audiobook\n~n1 n:dimensions | -t:array[2] | +t:array[3]\n._2 2 fields\n#_2 o:#0 | n:Width | t:number\n#_2 o:#1 | n:Height | t:number\n+n2 o:#2 | n:Depth | t:number\n~d1 n:tags | t:array[string] | +w:Deprecated",
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Removed] required status from query parameter `q`\nnon-breaking · [Added] `null` type in query parameter `q`\nbreaking · [Replaced] minLength validator from `2` to `3` in query parameter `q`\nbreaking · [Replaced] exclusiveMinimum validator from `1450` to `1500` in query parameter `year`\nnon-breaking · [Added] possible value `audiobook` in query parameter `format`\nnon-breaking · [Added] query parameter `inStock`\nnon-breaking · [Added] required status to `[].format` in Response 200 content (application/json)\nbreaking · [Added] `null` type to `[].subtitle` in Response 200 content (application/json)\nbreaking · [Replaced] constant value of `[].kind` from `book` to `printed-book` in Response 200 content (application/json)\nrisky · [Added] possible value `audiobook` to `[].format` in Response 200 content (application/json)\nnon-breaking · [Added] array item with index `2` to `[].dimensions` in Response 200 content (application/json)\ndeprecated · [Added] deprecated status to `[].tags` in Response 200 content (application/json)"
+  },
+  {
+   "title": "GET /books/{isbn}",
+   "note": "Get a book · changed · 2 breaking, 1 risky, 4 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "=_0 m:GET | n:/books/{isbn}\n=_1 h:Summary | x:Get a book\n=_1 h:Operation | c:getBook\n=_1 h:Tags | e:books\n~n1 h:Access | x:OAuth 2 with | c:books:read | +o:or | +x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n+a1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 200 OK\n=_0 q:The book\n=_0 t:Body | c:application/json | l:Book\n._1 2 fields\n#_1 n:isbn | t:string | P:Required\n#_1 n:title | t:string | P:Required\n~b1 n:subtitle | t:string | +t:or null\n=_1 n:kind | t:string\n~b2 h:Always | -c:book | +c:printed-book\n~n1 n:format | t:string | +P:Required\n~r2 h:Allowed | e:hardcover | e:paperback | e:ebook | +e:audiobook\n~n1 n:dimensions | -t:array[2] | +t:array[3]\n._2 2 fields\n#_2 o:#0 | n:Width | t:number\n#_2 o:#1 | n:Height | t:number\n+n2 o:#2 | n:Depth | t:number\n~d1 n:tags | t:array[string] | +w:Deprecated\nR+n 404 Not Found\n+_0 q:No such book\n+_0 o:No body",
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Added] required status to `format` in Response 200 content (application/json)\nbreaking · [Added] `null` type to `subtitle` in Response 200 content (application/json)\nbreaking · [Replaced] constant value of `kind` from `book` to `printed-book` in Response 200 content (application/json)\nrisky · [Added] possible value `audiobook` to `format` in Response 200 content (application/json)\nnon-breaking · [Added] array item with index `2` to `dimensions` in Response 200 content (application/json)\ndeprecated · [Added] deprecated status to `tags` in Response 200 content (application/json)\nnon-breaking · [Added] Response 404\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`"
+  },
+  {
+   "title": "DELETE /books/{isbn}",
+   "note": "Withdraw a book · changed · 1 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "~d0 m:DELETE | n:/books/{isbn} | +w:Deprecated\n=_1 h:Summary | x:Withdraw a book\n=_1 h:Operation | c:withdrawBook\n=_1 h:Tags | e:books\n~n1 h:Access | x:OAuth 2 with | c:books:read | +o:or | +x:client certificate\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n+a1 q:ISBN-13 without dashes\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR=_ 204 No Content\n=_0 q:Withdrawn\n=_0 o:No body",
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\ndeprecated · [Added] deprecated status to operation `DELETE /books/{isbn}`\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`"
+  },
+  {
+   "title": "GET /books/{isbn}/stock",
+   "note": "Stock of a book · added · 2 non-breaking, 1 annotation",
+   "dsl": "+n0 m:GET | n:/books/{isbn}/stock\n+_1 h:Summary | x:Stock of a book\n+_1 h:Operation | c:getStock\n+_1 h:Tags | e:books\n+_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS+0 Path :: 1 parameter\n+_0 n:isbn | t:string | l:Isbn | P:Required\n+_1 q:ISBN-13 without dashes\n+_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR+_ 200 OK\n+_0 q:Copies in stock\n+_0 t:Body | c:application/json\n+_1 n:copies | t:integer\n+_2 h:Range | e:≥ 0",
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Added] operation `GET /books/{isbn}/stock`\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`"
+  },
+  {
+   "title": "POST /orders",
+   "note": "Place an order · changed · 8 breaking, 1 risky, 9 non-breaking",
+   "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n~b1 h:Access | x:OAuth 2 with | c:orders:write | +o:and | +x:client certificate\nS_0 Request body :: application/json · required\n~n0 n:id | t:string | +t:<UUID> | i:Response only\n=_0 n:lines | t:array[object] | P:Required\n+b1 h:Size | x:at least 1 item\n=_1 n:isbn | t:string | P:Required\n~b1 n:quantity | t:integer | +P:Required\n~b2 h:Range | e:≥ 1 | +e:≤ 20\n~b0 n:payment | t:one of | +P:Required\nT=1 CardPayment | *!b1 GiftCard | +Invoice\n[ 0\n._1 2 fields\n#_1 n:method | t:string\n#_2 h:Always | c:card\n#_1 n:token | t:string\n]\n[ 1\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n+b2 h:Length | e:≥ 16\n]\n[ 2\n+_1 n:method | t:string\n+_2 h:Always | c:invoice\n+_1 n:vatId | t:string\n]\n-r0 n:coupon | t:string\nR=_ 201 Created\n=_0 q:Placed\n=_0 t:Body | c:application/json | l:Order\n~n1 n:id | t:string | +t:<UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n+n2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n~n2 n:quantity | t:integer | +P:Required\n~n3 h:Range | e:≥ 1 | +e:≤ 20\n~n1 n:payment | t:one of | +P:Required\nT=2 CardPayment | *!b1 GiftCard | +Invoice\n[ 0\n._2 2 fields\n#_2 n:method | t:string\n#_3 h:Always | c:card\n#_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n+b3 h:Length | e:≥ 16\n]\n[ 2\n+_2 n:method | t:string\n+_3 h:Always | c:invoice\n+_2 n:vatId | t:string\n]\n-n1 n:coupon | t:string\n>b0 -s:422 Unprocessable Content | +s:4XX Any client error\n=_0 q:Invalid order\n=_0 o:No body",
+   "source": "breaking · [Added] security scheme `mtls` to a security requirement of operation `POST /orders`\nbreaking · [Added] required status to `payment` in Request Body content (application/json) (×2)\nrisky · [Removed] property `coupon` in Request Body content (application/json) (×2)\nnon-breaking · [Added] value format `uuid` to `id` in Request Body content (application/json) (×2)\nbreaking · [Added] required status to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] minItems validator with value `1` to `lines` in Request Body content (application/json) (×2)\nbreaking · [Added] oneOf schema to `payment` in Request Body content (application/json) (×2)\nbreaking · [Renamed] Response `422` to `4XX`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`\nnon-breaking · [Added] schema component `Invoice`"
+  },
+  {
+   "title": "GET /books/{isbn}/price",
+   "note": "Price of a book · removed · 1 breaking, 1 risky, 1 non-breaking, 2 annotation",
+   "dsl": "-b0 m:GET | n:/books/{isbn}/price\n-_1 h:Summary | x:Price of a book\n-_1 h:Operation | c:getPrice\n-_1 h:Tags | e:books\n-_1 h:Access | x:OAuth 2 with | c:books:read\nS-0 Path :: 1 parameter\n-_0 n:isbn | t:string | l:Isbn | P:Required\n-_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR-_ 200 OK\n-_0 q:The price\n-_0 t:Body | c:application/json | l:Price\n-_1 n:amount | t:number | P:Required\n-_2 h:Range | e:> 0\n-_1 n:currency | t:string | P:Required\n-_2 h:Allowed | e:EUR | e:USD",
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nbreaking · [Removed] operation `GET /books/{isbn}/price`\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`\nrisky · [Added] possible value `GBP` to `currency` in schema component `Price`\nannotation · [Replaced] annotation (example) in schema component `Price`"
+  },
+  {
+   "title": "POST webhook stockLow",
+   "note": "changed · 1 breaking, 2 non-breaking",
+   "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock is running low\nS_0 Request body :: application/json · required\n~n0 o:Body | c:application/json | +P:Required\n=_0 n:isbn | t:string | P:Required\n~b0 n:left | t:integer | +t:or null | +P:Required\nR=_ 200 OK\n=_0 q:Acknowledged\n=_0 o:No body",
+   "source": "non-breaking · [Added] required status to `left` in Request Body content (application/json)\nbreaking · [Added] `null` type to `left` in Request Body content (application/json)\nnon-breaking · [Added] required status to Request Body"
+  },
+  {
+   "title": "POST webhook orderCancelled",
+   "note": "added · 1 non-breaking",
+   "dsl": "S+0 Webhook · orderCancelled :: we call the URL you registered\n+_0 m:POST | n:orderCancelled | o:webhook\n+_1 h:Summary | x:An order was cancelled\nS+0 Request body :: application/json\n+_0 n:orderId | t:string\n+_0 n:reason | t:string or null\n+_1 h:Allowed | e:customer | e:stock | e:null\nR+_ 204 No Content\n+_0 q:Received\n+_0 o:No body",
+   "source": "non-breaking · [Added] webhook `orderCancelled`"
+  },
+  {
+   "title": "POST webhook priceChanged",
+   "note": "removed · 1 breaking, 1 risky, 1 annotation",
+   "dsl": "S-0 Webhook · priceChanged :: we call the URL you registered\n-_0 m:POST | n:priceChanged | o:webhook\n-_1 h:Summary | x:A price changed\nS-0 Request body :: application/json\n-_0 n:amount | t:number | P:Required\n-_1 h:Range | e:> 0\n-_0 n:currency | t:string | P:Required\n-_1 h:Allowed | e:EUR | e:USD\nR-_ 200 OK\n-_0 q:Acknowledged\n-_0 o:No body",
+   "source": "breaking · [Removed] webhook `priceChanged`\nrisky · [Added] possible value `GBP` to `currency` in schema component `Price`\nannotation · [Replaced] annotation (example) in schema component `Price`"
+  },
+  {
+   "title": "SCHEMA Book",
+   "note": "changed · 2 breaking, 1 risky, 2 non-breaking, 1 deprecated",
+   "dsl": "=_0 l:Book\n._1 2 fields\n#_1 n:isbn | t:string | P:Required\n#_1 n:title | t:string | P:Required\n~b1 n:subtitle | t:string | +t:or null\n=_1 n:kind | t:string\n~b2 h:Always | -c:book | +c:printed-book\n~n1 n:format | t:string | +P:Required\n~r2 h:Allowed | e:hardcover | e:paperback | e:ebook | +e:audiobook\n~n1 n:dimensions | -t:array[2] | +t:array[3]\n._2 2 fields\n#_2 o:#0 | n:Width | t:number\n#_2 o:#1 | n:Height | t:number\n+n2 o:#2 | n:Depth | t:number\n~d1 n:tags | t:array[string] | +w:Deprecated",
+   "source": "non-breaking · [Added] required status to `format` in schema component `Book`\nbreaking · [Added] `null` type to `subtitle` in schema component `Book`\nbreaking · [Replaced] constant value of `kind` from `book` to `printed-book` in schema component `Book`\nrisky · [Added] possible value `audiobook` to `format` in schema component `Book`\nnon-breaking · [Added] array item with index `2` to `dimensions` in schema component `Book`\ndeprecated · [Added] deprecated status to `tags` in schema component `Book`"
+  },
+  {
+   "title": "SCHEMA Price",
+   "note": "changed · 1 risky, 1 annotation",
+   "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n~r2 h:Allowed | e:EUR | e:USD | +e:GBP",
+   "source": "risky · [Added] possible value `GBP` to `currency` in schema component `Price`\nannotation · [Replaced] annotation (example) in schema component `Price`"
+  },
+  {
+   "title": "SCHEMA Order",
+   "note": "changed · 6 breaking, 1 risky, 2 non-breaking",
+   "dsl": "=_0 l:Order\n~n1 n:id | t:string | +t:<UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n+b2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n~b2 n:quantity | t:integer | +P:Required\n~b3 h:Range | e:≥ 1 | +e:≤ 20\n~b1 n:payment | t:one of | +P:Required\nT=2 CardPayment | GiftCard | *+Invoice\n[ 0\n._2 2 fields\n#_2 n:method | t:string\n#_3 h:Always | c:card\n#_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n+b3 h:Length | e:≥ 16\n]\n[ 2\n+_2 n:method | t:string\n+_3 h:Always | c:invoice\n+_2 n:vatId | t:string\n]\n-r1 n:coupon | t:string",
+   "source": "breaking · [Added] required status to `payment` in schema component `Order`\nrisky · [Removed] property `coupon` in schema component `Order`\nnon-breaking · [Added] value format `uuid` to `id` in schema component `Order`\nbreaking · [Added] required status to `lines[].quantity` in schema component `Order`\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in schema component `Order`\nbreaking · [Added] minItems validator with value `1` to `lines` in schema component `Order`\nbreaking · [Added] oneOf schema to `payment` in schema component `Order`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`\nnon-breaking · [Added] schema component `Invoice`"
+  },
+  {
+   "title": "SCHEMA CardPayment",
+   "note": "unchanged",
+   "dsl": "=_0 l:CardPayment\n._1 2 fields\n#_1 n:method | t:string\n#_2 h:Always | c:card\n#_1 n:token | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "SCHEMA GiftCard",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n+b2 h:Length | e:≥ 16",
+   "source": "breaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`"
+  },
+  {
+   "title": "SCHEMA Invoice",
+   "note": "added · 1 non-breaking",
+   "dsl": "+n0 l:Invoice\n+_1 n:method | t:string\n+_2 h:Always | c:invoice\n+_1 n:vatId | t:string",
+   "source": "non-breaking · [Added] schema component `Invoice`"
+  },
+  {
+   "title": "API Bookshop",
+   "note": "changed · 2 non-breaking, 5 annotation",
+   "dsl": "S_0 Info\n~a0 z:entity | n:Bookshop | -e:4.2.0 | +e:5.0.0\n+a1 h:Summary | x:Books and orders\n=_1 h:Specification | c:OpenAPI 3.1.1\n~a1 h:License | -c:MIT | +c:Apache-2.0\n~a1 h:Server | -c:https://api.bookshop.example.com/v4 | +c:https://api.bookshop.example.com/v5\n~n1 h:Access | x:OAuth 2 with | c:books:read | +o:or | +x:client certificate\nS_0 Security :: 2 schemes\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.bookshop.example.com/authorize\n=_2 h:Token URL | c:https://auth.bookshop.example.com/token\n=_2 h:Scopes | e:books:read | e:orders:write\n=_3 e:books:read | x:Read\n=_3 e:orders:write | x:Order\n+n0 z:entity | n:mtls | x:client certificate",
+   "source": "annotation · [Replaced] API version from `4.2.0` to `5.0.0`\nannotation · [Replaced] document metadata (info.license.name) from `MIT` to `Apache 2.0`\nannotation · [Replaced] document metadata (info.license.identifier) from `MIT` to `Apache-2.0`\nannotation · [Added] document metadata (info.summary) `Books and orders`\nannotation · [Replaced] server URL from `https://api.bookshop.example.com/v4` to `https://api.bookshop.example.com/v5`\nnon-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Added] security scheme component `mtls`"
+  }
+ ],
+ "format": "OpenAPI"
+}

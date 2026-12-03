@@ -1,0 +1,65 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "type": "object",
+  "required": ["id"],
+  "properties": {
+    "id": { "type": "string" },
+    "apiVersion": { "const": "2025-06" },
+    "lines": { "type": "array", "items": { "$ref": "#/definitions/OrderLine" } }
+  },
+  "definitions": {
+    "OrderLine": {
+      "type": "object",
+      "required": ["sku"],
+      "properties": {
+        "sku": { "type": "string", "examples": ["ABC-1042"] },
+        "quantity": { "type": "integer", "minimum": 1, "default": 1 },
+        "price": { "type": "number", "exclusiveMinimum": 0 },
+        "discount": { "type": "number", "minimum": 0, "maximum": 1 },
+        "currency": { "const": "EUR" },
+        "status": { "enum": ["open", "paid"] },
+        "metadata": true,
+        "legacy": { "type": "string" }
+      }
+    },
+    "Shapes": {
+      "type": "object",
+      "properties": {
+        "roles": { "type": "array", "items": { "type": "string" }, "contains": { "const": "owner" } },
+        "labels": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z]+$" },
+          "additionalProperties": { "type": "string" }
+        },
+        "extras": { "type": "object", "additionalProperties": true },
+        "pair": { "type": "array", "items": [{ "type": "string" }, { "type": "number" }] },
+        "link": { "type": "string", "format": "uri-reference" }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "oneOf": [
+            { "$ref": "#/definitions/Card" },
+            { "$ref": "#/definitions/BankTransfer" },
+            { "$ref": "#/definitions/Cheque" }
+          ]
+        },
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "giftCode": { "type": "string" }
+      },
+      "dependencies": { "giftCode": { "properties": { "giftMessage": { "type": "string" } } } }
+    },
+    "Card": { "title": "Card", "type": "object", "properties": { "number": { "type": "string" } } },
+    "BankTransfer": {
+      "title": "Bank transfer",
+      "type": "object",
+      "properties": { "iban": { "type": "string" } }
+    },
+    "Cheque": { "title": "Cheque", "type": "object", "properties": { "chequeNumber": { "type": "string" } } }
+  }
+}

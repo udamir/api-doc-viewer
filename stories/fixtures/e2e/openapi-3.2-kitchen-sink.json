@@ -1,0 +1,282 @@
+{
+ "family": "openapi",
+ "version": "3.2",
+ "name": "kitchen-sink",
+ "title": "Newsroom kitchen sink",
+ "notes": "One OpenAPI 3.2.0 document with what 3.2 adds to 3.1: $self, server names, the QUERY method, additionalOperations (LINK, PURGE), a querystring parameter, the cookie style, response summaries with optional descriptions, streaming item schemas (text/event-stream, application/jsonl), positional multipart encoding (prefixEncoding, itemEncoding), components.mediaTypes with a media type $ref, dataValue / serializedValue examples, tag summary / parent / kind, discriminator defaultMapping, xml nodeType, oauth2MetadataUrl, the device authorization flow and deprecated security schemes.",
+ "covers": [
+  "$self",
+  "server name",
+  "query method",
+  "additionalOperations",
+  "querystring parameter",
+  "cookie style",
+  "response summary",
+  "optional response description",
+  "itemSchema",
+  "text/event-stream",
+  "application/jsonl",
+  "multipart/mixed",
+  "prefixEncoding",
+  "itemEncoding",
+  "components.mediaTypes",
+  "media type $ref",
+  "dataValue",
+  "serializedValue",
+  "tag summary",
+  "tag parent",
+  "tag kind",
+  "discriminator defaultMapping",
+  "xml nodeType",
+  "oauth2MetadataUrl",
+  "deviceAuthorization flow",
+  "deprecated security scheme"
+ ],
+ "labels": null,
+ "entries": 14,
+ "docs": [
+  {
+   "title": "GET /articles",
+   "note": "List articles",
+   "dsl": "=_0 m:GET | n:/articles\n=_1 h:Summary | x:List articles\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Query string :: URL-encoded form\n=_0 q:The whole query string is one form-encoded filter\n=_0 n:section | t:string\n=_0 n:author | t:array[string]\nS_0 Cookie :: 1 parameter\n=_0 n:prefs | t:object | o:lang=…; theme=…\n=_1 n:lang | t:string\n=_2 h:Default | c:en\n=_1 n:theme | t:string\n=_2 h:Allowed | e:light | e:dark\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | x:One article\n=_2 z:example | h:Value | c:[{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}]\n=_2 z:example | h:Sent as | c:[{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}]\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "source": "tags:\n  - articles\nsummary: List articles\noperationId: listArticles\nparameters:\n  - name: filter\n    in: querystring\n    description: The whole query string is one form-encoded filter\n    content:\n      application/x-www-form-urlencoded:\n        schema:\n          type: object\n          properties:\n            section:\n              type: string\n            author:\n              type: array\n              items:\n                type: string\n        encoding:\n          author:\n            style: form\n            explode: true\n  - name: prefs\n    in: cookie\n    style: cookie\n    explode: true\n    schema:\n      type: object\n      properties:\n        lang:\n          type: string\n          default: en\n        theme:\n          type: string\n          enum:\n            - light\n            - dark\nresponses:\n  \"200\":\n    summary: Articles\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Article\"\n        examples:\n          one:\n            summary: One article\n            dataValue:\n              - id: a1\n                headline: Rain in Spain\n                section: weather\n            serializedValue: '[{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}]'"
+  },
+  {
+   "title": "QUERY /articles",
+   "note": "Search articles with a query document",
+   "dsl": "=_0 m:QUERY | n:/articles | e:beta\n=_1 h:Summary | x:Search articles with a query document\n=_1 h:Operation | c:queryArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"text\":\"string\",\"since\":\"2024-01-15T09:30:00Z\",\"sections\":[\"string\"]}\n=_0 n:text | t:string\n=_0 n:since | t:string <date and time>\n=_0 n:sections | t:array[string]\nR=_ 200 OK :: Matches\n=_0 q:Articles that match the query, best first\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "source": "tags:\n  - articles\n  - beta\nsummary: Search articles with a query document\noperationId: queryArticles\nrequestBody:\n  required: true\n  content:\n    application/json:\n      schema:\n        type: object\n        properties:\n          text:\n            type: string\n          since:\n            type: string\n            format: date-time\n          sections:\n            type: array\n            items:\n              type: string\nresponses:\n  \"200\":\n    summary: Matches\n    description: Articles that match the query, best first\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Article\""
+  },
+  {
+   "title": "GET /articles/{id}",
+   "note": "Get an article",
+   "dsl": "=_0 m:GET | n:/articles/{id}\n=_1 h:Summary | x:Get an article\n=_1 h:Operation | c:getArticle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nR=_ 200 OK\n=_0 q:The article\n=_0 t:Body\nT=1 *application/json | application/xml\n[ 0\n=_1 z:example | h:Example | c:{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}\n=_1 n:id | t:string | o:attribute | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string | o:CDATA\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n]\nR=_ 404 Not Found :: Not found\n=_0 o:No body",
+   "source": "tags:\n  - articles\nsummary: Get an article\noperationId: getArticle\nresponses:\n  \"200\":\n    description: The article\n    content:\n      application/json:\n        $ref: \"#/components/mediaTypes/ArticleJson\"\n      application/xml:\n        schema:\n          $ref: \"#/components/schemas/Article\"\n  \"404\":\n    summary: Not found"
+  },
+  {
+   "title": "LINK /articles/{id}",
+   "note": "Link two articles",
+   "dsl": "=_0 m:LINK | n:/articles/{id}\n=_1 h:Summary | x:Link two articles\n=_1 h:Operation | c:linkArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nS_0 Header :: 1 parameter\n=_0 n:Link | t:string | P:Required\nR=_ 204 No Content\n=_0 q:Linked\n=_0 o:No body",
+   "source": "tags:\n  - articles\nsummary: Link two articles\noperationId: linkArticles\nparameters:\n  - name: Link\n    in: header\n    required: true\n    schema:\n      type: string\nresponses:\n  \"204\":\n    description: Linked"
+  },
+  {
+   "title": "PURGE /articles/{id}",
+   "note": "Purge an article from caches",
+   "dsl": "=_0 m:PURGE | n:/articles/{id}\n=_1 h:Summary | x:Purge an article from caches\n=_1 h:Operation | c:purgeArticle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nR=_ 204 No Content\n=_0 q:Purged\n=_0 o:No body",
+   "source": "tags:\n  - articles\nsummary: Purge an article from caches\noperationId: purgeArticle\nresponses:\n  \"204\":\n    description: Purged"
+  },
+  {
+   "title": "GET /live/{channel}",
+   "note": "Follow a live channel",
+   "dsl": "=_0 m:GET | n:/live/{channel}\n=_1 h:Summary | x:Follow a live channel\n=_1 q:Server-sent events, one per update; each event is checked on its own.\n=_1 h:Operation | c:followChannel\n=_1 h:Tags | e:Live feeds\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:channel | t:string | P:Required\n=_1 h:Allowed | e:politics | e:sport | e:markets\nR=_ 200 OK\n=_0 q:An endless stream of updates\n=_0 t:Body\nT=1 *text/event-stream | application/jsonl\n[ 0\n=_1 z:example | h:Example | o:generated | c:{\"event\":\"update\",\"id\":\"string\",\"retry\":0,\"data\":\"string\"}\n=_1 n:event | t:string\n=_2 h:Allowed | e:update | e:correction\n=_1 n:id | t:string\n=_1 n:retry | t:integer\n=_2 h:Range | e:≥ 0\n=_1 n:data | t:string | P:Required\n=_2 h:Media type | c:application/json\n=_2 C:Content | l:Update\n=_3 n:at | t:string <date and time> | P:Required\n=_3 n:text | t:string | P:Required\n=_3 n:articleId | t:string or null\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"at\":\"2024-01-15T09:30:00Z\",\"text\":\"string\",\"articleId\":\"string\"}\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null\n]",
+   "source": "tags:\n  - live\nsummary: Follow a live channel\ndescription: Server-sent events, one per update; each event is checked on its own.\noperationId: followChannel\nparameters:\n  - name: channel\n    in: path\n    required: true\n    schema:\n      type: string\n      enum:\n        - politics\n        - sport\n        - markets\nresponses:\n  \"200\":\n    description: An endless stream of updates\n    content:\n      text/event-stream:\n        itemSchema:\n          type: object\n          required:\n            - data\n          properties:\n            event:\n              type: string\n              enum:\n                - update\n                - correction\n            id:\n              type: string\n            retry:\n              type: integer\n              minimum: 0\n            data:\n              type: string\n              contentMediaType: application/json\n              contentSchema:\n                $ref: \"#/components/schemas/Update\"\n      application/jsonl:\n        itemSchema:\n          $ref: \"#/components/schemas/Update\""
+  },
+  {
+   "title": "POST /bundles",
+   "note": "Upload an article bundle",
+   "dsl": "=_0 m:POST | n:/bundles\n=_1 h:Summary | x:Upload an article bundle\n=_1 h:Operation | c:uploadBundle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Request body :: multipart mixed · required\n=_0 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}},\"string\"]\n=_0 o:#0 | l:Article | o:sent as JSON part\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_0 o:#1 | t:file | h:Accepts | c:image/jpeg\n=_1 h:Media type | c:image/jpeg\n=_0 o:Each further part | t:file | h:Accepts | c:image/png\n=_1 h:Media type | c:image/png\nR=_ 201 Created\n=_0 q:Stored\n=_0 o:No body",
+   "source": "tags:\n  - articles\nsummary: Upload an article bundle\noperationId: uploadBundle\nrequestBody:\n  required: true\n  content:\n    multipart/mixed:\n      schema:\n        type: array\n        prefixItems:\n          - $ref: \"#/components/schemas/Article\"\n          - type: string\n            contentMediaType: image/jpeg\n        items:\n          type: string\n          contentMediaType: image/png\n      prefixEncoding:\n        - contentType: application/json\n        - contentType: image/jpeg\n          headers:\n            Content-Disposition:\n              required: true\n              schema:\n                type: string\n      itemEncoding:\n        contentType: image/png\nresponses:\n  \"201\":\n    description: Stored"
+  },
+  {
+   "title": "POST /device-login",
+   "note": "Start a device login",
+   "dsl": "=_0 m:POST | n:/device-login\n=_1 h:Summary | x:Start a device login\n=_1 h:Operation | c:deviceLogin\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nR=_ 200 OK\n=_0 q:Codes to show on the device\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"userCode\":\"string\",\"verificationUri\":\"https://example.com\"}\n=_1 n:userCode | t:string\n=_1 n:verificationUri | t:string <URL>",
+   "source": "summary: Start a device login\noperationId: deviceLogin\nsecurity:\n  - device:\n      - news:read\n  - legacyKey: []\nresponses:\n  \"200\":\n    description: Codes to show on the device\n    content:\n      application/json:\n        schema:\n          type: object\n          properties:\n            userCode:\n              type: string\n            verificationUri:\n              type: string\n              format: uri"
+  },
+  {
+   "title": "SCHEMA Article",
+   "note": "",
+   "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "source": "type: object\nrequired:\n  - id\n  - headline\nxml:\n  nodeType: element\n  name: article\nproperties:\n  id:\n    type: string\n    xml:\n      nodeType: attribute\n  headline:\n    type: string\n  body:\n    type: string\n    xml:\n      nodeType: cdata\n  section:\n    type: string\n  media:\n    oneOf:\n      - $ref: \"#/components/schemas/Photo\"\n      - $ref: \"#/components/schemas/Video\"\n      - $ref: \"#/components/schemas/Embed\"\n    discriminator:\n      propertyName: kind\n      mapping:\n        photo: \"#/components/schemas/Photo\"\n        video: \"#/components/schemas/Video\"\n      defaultMapping: \"#/components/schemas/Embed\""
+  },
+  {
+   "title": "SCHEMA Photo",
+   "note": "",
+   "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required",
+   "source": "type: object\nrequired:\n  - kind\n  - url\nproperties:\n  kind:\n    const: photo\n  url:\n    type: string\n    format: uri"
+  },
+  {
+   "title": "SCHEMA Video",
+   "note": "",
+   "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required",
+   "source": "type: object\nrequired:\n  - kind\n  - url\n  - seconds\nproperties:\n  kind:\n    const: video\n  url:\n    type: string\n    format: uri\n  seconds:\n    type: integer"
+  },
+  {
+   "title": "SCHEMA Embed",
+   "note": "",
+   "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string",
+   "source": "type: object\nproperties:\n  kind:\n    type: string\n  html:\n    type: string"
+  },
+  {
+   "title": "SCHEMA Update",
+   "note": "",
+   "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null",
+   "source": "type: object\nrequired:\n  - at\n  - text\nproperties:\n  at:\n    type: string\n    format: date-time\n  text:\n    type: string\n  articleId:\n    type:\n      - string\n      - \"null\""
+  },
+  {
+   "title": "API Newsroom",
+   "note": "1.0.0",
+   "dsl": "S_0 Info\n=_0 z:entity | n:Newsroom | e:1.0.0\n=_1 h:Summary | x:Articles, live feeds and searches of a news agency.\n=_1 q:Every construct that **OpenAPI 3.2** adds to 3.1 appears at least once.\n=_1 h:Specification | c:OpenAPI 3.2.0\n=_1 h:License | c:Apache-2.0\n=_1 h:Server | c:https://api.newsroom.example.com | o:production | o:or | c:https://{region}.newsroom.example.com | o:regional\n=_2 n:region | t:string\n=_3 h:Allowed | e:eu | e:us | h:Default | c:eu\nS_0 Security :: 3 schemes\n=_0 z:entity | n:oauth | x:OAuth 2\n=_1 h:Metadata URL | c:https://auth.newsroom.example.com/.well-known/oauth-authorization-server\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.newsroom.example.com/authorize\n=_2 h:Token URL | c:https://auth.newsroom.example.com/token\n=_2 h:Scopes | e:news:read\n=_3 e:news:read | x:Read news\n=_0 z:entity | n:device | x:OAuth 2\n=_1 h:Flow | x:device authorization\n=_2 h:Device URL | c:https://auth.newsroom.example.com/device\n=_2 h:Token URL | c:https://auth.newsroom.example.com/token\n=_2 h:Scopes | e:news:read\n=_3 e:news:read | x:Read news\n=_0 z:entity | N:legacyKey | x:API key in query | w:Deprecated\n=_1 q:Use OAuth instead",
+   "source": "title: Newsroom\nsummary: Articles, live feeds and searches of a news agency.\ndescription: Every construct that **OpenAPI 3.2** adds to 3.1 appears at least once.\nversion: 1.0.0\nlicense:\n  name: Apache 2.0\n  identifier: Apache-2.0",
+   "stack": [
+    {
+     "id": "GET /articles",
+     "kind": "operation",
+     "title": "List articles",
+     "subtitle": "/articles",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "News · Articles",
+     "dsl": "=_0 m:GET | n:/articles\n=_1 h:Summary | x:List articles\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Query string :: URL-encoded form\n=_0 q:The whole query string is one form-encoded filter\n=_0 n:section | t:string\n=_0 n:author | t:array[string]\nS_0 Cookie :: 1 parameter\n=_0 n:prefs | t:object | o:lang=…; theme=…\n=_1 n:lang | t:string\n=_2 h:Default | c:en\n=_1 n:theme | t:string\n=_2 h:Allowed | e:light | e:dark\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | x:One article\n=_2 z:example | h:Value | c:[{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}]\n=_2 z:example | h:Sent as | c:[{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}]\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+    },
+    {
+     "id": "QUERY /articles",
+     "kind": "operation",
+     "title": "Search articles with a query document",
+     "subtitle": "/articles",
+     "badge": {
+      "text": "QUERY",
+      "tone": "method",
+      "token": "query"
+     },
+     "dsl": "=_0 m:QUERY | n:/articles | e:beta\n=_1 h:Summary | x:Search articles with a query document\n=_1 h:Operation | c:queryArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Request body :: application/json · required\n=_0 z:example | h:Example | o:generated | c:{\"text\":\"string\",\"since\":\"2024-01-15T09:30:00Z\",\"sections\":[\"string\"]}\n=_0 n:text | t:string\n=_0 n:since | t:string <date and time>\n=_0 n:sections | t:array[string]\nR=_ 200 OK :: Matches\n=_0 q:Articles that match the query, best first\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+    },
+    {
+     "id": "GET /articles/{id}",
+     "kind": "operation",
+     "title": "Get an article",
+     "subtitle": "/articles/{id}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "dsl": "=_0 m:GET | n:/articles/{id}\n=_1 h:Summary | x:Get an article\n=_1 h:Operation | c:getArticle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nR=_ 200 OK\n=_0 q:The article\n=_0 t:Body\nT=1 *application/json | application/xml\n[ 0\n=_1 z:example | h:Example | c:{\"id\":\"a1\",\"headline\":\"Rain in Spain\",\"section\":\"weather\"}\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}\n=_1 n:id | t:string | o:attribute | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string | o:CDATA\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n]\nR=_ 404 Not Found :: Not found\n=_0 o:No body"
+    },
+    {
+     "id": "LINK /articles/{id}",
+     "kind": "operation",
+     "title": "Link two articles",
+     "subtitle": "/articles/{id}",
+     "badge": {
+      "text": "LINK",
+      "tone": "method",
+      "token": "other"
+     },
+     "dsl": "=_0 m:LINK | n:/articles/{id}\n=_1 h:Summary | x:Link two articles\n=_1 h:Operation | c:linkArticles\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nS_0 Header :: 1 parameter\n=_0 n:Link | t:string | P:Required\nR=_ 204 No Content\n=_0 q:Linked\n=_0 o:No body"
+    },
+    {
+     "id": "PURGE /articles/{id}",
+     "kind": "operation",
+     "title": "Purge an article from caches",
+     "subtitle": "/articles/{id}",
+     "badge": {
+      "text": "PURGE",
+      "tone": "method",
+      "token": "other"
+     },
+     "dsl": "=_0 m:PURGE | n:/articles/{id}\n=_1 h:Summary | x:Purge an article from caches\n=_1 h:Operation | c:purgeArticle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:id | t:string | P:Required\nR=_ 204 No Content\n=_0 q:Purged\n=_0 o:No body"
+    },
+    {
+     "id": "POST /bundles",
+     "kind": "operation",
+     "title": "Upload an article bundle",
+     "subtitle": "/bundles",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "dsl": "=_0 m:POST | n:/bundles\n=_1 h:Summary | x:Upload an article bundle\n=_1 h:Operation | c:uploadBundle\n=_1 h:Tags | e:Articles\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Request body :: multipart mixed · required\n=_0 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}},\"string\"]\n=_0 o:#0 | l:Article | o:sent as JSON part\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_0 o:#1 | t:file | h:Accepts | c:image/jpeg\n=_1 h:Media type | c:image/jpeg\n=_0 o:Each further part | t:file | h:Accepts | c:image/png\n=_1 h:Media type | c:image/png\nR=_ 201 Created\n=_0 q:Stored\n=_0 o:No body"
+    },
+    {
+     "id": "GET /live/{channel}",
+     "kind": "operation",
+     "title": "Follow a live channel",
+     "subtitle": "/live/{channel}",
+     "badge": {
+      "text": "GET",
+      "tone": "method",
+      "token": "get"
+     },
+     "heading": "News · Live feeds",
+     "dsl": "=_0 m:GET | n:/live/{channel}\n=_1 h:Summary | x:Follow a live channel\n=_1 q:Server-sent events, one per update; each event is checked on its own.\n=_1 h:Operation | c:followChannel\n=_1 h:Tags | e:Live feeds\n=_1 h:Access | x:OAuth 2 with | c:news:read\nS_0 Path :: 1 parameter\n=_0 n:channel | t:string | P:Required\n=_1 h:Allowed | e:politics | e:sport | e:markets\nR=_ 200 OK\n=_0 q:An endless stream of updates\n=_0 t:Body\nT=1 *text/event-stream | application/jsonl\n[ 0\n=_1 z:example | h:Example | o:generated | c:{\"event\":\"update\",\"id\":\"string\",\"retry\":0,\"data\":\"string\"}\n=_1 n:event | t:string\n=_2 h:Allowed | e:update | e:correction\n=_1 n:id | t:string\n=_1 n:retry | t:integer\n=_2 h:Range | e:≥ 0\n=_1 n:data | t:string | P:Required\n=_2 h:Media type | c:application/json\n=_2 C:Content | l:Update\n=_3 n:at | t:string <date and time> | P:Required\n=_3 n:text | t:string | P:Required\n=_3 n:articleId | t:string or null\n]\n[ 1\n=_1 z:example | h:Example | o:generated | c:{\"at\":\"2024-01-15T09:30:00Z\",\"text\":\"string\",\"articleId\":\"string\"}\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null\n]"
+    },
+    {
+     "id": "POST /device-login",
+     "kind": "operation",
+     "title": "Start a device login",
+     "subtitle": "/device-login",
+     "badge": {
+      "text": "POST",
+      "tone": "method",
+      "token": "post"
+     },
+     "heading": "Other tags · default",
+     "dsl": "=_0 m:POST | n:/device-login\n=_1 h:Summary | x:Start a device login\n=_1 h:Operation | c:deviceLogin\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nR=_ 200 OK\n=_0 q:Codes to show on the device\n=_0 t:Body | c:application/json\n=_1 z:example | h:Example | o:generated | c:{\"userCode\":\"string\",\"verificationUri\":\"https://example.com\"}\n=_1 n:userCode | t:string\n=_1 n:verificationUri | t:string <URL>"
+    },
+    {
+     "id": "schema Article",
+     "kind": "schema",
+     "title": "Article",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "heading": "Schemas",
+     "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+    },
+    {
+     "id": "schema Photo",
+     "kind": "schema",
+     "title": "Photo",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required"
+    },
+    {
+     "id": "schema Video",
+     "kind": "schema",
+     "title": "Video",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required"
+    },
+    {
+     "id": "schema Embed",
+     "kind": "schema",
+     "title": "Embed",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string"
+    },
+    {
+     "id": "schema Update",
+     "kind": "schema",
+     "title": "Update",
+     "badge": {
+      "text": "SCHEMA",
+      "tone": "kind",
+      "token": "schema"
+     },
+     "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null"
+    }
+   ]
+  }
+ ],
+ "changes": [],
+ "format": "OpenAPI"
+}

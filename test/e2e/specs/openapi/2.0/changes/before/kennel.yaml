@@ -1,0 +1,65 @@
+swagger: '2.0'
+info:
+  title: Kennel
+  version: 2.3.0
+host: api.kennel.example.com
+basePath: /v2
+schemes: [http, https]
+produces: [application/json]
+security:
+  - apiKey: []
+paths:
+  /dogs:
+    get:
+      summary: List dogs
+      operationId: listDogs
+      parameters:
+        - { name: page, in: query, type: integer, minimum: 1 }
+        - { name: breed, in: query, type: string, enum: [beagle, collie, pug] }
+      responses:
+        '200':
+          description: Dogs
+          schema: { type: array, items: { $ref: '#/definitions/Dog' } }
+    post:
+      summary: Register a dog
+      operationId: createDog
+      parameters:
+        - { name: body, in: body, schema: { $ref: '#/definitions/Dog' } }
+      responses:
+        '200': { description: Registered, schema: { $ref: '#/definitions/Dog' } }
+  /dogs/{dogId}:
+    get:
+      summary: Get a dog
+      operationId: getDog
+      parameters:
+        - { name: dogId, in: path, required: true, type: integer }
+      responses:
+        '200': { description: The dog, schema: { $ref: '#/definitions/Dog' } }
+    delete:
+      summary: Remove a dog
+      operationId: deleteDog
+      parameters:
+        - { name: dogId, in: path, required: true, type: integer }
+      responses:
+        '204': { description: Removed }
+  /dogs/{dogId}/photo:
+    post:
+      summary: Upload a photo
+      operationId: uploadPhoto
+      consumes: [multipart/form-data]
+      parameters:
+        - { name: dogId, in: path, required: true, type: integer }
+        - { name: photo, in: formData, type: file }
+      responses:
+        '204': { description: Stored }
+definitions:
+  Dog:
+    type: object
+    required: [name]
+    properties:
+      id: { type: integer, readOnly: true }
+      name: { type: string, maxLength: 40 }
+      breed: { type: string, enum: [beagle, collie, pug] }
+      weight: { type: number }
+securityDefinitions:
+  apiKey: { type: apiKey, in: header, name: X-Api-Key }

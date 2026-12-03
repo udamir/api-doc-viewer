@@ -1,0 +1,28 @@
+{
+ "title": "Order v1 to v2",
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "notes": "Draft-06 v1 to v2: a const changed on the root and in a definition, examples, numeric exclusive bounds, a range added, enum values and a default, boolean schemas turning into schemas and back, contains, propertyNames, additionalProperties true to false, a tuple closed with additionalItems, a format, a oneOf variant removed, dependencies added in both forms, and the root required list.",
+ "covers": [
+  "const",
+  "examples",
+  "exclusiveMinimum (number)",
+  "exclusiveMaximum (number)",
+  "maximum",
+  "enum",
+  "default",
+  "boolean schemas",
+  "contains",
+  "propertyNames",
+  "additionalProperties",
+  "additionalItems",
+  "format",
+  "oneOf",
+  "dependencies",
+  "required",
+  "definitions",
+  "root schema"
+ ]
+}

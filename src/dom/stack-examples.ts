@@ -1,0 +1,138 @@
+/**
+ * The examples column of an open entry in a stack: beside the entry's lines, every
+ * example of the entry in the order of its sections (a request body's, then each response's), the section at the
+ * reading line named in the head, its examples marked and scrolled into view; a click on an example reveals its line. The
+ * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
+ * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
+ */
+import type { ExampleItem } from '../lines/examples'
+import { StaticScroller } from '../lines/scroller'
+import { createExamples, type ExamplesBlock, type Theme } from './examples'
+import { esc } from './html'
+
+/** px between a column and the top of the view, and between a column and its entry's top and bottom */
+export const STICK = 8
+/** below this stack width (px) the examples go back into the lines */
+export const EX_MIN_WIDTH = 720
+
+/**
+ * A column's top (content px): at `viewTop` (the top of the view plus STICK), kept inside [lo, hi - h]; when it does
+ * not fit (a column taller than the room), at `lo`.
+ */
+export function stickTop(viewTop: number, lo: number, hi: number, h: number): number {
+  return Math.max(lo, Math.min(viewTop, hi - h))
+}
+
+/**
+ * The place a column shows: the section at the reading line (`at`, its index in `places`; -1 above the first) when it
+ * has examples, else the closest one above that has some, else the first below; undefined when no section names one
+ * (every example is shown).
+ */
+export function placeFor(places: readonly string[], at: number, has: ReadonlySet<string>): string | undefined {
+  for (let j = Math.min(at, places.length - 1); j >= 0; j--) if (has.has(places[j]!)) return places[j]
+  for (let j = Math.max(0, at + 1); j < places.length; j++) if (has.has(places[j]!)) return places[j]
+  return undefined
+}
+
+/**
+ * A place as an example's title: the section and its media type, without what the lines already say
+ * (`Request body · application/json · required` → `Request · application/json`; `201 Created · application/json` stays)
+ */
+export function shortPlace(where: string): string {
+  const parts = where.split(' · ').filter((p) => !/^(required|optional)$/i.test(p))
+  if (/^request body$/i.test(parts[0] ?? '')) parts[0] = 'Request'
+  return parts.join(' · ')
+}
+
+/** nothing shown yet */
+const NONE = '\0'
+
+export class EntryColumn {
+  readonly el: HTMLElement
+  private sc: StaticScroller
+  private head: HTMLElement
+  private block: ExamplesBlock
+  /** the examples in the entry's lines last seen (the stream's array) */
+  src: ExampleItem[] | undefined
+  /** the place shown (NONE before the first, or when the examples changed), the offset and height written */
+  where: string | undefined = NONE
+  /** the examples drawn in the block (every example of the entry) */
+  private drawn: ExampleItem[] | undefined
+  private ty = Number.NaN
+  private h = -1
+
+  constructor(host: HTMLElement, id: string, theme: Theme, go: (where: string, index: number) => void, resized: () => void) {
+    this.el = document.createElement('aside')
+    this.el.className = 'av-stk-ex'
+    this.el.dataset.id = id
+    this.el.setAttribute('aria-label', 'Examples')
+    host.appendChild(this.el)
+    this.sc = new StaticScroller(this.el, { label: 'Examples' })
+    this.head = document.createElement('div')
+    this.head.className = 'av-stk-exh'
+    this.sc.el.append(this.head)
+    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, placeLabel: shortPlace })
+    this.block.on('go', (g) => go(g.where, g.index))
+    this.sc.onHeight = resized
+  }
+
+  /** the content's height (px), as last read */
+  get contentHeight(): number {
+    return this.sc.contentHeight
+  }
+
+  /** the places that have examples (the lines') */
+  places(): Set<string> {
+    return new Set((this.src ?? []).map((x) => x.where))
+  }
+
+  /**
+   * Show every example of the entry, those of a place marked and scrolled into view (undefined: none marked). The
+   * block is drawn again only when the examples changed: a new place only moves the mark.
+   */
+  show(where: string | undefined): void {
+    this.where = where
+    this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${where ? `<span class="av-stk-exs">${esc(shortPlace(where))}</span>` : ''}`
+    const d = this.src ?? []
+    if (d !== this.drawn) {
+      this.drawn = d
+      this.block.setItems(d)
+      // its height read once per change of content (never in a frame that only moves it)
+      this.sc.changed()
+    }
+    const el = this.block.mark(where)
+    if (el) {
+      // the marked examples into view: from their first, as much of them as fits
+      const top = el.getBoundingClientRect().top - this.sc.el.getBoundingClientRect().top
+      this.sc.sc.reveal(Math.max(0, top - STICK), top + el.offsetHeight, 'start')
+    } else this.sc.sc.scrollTo(0)
+  }
+
+  /** shown again at the next placement (new examples) */
+  stale(): void {
+    this.where = NONE
+  }
+
+  /** its offset from the top of its entry's body and its height (px); written only when they change */
+  place(ty: number, h: number): void {
+    if (!(Math.abs(ty - this.ty) <= 0.01)) {
+      this.ty = ty
+      this.el.style.transform = `translateY(${ty}px)`
+    }
+    if (h !== this.h) {
+      this.h = h
+      this.el.style.height = h + 'px'
+    }
+  }
+
+  setTheme(theme: Theme): void {
+    this.block.setTheme(theme)
+  }
+
+  destroy(): void {
+    this.sc.onHeight = undefined
+    this.block.destroy()
+    this.sc.destroy()
+    this.el.remove()
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "https://example.com/schemas/catalog.json",
+  "title": "Catalog item",
+  "type": "object",
+  "properties": {
+    "sku": { "type": "string", "format": "uuid" },
+    "price": { "$ref": "#/$defs/Money", "description": "Unit price, before tax.", "required": ["amount"] }
+  },
+  "$defs": {
+    "Money": {
+      "type": "object",
+      "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
+    },
+    "Shipping": {
+      "type": "object",
+      "properties": {
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "express": { "type": "boolean" }
+      },
+      "dependentRequired": { "creditCard": ["billingAddress", "cardHolder"] },
+      "dependentSchemas": {
+        "express": {
+          "required": ["deadline"],
+          "properties": { "deadline": { "type": "string", "format": "date-time" } }
+        }
+      }
+    },
+    "Lists": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "const": "owner" },
+          "minContains": 2,
+          "maxContains": 2
+        },
+        "strict": { "type": "array", "items": [{ "type": "string" }], "unevaluatedItems": false }
+      },
+      "unevaluatedProperties": false
+    },
+    "Lifecycle": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "deprecated": true, "description": "Use sku instead." },
+        "color": { "type": "string" },
+        "tier": { "enum": ["free", "pro", "team"], "default": "pro", "examples": ["team"] },
+        "body": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentSchema": {
+            "type": "object",
+            "properties": { "id": { "type": "integer" } },
+            "required": ["id"]
+          }
+        }
+      }
+    },
+    "Offer": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "$ref": "#/$defs/Money",
+          "description": "Unit price, before tax.",
+          "required": ["amount"],
+          "maxProperties": 2
+        }
+      }
+    },
+    "Category": {
+      "$recursiveAnchor": true,
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "children": { "type": "array", "items": { "$recursiveRef": "#" } },
+        "slug": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package orders.v1;
+
+import "types.proto";
+
+// An order.
+message Order {
+  string id = 1;
+  string customer_id = 2;
+  int64 total_cents = 3;
+  int32 code = 4;
+  int32 balance = 5;
+  optional string nickname = 6;
+  repeated string tag = 9;
+  int32 priority = 18;
+  map<string, string> counters = 11;
+  map<int64, string> labels = 12;
+  Status status = 13;
+  repeated Line lines = 14;
+  string email = 15 [(sensitive) = false, json_name = "emailAddress"];
+  string legacy_ref = 16 [deprecated = true];
+  string gift_message = 19;
+  oneof payment {
+    string card_token = 20;
+    string iban = 21;
+    string wallet_id = 23;
+    string comment = 17;
+  }
+  reserved 8, 30;
+  reserved "color";
+}
+
+message GetOrderRequest { string id = 1; }
+message ListOrdersRequest { int32 page_size = 1; }
+message ListOrdersResponse { repeated Order orders = 1; }
+message ExportChunk { bytes data = 1; }
+message ExportSummary { int32 rows = 1; }
+message OrderLookup { string id = 1; string customer_id = 2; }
+
+service Orders {
+  rpc GetOrder(OrderLookup) returns (Order) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  }
+  rpc ListOrders(ListOrdersRequest) returns (stream ListOrdersResponse);
+  rpc ImportOrders(Order) returns (ExportSummary);
+  rpc Export(stream ListOrdersRequest) returns (stream ExportChunk);
+  rpc PurgeOrders(ListOrdersRequest) returns (ExportSummary) {
+    option deprecated = true;
+  }
+  rpc SearchOrders(GetOrderRequest) returns (Order);
+  rpc CancelOrder(GetOrderRequest) returns (Order);
+}

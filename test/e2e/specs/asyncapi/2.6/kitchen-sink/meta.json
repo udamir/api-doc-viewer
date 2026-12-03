@@ -1,0 +1,5 @@
+{
+  "title": "Kitchen sink",
+  "notes": "What AsyncAPI 2.1 to 2.6 added on top of 2.0, in one small document: defaultContentType, server tags, server variables and servers by $ref from components, channel servers, a channel by $ref from components, operation security, messageId, named message examples, SCRAM / PLAIN / GSSAPI security schemes, Kafka (server, channel, operation, message), WebSocket and HTTP bindings, a RAML and a JSON Schema draft-07 payload next to an Avro one in a message oneOf.",
+  "covers": ["defaultContentType", "server variables ($ref)", "components.servers", "components.serverVariables", "server tags", "server security", "channel servers", "components.channels", "operation security", "messageId", "message examples (name, summary)", "message oneOf", "message traits", "operation traits", "correlationId ($ref)", "bindings (kafka, ws, http)", "schemaFormat RAML 1.0", "schemaFormat JSON Schema draft-07", "schemaFormat Avro 1.9", "oneOf with null", "additionalProperties map", "securitySchemes scramSha512, plain, gssapi, httpApiKey, http, oauth2"]
+}

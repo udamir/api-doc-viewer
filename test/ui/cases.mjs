@@ -1,0 +1,228 @@
+// What the UI regression runner (test/ui/run.mjs) renders besides every story at its default globals: the global
+// toolbar variants over a sample of stories, and the interaction scenarios. Everything here is deterministic.
+import { createHash } from 'node:crypto'
+
+/** the global parameters a variant changes (the rest stay at .storybook/preview.ts initialGlobals) */
+export const VARIANTS = {
+  'side-by-side': { globals: 'layout:side-by-side', changesOnly: true },
+  inline: { globals: 'layout:inline', changesOnly: true },
+  dark: { globals: 'theme:dark' },
+  frame: { globals: 'blocks:frame' },
+  gutter: { globals: 'blocks:gutter' },
+  'options-list': { globals: 'options:list' },
+  'options-dropdown': { globals: 'options:dropdown' },
+  'annotations-off': { globals: 'annotations:off' },
+  'examples-panel': { globals: 'examples:panel', docsOnly: true },
+  look: { globals: 'colored:on;darken:off;rounded:off;chevron:round' },
+}
+
+const h = (s) => createHash('sha1').update(s).digest().readUInt32BE(0)
+
+/**
+ * The stories the variants run over: a stable sample, one in SAMPLE of every family by the hash of the story id (adding
+ * or removing a story never changes which other stories are sampled), plus the first story of every family and every
+ * live document story at its smallest (the huge and generated ones are left to the default run).
+ */
+const SAMPLE = 20
+const LIVE_SAMPLE = new Set([
+  'real-documents-changes-pet-store-openapi-3-1--changes',
+  'real-documents-changes-pet-store-openapi-3-1--documentation',
+  'real-documents-changes-account-events-asyncapi-3-0--changes',
+  'real-documents-changes-library-graphql-sdl--changes',
+  'real-documents-changes-shop-protocol-buffers--changes',
+  'real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes',
+])
+export function variantStories(stories) {
+  const first = new Map()
+  for (const s of stories) {
+    const fam = s.title.split('/')[0]
+    if (!first.has(fam)) first.set(fam, s.id)
+  }
+  const firsts = new Set(first.values())
+  return stories.filter((s) =>
+    s.importPath.startsWith('./stories/real/') ? LIVE_SAMPLE.has(s.id) : firsts.has(s.id) || h(s.id) % SAMPLE === 0,
+  )
+}
+
+const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', nth })
+const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
+const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
+const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
+const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
+const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
+const STK = (nth = 0) => ({ name: 'open a stacked entry', click: '.av-stk-h[aria-expanded="false"]', nth })
+const ENTRY = (nth = 0) => ({ name: 'open an entry', click: '.av-o-entry', nth })
+// the sidebar's folders start closed in documentation (open in a comparison)
+const FOLDER = (nth = 0) => ({ name: 'open a folder', click: '.av-o-group[aria-expanded="false"]', nth })
+const FOLDER_T = (name) => ({ name: 'open a folder', click: `.av-o-group[aria-expanded="false"]:has(.av-sb-name:text-is("${name}"))` })
+/** documentation opens the first level of folders: a step that closes one */
+const CLOSE_FOLDER = (nth = 0) => ({ name: 'close a folder', click: '.av-o-group[aria-expanded="true"]', nth })
+// an entry by its title (the sidebar orders entries by path and method within their folders)
+const ENTRY_T = (title, nth = 0) => ({ name: 'open an entry', click: `.av-o-entry:has(.av-o-title:text-is("${title}"))`, nth })
+const SB_FILTER = { name: 'open the change filters', click: '.av-sb-filter' }
+const SB_PICK = (value) => ({ name: `filter ${value}`, click: `.av-sb-pop input[value="${value}"]` })
+// the entry pane's keys are heard by its viewport (the component's scroller): the focus goes there
+const NEXT = { name: 'next change (n)', focus: '.av-lines .lb-vp', key: 'n' }
+// the viewer has no toolbar: expand / collapse all by its keys, e / E, in the entry pane or on a stack's bar
+const EXPAND = { name: 'expand all', focus: '.av-lines .lb-vp', key: 'e' }
+const COLLAPSE = { name: 'collapse all', focus: '.av-lines .lb-vp', key: 'E' }
+const STK_EXPAND = { name: 'expand all', focus: '.av-stk-h', key: 'e' }
+const STK_COLLAPSE = { name: 'collapse all', focus: '.av-stk-h', key: 'E' }
+
+/**
+ * Interaction scenarios: a story (with globals and args), the steps; a snapshot after each step. A step whose element
+ * is missing is recorded as such in the snapshot (it is a difference too, not a crash).
+ */
+export const SCENARIOS = [
+  // line components
+  { id: 'components-blocks--s-01', steps: [T(1), T(1), T(0)] },
+  { id: 'components-switch--s-01', steps: [PICK, T(0)] },
+  { id: 'components-switch--s-02', steps: [{ name: 'open +N more', click: '.lb-pane .lb-swmore' }, POPPICK] },
+  { id: 'components-switch--s-02', name: 'dropdown', globals: 'options:dropdown', steps: [POP, POPPICK] },
+  { id: 'components-description--s-02', steps: [MORE, MORE] },
+  { id: 'overview-field-look--documentation', steps: [PICK, T(2), T(0)] },
+  { id: 'overview-field-look--changes', steps: [PICK, T(1), T(0)] },
+  { id: 'whole-operation--documentation', steps: [T(0), T(3), T(0)] },
+  { id: 'whole-operation--side-by-side', steps: [PICK, FOLD, T(1)] },
+  { id: 'whole-operation--inline', steps: [PICK, FOLD, T(1)] },
+  { id: 'whole-operation--documentation', name: 'examples panel', globals: 'examples:panel', steps: [T(0), T(2)] },
+  // an e2e story (lines of a real document) with its examples in the panel: the column is drawn and filled
+  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-02', name: 'examples panel', globals: 'examples:panel', steps: [T(0)] },
+  {
+    id: 'whole-operation--side-by-side',
+    name: 'dropdown',
+    globals: 'options:dropdown',
+    steps: [POP, { ...POPPICK, click: '#lb-layer [data-act="pick"]', nth: 1 }],
+  },
+  // generated format stories (DSL fixtures): documentation, then changes, per family
+  { id: 'json-schema-schema-structure-documentation-combinations--case-02', steps: [PICK, T(0)] },
+  { id: 'json-schema-schema-values-documentation-text-examples-and-the-rest--case-02', steps: [T(0), MORE] },
+  { id: 'json-schema-schema-structure-changes-combinations--case-04', steps: [PICK, T(0)] },
+  { id: 'openapi-documentation-design-decisions--case-09', steps: [PICK, PICK] },
+  { id: 'openapi-documentation-design-decisions--case-12', steps: [T(0), T(1)] },
+  { id: 'openapi-changes-request-body--case-03', steps: [PICK, T(0)] },
+  { id: 'asyncapi-documentation-coverage-additions--case-09', steps: [T(0), T(0)] },
+  { id: 'asyncapi-changes-design-decisions--case-16', steps: [T(0), MORE] },
+  { id: 'graphql-documentation-enums-inputs-scalars-directives--case-02', steps: [PICK, T(0)] },
+  { id: 'graphql-changes-coverage-additions--case-09', steps: [PICK, T(0)] },
+  { id: 'protobuf-documentation-messages-and-fields--case-03', steps: [PICK, T(0)] },
+  { id: 'protobuf-changes-coverage-additions--case-05', steps: [PICK, T(0)] },
+  { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
+  { id: 'edge-cases-changes-content-edge-cases--case-09', steps: [T(0), MORE] },
+  // e2e entries (the engine's own output): changes with folds, documents as one stack
+  { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
+  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), MORE, PICK] },
+  { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-documentation--entry-14', steps: [STK(0), STK(1), T(0)] },
+  { id: 'e2e-graphql-2021-10-before-and-after-changes--entry-04', steps: [FOLD, T(0), PICK] },
+  { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, MORE, T(0)] },
+  { id: 'e2e-asyncapi-3-0-changes-documentation--entry-06', steps: [STK(0), STK(0)] },
+  { id: 'e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04', steps: [FOLD, PICK, T(0)] },
+  { id: 'e2e-protobuf-proto3-changes-of-every-kind-changes--entry-01', steps: [FOLD, PICK, T(1)] },
+  { id: 'e2e-protobuf-proto3-kitchen-sink-documentation--entry-08', steps: [STK(0), STK(0), T(0)] },
+  // the live viewer (worker, own scroll, virtual lines): single display
+  { id: 'real-documents-changes-pet-store-openapi-3-1--changes', steps: [ENTRY_T('List photos of a pet'), NEXT, NEXT, EXPAND, COLLAPSE] },
+  {
+    id: 'real-documents-changes-pet-store-openapi-3-1--documentation',
+    steps: [FOLDER_T('photos'), ENTRY_T('List photos of a pet'), EXPAND, COLLAPSE],
+  },
+  {
+    id: 'real-documents-changes-pet-store-openapi-3-1--changes',
+    name: 'inline',
+    globals: 'layout:inline',
+    steps: [ENTRY_T('List photos of a pet'), NEXT, EXPAND],
+  },
+  { id: 'real-documents-changes-account-events-asyncapi-3-0--changes', steps: [ENTRY_T('A user signed up'), NEXT, EXPAND] },
+  { id: 'real-documents-changes-library-graphql-sdl--changes', steps: [ENTRY_T('book'), NEXT, EXPAND] },
+  { id: 'real-documents-changes-shop-protocol-buffers--changes', steps: [ENTRY_T('GetOrder'), NEXT, EXPAND] },
+  { id: 'real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes', steps: [ENTRY_T('Order'), NEXT, EXPAND] },
+  {
+    id: 'real-documents-cycles-30-mutually-recursive-schemas-ref--documentation',
+    steps: [ENTRY_T('Get a Entity'), T(0)],
+  },
+  // the live viewer, stacked display (args)
+  {
+    id: 'real-documents-changes-pet-store-openapi-3-1--changes',
+    name: 'stacked',
+    args: 'pane:stacked;sidebar:!false',
+    steps: [STK(0), STK(0), STK_EXPAND, STK_COLLAPSE],
+  },
+  {
+    id: 'real-documents-changes-library-graphql-sdl--documentation',
+    name: 'stacked',
+    args: 'pane:stacked;sidebar:!false',
+    steps: [STK(0), STK(1)],
+  },
+  {
+    id: 'real-documents-changes-shop-protocol-buffers--documentation',
+    name: 'stacked',
+    args: 'pane:stacked;sidebar:!false',
+    steps: [STK(0)],
+  },
+  // the shells and components (stories/shells): the sidebar beside a stack reveals an entry, the examples column
+  // follows the open entry, the embed's lines, the standalone sidebar and examples block
+  { id: 'shells-layouts--stacked-with-sidebar', steps: [ENTRY_T('List photos of a pet'), ENTRY_T('Create a pet')] },
+  // the sidebar's resize handle: the keys move it (the root's --av-sidebar-w and the separator's value)
+  {
+    id: 'shells-layouts--resizable-sidebar',
+    steps: [
+      { name: 'wider', focus: '.av-sb-resize', key: 'ArrowRight' },
+      { name: 'narrowest', focus: '.av-sb-resize', key: 'Home' },
+    ],
+  },
+  {
+    id: 'shells-layouts--single-with-examples-column',
+    steps: [ENTRY_T('List pets'), { name: 'pick a place', click: '.av-expane .lb-ex-pick button', nth: 1 }],
+  },
+  // examples 'panel' in the stacked pane: each open entry's own column; a click on an example goes to its line
+  {
+    id: 'shells-layouts--stacked-with-examples-per-entry',
+    steps: [{ name: 'go to an example', click: '.av-stk-ex .lb-ex-go' }, STK(0)],
+  },
+  { id: 'shells-embed--open-api-whole-document-with-examples', steps: [STK(1), STK(1)] },
+  { id: 'shells-embed--open-api-operation-changes', steps: [T(0), PICK] },
+  { id: 'shells-embed--open-api-whole-document', steps: [STK(0), STK(1)] },
+  { id: 'shells-components--sidebar', steps: [CLOSE_FOLDER(1)] },
+  // the sidebar on its own: the view options menu (grouping), search keys, the filter popover, keyboard in the tree
+  {
+    id: 'shells-sidebar--open-api-tags',
+    steps: [
+      FOLDER(0),
+      { name: 'view options', click: '.av-sb-more' },
+      { name: 'Paths', click: '.av-sb-menu [role="menuitemradio"]', nth: 1 },
+      ENTRY(0),
+    ],
+  },
+  {
+    id: 'shells-sidebar--open-api-paths',
+    steps: [
+      { name: 'search "p"', focus: '.av-search', key: 'p' },
+      { name: 'into the tree', focus: '.av-search', key: 'ArrowDown' },
+      { name: 'End', focus: '.av-outline .lb-vp', key: 'End' },
+      { name: 'Esc', focus: '.av-outline .lb-vp', key: 'Escape' },
+    ],
+  },
+  {
+    id: 'shells-sidebar--open-api-changes-tags',
+    steps: [SB_FILTER, SB_PICK('removed'), SB_PICK('breaking'), { name: 'reset', click: '.av-sb-reset' }],
+  },
+  { id: 'shells-sidebar--open-api-changes-paths', steps: [FOLDER(0), { name: 'overview', click: '.av-o-ovw' }] },
+  { id: 'shells-components--examples', steps: [{ name: 'pick a place', click: '.lb-ex-pick button', nth: 1 }] },
+  // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name
+  {
+    id: 'shells-overview--open-api-changes',
+    steps: [
+      { name: 'open the changes of an entry', click: '.av-ovt-entry .av-ovt-x', nth: 3 },
+      { name: 'show a change', click: '.av-ovt-change', nth: 1 },
+    ],
+  },
+  { id: 'shells-overview--open-api-docs', steps: [{ name: 'open an entry', click: '.av-ovt-name', nth: 1 }] },
+  // sorting from the header row, the sticky headers once it scrolls away
+  {
+    id: 'shells-overview--generated-by-path',
+    steps: [
+      { name: 'sort by method', click: '.av-ovt-rows .av-ovt-cols [data-sort="method"]' },
+      { name: 'to the last row', focus: '.av-ovt .lb-vp', key: 'End' },
+      { name: 'sort by name from the sticky headers', click: '.av-ovt-sticky [data-sort="name"]' },
+    ],
+  },
+]

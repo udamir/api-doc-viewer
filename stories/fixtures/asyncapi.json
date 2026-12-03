@@ -1,0 +1,627 @@
+{
+ "id": "asyncapi",
+ "label": "AsyncAPI",
+ "parts": [
+  {
+   "title": "AsyncAPI operation",
+   "intro": "How one event operation reads: who sends and who receives, the channel address with its parameters, then each message with headers and payload, replies, correlation and protocol settings. The 2.x publish / subscribe wording is translated into the same plain \"your app sends\" / \"your app receives\" phrasing as 3.0.",
+   "changesIntro": "Changes to event operations. Direction decides severity: for an operation your app receives, the message is like a response (new required fields are safe, removed ones break); for one your app sends, it is like a request (new required fields break). Channels, parameters, messages, headers, payloads, replies, correlation and protocol settings each show their own change.",
+   "docs": [
+    {
+     "title": "Operation header",
+     "note": "direction in words, the channel as an address",
+     "cases": [
+      {
+       "title": "Receive",
+       "note": "The header says what your app does. The channel address is shown as a path with its parameters highlighted.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 q:Your app receives this event when a customer places an order.\n=_1 h:Operation | c:onOrderCreated\n=_1 h:Tags | v:Orders\n=_1 h:Server | c:kafka://broker.example.com:9092 | o:Kafka 3.6",
+       "source": "channels:\n  orderCreated:\n    address: orders/{region}/created\noperations:\n  onOrderCreated:\n    action: receive\n    channel: { $ref: '#/channels/orderCreated' }\n    summary: Order created\n    tags: [{ name: Orders }]"
+      },
+      {
+       "title": "Send",
+       "note": "The same layout with the other direction. 2.x \"subscribe\" on the server side reads as \"your app sends\".",
+       "dsl": "=_0 m:SEND | n:orders/{region}/shipped\n=_1 h:Summary | x:Ship an order\n=_1 q:Your app sends this command to the warehouse.\n=_1 h:Access | x:SASL / SCRAM-SHA-512",
+       "source": "operations:\n  shipOrder:\n    action: send\n    channel: { $ref: '#/channels/orderShipped' }\n    security:\n      - $ref: '#/components/securitySchemes/scram'\n# 2.x: channels: orders/{region}/shipped: publish: …"
+      },
+      {
+       "title": "Channel parameters",
+       "note": "Address parameters read like path parameters, with allowed values and where the value comes from.",
+       "dsl": "S_0 Channel parameters :: 1 parameter\n=_0 n:region | t:string | P:Required\n=_1 h:Allowed | e:eu | e:us | e:apac\n=_1 h:Default | c:eu\n=_1 h:Taken from | c:message.payload.region",
+       "source": "channels:\n  orderCreated:\n    address: orders/{region}/created\n    parameters:\n      region:\n        enum: [eu, us, apac]\n        default: eu\n        location: $message.payload#/region"
+      }
+     ]
+    },
+    {
+     "title": "Messages",
+     "note": "headers and payload, like a request body",
+     "cases": [
+      {
+       "title": "One message",
+       "note": "The message name and content type head the section; headers and payload are folds, exactly like an HTTP body.",
+       "dsl": "S_0 Message · OrderCreated :: application/json\n=_0 z:▾ | t:Headers\n=_1 n:traceId | t:string | P:Required\n=_1 n:schemaVersion | t:integer\n=_0 z:▾ | t:Payload | l:Order\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:region | t:string | P:Required\n=_1 z:▾ | n:total | l:Money | P:Required\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_1 z:▾ | n:lines | t:array[OrderLine] | P:Required\n=_2 n:sku | t:string | P:Required\n=_2 n:quantity | t:integer | P:Required",
+       "source": "messages:\n  OrderCreated:\n    contentType: application/json\n    headers:\n      required: [traceId]\n      properties:\n        traceId:       { type: string }\n        schemaVersion: { type: integer }\n    payload: { $ref: '#/components/schemas/Order' }"
+      },
+      {
+       "title": "Several messages on one operation",
+       "note": "Tabs switch the message. Each tab keeps its own headers and payload.",
+       "dsl": "S_0 Messages :: one of 3\n=_0 V:OrderCreated | v:OrderUpdated | v:OrderCancelled\n[ 0\n=_0 z:▸ | t:Headers\n=_0 z:▾ | t:Payload | l:Order\n=_1 n:orderId | t:string <UUID> | P:Required\n]\n[ 1\n=_0 z:▸ | t:Headers\n=_0 z:▾ | t:Payload | l:OrderUpdate\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:status | t:string | P:Required\n]\n[ 2\n=_0 z:▸ | t:Headers\n=_0 z:▾ | t:Payload | l:OrderCancellation\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:reason | t:string\n]",
+       "source": "operations:\n  onOrderEvent:\n    action: receive\n    messages:\n      - $ref: '#/channels/orders/messages/OrderCreated'\n      - $ref: '#/channels/orders/messages/OrderUpdated'\n      - $ref: '#/channels/orders/messages/OrderCancelled'"
+      },
+      {
+       "title": "Correlation",
+       "note": "correlationId reads as \"matched by\" with the value it uses.",
+       "dsl": "S_0 Message · ShipOrder :: application/json\n=_0 h:Matched by | c:headers.correlationId\n=_1 q:Use the same value in the reply.",
+       "source": "ShipOrder:\n  correlationId:\n    location: $message.header#/correlationId\n    description: Use the same value in the reply."
+      },
+      {
+       "title": "Payload in another schema language",
+       "note": "Avro or protobuf payloads keep their format and are expanded in place in their own terms; they are not rewritten as JSON Schema.",
+       "dsl": "S_0 Message · OrderCreatedAvro :: application/vnd.apache.avro+json\n=_0 z:▾ | t:Payload | c:Avro 1.11 | l:com.shop.Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | t:number <double precision> | P:Required\n=_1 n:note | t:string or null",
+       "source": "payload:\n  schemaFormat: application/vnd.apache.avro;version=1.11.0\n  schema:\n    type: record\n    name: Order\n    namespace: com.shop\n    fields:\n      - { name: orderId, type: string }\n      - { name: total, type: double }\n      - { name: note, type: [null, string] }"
+      },
+      {
+       "title": "Traits are merged",
+       "note": "Message and operation traits are applied before display. A field says it came from a trait.",
+       "dsl": "S_0 Message · OrderCreated\n=_0 z:▾ | t:Headers\n=_1 n:traceId | t:string | P:Required | o:from trait commonHeaders\n=_1 n:tenant | t:string | o:from trait commonHeaders",
+       "source": "OrderCreated:\n  traits:\n    - $ref: '#/components/messageTraits/commonHeaders'\nmessageTraits:\n  commonHeaders:\n    headers: { properties: { traceId: …, tenant: … } }"
+      }
+     ]
+    },
+    {
+     "title": "Replies and protocol settings",
+     "note": "request / reply, bindings in plain words",
+     "cases": [
+      {
+       "title": "Reply",
+       "note": "A reply is a small block under the operation: where it goes and which message comes back.",
+       "dsl": "=_0 m:SEND | n:orders/{region}/shipped\n=_1 h:Summary | x:Ship an order\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 z:▾ | t:Message | l:ShipmentConfirmed\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:trackingId | t:string | P:Required",
+       "source": "shipOrder:\n  action: send\n  reply:\n    address:\n      location: $message.header#/replyTo\n    messages:\n      - $ref: '#/components/messages/ShipmentConfirmed'"
+      },
+      {
+       "title": "Kafka bindings",
+       "note": "Protocol settings are a labelled group in words: key, partitions, retention, client group.",
+       "dsl": "S_0 Kafka :: protocol settings\n=_0 h:Message key | t:string | o:orderId\n=_0 h:Topic | c:orders.created | x:12 partitions, 3 replicas\n=_0 h:Keep for | x:7 days\n=_0 h:Consumer group | c:billing",
+       "source": "bindings:\n  kafka:\n    key: { type: string }\n    topic: orders.created\n    partitions: 12\n    replicas: 3\n    topicConfiguration: { retention.ms: 604800000 }\n    groupId: { enum: [billing] }"
+      },
+      {
+       "title": "AMQP bindings",
+       "note": "Exchange and queue settings read the same way.",
+       "dsl": "S_0 AMQP :: protocol settings\n=_0 h:Exchange | c:orders | x:topic, durable\n=_0 h:Queue | c:billing.orders | x:durable, not exclusive\n=_0 h:Delivery | x:persistent, expires after 1 hour",
+       "source": "bindings:\n  amqp:\n    is: routingKey\n    exchange: { name: orders, type: topic, durable: true }\n    queue: { name: billing.orders, durable: true, exclusive: false }\n  # message binding: deliveryMode: 2, expiration: 3600000"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "constructs of AsyncAPI 2.x and 3.0 found missing by the coverage audit (docs/coverage/asyncapi.md)",
+     "cases": [
+      {
+       "title": "Deprecated payload field",
+       "note": "A deprecated payload field reads like any deprecated field: the name struck through, the Deprecated badge at the right, the description under it.",
+       "dsl": "S_0 Message · PaymentAuthorised :: application/json\n=_0 z:▾ | t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 N:payer | t:string | w:Deprecated\n=_2 q:Use the payer object instead.",
+       "source": "PaymentAuthorised:\n  contentType: application/json\n  payload:\n    $ref: '#/components/schemas/Payment'\nPayment:\n  required: [paymentId]\n  properties:\n    paymentId: { type: string, format: uuid }\n    payer:\n      type: string\n      deprecated: true\n      description: Use the payer object instead."
+      },
+      {
+       "title": "Message oneOf in 2.x",
+       "note": "A 2.x message.oneOf reads exactly like a 3.0 operation with several messages: one of, the options as a switch, the chosen message's headers and payload. subscribe reads as \"your app sends\".",
+       "dsl": "=_0 m:SEND | n:maintenance/orders\n=_1 h:Summary | x:A lamp needs a technician.\nS_0 Messages :: one of 2\n=_0 V:orderOpened | v:orderClosed\n[ 0\n=_0 z:▾ | t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:lampId | t:string | P:Required\n]\n[ 1\n=_0 z:▾ | t:Payload\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:closedAt | t:string <date and time> | P:Required\n]",
+       "source": "channels:\n  maintenance/orders:\n    subscribe:\n      summary: A lamp needs a technician.\n      message:\n        oneOf:\n          - $ref: '#/components/messages/orderOpened'\n          - $ref: '#/components/messages/orderClosed'"
+      },
+      {
+       "title": "Channel parameter: description, values, examples",
+       "note": "A 3.0 parameter has no schema: it is always a string, with enum, default, examples and a location. Each reads as a detail under the parameter.",
+       "dsl": "S_0 Channel parameters :: 1 parameter\n=_0 n:userId | t:string | P:Required\n=_1 q:The account id.\n=_1 h:Allowed | e:u-1 | e:u-2\n=_1 h:Default | c:u-1\n=_1 h:Example | c:u-1\n=_1 h:Taken from | c:message.payload.userId",
+       "source": "channels:\n  userSignedUp:\n    address: users/{userId}/signedup\n    parameters:\n      userId:\n        description: The account id.\n        enum: [u-1, u-2]\n        default: u-1\n        examples: [u-1]\n        location: $message.payload#/userId"
+      },
+      {
+       "title": "Channel parameter with a schema (2.x)",
+       "note": "In 2.x a parameter carries a JSON schema; its type and limits read like a path parameter's.",
+       "dsl": "S_0 Channel parameters :: 1 parameter\n=_0 n:streetlightId | t:string | P:Required\n=_1 q:The ID of the streetlight.\n=_1 h:Pattern | c:^[a-z0-9-]{3,32}$\n=_1 h:Taken from | c:message.payload.lampId",
+       "source": "channels:\n  smartylighting/streetlights/1/0/action/{streetlightId}/dim:\n    parameters:\n      streetlightId:\n        description: The ID of the streetlight.\n        schema:\n          type: string\n          pattern: '^[a-z0-9-]{3,32}$'\n        location: $message.payload#/lampId"
+      },
+      {
+       "title": "Access with scopes and alternatives",
+       "note": "Operation security lists alternatives (any one of them is enough): they read as one Access line joined by \"or\", OAuth scopes as code, like the HTTP Access line.",
+       "dsl": "=_0 m:RECEIVE | n:orders.requests\n=_1 h:Summary | x:Accept or reject an order\n=_1 h:Access | x:OAuth 2 with | c:orders:write | o:or | x:SASL / SCRAM-SHA-512",
+       "source": "operations:\n  handleOrder:\n    action: receive\n    security:\n      - $ref: '#/components/securitySchemes/oauth'   # scopes: [orders:write]\n      - $ref: '#/components/securitySchemes/scram'   # type: scramSha512"
+      },
+      {
+       "title": "Operation trait applied",
+       "note": "Operation traits are merged like message traits: a protocol setting that came from a trait says so.",
+       "dsl": "S_0 Kafka :: protocol settings\n=_0 h:Consumer group | c:welcome-mailer\n=_0 h:Client id | c:shop | o:from trait kafkaConsumer",
+       "source": "onUserSignedUp:\n  traits:\n    - $ref: '#/components/operationTraits/kafkaConsumer'   # bindings.kafka.clientId: { enum: [shop] }\n  bindings:\n    kafka:\n      groupId: { type: string, enum: [welcome-mailer] }"
+      },
+      {
+       "title": "Reply on a fixed channel, two messages",
+       "note": "A reply channel with its own address says where the reply goes; two possible reply messages are a choice on the Message line.",
+       "dsl": "=_0 m:SEND | n:orders.requests\n=_1 h:Summary | x:Place an order and wait for the answer\nS_0 Reply :: sent to orders.replies\n=_0 z:▾ | t:Message | t:one of\n=_1 V:OrderAccepted | v:OrderRejected\n[ 0\n=_1 n:orderId | t:string <UUID>\n=_1 n:eta | t:string <date>\n]\n[ 1\n=_1 n:orderId | t:string <UUID>\n=_1 n:reason | t:string\n]",
+       "source": "placeOrder:\n  action: send\n  reply:\n    channel:\n      $ref: '#/channels/orderReplies'   # address: orders.replies\n    messages:\n      - $ref: '#/channels/orderReplies/messages/OrderAccepted'\n      - $ref: '#/channels/orderReplies/messages/OrderRejected'"
+      },
+      {
+       "title": "Payload in an OpenAPI 3.0 schema",
+       "note": "An OpenAPI schema payload keeps its format word; nullable reads as \"or null\".",
+       "dsl": "S_0 Message · ReadingOpenApi\n=_0 z:▾ | t:Payload | c:OpenAPI 3.0\n=_1 n:celsius | t:number or null",
+       "source": "payload:\n  schemaFormat: application/vnd.oai.openapi+json;version=3.0.0\n  schema:\n    type: object\n    properties:\n      celsius: { type: number, nullable: true }"
+      },
+      {
+       "title": "Payload in Protobuf",
+       "note": "A Protobuf payload is expanded in its own terms, like the Protobuf family: field numbers as notes before the name.",
+       "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 z:▾ | t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:celsius | t:number <double precision>",
+       "source": "payload:\n  schemaFormat: application/vnd.google.protobuf;version=3\n  schema: |\n    syntax = \"proto3\";\n    message Reading {\n      string sensor_id = 1;\n      double celsius = 2;\n    }"
+      },
+      {
+       "title": "MQTT bindings",
+       "note": "MQTT settings in words, like Kafka and AMQP: the QoS level by its meaning, retain, the client and its session.",
+       "dsl": "S_0 MQTT :: protocol settings\n=_0 h:Delivery | x:at least once (QoS 1), not retained\n=_0 h:Client id | c:shop-sensors | x:persistent session, keep alive 60 s",
+       "source": "servers:\n  mqtt:\n    bindings:\n      mqtt: { clientId: shop-sensors, cleanSession: false, keepAlive: 60 }\noperations:\n  sendReading:\n    bindings:\n      mqtt: { qos: 1, retain: false }"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "accepted readings of the constructs listed under \"Needs a design decision\" in docs/coverage/asyncapi.md, and the rows it marks missing",
+     "cases": [
+      {
+       "title": "Document entry: info",
+       "note": "D1: document-level things live in a Document entry at the top of the outline; its Info section holds the id, contact, license, terms, root tags, docs and the default content type.",
+       "dsl": "S_0 Info :: Shop events · 1.2.0\n=_0 q:Events of the shop order pipeline.\n=_0 h:Document id | c:urn:example:shop:events\n=_0 h:Contact | x:Shop platform team | c:platform@example.com\n=_0 h:License | x:Apache 2.0 | c:https://www.apache.org/licenses/LICENSE-2.0\n=_0 h:Terms | c:https://example.com/terms\n=_0 h:Tags | e:orders | e:billing\n=_0 h:Content type | c:application/json | o:messages without their own\n=_0 h:Docs | x:Platform handbook | c:https://docs.example.com/shop",
+       "source": "asyncapi: 3.0.0\nid: urn:example:shop:events\ninfo:\n  title: Shop events\n  version: 1.2.0\n  description: Events of the shop order pipeline.\n  contact: { name: Shop platform team, email: platform@example.com }\n  license: { name: Apache 2.0, url: https://www.apache.org/licenses/LICENSE-2.0 }\n  termsOfService: https://example.com/terms\n  tags: [{ name: orders }, { name: billing }]\n  externalDocs: { description: Platform handbook, url: https://docs.example.com/shop }\ndefaultContentType: application/json"
+      },
+      {
+       "title": "Document entry: servers",
+       "note": "D1, D2: the Servers section of the Document entry has one line per server with its title, summary, description, access, tags and bindings; variables are fields one step in.",
+       "dsl": "S_0 Servers :: 2 servers\n=_0 z:entity | n:production | c:kafka.example.com:9092 | o:Kafka 3.6\n=_1 t:Production cluster\n=_1 q:Replicated across three zones.\n=_1 h:Access | x:SASL / SCRAM-SHA-512\n=_1 h:Tags | e:env:production\n=_1 h:Schema registry | c:https://registry.example.com | o:Kafka\n=_0 z:entity | n:staging | c:{region}.staging.example.com:9092 | o:Kafka 3.6\n=_1 n:region | t:string | P:Required\n=_2 h:Allowed | e:eu | e:us\n=_2 h:Default | c:eu",
+       "source": "servers:\n  production:\n    host: kafka.example.com:9092\n    protocol: kafka\n    protocolVersion: '3.6'\n    title: Production cluster\n    description: Replicated across three zones.\n    security: [{ $ref: '#/components/securitySchemes/scram' }]\n    tags: [{ name: env:production }]\n    bindings: { kafka: { schemaRegistryUrl: https://registry.example.com } }\n  staging:\n    host: '{region}.staging.example.com:9092'\n    protocol: kafka\n    protocolVersion: '3.6'\n    variables:\n      region: { enum: [eu, us], default: eu }"
+      },
+      {
+       "title": "Server with variables on the operation",
+       "note": "D2: the operation keeps one Server line per server its channel uses (host and pathname, protocol and version); server variables read like channel parameters, one step in.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated\n=_1 h:Server | c:{region}.kafka.example.com:9092 | o:Kafka 3.6\n=_2 n:region | t:string\n=_3 q:Region of the cluster.\n=_3 h:Allowed | e:eu | e:us\n=_3 h:Default | c:eu",
+       "source": "servers:\n  regional:\n    host: '{region}.kafka.example.com:9092'\n    protocol: kafka\n    protocolVersion: '3.6'\n    variables:\n      region: { description: Region of the cluster., enum: [eu, us], default: eu }\nchannels:\n  orderCreated:\n    address: orders/{region}/created\n    servers: [{ $ref: '#/servers/regional' }]"
+      },
+      {
+       "title": "Security scheme phrases: keys, certificates, HTTP, OAuth",
+       "note": "D3: each security scheme type reads as a phrase in the Access section of the Document entry; names and scopes are code.",
+       "dsl": "S_0 Security :: 8 schemes\n=_0 z:entity | n:basic | x:user and password\n=_0 z:entity | n:brokerKey | x:API key as user\n=_0 z:entity | n:mtls | x:client certificate (X.509)\n=_0 z:entity | n:e2e | x:end-to-end encryption\n=_0 z:entity | n:headerKey | x:API key in header | c:X-Api-Key\n=_0 z:entity | n:bearer | x:HTTP bearer | o:JWT\n=_0 z:entity | n:oauth | x:OAuth 2 with | c:orders:read | c:orders:write\n=_0 z:entity | n:oidc | x:OpenID Connect with | c:openid | c:profile",
+       "source": "securitySchemes:\n  basic:     { type: userPassword }\n  brokerKey: { type: apiKey, in: user }\n  mtls:      { type: X509 }\n  e2e:       { type: symmetricEncryption }\n  headerKey: { type: httpApiKey, in: header, name: X-Api-Key }\n  bearer:    { type: http, scheme: bearer, bearerFormat: JWT }\n  oauth:     { type: oauth2, flows: { clientCredentials: { tokenUrl: …, availableScopes: { orders:read: …, orders:write: … } } } }\n  oidc:      { type: openIdConnect, openIdConnectUrl: …, scopes: [openid, profile] }"
+      },
+      {
+       "title": "Security scheme phrases: SASL",
+       "note": "D3: the SASL mechanisms read as \"SASL /\" and the mechanism name.",
+       "dsl": "S_0 Security :: 4 schemes\n=_0 z:entity | n:plain | x:SASL / PLAIN\n=_0 z:entity | n:scram256 | x:SASL / SCRAM-SHA-256\n=_0 z:entity | n:scram512 | x:SASL / SCRAM-SHA-512\n=_0 z:entity | n:kerberos | x:SASL / GSSAPI (Kerberos)",
+       "source": "securitySchemes:\n  plain:    { type: plain }\n  scram256: { type: scramSha256 }\n  scram512: { type: scramSha512 }\n  kerberos: { type: gssapi }"
+      },
+      {
+       "title": "Server security and operation security",
+       "note": "D3: server security is read on the Server line, operation security on the Access line.",
+       "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n=_1 h:Operation | c:publishPaymentAuthorised\n=_1 h:Server | c:kafka.example.com:9093 | o:Kafka 3.6 | x:SASL / SCRAM-SHA-512\n=_1 h:Access | x:OAuth 2 with | c:payments:write",
+       "source": "servers:\n  production:\n    host: kafka.example.com:9093\n    protocol: kafka\n    protocolVersion: '3.6'\n    security: [{ $ref: '#/components/securitySchemes/scram512' }]\noperations:\n  publishPaymentAuthorised:\n    action: send\n    security:\n      - { $ref: '#/components/securitySchemes/oauth' }   # scopes: [payments:write]"
+      },
+      {
+       "title": "External docs",
+       "note": "D4: externalDocs is a Docs detail one step in, the last of the details, with its description as text and the URL as code; the same on a message.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated\n=_1 h:Tags | e:orders\n=_1 h:Docs | x:How order events are produced | c:https://docs.example.com/orders/events\nS_0 Message · OrderCreated :: application/json\n=_0 h:Docs | x:Order schema guide | c:https://docs.example.com/orders/schema",
+       "source": "operations:\n  onOrderCreated:\n    action: receive\n    tags: [{ name: orders }]\n    externalDocs: { description: How order events are produced, url: https://docs.example.com/orders/events }\ncomponents:\n  messages:\n    OrderCreated:\n      externalDocs: { description: Order schema guide, url: https://docs.example.com/orders/schema }"
+      },
+      {
+       "title": "Message title, summary, description",
+       "note": "D5: the title replaces the name in the bar; the summary is the first line under the bar and the description is under it.",
+       "dsl": "S_0 Message · Order created :: application/json\n=_0 q:Sent once per order.\n=_1 q:Emitted after payment is authorised, at most once per order id.\n=_0 z:▾ | t:Payload | l:Order\n=_1 n:orderId | t:string <UUID> | P:Required",
+       "source": "OrderCreated:\n  name: OrderCreated\n  title: Order created\n  summary: Sent once per order.\n  description: Emitted after payment is authorised, at most once per order id.\n  contentType: application/json\n  payload: { $ref: '#/components/schemas/Order' }"
+      },
+      {
+       "title": "Message id",
+       "note": "D6: messageId (2.4+) is a Message id line under the message bar, read like the Operation line.",
+       "dsl": "S_0 Message · PaymentAuthorised :: application/json\n=_0 h:Message id | c:paymentAuthorised\n=_0 z:▾ | t:Payload | l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required",
+       "source": "asyncapi: 2.6.0\ncomponents:\n  messages:\n    PaymentAuthorised:\n      messageId: paymentAuthorised\n      name: PaymentAuthorised\n      contentType: application/json\n      payload: { $ref: '#/components/schemas/Payment' }"
+      },
+      {
+       "title": "Message examples",
+       "note": "D7: each named example is one line after the parts: its name and summary, then the headers and the payload as clamped code values.",
+       "dsl": "S_0 Message · PaymentAuthorised :: application/json\n=_0 z:▸ | t:Headers\n=_0 z:▸ | t:Payload | l:Payment\n=_0 z:example | h:Example | x:card — A card payment | o:headers | c:{\"ce-type\":\"payment.authorised\"} | o:payload | c:{\"paymentId\":\"9f1c2e\",\"amount\":1250}\n=_0 z:example | h:Example | x:wallet | o:payload | c:{\"paymentId\":\"7a0b44\",\"amount\":990,\"wallet\":\"apple\"}",
+       "source": "PaymentAuthorised:\n  examples:\n    - name: card\n      summary: A card payment\n      headers: { ce-type: payment.authorised }\n      payload: { paymentId: 9f1c2e, amount: 1250 }\n    - name: wallet\n      payload: { paymentId: 7a0b44, amount: 990, wallet: apple }"
+      },
+      {
+       "title": "Default content type",
+       "note": "D8: a message without contentType shows the document default in the bar, with a note that it is the document default.",
+       "dsl": "S_0 Message · RefundRequested :: application/json\n=_0 o:document default\n=_0 z:▾ | t:Payload | l:Refund\n=_1 n:paymentId | t:string <UUID> | P:Required",
+       "source": "asyncapi: 2.6.0\ndefaultContentType: application/json\ncomponents:\n  messages:\n    RefundRequested:\n      name: RefundRequested\n      payload: { $ref: '#/components/schemas/Refund' }"
+      },
+      {
+       "title": "Channel title, summary, description, tags",
+       "note": "D9: a Channel detail block under the operation header: the channel key (and title), its summary and description one step in, then its tags as chips.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated\n=_1 h:Channel | c:orderCreated | t:Created orders\n=_2 q:One event per order.\n=_2 q:Keyed by order id, kept for seven days.\n=_2 h:Tags | e:orders | e:public",
+       "source": "channels:\n  orderCreated:\n    address: orders/{region}/created\n    title: Created orders\n    summary: One event per order.\n    description: Keyed by order id, kept for seven days.\n    tags: [{ name: orders }, { name: public }]"
+      },
+      {
+       "title": "Channel description (2.x)",
+       "note": "D9: in 2.x a channel has only a description; it reads in the same Channel block.",
+       "dsl": "=_0 m:RECEIVE | n:orders/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated\n=_1 q:All orders, from every region.",
+       "source": "asyncapi: 2.6.0\nchannels:\n  orders/created:\n    description: All orders, from every region.\n    publish:\n      operationId: onOrderCreated\n      summary: Order created"
+      },
+      {
+       "title": "Channel address set at runtime",
+       "note": "D10: a 3.0 channel with address null shows \"address set at runtime\" in place of the address; the Reply bar still says where the reply goes from the reply address.",
+       "dsl": "=_0 m:SEND | n:pings\n=_1 h:Summary | x:Send a ping\nS_0 Reply :: sent to the address in headers.replyTo\n=_0 z:▾ | t:Message | l:Pong\n=_1 n:sentAt | t:string <date and time> | P:Required\n=_0 m:SEND | o:address set at runtime\n=_1 h:Summary | x:Answer a ping\n=_1 h:Channel | c:pingReplies",
+       "source": "channels:\n  pings: { address: pings }\n  pingReplies: { address: null }\noperations:\n  sendPing:\n    action: send\n    channel: { $ref: '#/channels/pings' }\n    reply:\n      channel: { $ref: '#/channels/pingReplies' }\n      address: { location: $message.header#/replyTo }\n  answerPing:\n    action: send\n    channel: { $ref: '#/channels/pingReplies' }"
+      },
+      {
+       "title": "Operation title",
+       "note": "D11: a 3.0 operation title gives the header words when there is no summary; with both, the title is in the header and the summary is the first description line.",
+       "dsl": "=_0 m:SEND | n:orders.requests\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_0 m:RECEIVE | n:orders.requests\n=_1 h:Summary | x:Handle an order\n=_1 q:Accepts or rejects the order.\n=_1 q:Runs in the order service; answers within five seconds.\n=_1 h:Operation | c:handleOrder",
+       "source": "operations:\n  placeOrder:\n    action: send\n    title: Place an order\n  handleOrder:\n    action: receive\n    title: Handle an order\n    summary: Accepts or rejects the order.\n    description: Runs in the order service; answers within five seconds."
+      },
+      {
+       "title": "Runtime expressions in one form",
+       "note": "D12: every runtime expression reads as payload.<path> or headers.<path>, without the $message prefix: Taken from, Matched by and the Reply bar alike.",
+       "dsl": "S_0 Channel parameters :: 1 parameter\n=_0 n:region | t:string | P:Required\n=_1 h:Taken from | c:payload.region\nS_0 Message · ShipOrder :: application/json\n=_0 h:Matched by | c:headers.correlationId\nS_0 Reply :: sent to the address in headers.replyTo",
+       "source": "channels:\n  orderShipped:\n    parameters:\n      region: { location: $message.payload#/region }\ncomponents:\n  messages:\n    ShipOrder:\n      correlationId: { location: $message.header#/correlationId }\noperations:\n  shipOrder:\n    reply:\n      address: { location: $message.header#/replyTo }"
+      },
+      {
+       "title": "WebSocket bindings",
+       "note": "D13: WebSocket settings are a labelled group; the query and headers, which are schemas, are fields under a part line.",
+       "dsl": "S_0 WebSocket :: protocol settings\n=_0 h:Method | c:GET\n=_0 z:▾ | t:Query\n=_1 n:token | t:string | P:Required\n=_0 z:▾ | t:Headers\n=_1 n:X-Client | t:string",
+       "source": "channels:\n  dashboard:\n    bindings:\n      ws:\n        method: GET\n        query:\n          type: object\n          required: [token]\n          properties: { token: { type: string } }\n        headers:\n          type: object\n          properties: { X-Client: { type: string } }"
+      },
+      {
+       "title": "HTTP bindings",
+       "note": "D13: HTTP operation and message settings read the same way: the method, then the query and headers as fields under a part line.",
+       "dsl": "S_0 HTTP :: protocol settings\n=_0 h:Method | c:POST\n=_0 z:▾ | t:Query\n=_1 n:attempt | t:integer\n=_0 z:▾ | t:Headers\n=_1 n:X-Signature | t:string | P:Required\n=_0 h:Status code | c:202",
+       "source": "operations:\n  sendSettlementCallback:\n    bindings:\n      http:\n        method: POST\n        query: { type: object, properties: { attempt: { type: integer } } }\nmessages:\n  SettlementCallback:\n    bindings:\n      http:\n        headers: { type: object, required: [X-Signature], properties: { X-Signature: { type: string } } }\n        statusCode: 202"
+      },
+      {
+       "title": "Kafka key as a schema",
+       "note": "D13: a Kafka message key that is an object schema is read as fields under a Message key part line.",
+       "dsl": "S_0 Kafka :: protocol settings\n=_0 z:▾ | t:Message key\n=_1 n:tenant | t:string | P:Required\n=_1 n:orderId | t:string <UUID> | P:Required\n=_0 h:Schema id | x:in the payload",
+       "source": "messages:\n  OrderCreated:\n    bindings:\n      kafka:\n        key:\n          type: object\n          required: [tenant, orderId]\n          properties:\n            tenant: { type: string }\n            orderId: { type: string, format: uuid }\n        schemaIdLocation: payload"
+      },
+      {
+       "title": "SNS and SQS bindings",
+       "note": "D13: SNS and SQS settings are labelled groups in words.",
+       "dsl": "S_0 SNS :: protocol settings\n=_0 h:Topic | c:order-events | x:FIFO\n=_0 h:Delivery | x:to SQS queue | c:billing-orders\nS_0 SQS :: protocol settings\n=_0 h:Queue | c:billing-orders | x:FIFO, keep for 4 days\n=_0 h:Dead letter queue | c:billing-orders-dlq | x:after 3 receives",
+       "source": "channels:\n  orderEvents:\n    bindings:\n      sns: { name: order-events, ordering: { type: FIFO } }\noperations:\n  onOrderEvent:\n    bindings:\n      sns: { consumers: [{ protocol: sqs, endpoint: { name: billing-orders } }] }\n      sqs:\n        queues:\n          - { name: billing-orders, fifoQueue: true, messageRetentionPeriod: 345600,\n              redrivePolicy: { deadLetterQueue: { name: billing-orders-dlq }, maxReceiveCount: 3 } }"
+      },
+      {
+       "title": "NATS, JMS, STOMP, Redis bindings",
+       "note": "D13: NATS and JMS settings in words; STOMP and Redis define no keys, so a key they carry reads as itself with its value.",
+       "dsl": "S_0 NATS :: protocol settings\n=_0 h:Queue group | c:billing\nS_0 JMS :: protocol settings\n=_0 h:Destination | c:ORDERS.IN | x:queue\nS_0 STOMP :: protocol settings\n=_0 h:ack | c:client-individual\nS_0 Redis :: protocol settings\n=_0 h:stream | c:orders",
+       "source": "operations:\n  onOrder:\n    bindings:\n      nats: { queue: billing }\nchannels:\n  orders:\n    bindings:\n      jms: { destination: ORDERS.IN, destinationType: queue }\n      stomp: { ack: client-individual }\n      redis: { stream: orders }"
+      },
+      {
+       "title": "Unknown binding keys",
+       "note": "D13: a key the viewer has no words for is shown as itself with its value, so nothing is dropped.",
+       "dsl": "S_0 Kafka :: protocol settings\n=_0 h:Topic | c:orders.created | x:12 partitions, 3 replicas\n=_0 h:x-compaction-lag | c:3600000\n=_0 h:confluent.tier.enable | c:true",
+       "source": "channels:\n  orderCreated:\n    bindings:\n      kafka:\n        topic: orders.created\n        partitions: 12\n        replicas: 3\n        x-compaction-lag: 3600000\n        confluent.tier.enable: true"
+      },
+      {
+       "title": "RAML and custom payloads",
+       "note": "D14: a payload the viewer cannot expand keeps its format word and an info badge; the schema is one clamped code value.",
+       "dsl": "S_0 Message · RefundRequested :: application/json\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n=_1 h:Schema | c:{\"type\":\"object\",\"properties\":{\"paymentId\":\"string\",\"amount\":\"number\"}}\nS_0 Message · LegacyReading :: application/octet-stream\n=_0 t:Payload | c:application/x-acme-frame;version=2 | i:not expanded\n=_1 h:Schema | c:FRAME sensor:u16 celsius:f32",
+       "source": "RefundRequested:\n  payload:\n    schemaFormat: application/raml+yaml;version=1.0\n    schema: { type: object, properties: { paymentId: string, amount: number } }\nLegacyReading:\n  contentType: application/octet-stream\n  payload:\n    schemaFormat: application/x-acme-frame;version=2\n    schema: 'FRAME sensor:u16 celsius:f32'"
+      },
+      {
+       "title": "Discriminator (2.x)",
+       "note": "D15: a 2.x discriminator reads like JSON Schema \"Chosen by\" under the payload; the property itself is unchanged.",
+       "dsl": "S_0 Message · orderClosed :: application/json\n=_0 z:▾ | t:Payload\n=_1 h:Chosen by | n:kind\n=_1 n:kind | t:string | P:Required\n=_1 n:orderId | t:string <UUID> | P:Required\n=_1 n:closedAt | t:string <date and time>",
+       "source": "orderClosed:\n  contentType: application/json\n  payload:\n    type: object\n    discriminator: kind\n    required: [kind, orderId]\n    properties:\n      kind: { type: string }\n      orderId: { type: string, format: uuid }\n      closedAt: { type: string, format: date-time }"
+      },
+      {
+       "title": "Specification extensions",
+       "note": "Matrix row \"Specification extensions x-…\" (missing): an x- key on an operation or a message reads as a detail with its value, as in the JSON Schema dialect.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated\n=_1 h:x-owner | c:team-orders\n=_1 h:x-sla | c:{\"latencyMs\":500}\nS_0 Message · OrderCreated :: application/json\n=_0 h:x-retention-class | c:gold",
+       "source": "operations:\n  onOrderCreated:\n    action: receive\n    x-owner: team-orders\n    x-sla: { latencyMs: 500 }\ncomponents:\n  messages:\n    OrderCreated:\n      x-retention-class: gold"
+      },
+      {
+       "title": "IBM MQ and Mercure bindings",
+       "note": "Matrix row \"Bindings added in 2.1 to 2.6\" (missing), D13: IBM MQ settings in words; Mercure defines no keys.",
+       "dsl": "S_0 IBM MQ :: protocol settings\n=_0 h:Queue | c:ORDERS.IN | x:not exclusive\n=_0 h:Message size | x:up to 4 MB\n=_0 h:Queue manager group | c:QMGRP1\nS_0 Mercure :: protocol settings\n=_0 o:no settings",
+       "source": "servers:\n  mq: { protocol: ibmmq, bindings: { ibmmq: { groupId: QMGRP1 } } }\nchannels:\n  orders:\n    bindings:\n      ibmmq:\n        destinationType: queue\n        queue: { objectName: ORDERS.IN, exclusive: false }\n        maxMsgLength: 4194304\n  updates:\n    bindings: { mercure: {} }"
+      },
+      {
+       "title": "Anypoint MQ and Solace bindings",
+       "note": "Matrix row \"Bindings added in 2.1 to 2.6\" (missing), D13: Anypoint MQ and Solace settings in words; message headers, a schema, are fields under a part line.",
+       "dsl": "S_0 Anypoint MQ :: protocol settings\n=_0 h:Destination | c:order-exchange | x:exchange\n=_0 z:▾ | t:Headers\n=_1 n:correlationId | t:string\nS_0 Solace :: protocol settings\n=_0 h:Queue | c:billing.orders | x:persistent, not exclusive\n=_1 h:Subscribes to | c:orders/*/created",
+       "source": "channels:\n  orders:\n    bindings:\n      anypointmq: { destination: order-exchange, destinationType: exchange }\nmessages:\n  OrderCreated:\n    bindings:\n      anypointmq: { headers: { type: object, properties: { correlationId: { type: string } } } }\noperations:\n  onOrder:\n    bindings:\n      solace:\n        destinations:\n          - destinationType: queue\n            deliveryMode: persistent\n            queue: { name: billing.orders, topicSubscriptions: [orders/*/created], accessType: non-exclusive }"
+      },
+      {
+       "title": "Google Pub/Sub and Pulsar bindings",
+       "note": "Matrix row \"Bindings added in 2.1 to 2.6\" (missing), D13: Google Pub/Sub and Pulsar settings in words, retention as a duration.",
+       "dsl": "S_0 Google Pub/Sub :: protocol settings\n=_0 h:Keep for | x:7 days\n=_0 h:Stored in | e:europe-west1 | e:europe-west4\n=_0 h:Schema | c:projects/shop/schemas/order | x:JSON\nS_0 Pulsar :: protocol settings\n=_0 h:Namespace | c:shop/orders | x:persistent, compacted\n=_0 h:Keep for | x:7 days or 10 GB\n=_0 h:deduplication | c:false",
+       "source": "channels:\n  orders:\n    bindings:\n      googlepubsub:\n        messageRetentionDuration: 604800s\n        messageStoragePolicy: { allowedPersistenceRegions: [europe-west1, europe-west4] }\n        schemaSettings: { name: projects/shop/schemas/order, encoding: json }\n      pulsar:\n        namespace: shop/orders\n        persistence: persistent\n        compaction: 1000\n        retention: { time: 7, size: 10 }   # days, GB\n        deduplication: false"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Operation and channel",
+     "note": "",
+     "cases": [
+      {
+       "title": "Operation added and removed",
+       "note": "",
+       "dsl": "+n0 m:RECEIVE | n:orders/{region}/refunded\n=_1 h:Summary | x:Order refunded\n-b0 m:SEND | n:orders/{region}/archived\n=_1 h:Summary | x:Archive an order",
+       "source": ""
+      },
+      {
+       "title": "Direction replaced",
+       "note": "Your app used to send this, now it receives it: every client role flips.",
+       "dsl": "~b0 -m:SEND | +m:RECEIVE | n:orders/{region}/shipped\n=_1 h:Summary | x:Order shipped",
+       "source": ""
+      },
+      {
+       "title": "Channel address replaced",
+       "note": "Subscribers on the old address stop getting events.",
+       "dsl": "~b0 m:RECEIVE | -n:orders/{region}/created | +n:shop/{region}/orders/created\n=_1 h:Summary | x:Order created",
+       "source": ""
+      },
+      {
+       "title": "Channel parameter added, values changed",
+       "note": "",
+       "dsl": "S_0 Channel parameters\n+b0 n:tenant | t:string | P:Required\n=_0 n:region | t:string | P:Required\n~r1 h:Allowed | e:eu | e:us | e:apac | +e:latam",
+       "source": ""
+      },
+      {
+       "title": "Operation renamed",
+       "note": "Same channel and direction, new operationId.",
+       "dsl": ">r0 m:RECEIVE | n:orders/{region}/created | h:Operation | -c:onOrderCreated | +c:handleOrderCreated",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Messages",
+     "note": "which messages, headers, payload",
+     "cases": [
+      {
+       "title": "Message added, removed, renamed",
+       "note": "Message tabs show the change; a renamed message keeps its payload.",
+       "dsl": "S_0 Messages\n~r0 V:OrderCreated | v:OrderUpdated | +v:OrderRefunded\n[ 0\n=_0 n:orderId | t:string <UUID> | P:Required\n=_1 q:The new order.\n]\n[ 1\n=_0 n:status | t:string | P:Required\n=_1 q:The order's new status.\n]\n[ 2\n+_0 n:refundId | t:string <UUID> | P:Required\n+_1 q:The refund issued for the order.\n]\n~b0 V:OrderCreated | -v:OrderCancelled\n[ 0\n=_0 n:orderId | t:string <UUID> | P:Required\n=_1 q:The new order.\n]\n[ 1\n-_0 n:reason | t:string\n-_1 q:Why the order was cancelled.\n]\n>u0 -v:OrderChanged | +v:OrderUpdated\n[ 0\n=_0 n:status | t:string | P:Required\n=_1 q:The order's new status.\n]\n[ 1\n=_0 n:status | t:string | P:Required\n=_1 q:The order's new status.\n]",
+       "source": ""
+      },
+      {
+       "title": "Header added",
+       "note": "",
+       "dsl": "S_0 Message · OrderCreated\n=_0 z:▾ | t:Headers\n+n1 n:tenant | t:string\n+b1 n:schemaVersion | t:integer | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Required payload field, two directions",
+       "note": "The same edit read from each side of the broker.",
+       "dsl": "S_0 Your app receives · OrderCreated\n~n0 n:couponCode | t:string | +P:Required\nS_0 Your app sends · ShipOrder\n~b0 n:warehouseId | t:string | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Payload field removed and replaced",
+       "note": "",
+       "dsl": "S_0 Your app receives · OrderCreated\n-b0 n:legacyId | t:integer\n~b0 z:▾ | n:total | -t:number | +l:Money\n+_1 n:amount | t:number | P:Required\n+_1 n:currency | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Content type replaced",
+       "note": "",
+       "dsl": "~b0 o:Message · OrderCreated | -c:application/json | +c:application/avro",
+       "source": ""
+      },
+      {
+       "title": "Payload in another schema language",
+       "note": "Avro and protobuf payloads are compared field by field in their own terms.",
+       "dsl": "S_0 Payload :: Avro 1.11 · com.shop.Order\n~b0 n:total | t:number | -t:<single precision> | +t:<double precision>\n+n0 n:note | t:string or null | h:Default | c:null",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Replies, correlation, protocol settings",
+     "note": "",
+     "cases": [
+      {
+       "title": "Reply added",
+       "note": "",
+       "dsl": "=_0 m:SEND | n:orders/{region}/shipped\n+n0 o:Reply | x:sent to the address in | c:headers.replyTo\n+_1 z:▾ | t:Message | l:ShipmentConfirmed\n+_2 n:orderId | t:string <UUID> | P:Required\n+_2 n:trackingId | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Correlation changed",
+       "note": "Clients matching replies by the old location stop matching.",
+       "dsl": "~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId",
+       "source": ""
+      },
+      {
+       "title": "Kafka settings",
+       "note": "Keys and partitions affect ordering; retention is informational.",
+       "dsl": "S_0 Kafka\n~r0 h:Message key | -t:string | +t:integer | o:orderId\n~r0 h:Topic | c:orders.created | -x:12 | +x:24 | x:partitions\n~a0 h:Keep for | -x:7 days | +x:14 days",
+       "source": ""
+      },
+      {
+       "title": "Server and access",
+       "note": "",
+       "dsl": "~r0 h:Server | c:kafka:// | -c:broker.example.com | +c:events.example.com | c::9092\n~b0 h:Access | -x:SASL / PLAIN | +x:SASL / SCRAM-SHA-512",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "change kinds found missing by the coverage audit (docs/coverage/asyncapi.md)",
+     "cases": [
+      {
+       "title": "Payload field deprecated",
+       "note": "Deprecation is its own severity; only the badge is new.",
+       "dsl": "S_0 Your app sends · PaymentAuthorised\n=_0 n:paymentId | t:string <UUID> | P:Required\n~d0 N:payer | t:string | +w:Deprecated",
+       "source": ""
+      },
+      {
+       "title": "Header added through a message trait",
+       "note": "A trait change shows in every message that applies the trait, with the trait named on the line.",
+       "dsl": "S_0 Message · PaymentAuthorised\n=_0 z:▾ | t:Headers\n~n1 n:ce-type | t:string | +P:Required | o:from trait cloudEvent\n+n1 n:ce-id | t:string | o:from trait cloudEvent",
+       "source": ""
+      },
+      {
+       "title": "Parameter taken from another place",
+       "note": "The location of a channel parameter moved from the payload to the headers.",
+       "dsl": "S_0 Channel parameters\n=_0 n:paymentId | t:string | P:Required\n~b1 h:Taken from | -c:message.payload.paymentId | +c:message.headers.paymentId",
+       "source": ""
+      },
+      {
+       "title": "Reply message changed",
+       "note": "Changes inside a reply read like changes inside a message. Your app receives the reply, so a new required field is not breaking for it.",
+       "dsl": "=_0 m:SEND | n:shipping.requests\n=_1 h:Summary | x:Ship an order\nS_0 Reply :: sent to shipping.replies\n=_0 z:▾ | t:Message | l:ShipmentConfirmed\n=_1 n:orderId | t:string\n~n1 n:trackingId | t:string | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Scope added to access",
+       "note": "Only the new scope is marked.",
+       "dsl": "=_0 m:RECEIVE | n:orders.requests\n=_1 h:Summary | x:Accept or reject an order\n~b1 h:Access | x:OAuth 2 with | c:orders:write | +c:orders:admin",
+       "source": ""
+      },
+      {
+       "title": "Channel available on one more server",
+       "note": "A server added to the channel's servers is one more value on the Server line.",
+       "dsl": "=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n~a1 h:Server | c:kafka.example.com:9093 | +c:staging.kafka.example.com:9093",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "how the accepted readings of docs/coverage/asyncapi.md read when they change",
+     "cases": [
+      {
+       "title": "Document info changed",
+       "note": "D1: changes to document-level things are attributed to the Document entry; contact, license and docs are annotations.",
+       "dsl": "S_0 Info :: Shop events · 1.3.0\n~a0 h:Contact | x:Shop platform team | -c:platform@example.com | +c:events@example.com\n~a0 h:License | -x:Apache 2.0 | +x:MIT\n+a0 h:Docs | x:Platform handbook | c:https://docs.example.com/shop",
+       "source": "# before\ninfo: { contact: { email: platform@example.com }, license: { name: Apache 2.0 } }\n# after\ninfo:\n  contact: { email: events@example.com }\n  license: { name: MIT }\n  externalDocs: { description: Platform handbook, url: https://docs.example.com/shop }"
+      },
+      {
+       "title": "Server added to the document",
+       "note": "D1, D2: a new server is one more line in the Servers section of the Document entry.",
+       "dsl": "S_0 Servers\n=_0 z:entity | n:production | c:kafka.example.com:9092 | o:Kafka 3.6\n+n0 z:entity | n:staging | c:staging.kafka.example.com:9092 | o:Kafka 3.6\n+_1 t:Staging cluster",
+       "source": "servers:\n  production: { host: kafka.example.com:9092, protocol: kafka }\n  staging:    { host: staging.kafka.example.com:9092, protocol: kafka, title: Staging cluster }   # added"
+      },
+      {
+       "title": "Server variable values changed",
+       "note": "D2: a server variable changes like a channel parameter, one step under the Server line.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Server | c:{region}.kafka.example.com:9092 | o:Kafka 3.6\n=_2 n:region | t:string\n~r3 h:Allowed | e:eu | e:us | +e:apac\n~r3 h:Default | -c:eu | +c:us",
+       "source": "# before\nvariables: { region: { enum: [eu, us], default: eu } }\n# after\nvariables: { region: { enum: [eu, us, apac], default: us } }"
+      },
+      {
+       "title": "Security scheme type replaced",
+       "note": "D3: a scheme changes its phrase in the Document entry, and the Server line of every operation on that server shows the same change.",
+       "dsl": "S_0 Security\n~b0 z:entity | n:broker | -x:SASL / PLAIN | +x:SASL / SCRAM-SHA-512\n=_0 m:SEND | n:payments.authorised\n=_1 h:Summary | x:A payment was authorised\n~b1 h:Server | c:kafka.example.com:9093 | o:Kafka 3.6 | -x:SASL / PLAIN | +x:SASL / SCRAM-SHA-512",
+       "source": "# before\nsecuritySchemes: { broker: { type: plain } }\n# after\nsecuritySchemes: { broker: { type: scramSha512 } }"
+      },
+      {
+       "title": "Docs link changed",
+       "note": "D4: an externalDocs change is an annotation on the Docs detail.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n~a1 h:Docs | x:How order events are produced | -c:https://docs.example.com/v1/orders | +c:https://docs.example.com/v2/orders",
+       "source": "# before\nexternalDocs: { url: https://docs.example.com/v1/orders }\n# after\nexternalDocs: { url: https://docs.example.com/v2/orders }"
+      },
+      {
+       "title": "Message summary and description changed",
+       "note": "D5: the summary line and the description under it change like an operation's summary and description.",
+       "dsl": "S_0 Message · Order created :: application/json\n~a0 -t:Sent once per order. | +t:Sent once per paid order.\n+a1 q:Emitted after payment is authorised, at most once per order id.",
+       "source": "# before\nOrderCreated: { title: Order created, summary: Sent once per order. }\n# after\nOrderCreated:\n  title: Order created\n  summary: Sent once per paid order.\n  description: Emitted after payment is authorised, at most once per order id."
+      },
+      {
+       "title": "Message id renamed",
+       "note": "D6: a messageId change reads like \"Operation renamed\".",
+       "dsl": "S_0 Message · PaymentAuthorised :: application/json\n>r0 h:Message id | -c:paymentAuthorised | +c:paymentApproved",
+       "source": "# before\nPaymentAuthorised: { messageId: paymentAuthorised }\n# after\nPaymentAuthorised: { messageId: paymentApproved }"
+      },
+      {
+       "title": "Message example changed",
+       "note": "D7: an example changes as an annotation on its line, only the changed value marked.",
+       "dsl": "S_0 Message · PaymentAuthorised :: application/json\n~a0 z:example | h:Example | x:card — A card payment | o:payload | -c:{\"paymentId\":\"9f1c2e\",\"amount\":1250} | +c:{\"paymentId\":\"9f1c2e\",\"amount\":1500}\n+a0 z:example | h:Example | x:wallet | o:payload | c:{\"paymentId\":\"7a0b44\",\"amount\":990}",
+       "source": "# before\nexamples: [{ name: card, payload: { paymentId: 9f1c2e, amount: 1250 } }]\n# after\nexamples:\n  - { name: card, payload: { paymentId: 9f1c2e, amount: 1500 } }\n  - { name: wallet, payload: { paymentId: 7a0b44, amount: 990 } }"
+      },
+      {
+       "title": "Default content type replaced",
+       "note": "D8: a change of the default is shown in the Document entry and marks every message without its own contentType like \"Content type replaced\".",
+       "dsl": "S_0 Info :: Shop events\n~b0 h:Content type | -c:application/json | +c:application/cloudevents+json\n~b0 o:Message · RefundRequested | -c:application/json | +c:application/cloudevents+json | o:document default",
+       "source": "# before\ndefaultContentType: application/json\n# after\ndefaultContentType: application/cloudevents+json\n# RefundRequested has no contentType of its own"
+      },
+      {
+       "title": "Channel description and tags changed",
+       "note": "D9: channel summary, description and tags change as annotations inside the Channel block.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n=_1 h:Channel | c:orderCreated\n+a2 q:Keyed by order id, kept for seven days.\n~a2 h:Tags | e:orders | +e:public",
+       "source": "# before\norderCreated: { tags: [{ name: orders }] }\n# after\norderCreated:\n  description: Keyed by order id, kept for seven days.\n  tags: [{ name: orders }, { name: public }]"
+      },
+      {
+       "title": "Channel address set to runtime",
+       "note": "D10: a fixed address replaced by null reads like \"Channel address replaced\".",
+       "dsl": "~b0 m:SEND | -n:pings.replies | +o:address set at runtime\n=_1 h:Summary | x:Answer a ping",
+       "source": "# before\npingReplies: { address: pings.replies }\n# after\npingReplies: { address: null }"
+      },
+      {
+       "title": "Operation title changed",
+       "note": "D11: with no summary the title is the header words, so a title change is marked there.",
+       "dsl": "~a0 m:SEND | n:orders.requests\n~a1 h:Summary | -x:Place an order | +x:Submit an order\n=_1 h:Operation | c:placeOrder",
+       "source": "# before\nplaceOrder: { title: Place an order }\n# after\nplaceOrder: { title: Submit an order }"
+      },
+      {
+       "title": "Runtime expression locations changed",
+       "note": "D12: changed locations read in the same payload.<path> / headers.<path> form everywhere.",
+       "dsl": "S_0 Channel parameters\n=_0 n:paymentId | t:string | P:Required\n~b1 h:Taken from | -c:payload.paymentId | +c:headers.paymentId\n~b0 o:Reply | x:sent to the address in | -c:headers.replyTo | +c:headers.replyAddress",
+       "source": "# before\nparameters: { paymentId: { location: $message.payload#/paymentId } }\nreply: { address: { location: $message.header#/replyTo } }\n# after\nparameters: { paymentId: { location: $message.header#/paymentId } }\nreply: { address: { location: $message.header#/replyAddress } }"
+      },
+      {
+       "title": "Binding settings changed",
+       "note": "D13: a field added to a schema setting changes like a header; a key without words changes as its value.",
+       "dsl": "S_0 WebSocket\n=_0 z:▾ | t:Query\n+b1 n:token | t:string | P:Required\nS_0 Pulsar\n~u0 h:deduplication | -c:false | +c:true",
+       "source": "# before\nws: { query: { type: object } }\npulsar: { deduplication: false }\n# after\nws: { query: { type: object, required: [token], properties: { token: { type: string } } } }\npulsar: { deduplication: true }"
+      },
+      {
+       "title": "Google Pub/Sub retention changed",
+       "note": "Matrix row \"Bindings added in 2.1 to 2.6\" (missing), D13: retention is informational, like Kafka \"Keep for\".",
+       "dsl": "S_0 Google Pub/Sub\n~a0 h:Keep for | -x:7 days | +x:14 days",
+       "source": "# before\ngooglepubsub: { messageRetentionDuration: 604800s }\n# after\ngooglepubsub: { messageRetentionDuration: 1209600s }"
+      },
+      {
+       "title": "Payload not expanded, schema changed",
+       "note": "D14: a payload the viewer cannot expand changes as one unclassified replacement of its schema value.",
+       "dsl": "S_0 Message · RefundRequested :: application/json\n=_0 t:Payload | c:RAML 1.0 | i:not expanded\n~u1 h:Schema | -c:{\"type\":\"object\",\"properties\":{\"paymentId\":\"string\"}} | +c:{\"type\":\"object\",\"properties\":{\"paymentId\":\"string\",\"reason\":\"string\"}}",
+       "source": "# before\nschema: { type: object, properties: { paymentId: string } }\n# after\nschema: { type: object, properties: { paymentId: string, reason: string } }"
+      },
+      {
+       "title": "Discriminator replaced",
+       "note": "D15: a 2.x discriminator change reads like the JSON Schema \"Chosen by\" change.",
+       "dsl": "S_0 Message · orderClosed :: application/json\n=_0 z:▾ | t:Payload\n~b1 h:Chosen by | -n:kind | +n:type",
+       "source": "# before\npayload: { discriminator: kind }\n# after\npayload: { discriminator: type }"
+      },
+      {
+       "title": "Direction flipped in 2.x",
+       "note": "D16: a 2.x channel that loses publish and gains subscribe with the same message is one entry, so its other changes stay with it.",
+       "dsl": "~b0 -m:RECEIVE | +m:SEND | n:orders/{orderId}/shipped\n=_1 h:Summary | x:Order shipped\nS_0 Kafka\n~r0 h:Consumer group | -c:billing | +c:shipping",
+       "source": "# before\norders/{orderId}/shipped:\n  publish: { message: { $ref: '#/components/messages/OrderShipped' }, bindings: { kafka: { groupId: { enum: [billing] } } } }\n# after\norders/{orderId}/shipped:\n  subscribe: { message: { $ref: '#/components/messages/OrderShipped' }, bindings: { kafka: { groupId: { enum: [shipping] } } } }"
+      },
+      {
+       "title": "Operation key renamed (3.0)",
+       "note": "D16: a 3.0 operation key that changes while channel, action and messages stay is one renamed entry.",
+       "dsl": ">r0 m:RECEIVE | n:orders/{region}/created | h:Operation | -c:onOrderCreated | +c:handleOrderCreated\n=_1 t:Order created",
+       "source": "# before\noperations:\n  onOrderCreated:     { action: receive, channel: { $ref: '#/channels/orderCreated' } }\n# after\noperations:\n  handleOrderCreated: { action: receive, channel: { $ref: '#/channels/orderCreated' } }"
+      },
+      {
+       "title": "Channel renamed, same operationId",
+       "note": "D16: in 2.x an operation whose channel changes but whose operationId stays is one entry with the address replaced.",
+       "dsl": "~b0 m:RECEIVE | -n:orders/created | +n:shop/orders/created\n=_1 h:Summary | x:Order created\n=_1 h:Operation | c:onOrderCreated",
+       "source": "# before\nchannels:\n  orders/created:      { publish: { operationId: onOrderCreated } }\n# after\nchannels:\n  shop/orders/created: { publish: { operationId: onOrderCreated } }"
+      },
+      {
+       "title": "Nothing in common: added and removed",
+       "note": "D16: with a different channel, a different message and no shared operationId, the two operations stay an added and a removed entry.",
+       "dsl": "-b0 m:RECEIVE | n:orders/archived\n=_1 h:Summary | x:Order archived\n+n0 m:SEND | n:orders/refunded\n=_1 h:Summary | x:Order refunded",
+       "source": "# before\norders/archived: { publish: { operationId: onOrderArchived, message: { $ref: '#/components/messages/OrderArchived' } } }\n# after\norders/refunded: { subscribe: { operationId: sendOrderRefunded, message: { $ref: '#/components/messages/OrderRefunded' } } }"
+      },
+      {
+       "title": "Extension value changed",
+       "note": "Matrix row \"Specification extensions x-…\" (missing): an x- value change is unclassified, on its own detail line.",
+       "dsl": "=_0 m:RECEIVE | n:orders/{region}/created\n=_1 h:Summary | x:Order created\n~u1 h:x-owner | -c:team-orders | +c:team-fulfilment\n+u1 h:x-sla | c:{\"latencyMs\":500}",
+       "source": "# before\nonOrderCreated: { x-owner: team-orders }\n# after\nonOrderCreated: { x-owner: team-fulfilment, x-sla: { latencyMs: 500 } }"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

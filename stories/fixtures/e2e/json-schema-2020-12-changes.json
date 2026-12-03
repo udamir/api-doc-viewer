@@ -1,0 +1,187 @@
+{
+ "family": "json-schema",
+ "version": "2020-12",
+ "name": "changes",
+ "title": "Shipment v1 to v2",
+ "notes": "2020-12 v1 to v2: a tuple position added and the tuple closed (prefixItems, items false), the rest of a tuple retyped (items next to prefixItems), contains with minContains / maxContains, unevaluatedItems and unevaluatedProperties closed, if / then / else (condition widened, then tightened, else added), dependentRequired added, a range made exclusive and tightened, an enum value, deprecation, contentSchema, a $ref target changed and a sibling description next to a $ref, a oneOf variant replaced, a boolean schema becoming a schema, and the root required list.",
+ "covers": [
+  "prefixItems",
+  "items (rest)",
+  "items false",
+  "contains",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "if / then / else",
+  "dependentRequired",
+  "exclusiveMinimum",
+  "maximum",
+  "enum",
+  "deprecated",
+  "contentSchema",
+  "$ref",
+  "$ref with siblings",
+  "oneOf",
+  "boolean schemas",
+  "required",
+  "format",
+  "pattern",
+  "minItems",
+  "root schema"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 12,
+ "docs": [
+  {
+   "title": "ROOT Shipment",
+   "note": "",
+   "dsl": "=_0 l:Shipment\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:route | l:Route | P:Required\n=_2 n:origin | l:Point | t:array[3] | P:Required\n=_3 q:Where the shipment starts.\n=_3 o:#0 | n:latitude | t:number\n=_3 o:#1 | n:longitude | t:number\n=_3 o:#2 | n:altitude | t:number or null\n=_3 o:No more items\n=_2 n:stops | t:array[Point array[3]] | P:Required\n=_3 h:Size | x:1 to 20 items\n=_3 o:#0 | n:latitude | t:number\n=_3 o:#1 | n:longitude | t:number\n=_3 o:#2 | n:altitude | t:number or null\n=_3 o:No more items\n=_2 n:carrier | l:Carrier | t:one of\nT=3 *Road | Sea\n[ 0\n=_3 n:plate | t:string\n]\n[ 1\n=_3 n:vessel | t:string\n]",
+   "source": "$schema: https://json-schema.org/draft/2020-12/schema\n$id: https://example.com/schemas/shipment.json\ntitle: Shipment\ntype: object\nrequired:\n  - id\n  - route\nproperties:\n  id:\n    type: string\n    format: uuid\n  route:\n    $ref: \"#/$defs/Route\"\n$defs:\n  Route:\n    type: object\n    required:\n      - origin\n      - stops\n    properties:\n      origin:\n        $ref: \"#/$defs/Point\"\n        description: Where the shipment starts.\n      stops:\n        type: array\n        maxItems: 20\n        items:\n          $ref: \"#/$defs/Point\"\n        minItems: 1\n      carrier:\n        $ref: \"#/$defs/Carrier\"\n  Point:\n    type: array\n    prefixItems:\n      - type: number\n        title: latitude\n      - type: number\n        title: longitude\n      - type:\n          - number\n          - \"null\"\n        title: altitude\n    items: false\n  Carrier:\n    oneOf:\n      - $ref: \"#/$defs/Road\"\n      - $ref: \"#/$defs/Sea\"\n  Road:\n    title: Road\n    type: object\n    properties:\n      plate:\n        type: string\n  Sea:\n    title: Sea\n    type: object\n    properties:\n      vessel:\n        type: string"
+  },
+  {
+   "title": "DEF Route",
+   "note": "",
+   "dsl": "=_0 l:Route\n=_1 n:origin | l:Point | t:array[3] | P:Required\n=_2 q:Where the shipment starts.\n=_2 o:#0 | n:latitude | t:number\n=_2 o:#1 | n:longitude | t:number\n=_2 o:#2 | n:altitude | t:number or null\n=_2 o:No more items\n=_1 n:stops | t:array[Point array[3]] | P:Required\n=_2 h:Size | x:1 to 20 items\n=_2 o:#0 | n:latitude | t:number\n=_2 o:#1 | n:longitude | t:number\n=_2 o:#2 | n:altitude | t:number or null\n=_2 o:No more items\n=_1 n:carrier | l:Carrier | t:one of\nT=2 *Road | Sea\n[ 0\n=_2 n:plate | t:string\n]\n[ 1\n=_2 n:vessel | t:string\n]",
+   "source": "type: object\nrequired:\n  - origin\n  - stops\nproperties:\n  origin:\n    $ref: \"#/$defs/Point\"\n    description: Where the shipment starts.\n  stops:\n    type: array\n    maxItems: 20\n    items:\n      $ref: \"#/$defs/Point\"\n    minItems: 1\n  carrier:\n    $ref: \"#/$defs/Carrier\""
+  },
+  {
+   "title": "DEF Point",
+   "note": "",
+   "dsl": "=_0 l:Point | t:array[3]\n=_1 o:#0 | n:latitude | t:number\n=_1 o:#1 | n:longitude | t:number\n=_1 o:#2 | n:altitude | t:number or null\n=_1 o:No more items",
+   "source": "type: array\nprefixItems:\n  - type: number\n    title: latitude\n  - type: number\n    title: longitude\n  - type:\n      - number\n      - \"null\"\n    title: altitude\nitems: false"
+  },
+  {
+   "title": "DEF Reading",
+   "note": "",
+   "dsl": "=_0 l:Reading | t:array[1, then integer]\n=_1 o:#0 | t:string <date and time>\n=_1 o:Other items: | t:integer",
+   "source": "type: array\nprefixItems:\n  - type: string\n    format: date-time\nitems:\n  type: integer"
+  },
+  {
+   "title": "DEF Tags",
+   "note": "",
+   "dsl": "=_0 l:Tags | t:array[string]\n=_1 h:Must contain | x:exactly 1 item equal to | c:fragile\n=_1 o:No more items",
+   "source": "type: array\nitems:\n  type: string\ncontains:\n  const: fragile\nminContains: 1\nmaxContains: 1\nunevaluatedItems: false"
+  },
+  {
+   "title": "DEF Tree",
+   "note": "",
+   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive\n=_2 h:Size | x:up to 50 items",
+   "source": "$dynamicAnchor: node\ntype: object\nproperties:\n  label:\n    type: string\n  children:\n    type: array\n    items:\n      $dynamicRef: \"#node\"\n    maxItems: 50"
+  },
+  {
+   "title": "DEF Package",
+   "note": "",
+   "dsl": "=_0 l:Package\n=_1 n:weight | t:number | P:Required\n=_2 h:Range | e:> 0 | e:≤ 500\n=_1 n:hazard | t:string\n=_2 h:Allowed | e:none | e:flammable | e:toxic\n=_2 h:Default | c:none\n=_1 n:insured | t:yes / no\n=_2 h:Then also | x:insuranceId becomes required\n=_1 n:insuranceId | t:string\n=_1 N:barcode | t:string | w:Deprecated\n=_2 q:Use label instead.\n=_1 n:manifest | t:string\n=_2 h:Media type | c:application/json\n=_2 C:Content | t:array[string]\n=_1 o:When | n:hazard | o:is one of | e:flammable | e:toxic\n=_2 n:insured | t:yes / no | P:Required\n=_2 n:insuranceId | t:string | P:Required\n=_1 o:Otherwise\n=_2 n:insured | t:yes / no\n=_3 h:Default | c:false\n=_1 o:No other keys allowed",
+   "source": "type: object\nproperties:\n  weight:\n    type: number\n    exclusiveMinimum: 0\n    maximum: 500\n  hazard:\n    type: string\n    enum:\n      - none\n      - flammable\n      - toxic\n    default: none\n  insured:\n    type: boolean\n  insuranceId:\n    type: string\n  barcode:\n    type: string\n    deprecated: true\n    description: Use label instead.\n  manifest:\n    type: string\n    contentMediaType: application/json\n    contentSchema:\n      type: array\n      items:\n        type: string\nif:\n  properties:\n    hazard:\n      enum:\n        - flammable\n        - toxic\nthen:\n  required:\n    - insured\n    - insuranceId\nrequired:\n  - weight\nelse:\n  properties:\n    insured:\n      default: false\ndependentRequired:\n  insured:\n    - insuranceId\nunevaluatedProperties: false"
+  },
+  {
+   "title": "DEF Carrier",
+   "note": "",
+   "dsl": "=_0 l:Carrier | t:one of\nT=1 *Road | Sea\n[ 0\n=_1 n:plate | t:string\n]\n[ 1\n=_1 n:vessel | t:string\n]",
+   "source": "oneOf:\n  - $ref: \"#/$defs/Road\"\n  - $ref: \"#/$defs/Sea\""
+  },
+  {
+   "title": "DEF Road",
+   "note": "",
+   "dsl": "=_0 l:Road\n=_1 n:plate | t:string",
+   "source": "title: Road\ntype: object\nproperties:\n  plate:\n    type: string"
+  },
+  {
+   "title": "DEF Air",
+   "note": "",
+   "dsl": "=_0 l:Air\n=_1 n:flight | t:string\n=_2 h:Pattern | c:^[A-Z]{2}\\d{1,4}$ | o:e.g. AB1",
+   "source": "title: Air\ntype: object\nproperties:\n  flight:\n    type: string\n    pattern: ^[A-Z]{2}\\d{1,4}$"
+  },
+  {
+   "title": "DEF Sea",
+   "note": "",
+   "dsl": "=_0 l:Sea\n=_1 n:vessel | t:string",
+   "source": "title: Sea\ntype: object\nproperties:\n  vessel:\n    type: string"
+  },
+  {
+   "title": "DEF Metadata",
+   "note": "",
+   "dsl": "=_0 l:Metadata",
+   "source": "type: object"
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Shipment",
+   "note": "changed · 8 breaking, 1 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Shipment\n~b1 n:id | t:string | +t:<UUID> | P:Required\n~b1 n:route | l:Route | +P:Required\n~b2 n:origin | l:Point | -t:array[2] | +t:array[3] | P:Required\n~a3 -q:Start. | +q:Where the shipment starts.\n._3 2 fields\n#_3 o:#0 | n:latitude | t:number\n#_3 o:#1 | n:longitude | t:number\n+b3 o:#2 | n:altitude | t:number or null\n+b3 o:No more items\n~b2 n:stops | -t:array[Point array[2]] | +t:array[Point array[3]] | +P:Required\n~b3 h:Size | -x:up to 20 items | +x:1 to 20 items\n._3 2 fields\n#_3 o:#0 | n:latitude | t:number\n#_3 o:#1 | n:longitude | t:number\n+b3 o:#2 | n:altitude | t:number or null\n+b3 o:No more items\n~n2 n:carrier | -l:Road | +l:Carrier | t:one of\nT=3 Road | *+Sea\n[ 0\n=_3 n:plate | t:string\n]\n[ 1\n+_3 n:vessel | t:string\n]",
+   "source": "breaking · [Added] required status to `route`\nbreaking · [Added] value format `uuid` to `id`\nbreaking · [Added] required status to `route.stops`\nbreaking · [Added] array item with index `2` to `route.origin`\nannotation · [Replaced] annotation (description) of `route.origin` from `Start.` to `Where the shipment starts.`\nbreaking · [Added] schema for array items `false` to `route.origin[]`\nbreaking · [Added] array item with index `2` to `route.stops[]`\nbreaking · [Added] schema for array items `false` to `route.stops[][]`\nbreaking · [Added] minItems validator with value `1` to `route.stops`\nnon-breaking · [Added] oneOf schema to `route.carrier`"
+  },
+  {
+   "title": "DEF Route",
+   "note": "changed · 6 breaking, 1 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Route\n~b1 n:origin | l:Point | -t:array[2] | +t:array[3] | P:Required\n~a2 -q:Start. | +q:Where the shipment starts.\n._2 2 fields\n#_2 o:#0 | n:latitude | t:number\n#_2 o:#1 | n:longitude | t:number\n+b2 o:#2 | n:altitude | t:number or null\n+b2 o:No more items\n~b1 n:stops | -t:array[Point array[2]] | +t:array[Point array[3]] | +P:Required\n~b2 h:Size | -x:up to 20 items | +x:1 to 20 items\n._2 2 fields\n#_2 o:#0 | n:latitude | t:number\n#_2 o:#1 | n:longitude | t:number\n+b2 o:#2 | n:altitude | t:number or null\n+b2 o:No more items\n~n1 n:carrier | -l:Road | +l:Carrier | t:one of\nT=2 Road | *+Sea\n[ 0\n=_2 n:plate | t:string\n]\n[ 1\n+_2 n:vessel | t:string\n]",
+   "source": "breaking · [Added] required status to `stops`\nbreaking · [Added] array item with index `2` to `origin`\nannotation · [Replaced] annotation (description) of `origin` from `Start.` to `Where the shipment starts.`\nbreaking · [Added] schema for array items `false` to `origin[]`\nbreaking · [Added] array item with index `2` to `stops[]`\nbreaking · [Added] schema for array items `false` to `stops[][]`\nbreaking · [Added] minItems validator with value `1` to `stops`\nnon-breaking · [Added] oneOf schema to `carrier`"
+  },
+  {
+   "title": "DEF Point",
+   "note": "changed · 2 breaking",
+   "dsl": "~b0 l:Point | -t:array[2] | +t:array[3]\n._1 2 fields\n#_1 o:#0 | n:latitude | t:number\n#_1 o:#1 | n:longitude | t:number\n+b1 o:#2 | n:altitude | t:number or null\n+b1 o:No more items",
+   "source": "breaking · [Added] array item with index `2`\nbreaking · [Added] schema for array items `false` to `[]`"
+  },
+  {
+   "title": "DEF Reading",
+   "note": "changed · 1 breaking",
+   "dsl": "~b0 l:Reading | -t:array[1, then number] | +t:array[1, then integer]\n=_1 o:#0 | t:string <date and time>\n~b1 o:Other items: | -t:number | +t:integer",
+   "source": "breaking · [Replaced] type definition of `[]` from `number` to `integer`"
+  },
+  {
+   "title": "DEF Tags",
+   "note": "changed · 3 breaking",
+   "dsl": "=_0 l:Tags | t:array[string]\n~b1 h:Must contain | -x:at least 1 item equal to | +x:exactly 1 item equal to | c:fragile\n+b1 o:No more items",
+   "source": "breaking · [Added] minContains validator with value `1`\nbreaking · [Added] maxContains validator with value `1`\nbreaking · [Added] schema for unevaluated items `false`"
+  },
+  {
+   "title": "DEF Tree",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive\n+b2 h:Size | x:up to 50 items",
+   "source": "breaking · [Added] maxItems validator with value `50` to `children`"
+  },
+  {
+   "title": "DEF Package",
+   "note": "changed · 8 breaking, 3 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "=_0 l:Package\n~b1 n:weight | t:number | +P:Required\n~b2 h:Range | -e:≥ 0 | -e:≤ 1000 | +e:> 0 | +e:≤ 500\n=_1 n:hazard | t:string\n~n2 h:Allowed | e:none | e:flammable | +e:toxic\n=_2 h:Default | c:none\n._1 2 fields\n#_1 n:insured | t:yes / no\n#_2 h:Then also | x:insuranceId becomes required\n#_1 n:insuranceId | t:string\n~d1 n:barcode | t:string | +w:Deprecated\n+a2 q:Use label instead.\n=_1 n:manifest | t:string\n=_2 h:Media type | c:application/json\n~b2 C:Content | -t:list | +t:array[string]\n~n1 o:When | n:hazard | o:is one of | e:flammable | +e:toxic\n=_2 n:insured | t:yes / no | P:Required\n+b2 n:insuranceId | t:string | P:Required\n+b1 o:Otherwise\n+_2 n:insured | t:yes / no\n+_3 h:Default | c:false\n+b1 o:No other keys allowed",
+   "source": "non-breaking · [Removed] minimum validator with value `0` from `weight`\nbreaking · [Replaced] maximum validator of `weight` from `1000` to `500`\nbreaking · [Added] exclusiveMinimum validator with value `0` to `weight`\nnon-breaking · [Added] possible value `toxic` to `hazard`\ndeprecated · [Added] deprecated status to `barcode`\nannotation · [Added] annotation (description) `Use label instead.` to `barcode`\nbreaking · [Added] schema for array items to `manifest[]`\nnon-breaking · [Added] possible value `toxic` to `hazard` in the `if` condition\nbreaking · [Added] required status to `insuranceId` in the `then` schema\nbreaking · [Added] required status to `weight`\nbreaking · [Added] `else`\nbreaking · [Added] dependent required properties of `insured`\nbreaking · [Added] schema for unevaluated properties `false`"
+  },
+  {
+   "title": "DEF Carrier",
+   "note": "changed · 1 risky, 1 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Carrier | t:one of\nT=1 Road | -Air | *+Sea\n[ 0\n=_1 n:plate | t:string\n]\n[ 2\n+n1 n:vessel | t:string\n-r1 n:flight | t:string\n]",
+   "source": "annotation · [Replaced] annotation (title) from `Air` to `Sea`\nrisky · [Removed] property `flight`\nnon-breaking · [Added] property `vessel`"
+  },
+  {
+   "title": "DEF Road",
+   "note": "unchanged",
+   "dsl": "=_0 l:Road\n=_1 n:plate | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Air",
+   "note": "changed · 1 breaking",
+   "dsl": "=_0 l:Air\n=_1 n:flight | t:string\n+b2 h:Pattern | c:^[A-Z]{2}\\d{1,4}$ | o:e.g. AB1",
+   "source": "breaking · [Added] pattern validator with value `^[A-Z]{2}\\d{1,4}$` to `flight`"
+  },
+  {
+   "title": "DEF Sea",
+   "note": "unchanged",
+   "dsl": "=_0 l:Sea\n=_1 n:vessel | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Metadata",
+   "note": "changed · 1 breaking",
+   "dsl": "~b0 l:Metadata | -t:any value | +t:object",
+   "source": "breaking · [Replaced] schema `true` (any value was valid) with a schema of type `object`"
+  }
+ ],
+ "format": "JSON Schema"
+}

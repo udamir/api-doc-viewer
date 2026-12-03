@@ -1,0 +1,625 @@
+openapi: 3.0.4
+info:
+  title: Pet clinic
+  description: |
+    Appointments, patients and invoices of a veterinary clinic. Every construct of **OpenAPI 3.0.4** appears at least once.
+  termsOfService: https://clinic.example.com/terms
+  contact:
+    name: Clinic API team
+    url: https://clinic.example.com/support
+    email: api@clinic.example.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0.html
+  version: 3.4.0
+externalDocs:
+  description: Developer guide
+  url: https://clinic.example.com/docs
+servers:
+  - url: https://{region}.clinic.example.com/{basePath}
+    description: Production
+    variables:
+      region:
+        enum: [eu, us]
+        default: eu
+        description: Data region
+      basePath:
+        default: v3
+  - url: https://sandbox.clinic.example.com/v3
+    description: Sandbox
+security:
+  - oauth: [clinic:read]
+  - apiKey: []
+tags:
+  - name: patients
+    description: Animals treated at the clinic
+    externalDocs:
+      url: https://clinic.example.com/docs/patients
+  - name: appointments
+    description: Visits and their slots
+  - name: billing
+paths:
+  /patients:
+    summary: Patients of the clinic
+    description: Every animal that ever had an appointment.
+    get:
+      tags: [patients]
+      summary: List patients
+      description: Returns patients page by page. Filter by **species** or owner.
+      operationId: listPatients
+      externalDocs:
+        description: Paging rules
+        url: https://clinic.example.com/docs/paging
+      parameters:
+        - $ref: '#/components/parameters/Limit'
+        - $ref: '#/components/parameters/Cursor'
+        - name: species
+          in: query
+          description: Only these species
+          style: form
+          explode: false
+          schema:
+            type: array
+            items: { type: string, enum: [dog, cat, bird, reptile] }
+        - name: tag
+          in: query
+          style: spaceDelimited
+          schema: { type: array, items: { type: string } }
+        - name: ids
+          in: query
+          style: pipeDelimited
+          schema: { type: array, items: { type: integer } }
+        - name: filter
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            type: object
+            properties:
+              ownerName: { type: string }
+              chipped: { type: boolean }
+        - name: q
+          in: query
+          allowReserved: true
+          allowEmptyValue: true
+          schema: { type: string }
+        - name: where
+          in: query
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Filter' }
+        - name: X-Request-Id
+          in: header
+          schema: { type: string, format: uuid }
+        - name: session
+          in: cookie
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: One page of patients
+          headers:
+            X-Rate-Limit-Remaining:
+              $ref: '#/components/headers/RateLimit'
+            Link:
+              description: Next and previous pages
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Patient' }
+              example:
+                - { id: 7, name: Rex, species: dog }
+          links:
+            first:
+              operationId: getPatient
+              parameters:
+                patientId: $response.body#/0/id
+        '4XX':
+          $ref: '#/components/responses/Problem'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      tags: [patients]
+      summary: Register a patient
+      operationId: createPatient
+      security:
+        - oauth: [clinic:write]
+      requestBody:
+        $ref: '#/components/requestBodies/NewPatient'
+      responses:
+        '201':
+          description: Registered
+          headers:
+            Location:
+              required: true
+              schema: { type: string, format: uri }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+          links:
+            self:
+              operationRef: '#/paths/~1patients~1{patientId}/get'
+              parameters:
+                patientId: $response.body#/id
+              description: The new patient
+        '409':
+          description: A patient with this chip number exists
+  /patients/{patientId}:
+    parameters:
+      - name: patientId
+        in: path
+        required: true
+        description: Patient number
+        schema: { type: integer, format: int64, minimum: 1 }
+    get:
+      tags: [patients]
+      summary: Get a patient
+      operationId: getPatient
+      responses:
+        '200':
+          description: The patient
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+              examples:
+                dog:
+                  $ref: '#/components/examples/Dog'
+                parrot:
+                  summary: A parrot
+                  externalValue: https://clinic.example.com/examples/parrot.json
+            application/xml:
+              schema: { $ref: '#/components/schemas/Patient' }
+        '404':
+          $ref: '#/components/responses/Problem'
+    put:
+      tags: [patients]
+      summary: Replace a patient
+      operationId: replacePatient
+      parameters:
+        - name: If-Match
+          in: header
+          required: true
+          description: ETag from the last read
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Patient' }
+          application/x-www-form-urlencoded:
+            schema: { $ref: '#/components/schemas/Patient' }
+            encoding:
+              tags: { style: form, explode: true }
+      responses:
+        '200':
+          description: Replaced
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+        '412':
+          description: Changed since the last read
+    patch:
+      tags: [patients]
+      summary: Update a patient
+      operationId: updatePatient
+      requestBody:
+        content:
+          application/merge-patch+json:
+            schema:
+              type: object
+              properties:
+                name: { type: string, nullable: true }
+                weightKg: { type: number, format: float, nullable: true }
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags: [patients]
+      summary: Remove a patient
+      operationId: deletePatient
+      deprecated: true
+      description: Patients are archived now; use `POST /patients/{patientId}/archive`.
+      responses:
+        '204':
+          description: Removed
+  /patients/{patientId}/photo:
+    parameters:
+      - name: patientId
+        in: path
+        required: true
+        schema: { type: integer, format: int64 }
+    put:
+      tags: [patients]
+      summary: Upload a photo
+      operationId: uploadPhoto
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [photo]
+              properties:
+                photo: { type: string, format: binary }
+                caption: { type: string, maxLength: 140 }
+                meta: { $ref: '#/components/schemas/PhotoMeta' }
+            encoding:
+              photo:
+                contentType: image/png, image/jpeg
+                headers:
+                  X-Checksum:
+                    schema: { type: string }
+              meta:
+                contentType: application/json
+          image/png:
+            schema: { type: string, format: binary }
+      responses:
+        '204':
+          description: Stored
+    get:
+      tags: [patients]
+      summary: Download the photo
+      operationId: getPhoto
+      responses:
+        '200':
+          description: The photo
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '3XX':
+          description: Stored elsewhere
+          headers:
+            Location:
+              schema: { type: string, format: uri }
+  /calendar/{day}/{view}:
+    get:
+      tags: [appointments]
+      summary: Appointments of a day
+      operationId: listAppointments
+      servers:
+        - url: https://bookings.clinic.example.com
+          description: Booking service
+      parameters:
+        - name: day
+          in: path
+          required: true
+          style: label
+          schema: { type: string, format: date }
+        - name: view
+          in: path
+          required: true
+          style: matrix
+          explode: true
+          schema:
+            type: object
+            properties:
+              vet: { type: string }
+              room: { type: integer }
+      responses:
+        '200':
+          description: Appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+            text/csv:
+              schema: { type: string }
+  /appointments:
+    post:
+      tags: [appointments]
+      summary: Book an appointment
+      operationId: bookAppointment
+      security:
+        - oauth: [clinic:write]
+          mutualCert: []
+      requestBody:
+        required: true
+        description: The slot to book
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Appointment' }
+      callbacks:
+        reminder:
+          $ref: '#/components/callbacks/Reminder'
+        statusChanged:
+          '{$request.body#/callbackUrl}':
+            post:
+              summary: Appointment status changed
+              requestBody:
+                content:
+                  application/json:
+                    schema:
+                      type: object
+                      required: [appointmentId, status]
+                      properties:
+                        appointmentId: { type: string, format: uuid }
+                        status: { type: string, enum: [confirmed, cancelled] }
+              responses:
+                '200':
+                  description: Received
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+  /health:
+    get:
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Up
+          content:
+            text/plain:
+              schema: { type: string, example: ok }
+    head:
+      summary: Health check without a body
+      operationId: healthHead
+      security:
+        - {}
+      responses:
+        '200':
+          description: Up
+    options:
+      summary: Allowed methods
+      operationId: healthOptions
+      security: []
+      responses:
+        '204':
+          description: No body
+          headers:
+            Allow:
+              schema: { type: array, items: { type: string } }
+              explode: false
+    trace:
+      summary: Echo the request
+      operationId: healthTrace
+      security: []
+      responses:
+        '200':
+          description: The request as received
+          content:
+            message/http:
+              schema: { type: string }
+  /invoices/{invoiceId}:
+    get:
+      tags: [billing]
+      summary: Get an invoice
+      operationId: getInvoice
+      security:
+        - basic: []
+        - bearer: []
+        - openId: [invoices]
+      parameters:
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: string, pattern: '^INV-[0-9]{6}$' }
+          example: INV-000042
+        - name: Accept
+          in: header
+          description: Ignored by OpenAPI; the response media types decide it
+          schema: { type: string }
+      responses:
+        '200':
+          description: The invoice
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Invoice' }
+            application/pdf:
+              schema: { type: string, format: binary }
+components:
+  schemas:
+    Patient:
+      type: object
+      description: An animal treated at the clinic.
+      required: [id, name, species]
+      externalDocs:
+        url: https://clinic.example.com/docs/patient
+      xml:
+        name: patient
+      properties:
+        id: { type: integer, format: int64, readOnly: true, xml: { attribute: true } }
+        name: { type: string, minLength: 1, maxLength: 60 }
+        species: { type: string, enum: [dog, cat, bird, reptile] }
+        birthDate: { type: string, format: date }
+        weightKg: { type: number, format: float, exclusiveMinimum: true, minimum: 0, multipleOf: 0.1 }
+        chip: { type: string, nullable: true, pattern: '^[0-9]{15}$' }
+        tags:
+          type: array
+          uniqueItems: true
+          maxItems: 10
+          items: { type: string }
+          xml: { name: tags, wrapped: true }
+        owner: { $ref: '#/components/schemas/Owner' }
+        notes: { type: string, writeOnly: true, description: Internal notes, never returned }
+        legacyCode: { type: string, deprecated: true }
+        attributes:
+          type: object
+          additionalProperties: { type: string }
+      example: { id: 7, name: Rex, species: dog }
+    Owner:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string, x-sensitive: true }
+    PhotoMeta:
+      type: object
+      properties:
+        takenAt: { type: string, format: date-time }
+        camera: { type: string }
+    Filter:
+      type: object
+      required: [field]
+      properties:
+        field: { type: string }
+        op: { type: string, enum: [eq, lt, gt], default: eq }
+        value: { type: string }
+    Appointment:
+      type: object
+      required: [patientId, slot, kind]
+      properties:
+        id: { type: string, format: uuid, readOnly: true }
+        patientId: { type: integer, format: int64 }
+        slot: { type: string, format: date-time }
+        callbackUrl: { type: string, format: uri }
+        kind:
+          oneOf:
+            - $ref: '#/components/schemas/Checkup'
+            - $ref: '#/components/schemas/Surgery'
+          discriminator:
+            propertyName: type
+            mapping:
+              checkup: '#/components/schemas/Checkup'
+              surgery: '#/components/schemas/Surgery'
+    Visit:
+      type: object
+      required: [type]
+      properties:
+        type: { type: string }
+        durationMin: { type: integer, minimum: 15, maximum: 240, default: 30 }
+      discriminator:
+        propertyName: type
+    Checkup:
+      allOf:
+        - $ref: '#/components/schemas/Visit'
+        - type: object
+          properties:
+            vaccines: { type: array, items: { type: string } }
+    Surgery:
+      allOf:
+        - $ref: '#/components/schemas/Visit'
+        - type: object
+          required: [surgeon]
+          properties:
+            surgeon: { type: string }
+            anesthesia: { type: boolean, default: true }
+    Invoice:
+      type: object
+      properties:
+        number: { type: string }
+        total: { type: number, minimum: 0 }
+        currency: { type: string, enum: [EUR, USD], default: EUR }
+        paidWith:
+          anyOf:
+            - { type: object, title: Card, properties: { last4: { type: string, minLength: 4, maxLength: 4 } } }
+            - { type: object, title: Cash, properties: { receipt: { type: string } } }
+        discount:
+          not: { type: string }
+  parameters:
+    Limit:
+      name: limit
+      in: query
+      description: Page size
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Cursor:
+      name: cursor
+      in: query
+      deprecated: true
+      description: Use the Link header instead.
+      schema: { type: string }
+  headers:
+    RateLimit:
+      description: Calls left in this hour
+      schema: { type: integer }
+  responses:
+    Problem:
+      description: Something went wrong
+      content:
+        application/problem+json:
+          schema:
+            type: object
+            required: [title, status]
+            properties:
+              title: { type: string }
+              status: { type: integer }
+              detail: { type: string }
+  requestBodies:
+    NewPatient:
+      required: true
+      description: The patient to register
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Patient' }
+          example: { name: Rex, species: dog }
+  examples:
+    Dog:
+      summary: A dog
+      description: A dog with an owner.
+      value: { id: 7, name: Rex, species: dog, owner: { name: Ann } }
+  links:
+    Owner:
+      operationId: getPatient
+      parameters:
+        patientId: $request.path.patientId
+  callbacks:
+    Reminder:
+      '{$request.body#/callbackUrl}/reminder':
+        post:
+          summary: Appointment reminder
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    appointmentId: { type: string, format: uuid }
+                    startsAt: { type: string, format: date-time }
+          responses:
+            '204':
+              description: Received
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: Key from the partner portal
+    queryKey:
+      type: apiKey
+      in: query
+      name: api_key
+    cookieKey:
+      type: apiKey
+      in: cookie
+      name: SESSION
+    basic:
+      type: http
+      scheme: basic
+    bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    mutualCert:
+      type: apiKey
+      in: header
+      name: X-Client-Cert
+      description: 3.0 has no mutualTLS type; the certificate goes in a header from the gateway
+    oauth:
+      type: oauth2
+      flows:
+        implicit:
+          authorizationUrl: https://auth.clinic.example.com/authorize
+          scopes: { clinic:read: Read clinic data }
+        password:
+          tokenUrl: https://auth.clinic.example.com/token
+          scopes: { clinic:read: Read clinic data }
+        clientCredentials:
+          tokenUrl: https://auth.clinic.example.com/token
+          refreshUrl: https://auth.clinic.example.com/refresh
+          scopes: { clinic:read: Read clinic data, clinic:write: Change clinic data }
+        authorizationCode:
+          authorizationUrl: https://auth.clinic.example.com/authorize
+          tokenUrl: https://auth.clinic.example.com/token
+          scopes: { clinic:read: Read clinic data, clinic:write: Change clinic data }
+    openId:
+      type: openIdConnect
+      openIdConnectUrl: https://auth.clinic.example.com/.well-known/openid-configuration
+x-api-id: clinic

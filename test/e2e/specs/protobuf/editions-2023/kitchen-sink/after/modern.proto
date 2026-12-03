@@ -1,0 +1,9 @@
+// A proto3 file, imported by an editions file.
+syntax = "proto3";
+
+package accounts.modern;
+
+message Preferences {
+  string locale = 1;
+  optional bool newsletter = 2;
+}

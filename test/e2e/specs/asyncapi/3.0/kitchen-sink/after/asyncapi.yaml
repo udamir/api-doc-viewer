@@ -1,0 +1,392 @@
+asyncapi: 3.0.0
+id: urn:com:example:shop
+defaultContentType: application/json
+info:
+  title: Shop
+  version: 4.0.0
+  description: Accounts, orders with request / reply, and sensor readings in several schema languages.
+  termsOfService: https://example.com/terms
+  contact:
+    name: Shop platform
+    email: platform@example.com
+  license:
+    name: Apache 2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+  tags:
+    - $ref: '#/components/tags/orders'
+    - name: accounts
+  externalDocs:
+    $ref: '#/components/externalDocs/handbook'
+servers:
+  production:
+    host: '{region}.broker.example.com:{port}'
+    protocol: kafka-secure
+    protocolVersion: '3.6'
+    pathname: /
+    title: Production
+    summary: The production cluster
+    description: SASL over TLS.
+    variables:
+      region:
+        enum: [eu, us]
+        default: eu
+        examples: [eu]
+      port:
+        $ref: '#/components/serverVariables/port'
+    security:
+      - $ref: '#/components/securitySchemes/scram'
+    tags:
+      - name: env:production
+    bindings:
+      kafka:
+        schemaRegistryUrl: https://registry.example.com
+        bindingVersion: 0.5.0
+  rabbit:
+    host: rabbit.example.com:5671
+    protocol: amqps
+    pathname: /shop
+    security:
+      - $ref: '#/components/securitySchemes/oauth'
+  mqtt:
+    $ref: '#/components/servers/mqtt'
+channels:
+  userSignedUp:
+    address: users/{userId}/signedup
+    title: User signed up
+    summary: One event per new account
+    description: Emitted after the e-mail address is confirmed.
+    servers:
+      - $ref: '#/servers/production'
+    parameters:
+      userId:
+        $ref: '#/components/parameters/userId'
+    messages:
+      UserSignedUp:
+        $ref: '#/components/messages/UserSignedUp'
+    tags:
+      - name: accounts
+    externalDocs:
+      url: https://example.com/docs/user-signed-up
+    bindings:
+      kafka:
+        topic: users.signedup
+        partitions: 6
+        replicas: 3
+        bindingVersion: 0.5.0
+  orderRequests:
+    address: orders.requests
+    servers:
+      - $ref: '#/servers/rabbit'
+    messages:
+      PlaceOrder:
+        $ref: '#/components/messages/PlaceOrder'
+    bindings:
+      amqp:
+        is: queue
+        queue:
+          name: orders.requests
+          durable: true
+          exclusive: false
+        bindingVersion: 0.3.0
+  orderReplies:
+    address: null
+    description: Per-client reply queue; the address is taken from the request.
+    messages:
+      OrderAccepted:
+        $ref: '#/components/messages/OrderAccepted'
+      OrderRejected:
+        $ref: '#/components/messages/OrderRejected'
+  readings:
+    address: sensors/{sensorId}/readings
+    parameters:
+      sensorId:
+        description: Sensor serial number.
+        examples: [s-001]
+    servers:
+      - $ref: '#/servers/mqtt'
+    messages:
+      ReadingAvro:
+        $ref: '#/components/messages/ReadingAvro'
+      ReadingOpenApi:
+        $ref: '#/components/messages/ReadingOpenApi'
+      ReadingRaml:
+        $ref: '#/components/messages/ReadingRaml'
+operations:
+  onUserSignedUp:
+    action: receive
+    channel:
+      $ref: '#/channels/userSignedUp'
+    title: On user signed up
+    summary: Welcome the new user
+    description: Sends the welcome e-mail. **Idempotent** by `userId`.
+    security:
+      - $ref: '#/components/securitySchemes/scram'
+    tags:
+      - name: accounts
+    externalDocs:
+      url: https://example.com/docs/welcome
+    traits:
+      - $ref: '#/components/operationTraits/kafkaConsumer'
+    bindings:
+      kafka:
+        groupId:
+          type: string
+          enum: [welcome-mailer]
+        bindingVersion: 0.5.0
+    messages:
+      - $ref: '#/channels/userSignedUp/messages/UserSignedUp'
+  placeOrder:
+    action: send
+    channel:
+      $ref: '#/channels/orderRequests'
+    summary: Place an order and wait for the answer
+    messages:
+      - $ref: '#/channels/orderRequests/messages/PlaceOrder'
+    reply:
+      address:
+        description: The reply queue named by the client.
+        location: $message.header#/replyTo
+      channel:
+        $ref: '#/channels/orderReplies'
+      messages:
+        - $ref: '#/channels/orderReplies/messages/OrderAccepted'
+        - $ref: '#/channels/orderReplies/messages/OrderRejected'
+  handleOrder:
+    action: receive
+    channel:
+      $ref: '#/channels/orderRequests'
+    summary: Accept or reject an order
+    security:
+      - type: oauth2
+        flows:
+          clientCredentials:
+            tokenUrl: https://auth.example.com/token
+            availableScopes:
+              orders:write: Place and answer orders
+        scopes: [orders:write]
+    reply:
+      $ref: '#/components/replies/orderReply'
+  sendReading:
+    action: send
+    channel:
+      $ref: '#/channels/readings'
+    summary: Publish a sensor reading
+    bindings:
+      mqtt:
+        qos: 1
+        retain: false
+        bindingVersion: 0.2.0
+    messages:
+      - $ref: '#/channels/readings/messages/ReadingAvro'
+      - $ref: '#/channels/readings/messages/ReadingOpenApi'
+      - $ref: '#/channels/readings/messages/ReadingRaml'
+  auditReadings:
+    action: receive
+    channel:
+      $ref: '#/channels/readings'
+    summary: Every reading, whatever its format (no messages listed)
+components:
+  servers:
+    mqtt:
+      host: mqtt.example.com
+      protocol: mqtts
+      bindings:
+        mqtt:
+          clientId: shop-sensors
+          cleanSession: false
+          keepAlive: 60
+          bindingVersion: 0.2.0
+  serverVariables:
+    port:
+      enum: ['9092', '9093']
+      default: '9093'
+  parameters:
+    userId:
+      description: The account id.
+      enum: [u-1, u-2]
+      default: u-1
+      examples: [u-1]
+      location: $message.payload#/userId
+  tags:
+    orders:
+      name: orders
+      description: Ordering
+  externalDocs:
+    handbook:
+      description: Platform handbook
+      url: https://example.com/handbook
+  correlationIds:
+    byRequestId:
+      description: Same value in the request and its reply.
+      location: $message.header#/requestId
+  replyAddresses:
+    fromHeader:
+      description: The reply queue named by the client.
+      location: $message.header#/replyTo
+  replies:
+    orderReply:
+      address:
+        $ref: '#/components/replyAddresses/fromHeader'
+      channel:
+        $ref: '#/channels/orderReplies'
+      messages:
+        - $ref: '#/channels/orderReplies/messages/OrderAccepted'
+        - $ref: '#/channels/orderReplies/messages/OrderRejected'
+  operationTraits:
+    kafkaConsumer:
+      bindings:
+        kafka:
+          clientId:
+            type: string
+            enum: [shop]
+          bindingVersion: 0.5.0
+  messageTraits:
+    requestHeaders:
+      headers:
+        type: object
+        required: [requestId]
+        properties:
+          requestId:
+            type: string
+            format: uuid
+          replyTo:
+            type: string
+      correlationId:
+        $ref: '#/components/correlationIds/byRequestId'
+  messages:
+    UserSignedUp:
+      name: UserSignedUp
+      title: User signed up
+      summary: A new account
+      contentType: application/json
+      tags:
+        - name: accounts
+      headers:
+        type: object
+        properties:
+          traceparent:
+            type: string
+      payload:
+        $ref: '#/components/schemas/User'
+      bindings:
+        kafka:
+          key:
+            type: string
+          bindingVersion: 0.5.0
+      examples:
+        - name: minimal
+          summary: Only the required fields
+          payload:
+            userId: u-1
+            email: ada@example.com
+    PlaceOrder:
+      name: PlaceOrder
+      traits:
+        - $ref: '#/components/messageTraits/requestHeaders'
+      payload:
+        type: object
+        required: [sku, quantity]
+        properties:
+          sku:
+            type: string
+          quantity:
+            type: integer
+            minimum: 1
+            default: 1
+    OrderAccepted:
+      name: OrderAccepted
+      correlationId:
+        $ref: '#/components/correlationIds/byRequestId'
+      payload:
+        type: object
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          eta:
+            type: string
+            format: date
+    OrderRejected:
+      name: OrderRejected
+      correlationId:
+        $ref: '#/components/correlationIds/byRequestId'
+      payload:
+        type: object
+        properties:
+          reason:
+            type: string
+            enum: [out-of-stock, blocked]
+    ReadingAvro:
+      name: ReadingAvro
+      contentType: application/vnd.apache.avro
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          type: record
+          name: Reading
+          namespace: com.example.sensors
+          fields:
+            - { name: sensorId, type: string }
+            - { name: celsius, type: double }
+            - { name: at, type: { type: long, logicalType: timestamp-millis } }
+    ReadingOpenApi:
+      name: ReadingOpenApi
+      payload:
+        schemaFormat: application/vnd.oai.openapi+json;version=3.0.0
+        schema:
+          type: object
+          properties:
+            celsius:
+              type: number
+              nullable: true
+    ReadingRaml:
+      name: ReadingRaml
+      payload:
+        schemaFormat: application/raml+yaml;version=1.0
+        schema:
+          type: object
+          properties:
+            celsius: number
+  schemas:
+    User:
+      type: object
+      required: [userId, email]
+      properties:
+        userId:
+          type: string
+        email:
+          type: string
+          format: email
+        plan:
+          type: string
+          enum: [free, pro]
+          default: free
+        referrer:
+          $ref: '#/components/schemas/Referrer'
+    Referrer:
+      schemaFormat: application/schema+json;version=draft-07
+      schema:
+        type: object
+        properties:
+          code:
+            type: string
+            pattern: '^[A-Z0-9]{6}$'
+  securitySchemes:
+    scram:
+      type: scramSha512
+      description: SASL/SCRAM-SHA-512
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.example.com/token
+          availableScopes:
+            orders:write: Place and answer orders
+            orders:read: Read orders
+      scopes: [orders:write]
+    openId:
+      type: openIdConnect
+      openIdConnectUrl: https://auth.example.com/.well-known/openid-configuration
+      scopes: [openid]
+    cert:
+      type: X509

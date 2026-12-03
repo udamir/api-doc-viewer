@@ -1,0 +1,230 @@
+{
+ "family": "protobuf",
+ "version": "proto2",
+ "name": "changes",
+ "title": "Changes of every kind",
+ "notes": "proto2 before / after, two files each. Item: optional → required (name), required → optional (quantity), enum default changed (unit PIECE → BOX), default removed (min_stock) and added (location), repeated number switched to packed (bins), repeated → optional string (barcodes), field added inside a group (Size.depth), deprecated added (updated_ms). Unit, a closed enum: value added (CRATE). Record (base.proto): extension range shrunk 100 to 199 → 100 to 149. Extensions of Record: one removed (warehouse #101) and one added (site #102).",
+ "covers": [
+  "required",
+  "optional",
+  "default",
+  "packed",
+  "repeated",
+  "group",
+  "closed enum",
+  "extension range",
+  "extend",
+  "deprecated"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 9,
+ "docs": [
+  {
+   "title": "RPC GetItem",
+   "note": "(GetItemRequest) → Item",
+   "dsl": "=_0 m:RPC | n:Inventory.GetItem\nS_0 Request :: GetItemRequest\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\nS_0 Returns :: Item\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_1 h:Default | c:BOX\n=_1 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_0 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_0 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_0 o:#7 | n:location | t:string | p:may be unset\n=_1 h:Default | c:main\n=_0 o:#8 | n:barcodes | t:string | p:may be unset\n=_0 o:#9 | n:size | l:Size | o:group\n=_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_0 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated",
+   "source": "service Inventory {\n  rpc GetItem(GetItemRequest) returns (Item);\n}\n\nmessage GetItemRequest { required string sku = 1; }\n\nmessage Item {\n  required string sku = 1;\n  required string name = 2;\n  optional int32 quantity = 3;\n  optional Unit unit = 4 [default = BOX];\n  optional int32 min_stock = 5;\n  repeated int32 bins = 6 [packed = true];\n  optional string location = 7 [default = \"main\"];\n  optional string barcodes = 8;\n  optional group Size = 9 {\n    optional int32 width = 10;\n    optional int32 height = 11;\n    optional int32 depth = 13;\n  }\n  optional int64 updated_ms = 12 [deprecated = true];\n}"
+  },
+  {
+   "title": "FILE base.proto",
+   "note": "inventory.base",
+   "dsl": "=_0 l:base.proto | t:proto2 | c:inventory.base",
+   "source": "syntax = \"proto2\";\n\npackage inventory.base;\n\nmessage Record {\n  required string id = 1;\n  extensions 100 to 149;\n}",
+   "stack": [
+    {
+     "id": "messages:inventory.base.Record",
+     "kind": "messages",
+     "title": "Record",
+     "subtitle": "inventory.base.Record",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Record\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 h:Extensions | c:100 to 149"
+    }
+   ]
+  },
+  {
+   "title": "FILE inventory.proto",
+   "note": "inventory.v1",
+   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1",
+   "source": "syntax = \"proto2\";\n\npackage inventory.v1;\n\nimport \"base.proto\";\n\nenum Unit {\n  PIECE = 1;\n  BOX = 2;\n  PALLET = 3;\n  CRATE = 4;\n}\n\nmessage Item {\n  required string sku = 1;\n  required string name = 2;\n  optional int32 quantity = 3;\n  optional Unit unit = 4 [default = BOX];\n  optional int32 min_stock = 5;\n  repeated int32 bins = 6 [packed = true];\n  optional string location = 7 [default = \"main\"];\n  optional string barcodes = 8;\n  optional group Size = 9 {\n    optional int32 width = 10;\n    optional int32 height = 11;\n    optional int32 depth = 13;\n  }\n  optional int64 updated_ms = 12 [deprecated = true];\n}\n\nextend inventory.base.Record {\n  optional Item item = 100;\n  optional string site = 102;\n}\n\nmessage GetItemRequest { required string sku = 1; }\n\nservice Inventory {\n  rpc GetItem(GetItemRequest) returns (Item);\n}",
+   "stack": [
+    {
+     "id": "rpc:inventory.v1.Inventory/GetItem",
+     "kind": "rpc",
+     "title": "GetItem",
+     "subtitle": "(GetItemRequest) → Item",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Inventory",
+     "dsl": "=_0 m:RPC | n:Inventory.GetItem\nS_0 Request :: GetItemRequest\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\nS_0 Returns :: Item\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_0 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_0 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_0 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_1 h:Default | c:BOX\n=_1 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_0 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_0 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_0 o:#7 | n:location | t:string | p:may be unset\n=_1 h:Default | c:main\n=_0 o:#8 | n:barcodes | t:string | p:may be unset\n=_0 o:#9 | n:size | l:Size | o:group\n=_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_0 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated"
+    },
+    {
+     "id": "messages:inventory.v1.Item",
+     "kind": "messages",
+     "title": "Item",
+     "subtitle": "inventory.v1.Item",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Item\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_1 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_1 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_2 h:Default | c:BOX\n=_2 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_1 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_1 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_1 o:#7 | n:location | t:string | p:may be unset\n=_2 h:Default | c:main\n=_1 o:#8 | n:barcodes | t:string | p:may be unset\n=_1 o:#9 | n:size | l:Size | o:group\n=_2 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_2 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_2 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_1 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated"
+    },
+    {
+     "id": "messages:inventory.v1.Item.Size",
+     "kind": "messages",
+     "title": "Size",
+     "subtitle": "inventory.v1.Item.Size",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Size | p:local\n=_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "messages:inventory.v1.GetItemRequest",
+     "kind": "messages",
+     "title": "GetItemRequest",
+     "subtitle": "inventory.v1.GetItemRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:GetItemRequest\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire"
+    },
+    {
+     "id": "enums:inventory.v1.Unit",
+     "kind": "enums",
+     "title": "Unit",
+     "subtitle": "inventory.v1.Unit",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Unit | t:enum | p:closed\n=_1 o:1 | e:PIECE | p:Default\n=_1 o:2 | e:BOX\n=_1 o:3 | e:PALLET\n=_1 o:4 | e:CRATE"
+    },
+    {
+     "id": "extend:inventory.proto|inventory.v1|inventory.base.Record",
+     "kind": "extensions",
+     "title": "Record",
+     "subtitle": "extend inventory.base.Record in inventory.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "heading": "Extensions",
+     "dsl": "=_0 l:Record | t:extend\n=_1 o:#100 | n:item | l:Item\n=_2 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_2 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_2 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_3 h:Default | c:BOX\n=_3 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_2 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_2 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_2 o:#7 | n:location | t:string | p:may be unset\n=_3 h:Default | c:main\n=_2 o:#8 | n:barcodes | t:string | p:may be unset\n=_2 o:#9 | n:size | l:Size | o:group\n=_3 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_3 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_3 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_2 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated\n=_1 o:#102 | n:site | t:string | p:may be unset"
+    }
+   ]
+  },
+  {
+   "title": "MSG Record",
+   "note": "inventory.base.Record",
+   "dsl": "=_0 l:Record\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 h:Extensions | c:100 to 149",
+   "source": "message Record {\n  required string id = 1;\n  extensions 100 to 149;\n}"
+  },
+  {
+   "title": "MSG Item",
+   "note": "inventory.v1.Item",
+   "dsl": "=_0 l:Item\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_1 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_1 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_2 h:Default | c:BOX\n=_2 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_1 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_1 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_1 o:#7 | n:location | t:string | p:may be unset\n=_2 h:Default | c:main\n=_1 o:#8 | n:barcodes | t:string | p:may be unset\n=_1 o:#9 | n:size | l:Size | o:group\n=_2 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_2 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_2 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_1 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated",
+   "source": "message Item {\n  required string sku = 1;\n  required string name = 2;\n  optional int32 quantity = 3;\n  optional Unit unit = 4 [default = BOX];\n  optional int32 min_stock = 5;\n  repeated int32 bins = 6 [packed = true];\n  optional string location = 7 [default = \"main\"];\n  optional string barcodes = 8;\n  optional group Size = 9 {\n    optional int32 width = 10;\n    optional int32 height = 11;\n    optional int32 depth = 13;\n  }\n  optional int64 updated_ms = 12 [deprecated = true];\n}"
+  },
+  {
+   "title": "MSG Size",
+   "note": "inventory.v1.Item.Size",
+   "dsl": "=_0 l:Size | p:local\n=_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset",
+   "source": "optional group Size = 9 {\n  optional int32 width = 10;\n  optional int32 height = 11;\n  optional int32 depth = 13;\n}"
+  },
+  {
+   "title": "MSG GetItemRequest",
+   "note": "inventory.v1.GetItemRequest",
+   "dsl": "=_0 l:GetItemRequest\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire",
+   "source": "message GetItemRequest { required string sku = 1; }"
+  },
+  {
+   "title": "ENUM Unit",
+   "note": "inventory.v1.Unit",
+   "dsl": "=_0 l:Unit | t:enum | p:closed\n=_1 o:1 | e:PIECE | p:Default\n=_1 o:2 | e:BOX\n=_1 o:3 | e:PALLET\n=_1 o:4 | e:CRATE",
+   "source": "enum Unit {\n  PIECE = 1;\n  BOX = 2;\n  PALLET = 3;\n  CRATE = 4;\n}"
+  },
+  {
+   "title": "EXT Record",
+   "note": "extend inventory.base.Record in inventory.v1",
+   "dsl": "=_0 l:Record | t:extend\n=_1 o:#100 | n:item | l:Item\n=_2 o:#1 | n:sku | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:name | t:string | P:Required | o:on the wire\n=_2 o:#3 | n:quantity | t:integer <32-bit> | p:may be unset\n=_2 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n=_3 h:Default | c:BOX\n=_3 h:Allowed | e:PIECE | e:BOX | e:PALLET | e:CRATE\n=_2 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n=_2 o:#6 | n:bins | t:array[integer <32-bit>] | o:packed\n=_2 o:#7 | n:location | t:string | p:may be unset\n=_3 h:Default | c:main\n=_2 o:#8 | n:barcodes | t:string | p:may be unset\n=_2 o:#9 | n:size | l:Size | o:group\n=_3 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n=_3 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n=_3 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n=_2 o:#12 | N:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | w:Deprecated\n=_1 o:#102 | n:site | t:string | p:may be unset",
+   "source": "extend inventory.base.Record {\n  optional Item item = 100;\n  optional string site = 102;\n}"
+  }
+ ],
+ "changes": [
+  {
+   "title": "RPC GetItem",
+   "note": "changed · 5 breaking, 2 risky, 1 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "=_0 m:RPC | n:Inventory.GetItem\nS_0 Request :: GetItemRequest\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\nS_0 Returns :: Item\n=_0 o:#1 | n:sku | t:string | P:Required | o:on the wire\n~b0 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~b0 o:#3 | n:quantity | t:integer <32-bit> | -P:Required | -o:on the wire | +p:may be unset\n=_0 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n~b1 h:Default | -c:PIECE | +c:BOX\n~r1 h:Allowed | e:PIECE | e:BOX | e:PALLET | +e:CRATE\n=_0 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n-b1 h:Default | c:10\n~a0 o:#6 | n:bins | t:array[integer <32-bit>] | +o:packed\n=_0 o:#7 | n:location | t:string | p:may be unset\n+b1 h:Default | c:main\n~r0 o:#8 | n:barcodes | -t:array[string] | +t:string | p:may be unset\n=_0 o:#9 | n:size | l:Size | o:group\n._1 2 fields\n#_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n#_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n+n1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n~d0 o:#12 | n:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | +w:Deprecated",
+   "source": "breaking · [Added] required label to field `name` (2) in message `inventory.v1.Item` (`required`)\nbreaking · [Removed] required label from field `quantity` (3) in message `inventory.v1.Item` (`required`)\nbreaking · [Replaced] default value of field `unit` (4) in message `inventory.v1.Item` from `PIECE` to `BOX`\nbreaking · [Replaced] default value of field `min_stock` (5) in message `inventory.v1.Item` from `10` to `0` (implicit)\nannotation · [Removed] expanded encoding from field `bins` (6) in message `inventory.v1.Item`\nbreaking · [Replaced] default value of field `location` (7) in message `inventory.v1.Item` from `\"\"` (implicit) to `\"main\"`\nrisky · [Replaced] type of field `barcodes` (8) in message `inventory.v1.Item` from `repeated string` to `string`\ndeprecated · [Deprecated] field `updated_ms` (12) in message `inventory.v1.Item`\nnon-breaking · [Added] field `depth` (13) to message `inventory.v1.Item.Size`\nrisky · [Added] value `CRATE` (4) to enum `inventory.v1.Unit`"
+  },
+  {
+   "title": "FILE base.proto",
+   "note": "unchanged",
+   "dsl": "=_0 l:base.proto | t:proto2 | c:inventory.base",
+   "source": "no changes"
+  },
+  {
+   "title": "FILE inventory.proto",
+   "note": "unchanged",
+   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG Record",
+   "note": "changed · 1 risky",
+   "dsl": "=_0 l:Record\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n~r1 h:Extensions | c:100 to 149 | -c:100 to 199",
+   "source": "risky · [Removed] extension range `150 to 199` from message `inventory.base.Record`"
+  },
+  {
+   "title": "MSG Item",
+   "note": "changed · 5 breaking, 2 risky, 1 non-breaking, 1 deprecated, 1 annotation",
+   "dsl": "=_0 l:Item\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire\n~b1 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~b1 o:#3 | n:quantity | t:integer <32-bit> | -P:Required | -o:on the wire | +p:may be unset\n=_1 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n~b2 h:Default | -c:PIECE | +c:BOX\n~r2 h:Allowed | e:PIECE | e:BOX | e:PALLET | +e:CRATE\n=_1 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n-b2 h:Default | c:10\n~a1 o:#6 | n:bins | t:array[integer <32-bit>] | +o:packed\n=_1 o:#7 | n:location | t:string | p:may be unset\n+b2 h:Default | c:main\n~r1 o:#8 | n:barcodes | -t:array[string] | +t:string | p:may be unset\n=_1 o:#9 | n:size | l:Size | o:group\n._2 2 fields\n#_2 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n#_2 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n+n2 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n~d1 o:#12 | n:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | +w:Deprecated",
+   "source": "breaking · [Added] required label to field `name` (2) in message `inventory.v1.Item` (`required`)\nbreaking · [Removed] required label from field `quantity` (3) in message `inventory.v1.Item` (`required`)\nbreaking · [Replaced] default value of field `unit` (4) in message `inventory.v1.Item` from `PIECE` to `BOX`\nbreaking · [Replaced] default value of field `min_stock` (5) in message `inventory.v1.Item` from `10` to `0` (implicit)\nannotation · [Removed] expanded encoding from field `bins` (6) in message `inventory.v1.Item`\nbreaking · [Replaced] default value of field `location` (7) in message `inventory.v1.Item` from `\"\"` (implicit) to `\"main\"`\nrisky · [Replaced] type of field `barcodes` (8) in message `inventory.v1.Item` from `repeated string` to `string`\ndeprecated · [Deprecated] field `updated_ms` (12) in message `inventory.v1.Item`\nnon-breaking · [Added] field `depth` (13) to message `inventory.v1.Item.Size`\nrisky · [Added] value `CRATE` (4) to enum `inventory.v1.Unit`"
+  },
+  {
+   "title": "MSG Size",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:Size | p:local\n._1 2 fields\n#_1 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n#_1 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n+n1 o:#13 | n:depth | t:integer <32-bit> | p:may be unset",
+   "source": "non-breaking · [Added] field `depth` (13) to message `inventory.v1.Item.Size`"
+  },
+  {
+   "title": "MSG GetItemRequest",
+   "note": "unchanged",
+   "dsl": "=_0 l:GetItemRequest\n=_1 o:#1 | n:sku | t:string | P:Required | o:on the wire",
+   "source": "no changes"
+  },
+  {
+   "title": "ENUM Unit",
+   "note": "changed · 1 risky",
+   "dsl": "=_0 l:Unit | t:enum | p:closed\n._1 3 values\n#_1 o:1 | e:PIECE | p:Default\n#_1 o:2 | e:BOX\n#_1 o:3 | e:PALLET\n+r1 o:4 | e:CRATE",
+   "source": "risky · [Added] value `CRATE` (4) to enum `inventory.v1.Unit`"
+  },
+  {
+   "title": "EXT Record",
+   "note": "changed · 1 risky, 1 non-breaking",
+   "dsl": "=_0 l:Record | t:extend\n=_1 o:#100 | n:item | l:Item\n=_2 o:#1 | n:sku | t:string | P:Required | o:on the wire\n~b2 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire\n~b2 o:#3 | n:quantity | t:integer <32-bit> | -P:Required | -o:on the wire | +p:may be unset\n=_2 o:#4 | n:unit | l:Unit | p:may be unset | p:closed\n~b3 h:Default | -c:PIECE | +c:BOX\n~r3 h:Allowed | e:PIECE | e:BOX | e:PALLET | +e:CRATE\n=_2 o:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n-b3 h:Default | c:10\n~a2 o:#6 | n:bins | t:array[integer <32-bit>] | +o:packed\n=_2 o:#7 | n:location | t:string | p:may be unset\n+b3 h:Default | c:main\n~r2 o:#8 | n:barcodes | -t:array[string] | +t:string | p:may be unset\n=_2 o:#9 | n:size | l:Size | o:group\n._3 2 fields\n#_3 o:#10 | n:width | t:integer <32-bit> | p:may be unset\n#_3 o:#11 | n:height | t:integer <32-bit> | p:may be unset\n+n3 o:#13 | n:depth | t:integer <32-bit> | p:may be unset\n~d2 o:#12 | n:updated_ms | t:integer <64-bit> | o:string in JSON | p:may be unset | +w:Deprecated\n+n1 o:#102 | n:site | t:string | p:may be unset\n-r1 o:#101 | n:warehouse | t:string | p:may be unset | o:number 101 not reserved",
+   "source": "risky · [Removed] extension `inventory.v1.warehouse` (101) of message `inventory.base.Record` from file `inventory.proto`\nnon-breaking · [Added] extension `inventory.v1.site` (102) of message `inventory.base.Record` to file `inventory.proto`"
+  }
+ ],
+ "format": "Protobuf"
+}

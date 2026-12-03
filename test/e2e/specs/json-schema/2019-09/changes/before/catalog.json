@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2019-09/schema",
+  "$id": "https://example.com/schemas/catalog.json",
+  "title": "Catalog item",
+  "type": "object",
+  "properties": {
+    "sku": { "type": "string" },
+    "price": { "$ref": "#/$defs/Money", "description": "Unit price." }
+  },
+  "$defs": {
+    "Money": {
+      "type": "object",
+      "properties": { "amount": { "type": "number" }, "currency": { "type": "string" } }
+    },
+    "Shipping": {
+      "type": "object",
+      "properties": {
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "express": { "type": "boolean" }
+      },
+      "dependentRequired": { "creditCard": ["billingAddress"] },
+      "dependentSchemas": { "express": { "properties": { "deadline": { "type": "string" } } } }
+    },
+    "Lists": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "const": "owner" },
+          "minContains": 1
+        },
+        "strict": { "type": "array", "items": [{ "type": "string" }] }
+      },
+      "unevaluatedProperties": true
+    },
+    "Lifecycle": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "color": { "type": "string", "deprecated": true },
+        "tier": { "enum": ["free", "pro"], "default": "free" },
+        "body": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentSchema": { "type": "object", "properties": { "id": { "type": "integer" } } }
+        }
+      }
+    },
+    "Offer": {
+      "type": "object",
+      "properties": { "price": { "$ref": "#/$defs/Money", "description": "Unit price." } }
+    },
+    "Category": {
+      "$recursiveAnchor": true,
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "children": { "type": "array", "items": { "$recursiveRef": "#" } }
+      }
+    }
+  }
+}

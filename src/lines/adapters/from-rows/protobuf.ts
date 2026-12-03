@@ -1,0 +1,229 @@
+/** Protobuf: files, messages, enums, extensions and rpcs. (Part of the rows → lines converter, see ./index.ts.) */
+import { append } from '../../../core/array'
+import { isObject, join, keysOf } from '../../../core/pointer'
+import { type Pointer } from '../../../core/types'
+import type { Line, Token } from '../../model'
+import { bodyLines, bodyLinesGen, contentOf, deferLines, partLine } from './children'
+import { type Ctx, refShort, type Side, type TNode, tok, type TSection, type Whole, worst } from './context'
+import { capital, labelled } from './details'
+import { descriptionLine, keyvalue, operationLine, sectionLine, sectionOf } from './entries'
+import { ownerDef, syntaxOf } from './phrases'
+import { lineOf, push } from './tokens'
+import { at, sevAt, sevUnder } from './values'
+import { valueText } from './words'
+
+/** whether a declaration is local to its file (edition 2024): `local`, or by the file's default_symbol_visibility */
+export function protoLocal(c: Ctx, def: any, title: string, s: Side): boolean {
+  if (!isObject(def)) return false
+  const own = (def.options as any)?.visibility
+  if (own === 'local') return true
+  if (own === 'export') return false
+  const file = typeof def.file === 'string' ? (at(c, join('/files', def.file), s) as any) : undefined
+  if (String(file?.syntax ?? '') < '2024') return false
+  const dflt = String(file?.options?.features?.default_symbol_visibility ?? 'EXPORT_TOP_LEVEL')
+  const fqn = c.in.view.ref.subtitle ?? title
+  const nested = String(fqn)
+    .slice(String(file?.package ?? '').length + 1)
+    .includes('.')
+  return dflt === 'LOCAL_ALL' || (dflt === 'EXPORT_TOP_LEVEL' && nested) || (dflt === 'STRICT' && nested)
+}
+
+/** message-level features that differ from the default (json_format) */
+export function protoMessageDetails(c: Ctx, ptr: Pointer, depth: number): Line[] {
+  const out: Line[] = []
+  push(
+    out,
+    lineOf(
+      depth,
+      (s) => {
+        const v = at(c, join(ptr, 'jsonFormat'), s)
+        return typeof v === 'string' && v !== 'ALLOW' && syntaxOf(c, at(c, ptr, s), s) !== 'proto2'
+          ? labelled('Features', [tok('code', `json_format = ${v}`)])
+          : []
+      },
+      { sev: sevAt(c, join(ptr, 'jsonFormat')) },
+    ),
+  )
+  return out
+}
+
+/** in changes, the options of the enum a field uses when they changed (`allow_alias` added): the enum entry lists them */
+export function enumOptionLines(c: Ctx, n: TNode, depth: number, inh: Whole | undefined): Line[] {
+  if (!c.diff || inh || c.whole) return []
+  const ep = [n.row.shape?.through, contentOf(n).row.shape?.through].find(
+    (p): p is Pointer => typeof p === 'string' && /^\/components\/enums\/[^/]+$/.test(p),
+  )
+  if (!ep || !sevUnder(c, join(ep, 'options'))) return []
+  const opts = (s: Side) => (at(c, join(ep, 'options'), s) ?? {}) as Record<string, unknown>
+  const out: Line[] = []
+  for (const k of [...new Set([...keysOf(opts('before')), ...keysOf(opts('after'))])]) {
+    if (k === 'features' || !sevUnder(c, join(join(ep, 'options'), k))) continue
+    push(
+      out,
+      lineOf(depth, (s) => (opts(s)[k] !== undefined ? labelled(k, [tok('code', valueText(opts(s)[k]))]) : []), {
+        sev: sevUnder(c, join(join(ep, 'options'), k)),
+      }),
+    )
+  }
+  return out
+}
+
+/** the detail lines of a Protobuf field: custom options, features that differ from the edition default */
+export function protoFieldDetails(c: Ctx, n: TNode, depth: number, inh: Whole | undefined): Line[] {
+  const out: Line[] = []
+  const base = n.row.dataPtr ?? n.row.ptr
+  const v = (s: Side) => (at(c, base, s) ?? {}) as any
+  const opts = (s: Side) => (isObject(v(s).options) ? v(s).options : {}) as Record<string, unknown>
+  for (const k of [...new Set([...keysOf(opts('before')), ...keysOf(opts('after'))])]) {
+    if (k === 'features' || k === 'pb.cpp') continue
+    push(
+      out,
+      lineOf(
+        depth,
+        (s) =>
+          opts(s)[k] !== undefined
+            ? labelled(k.includes('.') ? `(${k.split('.').pop()})` : k, [
+                tok('code', typeof opts(s)[k] === 'string' ? String(opts(s)[k]) : valueText(opts(s)[k])),
+              ])
+            : [],
+        { inh, sev: sevUnder(c, join(join(base, 'options'), k)) },
+      ),
+    )
+  }
+  const feats = (s: Side): Token[] => {
+    const f: Token[] = []
+    const val = v(s)
+    const items = val.type === 'array' && isObject(val.items) ? val.items : val
+    if ((val.utf8Validation === false || items?.utf8Validation === false) && syntaxOf(c, ownerDef(c, n.row), s) !== 'proto2')
+      f.push(tok('code', 'utf8_validation = NONE'))
+    const fcpp = at(c, join(join(join(base, 'options'), 'features'), 'pb.cpp'), s)
+    const cpp = (opts(s) as any)['pb.cpp'] ?? fcpp ?? val['pb.cpp']
+    if (isObject(cpp)) for (const k of keysOf(cpp)) f.push(tok('code', `(pb.cpp).${k} = ${cpp[k]}`))
+    if (typeof val.jsonFormat === 'string' && val.jsonFormat !== 'ALLOW') f.push(tok('code', `json_format = ${val.jsonFormat}`))
+    return f
+  }
+  push(
+    out,
+    lineOf(depth, (s) => labelled('Features', feats(s)), {
+      inh,
+      sev: worst(
+        sevAt(c, join(base, 'utf8Validation')),
+        sevUnder(c, join(base, 'pb.cpp')),
+        sevUnder(c, join(join(join(base, 'options'), 'features'), 'pb.cpp')),
+        sevAt(c, join(base, 'jsonFormat')),
+      ),
+    }),
+  )
+  return out
+}
+
+/** a .proto file: syntax or edition, package, description, imports with public / weak / option, options, features */
+export function protoFile(c: Ctx): Line[] {
+  const ref = c.in.view.ref
+  const f = (s: Side) => (at(c, ref.pointer, s) ?? {}) as any
+  const out: Line[] = []
+  const syntaxWord = (x: unknown) => (/^\d{4}$/.test(String(x)) ? `edition ${x}` : String(x ?? ''))
+  push(
+    out,
+    lineOf(
+      0,
+      (s) => [tok('label', ref.title), tok('type', syntaxWord(f(s).syntax)), ...(f(s).package ? [tok('code', String(f(s).package))] : [])],
+      { sev: worst(sevAt(c, join(ref.pointer, 'syntax')), sevAt(c, join(ref.pointer, 'package'))) },
+    ),
+  )
+  push(
+    out,
+    lineOf(1, (s) => (typeof f(s).description === 'string' ? [tok('description', f(s).description.trim())] : []), {
+      sev: sevAt(c, join(ref.pointer, 'description')),
+    }),
+  )
+  // what the file declares is stacked under it (each its own entry): no lists here
+  return out
+}
+
+export function protoRpc(c: Ctx, secs: TSection[]): Line[] {
+  const ref = c.in.view.ref
+  const out: Line[] = []
+  const service = refShort(ref.id.replace(/^rpc:/, '').split('/')[0])
+  out.push(
+    operationLine(
+      c,
+      'RPC',
+      () => `${service}.${ref.title}`,
+      () => [],
+      [],
+    ),
+  )
+  push(out, descriptionLine(c, sectionOf(secs, 'description'), 1))
+  const http = sectionOf(secs, 'http')
+  for (const r of http?.items ?? []) {
+    const verb = ['get', 'put', 'post', 'delete', 'patch'].includes(r.label)
+    push(
+      out,
+      lineOf(
+        1,
+        (s) =>
+          keyvalue(c, r, s) !== undefined
+            ? verb
+              ? [tok('detailLabel', 'HTTP'), tok('method', r.label.toUpperCase()), tok('code', keyvalue(c, r, s)!)]
+              : [tok('detailLabel', r.label === 'body' ? 'HTTP body' : capital(r.label)), tok('code', keyvalue(c, r, s)!)]
+            : [],
+        { own: r.mark?.action === 'add' || r.mark?.action === 'remove' ? r.mark : undefined, sev: worst(r.change) },
+      ),
+    )
+  }
+  for (const id of ['idem', 'options'])
+    for (const r of sectionOf(secs, id)?.items ?? []) {
+      const label = id === 'idem' ? 'Safe to retry' : r.label
+      const IDEM: Record<string, string> = { NO_SIDE_EFFECTS: 'yes, no side effects', IDEMPOTENT: 'yes', IDEMPOTENCY_UNKNOWN: 'not known' }
+      push(
+        out,
+        lineOf(
+          1,
+          (s) =>
+            keyvalue(c, r, s) !== undefined
+              ? [
+                  tok('detailLabel', label),
+                  id === 'idem' ? tok('text', IDEM[keyvalue(c, r, s)!] ?? keyvalue(c, r, s)!) : tok('code', keyvalue(c, r, s)!),
+                ]
+              : [],
+          { own: r.mark?.action === 'add' || r.mark?.action === 'remove' ? r.mark : undefined, sev: worst(r.change) },
+        ),
+      )
+    }
+  for (const [id, word] of [
+    ['request', 'Request'],
+    ['response', 'Returns'],
+  ] as const) {
+    const node = sectionOf(secs, id)?.nodes[0]
+    if (!node) continue
+    // a REQUEST / RETURNS bar with the message (and "a stream of") in its caption, the fields under it; when the type
+    // itself changed, a Type line under the bar carries the change
+    const part = partLine(c, node, 0, () => [tok('detailLabel', 'Type')])
+    const same = !part || part.change.action === 'same'
+    out.push(
+      sectionLine(
+        word,
+        same && part
+          ? part.tokens
+              .slice(1)
+              .map((t, k) => (k && t.kind !== 'type' && t.kind !== 'label' ? '· ' : '') + t.text)
+              .join(' ')
+          : '',
+        node.row,
+      ),
+    )
+    if (!same) out.push(part!)
+    const inh =
+      node.row.inherited ?? (node.row.mark?.action === 'add' || node.row.mark?.action === 'remove' ? node.row.mark.action : undefined)
+    append(
+      out,
+      deferLines(
+        c,
+        () => bodyLinesGen(c, node, 0, inh, true),
+        () => bodyLines(c, node, 0, inh, true),
+      ),
+    )
+  }
+  return out
+}

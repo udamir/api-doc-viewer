@@ -1,0 +1,76 @@
+swagger: '2.0'
+info:
+  title: Kennel
+  version: 3.0.0
+host: api.kennel.example.com
+basePath: /v3
+schemes: [https]
+produces: [application/json]
+security:
+  - apiKey: []
+  - oauth: [kennel:read]
+paths:
+  /dogs:
+    get:
+      summary: List dogs
+      operationId: listDogs
+      parameters:
+        - { name: cursor, in: query, type: string }
+        - { name: breed, in: query, type: array, collectionFormat: multi, items: { type: string, enum: [beagle, collie, pug, husky] } }
+      responses:
+        '200':
+          description: Dogs
+          schema: { type: array, items: { $ref: '#/definitions/Dog' } }
+          headers:
+            Link: { type: string }
+    post:
+      summary: Register a dog
+      operationId: registerDog
+      parameters:
+        - { name: body, in: body, required: true, schema: { $ref: '#/definitions/Dog' } }
+      responses:
+        '201': { description: Registered, schema: { $ref: '#/definitions/Dog' } }
+  /dogs/{dogId}:
+    get:
+      summary: Get a dog
+      operationId: getDog
+      parameters:
+        - { name: dogId, in: path, required: true, type: string, format: uuid }
+      responses:
+        '200': { description: The dog, schema: { $ref: '#/definitions/Dog' } }
+        '404': { description: No such dog }
+    delete:
+      summary: Remove a dog
+      operationId: deleteDog
+      deprecated: true
+      parameters:
+        - { name: dogId, in: path, required: true, type: string, format: uuid }
+      responses:
+        '204': { description: Removed }
+  /dogs/{dogId}/photo:
+    post:
+      summary: Upload a photo
+      operationId: uploadPhoto
+      consumes: [multipart/form-data]
+      parameters:
+        - { name: dogId, in: path, required: true, type: string, format: uuid }
+        - { name: photo, in: formData, required: true, type: file }
+        - { name: caption, in: formData, type: string, maxLength: 140 }
+      responses:
+        '204': { description: Stored }
+definitions:
+  Dog:
+    type: object
+    required: [name, breed]
+    properties:
+      id: { type: string, format: uuid, readOnly: true }
+      name: { type: string, maxLength: 30 }
+      breed: { type: string, enum: [beagle, collie, pug, husky] }
+      weightKg: { type: number }
+securityDefinitions:
+  apiKey: { type: apiKey, in: header, name: X-Api-Key }
+  oauth:
+    type: oauth2
+    flow: application
+    tokenUrl: https://auth.kennel.example.com/token
+    scopes: { kennel:read: Read }

@@ -1,0 +1,189 @@
+openapi: 3.0.4
+info:
+  title: Pet clinic
+  version: 1.8.0
+servers:
+  - url: https://api.clinic.example.com/v1
+    description: Production
+  - url: https://{region}.clinic.example.com/v1
+    variables:
+      region:
+        enum: [eu, us]
+        default: eu
+security:
+  - apiKey: []
+tags:
+  - name: patients
+  - name: appointments
+paths:
+  /patients:
+    get:
+      tags: [patients]
+      summary: List patients
+      operationId: listPatients
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: species
+          in: query
+          required: true
+          schema: { type: string, enum: [dog, cat, bird] }
+        - name: apiVersion
+          in: query
+          schema: { type: string }
+        - name: status
+          in: query
+          explode: false
+          schema: { type: array, items: { type: string, enum: [open, paid] } }
+      responses:
+        '200':
+          description: Patients
+          headers:
+            X-Total-Count:
+              schema: { type: integer }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Patient' }
+    post:
+      tags: [patients]
+      summary: Register a patient
+      operationId: createPatient
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPatient' }
+          application/xml:
+            schema: { $ref: '#/components/schemas/NewPatient' }
+      responses:
+        '200':
+          description: Registered
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+  /patients/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: integer }
+    get:
+      tags: [patients]
+      summary: Get a patient
+      operationId: getPatient
+      responses:
+        '200':
+          description: The patient
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Patient' }
+        '404':
+          description: No such patient
+    delete:
+      tags: [patients]
+      summary: Remove a patient
+      operationId: deletePatient
+      responses:
+        '204':
+          description: Removed
+  /patients/search:
+    get:
+      tags: [patients]
+      summary: Search patients
+      operationId: searchPatients
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema: { type: string, minLength: 2 }
+      responses:
+        '200':
+          description: Matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Patient' }
+  /appointments:
+    post:
+      tags: [appointments]
+      summary: Book an appointment
+      operationId: book
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Appointment' }
+      responses:
+        '201':
+          description: Booked
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+  /health:
+    get:
+      summary: Health check
+      operationId: health
+      security: []
+      responses:
+        '200':
+          description: Up
+components:
+  schemas:
+    Patient:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: integer, readOnly: true }
+        name: { type: string, maxLength: 60 }
+        species: { type: string, enum: [dog, cat, bird] }
+        weight: { type: number }
+        chip: { type: string }
+        notes: { type: string }
+    NewPatient:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, maxLength: 60 }
+        species: { type: string, enum: [dog, cat, bird] }
+        legacyCode: { type: string }
+    Appointment:
+      type: object
+      required: [patientId, slot]
+      properties:
+        patientId: { type: integer }
+        slot: { type: string, format: date-time }
+        kind:
+          oneOf:
+            - $ref: '#/components/schemas/Checkup'
+            - $ref: '#/components/schemas/Surgery'
+    Checkup:
+      type: object
+      title: Checkup
+      properties:
+        vaccines: { type: array, items: { type: string } }
+    Surgery:
+      type: object
+      title: Surgery
+      properties:
+        surgeon: { type: string }
+    LegacyTag:
+      type: object
+      properties:
+        label: { type: string }
+  securitySchemes:
+    apiKey:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+    oauth:
+      type: oauth2
+      flows:
+        clientCredentials:
+          tokenUrl: https://auth.clinic.example.com/token
+          scopes: { clinic:read: Read, clinic:write: Write }

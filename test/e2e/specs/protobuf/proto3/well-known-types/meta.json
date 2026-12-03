@@ -1,0 +1,1 @@
+{ "title": "Well-known types", "notes": "proto3 with every well-known type: Timestamp, Duration, Any, Struct / Value / ListValue, the wrappers, FieldMask and Empty, imported from google/protobuf/*.proto as every real API does.", "covers": ["well-known types", "Timestamp", "Duration", "Any", "Struct", "Value", "ListValue", "wrappers", "FieldMask", "Empty"] }

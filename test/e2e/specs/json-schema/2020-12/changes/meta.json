@@ -1,0 +1,34 @@
+{
+ "title": "Shipment v1 to v2",
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "notes": "2020-12 v1 to v2: a tuple position added and the tuple closed (prefixItems, items false), the rest of a tuple retyped (items next to prefixItems), contains with minContains / maxContains, unevaluatedItems and unevaluatedProperties closed, if / then / else (condition widened, then tightened, else added), dependentRequired added, a range made exclusive and tightened, an enum value, deprecation, contentSchema, a $ref target changed and a sibling description next to a $ref, a oneOf variant replaced, a boolean schema becoming a schema, and the root required list.",
+ "covers": [
+  "prefixItems",
+  "items (rest)",
+  "items false",
+  "contains",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "if / then / else",
+  "dependentRequired",
+  "exclusiveMinimum",
+  "maximum",
+  "enum",
+  "deprecated",
+  "contentSchema",
+  "$ref",
+  "$ref with siblings",
+  "oneOf",
+  "boolean schemas",
+  "required",
+  "format",
+  "pattern",
+  "minItems",
+  "root schema"
+ ]
+}

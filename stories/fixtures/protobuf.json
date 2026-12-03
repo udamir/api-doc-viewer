@@ -1,0 +1,525 @@
+{
+ "id": "protobuf",
+ "label": "Protobuf",
+ "parts": [
+  {
+   "title": "Protocol Buffers rpc",
+   "intro": "How an rpc reads: the call and its streaming in words, the HTTP mapping when there is one, then request and response messages expanded in place, labelled by message name. Field numbers are shown quietly at the start of a row, because they matter for compatibility; options such as field_behavior, deprecated, json_name and validation rules become the same pills and details used for every other format.",
+   "changesIntro": "Protobuf compatibility follows the wire format: field numbers matter more than names. A rename with the same number is safe on the wire but breaks JSON and generated code; a new number is a different field. Fields, enums, rpcs, HTTP mappings and options each show their change with the field number at the start of the row.",
+   "docs": [
+    {
+     "title": "Calls",
+     "note": "unary and streaming, HTTP mapping, idempotency",
+     "cases": [
+      {
+       "title": "Unary call with HTTP mapping",
+       "note": "The header is RPC and Service.Method. The HTTP mapping is a detail, with path variables pointing at request fields.",
+       "dsl": "=_0 m:RPC | n:PetService.GetPet\n=_1 h:Summary | x:Get a pet\n=_1 q:Returns one pet by its resource name.\n=_1 h:HTTP | m:GET | c:/v1/{name=shelters/*/pets/*}\n=_1 h:Safe to retry | x:yes, no side effects\nS_0 Request :: GetPetRequest\n=_0 f:#1 | n:name | t:string | P:Required\nS_0 Returns :: Pet\n=_0 f:#1 | n:name | t:string | P:Required\n=_0 f:#2 | n:display_name | t:string\n=_0 f:#4 | n:species | l:Species\n=_1 h:Allowed | e:DOG | e:CAT | e:BIRD",
+       "source": "service PetService {\n  // Returns one pet by its resource name.\n  rpc GetPet(GetPetRequest) returns (Pet) {\n    option (google.api.http) = {\n      get: \"/v1/{name=shelters/*/pets/*}\"\n    };\n    option idempotency_level = NO_SIDE_EFFECTS;\n  }\n}"
+      },
+      {
+       "title": "Streaming calls",
+       "note": "stream reads as \"a stream of\" on the side that streams.",
+       "dsl": "=_0 m:RPC | n:PetService.WatchPets\n=_1 h:Summary | x:Watch pets\nS_0 Request :: WatchPetsRequest\n=_0 f:#1 | n:shelter | t:string | P:Required\nS_0 Returns :: a stream of PetEvent\n=_0 f:#1 | n:kind | l:EventKind\n=_1 h:Allowed | e:CREATED | e:UPDATED | e:DELETED\n=_0 f:#2 | n:pet_name | t:string\n=_0 m:RPC | n:PetService.UploadPhotos\nS_0 Request :: a stream of PhotoChunk\n=_0 f:#1 | n:data | t:bytes\n=_0 f:#2 | n:offset | t:integer <64-bit>\nS_0 Returns :: UploadResult\n=_0 f:#1 | n:photo_id | t:string\n=_0 m:RPC | n:PetService.Chat\nS_0 Request :: a stream of ChatMessage\n=_0 f:#1 | n:text | t:string\n=_0 f:#2 | n:sent_at | t:date and time\nS_0 Returns :: a stream of ChatMessage\n=_0 f:#1 | n:text | t:string\n=_0 f:#2 | n:sent_at | t:date and time",
+       "source": "rpc WatchPets(WatchPetsRequest) returns (stream PetEvent);\nrpc UploadPhotos(stream PhotoChunk) returns (UploadResult);\nrpc Chat(stream ChatMessage) returns (stream ChatMessage);"
+      },
+      {
+       "title": "Deprecated rpc and HTTP body",
+       "note": "Deprecated rpcs are struck through. body: \"*\" reads as \"the request is the HTTP body\".",
+       "dsl": "=_0 m:RPC | N:PetService.UpdatePetLegacy | w:Deprecated\n=_1 h:HTTP | m:PUT | c:/v1/pets/{id} | o:request message is the body",
+       "source": "rpc UpdatePetLegacy(UpdatePetRequest) returns (Pet) {\n  option deprecated = true;\n  option (google.api.http) = { put: \"/v1/pets/{id}\" body: \"*\" };\n}"
+      }
+     ]
+    },
+    {
+     "title": "Messages and fields",
+     "note": "number, name, type in words, presence",
+     "cases": [
+      {
+       "title": "Message fields",
+       "note": "Every row starts with the field number. Scalar types become words; 64-bit integers say they are strings in JSON.",
+       "dsl": "=_0 z:▾ | l:Pet\n=_1 f:#1 | n:name | t:string | P:Required\n=_1 f:#2 | n:display_name | t:string\n=_1 f:#3 | n:weight_grams | t:integer <64-bit> | o:string in JSON\n=_1 f:#4 | n:species | l:Species\n=_2 h:Allowed | e:DOG | e:CAT | e:BIRD\n=_1 f:#5 | n:born_at | t:date and time | o:Timestamp\n=_1 f:#6 | n:photo | t:bytes | o:base64 in JSON",
+       "source": "message Pet {\n  string name = 1 [(google.api.field_behavior) = REQUIRED];\n  string display_name = 2;\n  int64 weight_grams = 3;\n  Species species = 4;\n  google.protobuf.Timestamp born_at = 5;\n  bytes photo = 6;\n}"
+      },
+      {
+       "title": "Lists, maps, presence",
+       "note": "repeated is a list, map is a map. optional reads as \"may be unset\", which is different from an empty value.",
+       "dsl": "=_0 z:▾ | l:Pet\n=_1 f:#7 | n:tags | t:array[string]\n=_1 f:#8 | n:attributes | t:map\n=_2 e:key: string | t:string\n=_1 f:#9 | n:nickname | t:string | p:may be unset\n=_1 f:#10 | n:chip_id | t:string or null | o:StringValue",
+       "source": "repeated string tags = 7;\nmap<string, string> attributes = 8;\noptional string nickname = 9;\ngoogle.protobuf.StringValue chip_id = 10;"
+      },
+      {
+       "title": "oneof",
+       "note": "A oneof group reads as \"one of\" with tabs; each field still shows its number.",
+       "dsl": "=_0 z:▾ | n:owner | t:one of | o:or none\n=_1 V:person · #11 | v:shelter · #12\n[ 0\n=_1 f:#11 | n:person | l:Person\n=_2 f:#1 | n:full_name | t:string\n]\n[ 1\n=_1 f:#12 | n:shelter | l:Shelter\n=_2 f:#1 | n:name | t:string\n]",
+       "source": "oneof owner {\n  Person person = 11;\n  Shelter shelter = 12;\n}"
+      },
+      {
+       "title": "Behaviour, validation, JSON name",
+       "note": "field_behavior and buf.validate become the usual pills and details; json_name shows the JSON spelling.",
+       "dsl": "=_0 z:▾ | l:CreatePetRequest\n=_1 f:#1 | n:parent | t:string | P:Required\n=_1 f:#2 | n:pet_id | t:string | o:JSON: petId\n=_2 h:Pattern | c:^[a-z0-9-]{4,63}$\n=_1 f:#3 | n:create_time | t:date and time | i:Response only\n=_1 f:#4 | N:legacy_code | t:integer | w:Deprecated",
+       "source": "message CreatePetRequest {\n  string parent = 1 [(google.api.field_behavior) = REQUIRED];\n  string pet_id = 2 [json_name = \"petId\",\n    (buf.validate.field).string.pattern = \"^[a-z0-9-]{4,63}$\"];\n  google.protobuf.Timestamp create_time = 3\n    [(google.api.field_behavior) = OUTPUT_ONLY];\n  int32 legacy_code = 4 [deprecated = true];\n}"
+      },
+      {
+       "title": "Reserved",
+       "note": "Reserved numbers and names are shown at the end of a message, so readers know they cannot be reused.",
+       "dsl": "=_0 z:▾ | l:Pet\n=_1 o:⋯ 10 fields\n=_1 h:Reserved | c:#13 | c:#15 to #20 | c:color",
+       "source": "message Pet {\n  …\n  reserved 13, 15 to 20;\n  reserved \"color\";\n}"
+      },
+      {
+       "title": "Well-known types",
+       "note": "Empty, Any, Struct, Duration and FieldMask are read as plain words.",
+       "dsl": "=_0 z:▾ | l:UpdatePetRequest\n=_1 z:▾ | f:#1 | n:pet | l:Pet | P:Required\n=_2 f:#1 | n:name | t:string | P:Required\n=_2 f:#2 | n:display_name | t:string\n=_1 f:#2 | n:update_mask | t:array[field paths] | o:FieldMask\n=_1 f:#3 | n:ttl | t:duration | o:e.g. \"3.5s\"\n=_1 f:#4 | n:extra | t:any JSON object | o:Struct\n=_0 h:Returns | t:nothing | o:Empty",
+       "source": "message UpdatePetRequest {\n  Pet pet = 1;\n  google.protobuf.FieldMask update_mask = 2;\n  google.protobuf.Duration ttl = 3;\n  google.protobuf.Struct extra = 4;\n}\nrpc DeletePet(…) returns (google.protobuf.Empty);"
+      }
+     ]
+    },
+    {
+     "title": "Enums",
+     "note": "",
+     "cases": [
+      {
+       "title": "Enum with numbers",
+       "note": "Values are chips with their number. The zero value is marked as the default.",
+       "dsl": "=_0 z:▾ | n:species | l:Species\n=_1 f:0 | e:SPECIES_UNSPECIFIED | p:Default\n=_1 f:1 | e:DOG\n=_1 f:2 | e:CAT\n=_1 f:3 | N:BIRD | w:Deprecated\n=_1 h:Reserved | c:4 | c:FISH",
+       "source": "enum Species {\n  SPECIES_UNSPECIFIED = 0;\n  DOG = 1;\n  CAT = 2;\n  BIRD = 3 [deprecated = true];\n  reserved 4;\n  reserved \"FISH\";\n}"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "constructs of proto2, proto3 and editions the other groups did not show (docs/coverage/protobuf.md)",
+     "cases": [
+      {
+       "title": "Every scalar type",
+       "note": "The 15 scalar types as words. 64-bit integers are strings in JSON and bytes are base64, as in Message fields. The words do not say how a number is encoded (varint, zigzag, fixed width): sint32 and sfixed32 read like int32.",
+       "dsl": "=_0 z:▾ | l:Scalars\n=_1 f:#1 | n:f_double | t:number <double precision>\n=_1 f:#2 | n:f_float | t:number <single precision>\n=_1 f:#3 | n:f_int32 | t:integer <32-bit>\n=_1 f:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 f:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#7 | n:f_sint32 | t:integer <32-bit>\n=_1 f:#8 | n:f_sint64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#9 | n:f_fixed32 | t:integer <32-bit, unsigned>\n=_1 f:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#11 | n:f_sfixed32 | t:integer <32-bit>\n=_1 f:#12 | n:f_sfixed64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#13 | n:f_bool | t:yes / no\n=_1 f:#14 | n:f_string | t:string\n=_1 f:#15 | n:f_bytes | t:bytes | o:base64 in JSON",
+       "source": "message Scalars {\n  double f_double = 1;     float f_float = 2;\n  int32 f_int32 = 3;       int64 f_int64 = 4;\n  uint32 f_uint32 = 5;     uint64 f_uint64 = 6;\n  sint32 f_sint32 = 7;     sint64 f_sint64 = 8;\n  fixed32 f_fixed32 = 9;   fixed64 f_fixed64 = 10;\n  sfixed32 f_sfixed32 = 11; sfixed64 f_sfixed64 = 12;\n  bool f_bool = 13;        string f_string = 14;\n  bytes f_bytes = 15;\n}"
+      },
+      {
+       "title": "proto2 labels and defaults",
+       "note": "A wire-level required field reads like every Required field. optional reads as \"may be unset\"; a [default = …] is a Default detail under its field, the value as written (enum values by name).",
+       "dsl": "=_0 z:▾ | l:Book\n=_1 f:#1 | n:isbn | t:string | P:Required\n=_1 f:#2 | n:title | t:string | p:may be unset\n=_2 h:Default | c:Untitled\n=_1 f:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:100\n=_1 f:#5 | n:in_print | t:yes / no | p:may be unset\n=_2 h:Default | c:true\n=_1 f:#6 | n:format | l:Format | p:may be unset\n=_2 h:Default | c:PAPERBACK\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK\n=_1 f:#11 | n:authors | t:array[string]",
+       "source": "syntax = \"proto2\";\nmessage Book {\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  repeated string authors = 11;\n}"
+      },
+      {
+       "title": "Editions: presence from features",
+       "note": "In editions the label is gone and presence comes from features.field_presence; the reading is the same as for proto2 and proto3: LEGACY_REQUIRED is Required, EXPLICIT (the default) may be unset, IMPLICIT shows nothing.",
+       "dsl": "=_0 z:▾ | l:Account\n=_1 f:#1 | n:id | t:string | P:Required\n=_1 f:#2 | n:display_name | t:string | p:may be unset\n=_1 f:#3 | n:version | t:integer <32-bit>\n=_1 f:#4 | n:greeting | t:string | p:may be unset\n=_2 h:Default | c:hello",
+       "source": "edition = \"2023\";\nmessage Account {\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  string display_name = 2;\n  int32 version = 3 [features.field_presence = IMPLICIT];\n  string greeting = 4 [default = \"hello\"];\n}"
+      },
+      {
+       "title": "Deprecated message",
+       "note": "option deprecated = true on a message strikes its name and adds the Deprecated badge, as on fields, enum values and rpcs.",
+       "dsl": "=_0 z:▾ | N:LegacyOrder | w:Deprecated\n=_1 q:Use Order.\n=_1 f:#1 | n:id | t:string\n=_1 f:#2 | n:total_cents | t:integer <32-bit>",
+       "source": "// Use Order.\nmessage LegacyOrder {\n  option deprecated = true;\n  string id = 1;\n  int32 total_cents = 2;\n}"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "readings accepted for D1 to D12 of docs/coverage/protobuf.md: file level, wire-level required, custom options, encodings, closed enums, packed, aliases, groups and delimited, extensions, features, visibility, enum defaults",
+     "cases": [
+      {
+       "title": "File header (proto3)",
+       "note": "D1: a file reads as a header entry with its syntax and package, then its imports (public marked) and its file options, values without quotes.",
+       "dsl": "=_0 l:shop.proto | t:proto3 | c:shop.v1\n=_1 q:Orders and products of the shop.\n=_1 h:Imports | c:common.proto | c:forward.proto | p:public\n=_1 h:Options | c:java_package = com.example.shop | c:go_package = example.com/shop/v1 | c:optimize_for = SPEED",
+       "source": "// Orders and products of the shop.\nsyntax = \"proto3\";\npackage shop.v1;\n\nimport \"common.proto\";\nimport public \"forward.proto\";\n\noption java_package = \"com.example.shop\";\noption go_package = \"example.com/shop/v1\";\noption optimize_for = SPEED;"
+      },
+      {
+       "title": "File header (proto2)",
+       "note": "D1: a proto2 file says proto2 in its header, and a weak import carries a weak pill like public.",
+       "dsl": "=_0 l:library.proto | t:proto2 | c:library.v1\n=_1 h:Imports | c:base.proto | c:tracing.proto | p:weak\n=_1 h:Options | c:java_multiple_files = true",
+       "source": "syntax = \"proto2\";\npackage library.v1;\n\nimport \"base.proto\";\nimport weak \"tracing.proto\";\n\noption java_multiple_files = true;"
+      },
+      {
+       "title": "File header (edition 2023)",
+       "note": "D1 and D10: an editions file names its edition, and its file-level features are a Features detail that lists only values differing from the edition default.",
+       "dsl": "=_0 l:accounts.proto | t:edition 2023 | c:accounts.v1\n=_1 h:Imports | c:legacy.proto | c:modern.proto\n=_1 h:Features | c:utf8_validation = NONE | c:field_presence = IMPLICIT",
+       "source": "edition = \"2023\";\npackage accounts.v1;\n\nimport \"legacy.proto\";\nimport \"modern.proto\";\n\noption features.utf8_validation = NONE;\noption features.field_presence = IMPLICIT;"
+      },
+      {
+       "title": "File header (edition 2024)",
+       "note": "D1, D10 and D11: import option is marked like public, default_symbol_visibility and a non-default naming style are file features, and every type that becomes not importable gets the local pill.",
+       "dsl": "=_0 l:media.proto | t:edition 2024 | c:media.v1\n=_1 h:Imports | c:annotations.proto | p:option\n=_1 h:Features | c:default_symbol_visibility = LOCAL_ALL | c:enforce_naming_style = STYLE_LEGACY\n=_0 z:▾ | l:Video\n=_1 f:#1 | n:title | t:string\n=_0 z:▾ | l:Thumbnail | p:local\n=_1 f:#1 | n:url | t:string",
+       "source": "edition = \"2024\";\npackage media.v1;\n\nimport option \"annotations.proto\";\n\noption features.default_symbol_visibility = LOCAL_ALL;\noption features.enforce_naming_style = STYLE_LEGACY;\n\nexport message Video { string title = 1; }\nmessage Thumbnail { string url = 1; }"
+      },
+      {
+       "title": "Symbol visibility",
+       "note": "D11: under the default EXPORT_TOP_LEVEL only the types that cannot be imported say so, from the local keyword or because they are nested.",
+       "dsl": "=_0 z:▾ | l:Cache | p:local\n=_1 f:#1 | n:key | t:string\n=_0 z:▾ | l:Holder\n=_1 z:▾ | l:Hidden | p:local\n=_2 f:#1 | n:secret | t:string\n=_1 z:▾ | l:Visible\n=_2 f:#1 | n:label | t:string\n=_0 z:▾ | l:Codec\n=_1 f:0 | e:CODEC_UNSPECIFIED | p:Default\n=_1 f:1 | e:CODEC_H264",
+       "source": "edition = \"2024\";\nlocal message Cache { string key = 1; }\nmessage Holder {\n  message Hidden { string secret = 1; }\n  export message Visible { string label = 1; }\n}\nenum Codec { CODEC_UNSPECIFIED = 0; CODEC_H264 = 1; }"
+      },
+      {
+       "title": "Wire-level and annotation-level Required",
+       "note": "D2: both read Required, and the wire-level one adds a hint, because only it makes old parsers reject messages without the field.",
+       "dsl": "=_0 z:▾ | l:Review\n=_1 f:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_1 f:#2 | n:author | t:string | p:may be unset | P:Required\n=_1 f:#3 | n:stars | t:integer <32-bit> | p:may be unset",
+       "source": "syntax = \"proto2\";\nmessage Review {\n  required string isbn = 1;\n  optional string author = 2 [(google.api.field_behavior) = REQUIRED];\n  optional int32 stars = 3;\n}"
+      },
+      {
+       "title": "Custom options",
+       "note": "D3: each custom option is a detail labelled as written in source, the short name in parentheses and the value without quotes, on fields, enum values, oneofs and methods alike.",
+       "dsl": "=_0 z:▾ | l:Customer\n=_1 f:#1 | n:email | t:string\n=_2 h:(sensitive) | c:true\n=_1 f:#2 | n:height | t:integer <32-bit>\n=_2 h:(unit) | c:cm\n=_1 z:▾ | n:contact | t:one of | o:or none\n=_2 h:(exclusive_group) | c:contact\n=_2 V:phone · #3 | v:fax · #4\n[ 0\n=_2 f:#3 | n:phone | t:string\n]\n[ 1\n=_2 f:#4 | n:fax | t:string\n]\n=_0 m:RPC | n:Customers.GetCustomer\n=_1 h:(audit_level) | c:FULL",
+       "source": "message Customer {\n  string email = 1 [(sensitive) = true];\n  int32 height = 2 [(unit) = \"cm\"];\n  oneof contact {\n    option (exclusive_group) = \"contact\";\n    string phone = 3;\n    string fax = 4;\n  }\n}\nservice Customers {\n  rpc GetCustomer(GetCustomerRequest) returns (Customer) {\n    option (audit_level) = FULL;\n  }\n}"
+      },
+      {
+       "title": "Custom option on an enum value",
+       "note": "D3: an enum value option is a detail under the value, like a field option.",
+       "dsl": "=_0 z:▾ | l:Tier\n=_1 f:0 | e:TIER_UNSPECIFIED | p:Default\n=_1 f:1 | e:TIER_GOLD\n=_2 h:(display_name) | c:Gold tier",
+       "source": "enum Tier {\n  TIER_UNSPECIFIED = 0;\n  TIER_GOLD = 1 [(display_name) = \"Gold tier\"];\n}"
+      },
+      {
+       "title": "Scalar encodings",
+       "note": "D4: sint and fixed / sfixed types keep the words of int and uint and add their encoding as a note, so a change between them has something to mark.",
+       "dsl": "=_0 z:▾ | l:Reading\n=_1 f:#1 | n:count | t:integer <32-bit>\n=_1 f:#2 | n:delta | t:integer <32-bit> | o:zigzag\n=_1 f:#3 | n:checksum | t:integer <32-bit, unsigned> | o:fixed width\n=_1 f:#4 | n:offset | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 f:#5 | n:drift | t:integer <64-bit> | o:zigzag | o:string in JSON",
+       "source": "message Reading {\n  int32 count = 1;\n  sint32 delta = 2;\n  fixed32 checksum = 3;\n  sfixed64 offset = 4;\n  sint64 drift = 5;\n}"
+      },
+      {
+       "title": "Closed enum (proto2)",
+       "note": "D5 and D12: a proto2 enum is closed, so the enum and every field of its type carry a closed pill, and its first value (not zero) is the Default.",
+       "dsl": "=_0 z:▾ | l:Format | p:closed\n=_1 f:1 | e:HARDCOVER | p:Default\n=_1 f:2 | e:PAPERBACK\n=_1 f:3 | e:EBOOK\n=_0 z:▾ | l:Book\n=_1 f:#6 | n:format | l:Format | p:may be unset | p:closed\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK",
+       "source": "syntax = \"proto2\";\nenum Format {\n  HARDCOVER = 1;\n  PAPERBACK = 2;\n  EBOOK = 3;\n}\nmessage Book {\n  optional Format format = 6;\n}"
+      },
+      {
+       "title": "Closed and open enums (editions)",
+       "note": "D5 and D12: features.enum_type = CLOSED reads as the closed pill with the first value as Default, while an open enum (the editions default) says nothing and its zero value is the Default.",
+       "dsl": "=_0 z:▾ | l:Tier | p:closed\n=_1 f:1 | e:TIER_BASIC | p:Default\n=_1 f:2 | e:TIER_PRO\n=_0 z:▾ | l:Role\n=_1 f:0 | e:ROLE_UNSPECIFIED | p:Default\n=_1 f:1 | e:ROLE_ADMIN\n=_1 f:2 | e:ROLE_MEMBER",
+       "source": "edition = \"2023\";\nenum Tier {\n  option features.enum_type = CLOSED;\n  TIER_BASIC = 1;\n  TIER_PRO = 2;\n}\nenum Role {\n  ROLE_UNSPECIFIED = 0;\n  ROLE_ADMIN = 1;\n  ROLE_MEMBER = 2;\n}"
+      },
+      {
+       "title": "Packed and expanded (proto3)",
+       "note": "D6: packed is the proto3 default and says nothing, so only [packed = false] shows, as an expanded note.",
+       "dsl": "=_0 z:▾ | l:Survey\n=_1 f:#1 | n:scores | t:array[integer <32-bit>]\n=_1 f:#2 | n:ratings | t:array[integer <32-bit>] | o:expanded",
+       "source": "message Survey {\n  repeated int32 scores = 1;\n  repeated int32 ratings = 2 [packed = false];\n}"
+      },
+      {
+       "title": "Packed and expanded (proto2)",
+       "note": "D6: expanded is the proto2 default and says nothing, so only [packed = true] shows, as a packed note.",
+       "dsl": "=_0 z:▾ | l:Book\n=_1 f:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_1 f:#13 | n:ratings | t:array[integer <32-bit>] | o:packed",
+       "source": "syntax = \"proto2\";\nmessage Book {\n  repeated int32 chapter_pages = 12;\n  repeated int32 ratings = 13 [packed = true];\n}"
+      },
+      {
+       "title": "Packed and expanded (editions)",
+       "note": "D6: features.repeated_field_encoding = EXPANDED reads like proto3 [packed = false], since PACKED is the editions default.",
+       "dsl": "=_0 z:▾ | l:Account\n=_1 f:#7 | n:scores | t:array[integer <32-bit>]\n=_1 f:#8 | n:legacy_scores | t:array[integer <32-bit>] | o:expanded",
+       "source": "edition = \"2023\";\nmessage Account {\n  repeated int32 scores = 7;\n  repeated int32 legacy_scores = 8 [features.repeated_field_encoding = EXPANDED];\n}"
+      },
+      {
+       "title": "Alias values",
+       "note": "D7: allow_alias gets no option line, and an alias value says which value it is an alias of.",
+       "dsl": "=_0 z:▾ | l:Status\n=_1 f:0 | e:STATUS_UNSPECIFIED | p:Default\n=_1 f:2 | e:ACTIVE\n=_1 f:2 | e:LIVE | o:alias of ACTIVE\n=_1 f:3 | e:CLOSED",
+       "source": "enum Status {\n  option allow_alias = true;\n  STATUS_UNSPECIFIED = 0;\n  ACTIVE = 2;\n  LIVE = 2;\n  CLOSED = 3;\n}"
+      },
+      {
+       "title": "Group (proto2)",
+       "note": "D8: a group reads as a message field with a group note, and the group's type is the field's own block, with no separate entry.",
+       "dsl": "=_0 z:▾ | l:Book\n=_1 z:▾ | f:#15 | n:dimensions | l:Dimensions | p:may be unset | o:group\n=_2 f:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_2 f:#17 | n:height_mm | t:integer <32-bit> | p:may be unset",
+       "source": "syntax = \"proto2\";\nmessage Book {\n  optional group Dimensions = 15 {\n    optional int32 width_mm = 16;\n    optional int32 height_mm = 17;\n  }\n}"
+      },
+      {
+       "title": "Delimited message field (editions)",
+       "note": "D8: features.message_encoding = DELIMITED reads as the message field with a delimited note, the editions spelling of a group.",
+       "dsl": "=_0 z:▾ | l:Account\n=_1 z:▾ | f:#5 | n:address | l:Address | p:may be unset | o:delimited\n=_2 f:#1 | n:street | t:string | p:may be unset\n=_2 f:#2 | n:city | t:string | p:may be unset",
+       "source": "edition = \"2023\";\nmessage Address { string street = 1; string city = 2; }\nmessage Account {\n  Address address = 5 [features.message_encoding = DELIMITED];\n}"
+      },
+      {
+       "title": "Extensions",
+       "note": "D9: extension ranges are a detail under the message, and an extension entry reads like a field with its number, its type and the message it extends.",
+       "dsl": "=_0 z:▾ | l:Record\n=_1 f:#1 | n:id | t:string | p:may be unset\n=_1 h:Extensions | c:100 to 199 | c:1000 to max\n=_0 z:▾ | l:Record | t:extend\n=_1 f:#102 | n:book | l:Book | p:may be unset\n=_1 f:#103 | n:shelf_marks | t:array[string]",
+       "source": "syntax = \"proto2\";\nmessage Record {\n  optional string id = 1;\n  extensions 100 to 199;\n  extensions 1000 to max;\n}\nextend Record {\n  optional Book book = 102;\n  repeated string shelf_marks = 103;\n}"
+      },
+      {
+       "title": "Features that differ from the default",
+       "note": "D10: UTF-8 validation, JSON format and language features stay off the field line and appear as a Features detail under the field or message, only where they differ from the edition default.",
+       "dsl": "=_0 z:▾ | l:Snapshot\n=_1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_1 f:#1 | n:name | t:string | p:may be unset\n=_1 f:#2 | n:raw_name | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 f:#3 | n:description | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD",
+       "source": "edition = \"2024\";\nimport \"google/protobuf/cpp_features.proto\";\nmessage Snapshot {\n  option features.json_format = LEGACY_BEST_EFFORT;\n  string name = 1;\n  string raw_name = 2 [features.utf8_validation = NONE];\n  string description = 3 [features.(pb.cpp).string_type = CORD];\n}"
+      },
+      {
+       "title": "Feature overridden back in a file",
+       "note": "D10: in a file with utf8_validation = NONE every inherited string lists NONE, and a field set back to VERIFY (the edition default) lists nothing.",
+       "dsl": "=_0 l:accounts.proto | t:edition 2023 | c:accounts.v1\n=_1 h:Features | c:utf8_validation = NONE\n=_0 z:▾ | l:Login\n=_1 f:#1 | n:nickname | t:string | p:may be unset\n=_2 h:Features | c:utf8_validation = NONE\n=_1 f:#2 | n:checked_name | t:string | p:may be unset",
+       "source": "edition = \"2023\";\npackage accounts.v1;\noption features.utf8_validation = NONE;\nmessage Login {\n  string nickname = 1;\n  string checked_name = 2 [features.utf8_validation = VERIFY];\n}"
+      },
+      {
+       "title": "proto2 implied features",
+       "note": "D10: proto2 implies LEGACY_BEST_EFFORT JSON and no UTF-8 validation, which are its own defaults, so a proto2 message lists no Features.",
+       "dsl": "=_0 l:library.proto | t:proto2 | c:library.v1\n=_0 z:▾ | l:Shelf\n=_1 f:#1 | n:label | t:string | p:may be unset\n=_1 f:#2 | n:capacity | t:integer <32-bit> | p:may be unset",
+       "source": "syntax = \"proto2\";\npackage library.v1;\nmessage Shelf {\n  optional string label = 1;\n  optional int32 capacity = 2;\n}"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Fields",
+     "note": "number, name, type, cardinality",
+     "cases": [
+      {
+       "title": "Field added and removed",
+       "note": "A removed field whose number is not reserved can be reused by mistake; the viewer says so.",
+       "dsl": "=_0 z:▾ | l:Pet\n+n1 f:#11 | n:microchip | t:string\n-b1 f:#7 | n:color | t:string | o:number 7 not reserved",
+       "source": ""
+      },
+      {
+       "title": "Removed and reserved",
+       "note": "The safe way to remove: the number and name move into Reserved.",
+       "dsl": "=_0 z:▾ | l:Pet\n-r1 f:#7 | n:color | t:string\n~n1 h:Reserved | c:#13 | +c:#7 | +c:color",
+       "source": ""
+      },
+      {
+       "title": "Renamed, same number",
+       "note": "Wire-compatible, but JSON and generated code see a new name.",
+       "dsl": "=_0 z:▾ | l:Pet\n>r1 f:#2 | -n:display_name | +n:nickname | t:string",
+       "source": ""
+      },
+      {
+       "title": "Number changed",
+       "note": "A new number is a new field on the wire: old and new messages no longer understand each other.",
+       "dsl": "=_0 z:▾ | l:Pet\n~b1 -f:#3 | +f:#12 | n:weight_grams | t:integer <64-bit>",
+       "source": ""
+      },
+      {
+       "title": "Type replaced",
+       "note": "Some changes keep the wire format (int32 → int64), others do not (string → integer).",
+       "dsl": "=_0 z:▾ | l:Pet\n~r1 f:#4 | n:age | t:integer | -t:<32-bit> | +t:<64-bit>\n~b1 f:#5 | n:code | -t:string | +t:integer",
+       "source": ""
+      },
+      {
+       "title": "Single value becomes a list, map key changes",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:Pet\n~r1 f:#8 | n:tag | +t:array[string]\n~b1 f:#9 | n:attributes | t:map\n~b2 -e:key: string | +e:key: integer | t:string",
+       "source": ""
+      },
+      {
+       "title": "Moved into a oneof, presence added",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:Pet\n~r1 z:▾ | f:#10 | n:person | l:Person | +o:in owner, one of\n._2 3 fields\n~r1 f:#6 | n:nickname | t:string | +p:may be unset",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Options",
+     "note": "behaviour, validation, JSON name, deprecation",
+     "cases": [
+      {
+       "title": "Became required",
+       "note": "field_behavior REQUIRED reads like any Required pill.",
+       "dsl": "=_0 z:▾ | l:CreatePetRequest\n~b1 f:#1 | n:parent | t:string | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Validation added",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:CreatePetRequest\n=_1 f:#2 | n:pet_id | t:string\n+b2 h:Pattern | c:^[a-z0-9-]{4,63}$",
+       "source": ""
+      },
+      {
+       "title": "JSON name changed",
+       "note": "Binary clients do not notice; JSON clients do.",
+       "dsl": "=_0 z:▾ | l:CreatePetRequest\n~b1 f:#2 | n:pet_id | t:string | o:JSON: | -o:petId | +o:petID",
+       "source": ""
+      },
+      {
+       "title": "Deprecated",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:Pet\n~d1 f:#4 | n:legacy_code | t:integer | +w:Deprecated",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Enums",
+     "note": "numbers matter, names matter for JSON",
+     "cases": [
+      {
+       "title": "Value added and removed",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:Species\n+r1 f:4 | e:REPTILE\n-b1 f:3 | e:BIRD",
+       "source": ""
+      },
+      {
+       "title": "Value renamed, same number",
+       "note": "",
+       "dsl": "=_0 z:▾ | l:Species\n>r1 f:2 | -e:CAT | +e:FELINE",
+       "source": ""
+      },
+      {
+       "title": "Zero value changed",
+       "note": "The default value of every field of this enum changes.",
+       "dsl": "=_0 z:▾ | l:Species\n~b1 f:0 | -e:UNKNOWN | +e:SPECIES_UNSPECIFIED | p:Default",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Calls and messages",
+     "note": "",
+     "cases": [
+      {
+       "title": "Streaming changed",
+       "note": "Unary becomes a server stream: clients need a different call.",
+       "dsl": "=_0 m:RPC | n:PetService.ListPets\nS_0 Returns\n~b0 h:Type | +t:a stream of | l:ListPetsResponse\n=_0 f:#1 | n:pets | t:array[Pet]\n._1 10 fields",
+       "source": ""
+      },
+      {
+       "title": "Request type replaced",
+       "note": "",
+       "dsl": "=_0 m:RPC | n:PetService.GetPet\nS_0 Request\n~b0 h:Type | -l:GetPetRequest | +l:PetLookup\n=_0 f:#1 | n:name | t:string | P:Required\n+b0 f:#2 | n:shelter | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "rpc added, removed, renamed",
+       "note": "",
+       "dsl": "+n0 m:RPC | n:PetService.AdoptPet\n=_1 h:Summary | x:Adopt a pet\n-b0 m:RPC | n:PetService.DeletePetLegacy\n>b0 m:RPC | n:PetService. | -n:Find | +n:SearchPets",
+       "source": ""
+      },
+      {
+       "title": "HTTP mapping changed",
+       "note": "",
+       "dsl": "=_0 m:RPC | n:PetService.GetPet\n~b1 h:HTTP | m:GET | c:/ | -c:v1 | +c:v2 | c:/{name=shelters/*/pets/*}",
+       "source": ""
+      },
+      {
+       "title": "Message renamed",
+       "note": "Same fields, same numbers, new name: wire-safe, breaks generated code and Any type URLs.",
+       "dsl": ">r0 z:▾ | -l:PetPhoto | +l:Photo\n._1 6 fields",
+       "source": ""
+      },
+      {
+       "title": "Package changed",
+       "note": "",
+       "dsl": "~b0 h:Package | -c:shop.pets.v1 | +c:shop.pets.v2",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "required labels, presence, defaults, enum numbers, oneof members, request streaming (docs/coverage/protobuf.md)",
+     "cases": [
+      {
+       "title": "Wire-required label added and removed",
+       "note": "proto2 required or editions LEGACY_REQUIRED: both directions break, because \"required is forever\" (old readers reject messages without the field, new readers reject old messages). The change marks the Required word.",
+       "dsl": "=_0 z:▾ | l:Item\n~b1 f:#2 | n:name | t:string | -p:may be unset | +P:Required\n~b1 f:#3 | n:quantity | t:integer <32-bit> | -P:Required | +p:may be unset",
+       "source": "before: optional string name = 2;  required int32 quantity = 3;\nafter:  required string name = 2;  optional int32 quantity = 3;"
+      },
+      {
+       "title": "Presence removed",
+       "note": "optional dropped in proto3 (or field_presence = IMPLICIT in editions): the wire stays compatible, but an unset field and a zero value can no longer be told apart.",
+       "dsl": "=_0 z:▾ | l:Profile\n~r1 f:#10 | n:email | t:string | -p:may be unset",
+       "source": "before: optional string email = 10;\nafter:  string email = 10;"
+      },
+      {
+       "title": "Default value changed, added, removed",
+       "note": "proto2 and editions defaults: the bytes on the wire do not change, but every reader of an unset field now sees another value.",
+       "dsl": "=_0 z:▾ | l:Item\n=_1 f:#4 | n:unit | l:Unit | p:may be unset\n~b2 h:Default | -c:PIECE | +c:BOX\n=_1 f:#5 | n:min_stock | t:integer <32-bit> | p:may be unset\n-b2 h:Default | c:10\n=_1 f:#7 | n:location | t:string | p:may be unset\n+b2 h:Default | c:main",
+       "source": "before: optional Unit unit = 4 [default = PIECE];  optional int32 min_stock = 5 [default = 10];  optional string location = 7;\nafter:  optional Unit unit = 4 [default = BOX];    optional int32 min_stock = 5;                 optional string location = 7 [default = \"main\"];"
+      },
+      {
+       "title": "Enum value renumbered",
+       "note": "Like a field number, a value number is what goes on the wire: old and new readers decode the same number as different values.",
+       "dsl": "=_0 z:▾ | l:Status\n~b1 -f:3 | +f:4 | e:SHIPPED",
+       "source": "before: SHIPPED = 3;\nafter:  SHIPPED = 4;"
+      },
+      {
+       "title": "oneof member added and removed",
+       "note": "A oneof is a choice: the strip marks the added and removed members, and the first changed member is chosen. A removed member whose number is not reserved can be reused by mistake.",
+       "dsl": "=_0 z:▾ | l:Order\n~b1 z:▾ | n:payment | t:one of | o:or none\nT_2 card_token · #20 | iban · #21 | *+wallet_id · #23 | -voucher · #22\n[ 0\n=_2 f:#20 | n:card_token | t:string\n]\n[ 1\n=_2 f:#21 | n:iban | t:string\n]\n[ 2\n+n2 f:#23 | n:wallet_id | t:string\n]\n[ 3\n-_2 f:#22 | n:voucher | t:string\n]",
+       "source": "before: oneof payment { string card_token = 20; string iban = 21; string voucher = 22; }\nafter:  oneof payment { string card_token = 20; string iban = 21; string wallet_id = 23; }"
+      },
+      {
+       "title": "Request starts streaming",
+       "note": "The same rule as Streaming changed, on the request side: a unary call becomes client streaming (or back), clients need a different call.",
+       "dsl": "=_0 m:RPC | n:Orders.Export\nS_0 Request\n~b0 h:Type | +t:a stream of | l:ListOrdersRequest\n=_0 f:#1 | n:page_size | t:integer <32-bit>\nS_0 Returns :: a stream of ExportChunk\n=_0 f:#1 | n:data | t:bytes | o:base64 in JSON",
+       "source": "before: rpc Export(ListOrdersRequest) returns (stream ExportChunk);\nafter:  rpc Export(stream ListOrdersRequest) returns (stream ExportChunk);"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "changes read with the accepted D1 to D12 readings; severities follow protobuf.dev (docs/coverage/protobuf.md)",
+     "cases": [
+      {
+       "title": "File-level feature added",
+       "note": "D1: the file Features line carries the change, and each field it affects shows its own difference marked as changed with its file.",
+       "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1\n~r1 h:Features | +c:field_presence = IMPLICIT\n=_0 z:▾ | l:Settings\n~_1 f:#1 | n:theme | t:string | -p:may be unset | o:changed with its file\n~_1 f:#2 | n:volume | t:integer <32-bit> | -p:may be unset | o:changed with its file",
+       "source": "before: edition = \"2023\";\nafter:  edition = \"2023\";\n        option features.field_presence = IMPLICIT;\nmessage Settings { string theme = 1; int32 volume = 2; }"
+      },
+      {
+       "title": "default_symbol_visibility added",
+       "note": "D1 and D11: LOCAL_ALL added to the file is the change, and every type without export gets the local pill with it.",
+       "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1\n~r1 h:Features | +c:default_symbol_visibility = LOCAL_ALL\n~_0 z:▾ | l:Track | +p:local | o:changed with its file\n=_0 z:▾ | l:Album",
+       "source": "before: edition = \"2024\";\nafter:  edition = \"2024\";\n        option features.default_symbol_visibility = LOCAL_ALL;\nmessage Track { … }\nexport message Album { … }"
+      },
+      {
+       "title": "Visibility changed",
+       "note": "D11: the local pill appears or goes, so export to local, local to export and export dropped under LOCAL_ALL each read as the pill changing.",
+       "dsl": "~r0 z:▾ | l:Album | +p:local\n~n0 z:▾ | l:Draft | -p:local\n~r0 z:▾ | l:Genre | +p:local",
+       "source": "before: export message Album {}  local message Draft {}  export enum Genre {}   (file: LOCAL_ALL)\nafter:  local message Album {}   export message Draft {}  enum Genre {}"
+      },
+      {
+       "title": "Wire-level required added",
+       "note": "D2: making a field wire-required breaks, and the wire hint comes with the Required word, unlike an annotation-level Required.",
+       "dsl": "=_0 z:▾ | l:Item\n~b1 f:#2 | n:name | t:string | -p:may be unset | +P:Required | +o:on the wire\n~b1 f:#4 | n:sku | t:string | p:may be unset | +P:Required",
+       "source": "before: optional string name = 2;  optional string sku = 4;\nafter:  required string name = 2;  optional string sku = 4 [(google.api.field_behavior) = REQUIRED];"
+      },
+      {
+       "title": "Custom option changed",
+       "note": "D3: a custom option detail shows its old and new value; how much it matters depends on the option, so the change is unclassified.",
+       "dsl": "=_0 z:▾ | l:Customer\n=_1 f:#1 | n:email | t:string\n~u2 h:(sensitive) | -c:true | +c:false\n=_1 f:#2 | n:height | t:integer <32-bit>\n+u2 h:(unit) | c:cm",
+       "source": "before: string email = 1 [(sensitive) = true];   int32 height = 2;\nafter:  string email = 1 [(sensitive) = false];  int32 height = 2 [(unit) = \"cm\"];"
+      },
+      {
+       "title": "Encoding changed",
+       "note": "D4: sint32 to int32 and fixed32 to uint32 keep the words, and the encoding note going away marks a wire-incompatible change.",
+       "dsl": "=_0 z:▾ | l:Order\n~b1 f:#5 | n:balance | t:integer <32-bit> | -o:zigzag\n~b1 f:#6 | n:checksum | t:integer <32-bit, unsigned> | -o:fixed width",
+       "source": "before: sint32 balance = 5;  fixed32 checksum = 6;\nafter:  int32 balance = 5;   uint32 checksum = 6;"
+      },
+      {
+       "title": "Enum becomes closed or open",
+       "note": "D5 and D12: the closed pill appears (risky, unknown values move to unknown fields) or goes (non-breaking), and opening Kind adds a zero value that takes over the Default.",
+       "dsl": "~r0 z:▾ | l:Level | +p:closed\n=_1 f:1 | e:LEVEL_LOW | p:Default\n~n0 z:▾ | l:Kind | -p:closed\n+n1 f:0 | e:KIND_UNSPECIFIED | +p:Default\n~b1 f:1 | e:KIND_PERSON | -p:Default",
+       "source": "before: enum Level { LEVEL_LOW = 1; }  enum Kind { option features.enum_type = CLOSED; KIND_PERSON = 1; }\nafter:  enum Level { option features.enum_type = CLOSED; LEVEL_LOW = 1; }  enum Kind { KIND_UNSPECIFIED = 0; KIND_PERSON = 1; }"
+      },
+      {
+       "title": "Value added to an open enum",
+       "note": "D12: a new value in an open enum is wire-safe, so protobuf.dev makes it non-breaking, and the zero value keeps the Default.",
+       "dsl": "=_0 z:▾ | l:OrderStatus\n=_1 f:0 | e:ORDER_STATUS_UNSPECIFIED | p:Default\n=_1 f:1 | e:OPEN\n+n1 f:5 | e:CANCELLED",
+       "source": "before: enum OrderStatus { ORDER_STATUS_UNSPECIFIED = 0; OPEN = 1; }\nafter:  enum OrderStatus { ORDER_STATUS_UNSPECIFIED = 0; OPEN = 1; CANCELLED = 5; }"
+      },
+      {
+       "title": "Packed and expanded changed",
+       "note": "D6: parsers accept both encodings, so proto2 expanded to packed and editions PACKED to EXPANDED only add a note, as annotations.",
+       "dsl": "=_0 z:▾ | l:Inventory\n~a1 f:#6 | n:bins | t:array[integer <32-bit>] | +o:packed\n=_0 z:▾ | l:Profile\n~a1 f:#4 | n:scores | t:array[integer <32-bit>] | +o:expanded",
+       "source": "proto2 before: repeated int32 bins = 6;              after: repeated int32 bins = 6 [packed = true];\neditions before: repeated int32 scores = 4;          after: repeated int32 scores = 4 [features.repeated_field_encoding = EXPANDED];"
+      },
+      {
+       "title": "Alias added",
+       "note": "D7: an alias is an added value that names its target; allow_alias itself gets no line.",
+       "dsl": "=_0 z:▾ | l:Status\n=_1 f:2 | e:ACTIVE\n+n1 f:2 | e:LIVE | o:alias of ACTIVE",
+       "source": "before: enum Status { STATUS_UNSPECIFIED = 0; ACTIVE = 2; }\nafter:  enum Status { option allow_alias = true; STATUS_UNSPECIFIED = 0; ACTIVE = 2; LIVE = 2; }"
+      },
+      {
+       "title": "Message field becomes delimited",
+       "note": "D8: LENGTH_PREFIXED to DELIMITED changes the wire type of the field, so the delimited note appears on a breaking change.",
+       "dsl": "=_0 z:▾ | l:Profile\n~b1 z:▾ | f:#5 | n:home | l:Address | p:may be unset | +o:delimited\n._2 3 fields",
+       "source": "before: Address home = 5;\nafter:  Address home = 5 [features.message_encoding = DELIMITED];"
+      },
+      {
+       "title": "Extension range shrunk, extensions changed",
+       "note": "D9: shrinking a range is not safe per protobuf.dev (extensions in the cut numbers stop parsing), and extension entries are added and removed like fields.",
+       "dsl": "=_0 z:▾ | l:Record\n~b1 h:Extensions | c:100 to | -c:199 | +c:149\n=_0 z:▾ | l:Record | t:extend\n-r1 f:#120 | n:warehouse | t:string | p:may be unset\n+n1 f:#121 | n:site | t:string | p:may be unset",
+       "source": "before: extensions 100 to 199;  extend Record { optional string warehouse = 120; }\nafter:  extensions 100 to 149;  extend Record { optional string site = 121; }"
+      },
+      {
+       "title": "Features changed",
+       "note": "D10: utf8_validation NONE, json_format LEGACY_BEST_EFFORT and (pb.cpp).string_type CORD appear in the Features detail, so the change has a line to mark.",
+       "dsl": "=_0 z:▾ | l:Profile\n=_1 f:#3 | n:bio | t:string | p:may be unset\n+r2 h:Features | c:utf8_validation = NONE\n=_0 z:▾ | l:Export\n+r1 h:Features | c:json_format = LEGACY_BEST_EFFORT\n=_0 z:▾ | l:Track\n=_1 f:#1 | n:title | t:string | p:may be unset\n+r2 h:Features | c:(pb.cpp).string_type = CORD",
+       "source": "before: string bio = 3;  message Export { … }  string title = 1;\nafter:  string bio = 3 [features.utf8_validation = NONE];\n        message Export { option features.json_format = LEGACY_BEST_EFFORT; … }\n        string title = 1 [features.(pb.cpp).string_type = CORD];"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

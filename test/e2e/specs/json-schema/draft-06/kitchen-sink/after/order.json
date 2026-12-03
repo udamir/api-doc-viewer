@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-06/schema#",
+  "$id": "https://example.com/schemas/order.json",
+  "title": "Order",
+  "description": "An order of the shop, with the keywords draft-06 added: const, examples, boolean schemas, propertyNames, contains and numeric exclusive bounds.",
+  "type": "object",
+  "required": ["id", "apiVersion"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^ORD-[0-9]{6}$", "examples": ["ORD-000042"] },
+    "apiVersion": { "const": "2026-01" },
+    "customer": { "$ref": "#/definitions/Customer" },
+    "metadata": true,
+    "legacy": false
+  },
+  "definitions": {
+    "Customer": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email" },
+        "profile": { "type": "string", "format": "uri-reference" },
+        "avatar": { "type": "string", "format": "uri-template" },
+        "pointer": { "type": "string", "format": "json-pointer" },
+        "middleName": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "OrderLine": {
+      "type": "object",
+      "required": ["sku", "quantity"],
+      "properties": {
+        "sku": { "type": "string", "pattern": "^[A-Z]{3}-\\d+$", "examples": ["ABC-1042", "XYZ-7"] },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 999, "default": 1, "examples": [1, 12] },
+        "price": { "type": "number", "exclusiveMinimum": 0, "exclusiveMaximum": 10000, "multipleOf": 0.01 },
+        "discount": { "type": "number", "minimum": 0, "exclusiveMaximum": 1 },
+        "currency": { "const": "EUR" },
+        "status": { "enum": ["open", "paid", "shipped"], "default": "open" }
+      }
+    },
+    "Shapes": {
+      "title": "Lists and maps",
+      "type": "object",
+      "properties": {
+        "point": {
+          "type": "array",
+          "items": [{ "type": "number" }, { "type": "number" }],
+          "additionalItems": false
+        },
+        "roles": {
+          "type": "array",
+          "items": { "type": "string" },
+          "contains": { "const": "owner" },
+          "uniqueItems": true
+        },
+        "labels": {
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z-]+$", "maxLength": 40 },
+          "additionalProperties": { "type": "string" }
+        },
+        "anything": { "type": "array", "items": true },
+        "empty": { "type": "array", "items": false },
+        "open": { "type": "object", "additionalProperties": true }
+      }
+    },
+    "Payment": {
+      "type": "object",
+      "properties": {
+        "method": { "oneOf": [{ "$ref": "#/definitions/Card" }, { "$ref": "#/definitions/BankTransfer" }] },
+        "payer": {
+          "allOf": [{ "$ref": "#/definitions/Customer" }, { "properties": { "taxId": { "type": "string" } } }]
+        },
+        "code": { "type": "string", "not": { "enum": ["admin", "root"] } },
+        "creditCard": { "type": "string" },
+        "billingAddress": { "type": "string" },
+        "owner": {
+          "$ref": "#/definitions/Customer",
+          "description": "Ignored: draft-06 ignores every sibling of $ref."
+        }
+      },
+      "dependencies": { "creditCard": ["billingAddress"] }
+    },
+    "Card": {
+      "title": "Card",
+      "type": "object",
+      "required": ["number"],
+      "properties": { "number": { "type": "string", "pattern": "^\\d{16}$" } }
+    },
+    "BankTransfer": {
+      "title": "Bank transfer",
+      "type": "object",
+      "required": ["iban"],
+      "properties": { "iban": { "type": "string" } }
+    },
+    "Anything": true,
+    "Nothing": false
+  }
+}

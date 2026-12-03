@@ -1,0 +1,1425 @@
+[
+ {
+  "id": "OA-E1",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "SCHEMA Patient",
+  "note": "members in document order",
+  "has": [
+   "=_1 n:id | t:integer <64-bit> | P:Required | i:Response only"
+  ],
+  "lacks": [],
+  "order": [
+   "n:id ",
+   "n:name ",
+   "n:species ",
+   "n:birthDate ",
+   "n:weightKg ",
+   "n:chip ",
+   "n:tags ",
+   "n:owner ",
+   "n:notes ",
+   "N:legacyCode ",
+   "n:attributes "
+  ]
+ },
+ {
+  "id": "JS-G1",
+  "file": "json-schema-draft-04-changes",
+  "view": "changes",
+  "case": "ROOT Order",
+  "note": "root slice carries marks and $defs",
+  "has": [
+   "~b2 h:Length | -e:≤ 12 | +e:≤ 10",
+   "~b1 n:lines | t:array[OrderLine] | +P:Required",
+   "+n1 n:note | t:string"
+  ]
+ },
+ {
+  "id": "JS-G1",
+  "file": "json-schema-draft-04-kitchen-sink",
+  "view": "docs",
+  "case": "ROOT Order",
+  "note": "root $ref expands",
+  "has": [
+   "re:^=_2 n:name "
+  ]
+ },
+ {
+  "id": "OA-E20",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "DELETE /patients/{patientId}",
+  "note": "a removed entry reads the before version only",
+  "has": [
+   "-b0 m:DELETE | n:/patients/{id}",
+   "-_1 h:Access | x:API key in header | c:X-Api-Key"
+  ]
+ },
+ {
+  "id": "OA-E20",
+  "file": "openapi-3.1-changes",
+  "view": "changes",
+  "case": "GET /books/{isbn}/price",
+  "has": [
+   "-_1 h:Access | x:OAuth 2 with | c:books:read"
+  ],
+  "lacks": [
+   "re:q:ISBN-13 without dashes"
+  ]
+ },
+ {
+  "id": "PB-G4",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "RPC SearchOrders",
+  "note": "added entry: no members of the before version",
+  "lacks": [
+   "re:n:priority ",
+   "re:n:coupon "
+  ]
+ },
+ {
+  "id": "PB-G4",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "RPC FindOrder",
+  "note": "removed entry: no members of the after version",
+  "lacks": [
+   "re:n:gift_message ",
+   "re:n:wallet_id "
+  ]
+ },
+ {
+  "id": "GQ-9",
+  "file": "graphql-2021-10-before-after",
+  "view": "changes",
+  "case": "QUERY shelves",
+  "lacks": [
+   "re:n:legacy ",
+   "re:@auth"
+  ]
+ },
+ {
+  "id": "GQ-9",
+  "file": "graphql-2021-10-before-after",
+  "view": "changes",
+  "case": "UNION SearchResult",
+  "note": "union members whose types changed show their counts on the tab, and the first one is open",
+  "has": [
+   "T=1 *!b15 Book | !b4 Author | +Shelf | -Magazine",
+   "~b1 n:title | t:string | -p:never null"
+  ]
+ },
+ {
+  "id": "AS-13",
+  "file": "asyncapi-3.0-changes",
+  "view": "changes",
+  "case": "MSG OrderChanged",
+  "note": "changes through a $ref count for the entry",
+  "has": [
+   "re:^~b1 n:total "
+  ]
+ },
+ {
+  "id": "OA-E6a",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients",
+  "note": "global security change attributed",
+  "has": [
+   "~n1 h:Access | x:API key in header | c:X-Api-Key | +o:or | +x:OAuth 2 with | +c:clinic:read"
+  ]
+ },
+ {
+  "id": "OA-E19",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients/{patientId}",
+  "note": "path rename on the operation line",
+  "has": [
+   ">n0 m:GET | -n:/patients/{id} | +n:/patients/{patientId}"
+  ]
+ },
+ {
+  "id": "OA-E21",
+  "file": "openapi-3.1-changes",
+  "view": "changes",
+  "case": "SCHEMA Book",
+  "has": [
+   "re:^~b1 n:subtitle "
+  ]
+ },
+ {
+  "id": "JS-G7",
+  "file": "json-schema-draft-04-changes",
+  "view": "changes",
+  "case": "DEF Customer",
+  "has": [
+   "~b1 n:middleName | t:string | -t:or null"
+  ]
+ },
+ {
+  "id": "JS-G7",
+  "file": "json-schema-draft-04-changes",
+  "view": "changes",
+  "case": "DEF Payment",
+  "has": [
+   "~b1 n:contact | -t:any of | +t:one of",
+   "~n1 n:owner | -l:Customer | +l:Person"
+  ]
+ },
+ {
+  "id": "JS-G14",
+  "file": "json-schema-2020-12-changes",
+  "view": "changes",
+  "case": "DEF Metadata",
+  "has": [
+   "~b0 l:Metadata | -t:any value | +t:object"
+  ]
+ },
+ {
+  "id": "GQ-5b",
+  "file": "graphql-2021-10-before-after",
+  "view": "changes",
+  "case": "TYPE Magazine",
+  "note": "a key/value section added as a whole is marked",
+  "has": [
+   "+r1 h:Implements | l:Node"
+  ]
+ },
+ {
+  "id": "OA-E10",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "POST /patients",
+  "has": [
+   "~b0 o:Body | +P:Required",
+   "T=0 *!b4 application/json | -application/xml"
+  ]
+ },
+ {
+  "id": "AS-16",
+  "file": "asyncapi-3.0-protobuf-payload",
+  "view": "docs",
+  "case": "SEND sensors/{sensorId}/readings",
+  "note": "a YAML document with a .proto payload loads",
+  "has": [
+   "re:^S_0 Message · ReadingProto"
+  ]
+ },
+ {
+  "id": "PB-G1",
+  "file": "protobuf-proto3-well-known-types",
+  "view": "docs",
+  "case": "MSG Event",
+  "note": "well-known types resolve",
+  "has": [
+   "=_1 o:#2 | n:occurred_at | t:date and time | o:Timestamp",
+   "=_1 o:#9 | n:sequence | t:integer <64-bit> or null | o:Int64Value"
+  ],
+  "lacks": [
+   "re:n:seconds "
+  ]
+ },
+ {
+  "id": "PB-G2",
+  "file": "protobuf-proto3-problems",
+  "view": "docs",
+  "case": "MSG Paint",
+  "note": "build issues are problem chips",
+  "has": [
+   "=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code",
+   "=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed",
+   "=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined"
+  ]
+ },
+ {
+  "id": "PB-G2",
+  "file": "protobuf-proto3-problems",
+  "view": "docs",
+  "case": "ENUM Color",
+  "has": [
+   "=_1 o:1 | e:RED | X:The first value of open enum broken.v1.Color must be zero (RED = 1)"
+  ]
+ },
+ {
+  "id": "OA-E14",
+  "file": "openapi-3.1-kitchen-sink",
+  "view": "docs",
+  "case": "GET /books/{isbn}",
+  "note": "path item $ref",
+  "has": [
+   "re:^=_0 m:GET \\| n:/books/\\{isbn\\}"
+  ]
+ },
+ {
+  "id": "OA-E14",
+  "file": "openapi-3.1-kitchen-sink",
+  "view": "docs",
+  "case": "POST webhook orderCancelled",
+  "has": [
+   "re:^=_0 m:POST \\| n:orderCancelled"
+  ]
+ },
+ {
+  "id": "AS-4",
+  "file": "asyncapi-2.6-kitchen-sink",
+  "view": "docs",
+  "case": "SUB dashboard",
+  "note": "channel $ref",
+  "has": [
+   "re:^=_0 m:"
+  ]
+ },
+ {
+  "id": "AS-6",
+  "file": "asyncapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "MSG PlaceOrder",
+  "note": "trait headers, with the trait named (showcase \"Traits are merged\")",
+  "has": [
+   "=_1 n:requestId | t:string <UUID> | P:Required | o:from trait requestHeaders"
+  ]
+ },
+ {
+  "id": "AS-6",
+  "file": "asyncapi-2.0-kitchen-sink",
+  "view": "docs",
+  "case": "PUB smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+  "note": "operation trait bindings, with the trait named (showcase \"Operation trait applied\")",
+  "has": [
+   "=_0 h:Consumer group | c:lighting-measurements | o:from trait kafka",
+   "=_0 h:Client id | c:streetlights-api | o:from trait kafka"
+  ]
+ },
+ {
+  "id": "AS-6",
+  "file": "asyncapi-2.6-changes",
+  "view": "changes",
+  "case": "MSG PaymentAuthorised",
+  "note": "header added through a message trait (showcase \"Header added through a message trait\")",
+  "has": [
+   "~n1 n:ce-type | t:string | +P:Required | o:from trait cloudEvent",
+   "+n1 n:ce-id | t:string | o:from trait cloudEvent"
+  ]
+ },
+ {
+  "id": "AS-17",
+  "file": "asyncapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "SCHEMA Referrer",
+  "note": "multi format schema unwrapped",
+  "has": [
+   "=_1 n:code | t:string"
+  ]
+ },
+ {
+  "id": "PB-G1",
+  "file": "protobuf-proto3-well-known-types",
+  "view": "docs",
+  "case": "RPC DeleteEvent",
+  "has": [
+   "S_0 Returns :: nothing · Empty"
+  ]
+ },
+ {
+  "id": "JS-G2",
+  "file": "json-schema-2019-09-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Offer",
+  "note": "$ref siblings apply (2019-09)",
+  "has": [
+   "=_2 q:Applies in 2019-09: the price of one unit.",
+   "=_2 n:currency | t:string | P:Required"
+  ]
+ },
+ {
+  "id": "JS-G2",
+  "file": "json-schema-draft-07-changes",
+  "view": "changes",
+  "case": "DEF Settings",
+  "note": "ignored siblings are not counted",
+  "lacks": [
+   "re:^~a2 -q:Home address"
+  ]
+ },
+ {
+  "id": "JS-G4",
+  "file": "json-schema-draft-07-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Address",
+  "note": "if / then / else",
+  "has": [
+   "=_1 o:When | n:country | o:is | c:DE",
+   "=_2 n:zip | t:string",
+   "=_1 o:Otherwise"
+  ]
+ },
+ {
+  "id": "JS-G4",
+  "file": "json-schema-2020-12-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Package",
+  "has": [
+   "=_2 h:Then also | x:insuranceId becomes required",
+   "=_2 C:Content | t:array[string]",
+   "=_1 o:When | n:insured | o:is present",
+   "=_1 o:No other keys allowed",
+   "=_1 h:Key names | c:^[a-z][a-zA-Z]*$"
+  ]
+ },
+ {
+  "id": "JS-G4",
+  "file": "json-schema-draft-06-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Shapes",
+  "has": [
+   "=_2 h:Must contain | x:at least 1 item equal to | c:owner",
+   "=_2 h:Key names | x:up to 40 characters | c:^[a-z-]+$",
+   "=_2 o:No more items"
+  ]
+ },
+ {
+  "id": "JS-G4",
+  "file": "json-schema-draft-07-changes",
+  "view": "changes",
+  "case": "DEF Address",
+  "note": "a value added to the if condition marks the When line",
+  "has": [
+   "~n1 o:When | n:country | o:is one of | e:DE | +e:AT"
+  ]
+ },
+ {
+  "id": "JS-G5",
+  "file": "json-schema-2019-09-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Category",
+  "has": [
+   "=_1 n:children | t:array[Category] | p:recursive"
+  ]
+ },
+ {
+  "id": "JS-G5",
+  "file": "json-schema-2020-12-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Tree",
+  "has": [
+   "=_1 n:children | t:array[Tree] | p:recursive"
+  ]
+ },
+ {
+  "id": "JS-G5",
+  "file": "json-schema-2019-09-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Offer",
+  "note": "$anchor reference",
+  "has": [
+   "=_1 n:seller | l:Seller"
+  ]
+ },
+ {
+  "id": "JS-G6",
+  "file": "json-schema-2020-12-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Reading",
+  "has": [
+   "=_0 l:Reading | t:array[1, then number]",
+   "=_1 o:Other items: | t:number"
+  ]
+ },
+ {
+  "id": "JS-G6",
+  "file": "json-schema-draft-06-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Shapes",
+  "has": [
+   "=_1 n:anything | t:array[any value]",
+   "=_1 n:empty | t:empty list"
+  ]
+ },
+ {
+  "id": "JS-G11",
+  "file": "json-schema-draft-04-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Payment",
+  "has": [
+   "=_1 n:contact | t:any of",
+   "T=2 *string <email address> | string"
+  ]
+ },
+ {
+  "id": "JS-G12",
+  "file": "json-schema-draft-04-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Payment",
+  "has": [
+   "=_1 n:payer | t:combined from | l:Customer",
+   "=_2 n:taxId | t:string | o:from this schema"
+  ]
+ },
+ {
+  "id": "JS-G13",
+  "file": "json-schema-draft-04-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Payment",
+  "has": [
+   "=_2 h:Must not be | e:admin | e:root"
+  ]
+ },
+ {
+  "id": "JS-G14",
+  "file": "json-schema-2019-09-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Legacy",
+  "has": [
+   "=_0 N:Legacy | w:Deprecated"
+  ]
+ },
+ {
+  "id": "JS-G9",
+  "file": "json-schema-2020-12-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Route",
+  "has": [
+   "re:n:deliveredAt \\| t:string <date and time> or null$"
+  ]
+ },
+ {
+  "id": "JS-G10",
+  "file": "json-schema-2020-12-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Route",
+  "has": [
+   "re:n:priority \\| t:string or integer or null$"
+  ]
+ },
+ {
+  "id": "JS-G16",
+  "file": "json-schema-draft-07-kitchen-sink",
+  "view": "docs",
+  "case": "DEF Formats",
+  "has": [
+   "re:t:string <host name>",
+   "re:t:string <URL reference>",
+   "re:t:string <relative JSON pointer>"
+  ]
+ },
+ {
+  "id": "JS-G18",
+  "file": "json-schema-draft-04-kitchen-sink",
+  "view": "docs",
+  "case": "DEF OrderLine",
+  "has": [
+   "=_2 h:Pattern | c:^[A-Z]{3}-\\d+$ | o:e.g. ABC-1042"
+  ],
+  "order": [
+   "h:Range",
+   "h:Default"
+  ]
+ },
+ {
+  "id": "JS-G3",
+  "file": "json-schema-draft-06-changes",
+  "view": "changes",
+  "case": "DEF Shapes",
+  "note": "contains / propertyNames changes have lines",
+  "has": [
+   "re:^~n2 h:Must contain"
+  ]
+ },
+ {
+  "id": "OA-E3",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /calendar/{day}/{view}",
+  "has": [
+   "=_1 h:Server | c:https://bookings.clinic.example.com | o:Booking service"
+  ]
+ },
+ {
+  "id": "OA-E4",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "POST /appointments",
+  "has": [
+   "=_1 h:Access | x:OAuth 2 with | c:clinic:write | o:and | x:API key in header | c:X-Client-Cert"
+  ]
+ },
+ {
+  "id": "OA-E4",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /invoices/{invoiceId}",
+  "has": [
+   "=_1 h:Access | x:HTTP basic | o:or | x:bearer token | c:JWT | o:or | x:OpenID Connect with | c:invoices"
+  ]
+ },
+ {
+  "id": "OA-E5",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /health",
+  "has": [
+   "=_1 h:Access | x:public, no sign-in"
+  ]
+ },
+ {
+  "id": "OA-E5",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "HEAD /health",
+  "has": [
+   "=_1 h:Access | x:no sign-in"
+  ]
+ },
+ {
+  "id": "OA-E6",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "POST /appointments",
+  "has": [
+   "~b1 h:Access | -x:API key in header | -c:X-Api-Key | +x:OAuth 2 with | +c:clinic:write"
+  ]
+ },
+ {
+  "id": "OA-E6",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /health",
+  "has": [
+   "re:^~b1 h:Access \\| -x:public, no sign-in"
+  ]
+ },
+ {
+  "id": "OA-E6",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "API Pet clinic",
+  "note": "global security changed and a scope added to a scheme, on the document entry",
+  "has": [
+   "~n1 h:Access | x:API key in header | c:X-Api-Key | +o:or | +x:OAuth 2 with | +c:clinic:read",
+   "~n2 h:Scopes | e:clinic:read | e:clinic:write | +e:clinic:admin",
+   "+n3 e:clinic:admin | x:Administer"
+  ]
+ },
+ {
+  "id": "OA-E7",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /patients",
+  "has": [
+   "re:^=_0 n:filter \\| t:object \\| o:\\?filter\\[ownerName\\]=…",
+   "=_0 n:where | l:Filter | o:sent as JSON",
+   "re:^=_0 n:q \\| t:string \\| o:sent as is, reserved characters allowed"
+  ]
+ },
+ {
+  "id": "OA-E7",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients",
+  "note": "a serialization change reads as a Sent as line (showcase \"How the value is written changed\")",
+  "has": [
+   "=_0 n:status | t:array[string]",
+   "~b1 h:Sent as | -c:?status=open,paid | +c:?status=open&status=paid"
+  ]
+ },
+ {
+  "id": "OA-E7",
+  "file": "openapi-3.2-changes",
+  "view": "changes",
+  "case": "GET /articles",
+  "note": "cookie style changed (showcase \"Cookie style changed\")",
+  "has": [
+   "=_0 n:lang | t:string",
+   "~b1 h:Sent as | c:lang=… | -o:percent-encoded"
+  ],
+  "lacks": [
+   "re:n:lang .*o:lang="
+  ]
+ },
+ {
+  "id": "OA-E8",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /patients",
+  "has": [
+   "=_0 n:limit | t:integer"
+  ],
+  "lacks": [
+   "re:l:Limit"
+  ]
+ },
+ {
+  "id": "OA-E9",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "PUT /patients/{patientId}/photo",
+  "has": [
+   "=_0 n:meta | l:PhotoMeta | o:sent as JSON part",
+   "=_1 h:Accepts | c:image/png | c:image/jpeg"
+  ]
+ },
+ {
+  "id": "OA-E9",
+  "file": "openapi-3.2-kitchen-sink",
+  "view": "docs",
+  "case": "POST /bundles",
+  "note": "positional multipart (D9)",
+  "has": [
+   "=_0 o:#0 | l:Article | o:sent as JSON part",
+   "=_0 o:#1 | t:file | h:Accepts | c:image/jpeg",
+   "=_0 o:Each further part | t:file | h:Accepts | c:image/png"
+  ]
+ },
+ {
+  "id": "OA-E11",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "POST /patients",
+  "has": [
+   "=_0 h:Next calls | x:The new patient | c:GET /patients/{patientId} | x:with | n:patientId | o:= | c:body.id"
+  ]
+ },
+ {
+  "id": "OA-E11",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "POST /appointments",
+  "has": [
+   "S_0 Callback · statusChanged :: we call the URL you sent in callbackUrl",
+   "=_0 m:POST | n:{callbackUrl} | o:Appointment status changed"
+  ]
+ },
+ {
+  "id": "OA-E12",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "API Pet clinic",
+  "has": [
+   "=_1 h:Contact | x:Clinic API team | c:api@clinic.example.com | c:https://clinic.example.com/support",
+   "=_1 h:Terms | c:https://clinic.example.com/terms",
+   "re:^S_0 Security :: 8 schemes"
+  ]
+ },
+ {
+  "id": "OA-E13",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "POST /appointments",
+  "has": [
+   "=_1 h:Chosen by | n:type"
+  ]
+ },
+ {
+  "id": "OA-E13",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "SCHEMA Visit",
+  "note": "discriminator on an allOf parent names the schemas that extend it (D11)",
+  "has": [
+   "=_1 h:Chosen by | n:type | x:Checkup, Surgery"
+  ]
+ },
+ {
+  "id": "OA-E15",
+  "file": "openapi-3.2-kitchen-sink",
+  "view": "docs",
+  "case": "LINK /articles/{id}",
+  "has": [
+   "=_0 m:LINK | n:/articles/{id}"
+  ]
+ },
+ {
+  "id": "OA-E17",
+  "file": "openapi-3.1-kitchen-sink",
+  "view": "docs",
+  "case": "POST /orders",
+  "note": "a response header behind a reference keeps the description next to the $ref",
+  "has": [
+   "=_1 n:Location | t:string <URL reference> | P:Always sent",
+   "=_2 q:Where the order can be read"
+  ],
+  "order": [
+   "^=_1 n:Location ",
+   "^=_2 q:Where the order can be read"
+  ]
+ },
+ {
+  "id": "OA-E18",
+  "file": "openapi-3.1-changes",
+  "view": "changes",
+  "case": "POST /orders",
+  "has": [
+   ">b0 -s:422 Unprocessable Content | +s:4XX Any client error",
+   "=_0 q:Invalid order"
+  ]
+ },
+ {
+  "id": "OA-E18",
+  "file": "openapi-3.2-changes",
+  "view": "changes",
+  "case": "POST /articles",
+  "has": [
+   "~n0 -s:400 Bad Request | +s:422 Unprocessable Content | t:Invalid article"
+  ]
+ },
+ {
+  "id": "OA-E18",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "POST /patients",
+  "note": "replaced status whose body changed through its reference: one response, the body's changes marked",
+  "has": [
+   "~b0 -s:200 OK | +s:201 Created | t:Registered",
+   "~r2 h:Allowed | e:dog | e:cat | -e:bird | +e:reptile",
+   "-n1 n:weight | t:number"
+  ],
+  "order": [
+   "^~b0 -s:200 OK",
+   "^~b1 n:id \\| -t:integer \\| \\+t:string <UUID>",
+   "^\\+n1 n:weightKg "
+  ],
+  "lacks": [
+   "re:^R-b 200",
+   "re:^R\\+n 201"
+  ]
+ },
+ {
+  "id": "OA-E18",
+  "file": "openapi-3.2-changes",
+  "view": "changes",
+  "case": "POST /articles",
+  "note": "replaced status whose inline body changed: one response, the body compared",
+  "has": [
+   "~u2 h:Length | -e:≤ 40 | +e:≤ 80",
+   "+u1 n:code | t:string"
+  ],
+  "order": [
+   "^~n0 -s:400 Bad Request",
+   "^=_1 n:message ",
+   "^\\+u1 n:code "
+  ],
+  "lacks": [
+   "re:^R-. 400",
+   "re:^R\\+. 422"
+  ]
+ },
+ {
+  "id": "OA-E19",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients/{patientId}",
+  "lacks": [
+   "re:-t:object \\| \\+l:Patient"
+  ]
+ },
+ {
+  "id": "OA-E23",
+  "file": "openapi-3.2-kitchen-sink",
+  "view": "docs",
+  "case": "GET /live/{channel}",
+  "has": [
+   "=_1 h:Tags | e:Live feeds"
+  ]
+ },
+ {
+  "id": "OA-E24",
+  "file": "openapi-3.2-kitchen-sink",
+  "view": "docs",
+  "case": "POST /bundles",
+  "has": [
+   "S_0 Request body :: multipart mixed · required"
+  ]
+ },
+ {
+  "id": "OA-E28",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients",
+  "has": [
+   "-b0 n:apiVersion | t:string | o:moved to Header",
+   "+n0 n:X-Api-Version | t:string | o:moved from Query"
+  ]
+ },
+ {
+  "id": "OA-E29",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "GET /patients/{patientId}",
+  "has": [
+   "+_1 n:ETag | t:string | P:Always sent"
+  ]
+ },
+ {
+  "id": "OA-E30",
+  "file": "openapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "GET /invoices/{invoiceId}",
+  "has": [
+   "S_0 Header :: 1 parameter, 1 ignored",
+   "=_0 N:Accept | t:string | o:ignored: set by the response media types"
+  ]
+ },
+ {
+  "id": "D5",
+  "file": "openapi-3.1-kitchen-sink",
+  "view": "docs",
+  "case": "POST webhook stockLow",
+  "has": [
+   "S_0 Webhook · stockLow :: we call the URL you registered",
+   "=_1 h:Access | x:HTTP | c:HMAC-SHA256"
+  ]
+ },
+ {
+  "id": "AS-1",
+  "file": "asyncapi-2.0-kitchen-sink",
+  "view": "docs",
+  "case": "PUB smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+  "has": [
+   "re:^=_0 m:RECEIVE \\| n:smartylighting"
+  ]
+ },
+ {
+  "id": "AS-2",
+  "file": "asyncapi-2.0-kitchen-sink",
+  "view": "docs",
+  "case": "PUB smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+  "has": [
+   "=_1 h:Operation | c:receiveLightMeasurement"
+  ]
+ },
+ {
+  "id": "AS-5",
+  "file": "asyncapi-3.0-changes",
+  "view": "changes",
+  "case": "RECEIVE orders/events",
+  "has": [
+   "re:^T=0 \\*!b13 OrderCreated \\| !b9 OrderChanged"
+  ]
+ },
+ {
+  "id": "AS-7",
+  "file": "asyncapi-2.0-kitchen-sink",
+  "view": "docs",
+  "case": "PUB smartylighting/streetlights/1/0/event/{streetlightId}/lighting/measured",
+  "note": "correlation, channel parameters, docs (object examples are not inline)",
+  "has": [
+   "=_0 h:Matched by | c:headers.correlationId",
+   "re:^S_0 Channel parameters :: 1 parameter"
+  ]
+ },
+ {
+  "id": "AS-7",
+  "file": "asyncapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "SEND orders.requests",
+  "note": "servers with security, bindings",
+  "has": [
+   "=_1 h:Server | c:rabbit.example.com:5671/shop | o:AMQP over TLS | x:OAuth 2 with | c:orders:write",
+   "S_0 AMQP :: channel settings"
+  ]
+ },
+ {
+  "id": "AS-7",
+  "file": "asyncapi-2.0-changes",
+  "view": "changes",
+  "case": "API Shop events",
+  "note": "a renamed security scheme is one line; servers name it by its old name before",
+  "has": [
+   ">b0 z:entity | -n:cert | -x:client certificate (X.509) | +n:userPass | +x:user and password",
+   "~a1 h:Access | -x:client certificate (X.509) | +x:user and password"
+  ]
+ },
+ {
+  "id": "AS-7",
+  "file": "asyncapi-2.6-changes",
+  "view": "changes",
+  "case": "API Payments",
+  "note": "defaultContentType replaced (a scalar root member) is marked",
+  "has": [
+   "~b0 h:Content type | -c:application/json | +c:application/cloudevents+json | o:messages without their own"
+  ]
+ },
+ {
+  "id": "AS-D1",
+  "file": "asyncapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "API Shop",
+  "has": [
+   "S_0 Info :: Shop · 4.0.0",
+   "=_0 h:Content type | c:application/json | o:messages without their own",
+   "S_0 Security :: 4 schemes",
+   "=_0 z:entity | n:scram | x:SASL / SCRAM-SHA-512"
+  ]
+ },
+ {
+  "id": "AS-8",
+  "file": "asyncapi-3.0-kitchen-sink",
+  "view": "docs",
+  "case": "SEND orders.requests",
+  "has": [
+   "S_0 Reply :: sent to the address in headers.replyTo",
+   "T=1 *OrderAccepted | OrderRejected"
+  ]
+ },
+ {
+  "id": "AS-9",
+  "file": "asyncapi-3.0-changes",
+  "view": "changes",
+  "case": "RECEIVE orders/{region}/shipped",
+  "has": [
+   "~b0 -m:SEND | +m:RECEIVE | n:orders/{region}/shipped"
+  ]
+ },
+ {
+  "id": "AS-11",
+  "file": "asyncapi-2.0-changes",
+  "view": "changes",
+  "case": "PUB orders/events",
+  "has": [
+   "~b0 o:Message | -c:application/json | +c:application/cloudevents+json"
+  ]
+ },
+ {
+  "id": "AS-15",
+  "file": "asyncapi-3.0-changes",
+  "view": "changes",
+  "case": "RECEIVE orders/{region}/refunded",
+  "note": "Avro payload as fields",
+  "has": [
+   "+_0 t:Payload | c:Avro 1.9.0 | l:Order",
+   "+_1 n:total | t:number <double precision> | P:Required"
+  ]
+ },
+ {
+  "id": "AS-19",
+  "file": "asyncapi-2.0-changes",
+  "view": "changes",
+  "case": "SUB orders/archived",
+  "lacks": [
+   "re:Message · message"
+  ]
+ },
+ {
+  "id": "GQ-2",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "IFACE Node",
+  "has": [
+   "=_1 h:@tag | c:name: global",
+   "=_1 h:Implemented by | l:Author | l:Book | l:Magazine | l:Resource"
+  ]
+ },
+ {
+  "id": "GQ-2",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "DIRECTIVE tag",
+  "has": [
+   "=_0 l:tag | t:directive | p:repeatable",
+   "re:^=_1 h:Locations \\| e:schema \\| e:scalar \\| e:object \\| e:field"
+  ]
+ },
+ {
+  "id": "GQ-D1",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "SCHEMA Schema",
+  "has": [
+   "=_1 m:QUERY | l:Library",
+   "=_1 h:@tag | c:name: public"
+  ]
+ },
+ {
+  "id": "GQ-3",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "QUERY books",
+  "has": [
+   "=_1 h:Default | c:{formats: [PRINT]}",
+   "=_2 h:Default | c:[PRINT, EBOOK]"
+  ],
+  "lacks": [
+   "re:\\$diff"
+  ]
+ },
+ {
+  "id": "GQ-4",
+  "file": "graphql-2025-09-before-after",
+  "view": "changes",
+  "case": "INPUT ProductBy",
+  "has": [
+   "re:^~b0 l:ProductBy \\| t:input \\| \\+o:exactly one field"
+  ]
+ },
+ {
+  "id": "GQ-5",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "SUB bookAdded",
+  "has": [
+   "=_0 n:grid | t:array[array[integer]] | p:inner items never null",
+   "=_0 n:id | t:identifier | p:never null"
+  ]
+ },
+ {
+  "id": "GQ-7",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "SUB bookAdded",
+  "has": [
+   "S_0 Returns :: a stream of Book · never null"
+  ]
+ },
+ {
+  "id": "GQ-8",
+  "file": "graphql-2021-10-kitchen-sink",
+  "view": "docs",
+  "case": "SUB bookAdded",
+  "has": [
+   "=_0 N:pages | t:integer | w:Deprecated",
+   "=_1 q:Use `pageCount`."
+  ]
+ },
+ {
+  "id": "GQ-11",
+  "file": "graphql-2021-10-before-after",
+  "view": "changes",
+  "case": "QUERY owner",
+  "has": [
+   "~b0 h:Type | l:Owner | +t:interface"
+  ]
+ },
+ {
+  "id": "PB-G4",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "note": "renumbered field",
+  "has": [
+   "~b1 -o:#10 | +o:#18 | n:priority | t:integer <32-bit>"
+  ]
+ },
+ {
+  "id": "PB-G4",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "ENUM Status",
+  "has": [
+   "~b1 -o:1 | +o:6 | e:OPEN"
+  ]
+ },
+ {
+  "id": "PB-G5",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "has": [
+   "~b1 o:#5 | n:balance | t:integer <32-bit> | -o:zigzag"
+  ]
+ },
+ {
+  "id": "PB-G6",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "has": [
+   "re:^~b2 e:key: string \\| -t:integer <32-bit> \\| \\+t:string"
+  ]
+ },
+ {
+  "id": "PB-G7",
+  "file": "protobuf-proto2-changes",
+  "view": "changes",
+  "case": "MSG Item",
+  "has": [
+   "~b1 o:#2 | n:name | t:string | -p:may be unset | P:Required | +o:on the wire"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "MSG Book",
+  "has": [
+   "=_2 h:(unit) | c:pages",
+   "=_1 o:#15 | n:dimensions | l:Dimensions | o:group"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "MSG Book",
+  "note": "proto2 [packed = true] (protoapi writes nothing on it, packed: false on the expanded default)",
+  "has": [
+   "=_1 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed",
+   "=_1 o:#12 | n:chapter_pages | t:array[integer <32-bit>]"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-proto2-changes",
+  "view": "changes",
+  "case": "MSG Item",
+  "note": "expanded to packed",
+  "has": [
+   "~a1 o:#6 | n:bins | t:array[integer <32-bit>] | +o:packed"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-editions-2024-kitchen-sink",
+  "view": "docs",
+  "case": "MSG Video",
+  "note": "features.(pb.cpp).string_type on a field",
+  "has": [
+   "=_2 h:Features | c:(pb.cpp).string_type = CORD"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-editions-2024-changes",
+  "view": "changes",
+  "case": "MSG Track",
+  "note": "features.(pb.cpp).string_type changed",
+  "has": [
+   "~r2 h:Features | -c:(pb.cpp).string_type = STRING | +c:(pb.cpp).string_type = CORD"
+  ]
+ },
+ {
+  "id": "PB-G8",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "note": "an option of the field's enum changed (allow_alias added): a line under its Allowed values",
+  "order": [
+   "^~b2 h:Allowed ",
+   "^\\+a2 h:allow_alias \\| c:true$"
+  ]
+ },
+ {
+  "id": "PB-G9",
+  "file": "protobuf-proto2-changes",
+  "view": "changes",
+  "case": "EXT Record",
+  "note": "an extend block is one entry: its fields added and removed in place",
+  "lacks": [],
+  "has": [
+   "=_0 l:Record | t:extend",
+   "+n1 o:#102 | n:site | t:string | p:may be unset",
+   "-r1 o:#101 | n:warehouse | t:string | p:may be unset | o:number 101 not reserved"
+  ]
+ },
+ {
+  "id": "PB-G9",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "EXT Record",
+  "has": [
+   "=_0 l:Record | t:extend",
+   "=_1 o:#100 | n:library_code | t:string | p:may be unset",
+   "=_1 o:#101 | n:shelf_marks | t:array[string]",
+   "=_1 o:#102 | n:book | l:Book"
+  ],
+  "note": "an extend block is one entry: the extended message, all its fields under it"
+ },
+ {
+  "id": "PB-G10",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "has": [
+   "=_1 n:payment | t:one of | o:or none",
+   "T=2 card_token · #20 | iban · #21 | *+wallet_id · #23 | +comment · #17 | -voucher · #22"
+  ]
+ },
+ {
+  "id": "PB-G12",
+  "file": "protobuf-editions-2023-kitchen-sink",
+  "view": "docs",
+  "case": "ENUM Tier",
+  "has": [
+   "=_0 l:Tier | t:enum | p:closed",
+   "=_1 o:1 | e:TIER_FREE | p:Default"
+  ]
+ },
+ {
+  "id": "PB-G13",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "MSG Book",
+  "has": [
+   "=_2 h:Default | c:\"\\x89PNG\"",
+   "=_2 h:Default | c:18446744073709551615"
+  ]
+ },
+ {
+  "id": "PB-D1",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "FILE library.proto",
+  "has": [
+   "=_0 l:library.proto | t:proto2 | c:library.v1"
+  ]
+ },
+ {
+  "id": "PB-D7",
+  "file": "protobuf-proto2-kitchen-sink",
+  "view": "docs",
+  "case": "ENUM Format",
+  "has": [
+   "=_1 o:3 | e:KINDLE | o:alias of EBOOK"
+  ]
+ },
+ {
+  "id": "OA-E27",
+  "file": "openapi-3.0-changes",
+  "view": "changes",
+  "case": "POST /appointments",
+  "note": "operationId change is risky",
+  "has": [
+   "~r1 h:Operation | -c:book | +c:bookAppointment"
+  ]
+ },
+ {
+  "id": "PB-G14",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "MSG Order",
+  "note": "protobuf.dev severities",
+  "has": [
+   "~r1 o:#3 | n:total_cents | -t:integer <32-bit> | +t:integer <64-bit> | +o:string in JSON",
+   ">r1 o:#2 | -n:customer | +n:customer_id | t:string",
+   "~r1 o:#9 | n:tag | -t:string | +t:array[string]"
+  ]
+ },
+ {
+  "id": "PB-G14",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "ENUM Status",
+  "has": [
+   "+n1 o:5 | e:CANCELLED"
+  ]
+ },
+ {
+  "id": "PB-G14",
+  "file": "protobuf-proto3-changes",
+  "view": "changes",
+  "case": "RPC GetOrder",
+  "has": [
+   "~b0 h:Type | -l:GetOrderRequest | +l:OrderLookup"
+  ]
+ },
+ {
+  "id": "JS-G17",
+  "file": "json-schema-2020-12-changes",
+  "view": "changes",
+  "case": "DEF Carrier",
+  "has": [
+   "T=1 Road | -Air | *+Sea"
+  ]
+ },
+ {
+  "id": "PB-D11",
+  "file": "protobuf-editions-2024-kitchen-sink",
+  "view": "docs",
+  "case": "MSG Hidden",
+  "has": [
+   "=_0 l:Hidden | p:local"
+  ]
+ },
+ {
+  "id": "PB-D11",
+  "file": "protobuf-editions-2024-changes",
+  "view": "changes",
+  "case": "MSG Album",
+  "has": [
+   "~r0 l:Album | +p:local"
+  ]
+ },
+ {
+  "id": "OA-P1",
+  "file": "openapi-3.1-protobuf-body",
+  "view": "docs",
+  "case": "POST /readings",
+  "note": "an inline .proto body is drawn by the Protobuf lines, with a generated JSON-mapping example",
+  "has": [
+   "=_0 h:Schema | l:Reading | c:Protobuf 3",
+   "=_0 o:#1 | n:sensor_id | t:string",
+   "=_1 h:Allowed | e:KIND_UNSPECIFIED | e:INDOOR | e:OUTDOOR",
+   "=_0 z:example | h:Example | o:generated | c:{\"sensorId\":\"string\",\"celsius\":0,\"tags\":[\"string\"],\"kind\":\"KIND_UNSPECIFIED\"}"
+  ],
+  "lacks": [
+   "re:t:any value"
+  ]
+ },
+ {
+  "id": "OA-P2",
+  "file": "openapi-3.1-protobuf-body",
+  "view": "docs",
+  "case": "POST /readings",
+  "note": "a Protobuf body by $ref to components.schemas",
+  "has": [
+   "=_1 h:Schema | l:Stored | c:Protobuf 3",
+   "=_1 o:#2 | n:stored_at_ms | t:integer <64-bit> | o:string in JSON"
+  ]
+ },
+ {
+  "id": "OA-P3",
+  "file": "openapi-3.1-protobuf-body",
+  "view": "docs",
+  "case": "SCHEMA Stored",
+  "note": "a components schema in Protobuf",
+  "has": [
+   "=_0 l:Stored | c:Protobuf 3",
+   "=_1 o:#1 | n:id | t:string"
+  ]
+ },
+ {
+  "id": "OA-P4",
+  "file": "openapi-3.1-protobuf-body",
+  "view": "docs",
+  "case": "SCHEMA Stored",
+  "note": "a components schema that is a $ref to a .proto file beside the document, with its comments",
+  "has": [
+   "=_0 l:Stored | c:Protobuf 3",
+   "=_1 q:A reading as it was stored.",
+   "=_2 q:When the reading was stored, in milliseconds since the epoch."
+  ]
+ },
+ {
+  "id": "OA-P5",
+  "file": "openapi-3.1-protobuf-body",
+  "view": "docs",
+  "case": "POST /readings",
+  "note": "an operation description that is a $ref to a .md file",
+  "has": [
+   "=_1 q:Stores one reading. Send it as `application/x-protobuf`."
+  ]
+ },
+ {
+  "id": "AS-P1",
+  "file": "asyncapi-3.0-protobuf-payload",
+  "view": "docs",
+  "case": "MSG AlertProto",
+  "note": "a payload schema that is a $ref to a .proto file",
+  "has": [
+   "=_0 t:Payload | c:Protobuf 3 | l:Alert",
+   "=_2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | e:CRITICAL"
+  ]
+ },
+ {
+  "id": "AS-P2",
+  "file": "asyncapi-3.0-protobuf-payload",
+  "view": "docs",
+  "case": "SEND sensors/{sensorId}/alerts",
+  "note": "a channel description that is a $ref to a .md file",
+  "has": [
+   "=_2 q:Alerts a sensor raises when a reading is out of range."
+  ]
+ }
+]

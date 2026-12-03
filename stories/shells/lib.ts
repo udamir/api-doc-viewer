@@ -1,0 +1,323 @@
+// The shells and components on a live session in a story: the layout axes of the main shell, the embed by pointer,
+// the standalone sidebar and examples block. One session at a time (a story switch destroys the one before, its
+// worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
+import { createEmbed, createExamples, createSession, createSidebar, createViewer, type Session, type SidebarFilter } from '../../src'
+import type { Mode } from '../../src/session/session'
+import { component } from '../frame'
+import { LIVE_EXAMPLES } from '../live'
+
+let current: { destroy(): void }[] = []
+
+function reset() {
+  for (const x of current.splice(0).reverse()) x.destroy()
+}
+
+/** the story's host: a live block of the page's height (or `height`) */
+function hostOf(height?: string): HTMLElement {
+  const host = document.createElement('div')
+  host.className = 'sb-live'
+  if (height) host.style.height = height
+  host.dataset.uiReady = '0'
+  return host
+}
+
+/** ready for the UI runner once `sel` is in the host (and the DOM settles, which the runner waits for) */
+function readyWhen(host: HTMLElement, sel: string) {
+  const check = () => {
+    if (host.querySelector(sel)) {
+      host.dataset.uiReady = '1'
+      return true
+    }
+    return false
+  }
+  if (check()) return
+  const mo = new MutationObserver(() => check() && mo.disconnect())
+  mo.observe(host, { childList: true, subtree: true })
+  current.push({ destroy: () => mo.disconnect() })
+}
+
+/** a session of a demo example: its comparison, or its after document */
+async function sessionOf(id: string, diff: boolean): Promise<Session> {
+  const ex = LIVE_EXAMPLES.find((e) => e.id === id)
+  if (!ex) throw new Error(`no example ${id}`)
+  const s = createSession()
+  current.push(s)
+  if (diff && ex.before) {
+    const [before, after] = await Promise.all([ex.before(), ex.after()])
+    void s.load({ before, after, labels: ex.labels }).catch(() => undefined)
+  } else void s.load(await ex.after()).catch(() => undefined)
+  return s
+}
+
+const themeOf = (g: Record<string, string>) => (g.theme === 'dark' ? 'dark' : 'light')
+
+export interface LayoutStory {
+  example: string
+  diff: boolean
+  sidebar: boolean
+  pane: 'single' | 'stacked'
+  examples: 'style' | 'inline' | 'panel'
+  /** the entry opened (single) or revealed (stacked) once loaded */
+  entry?: string
+  /** the panes' scrollbar (default: the viewer's, 'preview') */
+  scroll?: 'preview' | 'standard'
+  /** a layout or theme of its own instead of the toolbar's */
+  layout?: 'side-by-side' | 'inline'
+  theme?: 'light' | 'dark'
+  /** the shell's width (default: the page's) */
+  width?: string
+  /** the sidebar's width (px) */
+  sidebarWidth?: number
+  /** a stack's largest content width, centred */
+  stackMaxWidth?: number | string
+  /** the examples of the revealed entry's column that must be drawn (stacked, examples 'panel'; default 1) */
+  examplesDrawn?: number
+}
+
+/** the main shell in one combination of its layout axes */
+export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  if (o.width) host.style.width = o.width
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const v = createViewer(host, {
+      session,
+      routing: 'none',
+      sidebar: o.sidebar,
+      pane: o.pane,
+      examples: o.examples,
+      theme: o.theme ?? themeOf(g),
+      layout: o.layout ?? (g.layout === 'inline' ? 'inline' : 'side-by-side'),
+      ...(o.scroll ? { scroll: o.scroll } : {}),
+      ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
+      ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
+    })
+    current.push(v)
+    v.on('ready', () => {
+      if (o.entry) v.navigate({ entry: o.entry })
+    })
+    const sels = [
+      o.pane === 'stacked'
+        ? o.entry
+          ? '.av-stk-b .lb-pane > [data-k]'
+          : '.av-stk-h'
+        : o.entry
+          ? '.av-lines .lb-pane > [data-k]'
+          : '.av-ovt[data-facts="1"] .av-ov h1',
+    ]
+    // examples 'panel': the column beside the entry, or in the stacked pane the revealed entry's own column (none
+    // below the minimum width, and none in a comparison: the examples are in the lines)
+    if (o.examples === 'panel' && o.pane === 'single' && !o.diff) sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
+    if (o.examples === 'panel' && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
+      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+    readyAll(host, sels)
+  })()
+  return component(host, 'Viewer')
+}
+
+/** ready once every selector is in the host */
+function readyAll(host: HTMLElement, sels: string[]) {
+  const check = () => {
+    const ok = sels.every((s) => host.querySelector(s))
+    host.dataset.uiReady = ok ? '1' : '0'
+    return ok
+  }
+  if (check()) return
+  const mo = new MutationObserver(() => check() && mo.disconnect())
+  mo.observe(host, { childList: true, subtree: true })
+  current.push({ destroy: () => mo.disconnect() })
+}
+
+export interface EmbedStory {
+  example: string
+  diff: boolean
+  pointer: string
+  mode?: Mode
+  examples?: 'style' | 'inline' | 'panel'
+  /** 'auto' (the embed's default): in the page's flow, as tall as its lines up to `maxHeight`; 'fill': a 640 px host */
+  height?: 'auto' | 'fill'
+  maxHeight?: number | string
+  /** the scrollbar (default: the embed's, 'standard') */
+  scroll?: 'preview' | 'standard'
+}
+
+/** the embed of one pointer: lines only */
+export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const e = createEmbed(host, {
+      session,
+      pointer: o.pointer,
+      ...(o.mode ? { mode: o.mode } : {}),
+      ...(o.examples ? { examples: o.examples } : {}),
+      ...(o.height ? { height: o.height } : {}),
+      ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}),
+      ...(o.scroll ? { scroll: o.scroll } : {}),
+      theme: themeOf(g),
+      layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+    })
+    current.push(e)
+    readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
+  })()
+  return component(host, 'Embed')
+}
+
+export interface SidebarStory {
+  example: string
+  diff: boolean
+  /** 'tag' / 'path' / 'flat' (OpenAPI), 'kind' / 'channel' / 'flat' (AsyncAPI), 'flat' (GraphQL, Protobuf) */
+  grouping?: string
+  /** an entry selected (its folders open) */
+  selected?: string
+  filter?: Partial<SidebarFilter>
+  /** the theme, whatever the toolbar says */
+  theme?: 'light' | 'dark'
+}
+
+/** the sidebar on its own (ready once its title and first rows are drawn) */
+export function sidebarStory(o: SidebarStory, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf('640px')
+  host.style.width = '320px'
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const sb = createSidebar(host, {
+      session,
+      theme: o.theme ?? themeOf(g),
+      ...(o.grouping ? { grouping: o.grouping } : {}),
+      ...(o.selected ? { selected: o.selected } : {}),
+      ...(o.filter ? { filter: o.filter } : {}),
+    })
+    current.push(sb)
+    readyWhen(host, '.av-o-group, .av-o-entry')
+  })()
+  return component(host, 'Sidebar')
+}
+
+/**
+ * The page-wide scrollbar (the viewer style's `scroll`, the toolbar's Scrollbar): a viewer and an embed on one session,
+ * neither setting its own `scroll`, so both follow the style; unset, each draws its own default (the viewer a preview,
+ * the embed the standard bar)
+ */
+export function pageScrollStory(o: { example: string; entry: string; pointer: string }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = document.createElement('div')
+  host.className = 'sb-pagescroll'
+  host.dataset.uiReady = '0'
+  const vh = document.createElement('div')
+  vh.className = 'sb-live sb-pagescroll-viewer'
+  const eh = document.createElement('div')
+  eh.className = 'sb-pagescroll-embed'
+  host.append(component(vh, 'Viewer'), component(eh, 'Embed'))
+  void (async () => {
+    const session = await sessionOf(o.example, true)
+    const v = createViewer(vh, { session, routing: 'none', sidebar: false, theme: themeOf(g), layout: g.layout === 'inline' ? 'inline' : 'side-by-side' })
+    current.push(v)
+    v.on('ready', () => v.navigate({ entry: o.entry }))
+    const e = createEmbed(eh, { session, pointer: o.pointer, maxHeight: 300, theme: themeOf(g), layout: g.layout === 'inline' ? 'inline' : 'side-by-side' })
+    current.push(e)
+    readyAll(host, ['.sb-pagescroll-viewer .av-lines .lb-pane > [data-k]', '.sb-pagescroll-viewer .lb-mm', '.av-embed-in .lb-pane > [data-k]', '.av-embed-in .lb-mm'])
+  })()
+  return host
+}
+
+/** the examples block on its own, of one entry */
+export function examplesStory(o: { example: string; diff: boolean; entry: string }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  host.style.height = 'auto'
+  host.style.maxWidth = '640px'
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const b = createExamples(host, { session, theme: themeOf(g) })
+    current.push(b)
+    await session.whenReady().catch(() => undefined)
+    await b.show(o.entry)
+    host.dataset.uiReady = '1'
+  })()
+  return component(host, 'Examples')
+}
+
+export interface OverviewStory {
+  example: string
+  diff: boolean
+  /** the sidebar's grouping ('tag' / 'path' / 'flat', 'kind' / 'channel' / 'flat') */
+  grouping?: string
+  /** entries opened to their changes (or their description), by name */
+  open?: string[]
+  /** the sidebar's change filters (default: changed only) */
+  filter?: Partial<SidebarFilter>
+  /** the table sorted by a column (its header clicked once: ascending, twice: descending) */
+  sort?: { col: 'name' | 'method' | 'path' | 'query' | 'changes'; dir: 'asc' | 'desc' }
+  theme?: 'light' | 'dark'
+}
+
+/** the main shell on its overview page: the document's head and its endpoints table */
+export function overviewStory(o: OverviewStory, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g) })
+    current.push(v)
+    const sels = ['.av-ovt[data-facts="1"] .av-ovt-entry']
+    v.on('ready', () => {
+      // the grouping: its item in the view options menu
+      if (o.grouping) {
+        host.querySelector<HTMLButtonElement>('.av-sb-more')?.click()
+        host.querySelector<HTMLButtonElement>(`.av-sb-menu [data-g="${o.grouping}"]`)?.click()
+      }
+      if (o.filter) {
+        // the filter popover: the boxes as asked (changed only is on in a comparison)
+        host.querySelector<HTMLButtonElement>('.av-sb-filter')?.click()
+        const box = (name: string, value: string, on: boolean) => {
+          const el = host.querySelector<HTMLInputElement>(`.av-sb-pop input[name="${name}"][value="${value}"]`)
+          if (el && el.checked !== on) el.click()
+        }
+        if (o.filter.changedOnly !== undefined) box('only', '1', o.filter.changedOnly)
+        for (const s of o.filter.statuses ?? []) box('status', s, true)
+        for (const t of o.filter.severities ?? []) box('severity', t, true)
+        host.querySelector<HTMLButtonElement>('.av-sb-filter')?.click()
+      }
+      // sort once the header row is drawn
+      if (o.sort) {
+        const sortNow = () => {
+          const b = host.querySelector<HTMLElement>(`.av-ovt-rows .av-ovt-cols [data-sort="${o.sort!.col}"]`)
+          if (!b || !host.querySelector('.av-ovt[data-facts="1"]')) return false
+          b.click()
+          if (o.sort!.dir === 'desc') host.querySelector<HTMLElement>(`.av-ovt-rows .av-ovt-cols [data-sort="${o.sort!.col}"]`)!.click()
+          return true
+        }
+        if (!sortNow()) {
+          const mo = new MutationObserver(() => sortNow() && mo.disconnect())
+          mo.observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-facts'] })
+          current.push({ destroy: () => mo.disconnect() })
+        }
+      }
+      // open the entries asked for once the table has them
+      const opened = new Set<string>()
+      const openRows = () => {
+        for (const r of host.querySelectorAll<HTMLElement>('.av-ovt-entry')) {
+          const name = r.querySelector('.av-ovt-name')?.textContent ?? ''
+          if (o.open?.includes(name) && !opened.has(name)) {
+            opened.add(name)
+            r.querySelector<HTMLButtonElement>('.av-ovt-x')?.click()
+          }
+        }
+        return opened.size === (o.open?.length ?? 0)
+      }
+      if (!openRows()) {
+        const mo = new MutationObserver(() => openRows() && mo.disconnect())
+        mo.observe(host, { childList: true, subtree: true })
+        current.push({ destroy: () => mo.disconnect() })
+      }
+    })
+    if (o.open?.length) sels.push(o.diff ? '.av-ovt-change' : '.av-ovt-descrow')
+    if (o.sort) sels.push('.av-ovt-rows .av-ovt-sorted')
+    readyAll(host, sels)
+  })()
+  return component(host, 'Viewer')
+}

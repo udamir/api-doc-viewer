@@ -1,0 +1,597 @@
+{
+ "id": "edge-cases",
+ "label": "Edge cases",
+ "parts": [
+  {
+   "title": "Edge cases: choices, parameters, content",
+   "intro": "The unusual shapes a real document contains. Choices (oneOf, anyOf, allOf) have two layouts, a tree and segments, switched in the viewer bar; allOf can also be merged into one object. Parameters cover every location and serialization quirk, and content covers missing, wildcard, binary, form, XML, streaming and example-only bodies. Each case shows the viewer next to the document.",
+   "changesIntro": "How unusual changes read, side by side and inline. In the segments layout a segment with changes carries a marker: a dot with the number of changes in the colour of the worst severity, + for an added variant, − for a removed one. The tree layout shows the same changes on the variant branches. Parameter and content cases include changes that look big but have no effect, and small edits that break clients.",
+   "docs": [
+    {
+     "title": "Choices: tree or segments",
+     "note": "the same oneOf / anyOf in both layouts; allOf is always merged",
+     "cases": [
+      {
+       "title": "oneOf as a tree",
+       "note": "Every variant is a branch with its own fields; branches fold. Good for comparing variants and for search.",
+       "dsl": "=_0 n:payment | t:one of | P:Required\n=_1 h:Chosen by | n:method\n=_1 z:▾ | h:Variant | V:Card | t:object\n=_2 n:cardNumber | t:string | P:Required\n=_2 n:expiry | t:string | P:Required\n=_1 z:▸ | h:Variant | V:Bank transfer | t:object | o:2 fields\n=_1 z:▸ | h:Variant | V:Wallet | t:object | o:1 field",
+       "source": "payment:\n  oneOf:\n    - $ref: '#/components/schemas/Card'\n    - $ref: '#/components/schemas/BankTransfer'\n    - $ref: '#/components/schemas/Wallet'\n  discriminator: { propertyName: method }"
+      },
+      {
+       "title": "oneOf as segments",
+       "note": "One strip of segments, the picked variant underneath. Good for reading one shape at a time.",
+       "dsl": "=_0 n:payment | t:one of | P:Required\n=_1 h:Chosen by | n:method\nT_1 *Card | Bank transfer | Wallet\n[ 0\n=_1 n:cardNumber | t:string | P:Required\n=_1 n:expiry | t:string | P:Required\n]\n[ 1\n=_1 n:iban | t:string | P:Required\n=_1 n:bic | t:string\n]\n[ 2\n=_1 n:walletId | t:string | P:Required\n]",
+       "source": "# same document as the tree case"
+      },
+      {
+       "title": "anyOf as segments",
+       "note": "anyOf says the shapes can be combined; the segment labels come from the variant titles, else Option 1, 2, 3.",
+       "dsl": "=_0 n:contact | t:any of\n=_1 o:Matches one or more of\nT_1 *Email | Phone\n[ 0\n=_1 n:email | t:string <email address> | P:Required\n]\n[ 1\n=_1 n:phone | t:string | P:Required\n]",
+       "source": "contact:\n  anyOf:\n    - { title: Email, required: [email], properties: { email: { format: email } } }\n    - { title: Phone, required: [phone], properties: { phone: { type: string } } }"
+      },
+      {
+       "title": "allOf is always merged",
+       "note": "The bundler resolves allOf into one object; each field can say which member it came from. Members never show as segments or branches. The one exception is a member that cannot be resolved: see Invalid documents.",
+       "dsl": "=_0 z:▾ | n:order | l:Order\n=_1 n:id | t:string <UUID> | P:Required | o:from OrderSummary\n=_1 n:status | t:string | o:from OrderSummary\n=_1 n:rules | t:array[PricingRule] | o:own field",
+       "source": "Order:\n  allOf:\n    - $ref: '#/components/schemas/OrderSummary'\n    - type: object\n      properties:\n        rules: { type: array, items: { $ref: PricingRule } }"
+      },
+      {
+       "title": "Nested choices",
+       "note": "A variant that holds another choice gets its own strip one level deeper.",
+       "dsl": "=_0 n:target | t:one of\nT_1 *Customer | Location\n[ 0\n=_1 n:customer | t:one of\nT_2 *Residential | Business\n[ 0\n=_2 n:firstName | t:string | P:Required\n]\n[ 1\n=_2 n:companyName | t:string | P:Required\n]\n]\n[ 1\n=_1 n:locationId | t:string | P:Required\n]",
+       "source": "target:\n  oneOf:\n    - properties: { customer: { oneOf: [ $ref: Residential, $ref: Business ] } }\n    - $ref: Location"
+      },
+      {
+       "title": "Unnamed variants and discriminator labels",
+       "note": "No title and no $ref: the discriminator value is the label, else Option N.",
+       "dsl": "=_0 n:event | t:one of\n=_1 h:Chosen by | n:type\nT_1 *type = \"created\" | type = \"updated\" | Option 3\n[ 0\n=_1 n:type | t:string\n=_2 h:Always | c:created\n]\n[ 1\n=_1 n:type | t:string\n=_2 h:Always | c:updated\n]\n[ 2\n=_1 n:reason | t:string\n]",
+       "source": "event:\n  oneOf:\n    - { properties: { type: { const: created } } }\n    - { properties: { type: { const: updated } } }\n    - { properties: { reason: { type: string } } }\n  discriminator: { propertyName: type }"
+      },
+      {
+       "title": "Choice of plain types",
+       "note": "A oneOf / anyOf of plain types is a choice like any other: options named by their type.",
+       "dsl": "=_0 n:value | t:one of\n=_1 V:string | v:number | v:yes / no\n=_0 n:ids | t:any of\n=_1 V:string | v:array[string]",
+       "source": "value: { oneOf: [ { type: string }, { type: number }, { type: boolean } ] }\nids:   { anyOf: [ { type: string }, { type: array, items: { type: string } } ] }"
+      },
+      {
+       "title": "oneOf next to fields",
+       "note": "Shared fields first, then the choice. Both layouts keep the shared fields outside the strip.",
+       "dsl": "=_0 z:▾ | n:order | t:object\n=_1 n:id | t:string <UUID> | P:Required\n=_1 o:and one of\nT_1 *New customer | Existing customer\n[ 0\n=_1 n:customer | l:CustomerCreateRequest\n]\n[ 1\n=_1 n:customerId | t:string\n]",
+       "source": "order:\n  properties: { id: { type: string } }\n  required: [id]\n  oneOf:\n    - properties: { customer: { $ref: CustomerCreateRequest } }\n    - properties: { customerId: { type: string } }"
+      }
+     ]
+    },
+    {
+     "title": "Parameters: edge cases",
+     "note": "locations, inheritance, serialization, ignored and odd ones",
+     "cases": [
+      {
+       "title": "No parameters",
+       "note": "An operation without parameters says so instead of showing empty sections.",
+       "dsl": "=_0 m:GET | n:/health\n=_1 h:Summary | x:Health check\n=_0 o:No parameters",
+       "source": "/health:\n  get:\n    summary: Health check"
+      },
+      {
+       "title": "Shared by the path, overridden by the operation",
+       "note": "Path-level parameters apply to every method. An operation can redefine one; the viewer shows the effective result and says where it came from.",
+       "dsl": "S_0 Path :: 1 parameter\n=_0 n:id | t:string <UUID> | P:Required | o:from the path, all methods\nS_0 Query :: 1 parameter\n=_0 n:fields | t:array[string] | o:overrides the path-level one",
+       "source": "/orders/{id}:\n  parameters:\n    - { name: id, in: path, required: true, schema: { type: string } }\n    - { name: fields, in: query, schema: { type: string } }\n  get:\n    parameters:\n      - { name: fields, in: query, schema: { type: array, items: { type: string } } }"
+      },
+      {
+       "title": "Same name, two locations",
+       "note": "A query id and a header id are different parameters; each stays in its own section.",
+       "dsl": "S_0 Query :: 1 parameter\n=_0 n:version | t:string\nS_0 Header :: 1 parameter\n=_0 n:version | t:string | P:Required",
+       "source": "- { name: version, in: query, schema: { type: string } }\n- { name: version, in: header, required: true, schema: { type: string } }"
+      },
+      {
+       "title": "Path styles",
+       "note": "label and matrix styles change how the value sits in the path; the example shows it.",
+       "dsl": "S_0 Path :: 2 parameters\n=_0 n:id | t:array[integer] | P:Required | o:/orders/.3.4.5\n=_0 n:filter | t:object | P:Required | o:/orders;color=red;size=s",
+       "source": "- { name: id, in: path, style: label, explode: false, schema: { type: array } }\n- { name: filter, in: path, style: matrix, explode: true, schema: { type: object } }"
+      },
+      {
+       "title": "Free-form query object",
+       "note": "An object with only additionalProperties sent as form, exploded: every key becomes its own query parameter.",
+       "dsl": "S_0 Query :: 1 parameter\n=_0 n:filter | t:object | o:?status=open&channel=web\n=_1 q:Any key is accepted and passed to the search engine as an exact-match filter.\n=_1 e:any key | t:string",
+       "source": "- name: filter\n  in: query\n  style: form\n  explode: true\n  schema: { type: object, additionalProperties: { type: string } }"
+      },
+      {
+       "title": "JSON in a query parameter",
+       "note": "content instead of schema: the value is a JSON document; its fields are expanded in place.",
+       "dsl": "S_0 Query :: 1 parameter\n=_0 z:▾ | n:where | l:Filter | o:sent as JSON, URL-encoded\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:ne | e:in",
+       "source": "- name: where\n  in: query\n  content:\n    application/json:\n      schema: { $ref: '#/components/schemas/Filter' }"
+      },
+      {
+       "title": "Empty value and reserved characters",
+       "note": "allowEmptyValue and allowReserved are rare; they read as short notes.",
+       "dsl": "S_0 Query :: 2 parameters\n=_0 n:draft | t:yes / no | o:may be sent empty: ?draft=\n=_0 n:redirect | t:string <URL> | o:sent as is, / ? # not encoded",
+       "source": "- { name: draft, in: query, allowEmptyValue: true, schema: { type: boolean } }\n- { name: redirect, in: query, allowReserved: true, schema: { format: uri } }"
+      },
+      {
+       "title": "Ignored headers",
+       "note": "Accept, Content-Type and Authorization parameters are ignored by OpenAPI: the media types and security decide them. Shown faded, with the reason.",
+       "dsl": "S_0 Header :: 3 parameters, 2 ignored\n=_0 N:Accept | t:string | o:ignored: set by the response media types\n=_0 N:Authorization | t:string | o:ignored: set by Access\n=_0 n:X-Request-ID | t:string <UUID>",
+       "source": "- { name: Accept, in: header, schema: { type: string } }\n- { name: Authorization, in: header, schema: { type: string } }\n- { name: X-Request-ID, in: header, schema: { format: uuid } }"
+      },
+      {
+       "title": "Parameter without a schema",
+       "note": "Nothing says what the value is: any value, with a warning pill.",
+       "dsl": "S_0 Query :: 1 parameter\n=_0 n:legacyFlag | t:any value | w:Not described",
+       "source": "- { name: legacyFlag, in: query }"
+      },
+      {
+       "title": "Path parameter not described",
+       "note": "The path mentions {region} but no parameter defines it: the viewer adds it, marked as missing.",
+       "dsl": "S_0 Path :: 2 parameters\n=_0 n:region | t:any value | P:Required | w:Not described\n=_0 n:id | t:string <UUID> | P:Required",
+       "source": "/regions/{region}/orders/{id}:\n  get:\n    parameters:\n      - { name: id, in: path, required: true, schema: { type: string } }"
+      },
+      {
+       "title": "Very long list of values",
+       "note": "Long enums show the first values and a count; opening the row lists them all.",
+       "dsl": "S_0 Query :: 1 parameter\n=_0 z:▸ | n:action | t:string | P:Required\n=_1 h:Allowed | e:addItems | e:changePlan | e:removeItems | e:applyDiscounts | e:overridePrices | e:declineDiscounts | o:+ 18 more",
+       "source": "- name: action\n  in: query\n  required: true\n  schema:\n    enum: [addItems, changePlan, removeItems, … 24 values]"
+      },
+      {
+       "title": "Deprecated and required, with examples",
+       "note": "",
+       "dsl": "S_0 Header :: 1 parameter\n=_0 N:X-Version | t:string | P:Required | w:Deprecated\n=_1 q:Use the version query parameter instead.\n=_1 h:Examples | c:\"2\" | c:\"3\"",
+       "source": "- name: X-Version\n  in: header\n  required: true\n  deprecated: true\n  examples: { v2: { value: \"2\" }, v3: { value: \"3\" } }"
+      },
+      {
+       "title": "Cookies",
+       "note": "Several cookies read like any other parameters; a long description opens with Show more.",
+       "dsl": "S_0 Cookie :: 2 parameters\n=_0 n:ROUTE-ID | t:string\n=_1 q:Routing identifier used by the load balancer in front of the service. The value is issued by the gateway on the first call and must be returned unchanged on every next call of the same session, otherwise the request may land on another node and lose its draft state.\n=_0 n:locale | t:string | o:e.g. en-GB",
+       "source": "- { name: ROUTE-ID, in: cookie, schema: { type: string }, description: … }\n- { name: locale, in: cookie, schema: { type: string } }"
+      }
+     ]
+    },
+    {
+     "title": "Content: edge cases",
+     "note": "request and response bodies that are not plain JSON objects",
+     "cases": [
+      {
+       "title": "No body at all",
+       "note": "A response without content and a request without requestBody both say No body.",
+       "dsl": "S_0 204 No Content :: Deleted\n=_0 o:No body\nS_0 202 Accepted :: Queued\n=_0 z:▾ | t:Headers\n=_1 n:Location | t:string <URL> | P:Always sent\n=_0 o:No body",
+       "source": "'204': { description: Deleted }\n'202':\n  description: Queued\n  headers: { Location: { required: true, schema: { format: uri } } }"
+      },
+      {
+       "title": "Media type without a schema",
+       "note": "The type is known, the shape is not.",
+       "dsl": "S_0 200 OK :: Report\n=_0 t:Body | c:application/pdf | t:any content of this type",
+       "source": "'200':\n  content:\n    application/pdf: {}"
+      },
+      {
+       "title": "Wildcards",
+       "note": "Wildcard media types read in words.",
+       "dsl": "S_0 Request body :: required\n=_0 t:Body | c:image/* | t:any image | o:file\nS_0 200 OK\n=_0 t:Body | c:*/* | t:any type | o:any value",
+       "source": "requestBody:\n  content:\n    image/*: { schema: { type: string, format: binary } }\nresponses:\n  '200': { content: { '*/*': { schema: {} } } }"
+      },
+      {
+       "title": "Vendor JSON and media type parameters",
+       "note": "application/vnd.api+json is JSON; charset and version parameters become details.",
+       "dsl": "S_0 200 OK\n=_0 z:▾ | t:Body | c:application/vnd.api+json | l:Document\n=_1 h:Media type | x:JSON · version 2 · UTF-8\n=_1 n:data | t:array[Resource] | P:Required",
+       "source": "'200':\n  content:\n    'application/vnd.api+json; version=2; charset=utf-8':\n      schema: { $ref: Document }"
+      },
+      {
+       "title": "Top-level list, text and number",
+       "note": "A body does not have to be an object.",
+       "dsl": "S_0 200 OK :: application/json\n=_0 t:Body | t:array[Order] | h:Size | x:up to 100 items\nS_0 200 OK :: text/plain\n=_0 t:Body | t:string | h:Example | c:OK\nS_0 200 OK :: application/json\n=_0 t:Body | t:integer <64-bit> | o:the count",
+       "source": "application/json: { schema: { type: array, maxItems: 100, items: { $ref: Order } } }\ntext/plain:       { schema: { type: string }, example: OK }\napplication/json: { schema: { type: integer, format: int64 } }"
+      },
+      {
+       "title": "Raw bytes",
+       "note": "octet-stream is a file; a size limit from an extension is shown when present.",
+       "dsl": "S_0 Request body :: application/octet-stream · required\n=_0 t:Body | t:file | h:Size | x:up to 10 MB | o:x-max-size",
+       "source": "requestBody:\n  required: true\n  content:\n    application/octet-stream:\n      schema: { type: string, format: binary }\n      x-max-size: 10MB"
+      },
+      {
+       "title": "Multipart with several files and JSON",
+       "note": "Each part is a field; lists of files, part content types and part headers are details.",
+       "dsl": "S_0 Request body :: multipart form · required\n=_0 n:documents | t:array[file] | P:Required\n=_1 h:Accepts | c:application/pdf | c:image/png\n=_0 z:▾ | n:metadata | l:UploadMeta | o:sent as JSON part\n=_1 n:title | t:string | P:Required\n=_0 n:checksum | t:string | o:part header X-Checksum",
+       "source": "multipart/form-data:\n  schema:\n    properties:\n      documents: { type: array, items: { type: string, format: binary } }\n      metadata:  { $ref: UploadMeta }\n      checksum:  { type: string }\n  encoding:\n    documents: { contentType: 'application/pdf, image/png' }\n    metadata:  { contentType: application/json }\n    checksum:  { headers: { X-Checksum: … } }"
+      },
+      {
+       "title": "Form with a nested object",
+       "note": "URL-encoded forms write nested fields the way the encoding says.",
+       "dsl": "S_0 Request body :: URL-encoded form\n=_0 z:▾ | n:address | t:object | o:address[city]=Berlin\n=_1 n:city | t:string\n=_1 n:zip | t:string",
+       "source": "application/x-www-form-urlencoded:\n  schema: { properties: { address: { properties: { city: …, zip: … } } } }\n  encoding: { address: { style: deepObject, explode: true } }"
+      },
+      {
+       "title": "XML names, attributes and wrapped lists",
+       "note": "XML-only facts are details on the fields: element name, attribute, wrapped list.",
+       "dsl": "S_0 200 OK :: application/xml\n=_0 z:▾ | t:Body | l:Pet | o:element <animal>\n=_1 n:id | t:integer | o:attribute\n=_1 n:tags | t:array[string] | o:wrapped: <tags><tag/></tags>",
+       "source": "Pet:\n  xml: { name: animal }\n  properties:\n    id:   { type: integer, xml: { attribute: true } }\n    tags: { type: array, xml: { wrapped: true }, items: { xml: { name: tag } } }"
+      },
+      {
+       "title": "Streams",
+       "note": "Event streams and newline-delimited JSON say \"a stream of\".",
+       "dsl": "S_0 200 OK :: text/event-stream\n=_0 z:▾ | t:Body | t:a stream of | l:OrderEvent\n=_1 n:event | t:string | P:Required\nS_0 200 OK :: application/x-ndjson\n=_0 t:Body | t:a stream of | l:UsageRecord | o:one JSON per line",
+       "source": "text/event-stream:    { schema: { $ref: OrderEvent } }\napplication/x-ndjson: { schema: { $ref: UsageRecord } }"
+      },
+      {
+       "title": "Example only, no schema",
+       "note": "Only an example is given: it is shown, with a note that the shape is not described.",
+       "dsl": "S_0 200 OK :: application/json\n=_0 t:Body | t:any value | w:Not described | o:example below",
+       "source": "'200':\n  content:\n    application/json:\n      example: { \"status\": \"ok\", \"items\": [] }"
+      },
+      {
+       "title": "Several media types, different shapes",
+       "note": "When media types differ, the body becomes segments, one per media type.",
+       "dsl": "S_0 200 OK\nT_0 *application/json | text/csv | application/pdf\n[ 0\n=_0 t:Body | t:array[Charge]\n]\n[ 1\n=_0 t:Body | t:string\n]\n[ 2\n=_0 t:Body | t:file\n]",
+       "source": "'200':\n  content:\n    application/json: { schema: { type: array, items: { $ref: Charge } } }\n    text/csv:         { schema: { type: string } }\n    application/pdf:  { schema: { type: string, format: binary } }"
+      },
+      {
+       "title": "Empty object and closed object",
+       "note": "An empty schema means any JSON; an object that allows nothing says so.",
+       "dsl": "S_0 Request body :: application/json\n=_0 t:Body | t:any JSON object\nS_0 200 OK :: application/json\n=_0 t:Body | t:empty object | o:no keys allowed",
+       "source": "requestBody: { content: { application/json: { schema: { type: object } } } }\n'200': { content: { application/json: { schema: { type: object, additionalProperties: false } } } }"
+      },
+      {
+       "title": "Responses as segments",
+       "note": "Responses use the same strip; the default segment is the success response.",
+       "dsl": "S_0 200 OK :: Order found\n=_0 z:▸ | t:Body | c:application/json | l:Order | o:42 fields\nS_0 400 Bad Request :: The request is not valid\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem\nS_0 404 Not Found :: No order with this id\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem\nS_0 4XX Any client error :: Any other client error\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem\nS_0 Any other status :: Unexpected error\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem",
+       "source": "responses:\n  '200': …\n  '400': …\n  '404': …\n  '4XX': …\n  default: …"
+      }
+     ]
+    },
+    {
+     "title": "Invalid documents: errors and warnings",
+     "note": "what the viewer shows when the document is wrong; red stops a client, amber is suspicious",
+     "cases": [
+      {
+       "title": "Problems at the top",
+       "note": "The operation line counts what is wrong below, at its right end; each problem sits on its own line.",
+       "dsl": "=_0 m:GET | n:/pets\n=_1 h:Summary | x:List pets\n=_0 n:owner | X:Broken reference | c:#/components/schemas/Ownr\n=_0 n:limit | t:number\n=_1 h:Default | c:\"10\" | X:A string, expected a number\n=_0 n:sort | t:string | X:Unknown type\n=_0 n:phone | t:string <phone-number> | Y:Unknown format",
+       "source": "# found while reading the document:\n# 3 errors, 1 warning"
+      },
+      {
+       "title": "Broken reference",
+       "note": "The target does not exist. The line keeps the field name and shows the path it points to, with the closest match.",
+       "dsl": "=_0 n:owner | X:Broken reference | c:#/components/schemas/Ownr\n=_1 q:No schema named Ownr. Did you mean Owner?",
+       "source": "owner:\n  $ref: '#/components/schemas/Ownr'"
+      },
+      {
+       "title": "allOf with a member that cannot be resolved",
+       "note": "The only time an allOf stays visible: the fields of the members that resolved are merged as usual, and the broken member is named with its path.",
+       "dsl": "=_0 z:▾ | n:order | l:Order | X:1 member not merged\n=_1 n:id | t:string <UUID> | P:Required | o:from OrderSummary\n=_1 n:status | t:string | o:from OrderSummary\n=_1 h:Not merged | c:#/components/schemas/Auditable | X:Broken reference\n=_2 q:Fields from this member are unknown; the fields above come from the members that resolved.",
+       "source": "Order:\n  allOf:\n    - $ref: '#/components/schemas/OrderSummary'\n    - $ref: '#/components/schemas/Auditable'   # no such schema"
+      },
+      {
+       "title": "Reference to a file that cannot be read",
+       "note": "An external file that is missing or unreachable. Fields behind it are unknown.",
+       "dsl": "=_0 n:address | X:File not found | c:./common/address.yaml#/Address",
+       "source": "address:\n  $ref: './common/address.yaml#/Address'"
+      },
+      {
+       "title": "Default of the wrong type",
+       "note": "The type says number, the default is a string. The string keeps its quotes because it looks like a number.",
+       "dsl": "=_0 n:limit | t:number\n=_1 h:Default | c:\"10\" | X:A string, expected a number\n=_0 n:ratio | t:integer\n=_1 h:Default | c:2.5 | X:Not a whole number",
+       "source": "limit:\n  type: number\n  default: \"10\"\nratio:\n  type: integer\n  default: 2.5"
+      },
+      {
+       "title": "Default that is not allowed",
+       "note": "The default is not one of the allowed values.",
+       "dsl": "=_0 n:sort | t:string\n=_1 h:Allowed | e:asc | e:desc\n=_1 h:Default | c:ascending | X:Not one of the allowed values",
+       "source": "sort:\n  type: string\n  enum: [asc, desc]\n  default: ascending"
+      },
+      {
+       "title": "Example that does not match",
+       "note": "Examples are documentation only, so a mismatch is a warning.",
+       "dsl": "=_0 n:code | t:string\n=_1 h:Pattern | c:^[A-Z]{3}$\n=_1 h:Example | c:usd | Y:Does not match the pattern",
+       "source": "code:\n  type: string\n  pattern: '^[A-Z]{3}$'\n  example: usd"
+      },
+      {
+       "title": "Attribute of the wrong type",
+       "note": "A limit written as text instead of a number. The viewer shows what was written and does not apply it.",
+       "dsl": "=_0 n:name | t:string\n=_1 h:Length | e:≤ \"20\" | X:maxLength must be a number",
+       "source": "name:\n  type: string\n  maxLength: \"20\""
+      },
+      {
+       "title": "Limits that contradict each other",
+       "note": "No value can pass: the lower bound is above the upper one.",
+       "dsl": "=_0 n:quantity | t:integer\n=_1 h:Range | e:≥ 100 | e:≤ 10 | X:Minimum is greater than maximum\n=_0 n:nickname | t:string\n=_1 h:Length | e:≥ -1 | X:Must be 0 or more",
+       "source": "quantity:\n  type: integer\n  minimum: 100\n  maximum: 10\nnickname:\n  type: string\n  minLength: -1"
+      },
+      {
+       "title": "Invalid pattern",
+       "note": "The regular expression does not compile, so the viewer cannot say what it accepts.",
+       "dsl": "=_0 n:zip | t:string\n=_1 h:Pattern | c:^[0-9{5}$ | X:Invalid regular expression",
+       "source": "zip:\n  type: string\n  pattern: '^[0-9{5}$'"
+      },
+      {
+       "title": "Required field with no schema",
+       "note": "A name listed in required that is not among the properties. It is shown as a field with nothing known about it.",
+       "dsl": "=_0 z:▾ | n:customer | t:object\n=_1 n:email | t:string | P:Required\n=_1 n:phone | X:Required, but not described | P:Required",
+       "source": "customer:\n  type: object\n  required: [email, phone]\n  properties:\n    email: { type: string }"
+      },
+      {
+       "title": "Misspelled keyword",
+       "note": "An unknown keyword is ignored by tools. The viewer names it and suggests the keyword it probably means.",
+       "dsl": "=_0 z:▾ | n:pet | t:object\n=_1 n:name | t:string\n=_1 h:Ignored | c:requried | Y:Unknown keyword, did you mean required?",
+       "source": "pet:\n  type: object\n  requried: [name]\n  properties:\n    name: { type: string }"
+      },
+      {
+       "title": "Unknown format and missing items",
+       "note": "An unknown format is a warning: the value is still a string. A list without an item schema is an error.",
+       "dsl": "=_0 n:phone | t:string <phone-number> | Y:Unknown format\n=_0 n:tags | t:array[any value] | X:items is missing",
+       "source": "phone:\n  type: string\n  format: phone-number\ntags:\n  type: array"
+      },
+      {
+       "title": "Read-only and write-only at once",
+       "note": "The field can be neither sent nor received.",
+       "dsl": "=_0 n:secret | t:string | i:Response only | i:Request only | X:Cannot be both",
+       "source": "secret:\n  type: string\n  readOnly: true\n  writeOnly: true"
+      },
+      {
+       "title": "Discriminator pointing nowhere",
+       "note": "One mapping value names a schema that does not exist; that segment has no fields.",
+       "dsl": "=_0 z:▾ | n:pet | t:one of\n=_1 V:Dog | v:Cat | v:Bird\n=_1 h:Chosen by | n:petType | o:bird → | c:#/components/schemas/Bird | X:Reference not found\n[ 0\n=_1 n:petType | t:string | P:Required\n=_1 n:breed | t:string\n]\n[ 1\n=_1 n:petType | t:string | P:Required\n=_1 n:indoor | t:yes / no\n]",
+       "source": "pet:\n  oneOf: [ $ref: Dog, $ref: Cat ]\n  discriminator:\n    propertyName: petType\n    mapping:\n      bird: '#/components/schemas/Bird'"
+      },
+      {
+       "title": "Parameters that do not match the path",
+       "note": "A path parameter that is not in the path, and a path segment with no parameter.",
+       "dsl": "S_0 Path :: 2 parameters\n=_0 n:id | t:string | P:Required | X:Not in the path /pets/{petId}\n=_0 n:petId | X:In the path, but not described | P:Required",
+       "source": "/pets/{petId}:\n  get:\n    parameters:\n      - { name: id, in: path, required: true }"
+      },
+      {
+       "title": "Duplicate operation id",
+       "note": "Two operations share an id; generated clients would clash.",
+       "dsl": "=_0 m:GET | n:/pets/{petId}\n=_1 h:Summary | x:Get a pet\n=_1 h:Operation | c:getPet | X:Also used by GET /pets/{id}",
+       "source": "/pets/{petId}:\n  get: { operationId: getPet }\n/pets/{id}:\n  get: { operationId: getPet }"
+      },
+      {
+       "title": "Document that cannot be read",
+       "note": "Nothing past the error is shown. The line says where reading stopped.",
+       "dsl": "=_0 X:The document could not be read | o:line 42, column 7: bad indentation of a mapping entry",
+       "source": "paths:\n  /pets:\n    get:\n     summary: List pets   # line 42"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "Choices: markers in both layouts",
+     "note": "oneOf and anyOf as segments and as a tree; allOf is always merged",
+     "cases": [
+      {
+       "title": "Variant added, segments",
+       "note": "The new segment is marked +. The picked segment with changes shows its count.",
+       "dsl": "~n0 n:payment | t:one of | -t:2 | +t:3\nT_1 *!b2 Card | Bank transfer | +Wallet\n[ 0\n=_1 n:cardNumber | t:string | P:Required\n~b1 n:cvc | t:string | +P:Required\n+b1 n:holder | t:string | P:Required\n]\n[ 1\n=_1 n:iban | t:string | P:Required\n]\n[ 2\n+_1 n:walletId | t:string | P:Required\n]",
+       "source": ""
+      },
+      {
+       "title": "Variant added, tree",
+       "note": "The same change: the new branch is an added row with its fields faded under it.",
+       "dsl": "~n0 n:payment | t:one of | -t:2 | +t:3\n~b1 z:▾ | h:Variant | V:Card | t:object\n~b2 n:cvc | t:string | +P:Required\n+b2 n:holder | t:string | P:Required\n=_1 z:▸ | h:Variant | V:Bank transfer | t:object\n+n1 z:▾ | h:Variant | V:Wallet | t:object\n+_2 n:walletId | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Variant removed, segments",
+       "note": "A removed segment is struck through and marked −; its fields show as removed when picked.",
+       "dsl": "~b0 n:payment | t:one of | -t:3 | +t:2\nT_1 Card | Bank transfer | *-Cheque\n[ 0\n=_1 n:cardNumber | t:string | P:Required\n=_1 n:expiry | t:string | P:Required\n]\n[ 1\n=_1 n:iban | t:string | P:Required\n]\n[ 2\n-_1 n:chequeNumber | t:string | P:Required\n-_1 n:bank | t:string\n]",
+       "source": ""
+      },
+      {
+       "title": "Many variants, only one changed",
+       "note": "The strip shows which segment to open; in Changes it opens on the first changed one.",
+       "dsl": "=_0 t:Body | t:one of\nT_0 +AddItemsRequest | +ApplyDiscountsRequest | *!b24 BatchRequest | +TransferRequest | +SplitPayment | +UpdateItems\n[ 0\n+_0 n:orderItems | t:array[OrderItem] | P:Required\n]\n[ 1\n+_0 n:discountItems | t:array[DiscountItem] | P:Required\n]\n[ 2\n~b0 n:discountItems | t:array[BatchDiscountItem] | +P:Required\n]\n[ 3\n+_0 n:newOwnerId | t:string <UUID> | P:Required\n]\n[ 4\n+_0 n:paymentAccountIds | t:array[string] | P:Required\n]\n[ 5\n+_0 n:orderItemUpdates | t:array[OrderItemUpdate] | P:Required\n]",
+       "source": ""
+      },
+      {
+       "title": "Change inside an allOf member",
+       "note": "allOf is always merged: a change in one member is a normal field change; \"from\" says which member.",
+       "dsl": "=_0 z:▾ | n:order | l:Order\n~n1 n:salesChannel | t:string | o:from OrderSummary | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "allOf member added",
+       "note": "The fields the new member brings are added rows, marked with the member they came from.",
+       "dsl": "=_0 z:▾ | n:order | l:Order\n+n1 n:auditTrail | t:array[AuditRecord] | o:from Auditable",
+       "source": ""
+      },
+      {
+       "title": "exactly one becomes at least one",
+       "note": "The combination word changes; segments stay and have no markers if the variants did not change.",
+       "dsl": "~r0 n:contact | -t:one of | +t:any of\nT_1 *Email | Phone\n[ 0\n=_1 n:email | t:string <email address> | P:Required\n]\n[ 1\n=_1 n:phone | t:string | P:Required\n]",
+       "source": ""
+      },
+      {
+       "title": "Discriminator value changed",
+       "note": "The label of a segment changes with it, shown as a rename on the \"Chosen by\" row.",
+       "dsl": "=_0 n:event | t:one of\n=_1 h:Chosen by | n:type\n>b1 h:Value | -c:created | +c:order.created | o:Variant 1\nT_1 *!b1 type = \"order.created\" | type = \"order.updated\"\n[ 0\n=_1 n:type | t:string | P:Required\n=_2 h:Always | c:order.created\n]\n[ 1\n=_1 n:type | t:string | P:Required\n=_2 h:Always | c:order.updated\n]",
+       "source": ""
+      },
+      {
+       "title": "Variants reordered",
+       "note": "Variants are matched by shape, not position: a reorder is not a change.",
+       "dsl": "=_0 n:payment | t:one of\nT_1 *Card | Wallet | Bank transfer\n=_1 o:no changes, order of variants is not significant\n[ 0\n=_1 n:cardNumber | t:string | P:Required\n=_1 n:expiry | t:string | P:Required\n]\n[ 1\n=_1 n:walletId | t:string | P:Required\n]\n[ 2\n=_1 n:iban | t:string | P:Required\n]",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Parameters: edge cases",
+     "note": "big-looking edits with no effect, small ones that break",
+     "cases": [
+      {
+       "title": "Moved from the path to the operation",
+       "note": "The effective parameter is the same: no change is reported.",
+       "dsl": "S_0 Path :: 1 parameter\n=_0 n:id | t:string <UUID> | P:Required | o:now defined on the operation, was on the path",
+       "source": ""
+      },
+      {
+       "title": "Operation override added",
+       "note": "The operation now redefines a path-level parameter; the effective type changes.",
+       "dsl": "S_0 Query\n~b0 n:fields | -t:string | +t:array[string] | +o:overrides the path-level one",
+       "source": ""
+      },
+      {
+       "title": "Serialization changed",
+       "note": "Style and explode are compared by the URL they produce.",
+       "dsl": "S_0 Query\n=_0 n:status | t:array[string]\n~b1 h:Sent as | -c:?status=open,paid | +c:?status=open&status=paid",
+       "source": ""
+      },
+      {
+       "title": "Schema becomes JSON content",
+       "note": "The parameter now carries a JSON document.",
+       "dsl": "S_0 Query\n~b0 n:where | -t:string | +l:Filter | +o:sent as JSON\n+_1 n:field | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Ignored header added",
+       "note": "Adding an Accept or Authorization parameter has no effect and is shown as an annotation.",
+       "dsl": "S_0 Header\n+a0 N:Accept | t:string | o:ignored: set by the response media types",
+       "source": ""
+      },
+      {
+       "title": "Values added to a long list",
+       "note": "Only the changed values are listed; the rest are counted.",
+       "dsl": "S_0 Query\n=_0 n:action | t:string | P:Required\n~b1 h:Allowed | -e:addBundleItems | -e:changeAttributes | +e:moveDiscount | o:+ 21 unchanged",
+       "source": ""
+      },
+      {
+       "title": "Empty value no longer allowed",
+       "note": "",
+       "dsl": "S_0 Query\n~b0 n:draft | t:yes / no | -o:may be sent empty",
+       "source": ""
+      },
+      {
+       "title": "Path template renamed",
+       "note": "Same position, new variable name: path and parameter rename together.",
+       "dsl": ">n0 m:GET | -n:/orders/{id} | +n:/orders/{orderId}\nS_0 Path\n>n0 -n:id | +n:orderId | t:string <UUID> | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Not described becomes described",
+       "note": "A parameter that was only in the path template now has a schema.",
+       "dsl": "S_0 Path\n~n0 n:region | -t:any value | +t:string | P:Required | -w:Not described\n+n1 h:Allowed | e:eu | e:us",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Content: edge cases",
+     "note": "media types, wildcards, shapes, XML, streams, examples",
+     "cases": [
+      {
+       "title": "Media type parameter changed",
+       "note": "charset or version on the same media type: annotation, unless the version changes the schema.",
+       "dsl": "S_0 200 OK\n~a0 t:Body | c:application/json | -x:charset=iso-8859-1 | +x:charset=utf-8",
+       "source": ""
+      },
+      {
+       "title": "Wildcard narrowed",
+       "note": "*/* becomes application/json: clients sending other types now fail.",
+       "dsl": "S_0 Request body\n~b0 t:Body | -c:*/* | +c:application/json | -t:any type | +l:Order",
+       "source": ""
+      },
+      {
+       "title": "Body becomes a list",
+       "note": "The top-level shape changes; the item fields are compared in place.",
+       "dsl": "S_0 200 OK :: application/json\n~b0 t:Body | +t:array[Order]\n._1 12 fields",
+       "source": ""
+      },
+      {
+       "title": "Schema removed, media type kept",
+       "note": "Clients lose the description of the shape.",
+       "dsl": "S_0 200 OK\n~r0 t:Body | c:application/pdf | -t:file | +t:any content of this type",
+       "source": ""
+      },
+      {
+       "title": "Media type segments with markers",
+       "note": "When a response has several media types, its segments carry markers like variants.",
+       "dsl": "S_0 200 OK\nT_0 *!r3 application/json | -text/xml | +text/csv\n[ 0\n~r0 n:amount | -t:number | +t:string\n]\n[ 1\n-_0 n:amount | t:number\n]\n[ 2\n+_0 t:Body | t:string\n]",
+       "source": ""
+      },
+      {
+       "title": "XML name changed",
+       "note": "JSON clients do not notice; XML clients do.",
+       "dsl": "S_0 200 OK :: application/xml\n~b0 t:Body | l:Pet | o:element | -o:<pet> | +o:<animal>\n~b1 n:tags | t:array[string] | -o:not wrapped | +o:wrapped: <tags><tag/></tags>",
+       "source": ""
+      },
+      {
+       "title": "Multipart part type changed",
+       "note": "",
+       "dsl": "S_0 Request body :: multipart form\n=_0 n:photo | t:file | P:Required\n~b1 h:Accepts | c:image/png | -c:image/gif | +c:image/webp",
+       "source": ""
+      },
+      {
+       "title": "Stream format changed",
+       "note": "",
+       "dsl": "S_0 200 OK\n~b0 t:Body | -c:application/x-ndjson | +c:text/event-stream | t:a stream of | l:UsageRecord",
+       "source": ""
+      },
+      {
+       "title": "Only the example changed",
+       "note": "Examples are annotations; the change shows in the example panel and as one row.",
+       "dsl": "S_0 200 OK :: application/json\n~a0 z:example | h:Example | -c:{\"status\":\"ok\"} | +c:{\"status\":\"ok\",\"items\":[]}",
+       "source": ""
+      },
+      {
+       "title": "Responses as segments, with markers",
+       "note": "The same strip for responses: changed, added and removed statuses at a glance.",
+       "dsl": "S_0 200 OK :: Order found\n=_0 z:▾ | t:Body | c:application/json | l:Order\n~b1 n:description | -t:string | +t:any value\nS_0 400 Bad Request :: The request is not valid\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem\nS_0 404 Not Found :: No order with this id\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem\nS-0 202 Accepted :: Queued for processing\n-_0 o:No body\nS+0 503 Service Unavailable :: Try again later\n+_0 o:No body\nS+0 504 Gateway Timeout :: The upstream did not answer in time\n+_0 o:No body",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Invalid documents: errors in one version",
+     "note": "errors that appear, disappear or stay; a new error is a change, an old one is not",
+     "cases": [
+      {
+       "title": "Reference breaks in the new version",
+       "note": "The field loses its schema: breaking, and the new side shows the broken path.",
+       "dsl": "~b0 n:owner | -t:object | -l:Owner | +X:Broken reference | +c:#/components/schemas/Ownr",
+       "source": ""
+      },
+      {
+       "title": "allOf member stops resolving",
+       "note": "Its fields disappear from the merged object, and the member is named as not merged: breaking.",
+       "dsl": "~b0 z:▾ | n:order | l:Order | +X:1 member not merged\n=_1 n:id | t:string <UUID> | P:Required | o:from OrderSummary\n-b1 n:auditTrail | t:array[AuditRecord] | o:from Auditable\n+_1 h:Not merged | c:#/components/schemas/Auditable | X:Broken reference",
+       "source": ""
+      },
+      {
+       "title": "Error fixed in the new version",
+       "note": "The default now matches the type. The old error is shown struck on the old side only.",
+       "dsl": "=_0 n:limit | t:number\n~n1 h:Default | -c:\"10\" | -X:A string, expected a number | +c:10",
+       "source": ""
+      },
+      {
+       "title": "Error in both versions",
+       "note": "An error that did not change is not a change: no mark, but it still shows.",
+       "dsl": "=_0 n:zip | t:string\n=_1 h:Pattern | c:^[0-9{5}$ | X:Invalid regular expression",
+       "source": ""
+      },
+      {
+       "title": "Limits become contradictory",
+       "note": "The new maximum is below the minimum: no value passes any more.",
+       "dsl": "=_0 n:quantity | t:integer\n~b1 h:Range | e:≥ 1 | -e:≤ 100 | +e:≤ 0 | +X:Minimum is greater than maximum",
+       "source": ""
+      },
+      {
+       "title": "Allowed values change, the default does not",
+       "note": "desc is renamed to descending; the unchanged default is now invalid. The default line is marked because a new error appeared on it.",
+       "dsl": "=_0 n:sort | t:string\n~r1 h:Allowed | e:asc | -e:desc | +e:descending\n~u1 h:Default | c:desc | +X:Not one of the allowed values",
+       "source": ""
+      },
+      {
+       "title": "Warning appears",
+       "note": "A new example that does not match the pattern: a warning, not a breaking change.",
+       "dsl": "=_0 n:code | t:string\n=_1 h:Pattern | c:^[A-Z]{3}$\n~a1 h:Example | -c:USD | +c:usd | +Y:Does not match the pattern",
+       "source": ""
+      },
+      {
+       "title": "New version cannot be read",
+       "note": "Nothing to compare after the error; the old side is shown as it was.",
+       "dsl": "~b0 m:GET | n:/pets | +X:The document could not be read | +o:line 42, column 7\n~b1 h:Summary | -x:List pets",
+       "source": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

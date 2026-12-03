@@ -1,0 +1,67 @@
+{
+ "family": "protobuf",
+ "version": "proto3",
+ "name": "problems",
+ "title": "Problems in the document",
+ "notes": "proto3 with mistakes protoc rejects: an enum whose first value is not zero, a duplicate field number, a field that reuses a reserved number, an option without a definition and a field number in the implementation range 19000 to 19999. The converter keeps the document and reports issues; the stories show what the viewer does with them.",
+ "covers": [
+  "enum zero value rule",
+  "duplicate number",
+  "reserved conflict",
+  "unknown option",
+  "reserved implementation range",
+  "problems"
+ ],
+ "labels": null,
+ "entries": 3,
+ "docs": [
+  {
+   "title": "FILE broken.proto",
+   "note": "broken.v1",
+   "dsl": "=_0 l:broken.proto | t:proto3 | c:broken.v1",
+   "source": "// A document with mistakes protoc rejects; the viewer should show them as problems.\nsyntax = \"proto3\";\n\npackage broken.v1;\n\nenum Color {\n  // proto3: the first value must be zero.\n  RED = 1;\n  GREEN = 2;\n}\n\nmessage Paint {\n  string name = 1;\n  // Same number twice.\n  string code = 1;\n  // Number taken from the reserved list.\n  int32 shade = 5;\n  // Unknown option.\n  string label = 6 [(not_defined) = true];\n  // Field number in the range reserved for the protobuf implementation.\n  string internal = 19500;\n  reserved 5;\n}",
+   "stack": [
+    {
+     "id": "messages:broken.v1.Paint",
+     "kind": "messages",
+     "title": "Paint",
+     "subtitle": "broken.v1.Paint",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5"
+    },
+    {
+     "id": "enums:broken.v1.Color",
+     "kind": "enums",
+     "title": "Color",
+     "subtitle": "broken.v1.Color",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Color | t:enum\n=_1 o:1 | e:RED | X:The first value of open enum broken.v1.Color must be zero (RED = 1)\n=_2 q:proto3: the first value must be zero.\n=_1 o:2 | e:GREEN"
+    }
+   ]
+  },
+  {
+   "title": "MSG Paint",
+   "note": "broken.v1.Paint",
+   "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5",
+   "source": "message Paint {\n  string name = 1;\n  // Same number twice.\n  string code = 1;\n  // Number taken from the reserved list.\n  int32 shade = 5;\n  // Unknown option.\n  string label = 6 [(not_defined) = true];\n  // Field number in the range reserved for the protobuf implementation.\n  string internal = 19500;\n  reserved 5;\n}"
+  },
+  {
+   "title": "ENUM Color",
+   "note": "broken.v1.Color",
+   "dsl": "=_0 l:Color | t:enum\n=_1 o:1 | e:RED | X:The first value of open enum broken.v1.Color must be zero (RED = 1)\n=_2 q:proto3: the first value must be zero.\n=_1 o:2 | e:GREEN",
+   "source": "enum Color {\n  // proto3: the first value must be zero.\n  RED = 1;\n  GREEN = 2;\n}"
+  }
+ ],
+ "changes": [],
+ "format": "Protobuf"
+}

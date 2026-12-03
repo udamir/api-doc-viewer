@@ -1,0 +1,172 @@
+asyncapi: 3.0.0
+info:
+  title: Orders
+  version: 1.0.0
+servers:
+  production:
+    host: broker.example.com:9092
+    protocol: kafka
+    security:
+      - $ref: '#/components/securitySchemes/plain'
+channels:
+  orderCreated:
+    address: orders/{region}/created
+    parameters:
+      region:
+        enum: [eu, us]
+    messages:
+      OrderCreated:
+        $ref: '#/components/messages/OrderCreated'
+    bindings:
+      kafka:
+        topic: orders.created
+        partitions: 12
+  orderShipped:
+    address: orders/{region}/shipped
+    parameters:
+      region:
+        enum: [eu, us]
+    messages:
+      OrderShipped:
+        $ref: '#/components/messages/OrderShipped'
+  orderEvents:
+    address: orders/events
+    messages:
+      OrderCreated:
+        $ref: '#/components/messages/OrderCreated'
+      OrderChanged:
+        $ref: '#/components/messages/OrderChanged'
+      OrderCancelled:
+        $ref: '#/components/messages/OrderCancelled'
+  shipRequests:
+    address: shipping.requests
+    messages:
+      ShipOrder:
+        $ref: '#/components/messages/ShipOrder'
+  shipReplies:
+    address: shipping.replies
+    messages:
+      ShipmentConfirmed:
+        $ref: '#/components/messages/ShipmentConfirmed'
+  archive:
+    address: orders/archive
+    messages:
+      ArchiveOrder:
+        payload:
+          type: object
+          properties:
+            orderId:
+              type: string
+operations:
+  onOrderCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/orderCreated'
+    summary: Order created
+    tags:
+      - name: orders
+    messages:
+      - $ref: '#/channels/orderCreated/messages/OrderCreated'
+  orderShipped:
+    action: send
+    channel:
+      $ref: '#/channels/orderShipped'
+    summary: Order shipped
+  onOrderEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/orderEvents'
+    summary: Any order event
+    messages:
+      - $ref: '#/channels/orderEvents/messages/OrderCreated'
+      - $ref: '#/channels/orderEvents/messages/OrderChanged'
+      - $ref: '#/channels/orderEvents/messages/OrderCancelled'
+  shipOrder:
+    action: send
+    channel:
+      $ref: '#/channels/shipRequests'
+    summary: Ship an order
+  archiveOrder:
+    action: send
+    channel:
+      $ref: '#/channels/archive'
+    summary: Archive an order
+components:
+  messages:
+    OrderCreated:
+      name: OrderCreated
+      contentType: application/json
+      correlationId:
+        location: $message.header#/correlationId
+      headers:
+        type: object
+        properties:
+          traceId:
+            type: string
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderShipped:
+      name: OrderShipped
+      payload:
+        type: object
+        properties:
+          orderId:
+            type: string
+          warehouseId:
+            type: string
+    OrderChanged:
+      name: OrderChanged
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderCancelled:
+      name: OrderCancelled
+      payload:
+        type: object
+        properties:
+          orderId:
+            type: string
+    ShipOrder:
+      name: ShipOrder
+      payload:
+        type: object
+        required: [orderId]
+        properties:
+          orderId:
+            type: string
+    ShipmentConfirmed:
+      name: ShipmentConfirmed
+      payload:
+        type: object
+        properties:
+          orderId:
+            type: string
+          trackingId:
+            type: string
+    OrderAvro:
+      name: OrderAvro
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          type: record
+          name: Order
+          namespace: com.shop
+          fields:
+            - { name: orderId, type: string }
+            - { name: total, type: float }
+  schemas:
+    Order:
+      type: object
+      required: [orderId]
+      properties:
+        orderId:
+          type: string
+        legacyId:
+          type: integer
+        total:
+          type: number
+        status:
+          type: string
+          enum: [open, paid]
+  securitySchemes:
+    plain:
+      type: plain

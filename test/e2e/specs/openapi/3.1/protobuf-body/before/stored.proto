@@ -1,0 +1,9 @@
+syntax = "proto3";
+package sensors;
+
+// A reading as it was stored.
+message Stored {
+  string id = 1;
+  // When the reading was stored, in seconds since the epoch.
+  int32 stored_at = 2;
+}

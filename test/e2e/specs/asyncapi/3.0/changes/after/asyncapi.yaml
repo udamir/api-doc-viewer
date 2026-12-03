@@ -1,0 +1,199 @@
+asyncapi: 3.0.0
+info:
+  title: Orders
+  version: 2.0.0
+servers:
+  production:
+    host: events.example.com:9093
+    protocol: kafka-secure
+    security:
+      - $ref: '#/components/securitySchemes/scram'
+channels:
+  orderCreated:
+    address: shop/{region}/orders/created
+    parameters:
+      region:
+        enum: [eu, us, latam]
+    messages:
+      OrderCreated:
+        $ref: '#/components/messages/OrderCreated'
+    bindings:
+      kafka:
+        topic: orders.created
+        partitions: 24
+  orderShipped:
+    address: orders/{region}/shipped
+    parameters:
+      region:
+        enum: [eu, us]
+    messages:
+      OrderShipped:
+        $ref: '#/components/messages/OrderShipped'
+  orderEvents:
+    address: orders/events
+    messages:
+      OrderCreated:
+        $ref: '#/components/messages/OrderCreated'
+      OrderUpdated:
+        $ref: '#/components/messages/OrderChanged'
+      OrderRefunded:
+        $ref: '#/components/messages/OrderRefunded'
+  shipRequests:
+    address: shipping.requests
+    messages:
+      ShipOrder:
+        $ref: '#/components/messages/ShipOrder'
+  shipReplies:
+    address: shipping.replies
+    messages:
+      ShipmentConfirmed:
+        $ref: '#/components/messages/ShipmentConfirmed'
+  refunds:
+    address: orders/{region}/refunded
+    parameters:
+      region:
+        enum: [eu, us, latam]
+    messages:
+      OrderAvro:
+        $ref: '#/components/messages/OrderAvro'
+operations:
+  handleOrderCreated:
+    action: receive
+    channel:
+      $ref: '#/channels/orderCreated'
+    summary: Order created
+    description: Delivered once the payment is authorised.
+    tags:
+      - name: orders
+      - name: billing
+    messages:
+      - $ref: '#/channels/orderCreated/messages/OrderCreated'
+  orderShipped:
+    action: receive
+    channel:
+      $ref: '#/channels/orderShipped'
+    summary: Order shipped
+  onOrderEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/orderEvents'
+    summary: Any order event
+    messages:
+      - $ref: '#/channels/orderEvents/messages/OrderCreated'
+      - $ref: '#/channels/orderEvents/messages/OrderUpdated'
+      - $ref: '#/channels/orderEvents/messages/OrderRefunded'
+  shipOrder:
+    action: send
+    channel:
+      $ref: '#/channels/shipRequests'
+    summary: Ship an order
+    reply:
+      address:
+        location: $message.header#/replyTo
+      channel:
+        $ref: '#/channels/shipReplies'
+      messages:
+        - $ref: '#/channels/shipReplies/messages/ShipmentConfirmed'
+  onOrderRefunded:
+    action: receive
+    channel:
+      $ref: '#/channels/refunds'
+    summary: Order refunded
+components:
+  messages:
+    OrderCreated:
+      name: OrderCreated
+      contentType: application/avro
+      correlationId:
+        location: $message.header#/requestId
+      headers:
+        type: object
+        required: [schemaVersion]
+        properties:
+          traceId:
+            type: string
+          tenant:
+            type: string
+          schemaVersion:
+            type: integer
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderShipped:
+      name: OrderShipped
+      payload:
+        type: object
+        required: [warehouseId]
+        properties:
+          orderId:
+            type: string
+          warehouseId:
+            type: string
+    OrderChanged:
+      name: OrderChanged
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderRefunded:
+      name: OrderRefunded
+      payload:
+        type: object
+        required: [orderId]
+        properties:
+          orderId:
+            type: string
+          amount:
+            type: number
+    ShipOrder:
+      name: ShipOrder
+      payload:
+        type: object
+        required: [orderId]
+        properties:
+          orderId:
+            type: string
+    ShipmentConfirmed:
+      name: ShipmentConfirmed
+      payload:
+        type: object
+        required: [orderId, trackingId]
+        properties:
+          orderId:
+            type: string
+          trackingId:
+            type: string
+    OrderAvro:
+      name: OrderAvro
+      payload:
+        schemaFormat: application/vnd.apache.avro;version=1.9.0
+        schema:
+          type: record
+          name: Order
+          namespace: com.shop
+          fields:
+            - { name: orderId, type: string }
+            - { name: total, type: double }
+            - { name: note, type: [ 'null', string ], default: null }
+  schemas:
+    Order:
+      type: object
+      required: [orderId, couponCode]
+      properties:
+        orderId:
+          type: string
+        total:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum: [open, paid, refunded]
+        couponCode:
+          type: string
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+  securitySchemes:
+    scram:
+      type: scramSha512

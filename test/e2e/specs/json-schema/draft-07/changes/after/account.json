@@ -1,0 +1,55 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://example.com/schemas/account.json",
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "country": { "type": "string" },
+    "postcode": { "type": "string" },
+    "profile": { "$ref": "#/definitions/Profile" }
+  },
+  "if": { "properties": { "country": { "const": "US" } } },
+  "then": { "required": ["postcode"], "properties": { "postcode": { "pattern": "^\\d{5}(-\\d{4})?$" } } },
+  "definitions": {
+    "Profile": {
+      "type": "object",
+      "required": ["id"],
+      "$comment": "v2: avatar moved to WebP",
+      "properties": {
+        "id": { "type": "string", "readOnly": true },
+        "password": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "readOnly": true },
+        "avatar": { "type": "string", "contentMediaType": "image/webp" },
+        "birthDate": { "type": "string", "format": "date-time" },
+        "timezone": {
+          "type": "string",
+          "default": "Europe/Berlin",
+          "description": "IANA time zone name, for example Europe/Berlin."
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "properties": { "country": { "type": "string" }, "zip": { "type": "string" } },
+      "if": { "properties": { "country": { "enum": ["DE", "AT"] } } },
+      "then": { "properties": { "zip": { "pattern": "^\\d{5}$" } } },
+      "else": { "properties": { "zip": { "maxLength": 12 } } }
+    },
+    "Settings": {
+      "type": "object",
+      "properties": {
+        "theme": { "oneOf": [{ "$ref": "#/definitions/Light" }, { "$ref": "#/definitions/Dark" }] },
+        "limit": { "type": "integer", "exclusiveMinimum": 0, "maximum": 50 },
+        "roles": { "type": "array", "items": { "type": "string" }, "contains": { "const": "owner" } },
+        "home": {
+          "$ref": "#/definitions/Address",
+          "description": "Home address (still ignored next to $ref)."
+        }
+      }
+    },
+    "Light": { "title": "Light", "type": "object", "properties": { "contrast": { "type": "number" } } },
+    "Dark": { "title": "Dark", "type": "object", "properties": { "dim": { "type": "boolean" } } }
+  },
+  "required": ["country"],
+  "else": { "properties": { "postcode": { "maxLength": 10 } } }
+}

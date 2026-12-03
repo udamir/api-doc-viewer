@@ -1,0 +1,121 @@
+// The shop API, proto3 kitchen sink.
+//
+// Detached file comment: kept as the file description.
+syntax = "proto3";
+
+package shop.v1;
+
+import "forward.proto";
+
+option java_package = "com.example.shop.v1";
+option java_multiple_files = true;
+option go_package = "example.com/shop/v1;shopv1";
+option optimize_for = SPEED;
+option (shop.common.v1.api_owner) = "team-shop";
+
+// Every scalar type, in declaration order.
+message Scalars {
+  double f_double = 1;
+  float f_float = 2;
+  int32 f_int32 = 3;
+  int64 f_int64 = 4;
+  uint32 f_uint32 = 5;
+  uint64 f_uint64 = 6;
+  sint32 f_sint32 = 7;
+  sint64 f_sint64 = 8;
+  fixed32 f_fixed32 = 9;
+  fixed64 f_fixed64 = 10;
+  sfixed32 f_sfixed32 = 11;
+  sfixed64 f_sfixed64 = 12;
+  bool f_bool = 13;
+  string f_string = 14;
+  bytes f_bytes = 15;
+}
+
+// A product in the catalogue.
+message Product {
+  option (shop.common.v1.cacheable) = true;
+
+  // Lifecycle of a product.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    DRAFT = 1;
+    ACTIVE = 2;
+    // Alias of ACTIVE kept for old clients.
+    LIVE = 2;
+    RETIRED = 3 [deprecated = true];
+    reserved 4, 10 to 12;
+    reserved "ARCHIVED";
+    option allow_alias = true;
+  }
+
+  // A variant of the product, nested.
+  message Variant {
+    string sku = 1;
+    shop.common.v1.Money price = 2;
+  }
+
+  string id = 1; // Trailing comment: the product id.
+  // Implicit presence: an empty name is "not set".
+  string name = 2;
+  // Explicit presence: unset differs from an empty string.
+  optional string subtitle = 3;
+  State state = 4;
+  shop.common.v1.Money price = 5;
+  repeated Variant variants = 6;
+  repeated string tags = 7;
+  repeated int32 ratings = 8 [packed = false];
+  map<string, string> labels = 9;
+  map<int64, Variant> variants_by_id = 10;
+  map<bool, shop.common.v1.Money> price_by_flag = 11;
+  string owner_email = 12 [(shop.common.v1.sensitive) = true, json_name = "ownerMail"];
+  int32 legacy_rank = 13 [deprecated = true];
+
+  // How the product is delivered: exactly one way, or none.
+  oneof delivery {
+    option (shop.common.v1.exclusive_ui) = true;
+    string download_url = 14;
+    Address ship_to = 15;
+    bool pickup = 16;
+  }
+
+  reserved 20, 30 to 39;
+  reserved "color", "size";
+}
+
+// A postal address.
+message Address {
+  repeated string lines = 1;
+  string postal_code = 2;
+  string country = 3;
+}
+
+message GetProductRequest { string id = 1; }
+message ListProductsRequest { int32 page_size = 1; string page_token = 2; }
+// A short view of a product, for lists.
+message ProductSummary { string id = 1; string name = 2; }
+message ListProductsResponse { repeated ProductSummary products = 1; string next_page_token = 2; }
+message ProductEvent { string product_id = 1; Product.State state = 2; }
+message StockUpdate { string sku = 1; sint32 delta = 2; }
+message StockSummary { int32 updated = 1; }
+
+// The catalogue service.
+service Catalog {
+  option (shop.common.v1.service_tier) = "gold";
+
+  // Unary call.
+  rpc GetProduct(GetProductRequest) returns (Product) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+    option (shop.common.v1.timeout_ms) = 500;
+  }
+  // Unary call, deprecated.
+  rpc ListProducts(ListProductsRequest) returns (ListProductsResponse) {
+    option deprecated = true;
+  }
+  // Server streaming.
+  rpc WatchProducts(ListProductsRequest) returns (stream ProductEvent);
+  // Client streaming.
+  rpc UpdateStock(stream StockUpdate) returns (StockSummary);
+  // Bidirectional streaming.
+  rpc SyncStock(stream StockUpdate) returns (stream StockUpdate);
+}

@@ -1,0 +1,591 @@
+{
+ "id": "openapi",
+ "label": "OpenAPI",
+ "parts": [
+  {
+   "title": "OpenAPI operation",
+   "intro": "How one operation reads from top to bottom: a header with method, path, summary and access; then parameters grouped by where they are sent, the request body, every response with headers and body, follow-up links and callbacks. Location, style and media type are written as words; no \"in: query\", \"schema\" or \"content\" rows.",
+   "changesIntro": "Changes to the parts of an operation that are not schemas: the operation itself, access, servers, parameters (added, removed, renamed, moved, restyled), request bodies and media types, responses, response headers, links and callbacks. Schema changes inside bodies and parameters use the rows from the two schema boards.",
+   "docs": [
+    {
+     "title": "Operation header",
+     "note": "what it does, how to call it, who may call it",
+     "cases": [
+      {
+       "title": "Method, path, summary, access",
+       "note": "One header block. The description is rendered Markdown. operationId, tags, auth and server are short labelled details.",
+       "dsl": "=_0 m:GET | n:/pets/{petId}\n=_1 h:Summary | x:Get a pet\n=_1 q:Returns one pet with its owner and vaccination record.\n=_1 h:Operation | c:getPet\n=_1 h:Tags | v:Pets\n=_1 h:Access | x:API key in header | c:X-Api-Key | o:or | x:OAuth 2 with | c:pets:read\n=_1 h:Server | c:https://api.example.com/v2",
+       "source": "/pets/{petId}:\n  get:\n    operationId: getPet\n    summary: Get a pet\n    description: Returns one pet with its owner and vaccination record.\n    tags: [Pets]\n    security:\n      - apiKey: []\n      - oauth: [pets:read]\n    servers:\n      - url: https://api.example.com/v2"
+      },
+      {
+       "title": "Access that needs everything together",
+       "note": "Several schemes in one requirement read with \"and\". Scopes are chips; an empty security list reads as public.",
+       "dsl": "=_0 m:POST | n:/pets\n=_1 h:Summary | x:Create a pet\n=_1 h:Access | x:OAuth 2 with | c:pets:write | c:pets:read | o:and | x:client certificate\n=_0 m:GET | n:/health\n=_1 h:Summary | x:Health check\n=_1 h:Access | x:public, no sign-in",
+       "source": "post:\n  security:\n    - oauth: [pets:write, pets:read]\n      mutualTLS: []\n/health:\n  get:\n    security: []"
+      },
+      {
+       "title": "Deprecated operation",
+       "note": "The path is struck through and the reason follows. Everything below stays readable.",
+       "dsl": "=_0 m:DELETE | N:/pets/{petId}/tags | w:Deprecated\n=_1 q:Use PATCH /pets/{petId} with the labels field instead.",
+       "source": "/pets/{petId}/tags:\n  delete:\n    deprecated: true\n    description: Use PATCH /pets/{petId} with the labels field instead."
+      }
+     ]
+    },
+    {
+     "title": "Parameters",
+     "note": "grouped by where they go: path, query, header, cookie",
+     "cases": [
+      {
+       "title": "Path and query",
+       "note": "Each group is a section. How a value is written in the URL is shown as an example, not as style / explode keywords.",
+       "dsl": "S_0 Path :: 1 parameter\n=_0 n:petId | t:string <UUID> | P:Required\n=_1 q:Pet identifier.\nS_0 Query :: 3 parameters\n=_0 n:status | t:array[string] | o:?status=open,paid\n=_1 h:Allowed | e:open | e:paid | e:shipped\n=_0 n:limit | t:integer | o:?limit=20\n=_1 h:Range | e:≥ 1 | e:≤ 100 | h:Default | c:20\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use the cursor parameter.",
+       "source": "parameters:\n  - { name: petId, in: path, required: true,\n      schema: { type: string, format: uuid } }\n  - name: status\n    in: query\n    style: form\n    explode: false\n    schema: { type: array, items: { enum: [open, paid, shipped] } }\n  - { name: limit, in: query,\n      schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }\n  - { name: page, in: query, deprecated: true, … }"
+      },
+      {
+       "title": "Query styles",
+       "note": "Repeated keys, space- or pipe-separated lists and nested objects each show the URL they produce.",
+       "dsl": "=_0 n:tag | t:array[string] | o:?tag=a&tag=b\n=_0 n:ids | t:array[integer] | o:?ids=1|2|3\n=_0 z:▾ | n:filter | t:object | o:?filter[color]=red&filter[size]=s\n=_1 n:color | t:string\n=_1 n:size | t:string\n=_0 n:q | t:string | o:sent as is, reserved characters allowed",
+       "source": "- { name: tag, in: query, explode: true, schema: { type: array } }\n- { name: ids, in: query, style: pipeDelimited, explode: false, … }\n- { name: filter, in: query, style: deepObject, explode: true,\n    schema: { type: object, properties: { color: …, size: … } } }\n- { name: q, in: query, allowReserved: true, … }"
+      },
+      {
+       "title": "Header and cookie",
+       "note": "Header names keep their case. A JSON-encoded parameter says so and is expanded in place.",
+       "dsl": "S_0 Header :: 2 parameters\n=_0 n:X-Request-Id | t:string <UUID>\n=_0 n:If-Match | t:string | P:Required\n=_1 q:ETag from the last read.\nS_0 Cookie :: 1 parameter\n=_0 n:session | t:string | P:Required\nS_0 Query :: 1 parameter\n=_0 z:▾ | n:where | l:Filter | o:sent as JSON\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_1 n:value | t:string",
+       "source": "- { name: X-Request-Id, in: header, schema: { format: uuid } }\n- { name: If-Match, in: header, required: true, … }\n- { name: session, in: cookie, required: true, … }\n- name: where\n  in: query\n  content:\n    application/json:\n      schema: { $ref: '#/components/schemas/Filter' }"
+      }
+     ]
+    },
+    {
+     "title": "Request body",
+     "note": "fields first, media type as a detail, examples beside",
+     "cases": [
+      {
+       "title": "JSON body with example",
+       "note": "The section says required and the media type. The fields follow directly; the example is shown next to them.",
+       "dsl": "S_0 Request body :: application/json · required\n=_0 n:name | t:string | P:Required\n=_1 h:Length | e:≥ 1 | e:≤ 60\n=_0 n:species | t:string | P:Required\n=_1 h:Allowed | e:dog | e:cat | e:bird\n=_0 n:birthDate | t:string <date>\n=_0 z:▾ | n:owner | l:Person\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:fullName | t:string",
+       "source": "requestBody:\n  required: true\n  content:\n    application/json:\n      schema: { $ref: '#/components/schemas/NewPet' }\n      example: { name: Rex, species: dog, birthDate: 2021-04-18 }"
+      },
+      {
+       "title": "Several media types",
+       "note": "Tabs switch the media type. When the shapes are the same, a note says so and the fields appear once.",
+       "dsl": "S_0 Request body :: optional\n=_0 V:JSON | v:Form | v:XML\n=_0 o:Same fields in all three\n=_0 n:name | t:string | P:Required\n=_0 n:species | t:string | P:Required",
+       "source": "requestBody:\n  content:\n    application/json:                  { schema: { $ref: NewPet } }\n    application/x-www-form-urlencoded: { schema: { $ref: NewPet } }\n    application/xml:                   { schema: { $ref: NewPet } }"
+      },
+      {
+       "title": "File upload",
+       "note": "multipart parts read as fields. A binary part is a file with accepted types; a JSON part says so.",
+       "dsl": "S_0 Request body :: multipart form · required\n=_0 n:photo | t:file | P:Required\n=_1 h:Accepts | c:image/png | c:image/jpeg\n=_0 n:caption | t:string\n=_0 z:▾ | n:meta | l:PhotoMeta | o:sent as JSON part\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string\nS_0 Request body :: raw bytes · image/png",
+       "source": "requestBody:\n  required: true\n  content:\n    multipart/form-data:\n      schema:\n        required: [photo]\n        properties:\n          photo:   { type: string, format: binary }\n          caption: { type: string }\n          meta:    { $ref: '#/components/schemas/PhotoMeta' }\n      encoding:\n        photo: { contentType: 'image/png, image/jpeg' }\n        meta:  { contentType: application/json }"
+      },
+      {
+       "title": "Named examples",
+       "note": "Several named examples become tabs above the example; the summary is the tab label.",
+       "dsl": "S_0 Request body :: application/json\n=_0 z:example | h:Examples | V:A dog | v:A cat with owner\n=_0 q:Minimal dog, no owner yet.",
+       "source": "examples:\n  dog:\n    summary: A dog\n    description: Minimal dog, no owner yet.\n    value: { name: Rex, species: dog }\n  cat:\n    summary: A cat with owner\n    value: { name: Tom, species: cat, owner: {…} }"
+      }
+     ]
+    },
+    {
+     "title": "Responses",
+     "note": "one section per status, headers then body",
+     "cases": [
+      {
+       "title": "Success with headers and body",
+       "note": "The status code has its standard name and the description. Headers and body are two folds under it.",
+       "dsl": "S_0 200 OK :: Pet found\n=_0 z:▾ | t:Headers\n=_1 n:X-Rate-Limit-Remaining | t:integer\n=_1 n:ETag | t:string | P:Always sent\n=_0 z:▾ | t:Body | c:application/json | l:Pet\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:name | t:string | P:Required\n=_1 n:vaccinated | t:yes / no",
+       "source": "responses:\n  '200':\n    description: Pet found\n    headers:\n      X-Rate-Limit-Remaining: { schema: { type: integer } }\n      ETag: { required: true, schema: { type: string } }\n    content:\n      application/json:\n        schema: { $ref: '#/components/schemas/Pet' }"
+      },
+      {
+       "title": "Created, no content",
+       "note": "201 often has only a header; 204 says \"no body\".",
+       "dsl": "S_0 201 Created :: Pet created\n=_0 z:▾ | t:Headers\n=_1 n:Location | t:string <URL> | P:Always sent\n=_0 o:No body\nS_0 204 No Content :: Pet deleted\n=_0 o:No body",
+       "source": "'201':\n  description: Pet created\n  headers:\n    Location: { required: true, schema: { format: uri } }\n'204':\n  description: Pet deleted"
+      },
+      {
+       "title": "Errors, ranges and default",
+       "note": "Error bodies read like any body. 4XX reads as \"any client error\", default as \"any other status\".",
+       "dsl": "S_0 404 Not Found :: No pet with this id\n=_0 z:▾ | t:Body | c:application/problem+json | l:Problem\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string\nS_0 4XX Any client error :: Request is invalid\n=_0 z:▾ | t:Body | c:application/problem+json | l:Problem\n=_1 n:title | t:string | P:Required\n=_1 n:status | t:integer | P:Required\n=_1 n:detail | t:string\nS_0 Any other status :: Unexpected error\n=_0 z:▸ | t:Body | c:application/problem+json | l:Problem | o:3 fields, opens here",
+       "source": "'404':\n  description: No pet with this id\n  content:\n    application/problem+json:\n      schema: { $ref: '#/components/schemas/Problem' }\n'4XX':\n  description: Request is invalid\ndefault:\n  description: Unexpected error"
+      },
+      {
+       "title": "Follow-up calls",
+       "note": "links read as \"next call\" with the value that is passed on.",
+       "dsl": "S_0 200 OK :: Pet found\n=_0 h:Next calls | x:Get owner | c:getPerson | x:with | n:personId | o:= | c:body.ownerId",
+       "source": "'200':\n  links:\n    owner:\n      operationId: getPerson\n      parameters:\n        personId: $response.body#/ownerId"
+      },
+      {
+       "title": "Callbacks and webhooks",
+       "note": "A callback is a small operation nested under the response that triggers it. Its URL expression is written in words.",
+       "dsl": "S_0 Callback · onPaid :: we call the URL you sent in callbackUrl\n=_0 m:POST | n:{callbackUrl}\n=_1 h:Summary | x:Order paid\n=_1 z:▾ | t:Body | c:application/json\n=_2 n:orderId | t:string <UUID> | P:Required\n=_2 n:paidAt | t:string <date and time> | P:Required\n=_1 h:Reply | x:200 OK expected, no body",
+       "source": "callbacks:\n  onPaid:\n    '{$request.body#/callbackUrl}':\n      post:\n        summary: Order paid\n        requestBody:\n          content:\n            application/json:\n              schema: { properties: { orderId: …, paidAt: … } }\n        responses:\n          '200': { description: OK }"
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "Constructs of OpenAPI 3.0 to 3.2 that the groups above do not show, read with the same rules (docs/coverage/openapi.md)",
+     "cases": [
+      {
+       "title": "Every other method",
+       "note": "HEAD, OPTIONS and TRACE (3.0), QUERY (3.2) and a method from additionalOperations (3.2) read like any operation: the method as a badge, then the path and the summary.",
+       "dsl": "=_0 m:HEAD | n:/health\n=_1 h:Summary | x:Health check without a body\n=_0 m:OPTIONS | n:/health\n=_1 h:Summary | x:Allowed methods\n=_0 m:TRACE | n:/health\n=_1 h:Summary | x:Echo the request\n=_0 m:QUERY | n:/articles\n=_1 h:Summary | x:Search articles with a query document\n=_1 h:Operation | c:queryArticles\n=_0 m:LINK | n:/articles/{id}\n=_1 h:Summary | x:Link two articles\n=_1 h:Operation | c:linkArticles",
+       "source": "/health:\n  head:    { summary: Health check without a body }\n  options: { summary: Allowed methods }\n  trace:   { summary: Echo the request }\n/articles:\n  query:                       # 3.2\n    operationId: queryArticles\n    summary: Search articles with a query document\n/articles/{id}:\n  additionalOperations:        # 3.2\n    LINK:\n      operationId: linkArticles\n      summary: Link two articles"
+      },
+      {
+       "title": "Every kind of sign-in",
+       "note": "Each scheme reads as words with its one detail as code: where an API key goes, the HTTP scheme and token format, the OpenID Connect scopes. An empty requirement in the list means signing in is optional.",
+       "dsl": "=_0 m:GET | n:/invoices/{invoiceId}\n=_1 h:Summary | x:Get an invoice\n=_1 h:Access | x:API key in query | c:api_key | o:or | x:API key in cookie | c:SESSION\n=_0 m:GET | n:/invoices\n=_1 h:Summary | x:List invoices\n=_1 h:Access | x:HTTP basic | o:or | x:bearer token | c:JWT | o:or | x:OpenID Connect with | c:invoices\n=_0 m:GET | n:/catalog\n=_1 h:Summary | x:Browse the catalogue\n=_1 h:Access | x:OAuth 2 with | c:catalog:read | o:or | x:no sign-in",
+       "source": "securitySchemes:\n  queryKey:  { type: apiKey, in: query, name: api_key }\n  cookieKey: { type: apiKey, in: cookie, name: SESSION }\n  basic:     { type: http, scheme: basic }\n  bearer:    { type: http, scheme: bearer, bearerFormat: JWT }\n  openId:    { type: openIdConnect, openIdConnectUrl: … }\n/invoices/{invoiceId}: { get: { security: [ { queryKey: [] }, { cookieKey: [] } ] } }\n/invoices:             { get: { security: [ { basic: [] }, { bearer: [] }, { openId: [invoices] } ] } }\n/catalog:              { get: { security: [ { oauth: [catalog:read] }, {} ] } }"
+      },
+      {
+       "title": "Cookie style",
+       "note": "style: cookie (3.2) joins name=value pairs with \"; \" and does not percent-encode; like the query styles, the parameter shows the value it produces.",
+       "dsl": "S_0 Cookie :: 1 parameter\n=_0 z:▾ | n:prefs | t:object | o:lang=en; theme=dark\n=_1 n:lang | t:string\n=_2 h:Default | c:en\n=_1 n:theme | t:string\n=_2 h:Allowed | e:light | e:dark",
+       "source": "- name: prefs\n  in: cookie\n  style: cookie\n  explode: true\n  schema:\n    type: object\n    properties:\n      lang:  { type: string, default: en }\n      theme: { type: string, enum: [light, dark] }"
+      },
+      {
+       "title": "Streaming item schema",
+       "note": "itemSchema (3.2) describes each item of a sequential media type, so the body reads \"a stream of\" like the streams in Edge cases. An event field that carries JSON says so and is expanded in place.",
+       "dsl": "S_0 200 OK :: text/event-stream\n=_0 z:▾ | t:Body | t:a stream of | l:LiveEvent\n=_1 n:event | t:string\n=_2 h:Allowed | e:update | e:correction\n=_1 n:id | t:string\n=_1 n:retry | t:integer\n=_2 h:Range | e:≥ 0\n=_1 z:▾ | n:data | l:Update | o:sent as JSON | P:Required\n=_2 n:at | t:string <date and time> | P:Required\n=_2 n:text | t:string | P:Required\nS_0 200 OK :: application/jsonl\n=_0 t:Body | t:a stream of | l:Update | o:one JSON per line",
+       "source": "'200':\n  content:\n    text/event-stream:\n      itemSchema: { $ref: '#/components/schemas/LiveEvent' }\n    application/jsonl:\n      itemSchema: { $ref: '#/components/schemas/Update' }\nLiveEvent:\n  required: [data]\n  properties:\n    event: { type: string, enum: [update, correction] }\n    id:    { type: string }\n    retry: { type: integer, minimum: 0 }\n    data:\n      type: string\n      contentMediaType: application/json\n      contentSchema: { $ref: '#/components/schemas/Update' }"
+      },
+      {
+       "title": "Media type from components",
+       "note": "A Media Type Object can come from components.mediaTypes (3.2). Like every reference it is expanded in place: the body reads as if it were written inline.",
+       "dsl": "S_0 200 OK :: The article\n=_0 z:▾ | t:Body | c:application/json | l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:section | t:string",
+       "source": "'200':\n  description: The article\n  content:\n    application/json: { $ref: '#/components/mediaTypes/ArticleJson' }\ncomponents:\n  mediaTypes:\n    ArticleJson:\n      schema: { $ref: '#/components/schemas/Article' }"
+      },
+      {
+       "title": "XML node types",
+       "note": "nodeType element and attribute (3.2) read like xml.name and attribute: true in Edge cases: the element name on the body, attribute on the field.",
+       "dsl": "S_0 200 OK :: application/xml\n=_0 z:▾ | t:Body | l:Article | o:element <article>\n=_1 n:id | t:string | o:attribute\n=_1 n:headline | t:string",
+       "source": "Article:\n  xml: { nodeType: element, name: article }\n  properties:\n    id:       { type: string, xml: { nodeType: attribute } }\n    headline: { type: string }"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "Readings accepted for constructs the line design did not settle (docs/coverage/openapi.md, D1 to D17 without D14)",
+     "cases": [
+      {
+       "title": "Document overview",
+       "note": "D1: the overview comes before the first group: a heading with the title and the version as a chip, the summary as a note, the description, then labelled details one step in.",
+       "dsl": "=_0 n:Pet Clinic API | e:2.0.0\n=_1 o:Appointments, patients and invoices for one clinic\n=_1 q:Book visits, keep patient records and send invoices. All times are in the clinic's time zone.\n=_1 h:Specification | c:OpenAPI 3.1.1\n=_1 h:Contact | x:Clinic API team | c:api@clinic.example\n=_1 h:License | c:Apache-2.0\n=_1 h:Terms | c:https://clinic.example/terms\n=_1 h:Docs | x:Developer guide | c:https://docs.clinic.example",
+       "source": "openapi: 3.1.1\ninfo:\n  title: Pet Clinic API\n  version: 2.0.0\n  summary: Appointments, patients and invoices for one clinic\n  description: Book visits, keep patient records and send invoices. All times are in the clinic's time zone.\n  contact: { name: Clinic API team, email: api@clinic.example }\n  license: { name: Apache 2.0, identifier: Apache-2.0 }\n  termsOfService: https://clinic.example/terms\nexternalDocs:\n  description: Developer guide\n  url: https://docs.clinic.example"
+      },
+      {
+       "title": "Servers and variables",
+       "note": "D2: document servers are on the overview, alternatives joined by \"or\" with the name as a note and the variables one step in as fields; an operation shows only a server that overrides them.",
+       "dsl": "=_0 n:Pet Clinic API | e:2.0.0\n=_1 h:Server | c:https://{region}.clinic.example/v2 | o:production | o:or | c:https://sandbox.clinic.example/v2 | o:sandbox\n=_2 n:region | t:string\n=_3 h:Allowed | e:eu | e:us | h:Default | c:eu\n=_3 q:Data centre that holds your records.\n=_0 m:GET | n:/calendar/{day}/{view}\n=_1 h:Summary | x:Calendar view\n=_1 h:Server | c:https://calendar.clinic.example | o:calendar",
+       "source": "servers:\n  - url: https://{region}.clinic.example/v2\n    name: production            # 3.2\n    variables:\n      region:\n        enum: [eu, us]\n        default: eu\n        description: Data centre that holds your records.\n  - url: https://sandbox.clinic.example/v2\n    name: sandbox\npaths:\n  /calendar/{day}/{view}:\n    get:\n      summary: Calendar view\n      servers:\n        - { url: https://calendar.clinic.example, name: calendar }"
+      },
+      {
+       "title": "Path item summary and description",
+       "note": "D3: the description of the path shows on each of its operations that has no description of its own; an operation with its own description keeps it.",
+       "dsl": "=_0 m:GET | n:/patients\n=_1 h:Summary | x:List patients\n=_1 q:Patients registered at the clinic, with their owners.\n=_0 m:POST | n:/patients\n=_1 h:Summary | x:Register a patient\n=_1 q:Creates the record; the owner must already exist.",
+       "source": "/patients:\n  summary: Patients\n  description: Patients registered at the clinic, with their owners.\n  get:\n    summary: List patients\n  post:\n    summary: Register a patient\n    description: Creates the record; the owner must already exist."
+      },
+      {
+       "title": "External docs",
+       "note": "D4: externalDocs reads as a Docs detail one step in under its owner (operation, schema field), with the description as text and the URL as code.",
+       "dsl": "=_0 m:POST | n:/appointments\n=_1 h:Summary | x:Book an appointment\n=_1 h:Docs | x:Booking rules | c:https://docs.clinic.example/booking\nS_0 Request body :: application/json · required\n=_0 n:patientId | t:string <UUID> | P:Required\n=_0 n:chip | t:string\n=_1 h:Docs | x:ISO 11784 microchip numbers | c:https://docs.clinic.example/chips",
+       "source": "post:\n  summary: Book an appointment\n  externalDocs:\n    description: Booking rules\n    url: https://docs.clinic.example/booking\nNewAppointment:\n  properties:\n    chip:\n      type: string\n      externalDocs:\n        description: ISO 11784 microchip numbers\n        url: https://docs.clinic.example/chips"
+      },
+      {
+       "title": "Webhooks",
+       "note": "D5: a webhook (3.1) reads like a callback, with a caption saying we call the URL you registered; the global security does not apply, only the webhook's own.",
+       "dsl": "S_0 Webhook · stockLow :: we call the URL you registered\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock is running low\n=_1 z:▾ | t:Body | c:application/json | l:StockLevel\n=_2 n:isbn | t:string | P:Required\n=_2 n:left | t:integer | P:Required\n=_1 h:Reply | x:200 OK expected, no body\nS_0 Webhook · orderCancelled :: we call the URL you registered\n=_0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:Order cancelled\n=_1 h:Access | x:HTTP | c:hmac",
+       "source": "security:\n  - oauth: [books:read]          # not for webhooks\nwebhooks:\n  stockLow:\n    post:\n      summary: Stock is running low\n      requestBody:\n        content:\n          application/json: { schema: { $ref: '#/components/schemas/StockLevel' } }\n      responses: { '200': { description: OK } }\n  orderCancelled:\n    post:\n      summary: Order cancelled\n      security: [ { hmac: [] } ]"
+      },
+      {
+       "title": "Roles and a deprecated scheme",
+       "note": "D6: the Access line stays short: roles on a non-OAuth scheme (3.1) are chips like scopes, and a deprecated scheme (3.2) is struck through with a Deprecated badge.",
+       "dsl": "=_0 m:GET | n:/partners/orders\n=_1 h:Summary | x:Orders placed by partners\n=_1 h:Access | x:API key in header | c:X-Partner-Key | x:with | c:partner | c:reseller\n=_0 m:GET | n:/articles\n=_1 h:Summary | x:List articles\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in header | c:X-Legacy-Key | w:Deprecated",
+       "source": "securitySchemes:\n  partnerKey: { type: apiKey, in: header, name: X-Partner-Key }\n  legacyKey:  { type: apiKey, in: header, name: X-Legacy-Key, deprecated: true }   # 3.2\n/partners/orders:\n  get: { security: [ { partnerKey: [partner, reseller] } ] }   # roles, 3.1\n/articles:\n  get: { security: [ { oauth: [news:read] }, { legacyKey: [] } ] }"
+      },
+      {
+       "title": "Sign-in schemes",
+       "note": "D6: the overview has a section with one line per scheme, its description, and its flows as details: URLs as code, scopes as chips with their descriptions.",
+       "dsl": "S_0 Security :: 1 scheme\n=_0 n:oauth | x:OAuth 2\n=_1 q:Accounts of clinic staff.\n=_1 h:Flow | x:authorization code\n=_2 h:Authorization URL | c:https://auth.clinic.example/authorize\n=_2 h:Token URL | c:https://auth.clinic.example/token\n=_2 h:Refresh URL | c:https://auth.clinic.example/refresh\n=_2 h:Scopes | e:clinic:read | e:clinic:write\n=_3 e:clinic:read | x:Read patient records\n=_3 e:clinic:write | x:Change patient records and book visits",
+       "source": "securitySchemes:\n  oauth:\n    type: oauth2\n    description: Accounts of clinic staff.\n    flows:\n      authorizationCode:\n        authorizationUrl: https://auth.clinic.example/authorize\n        tokenUrl: https://auth.clinic.example/token\n        refreshUrl: https://auth.clinic.example/refresh\n        scopes:\n          clinic:read: Read patient records\n          clinic:write: Change patient records and book visits"
+      },
+      {
+       "title": "Device flow, metadata, deprecated scheme",
+       "note": "D6: the 3.2 additions on the same overview section: the deviceAuthorization flow and oauth2MetadataUrl as details, a deprecated scheme struck through with a badge.",
+       "dsl": "S_0 Security :: 2 schemes\n=_0 n:oauth | x:OAuth 2\n=_1 h:Metadata | c:https://auth.news.example/.well-known/oauth-authorization-server\n=_1 h:Flow | x:device authorization\n=_2 h:Device authorization URL | c:https://auth.news.example/device\n=_2 h:Token URL | c:https://auth.news.example/token\n=_2 h:Scopes | e:news:read\n=_0 N:legacyKey | x:API key in header | c:X-Legacy-Key | w:Deprecated\n=_1 q:Use OAuth 2; keys stop working in 2027.",
+       "source": "securitySchemes:\n  oauth:\n    type: oauth2\n    oauth2MetadataUrl: https://auth.news.example/.well-known/oauth-authorization-server\n    flows:\n      deviceAuthorization:\n        deviceAuthorizationUrl: https://auth.news.example/device\n        tokenUrl: https://auth.news.example/token\n        scopes: { news:read: Read articles }\n  legacyKey:\n    type: apiKey\n    in: header\n    name: X-Legacy-Key\n    deprecated: true\n    description: Use OAuth 2; keys stop working in 2027."
+      },
+      {
+       "title": "Response summary",
+       "note": "D7: the response summary (3.2) is the short text after the status; the description becomes a description line under it when both are given.",
+       "dsl": "R=_ 200 OK :: Articles\n=_0 q:One page of published articles, newest first.\n=_0 z:▸ | t:Body | c:application/json | l:ArticlePage | o:2 fields, opens here\nR=_ 404 Not Found :: No such article",
+       "source": "'200':\n  summary: Articles\n  description: One page of published articles, newest first.\n  content:\n    application/json: { schema: { $ref: '#/components/schemas/ArticlePage' } }\n'404':\n  summary: No such article"
+      },
+      {
+       "title": "Query string parameter",
+       "note": "D8: an in: querystring parameter (3.2) is a Query string bar with its media type in words and the fields at the top level; its name is not shown because it is not sent.",
+       "dsl": "S_0 Query string :: URL-encoded form\n=_0 n:q | t:string | P:Required\n=_0 n:section | t:string\n=_1 h:Allowed | e:world | e:sport | e:culture\n=_0 n:page | t:integer\n=_1 h:Range | e:≥ 1 | h:Default | c:1",
+       "source": "- name: search\n  in: querystring\n  content:\n    application/x-www-form-urlencoded:\n      schema:\n        required: [q]\n        properties:\n          q:       { type: string }\n          section: { type: string, enum: [world, sport, culture] }\n          page:    { type: integer, minimum: 1, default: 1 }"
+      },
+      {
+       "title": "Positional multipart",
+       "note": "D9: with prefixEncoding and itemEncoding (3.2) the parts of multipart/mixed read as tuple positions with their part details.",
+       "dsl": "S_0 Request body :: multipart mixed · required\n=_0 z:▾ | o:#1 | l:Article | o:sent as JSON part\n=_1 n:headline | t:string | P:Required\n=_1 n:section | t:string\n=_0 o:#2 | t:file | h:Accepts | c:image/jpeg\n=_0 o:Each further part | t:file | h:Accepts | c:image/png",
+       "source": "requestBody:\n  required: true\n  content:\n    multipart/mixed:\n      schema:\n        type: array\n        prefixItems: [ { $ref: '#/components/schemas/Article' }, { contentMediaType: image/jpeg } ]\n        items: { contentMediaType: image/png }\n      prefixEncoding:\n        - { contentType: application/json }\n        - { contentType: image/jpeg }\n      itemEncoding: { contentType: image/png }"
+      },
+      {
+       "title": "Example forms",
+       "note": "D10: named examples are tabs; dataValue (3.2) reads like value, serializedValue is shown verbatim under Sent as, and externalValue is a link to the example.",
+       "dsl": "S_0 Query string :: URL-encoded form\n=_0 z:example | h:Examples | V:World news | v:Second page\n=_0 z:example | h:Example | c:{\"section\":\"world\",\"q\":\"rates\"}\n=_0 h:Sent as | c:section=world&q=rates\nR=_ 200 OK :: Articles\n=_0 z:example | h:Examples | v:First page | V:Full archive\n=_0 z:example | h:Example | x:example at | c:https://news.example/examples/archive.json",
+       "source": "examples:\n  world:\n    summary: World news\n    dataValue: { section: world, q: rates }        # 3.2\n    serializedValue: section=world&q=rates\n  page2: { summary: Second page, … }\n'200':\n  content:\n    application/json:\n      examples:\n        first:   { summary: First page, value: { … } }\n        archive: { summary: Full archive, externalValue: https://news.example/examples/archive.json }"
+      },
+      {
+       "title": "Default variant and discriminator on a parent",
+       "note": "D11: defaultMapping (3.2) adds \"otherwise\" to the Chosen by line; a discriminator on a parent that is extended through allOf names the schemas that extend it.",
+       "dsl": "=_0 z:▾ | n:media | t:one of | P:Required\n=_1 h:Chosen by | n:kind | o:otherwise Embed\nT_1 *Photo | Video | Embed\n[ 0\n=_1 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:duration | t:integer\n]\n[ 2\n=_1 n:html | t:string | P:Required\n]\n=_0 z:▾ | l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:date | t:string <date> | P:Required",
+       "source": "media:\n  oneOf: [ $ref: Photo, $ref: Video, $ref: Embed ]\n  discriminator:\n    propertyName: kind\n    defaultMapping: Embed      # 3.2\nVisit:\n  required: [type, date]\n  properties: { type: { type: string }, date: { format: date } }\n  discriminator: { propertyName: type }\nCheckup: { allOf: [ $ref: '#/components/schemas/Visit', … ] }\nSurgery: { allOf: [ $ref: '#/components/schemas/Visit', … ] }"
+      },
+      {
+       "title": "XML text, CDATA and namespaces",
+       "note": "D12: nodeType text and cdata (3.2) are notes on the field, none adds nothing, and a namespace prefix is part of the element name.",
+       "dsl": "R=_ 200 OK :: application/atom+xml\n=_0 z:▾ | t:Body | l:Entry | o:element <atom:entry>\n=_1 n:id | t:string | o:attribute\n=_1 n:title | t:string | o:text content\n=_1 n:body | t:string | o:CDATA\n=_1 n:author | t:string",
+       "source": "Entry:\n  xml: { name: entry, prefix: atom, namespace: http://www.w3.org/2005/Atom }\n  properties:\n    id:     { type: string, xml: { nodeType: attribute } }\n    title:  { type: string, xml: { nodeType: text } }\n    body:   { type: string, xml: { nodeType: cdata } }\n    author: { type: string, xml: { nodeType: none } }"
+      },
+      {
+       "title": "Unevaluated properties and items",
+       "note": "D13: unevaluatedProperties and unevaluatedItems read like additionalProperties and items, and the fields of every combined part count as known.",
+       "dsl": "=_0 z:▾ | l:Book | t:combined from | l:Item\n=_1 n:sku | t:string | P:Required | o:from Item\n=_1 n:isbn | t:string | P:Required | o:from this schema\n=_1 o:No other keys allowed\n=_0 z:▾ | n:labels | t:object\n=_1 n:genre | t:string\n=_1 e:other keys | t:string\n=_0 z:▾ | n:size | t:array[2]\n=_1 o:#1 | n:width | t:number\n=_1 o:#2 | n:height | t:number\n=_1 o:No more items",
+       "source": "Book:\n  allOf: [ $ref: '#/components/schemas/Item' ]   # sku\n  required: [isbn]\n  properties: { isbn: { type: string } }\n  unevaluatedProperties: false\nlabels:\n  properties: { genre: { type: string } }\n  unevaluatedProperties: { type: string }\nsize:\n  prefixItems: [ { type: number }, { type: number } ]\n  unevaluatedItems: false"
+      },
+      {
+       "title": "Link and callback details",
+       "note": "D15: a link by operationRef reads like one by operationId (the target operation), its requestBody as body = expression, its server as a Server detail; a callback by $ref reads like an inline one.",
+       "dsl": "R=_ 201 Created :: Patient registered\n=_0 h:Next calls | x:Get the patient | c:getPatient | x:with | n:patientId | o:= | c:body.id\n=_0 h:Next calls | x:Book a check-up | c:bookAppointment | x:body = { patientId: body.id }\n=_1 h:Server | c:https://booking.clinic.example\nS_0 Callback · onReminder :: we call the URL you sent in reminderUrl\n=_0 m:POST | n:{reminderUrl}\n=_1 h:Summary | x:Appointment reminder\n=_1 h:Reply | x:200 OK expected, no body",
+       "source": "'201':\n  links:\n    patient:\n      operationRef: '#/paths/~1patients~1{patientId}/get'\n      parameters: { patientId: $response.body#/id }\n    checkup:\n      operationId: bookAppointment\n      requestBody: { patientId: '$response.body#/id' }\n      server: { url: https://booking.clinic.example }\ncallbacks:\n  onReminder: { $ref: '#/components/callbacks/Reminder' }"
+      },
+      {
+       "title": "Tag summary and kinds",
+       "note": "D16: a tag is labelled by its summary (3.2), and a tag whose kind is not nav (badge, audience) is a chip on the operation line instead of a navigation group.",
+       "dsl": "=_0 m:GET | n:/live/{channel} | e:beta\n=_1 h:Summary | x:Follow a live channel\n=_1 h:Tags | v:Live coverage",
+       "source": "tags:\n  - { name: news, summary: News }\n  - { name: live, summary: Live coverage, parent: news, kind: nav }\n  - { name: beta, kind: badge }\n/live/{channel}:\n  get:\n    summary: Follow a live channel\n    tags: [live, beta]"
+      },
+      {
+       "title": "Identifiers, comments, schema dialect",
+       "note": "D17: $self, $id, $anchor and $comment are not shown; only a jsonSchemaDialect other than the OpenAPI default gets an overview detail.",
+       "dsl": "=_0 n:Bookshop API | e:5.0.0\n=_1 h:Schema dialect | c:https://json-schema.org/draft/2020-12/schema\n=_0 z:▾ | l:Book\n=_1 n:isbn | t:string | P:Required",
+       "source": "openapi: 3.2.0\n$self: https://books.example/openapi.yaml          # not shown\njsonSchemaDialect: https://json-schema.org/draft/2020-12/schema\ninfo: { title: Bookshop API, version: 5.0.0 }\ncomponents:\n  schemas:\n    Book:\n      $id: https://books.example/schemas/book     # not shown\n      $anchor: book                               # not shown\n      $comment: Kept in sync with the catalogue   # not shown\n      required: [isbn]\n      properties: { isbn: { type: string } }"
+      }
+     ]
+    }
+   ],
+   "changes": [
+    {
+     "title": "The operation",
+     "note": "added, removed, deprecated, moved, renamed",
+     "cases": [
+      {
+       "title": "Operation added",
+       "note": "The whole body is tinted; nothing to compare on the left.",
+       "dsl": "+n0 m:POST | n:/pets/{petId}/photos\n=_1 h:Summary | x:Upload a photo\n+_1 q:Adds a photo to the pet's gallery.\n+_1 h:Operation | c:uploadPetPhoto",
+       "source": ""
+      },
+      {
+       "title": "Operation removed",
+       "note": "Shown folded, with what it used to do.",
+       "dsl": "-b0 m:DELETE | n:/pets/{petId}/tags\n=_1 h:Summary | x:Remove tags\n-_1 h:Operation | c:removePetTags",
+       "source": ""
+      },
+      {
+       "title": "Operation deprecated",
+       "note": "Deprecation has its own colour; the reason is an added detail.",
+       "dsl": "~d0 m:GET | n:/pets/search | +w:Deprecated\n=_1 h:Summary | x:Search pets\n+a1 q:Use GET /pets with the q parameter.",
+       "source": ""
+      },
+      {
+       "title": "Path parameter renamed",
+       "note": "Only the variable name changed, so the operation is the same: an arrow, not remove + add.",
+       "dsl": ">n0 m:GET | -n:/pets/{id} | +n:/pets/{petId}\n=_1 h:Summary | x:Get a pet",
+       "source": ""
+      },
+      {
+       "title": "Path replaced",
+       "note": "A different path is a different address: shown as one replaced row because the operationId is the same.",
+       "dsl": "~b0 m:GET | -n:/pets/{petId}/owner | +n:/owners/by-pet/{petId}\n=_1 h:Summary | x:Get the owner\n=_1 h:Operation | c:getPetOwner",
+       "source": ""
+      },
+      {
+       "title": "Method replaced",
+       "note": "",
+       "dsl": "~b0 -m:PUT | +m:PATCH | n:/pets/{petId}\n=_1 h:Summary | x:Update a pet",
+       "source": ""
+      },
+      {
+       "title": "Summary, id and tags",
+       "note": "Text and grouping changes are annotations, except the operationId, which generated clients use.",
+       "dsl": "=_0 m:GET | n:/pets | x:List | +x:all | x:pets\n~r1 h:Operation | -c:listPets | +c:getPets\n~a1 h:Tags | v:Pets | +v:Catalog",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Access and servers",
+     "note": "who may call, where",
+     "cases": [
+      {
+       "title": "Access added to a public operation",
+       "note": "",
+       "dsl": "=_0 m:GET | n:/pets\n=_1 h:Summary | x:List pets\n~b1 h:Access | -x:public, no sign-in | +x:API key in header | +c:X-Api-Key",
+       "source": ""
+      },
+      {
+       "title": "Scope added, alternative added",
+       "note": "A new required scope breaks; a new alternative way to sign in does not.",
+       "dsl": "=_0 m:POST | n:/pets\n=_1 h:Summary | x:Create a pet\n~b1 h:Access | x:OAuth 2 with | c:pets:write | +c:pets:admin\n~n1 h:Access | x:API key in header | c:X-Api-Key | +o:or | +x:client certificate",
+       "source": ""
+      },
+      {
+       "title": "Server changed",
+       "note": "",
+       "dsl": "=_0 m:GET | n:/pets/{petId}\n~r1 h:Server | c:https://api.example.com/ | -c:v2 | +c:v3",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Parameters",
+     "note": "every change a parameter can have",
+     "cases": [
+      {
+       "title": "Optional and required added",
+       "note": "",
+       "dsl": "S_0 Query :: 3 parameters\n=_0 n:limit | t:integer\n+n0 n:cursor | t:string\n+b0 n:shelterId | t:string <UUID> | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Removed",
+       "note": "Callers that still send it may get an error or have it ignored.",
+       "dsl": "S_0 Query\n-b0 n:page | t:integer\n-_1 h:Range | e:≥ 1 | e:≤ 1000",
+       "source": ""
+      },
+      {
+       "title": "Required toggled",
+       "note": "",
+       "dsl": "S_0 Query\n~b0 n:species | t:string | +P:Required\n~n0 n:limit | t:integer | -P:Required",
+       "source": ""
+      },
+      {
+       "title": "Renamed",
+       "note": "Same location, same type: one row with an arrow.",
+       "dsl": "S_0 Query\n>b0 -n:per_page | +n:limit | t:integer",
+       "source": ""
+      },
+      {
+       "title": "Moved from query to header",
+       "note": "The section changes, so the row appears removed under one and added under the other, linked by \"moved\".",
+       "dsl": "S_0 Query\n-b0 n:apiKey | t:string | o:moved to Header\nS_0 Header\n+b0 n:X-Api-Key | t:string | P:Required | o:moved from Query",
+       "source": ""
+      },
+      {
+       "title": "How the value is written changed",
+       "note": "Style and explode are compared by the URL they produce.",
+       "dsl": "S_0 Query\n=_0 n:status | t:array[string]\n~b1 h:Sent as | -c:?status=open,paid | +c:?status=open&status=paid",
+       "source": ""
+      },
+      {
+       "title": "Header name case",
+       "note": "HTTP header names are case-insensitive: shown, but only as an annotation.",
+       "dsl": "S_0 Header\n>a0 -n:x-request-id | +n:X-Request-Id | t:string <UUID>",
+       "source": ""
+      },
+      {
+       "title": "Deprecated, described, defaulted",
+       "note": "",
+       "dsl": "S_0 Query\n~d0 n:sort | t:string | +w:Deprecated\n=_0 n:limit | t:integer\n~r1 h:Default | -c:20 | +c:50\n~a1 x:Page size | +x:, at most 100",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Request body",
+     "note": "body, required, media types",
+     "cases": [
+      {
+       "title": "Body added and removed",
+       "note": "",
+       "dsl": "S_0 Request body :: application/json\n+b0 o:Request body | P:Required\n+_1 n:name | t:string | P:Required\nS_0 Request body :: application/json\n-b0 z:▾ | o:Request body | l:PetPatch\n-_1 n:name | t:string\n-_1 n:tags | t:array[string]",
+       "source": ""
+      },
+      {
+       "title": "Body became required",
+       "note": "",
+       "dsl": "~b0 o:Request body | t:application/json | +P:Required",
+       "source": ""
+      },
+      {
+       "title": "Media type added, removed, replaced",
+       "note": "Media types are tabs; the tab itself shows the change.",
+       "dsl": "S_0 Request body\n~n0 V:JSON | v:Form | +v:XML\n[ 0\n=_0 n:name | t:string | P:Required\n=_1 q:Sent as a JSON object.\n]\n[ 1\n=_0 n:name | t:string | P:Required\n=_1 q:Sent as a form field.\n]\n[ 2\n+_0 n:name | t:string | P:Required\n+_1 q:Sent as an XML element.\n]\n~b0 V:JSON | -v:Form\n[ 0\n=_0 n:name | t:string | P:Required\n=_1 q:Sent as a JSON object.\n]\n[ 1\n-_0 n:name | t:string | P:Required\n-_1 q:Sent as a form field.\n]\n~b0 -v:application/xml | +v:text/xml\n[ 0\n-_0 n:name | t:string | P:Required\n-_1 q:Sent as an XML element.\n]\n[ 1\n+_0 n:name | t:string | P:Required\n+_1 q:Sent as an XML element.\n]",
+       "source": ""
+      },
+      {
+       "title": "File upload rules",
+       "note": "Accepted file types are values like enum values.",
+       "dsl": "S_0 Request body :: multipart form\n=_0 n:photo | t:file | P:Required\n~b1 h:Accepts | c:image/png | c:image/jpeg | -c:image/gif",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Responses",
+     "note": "statuses, headers, bodies",
+     "cases": [
+      {
+       "title": "Response added and removed",
+       "note": "A new error status is risky: clients may not handle it. A removed success status breaks.",
+       "dsl": "+r0 s:429 Too Many Requests | t:Slow down\n-b0 s:202 Accepted | t:Queued for processing",
+       "source": ""
+      },
+      {
+       "title": "Status replaced",
+       "note": "",
+       "dsl": "~b0 -s:200 OK | +s:201 Created | t:Pet created",
+       "source": ""
+      },
+      {
+       "title": "Status folded into a range",
+       "note": "404 and 410 become any 4XX: shown as one renamed row.",
+       "dsl": ">r0 -s:404 Not Found | +s:4XX Any client error | t:Not available",
+       "source": ""
+      },
+      {
+       "title": "No body becomes a body",
+       "note": "",
+       "dsl": "~n0 -s:204 No Content | +s:200 OK\n+n1 z:▾ | t:Body | c:application/json | l:Pet\n+_2 n:id | t:string <UUID> | P:Required\n+_2 n:name | t:string | P:Required",
+       "source": ""
+      },
+      {
+       "title": "Header added and removed",
+       "note": "",
+       "dsl": "S_0 200 OK\n=_0 z:▾ | t:Headers\n+n1 n:X-Rate-Limit-Remaining | t:integer\n-b1 n:ETag | t:string | P:Always sent",
+       "source": ""
+      },
+      {
+       "title": "Body points at another schema",
+       "note": "The label changes and the fields are compared in place, so what clients lose is visible directly.",
+       "dsl": "S_0 200 OK\n~b0 z:▾ | t:Body | c:application/json | -l:Pet | +l:PetSummary\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:name | t:string | P:Required\n-b1 n:species | t:string | P:Required\n-b1 n:birthDate | t:string <date>",
+       "source": ""
+      },
+      {
+       "title": "Description and example",
+       "note": "",
+       "dsl": "~a0 s:404 Not Found | x:No pet | +x:with this id\n~a1 h:Example | -c:{\"title\":\"Missing\"} | +c:{\"title\":\"Not found\",\"status\":404}",
+       "source": ""
+      },
+      {
+       "title": "Links and callbacks",
+       "note": "",
+       "dsl": "S_0 200 OK\n+n0 h:Next calls | x:Get owner | c:getPerson | x:with | n:personId\nS_0 Callback · onPaid\n~b0 m:POST | n:{callbackUrl}\n=_1 h:Summary | x:Order paid\n+b1 n:receiptId | t:string | P:Required",
+       "source": ""
+      }
+     ]
+    },
+    {
+     "title": "Coverage additions",
+     "note": "Changes to constructs of OpenAPI 3.0 to 3.2 that the groups above do not show",
+     "cases": [
+      {
+       "title": "Sign-in needed together",
+       "note": "A scheme added to the same requirement (and) breaks: callers now need both. A new alternative (or) does not.",
+       "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n~b1 h:Access | x:OAuth 2 with | c:orders:write | +o:and | +x:client certificate",
+       "source": "security:\n  - oauth: [orders:write]\n+   mtls: []"
+      },
+      {
+       "title": "Operations on new methods",
+       "note": "A QUERY operation and a method from additionalOperations (3.2) read like any added operation.",
+       "dsl": "+n0 m:QUERY | n:/articles\n=_1 h:Summary | x:Search articles\n+_1 h:Operation | c:queryArticles\n+n0 m:LINK | n:/articles/{id}\n=_1 h:Summary | x:Link two articles\n+_1 h:Operation | c:linkArticles",
+       "source": "/articles:\n+ query: { operationId: queryArticles, summary: Search articles }\n/articles/{id}:\n  additionalOperations:\n+   LINK: { operationId: linkArticles, summary: Link two articles }"
+      },
+      {
+       "title": "Cookie style changed",
+       "note": "Compared by the value it produces, like the query styles.",
+       "dsl": "S_0 Cookie\n=_0 n:prefs | t:object\n~b1 h:Sent as | -c:lang=en&theme=dark | +c:lang=en; theme=dark",
+       "source": "- name: prefs\n  in: cookie\n- style: form\n+ style: cookie\n  explode: true"
+      },
+      {
+       "title": "Streamed item changed",
+       "note": "An itemSchema (3.2) is compared like any body: a value added to an event field, a new field, a field that is now always sent.",
+       "dsl": "S_0 200 OK :: text/event-stream\n=_0 z:▾ | t:Body | t:a stream of | l:LiveEvent\n=_1 n:event | t:string\n~r2 h:Allowed | e:update | +e:correction\n+n1 n:id | t:string\n~n1 n:data | t:string | +P:Required",
+       "source": "LiveEvent:\n- required: []\n+ required: [data]\n  properties:\n-   event: { enum: [update] }\n+   event: { enum: [update, correction] }\n+   id:    { type: string }\n    data:  { type: string }"
+      }
+     ]
+    },
+    {
+     "title": "Design decisions",
+     "note": "Changes to the constructs of the accepted design decisions (docs/coverage/openapi.md)",
+     "cases": [
+      {
+       "title": "Version and license changed",
+       "note": "D1: the version reads as a token change on the overview heading; the other overview details change like any detail.",
+       "dsl": "~a0 n:Bookshop API | -e:4.2.0 | +e:5.0.0\n~a1 h:License | -c:MIT | +c:Apache-2.0",
+       "source": "info:\n  title: Bookshop API\n- version: 4.2.0\n+ version: 5.0.0\n- license: { name: MIT, identifier: MIT }\n+ license: { name: Apache 2.0, identifier: Apache-2.0 }"
+      },
+      {
+       "title": "Servers and variables changed",
+       "note": "D2: the server URL, its name and a variable change on the overview like tokens and fields; a new allowed value of a variable does not break.",
+       "dsl": "=_0 n:Newsroom API | e:1.1.0\n~r1 h:Server | c:https://{region}.news.example/ | -c:v1 | +c:v2 | -o:production | +o:primary\n=_2 n:region | t:string\n~n3 h:Allowed | e:eu | e:us | +e:ap",
+       "source": "servers:\n- - url: https://{region}.news.example/v1\n-   name: production\n+ - url: https://{region}.news.example/v2\n+   name: primary\n    variables:\n      region:\n-       enum: [eu, us]\n+       enum: [eu, us, ap]"
+      },
+      {
+       "title": "External docs moved",
+       "note": "D4: a changed Docs link is an annotation on its owner.",
+       "dsl": "=_0 m:POST | n:/appointments\n=_1 h:Summary | x:Book an appointment\n~a1 h:Docs | x:Booking rules | -c:https://docs.clinic.example/v1/booking | +c:https://docs.clinic.example/booking",
+       "source": "externalDocs:\n  description: Booking rules\n- url: https://docs.clinic.example/v1/booking\n+ url: https://docs.clinic.example/booking"
+      },
+      {
+       "title": "Webhook added, removed, changed",
+       "note": "D5: webhooks change like operations under their caption: a new webhook does not break, a removed one does, a new payload field does not.",
+       "dsl": "S_0 Webhook · priceChanged\n+n0 m:POST | n:priceChanged | o:webhook\n=_1 h:Summary | x:Price changed\nS_0 Webhook · stockLow\n=_0 m:POST | n:stockLow | o:webhook\n=_1 h:Summary | x:Stock is running low\n=_1 z:▾ | t:Body | c:application/json | l:StockLevel\n+n2 n:warehouse | t:string\nS_0 Webhook · orderCancelled\n-b0 m:POST | n:orderCancelled | o:webhook\n=_1 h:Summary | x:Order cancelled",
+       "source": "webhooks:\n+ priceChanged: { post: { summary: Price changed, … } }\n  stockLow:\n    post:\n      # StockLevel\n+     properties: { warehouse: { type: string } }\n- orderCancelled: { post: { summary: Order cancelled, … } }"
+      },
+      {
+       "title": "Scheme deprecated, flow and scope added",
+       "note": "D6: on the overview Sign-in section a deprecated scheme gets the Deprecated badge, and a new flow or scope is an added detail.",
+       "dsl": "S_0 Security :: 2 schemes\n=_0 n:oauth | x:OAuth 2\n+n1 h:Flow | x:device authorization\n+_2 h:Device authorization URL | c:https://auth.news.example/device\n=_1 h:Flow | x:authorization code\n~n2 h:Scopes | e:news:read | +e:news:write\n~d0 n:legacyKey | x:API key in header | c:X-Legacy-Key | +w:Deprecated",
+       "source": "oauth:\n  flows:\n+   deviceAuthorization: { deviceAuthorizationUrl: https://auth.news.example/device, … }\n    authorizationCode:\n-     scopes: { news:read: … }\n+     scopes: { news:read: …, news:write: … }\nlegacyKey:\n+ deprecated: true"
+      },
+      {
+       "title": "Response summary changed",
+       "note": "D7: the summary is the text after the status, so a new summary is an annotation on the status row.",
+       "dsl": "~a0 s:200 OK | -x:Articles | +x:Published articles\n+a1 q:One page of published articles, newest first.",
+       "source": "'200':\n- summary: Articles\n+ summary: Published articles\n+ description: One page of published articles, newest first."
+      },
+      {
+       "title": "Default variant changed",
+       "note": "D11: the defaultMapping (3.2) is part of the Chosen by line, so another default reads as a token change there.",
+       "dsl": "=_0 z:▾ | n:media | t:one of\n~r1 h:Chosen by | n:kind | -o:otherwise Embed | +o:otherwise Link",
+       "source": "discriminator:\n  propertyName: kind\n- defaultMapping: Embed\n+ defaultMapping: Link"
+      },
+      {
+       "title": "XML node type changed",
+       "note": "D12: a field that moves from text content to CDATA changes the XML clients parse, like the other XML changes in Edge cases.",
+       "dsl": "R=_ 200 OK :: application/atom+xml\n=_0 z:▾ | t:Body | l:Entry | o:element <atom:entry>\n~b1 n:body | t:string | -o:text content | +o:CDATA",
+       "source": "body:\n  type: string\n- xml: { nodeType: text }\n+ xml: { nodeType: cdata }"
+      },
+      {
+       "title": "Unevaluated properties closed",
+       "note": "D13: unevaluatedProperties: false added reads like additionalProperties: false added: callers that send other keys break.",
+       "dsl": "=_0 z:▾ | l:Book | t:combined from | l:Item\n=_1 n:sku | t:string | P:Required | o:from Item\n=_1 n:isbn | t:string | P:Required | o:from this schema\n+b1 o:No other keys allowed",
+       "source": "Book:\n  allOf: [ $ref: '#/components/schemas/Item' ]\n  properties: { isbn: { type: string } }\n+ unevaluatedProperties: false"
+      },
+      {
+       "title": "Badge tag added",
+       "note": "D16: a tag of kind badge is a chip on the operation line, so adding one is an annotation there, not a move in navigation.",
+       "dsl": "~a0 m:GET | n:/live/{channel} | +e:beta\n=_1 h:Summary | x:Follow a live channel\n=_1 h:Tags | v:Live coverage",
+       "source": "/live/{channel}:\n  get:\n-   tags: [live]\n+   tags: [live, beta]"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

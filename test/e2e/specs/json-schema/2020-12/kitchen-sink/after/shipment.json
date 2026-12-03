@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/shipment.json",
+  "title": "Shipment",
+  "description": "A shipment, with the keywords 2020-12 changed or added: prefixItems with items as the rest, $dynamicRef / $dynamicAnchor, and format as an annotation.",
+  "type": "object",
+  "required": ["id", "route"],
+  "properties": {
+    "id": { "type": "string", "format": "uuid", "readOnly": true },
+    "route": { "$ref": "#/$defs/Route" }
+  },
+  "$defs": {
+    "Route": {
+      "type": "object",
+      "required": ["origin", "stops"],
+      "properties": {
+        "origin": {
+          "$ref": "#/$defs/Point",
+          "description": "Where the shipment starts (a sibling of $ref, applied)."
+        },
+        "stops": { "type": "array", "minItems": 1, "maxItems": 20, "items": { "$ref": "#/$defs/Point" } },
+        "eta": { "type": "string", "format": "date-time" },
+        "window": { "type": "string", "format": "duration", "examples": ["PT2H"] },
+        "deliveredAt": { "type": ["string", "null"], "format": "date-time" },
+        "priority": { "enum": ["low", 1, null] }
+      }
+    },
+    "Point": {
+      "title": "Point",
+      "type": "array",
+      "prefixItems": [
+        { "type": "number", "title": "latitude", "minimum": -90, "maximum": 90 },
+        { "type": "number", "title": "longitude", "minimum": -180, "maximum": 180 }
+      ],
+      "items": false
+    },
+    "Reading": {
+      "type": "array",
+      "prefixItems": [{ "type": "string", "format": "date-time" }],
+      "items": { "type": "number" },
+      "description": "A timestamp, then any number of values."
+    },
+    "Tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "contains": { "const": "fragile" },
+      "minContains": 1,
+      "maxContains": 1,
+      "uniqueItems": true,
+      "unevaluatedItems": false
+    },
+    "Tree": {
+      "$dynamicAnchor": "node",
+      "type": "object",
+      "properties": {
+        "label": { "type": "string" },
+        "children": { "type": "array", "items": { "$dynamicRef": "#node" } }
+      }
+    },
+    "Package": {
+      "type": "object",
+      "required": ["weight"],
+      "properties": {
+        "weight": { "type": "number", "exclusiveMinimum": 0, "maximum": 1000, "multipleOf": 0.1 },
+        "hazard": { "type": "string", "enum": ["none", "flammable", "toxic"], "default": "none" },
+        "insured": { "type": "boolean" },
+        "insuranceId": { "type": "string" },
+        "value": { "type": "number" },
+        "label": { "type": "string", "contentMediaType": "application/pdf", "contentEncoding": "base64" },
+        "manifest": {
+          "type": "string",
+          "contentMediaType": "application/json",
+          "contentSchema": { "type": "array", "items": { "type": "string" } }
+        },
+        "barcode": { "type": "string", "deprecated": true, "description": "Use label instead." },
+        "notes": { "type": ["string", "null"], "maxLength": 500, "$comment": "Free text." }
+      },
+      "dependentRequired": { "insured": ["insuranceId"] },
+      "dependentSchemas": { "insured": { "properties": { "value": { "minimum": 1 } } } },
+      "propertyNames": { "pattern": "^[a-z][a-zA-Z]*$" },
+      "unevaluatedProperties": false,
+      "if": { "properties": { "hazard": { "const": "toxic" } }, "required": ["hazard"] },
+      "then": { "required": ["insured"] },
+      "else": { "properties": { "insured": { "default": false } } }
+    },
+    "Carrier": { "oneOf": [{ "$ref": "#/$defs/Road" }, { "$ref": "#/$defs/Air" }] },
+    "Road": { "title": "Road", "type": "object", "properties": { "plate": { "type": "string" } } },
+    "Air": {
+      "title": "Air",
+      "type": "object",
+      "properties": { "flight": { "type": "string", "pattern": "^[A-Z]{2}\\d{1,4}$" } }
+    },
+    "Contact": { "anyOf": [{ "type": "string", "format": "email" }, { "type": "string", "format": "uri" }] },
+    "Tracked": {
+      "allOf": [
+        { "$ref": "#/$defs/Road" },
+        { "title": "Tracking", "properties": { "trackingId": { "type": "string" } } }
+      ]
+    },
+    "NotEmpty": { "type": "string", "not": { "const": "" } },
+    "Anything": true,
+    "Nothing": false
+  }
+}

@@ -1,0 +1,70 @@
+{
+ "format": "GraphQL",
+ "example": "docs-graphql",
+ "label": "Library, docs only",
+ "labels": null,
+ "entries": 10,
+ "docs": [
+  {
+   "title": "QUERY books",
+   "note": "[Book!]!",
+   "dsl": "=_0 m:QUERY | n:books | a:limit | a:after | a:genre\n=_1 q:Books in the catalog\nS_0 Arguments :: 3\n=_0 n:limit | t:integer\n=_1 h:Default | c:20\n=_0 n:after | t:string\n=_0 n:genre | l:Genre | P:Required\n=_1 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\nS_0 Returns :: array[Book] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:genre | l:Genre\n=_1 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_0 n:author | l:Author | p:never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_0 n:pageCount | t:integer\n=_0 n:publishedAt | t:string",
+   "source": "type Query {\n  \"Books in the catalog\"\n  books(limit: Int = 20, after: String, genre: Genre!): [Book!]!\n}"
+  },
+  {
+   "title": "QUERY book",
+   "note": "Book",
+   "dsl": "=_0 m:QUERY | n:book | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Book\n=_0 n:id | t:identifier | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:genre | l:Genre\n=_1 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_0 n:author | l:Author | p:never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_0 n:pageCount | t:integer\n=_0 n:publishedAt | t:string",
+   "source": "type Query {\n  book(id: ID!): Book\n}"
+  },
+  {
+   "title": "QUERY author",
+   "note": "Author",
+   "dsl": "=_0 m:QUERY | n:author | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: Author\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:books | a:first | t:array[Book] | p:never null | p:items never null\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_1 C:Returns | t:array[Book]\n=_1 n:id | t:identifier | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_1 n:author | l:Author | p:recursive | p:never null\n=_1 n:pageCount | t:integer\n=_1 n:publishedAt | t:string",
+   "source": "type Query {\n  author(id: ID!): Author\n}"
+  },
+  {
+   "title": "QUERY search",
+   "note": "[SearchResult!]!",
+   "dsl": "=_0 m:QUERY | n:search | a:text\nS_0 Arguments :: 1\n=_0 n:text | t:string | P:Required\nS_0 Returns :: array[SearchResult] · never null · items never null\nT=0 *Book | Author\n[ 0\n=_0 n:id | t:identifier | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:genre | l:Genre\n=_1 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_0 n:author | l:Author | p:never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_0 n:pageCount | t:integer\n=_0 n:publishedAt | t:string\n]\n[ 1\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:books | a:first | t:array[Book] | p:never null | p:items never null\n=_1 C:Arguments\n=_1 n:first | t:integer\n=_1 C:Returns | t:array[Book]\n=_1 n:id | t:identifier | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_1 n:author | l:Author | p:recursive | p:never null\n=_1 n:pageCount | t:integer\n=_1 n:publishedAt | t:string\n]",
+   "source": "type Query {\n  search(text: String!): [SearchResult!]!\n}"
+  },
+  {
+   "title": "MUTATION addBook",
+   "note": "Book!",
+   "dsl": "=_0 m:MUTATION | n:addBook | a:input\nS_0 Arguments :: 1\n=_0 n:input | l:BookInput | P:Required\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\nS_0 Returns :: Book · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:title | t:string | p:never null\n=_0 n:genre | l:Genre\n=_1 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_0 n:author | l:Author | p:never null\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_0 n:pageCount | t:integer\n=_0 n:publishedAt | t:string",
+   "source": "type Mutation {\n  addBook(input: BookInput!): Book!\n}"
+  },
+  {
+   "title": "TYPE Book",
+   "note": "",
+   "dsl": "=_0 l:Book\n=_1 n:id | t:identifier | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_1 n:author | l:Author | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | a:first | t:array[Book] | p:never null | p:items never null\n=_3 C:Arguments\n=_3 n:first | t:integer\n=_3 C:Returns | t:array[Book]\n=_3 n:id | t:identifier | p:never null\n=_3 n:title | t:string | p:never null\n=_3 n:genre | l:Genre\n=_4 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_3 n:author | l:Author | p:recursive | p:never null\n=_3 n:pageCount | t:integer\n=_3 n:publishedAt | t:string\n=_1 n:pageCount | t:integer\n=_1 n:publishedAt | t:string",
+   "source": "type Book {\n  id: ID!\n  title: String!\n  genre: Genre\n  author: Author!\n  pageCount: Int\n  publishedAt: String\n}"
+  },
+  {
+   "title": "TYPE Author",
+   "note": "",
+   "dsl": "=_0 l:Author\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | t:array[Book] | p:never null | p:items never null\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:genre | l:Genre\n=_3 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_2 n:author | l:Author | p:never null\n=_3 n:id | t:identifier | p:never null\n=_3 n:name | t:string | p:never null\n=_3 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_2 n:pageCount | t:integer\n=_2 n:publishedAt | t:string",
+   "source": "type Author {\n  id: ID!\n  name: String!\n  books(first: Int): [Book!]!\n}"
+  },
+  {
+   "title": "UNION SearchResult",
+   "note": "",
+   "dsl": "=_0 l:SearchResult | t:one of\nT=1 *Book | Author\n[ 0\n=_1 n:id | t:identifier | p:never null\n=_1 n:title | t:string | p:never null\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_1 n:author | l:Author | p:never null\n=_2 n:id | t:identifier | p:never null\n=_2 n:name | t:string | p:never null\n=_2 n:books | t:array[Book] | p:recursive | p:never null | p:items never null\n=_1 n:pageCount | t:integer\n=_1 n:publishedAt | t:string\n]\n[ 1\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:books | a:first | t:array[Book] | p:never null | p:items never null\n=_2 C:Arguments\n=_2 n:first | t:integer\n=_2 C:Returns | t:array[Book]\n=_2 n:id | t:identifier | p:never null\n=_2 n:title | t:string | p:never null\n=_2 n:genre | l:Genre\n=_3 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY\n=_2 n:author | l:Author | p:recursive | p:never null\n=_2 n:pageCount | t:integer\n=_2 n:publishedAt | t:string\n]",
+   "source": "union SearchResult = Book | Author"
+  },
+  {
+   "title": "ENUM Genre",
+   "note": "",
+   "dsl": "=_0 l:Genre | t:enum\n=_1 e:FICTION\n=_1 e:SCIENCE\n=_1 e:POETRY",
+   "source": "enum Genre { FICTION SCIENCE POETRY }"
+  },
+  {
+   "title": "INPUT BookInput",
+   "note": "",
+   "dsl": "=_0 l:BookInput | t:input\n=_1 n:title | t:string | P:Required\n=_1 n:authorId | t:identifier | P:Required\n=_1 n:genre | l:Genre\n=_2 h:Allowed | e:FICTION | e:SCIENCE | e:POETRY",
+   "source": "input BookInput {\n  title: String!\n  authorId: ID!\n  genre: Genre\n}"
+  }
+ ],
+ "changes": []
+}

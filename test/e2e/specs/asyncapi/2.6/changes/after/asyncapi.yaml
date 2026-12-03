@@ -1,0 +1,123 @@
+asyncapi: 2.6.0
+defaultContentType: application/cloudevents+json
+info:
+  title: Payments
+  version: 3.0.0
+servers:
+  production:
+    url: kafka.example.com:9093
+    protocol: kafka-secure
+    tags:
+      - name: env:production
+      - name: region:eu
+    security:
+      - scram: []
+  staging:
+    url: staging.kafka.example.com:9093
+    protocol: kafka-secure
+channels:
+  payments.authorised:
+    description: One event per authorised payment, keyed by payment id.
+    servers: [production, staging]
+    bindings:
+      kafka:
+        topic: payments.authorised.v2
+        partitions: 24
+        bindingVersion: 0.4.0
+    subscribe:
+      operationId: publishPaymentAuthorised
+      summary: A payment was authorised
+      security:
+        - scram: []
+      message:
+        $ref: '#/components/messages/PaymentAuthorised'
+  payments/{paymentId}/refund:
+    parameters:
+      paymentId:
+        schema:
+          type: string
+          format: uuid
+        location: $message.header#/paymentId
+    publish:
+      operationId: receiveRefundRequest
+      summary: A refund is requested
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [refunds, refunds-replay]
+      message:
+        oneOf:
+          - $ref: '#/components/messages/RefundRequested'
+          - $ref: '#/components/messages/RefundCancelled'
+components:
+  messages:
+    PaymentAuthorised:
+      messageId: paymentAuthorisedV2
+      name: PaymentAuthorised
+      title: Payment authorised
+      traits:
+        - $ref: '#/components/messageTraits/cloudEvent'
+      bindings:
+        kafka:
+          key:
+            type: string
+            format: uuid
+      payload:
+        type: object
+        required: [paymentId, amount]
+        properties:
+          paymentId:
+            type: string
+            format: uuid
+          amount:
+            type: integer
+            description: Minor units (cents).
+          method:
+            type: string
+            enum: [card, sepa, wallet]
+          payer:
+            type: string
+            description: Payer name
+            deprecated: true
+      examples:
+        - name: card
+          summary: A card payment
+          payload:
+            paymentId: 5f0e9a2c-0000-4000-8000-000000000001
+            amount: 1250
+            method: card
+    RefundRequested:
+      messageId: refundRequested
+      payload:
+        type: object
+        required: [paymentId, amount]
+        properties:
+          paymentId:
+            type: string
+          amount:
+            type: number
+            exclusiveMinimum: 0
+          reason:
+            type: string
+            maxLength: 200
+    RefundCancelled:
+      messageId: refundCancelled
+      payload:
+        type: object
+        properties:
+          paymentId:
+            type: string
+  messageTraits:
+    cloudEvent:
+      headers:
+        type: object
+        required: [ce-type]
+        properties:
+          ce-type:
+            type: string
+          ce-id:
+            type: string
+  securitySchemes:
+    scram:
+      type: scramSha512

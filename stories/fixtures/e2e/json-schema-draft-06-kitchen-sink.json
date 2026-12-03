@@ -1,0 +1,91 @@
+{
+ "family": "json-schema",
+ "version": "draft-06",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every draft-06 keyword a reader sees, with the ones draft-06 added: const, examples, boolean schemas (as properties, items, additionalProperties and whole definitions), propertyNames, contains, exclusiveMinimum / exclusiveMaximum as numbers, $id, and the new formats uri-reference, uri-template and json-pointer. $ref siblings are ignored in draft-06.",
+ "covers": [
+  "const",
+  "examples",
+  "boolean schemas",
+  "propertyNames",
+  "contains",
+  "exclusiveMinimum (number)",
+  "exclusiveMaximum (number)",
+  "format uri-reference / uri-template / json-pointer",
+  "$id",
+  "type list",
+  "enum",
+  "default",
+  "items (array)",
+  "additionalItems",
+  "uniqueItems",
+  "additionalProperties",
+  "dependencies",
+  "oneOf",
+  "allOf",
+  "not",
+  "$ref",
+  "definitions"
+ ],
+ "labels": null,
+ "entries": 9,
+ "docs": [
+  {
+   "title": "ROOT Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 q:An order of the shop, with the keywords draft-06 added: const, examples, boolean schemas, propertyNames, contains and numeric exclusive bounds.\n=_1 n:id | t:string | P:Required\n=_2 h:Pattern | c:^ORD-[0-9]{6}$ | o:e.g. ORD-012345\n=_2 h:Examples | c:ORD-000042\n=_1 n:apiVersion | t:string | P:Required\n=_2 h:Always | c:2026-01\n=_1 n:customer | l:Customer\n=_2 n:name | t:string | P:Required\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address>\n=_2 n:profile | t:string <URL reference>\n=_2 n:avatar | t:string <URL template>\n=_2 n:pointer | t:string <JSON pointer>\n=_2 n:middleName | t:string or null\n=_2 o:No other keys allowed\n=_1 n:metadata | t:any value\n=_1 n:legacy | t:nothing allowed",
+   "source": "$schema: http://json-schema.org/draft-06/schema#\n$id: https://example.com/schemas/order.json\ntitle: Order\ndescription: \"An order of the shop, with the keywords draft-06 added: const, examples, boolean schemas, propertyNames, contains and numeric exclusive bounds.\"\ntype: object\nrequired:\n  - id\n  - apiVersion\nproperties:\n  id:\n    type: string\n    pattern: ^ORD-[0-9]{6}$\n    examples:\n      - ORD-000042\n  apiVersion:\n    const: 2026-01\n  customer:\n    $ref: \"#/definitions/Customer\"\n  metadata: true\n  legacy: false\ndefinitions:\n  Customer:\n    type: object\n    required:\n      - name\n    properties:\n      name:\n        type: string\n        minLength: 1\n        maxLength: 100\n      email:\n        type: string\n        format: email\n      profile:\n        type: string\n        format: uri-reference\n      avatar:\n        type: string\n        format: uri-template\n      pointer:\n        type: string\n        format: json-pointer\n      middleName:\n        type:\n          - string\n          - \"null\"\n    additionalProperties: false"
+  },
+  {
+   "title": "DEF Customer",
+   "note": "",
+   "dsl": "=_0 l:Customer\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 100\n=_1 n:email | t:string <email address>\n=_1 n:profile | t:string <URL reference>\n=_1 n:avatar | t:string <URL template>\n=_1 n:pointer | t:string <JSON pointer>\n=_1 n:middleName | t:string or null\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - name\nproperties:\n  name:\n    type: string\n    minLength: 1\n    maxLength: 100\n  email:\n    type: string\n    format: email\n  profile:\n    type: string\n    format: uri-reference\n  avatar:\n    type: string\n    format: uri-template\n  pointer:\n    type: string\n    format: json-pointer\n  middleName:\n    type:\n      - string\n      - \"null\"\nadditionalProperties: false"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}-\\d+$ | o:e.g. ABC-1042\n=_2 h:Examples | c:ABC-1042 | c:XYZ-7\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1 | e:≤ 999\n=_2 h:Default | c:1\n=_2 h:Examples | c:1 | c:12\n=_1 n:price | t:number\n=_2 h:Range | e:> 0 | e:< 10 000\n=_2 h:Step | x:multiple of 0.01\n=_1 n:discount | t:number\n=_2 h:Range | e:≥ 0 | e:< 1\n=_1 n:currency | t:string\n=_2 h:Always | c:EUR\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:shipped\n=_2 h:Default | c:open",
+   "source": "type: object\nrequired:\n  - sku\n  - quantity\nproperties:\n  sku:\n    type: string\n    pattern: ^[A-Z]{3}-\\d+$\n    examples:\n      - ABC-1042\n      - XYZ-7\n  quantity:\n    type: integer\n    minimum: 1\n    maximum: 999\n    default: 1\n    examples:\n      - 1\n      - 12\n  price:\n    type: number\n    exclusiveMinimum: 0\n    exclusiveMaximum: 10000\n    multipleOf: 0.01\n  discount:\n    type: number\n    minimum: 0\n    exclusiveMaximum: 1\n  currency:\n    const: EUR\n  status:\n    enum:\n      - open\n      - paid\n      - shipped\n    default: open"
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "",
+   "dsl": "=_0 l:Lists and maps\n=_1 n:point | t:array[2]\n=_2 o:#0 | t:number\n=_2 o:#1 | t:number\n=_2 o:No more items\n=_1 n:roles | t:array[string]\n=_2 h:Size | x:no duplicates\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:labels | t:object\n=_2 h:Key names | x:up to 40 characters | c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:anything | t:array[any value]\n=_1 n:empty | t:empty list\n=_1 n:open | t:object",
+   "source": "title: Lists and maps\ntype: object\nproperties:\n  point:\n    type: array\n    items:\n      - type: number\n      - type: number\n    additionalItems: false\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n    uniqueItems: true\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z-]+$\n      maxLength: 40\n    additionalProperties:\n      type: string\n  anything:\n    type: array\n    items: true\n  empty:\n    type: array\n    items: false\n  open:\n    type: object\n    additionalProperties: true"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer\n[ 0\n=_2 n:number | t:string | P:Required\n=_3 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n]\n[ 1\n=_2 n:iban | t:string | P:Required\n]\n=_1 n:payer | t:combined from | l:Customer\n=_2 n:name | t:string | P:Required | o:from Customer\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address> | o:from Customer\n=_2 n:profile | t:string <URL reference> | o:from Customer\n=_2 n:avatar | t:string <URL template> | o:from Customer\n=_2 n:pointer | t:string <JSON pointer> | o:from Customer\n=_2 n:middleName | t:string or null | o:from Customer\n=_2 n:taxId | t:string | o:from this schema\n=_1 n:code | t:string\n=_2 h:Must not be | e:admin | e:root\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:owner | l:Customer | Y:Ignored next to $ref\n=_2 n:name | t:string | P:Required\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address>\n=_2 n:profile | t:string <URL reference>\n=_2 n:avatar | t:string <URL template>\n=_2 n:pointer | t:string <JSON pointer>\n=_2 n:middleName | t:string or null\n=_2 o:No other keys allowed",
+   "source": "type: object\nproperties:\n  method:\n    oneOf:\n      - $ref: \"#/definitions/Card\"\n      - $ref: \"#/definitions/BankTransfer\"\n  payer:\n    allOf:\n      - $ref: \"#/definitions/Customer\"\n      - properties:\n          taxId:\n            type: string\n  code:\n    type: string\n    not:\n      enum:\n        - admin\n        - root\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  owner:\n    $ref: \"#/definitions/Customer\"\n    description: \"Ignored: draft-06 ignores every sibling of $ref.\"\ndependencies:\n  creditCard:\n    - billingAddress"
+  },
+  {
+   "title": "DEF Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string | P:Required\n=_2 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231",
+   "source": "title: Card\ntype: object\nrequired:\n  - number\nproperties:\n  number:\n    type: string\n    pattern: ^\\d{16}$"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string | P:Required",
+   "source": "title: Bank transfer\ntype: object\nrequired:\n  - iban\nproperties:\n  iban:\n    type: string"
+  },
+  {
+   "title": "DEF Anything",
+   "note": "",
+   "dsl": "=_0 l:Anything | t:any value",
+   "source": "true"
+  },
+  {
+   "title": "DEF Nothing",
+   "note": "",
+   "dsl": "=_0 l:Nothing | t:nothing allowed",
+   "source": "false"
+  }
+ ],
+ "changes": [],
+ "format": "JSON Schema"
+}

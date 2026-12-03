@@ -1,0 +1,349 @@
+{
+ "family": "protobuf",
+ "version": "proto2",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "proto2 across four files: options.proto (custom field and message options with a default), base.proto (a message with extension ranges up to max), tracing.proto (imported with import weak) and library.proto (file options, required / optional / repeated labels, [default = …] of every kind of value, a closed enum whose first value is not zero with allow_alias, expanded and packed repeated numbers, map, groups (optional and repeated), oneof, extension ranges, extend of another file's message, a nested extension, reserved numbers and names, json_name and deprecated, unary and bidi streaming rpcs).",
+ "covers": [
+  "syntax proto2",
+  "package",
+  "import",
+  "import weak",
+  "file options",
+  "custom options",
+  "required",
+  "optional",
+  "repeated",
+  "default",
+  "closed enum",
+  "allow_alias",
+  "packed",
+  "expanded",
+  "map",
+  "group",
+  "oneof",
+  "extensions",
+  "extend",
+  "nested extension",
+  "reserved",
+  "json_name",
+  "deprecated",
+  "unary rpc",
+  "bidi streaming"
+ ],
+ "labels": null,
+ "entries": 19,
+ "docs": [
+  {
+   "title": "RPC GetBook",
+   "note": "(GetBookRequest) → Book",
+   "dsl": "=_0 m:RPC | n:Library.GetBook\nS_0 Request :: GetBookRequest\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\nS_0 Returns :: Book\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_1 q:Wire-required: a message without it does not parse.\n=_0 o:#2 | n:title | t:string | p:may be unset\n=_1 h:Default | c:Untitled\n=_0 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_1 h:(unit) | c:pages\n=_1 h:Default | c:100\n=_0 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_1 h:(unit) | c:kg\n=_1 h:Default | c:0.5\n=_0 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_1 h:Default | c:true\n=_0 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_1 h:Default | c:PAPERBACK\n=_1 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_0 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_1 h:Default | c:\"\\x89PNG\"\n=_0 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_1 h:Default | c:-1.5\n=_0 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_1 h:Default | c:18446744073709551615\n=_0 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_1 h:JSON name | c:sub\n=_0 o:#11 | n:authors | t:array[string]\n=_1 h:(aliases) | c:[\"writer\",\"author\"]\n=_0 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_1 q:Expanded encoding: the proto2 default for repeated numbers.\n=_0 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_0 o:#14 | n:stock_by_store | t:map\n=_1 e:key: string | t:integer <32-bit>\n=_0 o:#15 | n:dimensions | l:Dimensions | o:group\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_0 o:#18 | n:review | t:array[Review] | o:group\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3\n=_0 n:identifier | t:one of | o:or none\nT=1 *doi · #21 | internal_id · #22\n[ 0\n=_1 o:#21 | n:doi | t:string\n]\n[ 1\n=_1 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]",
+   "source": "// The library service. Proto2 services stream the same way.\nservice Library {\n  rpc GetBook(GetBookRequest) returns (Book);\n}\n\nmessage GetBookRequest { required string isbn = 1; }\n\n// A book. Proto2 labels, defaults, groups, extensions.\nmessage Book {\n  option (library.options.schema_version) = 3;\n\n  // Closed enum: the first value is the default, it need not be zero.\n  enum Format {\n    HARDCOVER = 1;\n    PAPERBACK = 2;\n    EBOOK = 3;\n    KINDLE = 3;\n    option allow_alias = true;\n  }\n\n  // Wire-required: a message without it does not parse.\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100, (library.options.unit) = \"pages\"];\n  optional double weight = 4 [default = 0.5, (library.options.unit) = \"kg\"];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  optional bytes cover = 7 [default = \"\\x89PNG\"];\n  optional float price = 8 [default = -1.5];\n  optional uint64 copies = 9 [default = 18446744073709551615];\n  optional string subtitle = 10 [deprecated = true, json_name = \"sub\"];\n  repeated string authors = 11 [(library.options.aliases) = \"writer\", (library.options.aliases) = \"author\"];\n  // Expanded encoding: the proto2 default for repeated numbers.\n  repeated int32 chapter_pages = 12;\n  repeated int32 ratings = 13 [packed = true];\n  map<string, int32> stock_by_store = 14;\n\n  // A group: a nested message type and a field in one declaration.\n  optional group Dimensions = 15 {\n    optional int32 width_mm = 16;\n    optional int32 height_mm = 17;\n  }\n  repeated group Review = 18 {\n    required string reviewer = 19;\n    optional int32 stars = 20 [default = 3];\n  }\n\n  oneof identifier {\n    string doi = 21;\n    int64 internal_id = 22;\n  }\n\n  extensions 500 to 599;\n  reserved 30 to 39, 41;\n  reserved \"summary\", \"blurb\";\n}"
+  },
+  {
+   "title": "RPC Scan",
+   "note": "(stream ScanEvent) → stream Book",
+   "dsl": "=_0 m:RPC | N:Library.Scan | w:Deprecated\nS_0 Request :: a stream of ScanEvent\n=_0 o:#1 | n:isbn | t:string | p:may be unset\n=_0 o:#2 | n:at_ms | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON | p:may be unset\nS_0 Returns :: a stream of Book\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_1 q:Wire-required: a message without it does not parse.\n=_0 o:#2 | n:title | t:string | p:may be unset\n=_1 h:Default | c:Untitled\n=_0 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_1 h:(unit) | c:pages\n=_1 h:Default | c:100\n=_0 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_1 h:(unit) | c:kg\n=_1 h:Default | c:0.5\n=_0 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_1 h:Default | c:true\n=_0 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_1 h:Default | c:PAPERBACK\n=_1 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_0 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_1 h:Default | c:\"\\x89PNG\"\n=_0 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_1 h:Default | c:-1.5\n=_0 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_1 h:Default | c:18446744073709551615\n=_0 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_1 h:JSON name | c:sub\n=_0 o:#11 | n:authors | t:array[string]\n=_1 h:(aliases) | c:[\"writer\",\"author\"]\n=_0 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_1 q:Expanded encoding: the proto2 default for repeated numbers.\n=_0 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_0 o:#14 | n:stock_by_store | t:map\n=_1 e:key: string | t:integer <32-bit>\n=_0 o:#15 | n:dimensions | l:Dimensions | o:group\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_0 o:#18 | n:review | t:array[Review] | o:group\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3\n=_0 n:identifier | t:one of | o:or none\nT=1 *doi · #21 | internal_id · #22\n[ 0\n=_1 o:#21 | n:doi | t:string\n]\n[ 1\n=_1 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]",
+   "source": "// The library service. Proto2 services stream the same way.\nservice Library {\n  rpc Scan(stream ScanEvent) returns (stream Book) {\n    option deprecated = true;\n  }\n}\n\nmessage ScanEvent { optional string isbn = 1; optional fixed64 at_ms = 2; }\n\n// A book. Proto2 labels, defaults, groups, extensions.\nmessage Book {\n  option (library.options.schema_version) = 3;\n\n  // Closed enum: the first value is the default, it need not be zero.\n  enum Format {\n    HARDCOVER = 1;\n    PAPERBACK = 2;\n    EBOOK = 3;\n    KINDLE = 3;\n    option allow_alias = true;\n  }\n\n  // Wire-required: a message without it does not parse.\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100, (library.options.unit) = \"pages\"];\n  optional double weight = 4 [default = 0.5, (library.options.unit) = \"kg\"];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  optional bytes cover = 7 [default = \"\\x89PNG\"];\n  optional float price = 8 [default = -1.5];\n  optional uint64 copies = 9 [default = 18446744073709551615];\n  optional string subtitle = 10 [deprecated = true, json_name = \"sub\"];\n  repeated string authors = 11 [(library.options.aliases) = \"writer\", (library.options.aliases) = \"author\"];\n  // Expanded encoding: the proto2 default for repeated numbers.\n  repeated int32 chapter_pages = 12;\n  repeated int32 ratings = 13 [packed = true];\n  map<string, int32> stock_by_store = 14;\n\n  // A group: a nested message type and a field in one declaration.\n  optional group Dimensions = 15 {\n    optional int32 width_mm = 16;\n    optional int32 height_mm = 17;\n  }\n  repeated group Review = 18 {\n    required string reviewer = 19;\n    optional int32 stars = 20 [default = 3];\n  }\n\n  oneof identifier {\n    string doi = 21;\n    int64 internal_id = 22;\n  }\n\n  extensions 500 to 599;\n  reserved 30 to 39, 41;\n  reserved \"summary\", \"blurb\";\n}"
+  },
+  {
+   "title": "FILE base.proto",
+   "note": "library.base",
+   "dsl": "=_0 l:base.proto | t:proto2 | c:library.base",
+   "source": "// Base types that other teams extend.\nsyntax = \"proto2\";\n\npackage library.base;\n\n// An extensible record: numbers 100 to 199 and 1000 up are left to extensions.\nmessage Record {\n  required string id = 1;\n  optional int64 created_ms = 2;\n  extensions 100 to 199;\n  extensions 1000 to max;\n}",
+   "stack": [
+    {
+     "id": "messages:library.base.Record",
+     "kind": "messages",
+     "title": "Record",
+     "subtitle": "library.base.Record",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Record\n=_1 q:An extensible record: numbers 100 to 199 and 1000 up are left to extensions.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:created_ms | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 h:Extensions | c:100 to 199 | c:1000 to max"
+    }
+   ]
+  },
+  {
+   "title": "FILE options.proto",
+   "note": "library.options",
+   "dsl": "=_0 l:options.proto | t:proto2 | c:library.options",
+   "source": "// Custom options of the library API (proto2).\nsyntax = \"proto2\";\n\npackage library.options;\n\nimport \"google/protobuf/descriptor.proto\";\n\nextend google.protobuf.FieldOptions {\n  // Unit of a numeric field.\n  optional string unit = 51000;\n  repeated string aliases = 51001;\n}\nextend google.protobuf.MessageOptions {\n  optional int32 schema_version = 51002 [default = 1];\n}",
+   "stack": [
+    {
+     "id": "extend:options.proto|library.options|google.protobuf.FieldOptions",
+     "kind": "extensions",
+     "title": "FieldOptions",
+     "subtitle": "extend google.protobuf.FieldOptions in library.options",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "heading": "Extensions",
+     "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#51000 | n:unit | t:string | p:may be unset\n=_2 q:Unit of a numeric field.\n=_1 o:#51001 | n:aliases | t:array[string]"
+    },
+    {
+     "id": "extend:options.proto|library.options|google.protobuf.MessageOptions",
+     "kind": "extensions",
+     "title": "MessageOptions",
+     "subtitle": "extend google.protobuf.MessageOptions in library.options",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:MessageOptions | t:extend\n=_1 o:#51002 | n:schema_version | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:1"
+    }
+   ]
+  },
+  {
+   "title": "FILE tracing.proto",
+   "note": "library.tracing",
+   "dsl": "=_0 l:tracing.proto | t:proto2 | c:library.tracing",
+   "source": "// Optional tracing types, imported weakly: the library builds without them.\nsyntax = \"proto2\";\n\npackage library.tracing;\n\nmessage TraceContext {\n  optional string trace_id = 1;\n}",
+   "stack": [
+    {
+     "id": "messages:library.tracing.TraceContext",
+     "kind": "messages",
+     "title": "TraceContext",
+     "subtitle": "library.tracing.TraceContext",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:TraceContext\n=_1 o:#1 | n:trace_id | t:string | p:may be unset"
+    }
+   ]
+  },
+  {
+   "title": "FILE library.proto",
+   "note": "library.v1",
+   "dsl": "=_0 l:library.proto | t:proto2 | c:library.v1",
+   "source": "// The library API, proto2 kitchen sink.\nsyntax = \"proto2\";\n\npackage library.v1;\n\nimport \"base.proto\";\nimport \"options.proto\";\nimport weak \"tracing.proto\";\n\noption java_package = \"com.example.library.v1\";\noption optimize_for = CODE_SIZE;\n\n// A book. Proto2 labels, defaults, groups, extensions.\nmessage Book {\n  option (library.options.schema_version) = 3;\n\n  // Closed enum: the first value is the default, it need not be zero.\n  enum Format {\n    HARDCOVER = 1;\n    PAPERBACK = 2;\n    EBOOK = 3;\n    KINDLE = 3;\n    option allow_alias = true;\n  }\n\n  // Wire-required: a message without it does not parse.\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100, (library.options.unit) = \"pages\"];\n  optional double weight = 4 [default = 0.5, (library.options.unit) = \"kg\"];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  optional bytes cover = 7 [default = \"\\x89PNG\"];\n  optional float price = 8 [default = -1.5];\n  optional uint64 copies = 9 [default = 18446744073709551615];\n  optional string subtitle = 10 [deprecated = true, json_name = \"sub\"];\n  repeated string authors = 11 [(library.options.aliases) = \"writer\", (library.options.aliases) = \"author\"];\n  // Expanded encoding: the proto2 default for repeated numbers.\n  repeated int32 chapter_pages = 12;\n  repeated int32 ratings = 13 [packed = true];\n  map<string, int32> stock_by_store = 14;\n\n  // A group: a nested message type and a field in one declaration.\n  optional group Dimensions = 15 {\n    optional int32 width_mm = 16;\n    optional int32 height_mm = 17;\n  }\n  repeated group Review = 18 {\n    required string reviewer = 19;\n    optional int32 stars = 20 [default = 3];\n  }\n\n  oneof identifier {\n    string doi = 21;\n    int64 internal_id = 22;\n  }\n\n  extensions 500 to 599;\n  reserved 30 to 39, 41;\n  reserved \"summary\", \"blurb\";\n}\n\n// Extensions of another file's message.\nextend library.base.Record {\n  optional string library_code = 100;\n  repeated string shelf_marks = 101;\n  optional Book book = 102;\n}\n\n// A shelf; it declares a nested extension of Book.\nmessage Shelf {\n  extend Book {\n    optional Shelf shelf = 500;\n  }\n  required string code = 1;\n  optional sfixed32 floor = 2 [default = -1];\n}\n\nmessage GetBookRequest { required string isbn = 1; }\nmessage ScanEvent { optional string isbn = 1; optional fixed64 at_ms = 2; }\n\n// The library service. Proto2 services stream the same way.\nservice Library {\n  rpc GetBook(GetBookRequest) returns (Book);\n  rpc Scan(stream ScanEvent) returns (stream Book) {\n    option deprecated = true;\n  }\n}",
+   "stack": [
+    {
+     "id": "rpc:library.v1.Library/GetBook",
+     "kind": "rpc",
+     "title": "GetBook",
+     "subtitle": "(GetBookRequest) → Book",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service Library",
+     "dsl": "=_0 m:RPC | n:Library.GetBook\nS_0 Request :: GetBookRequest\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\nS_0 Returns :: Book\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_1 q:Wire-required: a message without it does not parse.\n=_0 o:#2 | n:title | t:string | p:may be unset\n=_1 h:Default | c:Untitled\n=_0 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_1 h:(unit) | c:pages\n=_1 h:Default | c:100\n=_0 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_1 h:(unit) | c:kg\n=_1 h:Default | c:0.5\n=_0 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_1 h:Default | c:true\n=_0 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_1 h:Default | c:PAPERBACK\n=_1 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_0 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_1 h:Default | c:\"\\x89PNG\"\n=_0 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_1 h:Default | c:-1.5\n=_0 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_1 h:Default | c:18446744073709551615\n=_0 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_1 h:JSON name | c:sub\n=_0 o:#11 | n:authors | t:array[string]\n=_1 h:(aliases) | c:[\"writer\",\"author\"]\n=_0 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_1 q:Expanded encoding: the proto2 default for repeated numbers.\n=_0 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_0 o:#14 | n:stock_by_store | t:map\n=_1 e:key: string | t:integer <32-bit>\n=_0 o:#15 | n:dimensions | l:Dimensions | o:group\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_0 o:#18 | n:review | t:array[Review] | o:group\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3\n=_0 n:identifier | t:one of | o:or none\nT=1 *doi · #21 | internal_id · #22\n[ 0\n=_1 o:#21 | n:doi | t:string\n]\n[ 1\n=_1 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]"
+    },
+    {
+     "id": "rpc:library.v1.Library/Scan",
+     "kind": "rpc",
+     "title": "Scan",
+     "subtitle": "(stream ScanEvent) → stream Book",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | N:Library.Scan | w:Deprecated\nS_0 Request :: a stream of ScanEvent\n=_0 o:#1 | n:isbn | t:string | p:may be unset\n=_0 o:#2 | n:at_ms | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON | p:may be unset\nS_0 Returns :: a stream of Book\n=_0 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_1 q:Wire-required: a message without it does not parse.\n=_0 o:#2 | n:title | t:string | p:may be unset\n=_1 h:Default | c:Untitled\n=_0 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_1 h:(unit) | c:pages\n=_1 h:Default | c:100\n=_0 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_1 h:(unit) | c:kg\n=_1 h:Default | c:0.5\n=_0 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_1 h:Default | c:true\n=_0 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_1 h:Default | c:PAPERBACK\n=_1 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_0 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_1 h:Default | c:\"\\x89PNG\"\n=_0 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_1 h:Default | c:-1.5\n=_0 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_1 h:Default | c:18446744073709551615\n=_0 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_1 h:JSON name | c:sub\n=_0 o:#11 | n:authors | t:array[string]\n=_1 h:(aliases) | c:[\"writer\",\"author\"]\n=_0 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_1 q:Expanded encoding: the proto2 default for repeated numbers.\n=_0 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_0 o:#14 | n:stock_by_store | t:map\n=_1 e:key: string | t:integer <32-bit>\n=_0 o:#15 | n:dimensions | l:Dimensions | o:group\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_0 o:#18 | n:review | t:array[Review] | o:group\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3\n=_0 n:identifier | t:one of | o:or none\nT=1 *doi · #21 | internal_id · #22\n[ 0\n=_1 o:#21 | n:doi | t:string\n]\n[ 1\n=_1 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]"
+    },
+    {
+     "id": "messages:library.v1.Book",
+     "kind": "messages",
+     "title": "Book",
+     "subtitle": "library.v1.Book",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:Book\n=_1 q:A book. Proto2 labels, defaults, groups, extensions.\n=_1 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_2 q:Wire-required: a message without it does not parse.\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Default | c:Untitled\n=_1 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_2 h:(unit) | c:pages\n=_2 h:Default | c:100\n=_1 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_2 h:(unit) | c:kg\n=_2 h:Default | c:0.5\n=_1 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_2 h:Default | c:true\n=_1 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_2 h:Default | c:PAPERBACK\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_1 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_2 h:Default | c:\"\\x89PNG\"\n=_1 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_2 h:Default | c:-1.5\n=_1 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_2 h:Default | c:18446744073709551615\n=_1 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_2 h:JSON name | c:sub\n=_1 o:#11 | n:authors | t:array[string]\n=_2 h:(aliases) | c:[\"writer\",\"author\"]\n=_1 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_2 q:Expanded encoding: the proto2 default for repeated numbers.\n=_1 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_1 o:#14 | n:stock_by_store | t:map\n=_2 e:key: string | t:integer <32-bit>\n=_1 o:#15 | n:dimensions | l:Dimensions | o:group\n=_2 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_2 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#18 | n:review | t:array[Review] | o:group\n=_2 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_2 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_3 h:Default | c:3\n=_1 n:identifier | t:one of | o:or none\nT=2 *doi · #21 | internal_id · #22\n[ 0\n=_2 o:#21 | n:doi | t:string\n]\n[ 1\n=_2 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]\n=_1 h:Extensions | c:500 to 599\n=_1 h:Reserved | c:30 to 39 | c:41 | c:blurb | c:summary\n=_1 h:(schema_version) | c:3"
+    },
+    {
+     "id": "messages:library.v1.Book.Dimensions",
+     "kind": "messages",
+     "title": "Dimensions",
+     "subtitle": "library.v1.Book.Dimensions",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Dimensions | p:local\n=_1 q:A group: a nested message type and a field in one declaration.\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset"
+    },
+    {
+     "id": "messages:library.v1.Book.Review",
+     "kind": "messages",
+     "title": "Review",
+     "subtitle": "library.v1.Book.Review",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Review | p:local\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3"
+    },
+    {
+     "id": "messages:library.v1.Shelf",
+     "kind": "messages",
+     "title": "Shelf",
+     "subtitle": "library.v1.Shelf",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Shelf\n=_1 q:A shelf; it declares a nested extension of Book.\n=_1 o:#1 | n:code | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:floor | t:integer <32-bit> | o:fixed width | p:may be unset\n=_2 h:Default | c:-1"
+    },
+    {
+     "id": "messages:library.v1.GetBookRequest",
+     "kind": "messages",
+     "title": "GetBookRequest",
+     "subtitle": "library.v1.GetBookRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:GetBookRequest\n=_1 o:#1 | n:isbn | t:string | P:Required | o:on the wire"
+    },
+    {
+     "id": "messages:library.v1.ScanEvent",
+     "kind": "messages",
+     "title": "ScanEvent",
+     "subtitle": "library.v1.ScanEvent",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ScanEvent\n=_1 o:#1 | n:isbn | t:string | p:may be unset\n=_1 o:#2 | n:at_ms | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON | p:may be unset"
+    },
+    {
+     "id": "enums:library.v1.Book.Format",
+     "kind": "enums",
+     "title": "Format",
+     "subtitle": "library.v1.Book.Format",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Format | t:enum | p:closed | p:local\n=_1 q:Closed enum: the first value is the default, it need not be zero.\n=_1 o:1 | e:HARDCOVER | p:Default\n=_1 o:2 | e:PAPERBACK\n=_1 o:3 | e:EBOOK\n=_1 o:3 | e:KINDLE | o:alias of EBOOK\n=_1 h:allow_alias | c:true"
+    },
+    {
+     "id": "extend:library.proto|library.v1|library.base.Record",
+     "kind": "extensions",
+     "title": "Record",
+     "subtitle": "extend library.base.Record in library.v1",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "heading": "Extensions",
+     "dsl": "=_0 l:Record | t:extend\n=_1 o:#100 | n:library_code | t:string | p:may be unset\n=_1 o:#101 | n:shelf_marks | t:array[string]\n=_1 o:#102 | n:book | l:Book\n=_2 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_3 q:Wire-required: a message without it does not parse.\n=_2 o:#2 | n:title | t:string | p:may be unset\n=_3 h:Default | c:Untitled\n=_2 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_3 h:(unit) | c:pages\n=_3 h:Default | c:100\n=_2 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_3 h:(unit) | c:kg\n=_3 h:Default | c:0.5\n=_2 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_3 h:Default | c:true\n=_2 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_3 h:Default | c:PAPERBACK\n=_3 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_2 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_3 h:Default | c:\"\\x89PNG\"\n=_2 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_3 h:Default | c:-1.5\n=_2 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_3 h:Default | c:18446744073709551615\n=_2 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_3 h:JSON name | c:sub\n=_2 o:#11 | n:authors | t:array[string]\n=_3 h:(aliases) | c:[\"writer\",\"author\"]\n=_2 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_3 q:Expanded encoding: the proto2 default for repeated numbers.\n=_2 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_2 o:#14 | n:stock_by_store | t:map\n=_3 e:key: string | t:integer <32-bit>\n=_2 o:#15 | n:dimensions | l:Dimensions | o:group\n=_3 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_3 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_2 o:#18 | n:review | t:array[Review] | o:group\n=_3 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_3 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_4 h:Default | c:3\n=_2 n:identifier | t:one of | o:or none\nT=3 *doi · #21 | internal_id · #22\n[ 0\n=_3 o:#21 | n:doi | t:string\n]\n[ 1\n=_3 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]"
+    },
+    {
+     "id": "extend:library.proto|library.v1.Shelf|library.v1.Book",
+     "kind": "extensions",
+     "title": "Book",
+     "subtitle": "extend library.v1.Book in library.v1.Shelf",
+     "badge": {
+      "text": "EXT",
+      "tone": "kind",
+      "token": "extensions"
+     },
+     "dsl": "=_0 l:Book | t:extend\n=_1 o:#500 | n:shelf | l:Shelf\n=_2 o:#1 | n:code | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:floor | t:integer <32-bit> | o:fixed width | p:may be unset\n=_3 h:Default | c:-1"
+    }
+   ]
+  },
+  {
+   "title": "MSG Record",
+   "note": "library.base.Record",
+   "dsl": "=_0 l:Record\n=_1 q:An extensible record: numbers 100 to 199 and 1000 up are left to extensions.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:created_ms | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 h:Extensions | c:100 to 199 | c:1000 to max",
+   "source": "// An extensible record: numbers 100 to 199 and 1000 up are left to extensions.\nmessage Record {\n  required string id = 1;\n  optional int64 created_ms = 2;\n  extensions 100 to 199;\n  extensions 1000 to max;\n}"
+  },
+  {
+   "title": "MSG TraceContext",
+   "note": "library.tracing.TraceContext",
+   "dsl": "=_0 l:TraceContext\n=_1 o:#1 | n:trace_id | t:string | p:may be unset",
+   "source": "message TraceContext {\n  optional string trace_id = 1;\n}"
+  },
+  {
+   "title": "MSG Book",
+   "note": "library.v1.Book",
+   "dsl": "=_0 l:Book\n=_1 q:A book. Proto2 labels, defaults, groups, extensions.\n=_1 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_2 q:Wire-required: a message without it does not parse.\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_2 h:Default | c:Untitled\n=_1 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_2 h:(unit) | c:pages\n=_2 h:Default | c:100\n=_1 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_2 h:(unit) | c:kg\n=_2 h:Default | c:0.5\n=_1 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_2 h:Default | c:true\n=_1 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_2 h:Default | c:PAPERBACK\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_1 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_2 h:Default | c:\"\\x89PNG\"\n=_1 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_2 h:Default | c:-1.5\n=_1 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_2 h:Default | c:18446744073709551615\n=_1 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_2 h:JSON name | c:sub\n=_1 o:#11 | n:authors | t:array[string]\n=_2 h:(aliases) | c:[\"writer\",\"author\"]\n=_1 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_2 q:Expanded encoding: the proto2 default for repeated numbers.\n=_1 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_1 o:#14 | n:stock_by_store | t:map\n=_2 e:key: string | t:integer <32-bit>\n=_1 o:#15 | n:dimensions | l:Dimensions | o:group\n=_2 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_2 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#18 | n:review | t:array[Review] | o:group\n=_2 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_2 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_3 h:Default | c:3\n=_1 n:identifier | t:one of | o:or none\nT=2 *doi · #21 | internal_id · #22\n[ 0\n=_2 o:#21 | n:doi | t:string\n]\n[ 1\n=_2 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]\n=_1 h:Extensions | c:500 to 599\n=_1 h:Reserved | c:30 to 39 | c:41 | c:blurb | c:summary\n=_1 h:(schema_version) | c:3",
+   "source": "// A book. Proto2 labels, defaults, groups, extensions.\nmessage Book {\n  option (library.options.schema_version) = 3;\n\n  // Closed enum: the first value is the default, it need not be zero.\n  enum Format {\n    HARDCOVER = 1;\n    PAPERBACK = 2;\n    EBOOK = 3;\n    KINDLE = 3;\n    option allow_alias = true;\n  }\n\n  // Wire-required: a message without it does not parse.\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100, (library.options.unit) = \"pages\"];\n  optional double weight = 4 [default = 0.5, (library.options.unit) = \"kg\"];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  optional bytes cover = 7 [default = \"\\x89PNG\"];\n  optional float price = 8 [default = -1.5];\n  optional uint64 copies = 9 [default = 18446744073709551615];\n  optional string subtitle = 10 [deprecated = true, json_name = \"sub\"];\n  repeated string authors = 11 [(library.options.aliases) = \"writer\", (library.options.aliases) = \"author\"];\n  // Expanded encoding: the proto2 default for repeated numbers.\n  repeated int32 chapter_pages = 12;\n  repeated int32 ratings = 13 [packed = true];\n  map<string, int32> stock_by_store = 14;\n\n  // A group: a nested message type and a field in one declaration.\n  optional group Dimensions = 15 {\n    optional int32 width_mm = 16;\n    optional int32 height_mm = 17;\n  }\n  repeated group Review = 18 {\n    required string reviewer = 19;\n    optional int32 stars = 20 [default = 3];\n  }\n\n  oneof identifier {\n    string doi = 21;\n    int64 internal_id = 22;\n  }\n\n  extensions 500 to 599;\n  reserved 30 to 39, 41;\n  reserved \"summary\", \"blurb\";\n}"
+  },
+  {
+   "title": "MSG Dimensions",
+   "note": "library.v1.Book.Dimensions",
+   "dsl": "=_0 l:Dimensions | p:local\n=_1 q:A group: a nested message type and a field in one declaration.\n=_1 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_1 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset",
+   "source": "// A group: a nested message type and a field in one declaration.\noptional group Dimensions = 15 {\n  optional int32 width_mm = 16;\n  optional int32 height_mm = 17;\n}"
+  },
+  {
+   "title": "MSG Review",
+   "note": "library.v1.Book.Review",
+   "dsl": "=_0 l:Review | p:local\n=_1 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_1 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:3",
+   "source": "repeated group Review = 18 {\n  required string reviewer = 19;\n  optional int32 stars = 20 [default = 3];\n}"
+  },
+  {
+   "title": "MSG Shelf",
+   "note": "library.v1.Shelf",
+   "dsl": "=_0 l:Shelf\n=_1 q:A shelf; it declares a nested extension of Book.\n=_1 o:#1 | n:code | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:floor | t:integer <32-bit> | o:fixed width | p:may be unset\n=_2 h:Default | c:-1",
+   "source": "// A shelf; it declares a nested extension of Book.\nmessage Shelf {\n  extend Book {\n    optional Shelf shelf = 500;\n  }\n  required string code = 1;\n  optional sfixed32 floor = 2 [default = -1];\n}"
+  },
+  {
+   "title": "MSG GetBookRequest",
+   "note": "library.v1.GetBookRequest",
+   "dsl": "=_0 l:GetBookRequest\n=_1 o:#1 | n:isbn | t:string | P:Required | o:on the wire",
+   "source": "message GetBookRequest { required string isbn = 1; }"
+  },
+  {
+   "title": "MSG ScanEvent",
+   "note": "library.v1.ScanEvent",
+   "dsl": "=_0 l:ScanEvent\n=_1 o:#1 | n:isbn | t:string | p:may be unset\n=_1 o:#2 | n:at_ms | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON | p:may be unset",
+   "source": "message ScanEvent { optional string isbn = 1; optional fixed64 at_ms = 2; }"
+  },
+  {
+   "title": "ENUM Format",
+   "note": "library.v1.Book.Format",
+   "dsl": "=_0 l:Format | t:enum | p:closed | p:local\n=_1 q:Closed enum: the first value is the default, it need not be zero.\n=_1 o:1 | e:HARDCOVER | p:Default\n=_1 o:2 | e:PAPERBACK\n=_1 o:3 | e:EBOOK\n=_1 o:3 | e:KINDLE | o:alias of EBOOK\n=_1 h:allow_alias | c:true",
+   "source": "// Closed enum: the first value is the default, it need not be zero.\nenum Format {\n  HARDCOVER = 1;\n  PAPERBACK = 2;\n  EBOOK = 3;\n  KINDLE = 3;\n  option allow_alias = true;\n}"
+  },
+  {
+   "title": "EXT FieldOptions",
+   "note": "extend google.protobuf.FieldOptions in library.options",
+   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#51000 | n:unit | t:string | p:may be unset\n=_2 q:Unit of a numeric field.\n=_1 o:#51001 | n:aliases | t:array[string]",
+   "source": "extend google.protobuf.FieldOptions {\n  // Unit of a numeric field.\n  optional string unit = 51000;\n  repeated string aliases = 51001;\n}"
+  },
+  {
+   "title": "EXT MessageOptions",
+   "note": "extend google.protobuf.MessageOptions in library.options",
+   "dsl": "=_0 l:MessageOptions | t:extend\n=_1 o:#51002 | n:schema_version | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:1",
+   "source": "extend google.protobuf.MessageOptions {\n  optional int32 schema_version = 51002 [default = 1];\n}"
+  },
+  {
+   "title": "EXT Record",
+   "note": "extend library.base.Record in library.v1",
+   "dsl": "=_0 l:Record | t:extend\n=_1 o:#100 | n:library_code | t:string | p:may be unset\n=_1 o:#101 | n:shelf_marks | t:array[string]\n=_1 o:#102 | n:book | l:Book\n=_2 o:#1 | n:isbn | t:string | P:Required | o:on the wire\n=_3 q:Wire-required: a message without it does not parse.\n=_2 o:#2 | n:title | t:string | p:may be unset\n=_3 h:Default | c:Untitled\n=_2 o:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_3 h:(unit) | c:pages\n=_3 h:Default | c:100\n=_2 o:#4 | n:weight | t:number <double precision> | p:may be unset\n=_3 h:(unit) | c:kg\n=_3 h:Default | c:0.5\n=_2 o:#5 | n:in_print | t:yes / no | p:may be unset\n=_3 h:Default | c:true\n=_2 o:#6 | n:format | l:Format | p:may be unset | p:closed\n=_3 h:Default | c:PAPERBACK\n=_3 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK | e:KINDLE\n=_2 o:#7 | n:cover | t:bytes | o:base64 in JSON | p:may be unset\n=_3 h:Default | c:\"\\x89PNG\"\n=_2 o:#8 | n:price | t:number <single precision> | p:may be unset\n=_3 h:Default | c:-1.5\n=_2 o:#9 | n:copies | t:integer <64-bit, unsigned> | o:string in JSON | p:may be unset\n=_3 h:Default | c:18446744073709551615\n=_2 o:#10 | N:subtitle | t:string | p:may be unset | w:Deprecated\n=_3 h:JSON name | c:sub\n=_2 o:#11 | n:authors | t:array[string]\n=_3 h:(aliases) | c:[\"writer\",\"author\"]\n=_2 o:#12 | n:chapter_pages | t:array[integer <32-bit>]\n=_3 q:Expanded encoding: the proto2 default for repeated numbers.\n=_2 o:#13 | n:ratings | t:array[integer <32-bit>] | o:packed\n=_2 o:#14 | n:stock_by_store | t:map\n=_3 e:key: string | t:integer <32-bit>\n=_2 o:#15 | n:dimensions | l:Dimensions | o:group\n=_3 o:#16 | n:width_mm | t:integer <32-bit> | p:may be unset\n=_3 o:#17 | n:height_mm | t:integer <32-bit> | p:may be unset\n=_2 o:#18 | n:review | t:array[Review] | o:group\n=_3 o:#19 | n:reviewer | t:string | P:Required | o:on the wire\n=_3 o:#20 | n:stars | t:integer <32-bit> | p:may be unset\n=_4 h:Default | c:3\n=_2 n:identifier | t:one of | o:or none\nT=3 *doi · #21 | internal_id · #22\n[ 0\n=_3 o:#21 | n:doi | t:string\n]\n[ 1\n=_3 o:#22 | n:internal_id | t:integer <64-bit> | o:string in JSON\n]",
+   "source": "// Extensions of another file's message.\nextend library.base.Record {\n  optional string library_code = 100;\n  repeated string shelf_marks = 101;\n  optional Book book = 102;\n}"
+  },
+  {
+   "title": "EXT Book",
+   "note": "extend library.v1.Book in library.v1.Shelf",
+   "dsl": "=_0 l:Book | t:extend\n=_1 o:#500 | n:shelf | l:Shelf\n=_2 o:#1 | n:code | t:string | P:Required | o:on the wire\n=_2 o:#2 | n:floor | t:integer <32-bit> | o:fixed width | p:may be unset\n=_3 h:Default | c:-1",
+   "source": "extend Book {\n  optional Shelf shelf = 500;\n}"
+  }
+ ],
+ "changes": [],
+ "format": "Protobuf"
+}

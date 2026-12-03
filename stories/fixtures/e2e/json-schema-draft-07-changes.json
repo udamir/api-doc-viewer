@@ -1,0 +1,108 @@
+{
+ "family": "json-schema",
+ "version": "draft-07",
+ "name": "changes",
+ "title": "Account v1 to v2",
+ "notes": "Draft-07 v1 to v2: if / then / else on the root (then tightened, else added) and in a definition (the condition and the else branch changed), readOnly added, writeOnly removed, contentMediaType changed and contentEncoding removed, a format, a default and a description, $comment changed (not a change a reader should see), anyOf becoming oneOf, a range made exclusive and tightened, contains added, and a description next to a $ref that draft-07 ignores.",
+ "covers": [
+  "if / then / else",
+  "readOnly",
+  "writeOnly",
+  "contentMediaType",
+  "contentEncoding",
+  "$comment",
+  "format",
+  "default",
+  "description",
+  "anyOf",
+  "oneOf",
+  "exclusiveMinimum (number)",
+  "maximum",
+  "contains",
+  "$ref siblings",
+  "required",
+  "root schema"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 6,
+ "docs": [
+  {
+   "title": "ROOT Account",
+   "note": "",
+   "dsl": "=_0 l:Account\n=_1 n:country | t:string | P:Required\n=_1 n:postcode | t:string\n=_1 n:profile | l:Profile\n=_2 n:id | t:string | P:Required | i:Response only\n=_2 n:password | t:string\n=_2 n:createdAt | t:string <date and time> | i:Response only\n=_2 n:avatar | t:string\n=_3 h:Media type | c:image/webp\n=_2 n:birthDate | t:string <date and time>\n=_2 n:timezone | t:string\n=_3 q:IANA time zone name, for example Europe/Berlin.\n=_3 h:Default | c:Europe/Berlin\n=_1 o:When | n:country | o:is | c:US\n=_2 n:postcode | t:string | P:Required\n=_3 h:Pattern | c:^\\d{5}(-\\d{4})?$ | o:e.g. 10423-1042\n=_1 o:Otherwise\n=_2 n:postcode | t:string\n=_3 h:Length | e:≤ 10",
+   "source": "$schema: http://json-schema.org/draft-07/schema#\n$id: https://example.com/schemas/account.json\ntitle: Account\ntype: object\nproperties:\n  country:\n    type: string\n  postcode:\n    type: string\n  profile:\n    $ref: \"#/definitions/Profile\"\nif:\n  properties:\n    country:\n      const: US\nthen:\n  required:\n    - postcode\n  properties:\n    postcode:\n      pattern: ^\\d{5}(-\\d{4})?$\nrequired:\n  - country\nelse:\n  properties:\n    postcode:\n      maxLength: 10\ndefinitions:\n  Profile:\n    type: object\n    required:\n      - id\n    $comment: \"v2: avatar moved to WebP\"\n    properties:\n      id:\n        type: string\n        readOnly: true\n      password:\n        type: string\n      createdAt:\n        type: string\n        format: date-time\n        readOnly: true\n      avatar:\n        type: string\n        contentMediaType: image/webp\n      birthDate:\n        type: string\n        format: date-time\n      timezone:\n        type: string\n        default: Europe/Berlin\n        description: IANA time zone name, for example Europe/Berlin."
+  },
+  {
+   "title": "DEF Profile",
+   "note": "",
+   "dsl": "=_0 l:Profile\n=_1 n:id | t:string | P:Required | i:Response only\n=_1 n:password | t:string\n=_1 n:createdAt | t:string <date and time> | i:Response only\n=_1 n:avatar | t:string\n=_2 h:Media type | c:image/webp\n=_1 n:birthDate | t:string <date and time>\n=_1 n:timezone | t:string\n=_2 q:IANA time zone name, for example Europe/Berlin.\n=_2 h:Default | c:Europe/Berlin",
+   "source": "type: object\nrequired:\n  - id\n$comment: \"v2: avatar moved to WebP\"\nproperties:\n  id:\n    type: string\n    readOnly: true\n  password:\n    type: string\n  createdAt:\n    type: string\n    format: date-time\n    readOnly: true\n  avatar:\n    type: string\n    contentMediaType: image/webp\n  birthDate:\n    type: string\n    format: date-time\n  timezone:\n    type: string\n    default: Europe/Berlin\n    description: IANA time zone name, for example Europe/Berlin."
+  },
+  {
+   "title": "DEF Address",
+   "note": "",
+   "dsl": "=_0 l:Address\n=_1 n:country | t:string\n=_1 n:zip | t:string\n=_1 o:When | n:country | o:is one of | e:DE | e:AT\n=_2 n:zip | t:string\n=_3 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_1 o:Otherwise\n=_2 n:zip | t:string\n=_3 h:Length | e:≤ 12",
+   "source": "type: object\nproperties:\n  country:\n    type: string\n  zip:\n    type: string\nif:\n  properties:\n    country:\n      enum:\n        - DE\n        - AT\nthen:\n  properties:\n    zip:\n      pattern: ^\\d{5}$\nelse:\n  properties:\n    zip:\n      maxLength: 12"
+  },
+  {
+   "title": "DEF Settings",
+   "note": "",
+   "dsl": "=_0 l:Settings\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:yes / no\n]\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 50\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:country | t:string\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is one of | e:DE | e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 12",
+   "source": "type: object\nproperties:\n  theme:\n    oneOf:\n      - $ref: \"#/definitions/Light\"\n      - $ref: \"#/definitions/Dark\"\n  limit:\n    type: integer\n    exclusiveMinimum: 0\n    maximum: 50\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n  home:\n    $ref: \"#/definitions/Address\"\n    description: Home address (still ignored next to $ref)."
+  },
+  {
+   "title": "DEF Light",
+   "note": "",
+   "dsl": "=_0 l:Light\n=_1 n:contrast | t:number",
+   "source": "title: Light\ntype: object\nproperties:\n  contrast:\n    type: number"
+  },
+  {
+   "title": "DEF Dark",
+   "note": "",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no",
+   "source": "title: Dark\ntype: object\nproperties:\n  dim:\n    type: boolean"
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Account",
+   "note": "changed · 9 breaking, 2 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Account\n~b1 n:country | t:string | +P:Required\n=_1 n:postcode | t:string\n=_1 n:profile | l:Profile\n~b2 n:id | t:string | P:Required | +i:Response only\n~n2 n:password | t:string | -i:Request only\n~b2 n:createdAt | t:string <date and time> | +i:Response only\n=_2 n:avatar | t:string\n~b3 h:Media type | -c:image/png | +c:image/webp\n~b2 n:birthDate | t:string | -t:<date> | +t:<date and time>\n=_2 n:timezone | t:string\n~a3 -q:IANA zone name. | +q:IANA time zone name, for example Europe/Berlin.\n~b3 h:Default | -c:UTC | +c:Europe/Berlin\n=_1 o:When | n:country | o:is | c:US\n~b2 n:postcode | t:string | +P:Required\n~b3 h:Pattern | -c:^\\d{5}$ | -o:e.g. 10423 | +c:^\\d{5}(-\\d{4})?$ | +o:e.g. 10423-1042\n+b1 o:Otherwise\n+_2 n:postcode | t:string\n+_3 h:Length | e:≤ 10",
+   "source": "breaking · [Added] readOnly status to `profile.id`\nnon-breaking · [Removed] writeOnly status from `profile.password`\nbreaking · [Added] readOnly status to `profile.createdAt`\nnon-breaking · [Removed] contentEncoding validator with value `base64` from `profile.avatar`\nbreaking · [Replaced] contentMediaType validator of `profile.avatar` from `image/png` to `image/webp`\nbreaking · [Replaced] value format of `profile.birthDate` from `date` to `date-time`\nbreaking · [Replaced] default value of `profile.timezone` from `UTC` to `Europe/Berlin`\nannotation · [Replaced] annotation (description) of `profile.timezone` from `IANA zone name.` to `IANA time zone name, for example Europe/Berlin.`\nbreaking · [Replaced] pattern validator of `postcode` in the `then` schema from `^\\d{5}$` to `^\\d{5}(-\\d{4})?$`\nbreaking · [Added] required status to `postcode` in the `then` schema\nbreaking · [Added] required status to `country`\nbreaking · [Added] `else`"
+  },
+  {
+   "title": "DEF Profile",
+   "note": "changed · 5 breaking, 2 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Profile\n~b1 n:id | t:string | P:Required | +i:Response only\n~n1 n:password | t:string | -i:Request only\n~b1 n:createdAt | t:string <date and time> | +i:Response only\n=_1 n:avatar | t:string\n~b2 h:Media type | -c:image/png | +c:image/webp\n~b1 n:birthDate | t:string | -t:<date> | +t:<date and time>\n=_1 n:timezone | t:string\n~a2 -q:IANA zone name. | +q:IANA time zone name, for example Europe/Berlin.\n~b2 h:Default | -c:UTC | +c:Europe/Berlin",
+   "source": "breaking · [Added] readOnly status to `id`\nnon-breaking · [Removed] writeOnly status from `password`\nbreaking · [Added] readOnly status to `createdAt`\nnon-breaking · [Removed] contentEncoding validator with value `base64` from `avatar`\nbreaking · [Replaced] contentMediaType validator of `avatar` from `image/png` to `image/webp`\nbreaking · [Replaced] value format of `birthDate` from `date` to `date-time`\nbreaking · [Replaced] default value of `timezone` from `UTC` to `Europe/Berlin`\nannotation · [Replaced] annotation (description) of `timezone` from `IANA zone name.` to `IANA time zone name, for example Europe/Berlin.`"
+  },
+  {
+   "title": "DEF Address",
+   "note": "changed · 2 non-breaking",
+   "dsl": "=_0 l:Address\n._1 2 fields\n#_1 n:country | t:string\n#_1 n:zip | t:string\n~n1 o:When | n:country | o:is one of | e:DE | +e:AT\n=_2 n:zip | t:string\n=_3 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_1 o:Otherwise\n=_2 n:zip | t:string\n~n3 h:Length | -e:≤ 10 | +e:≤ 12",
+   "source": "non-breaking · [Added] possible value `AT` to `country` in the `if` condition\nnon-breaking · [Replaced] maxLength validator of `zip` in the `else` schema from `10` to `12`"
+  },
+  {
+   "title": "DEF Settings",
+   "note": "changed · 3 breaking, 2 non-breaking, 2 annotation",
+   "dsl": "=_0 l:Settings\n~b1 n:theme | -t:any of | +t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:yes / no\n]\n=_1 n:limit | t:integer\n~b2 h:Range | -e:≥ 1 | -e:≤ 100 | +e:> 0 | +e:≤ 50\n=_1 n:roles | t:array[string]\n+b2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address\n=_2 q:Home address (still ignored next to $ref).\n._2 2 fields\n#_2 n:country | t:string\n#_2 n:zip | t:string\n~n2 o:When | n:country | o:is one of | e:DE | +e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n~n4 h:Length | -e:≤ 10 | +e:≤ 12",
+   "source": "breaking · [Renamed] combiner `anyOf` to `oneOf` of `theme`\nannotation · [Removed] minimum validator with value `1` from `limit`\nbreaking · [Replaced] maximum validator of `limit` from `100` to `50`\nannotation · [Added] exclusiveMinimum validator with value `0` to `limit`\nbreaking · [Added] schema for contained items to `roles`\nnon-breaking · [Added] possible value `AT` to `home.country` in the `if` condition\nnon-breaking · [Replaced] maxLength validator of `home.zip` in the `else` schema from `10` to `12`"
+  },
+  {
+   "title": "DEF Light",
+   "note": "unchanged",
+   "dsl": "=_0 l:Light\n=_1 n:contrast | t:number",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Dark",
+   "note": "unchanged",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no",
+   "source": "no changes"
+  }
+ ],
+ "format": "JSON Schema"
+}

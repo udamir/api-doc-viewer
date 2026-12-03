@@ -1,0 +1,382 @@
+/**
+ * Line components (docs/architecture/05 §5.4): one renderer for every format. Each component is a function from view
+ * data to HTML; behaviour is one delegated listener on the root (see view.ts).
+ */
+import type { Cell, ExampleRow, ExampleStatus, Frame, LineAction, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
+import { glyphOf, sideTokens } from './passes'
+import type { ViewerStyle } from './style'
+import { markdownToHtml } from '../core/markdown'
+
+export const esc = (s: unknown) =>
+  String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
+
+export interface RenderContext {
+  view: ViewMode
+  style: ViewerStyle
+  /** Show more / Show less state, per line key (shared by both sides) */
+  more: ReadonlySet<string>
+  /** keys of example lines (a body's, a response's, a message's): their JSON starts indented */
+  examples?: ReadonlySet<string>
+}
+
+const SEV_CLASS: Record<string, string> = {
+  breaking: 'lb-sev-b',
+  risky: 'lb-sev-r',
+  'non-breaking': 'lb-sev-n',
+  deprecated: 'lb-sev-d',
+  annotation: 'lb-sev-a',
+  unclassified: 'lb-sev-u',
+}
+const LONG_TEXT = 150
+const LONG_CODE = 80
+
+// ---- tokens --------------------------------------------------------------------------------------------------------
+const TOKEN_CLASS: Record<string, string> = {
+  name: 'lb-tk-n',
+  deprecatedName: 'lb-tk-n lb-tk-dep',
+  type: 'lb-tk-t',
+  label: 'lb-tk-l',
+  note: 'lb-tk-o',
+  text: 'lb-tk-x',
+  description: 'lb-tk-q',
+  detailLabel: 'lb-tk-h',
+  code: 'lb-tk-c',
+  chip: 'lb-tk-e',
+  choice: 'lb-tk-v',
+  choiceOn: 'lb-tk-v lb-tk-on',
+  pill: 'lb-tk-p',
+  info: 'lb-tk-p lb-tk-info',
+  deprecated: 'lb-tk-p lb-tk-warn',
+  required: 'lb-tk-p lb-tk-req',
+  error: 'lb-tk-err',
+  warning: 'lb-tk-wrn',
+  errorCount: 'lb-tk-err lb-tk-pcount',
+  warningCount: 'lb-tk-wrn lb-tk-pcount',
+  argument: 'lb-tk-arg',
+  caption: 'lb-tk-cap',
+  star: 'lb-tk-star',
+  requiredText: 'lb-tk-reqi',
+  heading: 'lb-tk-rh',
+  responseName: 'lb-tk-rn',
+  method: 'lb-tk-m',
+  status: 'lb-tk-s',
+  badge: 'lb-tk-e',
+}
+/** details whose values are values (a default, an example): drawn like allowed values, not like code */
+const VALUE_LABELS = new Set(['Default', 'Always', 'Example', 'Examples', 'Item example', 'Allowed'])
+const RIGHT_KINDS = new Set(['pill', 'info', 'deprecated', 'requiredText', 'errorCount', 'warningCount'])
+
+/** a method's class suffix: a known word (get, post, link, ...) or `other`; never raw document text (3.2 additionalOperations keys are arbitrary) */
+export const methodClass = (m: unknown): string => {
+  const s = String(m ?? '').toLowerCase()
+  return /^[a-z]{1,20}$/.test(s) ? s : 'other'
+}
+/** a number for a style or aria attribute: never text from a document */
+const num = (n: unknown) => (Number.isFinite(Number(n)) ? Number(n) : 0)
+
+/** Token: one word or value of a line */
+export function Token(t: ViewToken, lineKey: string, i: number, ctx: RenderContext, parent: boolean): string {
+  if (t.kind === 'switch') return Switch(t.switch, ctx)
+  // alternative types: fixed segments, nothing to select
+  if (t.kind === 'types' && t.parts.length === 1)
+    return `<span class="lb-tk-t${ctx.view !== 'docs' && t.parts[0]!.mark ? (t.parts[0]!.mark === 'add' ? ' lb-ins' : ' lb-del') : ''}">${esc(t.parts[0]!.text)}</span>`
+  if (t.kind === 'types')
+    return `<span class="lb-tk-t">one of</span><span class="lb-tk-sw lb-swseg lb-tk-tys">${t.parts.map((p) => `<span class="lb-swi lb-fx${ctx.view !== 'docs' && p.mark ? (p.mark === 'add' ? ' lb-add' : ' lb-rem') : ''}"><span class="lb-label">${esc(p.text)}</span>${ctx.view !== 'docs' && p.mark ? `<span class="lb-mk ${p.mark === 'add' ? 'lb-mk-add' : 'lb-mk-rem'}">${p.mark === 'add' ? '+' : '−'}</span>` : ''}</span>`).join('')}</span>`
+  if (t.kind === 'break') return '<span class="lb-brk" aria-hidden="true"></span>'
+  let c = TOKEN_CLASS[t.kind] ?? 'lb-tk-x'
+  if (t.kind === 'method') c += ' lb-tk-m-' + methodClass(t.text)
+  if (t.kind === 'status') c += ' lb-tk-s' + (/^[2-5]/.test(t.text) ? t.text[0] : 'd')
+  if (t.kind === 'name' && parent) c += ' lb-tk-par'
+  // a cycle's badge: as large as required / optional, in the accent colour
+  if (t.kind === 'pill' && t.text === 'recursive') c += ' lb-tk-rec'
+  // a position (#1 in a tuple, a Protobuf field number) leads the line: it reads as part of the field's name
+  if (t.kind === 'note' && i === 0 && /^#\d+$/.test(String(t.text))) c += ' lb-tk-pos'
+  if (ctx.view !== 'docs' && t.mark) c += t.mark === 'add' ? ' lb-ins' : ' lb-del'
+  const text = String(t.text)
+  // one open state per line for its old and new values (one Show more / Show pretty in the inline view)
+  if (t.kind === 'description') return Markdown(c, text, lineKey + ':q', ctx)
+  // a JSON object or list (an example, a default): one line, Show pretty indents it
+  const json = t.kind === 'code' ? prettyJson(text, !!ctx.examples?.has(lineKey)) : undefined
+  if (json) {
+    // one line until the reader asks for it indented; an example (a body, a message) starts indented
+    const key = lineKey + ':j'
+    const open = ctx.examples?.has(lineKey) ? !ctx.more.has(key) : ctx.more.has(key)
+    return `<span class="lb-clamp lb-jc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${open ? `<span class="${c} lb-tk-json">${esc(json)}</span>` : `<span class="${c} lb-tk-json1">${esc(text.trim())}</span>`}<span class="lb-more">${open ? 'Show less' : 'Show pretty'}</span></span>`
+  }
+  if (t.kind === 'code' && text.length > LONG_CODE) return Clamp(c + ' lb-cx', text, lineKey + ':c', ctx)
+  return `<span class="${c}">${esc(text)}</span>`
+}
+
+/** a JSON object or list longer than a short value, indented (undefined when the text is not one) */
+export function prettyJson(text: string, any = false): string | undefined {
+  const s = text.trim()
+  // a short value stays on its line, except an example's (every object or list of an example is indented)
+  if ((!any && s.length <= 40) || !/^[[{]/.test(s) || s === '{}' || s === '[]') return undefined
+  try {
+    return JSON.stringify(JSON.parse(s), null, 2)
+  } catch {
+    return undefined
+  }
+}
+
+/** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
+export function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
+  const html = `<div class="${cls} lb-md">${markdownToHtml(text)}</div>`
+  if (text.length <= LONG_TEXT && !text.includes('\n')) return html
+  const open = ctx.more.has(key)
+  return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
+}
+
+/** Description / long code: clamped text with Show more / Show less, one state per line for both sides */
+export function Clamp(cls: string, text: string, key: string, ctx: RenderContext): string {
+  const open = ctx.more.has(key)
+  return `<span class="lb-clamp${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}"><span class="${cls}">${esc(text)}</span><span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
+}
+
+// ---- switch ----------------------------------------------------------------------------------------------------------
+const optMark = (o: SwitchOption, docs: boolean) =>
+  docs ? '' : o.action === 'add' ? '+' : o.action === 'remove' ? '−' : o.changes ? '● ' + o.changes : ''
+const optMarkClass = (o: SwitchOption) =>
+  'lb-mk ' + (o.action === 'add' ? 'lb-mk-add' : o.action === 'remove' ? 'lb-mk-rem' : SEV_CLASS[o.severity ?? 'unclassified'])
+const optClass = (o: SwitchOption, docs: boolean) =>
+  (o.selected ? ' lb-on' : '') + (docs ? '' : o.action === 'add' ? ' lb-add' : o.action === 'remove' ? ' lb-rem' : '')
+
+/** the list of a switch: grouped by change in changes views */
+export function OptionList(sw: SwitchModel, docs: boolean): string {
+  const opt = (o: SwitchOption) =>
+    `<div role="option" tabindex="-1" class="lb-swo${optClass(o, docs)}" aria-selected="${!!o.selected}" data-i="${num(o.index)}" data-act="pick" data-key="${esc(sw.key)}"><span class="lb-ck">${o.selected ? '✓' : ''}</span><span class="lb-label">${esc(o.full)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></div>`
+  if (docs) return sw.options.map(opt).join('')
+  const groups: [string, SwitchOption[]][] = [
+    ['Changed', sw.options.filter((o) => o.action === 'same' && o.changes > 0)],
+    ['Added', sw.options.filter((o) => o.action === 'add')],
+    ['Removed', sw.options.filter((o) => o.action === 'remove')],
+    ['No changes', sw.options.filter((o) => o.action === 'same' && !o.changes)],
+  ]
+  return groups
+    .filter(([, l]) => l.length)
+    .map(([t, l]) => `<div class="lb-swg">${t}</div>` + l.map(opt).join(''))
+    .join('')
+}
+
+/** Switch: segments (with "+N more", fitted after render) or a dropdown */
+export function Switch(sw: SwitchModel, ctx: RenderContext): string {
+  if (!sw.options.length) return ''
+  const docs = ctx.view === 'docs'
+  const list = `<div class="lb-swpop" role="listbox" hidden>${OptionList(sw, docs)}</div>`
+  if (ctx.style.options === 'dropdown') {
+    const cur = sw.options.find((o) => o.selected) ?? sw.options[0]!
+    const others = sw.options.filter((o) => o !== cur && !docs && (o.action !== 'same' || o.changes > 0))
+    const worst = others.some((o) => o.action === 'remove')
+      ? 'lb-sev-b'
+      : (others.map((o) => SEV_CLASS[o.severity ?? 'unclassified']!).sort((a, b) => 'brdnau'.indexOf(a[7]!) - 'brdnau'.indexOf(b[7]!))[0] ??
+        '')
+    return `<span class="lb-tk-sw lb-swdd"><span class="lb-swdd-b${optClass(cur, docs).replace(' lb-on', '')}" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop"><span class="lb-label">${esc(cur.label)}</span><span class="${optMarkClass(cur)}">${esc(optMark(cur, docs))}</span><span class="lb-swn">${sw.options.length > 1 ? sw.options.length - 1 + ' more' : ''}</span>${others.length ? `<span class="lb-mk ${worst}">● ${others.length}</span>` : ''}<span class="lb-cv" aria-hidden="true"></span></span>${list}</span>`
+  }
+  const seg = (o: SwitchOption) =>
+    o.fixed
+      ? `<span class="lb-swi lb-fx${optClass(o, docs).replace(' lb-on', '')}" title="${esc(o.full)}"><span class="lb-label">${esc(o.label)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></span>`
+      : `<span role="tab" class="lb-swi${optClass(o, docs)}" aria-selected="${!!o.selected}" title="${esc(o.full)}" data-i="${num(o.index)}" data-act="pick" data-key="${esc(sw.key)}"><span class="lb-label">${esc(o.label)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></span>`
+  return `<span class="lb-tk-sw lb-swseg" role="tablist">${sw.options.map(seg).join('')}<span class="lb-swmore" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span>${list}</span>`
+}
+
+// ---- cells and lines ------------------------------------------------------------------------------------------------
+/** BlockFrame: one frame (or gutter line) of an open block */
+export const BlockFrame = (f: Frame) =>
+  `<span class="lb-nbx lb-lv${(f.level % 4) + 1}${f.first ? ' lb-f' : ''}${f.last ? ' lb-l' : ''}${f.deep ? ' lb-nd' : ''}${f.elbow ? ' lb-e' : ''}${f.end ? ' lb-en' : ''}${f.after ? ' lb-af' : ''}" style="left: ${num(f.left)}px"></span>`
+
+/** Chevron: open / closed / spacer; bars have none */
+export const Chevron = (state: Cell['chevron']) =>
+  state === 'none'
+    ? ''
+    : `<span class="lb-nbc${state === 'open' ? ' lb-open' : state === 'space' ? ' lb-space' : ''}" aria-hidden="true"></span>`
+
+/** a cell's content: its tokens, a detail line's values hung after its label, a field's optional word */
+function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string {
+  let body: string
+  const firstRight = toks.findIndex((t) => RIGHT_KINDS.has(t.kind))
+  // a field's line to its required / optional word, drawn on hover (CSS)
+  const lead = line.role === 'field' ? '<span class="lb-lead" aria-hidden="true"></span>' : ''
+  const tok = (t: ViewToken, i: number) => {
+    const html = Token(t, line.key, i, ctx, line.parent)
+    return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
+  }
+  if (line.role === 'detail' && toks[0]?.kind === 'detailLabel') {
+    const vals = toks
+      .slice(1)
+      .map((t, i) => tok(t, i + 1))
+      .join('')
+    // many badges (allowed values, examples): two rows, then Show more; the button shows only when they overflow (view.ts)
+    if (toks.filter((t) => t.kind === 'chip' || t.kind === 'code').length > 3) {
+      const key = line.key + ':vals'
+      const open = ctx.more.has(key)
+      body =
+        tok(toks[0], 0) +
+        `<span class="lb-vwrap"><span class="lb-vals lb-vc${open ? ' lb-open' : ''}${VALUE_LABELS.has(String(toks[0].text)) ? ' lb-vv' : ''}">${vals}</span><span class="lb-more lb-vmore" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}" hidden>${open ? 'Show less' : 'Show more'}</span></span>`
+    } else body = tok(toks[0], 0) + `<span class="lb-vals${VALUE_LABELS.has(String(toks[0].text)) ? ' lb-vv' : ''}">${vals}</span>`
+  } else body = toks.map(tok).join('')
+  // a field that is not required says optional (not parts, positions, conditions or notes)
+  if (
+    line.role === 'field' &&
+    !line.root &&
+    (toks[0]?.kind === 'name' || toks[0]?.kind === 'deprecatedName') &&
+    !toks.some((t) => t.kind === 'required' || t.kind === 'requiredText' || t.kind === 'star')
+  )
+    body += (firstRight < 0 ? lead : '') + '<span class="lb-tk-opt">optional</span>'
+  return body
+}
+
+/** Cell: indent, frames, chevron and tokens; a detail line hangs its values after the label */
+export function CellView(cls: string, cell: Cell, line: LineView, ctx: RenderContext, body = cellBody(cell.tokens, line, ctx)): string {
+  return `<span class="${cls}${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(line.depth)}">${cell.frames.map(BlockFrame).join('')}${cell.missing ? '' : Chevron(cell.chevron)}${body}</span>`
+}
+
+// ---- examples in a comparison ----------------------------------------------------------------------------------------
+const EX_ACTION: Record<ExampleStatus, LineAction> = { added: 'add', removed: 'remove', changed: 'change', unchanged: 'same' }
+const EX_STRIP: Record<ExampleStatus, string> = {
+  added: 'var(--add-fg)',
+  removed: 'var(--rem-fg)',
+  changed: 'var(--ex-chg-fg,var(--faint))',
+  unchanged: 'transparent',
+}
+/** a token as data: no added / removed mark of its own (the example's status says what changed) */
+const unmarked = (t: ViewToken): ViewToken => (t.mark ? ({ ...t, mark: undefined } as ViewToken) : t)
+
+/**
+ * An example line of a comparison: one row of its section's example block. The row takes the status of its example
+ * as a whole (added, removed, changed; no severity: examples are data), its tokens no marks of their own; side by side
+ * each column shows its side's example, inline a line that differs shows the before value above the after value. The
+ * first line of each example carries its status.
+ */
+function ExampleLine(l: LineView, ex: ExampleRow, ctx: RenderContext): string {
+  const two = ctx.view === 'side-by-side'
+  const action = EX_ACTION[ex.status]
+  const word = ex.status === 'unchanged' ? '' : ex.status
+  const cls =
+    'lb-r' +
+    (two ? '' : ' lb-r1') +
+    (ROLE_CLASS[l.role] ?? '') +
+    changeClass({ ...l, change: { action } }) +
+    ` lb-rex lb-rex-${esc(ex.status)}` +
+    (ex.first ? ' lb-rex-f' : '') +
+    (ex.last ? ' lb-rex-l' : '') +
+    (ex.head ? ' lb-rex-h' : '') +
+    (l.expandable ? ' lb-tg' : '')
+  const act = l.expandable ? ` data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''
+  const hint = ex.head && word ? `Example ${word}` : ''
+  const gutter = `<span class="lb-g" style="--s: ${EX_STRIP[ex.status] ?? 'transparent'}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">${ex.head ? esc(glyphOf({ action })) : ''}</span>`
+  const badge = ex.head && word ? `<span class="lb-exst lb-exst-${esc(ex.status)}">${esc(word)}</span>` : ''
+  const cell = (c: Cell, k: string) => {
+    if (c.missing) return CellView(k, c, l, ctx, '')
+    const marked = !two && c.tokens.some((t) => t.mark)
+    if (!marked) return CellView(k, c, l, ctx, cellBody(c.tokens.map(unmarked), l, ctx) + badge)
+    // inline: the before value above the after value
+    const side = (s: 'before' | 'after') =>
+      `<span class="lb-exside lb-exside-${s === 'before' ? 'b' : 'a'}"><span class="lb-exside-l">${s}</span>${cellBody(sideTokens(c.tokens, s).map(unmarked), l, ctx)}</span>`
+    return CellView(k + ' lb-exstk', c, l, ctx, `<span class="lb-exsw">${side('before')}${side('after')}</span>` + badge)
+  }
+  const cells = two ? cell(l.cells[0]!, 'lb-c lb-cb') + cell(l.cells[1]!, 'lb-c lb-ca') : cell(l.cells[0]!, 'lb-c')
+  return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${gutter}${cells}</div>`
+}
+
+/** Gutter: change glyph, severity strip, hint */
+export function Gutter(line: LineView): string {
+  const sev = line.change.severity
+    ? `var(--sev-${SEV_CLASS[line.change.severity]!.slice(7)})`
+    : line.change.action === 'add'
+      ? 'var(--add-fg)'
+      : line.change.action === 'remove'
+        ? 'var(--rem-fg)'
+        : 'transparent'
+  return `<span class="lb-g" style="--s: ${sev}" data-hint="${esc(line.hint)}" aria-label="${esc(line.hint)}">${esc(line.glyph)}</span>`
+}
+
+const ROLE_CLASS: Record<string, string> = {
+  field: ' lb-rfield',
+  heading: ' lb-rhline',
+  part: ' lb-rpart',
+  caption: ' lb-rcap',
+  operation: ' lb-rop',
+  detail: ' lb-rdet',
+  fold: ' lb-rfold',
+}
+const changeClass = (l: LineView) =>
+  (l.change.action === 'add'
+    ? ' lb-r-add'
+    : l.change.action === 'remove'
+      ? ' lb-r-rem'
+      : l.change.action === 'change' || l.change.action === 'rename'
+        ? ' lb-r-chg'
+        : '') +
+  (l.change.inherited ? ' lb-r-inh' : '') +
+  (l.change.inherited && !l.firstOfRun ? ' lb-r-inh2' : '')
+
+/** Line: one row of the viewer in the current view */
+export function Line(l: LineView, ctx: RenderContext): string {
+  // a comparison draws a section's examples as one block, each example with its status as a whole
+  if (l.ex && ctx.view !== 'docs' && l.role !== 'section' && l.role !== 'fold') return ExampleLine(l, l.ex, ctx)
+  // a bar folds its content (up to the next bar): the whole bar is the toggle
+  if (l.role === 'section')
+    return `<div class="lb-sec${l.expandable ? ' lb-tg' : ''}" style="padding-left: ${ctx.view === 'docs' ? 12 : 34}px"${l.expandable ? ` role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''}>${l.expandable ? Chevron(l.expanded ? 'open' : 'closed') : ''}${esc(l.title)}<small>${esc(l.subtitle ?? '')}</small></div>`
+  const two = ctx.view === 'side-by-side'
+  const cls = 'lb-r' + (two ? '' : ' lb-r1') + (ROLE_CLASS[l.role] ?? '') + changeClass(l) + (l.expandable ? ' lb-tg' : '')
+  const act = l.cycle
+    ? ` data-act="cycle" data-key="${esc(l.key)}" data-cycle="${esc(l.cycle)}" aria-expanded="false" title="Show the fields of this type here"`
+    : l.expandable
+      ? ` data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"`
+      : ''
+  if (l.role === 'fold') {
+    const c = (cell: Cell) =>
+      `<span class="lb-c lb-foldc${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(l.depth)}">${cell.frames.map(BlockFrame).join('')}${Chevron(cell.chevron)}⋯ ${esc(String(cell.tokens[0]?.text ?? ''))}${l.expandable ? `<span class="lb-fact" role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="false">show</span>` : ''}</span>`
+    return `<div class="${cls.replace(' lb-tg', '')}" data-k="${esc(l.key)}"><span class="lb-g"></span>${l.cells.map(c).join('')}</div>`
+  }
+  // a heading whose line goes on after a break (Responses · 200 404, then "OK The patient"): the bar, and the rest
+  // as a line of its own under it
+  const brk = l.role === 'heading' ? l.cells.map((c) => c.tokens.findIndex((t) => t.kind === 'break')) : []
+  if (brk.some((i) => i >= 0)) {
+    const part = (from: 'head' | 'tail'): LineView => ({
+      ...l,
+      cells: l.cells.map((c, k) => ({
+        ...c,
+        tokens: brk[k]! < 0 ? (from === 'head' ? c.tokens : []) : from === 'head' ? c.tokens.slice(0, brk[k]) : c.tokens.slice(brk[k]! + 1),
+      })),
+    })
+    const tail = part('tail')
+    return (
+      Line(part('head'), ctx) +
+      Line(
+        {
+          ...tail,
+          cells: tail.cells.map((c) => ({ ...c, chevron: 'none' as const })),
+          role: 'detail',
+          key: l.key + ':sub',
+          expandable: false,
+        },
+        ctx,
+      ).replace('<div class="lb-r', '<div class="lb-r lb-rhsub')
+    )
+  }
+  const cells = two
+    ? CellView('lb-c lb-cb', l.cells[0]!, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
+    : CellView('lb-c', l.cells[0]!, l, ctx)
+  return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${ctx.view === 'docs' ? '<span class="lb-g"></span>' : Gutter(l)}${cells}</div>`
+}
+
+/**
+ * Pane: column headers and the lines (all of them, or the window a scrolling view draws). A comparison labels its
+ * columns (Before, After; Inline changes); documentation has one column and no label.
+ */
+export function Pane(lines: LineView[], ctx: RenderContext, labels: [string, string] = ['Before', 'After']): string {
+  if (!ctx.examples) ctx = { ...ctx, examples: new Set(lines.filter((l) => l.example).map((l) => l.key)) }
+  const ph =
+    ctx.view === 'side-by-side'
+      ? `<div class="lb-cols"><span></span><span>${esc(labels[0])}</span><span>${esc(labels[1])}</span></div>`
+      : ctx.view === 'inline'
+        ? `<div class="lb-cols lb-cols1"><span></span><span>Inline changes</span></div>`
+        : ''
+  const body = lines.map((l) => Line(l, ctx)).join('')
+  return `<div class="lb-pane${ctx.view === 'side-by-side' ? '' : ' lb-inl'}${ctx.view === 'docs' ? ' lb-docs' : ''}" role="tree">${ph}${body}</div>`
+}
+
+/** Legend: how changes are marked */
+export const Legend = () =>
+  `<div class="lb-legend"><span><b>Gutter</b> + added · − removed · ~ changed · → renamed</span><span><b>Strip colour</b> severity; hover the gutter to read it</span><span><b>Hatched cell</b> the line does not exist on that side</span><span><b>Faded strip</b> inside an added or removed parent</span><span><b>⋯ N unchanged</b> unchanged fields, folded; a field's own details never fold</span></div>`

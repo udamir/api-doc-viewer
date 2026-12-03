@@ -1,0 +1,88 @@
+// The library API, proto2 kitchen sink.
+syntax = "proto2";
+
+package library.v1;
+
+import "base.proto";
+import "options.proto";
+import weak "tracing.proto";
+
+option java_package = "com.example.library.v1";
+option optimize_for = CODE_SIZE;
+
+// A book. Proto2 labels, defaults, groups, extensions.
+message Book {
+  option (library.options.schema_version) = 3;
+
+  // Closed enum: the first value is the default, it need not be zero.
+  enum Format {
+    HARDCOVER = 1;
+    PAPERBACK = 2;
+    EBOOK = 3;
+    KINDLE = 3;
+    option allow_alias = true;
+  }
+
+  // Wire-required: a message without it does not parse.
+  required string isbn = 1;
+  optional string title = 2 [default = "Untitled"];
+  optional int32 pages = 3 [default = 100, (library.options.unit) = "pages"];
+  optional double weight = 4 [default = 0.5, (library.options.unit) = "kg"];
+  optional bool in_print = 5 [default = true];
+  optional Format format = 6 [default = PAPERBACK];
+  optional bytes cover = 7 [default = "\x89PNG"];
+  optional float price = 8 [default = -1.5];
+  optional uint64 copies = 9 [default = 18446744073709551615];
+  optional string subtitle = 10 [deprecated = true, json_name = "sub"];
+  repeated string authors = 11 [(library.options.aliases) = "writer", (library.options.aliases) = "author"];
+  // Expanded encoding: the proto2 default for repeated numbers.
+  repeated int32 chapter_pages = 12;
+  repeated int32 ratings = 13 [packed = true];
+  map<string, int32> stock_by_store = 14;
+
+  // A group: a nested message type and a field in one declaration.
+  optional group Dimensions = 15 {
+    optional int32 width_mm = 16;
+    optional int32 height_mm = 17;
+  }
+  repeated group Review = 18 {
+    required string reviewer = 19;
+    optional int32 stars = 20 [default = 3];
+  }
+
+  oneof identifier {
+    string doi = 21;
+    int64 internal_id = 22;
+  }
+
+  extensions 500 to 599;
+  reserved 30 to 39, 41;
+  reserved "summary", "blurb";
+}
+
+// Extensions of another file's message.
+extend library.base.Record {
+  optional string library_code = 100;
+  repeated string shelf_marks = 101;
+  optional Book book = 102;
+}
+
+// A shelf; it declares a nested extension of Book.
+message Shelf {
+  extend Book {
+    optional Shelf shelf = 500;
+  }
+  required string code = 1;
+  optional sfixed32 floor = 2 [default = -1];
+}
+
+message GetBookRequest { required string isbn = 1; }
+message ScanEvent { optional string isbn = 1; optional fixed64 at_ms = 2; }
+
+// The library service. Proto2 services stream the same way.
+service Library {
+  rpc GetBook(GetBookRequest) returns (Book);
+  rpc Scan(stream ScanEvent) returns (stream Book) {
+    option deprecated = true;
+  }
+}

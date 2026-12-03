@@ -1,0 +1,99 @@
+"A library API."
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"Who may read a member."
+directive @auth(requires: Role = READER) on FIELD_DEFINITION
+
+"A label for tooling."
+directive @tag(name: String!) on FIELD_DEFINITION | OBJECT
+
+scalar DateTime @specifiedBy(url: "https://example.com/datetime-v1")
+
+enum Role {
+  READER
+  LIBRARIAN
+}
+
+enum Format {
+  PRINT
+  EBOOK
+  AUDIO
+  MICROFILM
+}
+
+interface Node {
+  id: ID!
+}
+
+interface Resource {
+  url: String!
+}
+
+type Author implements Node & Resource {
+  id: ID!
+  url: String!
+  name: String!
+  "Short biography."
+  bio: String
+  books(first: Int = 10): [Book!]!
+}
+
+type Book implements Node & Resource @tag(name: "catalog") {
+  id: ID!
+  url: String!
+  title: String!
+  subtitle: String
+  format: Format!
+  author: Author
+  tags: [String!]
+  ratings: [Int]!
+  cover(width: Int = 200, height: Int!, legacy: Boolean): String
+  pages: Int @deprecated(reason: "Use `pageCount`.")
+  pageCount: Int
+  isbn: String @deprecated(reason: "Use `identifiers`.")
+  price: Float @auth(requires: READER)
+  shelf: String @tag(name: "internal")
+  publishedAt: DateTime
+}
+
+type Magazine {
+  id: ID!
+  issue: Int!
+}
+
+type Owner {
+  id: ID!
+  name: String
+}
+
+union SearchResult = Book | Author | Magazine
+
+input BookFilter {
+  titleContains: String
+  format: Format
+  minPages: Int = 1
+  legacyCode: String
+}
+
+input AddBookInput {
+  title: String!
+  authorId: ID!
+}
+
+type Query {
+  "Books in the catalog."
+  books(filter: BookFilter, first: Int = 20, offset: Int): [Book!]!
+  book(id: ID!): Book
+  author(id: ID!): Author!
+  search(text: String!): [SearchResult!]!
+  owner: Owner
+  popular: [Book]
+}
+
+type Mutation {
+  addBook(input: AddBookInput!): Book!
+  removeBook(id: ID!): Boolean
+}

@@ -1,0 +1,6 @@
+// Placeholder after a move: everything that imports this file also sees common.proto.
+syntax = "proto3";
+
+package shop.common.v1;
+
+import public "common.proto";

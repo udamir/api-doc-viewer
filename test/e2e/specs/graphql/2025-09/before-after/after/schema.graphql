@@ -1,0 +1,72 @@
+"Shop API."
+schema {
+  query: Query
+  mutation: Mutation
+}
+
+"Marks a field whose result may be cached."
+directive @cacheControl(
+  "Seconds the result stays fresh; 0 turns caching off."
+  maxAge: Int! = 0
+  "Who may cache it."
+  scope: String
+) on FIELD_DEFINITION
+
+"Find a product by **exactly one** of its keys."
+input ProductBy @oneOf {
+  id: ID
+  sku: String
+  gtin: String
+}
+
+"How payment is made: one method only."
+input PaymentInput @oneOf {
+  card: String
+  invoice: Boolean
+  wallet: String
+  voucher: String @deprecated(reason: "Vouchers end in 2026.")
+}
+
+input AddressInput {
+  street: String!
+  city: String!
+  zip: String @deprecated(reason: "Use `postalCode`.")
+  postalCode: String
+}
+
+enum OrderStatus {
+  "Placed, not paid yet."
+  OPEN
+  PAID
+  CANCELLED @deprecated(reason: "Orders are `REFUNDED` now.")
+  REFUNDED
+}
+
+type Product {
+  id: ID!
+  name: String!
+  price(
+    "ISO 4217 currency."
+    currency: String = "EUR"
+    inCents: Boolean @deprecated(reason: "Prices are always in the smallest unit.")
+  ): Int! @cacheControl(maxAge: 300, scope: "public")
+}
+
+type Order {
+  id: ID!
+  status: OrderStatus!
+}
+
+type Query {
+  product(by: ProductBy!): Product
+  products(
+    "Page size, at most 100."
+    first: Int = 10
+    page: Int @deprecated(reason: "Use `first` and cursors.")
+    sort: String
+  ): [Product!]!
+}
+
+type Mutation {
+  placeOrder(shipTo: AddressInput!, payment: PaymentInput!, note: String @deprecated): Order!
+}

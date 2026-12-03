@@ -1,0 +1,5 @@
+{
+  "title": "Kitchen sink",
+  "notes": "Every construct of AsyncAPI 2.0.0 in one small document: servers as a map with variables and security, channel parameters (by $ref and inline, with location), publish and subscribe operations with traits, tags and externalDocs, a message oneOf, correlationId, message traits, examples, MQTT / Kafka / AMQP bindings on server, channel, operation and message, an Avro and an OpenAPI 3.0 payload (schemaFormat), and every security scheme type of 2.0.",
+  "covers": ["info", "id", "tags", "externalDocs", "servers", "server variables", "server security", "server bindings (mqtt)", "channel parameters", "parameter location", "channel bindings (kafka, amqp)", "publish", "subscribe", "operationId", "operation traits", "operation bindings (mqtt, amqp)", "message", "message oneOf", "message traits", "headers", "payload", "correlationId", "contentType", "message bindings (kafka)", "examples", "schemaFormat Avro 1.9", "schemaFormat OpenAPI 3.0", "discriminator", "deprecated schema", "securitySchemes", "components"]
+}

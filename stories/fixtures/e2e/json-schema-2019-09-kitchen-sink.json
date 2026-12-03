@@ -1,0 +1,100 @@
+{
+ "family": "json-schema",
+ "version": "2019-09",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every 2019-09 keyword a reader sees, with the ones 2019-09 added: $defs, $anchor (a $ref to a plain-name fragment), $recursiveAnchor / $recursiveRef (a recursive tree), dependentRequired, dependentSchemas, minContains / maxContains, unevaluatedItems, unevaluatedProperties, deprecated, contentSchema, and the formats duration and uuid. From 2019-09 the siblings of $ref apply: price carries a description and a required list next to its $ref.",
+ "covers": [
+  "$defs",
+  "$anchor",
+  "$recursiveRef",
+  "$recursiveAnchor",
+  "dependentRequired",
+  "dependentSchemas",
+  "minContains",
+  "maxContains",
+  "unevaluatedItems",
+  "unevaluatedProperties",
+  "deprecated",
+  "contentSchema",
+  "contentMediaType",
+  "contentEncoding",
+  "format uuid / duration",
+  "$ref with siblings",
+  "items (array)",
+  "additionalItems",
+  "contains",
+  "readOnly",
+  "writeOnly",
+  "enum",
+  "const",
+  "default",
+  "examples"
+ ],
+ "labels": null,
+ "entries": 10,
+ "docs": [
+  {
+   "title": "ROOT Catalog item",
+   "note": "",
+   "dsl": "=_0 l:Catalog item\n=_1 q:A catalog item, with the keywords 2019-09 added: $defs, $anchor, $recursiveRef / $recursiveAnchor, dependentRequired, dependentSchemas, minContains / maxContains, unevaluatedItems, unevaluatedProperties, deprecated, contentSchema, and $ref that applies next to its siblings.\n=_1 n:sku | t:string <UUID> | P:Required\n=_1 n:leadTime | t:string <duration>\n=_1 n:price | l:Money\n=_2 q:Applies in 2019-09: the price of one unit.\n=_2 n:amount | t:number\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:category | l:Category\n=_2 n:name | t:string\n=_2 n:children | t:array[Category] | p:recursive\n=_1 n:seller | l:Seller\n=_2 n:name | t:string\n=_2 n:rating | t:number\n=_3 h:Range | e:≥ 0 | e:≤ 5\n=_1 o:No other keys allowed",
+   "source": "$schema: https://json-schema.org/draft/2019-09/schema\n$id: https://example.com/schemas/catalog.json\ntitle: Catalog item\ndescription: \"A catalog item, with the keywords 2019-09 added: $defs, $anchor, $recursiveRef / $recursiveAnchor, dependentRequired, dependentSchemas, minContains / maxContains, unevaluatedItems, unevaluatedProperties, deprecated, contentSchema, and $ref that applies next to its siblings.\"\ntype: object\nrequired:\n  - sku\nproperties:\n  sku:\n    type: string\n    format: uuid\n  leadTime:\n    type: string\n    format: duration\n  price:\n    $ref: \"#/$defs/Money\"\n    description: \"Applies in 2019-09: the price of one unit.\"\n    required:\n      - currency\n  category:\n    $ref: \"#/$defs/Category\"\n  seller:\n    $ref: \"#seller\"\nunevaluatedProperties: false\n$defs:\n  Category:\n    $recursiveAnchor: true\n    type: object\n    properties:\n      name:\n        type: string\n      children:\n        type: array\n        items:\n          $recursiveRef: \"#\"\n  Seller:\n    $anchor: seller\n    type: object\n    properties:\n      name:\n        type: string\n      rating:\n        type: number\n        minimum: 0\n        maximum: 5\n  Money:\n    type: object\n    properties:\n      amount:\n        type: number\n        exclusiveMinimum: 0\n      currency:\n        type: string\n        pattern: ^[A-Z]{3}$"
+  },
+  {
+   "title": "DEF Money",
+   "note": "",
+   "dsl": "=_0 l:Money\n=_1 n:amount | t:number\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC",
+   "source": "type: object\nproperties:\n  amount:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    pattern: ^[A-Z]{3}$"
+  },
+  {
+   "title": "DEF Category",
+   "note": "",
+   "dsl": "=_0 l:Category\n=_1 n:name | t:string\n=_1 n:children | t:array[Category] | p:recursive",
+   "source": "$recursiveAnchor: true\ntype: object\nproperties:\n  name:\n    type: string\n  children:\n    type: array\n    items:\n      $recursiveRef: \"#\""
+  },
+  {
+   "title": "DEF Seller",
+   "note": "",
+   "dsl": "=_0 l:Seller\n=_1 n:name | t:string\n=_1 n:rating | t:number\n=_2 h:Range | e:≥ 0 | e:≤ 5",
+   "source": "$anchor: seller\ntype: object\nproperties:\n  name:\n    type: string\n  rating:\n    type: number\n    minimum: 0\n    maximum: 5"
+  },
+  {
+   "title": "DEF Shipping",
+   "note": "",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
+   "source": "type: object\nproperties:\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  express:\n    type: boolean\ndependentRequired:\n  creditCard:\n    - billingAddress\ndependentSchemas:\n  express:\n    required:\n      - deadline\n    properties:\n      deadline:\n        type: string\n        format: date-time"
+  },
+  {
+   "title": "DEF Lists",
+   "note": "",
+   "dsl": "=_0 l:Lists\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:1 to 2 items equal to | c:owner\n=_1 n:point | t:array[2]\n=_2 o:#0 | t:number\n=_2 o:#1 | t:number\n=_2 o:No more items\n=_1 n:strict | t:array[1]\n=_2 o:#0 | t:string\n=_2 o:No more items",
+   "source": "type: object\nproperties:\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n    minContains: 1\n    maxContains: 2\n  point:\n    type: array\n    items:\n      - type: number\n      - type: number\n    additionalItems: false\n  strict:\n    type: array\n    items:\n      - type: string\n    unevaluatedItems: false"
+  },
+  {
+   "title": "DEF Payload",
+   "note": "",
+   "dsl": "=_0 l:Payload\n=_1 n:body | t:string\n=_2 h:Media type | c:application/json\n=_2 C:Content\n=_3 n:id | t:integer | P:Required",
+   "source": "type: object\nproperties:\n  body:\n    type: string\n    contentMediaType: application/json\n    contentEncoding: base64\n    contentSchema:\n      type: object\n      required:\n        - id\n      properties:\n        id:\n          type: integer"
+  },
+  {
+   "title": "DEF Lifecycle",
+   "note": "",
+   "dsl": "=_0 l:Lifecycle\n=_1 N:code | t:string | w:Deprecated\n=_2 q:Use sku instead.\n=_1 n:id | t:string | i:Response only\n=_1 n:secret | t:string | i:Request only\n=_1 n:tier | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_2 h:Examples | c:pro\n=_1 n:kind | t:string\n=_2 h:Always | c:item",
+   "source": "type: object\nproperties:\n  code:\n    type: string\n    deprecated: true\n    description: Use sku instead.\n  id:\n    type: string\n    readOnly: true\n  secret:\n    type: string\n    writeOnly: true\n  tier:\n    enum:\n      - free\n      - pro\n    default: free\n    examples:\n      - pro\n  kind:\n    const: item"
+  },
+  {
+   "title": "DEF Offer",
+   "note": "",
+   "dsl": "=_0 l:Offer\n=_1 n:price | l:Money\n=_2 q:Applies in 2019-09: the price of one unit.\n=_2 n:amount | t:number\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:seller | l:Seller\n=_2 q:A reference to a plain-name fragment ($anchor).\n=_2 n:name | t:string\n=_2 n:rating | t:number\n=_3 h:Range | e:≥ 0 | e:≤ 5",
+   "source": "type: object\nproperties:\n  price:\n    $ref: \"#/$defs/Money\"\n    description: \"Applies in 2019-09: the price of one unit.\"\n    required:\n      - currency\n  seller:\n    $ref: \"#seller\"\n    description: A reference to a plain-name fragment ($anchor)."
+  },
+  {
+   "title": "DEF Legacy",
+   "note": "",
+   "dsl": "=_0 N:Legacy | w:Deprecated\n=_1 n:code | t:string",
+   "source": "deprecated: true\ntype: object\nproperties:\n  code:\n    type: string"
+  }
+ ],
+ "changes": [],
+ "format": "JSON Schema"
+}

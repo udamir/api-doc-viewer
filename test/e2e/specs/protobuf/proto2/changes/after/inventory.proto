@@ -1,0 +1,40 @@
+syntax = "proto2";
+
+package inventory.v1;
+
+import "base.proto";
+
+enum Unit {
+  PIECE = 1;
+  BOX = 2;
+  PALLET = 3;
+  CRATE = 4;
+}
+
+message Item {
+  required string sku = 1;
+  required string name = 2;
+  optional int32 quantity = 3;
+  optional Unit unit = 4 [default = BOX];
+  optional int32 min_stock = 5;
+  repeated int32 bins = 6 [packed = true];
+  optional string location = 7 [default = "main"];
+  optional string barcodes = 8;
+  optional group Size = 9 {
+    optional int32 width = 10;
+    optional int32 height = 11;
+    optional int32 depth = 13;
+  }
+  optional int64 updated_ms = 12 [deprecated = true];
+}
+
+extend inventory.base.Record {
+  optional Item item = 100;
+  optional string site = 102;
+}
+
+message GetItemRequest { required string sku = 1; }
+
+service Inventory {
+  rpc GetItem(GetItemRequest) returns (Item);
+}

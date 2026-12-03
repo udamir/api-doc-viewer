@@ -1,0 +1,29 @@
+edition = "2024";
+
+package catalog.v1;
+
+import "google/protobuf/cpp_features.proto";
+
+export message Track {
+  string id = 1;
+  string title = 2 [features.(pb.cpp).string_type = STRING];
+  int32 length_s = 3;
+}
+
+export message Album {
+  string id = 1;
+  repeated Track tracks = 2;
+}
+
+local message Draft {
+  string note = 1;
+}
+
+export enum Genre {
+  GENRE_UNSPECIFIED = 0;
+  GENRE_JAZZ = 1;
+}
+
+service Catalog {
+  rpc GetAlbum(Album) returns (Album);
+}

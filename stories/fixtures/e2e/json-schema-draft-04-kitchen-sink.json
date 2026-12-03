@@ -1,0 +1,98 @@
+{
+ "family": "json-schema",
+ "version": "draft-04",
+ "name": "kitchen-sink",
+ "title": "Kitchen sink",
+ "notes": "Every draft-04 keyword a reader sees: boolean exclusiveMinimum / exclusiveMaximum, items as a list of positions with additionalItems, dependencies (property and schema forms), id, definitions, and $ref with a sibling that draft-04 ignores.",
+ "covers": [
+  "type",
+  "type list",
+  "enum",
+  "default",
+  "minimum",
+  "maximum",
+  "exclusiveMinimum (boolean)",
+  "exclusiveMaximum (boolean)",
+  "multipleOf",
+  "minLength",
+  "maxLength",
+  "pattern",
+  "format",
+  "items",
+  "items (array)",
+  "additionalItems",
+  "minItems",
+  "maxItems",
+  "uniqueItems",
+  "properties",
+  "patternProperties",
+  "additionalProperties",
+  "required",
+  "minProperties",
+  "maxProperties",
+  "dependencies",
+  "allOf",
+  "anyOf",
+  "oneOf",
+  "not",
+  "$ref",
+  "definitions",
+  "id",
+  "title",
+  "description"
+ ],
+ "labels": null,
+ "entries": 8,
+ "docs": [
+  {
+   "title": "ROOT Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 q:An order of the shop, written with draft-04 keywords only.\n=_1 n:id | t:string | P:Required\n=_2 h:Length | e:= 10\n=_2 h:Pattern | c:^ORD-[0-9]{6}$ | o:e.g. ORD-012345\n=_1 n:customer | l:Customer\n=_2 n:name | t:string | P:Required\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address> | P:Required\n=_2 n:middleName | t:string or null\n=_2 n:id | t:integer or string\n=_2 o:No other keys allowed\n=_1 n:lines | t:array[OrderLine] | P:Required\n=_2 h:Size | x:1 to 50 items\n=_2 n:sku | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}-\\d+$ | o:e.g. ABC-1042\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1 | e:≤ 999\n=_3 h:Default | c:1\n=_2 n:price | t:number\n=_3 h:Range | e:> 0 | e:< 10 000\n=_3 h:Step | x:multiple of 0.01\n=_2 n:status | t:string\n=_3 h:Allowed | e:open | e:paid | e:shipped\n=_3 h:Default | c:open\n=_2 n:gift | t:yes / no\n=_3 h:Default | c:false\n=_1 n:payment | l:Payment\n=_2 n:method | t:one of\nT=3 *Card | Bank transfer\n[ 0\n=_3 n:number | t:string | P:Required\n=_4 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n]\n[ 1\n=_3 n:iban | t:string | P:Required\n]\n=_2 n:contact | t:any of\nT=3 *string <email address> | string\n=_2 n:payer | t:combined from | l:Customer\n=_3 n:name | t:string | P:Required | o:from Customer\n=_4 h:Length | e:≥ 1 | e:≤ 100\n=_3 n:email | t:string <email address> | P:Required | o:from Customer\n=_3 n:middleName | t:string or null | o:from Customer\n=_3 n:id | t:integer or string | o:from Customer\n=_3 n:taxId | t:string | o:from this schema\n=_2 n:code | t:string\n=_3 h:Must not be | e:admin | e:root\n=_2 n:creditCard | t:string\n=_3 h:Then also | x:billingAddress becomes required\n=_2 n:billingAddress | t:string\n=_2 n:giftCode | t:string\n=_2 n:owner | l:Customer | Y:Ignored next to $ref\n=_3 n:name | t:string | P:Required\n=_4 h:Length | e:≥ 1 | e:≤ 100\n=_3 n:email | t:string <email address> | P:Required\n=_3 n:middleName | t:string or null\n=_3 n:id | t:integer or string\n=_3 o:No other keys allowed\n=_2 o:When | n:giftCode | o:is present\n=_3 n:giftMessage | t:string | P:Required\n=_4 h:Length | e:≤ 200",
+   "source": "$schema: http://json-schema.org/draft-04/schema#\nid: https://example.com/schemas/order.json\ntitle: Order\ndescription: An order of the shop, written with draft-04 keywords only.\ntype: object\nrequired:\n  - id\n  - lines\nproperties:\n  id:\n    type: string\n    pattern: ^ORD-[0-9]{6}$\n    minLength: 10\n    maxLength: 10\n  customer:\n    $ref: \"#/definitions/Customer\"\n  lines:\n    type: array\n    minItems: 1\n    maxItems: 50\n    items:\n      $ref: \"#/definitions/OrderLine\"\n  payment:\n    $ref: \"#/definitions/Payment\"\ndefinitions:\n  Customer:\n    type: object\n    required:\n      - name\n      - email\n    properties:\n      name:\n        type: string\n        minLength: 1\n        maxLength: 100\n      email:\n        type: string\n        format: email\n      middleName:\n        type:\n          - string\n          - \"null\"\n      id:\n        type:\n          - integer\n          - string\n    additionalProperties: false\n  Payment:\n    type: object\n    properties:\n      method:\n        oneOf:\n          - $ref: \"#/definitions/Card\"\n          - $ref: \"#/definitions/BankTransfer\"\n      contact:\n        anyOf:\n          - type: string\n            format: email\n          - type: string\n            pattern: ^\\+[0-9]+$\n      payer:\n        allOf:\n          - $ref: \"#/definitions/Customer\"\n          - properties:\n              taxId:\n                type: string\n      code:\n        type: string\n        not:\n          enum:\n            - admin\n            - root\n      creditCard:\n        type: string\n      billingAddress:\n        type: string\n      giftCode:\n        type: string\n      owner:\n        $ref: \"#/definitions/Customer\"\n# … 60 more lines"
+  },
+  {
+   "title": "DEF Customer",
+   "note": "",
+   "dsl": "=_0 l:Customer\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 100\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:middleName | t:string or null\n=_1 n:id | t:integer or string\n=_1 o:No other keys allowed",
+   "source": "type: object\nrequired:\n  - name\n  - email\nproperties:\n  name:\n    type: string\n    minLength: 1\n    maxLength: 100\n  email:\n    type: string\n    format: email\n  middleName:\n    type:\n      - string\n      - \"null\"\n  id:\n    type:\n      - integer\n      - string\nadditionalProperties: false"
+  },
+  {
+   "title": "DEF Formats",
+   "note": "",
+   "dsl": "=_0 l:Formats\n=_1 q:The six formats draft-04 defines.\n=_1 n:email | t:string <email address>\n=_1 n:website | t:string <URL>\n=_1 n:host | t:string <host name>\n=_1 n:lastIp | t:string <IPv4 address>\n=_1 n:lastIp6 | t:string <IPv6 address>\n=_1 n:createdAt | t:string <date and time>",
+   "source": "title: Formats\ndescription: The six formats draft-04 defines.\ntype: object\nproperties:\n  email:\n    type: string\n    format: email\n  website:\n    type: string\n    format: uri\n  host:\n    type: string\n    format: hostname\n  lastIp:\n    type: string\n    format: ipv4\n  lastIp6:\n    type: string\n    format: ipv6\n  createdAt:\n    type: string\n    format: date-time"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}-\\d+$ | o:e.g. ABC-1042\n=_1 n:quantity | t:integer | P:Required\n=_2 h:Range | e:≥ 1 | e:≤ 999\n=_2 h:Default | c:1\n=_1 n:price | t:number\n=_2 h:Range | e:> 0 | e:< 10 000\n=_2 h:Step | x:multiple of 0.01\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:shipped\n=_2 h:Default | c:open\n=_1 n:gift | t:yes / no\n=_2 h:Default | c:false",
+   "source": "type: object\nrequired:\n  - sku\n  - quantity\nproperties:\n  sku:\n    type: string\n    pattern: ^[A-Z]{3}-\\d+$\n  quantity:\n    type: integer\n    minimum: 1\n    maximum: 999\n    default: 1\n  price:\n    type: number\n    minimum: 0\n    exclusiveMinimum: true\n    maximum: 10000\n    exclusiveMaximum: true\n    multipleOf: 0.01\n  status:\n    type: string\n    enum:\n      - open\n      - paid\n      - shipped\n    default: open\n  gift:\n    type: boolean\n    default: false"
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "",
+   "dsl": "=_0 l:Lists and maps\n=_1 n:point | t:array[2]\n=_2 o:#0 | t:number\n=_2 o:#1 | t:number\n=_2 o:No more items\n=_1 n:series | t:array[1, then number]\n=_2 o:#0 | t:string\n=_2 o:Other items: | t:number\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:labels | t:object\n=_2 h:Keys | x:1 to 10 keys\n=_2 e:any key | t:string\n=_1 n:headers | t:object\n=_2 e:key ~ ^x- | t:string\n=_2 o:No other keys allowed",
+   "source": "title: Lists and maps\ntype: object\nproperties:\n  point:\n    type: array\n    items:\n      - type: number\n      - type: number\n    additionalItems: false\n  series:\n    type: array\n    items:\n      - type: string\n    additionalItems:\n      type: number\n  tags:\n    type: array\n    items:\n      type: string\n    uniqueItems: true\n    maxItems: 10\n  labels:\n    type: object\n    additionalProperties:\n      type: string\n    minProperties: 1\n    maxProperties: 10\n  headers:\n    type: object\n    patternProperties:\n      ^x-:\n        type: string\n    additionalProperties: false"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer\n[ 0\n=_2 n:number | t:string | P:Required\n=_3 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231\n]\n[ 1\n=_2 n:iban | t:string | P:Required\n]\n=_1 n:contact | t:any of\nT=2 *string <email address> | string\n=_1 n:payer | t:combined from | l:Customer\n=_2 n:name | t:string | P:Required | o:from Customer\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address> | P:Required | o:from Customer\n=_2 n:middleName | t:string or null | o:from Customer\n=_2 n:id | t:integer or string | o:from Customer\n=_2 n:taxId | t:string | o:from this schema\n=_1 n:code | t:string\n=_2 h:Must not be | e:admin | e:root\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:giftCode | t:string\n=_1 n:owner | l:Customer | Y:Ignored next to $ref\n=_2 n:name | t:string | P:Required\n=_3 h:Length | e:≥ 1 | e:≤ 100\n=_2 n:email | t:string <email address> | P:Required\n=_2 n:middleName | t:string or null\n=_2 n:id | t:integer or string\n=_2 o:No other keys allowed\n=_1 o:When | n:giftCode | o:is present\n=_2 n:giftMessage | t:string | P:Required\n=_3 h:Length | e:≤ 200",
+   "source": "type: object\nproperties:\n  method:\n    oneOf:\n      - $ref: \"#/definitions/Card\"\n      - $ref: \"#/definitions/BankTransfer\"\n  contact:\n    anyOf:\n      - type: string\n        format: email\n      - type: string\n        pattern: ^\\+[0-9]+$\n  payer:\n    allOf:\n      - $ref: \"#/definitions/Customer\"\n      - properties:\n          taxId:\n            type: string\n  code:\n    type: string\n    not:\n      enum:\n        - admin\n        - root\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  giftCode:\n    type: string\n  owner:\n    $ref: \"#/definitions/Customer\"\n    description: \"Ignored: draft-04 ignores the siblings of $ref.\"\ndependencies:\n  creditCard:\n    - billingAddress\n  giftCode:\n    required:\n      - giftMessage\n    properties:\n      giftMessage:\n        type: string\n        maxLength: 200"
+  },
+  {
+   "title": "DEF Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string | P:Required\n=_2 h:Pattern | c:^\\d{16}$ | o:e.g. 1042310423104231",
+   "source": "title: Card\ntype: object\nrequired:\n  - number\nproperties:\n  number:\n    type: string\n    pattern: ^\\d{16}$"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string | P:Required",
+   "source": "title: Bank transfer\ntype: object\nrequired:\n  - iban\nproperties:\n  iban:\n    type: string"
+  }
+ ],
+ "changes": [],
+ "format": "JSON Schema"
+}

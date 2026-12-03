@@ -1,0 +1,152 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { defineConfig } from 'vite-plus'
+import { thirdPartyLicenses } from './build/third-party-licenses'
+
+// the files Biome used to check: sources, tests, scripts, the docs portal's demo and examples, the story generators and the root configs; the
+// generated fixtures and stories, the e2e input documents, the perf benches and the agent files are left as they are
+const ignorePatterns = [
+  '.claude/',
+  '.github/',
+  '.storybook/',
+  // the portal's pages and config; its demo and example corpus (TypeScript) are checked
+  'docs/*',
+  '!docs/.vitepress/',
+  'docs/.vitepress/*',
+  '!docs/.vitepress/examples/',
+  '!docs/.vitepress/theme/',
+  'docs/.vitepress/theme/*',
+  '!docs/.vitepress/theme/demo/',
+  'test/e2e/specs/',
+  'temp/',
+  'stories/*/',
+  // the story generators are checked
+  '!stories/scripts/',
+  'test/perf/',
+  'test/ui/__snapshots__/',
+  'test/ui/__shots__/',
+  '*.json',
+  '*.css',
+  '*.md',
+  '*.html',
+  '*.yaml',
+  '*.yml',
+  '*.txt',
+  '*.sh',
+]
+
+export default defineConfig({
+  // Storybook's builder loads this config: relative asset paths, module workers (the comparison worker, the examples'
+  // generators), the build target and source maps of storybook-static
+  base: './',
+  worker: { format: 'es' },
+  build: { target: 'es2022', sourcemap: true, chunkSizeWarningLimit: 1200 },
+
+  // the library (vp pack): the viewer without the demo into dist/. Engines and converters are dependencies; on the page
+  // they are bare imports the consumer's bundler resolves (used only with `worker: false`). The comparison worker is a
+  // second build, one self-contained module with the engines inside, dist/api-doc-viewer.worker.js, that the entry loads
+  // with `new URL('./api-doc-viewer.worker.js', import.meta.url)`; it loads only when a document is opened. Minified like
+  // a Vite library build: names and syntax, not whitespace, and no JSDoc comments
+  pack: [
+    {
+      entry: { 'api-doc-viewer': 'src/index.ts' },
+      format: 'esm',
+      platform: 'browser',
+      target: 'es2022',
+      clean: false,
+      sourcemap: true,
+      minify: { compress: true, mangle: true, codegen: { removeWhitespace: false } },
+      css: { fileName: 'api-doc-viewer.css', minify: true },
+      dts: { sourcemap: false },
+      hooks: {
+        // the declarations ship without a map: drop the map comment the source-mapped build adds to them
+        'build:done': () => {
+          const f = 'dist/api-doc-viewer.d.ts'
+          writeFileSync(f, readFileSync(f, 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'))
+        },
+      },
+      deps: { neverBundle: [/^(api-smart-diff|graphql|gqlapi|protoapi|yaml)(\/|$)/] },
+      outputOptions: { comments: { legal: true, annotation: true, jsdoc: false } },
+      alias: { './spawn': fileURLToPath(new URL('./src/worker/spawn.lib.ts', import.meta.url)) },
+    },
+    {
+      entry: { 'api-doc-viewer.worker': 'src/worker/compare.worker.ts' },
+      format: 'esm',
+      platform: 'browser',
+      target: 'es2022',
+      clean: false,
+      // no source map: it would be most of the package (the engines inside)
+      sourcemap: false,
+      minify: { compress: true, mangle: true, codegen: { removeWhitespace: false } },
+      dts: false,
+      deps: { alwaysBundle: [/.*/], onlyBundle: false },
+      // the engines inside the worker are redistributed: their licences and notices go with it
+      plugins: [thirdPartyLicenses('THIRD_PARTY_LICENSES.txt', 'Third-party software bundled in api-doc-viewer.worker.js')],
+      outputOptions: { codeSplitting: false, comments: { legal: true, annotation: true, jsdoc: false } },
+    },
+  ],
+
+  // unit: node (formats, core, lines model, worker handler); dom: happy-dom (LinesView, EntryStack, viewer lifecycle)
+  test: {
+    // one graphql instance: gqlapi is inlined so it uses the same graphql module as the code under test
+    server: { deps: { inline: ['gqlapi'] } },
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['test/unit/**/*.test.ts'], exclude: ['test/unit/dom/**'], environment: 'node' } },
+      { extends: true, test: { name: 'dom', include: ['test/unit/dom/**/*.test.ts'], environment: 'happy-dom' } },
+    ],
+  },
+
+  // Oxfmt, set to the style of the code (formerly Biome's formatter settings)
+  fmt: {
+    ignorePatterns,
+    printWidth: 140,
+    tabWidth: 2,
+    useTabs: false,
+    singleQuote: true,
+    semi: false,
+    trailingComma: 'all',
+    arrowParens: 'always',
+    bracketSpacing: true,
+  },
+
+  // Oxlint: its default correctness rules plus the counterparts of the Biome recommended rules this code relied on
+  lint: {
+    ignorePatterns,
+    jsPlugins: [{ name: 'vite-plus', specifier: 'vite-plus/oxlint-plugin' }],
+    categories: { correctness: 'error' },
+    rules: {
+      'vite-plus/prefer-vite-plus-imports': 'error',
+      // the Biome rules that were turned off
+      'no-control-regex': 'off',
+      'no-cond-assign': 'off',
+      // Oxlint correctness rules that Biome's recommended set does not have: the code uses these forms on purpose
+      // (ternaries as statements, `new Array(n)` preallocation, `/^x/.test` beside other regexes, `const self = this`)
+      'no-unused-expressions': 'off',
+      'unicorn/no-new-array': 'off',
+      'unicorn/prefer-string-starts-ends-with': 'off',
+      'typescript/no-this-alias': 'off',
+      // `for (const k of [...map.keys()])`: a snapshot, the loop changes the collection
+      'unicorn/no-useless-spread': 'off',
+      // the Biome rule that was lowered to a warning
+      'no-shadow-restricted-names': 'warn',
+      // Biome recommended rules (style, complexity, suspicious) that have an Oxlint counterpart: warnings, as in Biome
+      'no-sequences': 'warn',
+      'no-useless-concat': 'warn',
+      'prefer-const': 'warn',
+      'no-var': 'warn',
+      'no-useless-rename': 'warn',
+      'no-useless-constructor': 'warn',
+      'no-useless-catch': 'warn',
+      'no-case-declarations': 'warn',
+      'no-prototype-builtins': 'warn',
+      'no-self-compare': 'warn',
+      'no-empty': 'warn',
+      'no-unused-vars': 'warn',
+      'typescript/consistent-type-imports': 'warn',
+      'typescript/no-extra-non-null-assertion': 'warn',
+      'typescript/no-inferrable-types': 'warn',
+      'typescript/prefer-optional-chain': 'warn',
+      'unicorn/no-unnecessary-await': 'warn',
+    },
+  },
+})

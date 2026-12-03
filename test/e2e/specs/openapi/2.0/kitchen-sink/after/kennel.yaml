@@ -1,0 +1,270 @@
+swagger: '2.0'
+info:
+  title: Kennel
+  description: Every construct of **Swagger / OpenAPI 2.0** appears at least once.
+  termsOfService: https://kennel.example.com/terms
+  contact: { name: Kennel API team, email: api@kennel.example.com, url: https://kennel.example.com }
+  license: { name: Apache 2.0, url: https://www.apache.org/licenses/LICENSE-2.0.html }
+  version: 2.3.0
+host: api.kennel.example.com
+basePath: /v2
+schemes: [https, wss]
+consumes: [application/json]
+produces: [application/json, application/xml]
+externalDocs: { description: Guide, url: https://kennel.example.com/docs }
+security:
+  - oauth: [kennel:read]
+tags:
+  - name: dogs
+    description: Dogs in the kennel
+    externalDocs: { url: https://kennel.example.com/docs/dogs }
+  - name: bookings
+paths:
+  /dogs:
+    get:
+      tags: [dogs]
+      summary: List dogs
+      description: Dogs page by page.
+      operationId: listDogs
+      produces: [application/json]
+      parameters:
+        - $ref: '#/parameters/Limit'
+        - name: breed
+          in: query
+          type: array
+          collectionFormat: multi
+          items: { type: string, enum: [beagle, collie, pug] }
+        - name: ids
+          in: query
+          type: array
+          collectionFormat: pipes
+          items: { type: integer, format: int64 }
+        - name: tags
+          in: query
+          type: array
+          collectionFormat: ssv
+          items: { type: string }
+        - name: colors
+          in: query
+          type: array
+          collectionFormat: tsv
+          items: { type: string }
+        - name: q
+          in: query
+          type: string
+          allowEmptyValue: true
+        - name: X-Request-Id
+          in: header
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Dogs
+          schema:
+            type: array
+            items: { $ref: '#/definitions/Dog' }
+          headers:
+            X-Total-Count: { type: integer, description: All dogs }
+            Link: { type: string }
+          examples:
+            application/json: [{ id: 1, name: Rex, breed: beagle }]
+        default:
+          $ref: '#/responses/Error'
+    post:
+      tags: [dogs]
+      summary: Register a dog
+      operationId: createDog
+      consumes: [application/json, application/xml]
+      security:
+        - oauth: [kennel:write]
+      parameters:
+        - name: body
+          in: body
+          required: true
+          description: The dog
+          schema: { $ref: '#/definitions/NewDog' }
+      responses:
+        '201':
+          description: Registered
+          schema: { $ref: '#/definitions/Dog' }
+          headers:
+            Location: { type: string, format: uri }
+        '409':
+          description: Already registered
+  /dogs/{dogId}:
+    parameters:
+      - name: dogId
+        in: path
+        required: true
+        type: integer
+        format: int64
+        minimum: 1
+    get:
+      tags: [dogs]
+      summary: Get a dog
+      operationId: getDog
+      responses:
+        '200':
+          description: The dog
+          schema: { $ref: '#/definitions/Dog' }
+        '404':
+          description: No such dog
+    put:
+      tags: [dogs]
+      summary: Replace a dog
+      operationId: replaceDog
+      parameters:
+        - { name: body, in: body, required: true, schema: { $ref: '#/definitions/NewDog' } }
+      responses:
+        '200': { description: Replaced, schema: { $ref: '#/definitions/Dog' } }
+    patch:
+      tags: [dogs]
+      summary: Rename a dog
+      operationId: renameDog
+      consumes: [application/x-www-form-urlencoded]
+      parameters:
+        - { name: name, in: formData, required: true, type: string, maxLength: 40 }
+      responses:
+        '204': { description: Renamed }
+    delete:
+      tags: [dogs]
+      summary: Remove a dog
+      operationId: deleteDog
+      deprecated: true
+      responses:
+        '204': { description: Removed }
+    head:
+      tags: [dogs]
+      summary: Does the dog exist
+      operationId: dogExists
+      responses:
+        '200': { description: Exists }
+        '404': { description: Missing }
+    options:
+      tags: [dogs]
+      summary: Allowed methods
+      operationId: dogOptions
+      security: []
+      responses:
+        '204':
+          description: No body
+          headers:
+            Allow: { type: array, items: { type: string }, collectionFormat: csv }
+  /dogs/{dogId}/photo:
+    post:
+      tags: [dogs]
+      summary: Upload a photo
+      operationId: uploadPhoto
+      consumes: [multipart/form-data]
+      parameters:
+        - { name: dogId, in: path, required: true, type: integer }
+        - { name: photo, in: formData, required: true, type: file, description: PNG or JPEG }
+        - { name: caption, in: formData, type: string }
+      responses:
+        '204': { description: Stored }
+  /bookings:
+    post:
+      tags: [bookings]
+      summary: Book a stay
+      operationId: book
+      security:
+        - basic: []
+        - apiKey: []
+          appKey: []
+      parameters:
+        - { name: body, in: body, required: true, schema: { $ref: '#/definitions/Booking' } }
+      responses:
+        '201': { description: Booked, schema: { $ref: '#/definitions/Booking' } }
+parameters:
+  Limit:
+    name: limit
+    in: query
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 20
+responses:
+  Error:
+    description: Something went wrong
+    schema:
+      type: object
+      required: [code]
+      properties:
+        code: { type: integer }
+        message: { type: string }
+definitions:
+  Dog:
+    type: object
+    required: [id, name]
+    discriminator: kind
+    xml: { name: dog }
+    externalDocs: { url: https://kennel.example.com/docs/dog }
+    properties:
+      id: { type: integer, format: int64, readOnly: true, xml: { attribute: true } }
+      kind: { type: string }
+      name: { type: string, maxLength: 40 }
+      breed: { type: string, enum: [beagle, collie, pug] }
+      birthDate: { type: string, format: date }
+      weight: { type: number, format: float, minimum: 0, exclusiveMinimum: true }
+      tags:
+        type: array
+        items: { type: string }
+        xml: { name: tags, wrapped: true }
+      attributes:
+        type: object
+        additionalProperties: { type: string }
+    example: { id: 1, kind: Dog, name: Rex, breed: beagle }
+  ServiceDog:
+    allOf:
+      - $ref: '#/definitions/Dog'
+      - type: object
+        required: [service]
+        properties:
+          service: { type: string, enum: [guide, rescue, therapy] }
+  NewDog:
+    type: object
+    required: [name]
+    properties:
+      name: { type: string, maxLength: 40 }
+      breed: { type: string, enum: [beagle, collie, pug] }
+  Booking:
+    type: object
+    required: [dogId, from, nights]
+    properties:
+      dogId: { type: integer, format: int64 }
+      from: { type: string, format: date }
+      nights: { type: integer, minimum: 1, maximum: 30 }
+      notes: { type: string, x-internal: true }
+securityDefinitions:
+  basic:
+    type: basic
+  apiKey:
+    type: apiKey
+    in: header
+    name: X-Api-Key
+  appKey:
+    type: apiKey
+    in: query
+    name: app_key
+  oauth:
+    type: oauth2
+    flow: accessCode
+    authorizationUrl: https://auth.kennel.example.com/authorize
+    tokenUrl: https://auth.kennel.example.com/token
+    scopes: { kennel:read: Read, kennel:write: Write }
+  oauthImplicit:
+    type: oauth2
+    flow: implicit
+    authorizationUrl: https://auth.kennel.example.com/authorize
+    scopes: { kennel:read: Read }
+  oauthPassword:
+    type: oauth2
+    flow: password
+    tokenUrl: https://auth.kennel.example.com/token
+    scopes: { kennel:read: Read }
+  oauthApp:
+    type: oauth2
+    flow: application
+    tokenUrl: https://auth.kennel.example.com/token
+    scopes: { kennel:read: Read }
+x-api-id: kennel

@@ -1,0 +1,115 @@
+{
+ "family": "json-schema",
+ "version": "draft-06",
+ "name": "changes",
+ "title": "Order v1 to v2",
+ "notes": "Draft-06 v1 to v2: a const changed on the root and in a definition, examples, numeric exclusive bounds, a range added, enum values and a default, boolean schemas turning into schemas and back, contains, propertyNames, additionalProperties true to false, a tuple closed with additionalItems, a format, a oneOf variant removed, dependencies added in both forms, and the root required list.",
+ "covers": [
+  "const",
+  "examples",
+  "exclusiveMinimum (number)",
+  "exclusiveMaximum (number)",
+  "maximum",
+  "enum",
+  "default",
+  "boolean schemas",
+  "contains",
+  "propertyNames",
+  "additionalProperties",
+  "additionalItems",
+  "format",
+  "oneOf",
+  "dependencies",
+  "required",
+  "definitions",
+  "root schema"
+ ],
+ "labels": [
+  "v1",
+  "v2"
+ ],
+ "entries": 7,
+ "docs": [
+  {
+   "title": "ROOT Order",
+   "note": "",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string | P:Required\n=_1 n:apiVersion | t:string | P:Required\n=_2 h:Always | c:2026-01\n=_1 n:lines | t:array[OrderLine]\n=_2 n:sku | t:string | P:Required\n=_3 h:Examples | c:ABC-1042 | c:XYZ-7\n=_2 n:quantity | t:integer\n=_3 h:Range | e:≥ 1 | e:≤ 999\n=_3 h:Default | c:1\n=_2 n:price | t:number\n=_3 h:Range | e:> 1\n=_2 n:discount | t:number\n=_3 h:Range | e:≥ 0 | e:< 1\n=_2 n:currency | t:string\n=_3 h:Always | c:USD\n=_2 n:status | t:string\n=_3 h:Allowed | e:open | e:paid | e:refunded\n=_3 h:Default | c:open\n=_2 n:metadata | t:object\n=_2 n:legacy | t:nothing allowed",
+   "source": "$schema: http://json-schema.org/draft-06/schema#\n$id: https://example.com/schemas/order.json\ntitle: Order\ntype: object\nrequired:\n  - id\n  - apiVersion\nproperties:\n  id:\n    type: string\n  apiVersion:\n    const: 2026-01\n  lines:\n    type: array\n    items:\n      $ref: \"#/definitions/OrderLine\"\ndefinitions:\n  OrderLine:\n    type: object\n    required:\n      - sku\n    properties:\n      sku:\n        type: string\n        examples:\n          - ABC-1042\n          - XYZ-7\n      quantity:\n        type: integer\n        minimum: 1\n        maximum: 999\n        default: 1\n      price:\n        type: number\n        exclusiveMinimum: 1\n      discount:\n        type: number\n        minimum: 0\n        exclusiveMaximum: 1\n      currency:\n        const: USD\n      status:\n        enum:\n          - open\n          - paid\n          - refunded\n        default: open\n      metadata:\n        type: object\n      legacy: false"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n=_2 h:Examples | c:ABC-1042 | c:XYZ-7\n=_1 n:quantity | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 999\n=_2 h:Default | c:1\n=_1 n:price | t:number\n=_2 h:Range | e:> 1\n=_1 n:discount | t:number\n=_2 h:Range | e:≥ 0 | e:< 1\n=_1 n:currency | t:string\n=_2 h:Always | c:USD\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_2 h:Default | c:open\n=_1 n:metadata | t:object\n=_1 n:legacy | t:nothing allowed",
+   "source": "type: object\nrequired:\n  - sku\nproperties:\n  sku:\n    type: string\n    examples:\n      - ABC-1042\n      - XYZ-7\n  quantity:\n    type: integer\n    minimum: 1\n    maximum: 999\n    default: 1\n  price:\n    type: number\n    exclusiveMinimum: 1\n  discount:\n    type: number\n    minimum: 0\n    exclusiveMaximum: 1\n  currency:\n    const: USD\n  status:\n    enum:\n      - open\n      - paid\n      - refunded\n    default: open\n  metadata:\n    type: object\n  legacy: false"
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "",
+   "dsl": "=_0 l:Shapes\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to one of | e:owner | e:admin\n=_1 n:labels | t:object\n=_2 h:Key names | x:up to 40 characters | c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:extras | t:object\n=_2 o:No other keys allowed\n=_1 n:pair | t:array[2]\n=_2 o:#0 | t:string\n=_2 o:#1 | t:number\n=_2 o:No more items\n=_1 n:link | t:string <URL>",
+   "source": "type: object\nproperties:\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      enum:\n        - owner\n        - admin\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z-]+$\n      maxLength: 40\n    additionalProperties:\n      type: string\n  extras:\n    type: object\n    additionalProperties: false\n  pair:\n    type: array\n    items:\n      - type: string\n      - type: number\n    additionalItems: false\n  link:\n    type: string\n    format: uri"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer\n[ 0\n=_2 n:number | t:string\n]\n[ 1\n=_2 n:iban | t:string\n]\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:giftCode | t:string\n=_1 o:When | n:giftCode | o:is present\n=_2 n:giftMessage | t:string | P:Required",
+   "source": "type: object\nproperties:\n  method:\n    oneOf:\n      - $ref: \"#/definitions/Card\"\n      - $ref: \"#/definitions/BankTransfer\"\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  giftCode:\n    type: string\ndependencies:\n  creditCard:\n    - billingAddress\n  giftCode:\n    required:\n      - giftMessage\n    properties:\n      giftMessage:\n        type: string"
+  },
+  {
+   "title": "DEF Card",
+   "note": "",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string",
+   "source": "title: Card\ntype: object\nproperties:\n  number:\n    type: string"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string",
+   "source": "title: Bank transfer\ntype: object\nproperties:\n  iban:\n    type: string"
+  }
+ ],
+ "changes": [
+  {
+   "title": "ROOT Order",
+   "note": "changed · 8 breaking, 4 non-breaking, 1 annotation",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string | P:Required\n~b1 n:apiVersion | t:string | +P:Required\n~b2 h:Always | -c:2025-06 | +c:2026-01\n=_1 n:lines | t:array[OrderLine]\n=_2 n:sku | t:string | P:Required\n~a3 h:Examples | c:ABC-1042 | +c:XYZ-7\n=_2 n:quantity | t:integer\n~b3 h:Range | e:≥ 1 | +e:≤ 999\n=_3 h:Default | c:1\n=_2 n:price | t:number\n~b3 h:Range | -e:> 0 | +e:> 1\n=_2 n:discount | t:number\n~b3 h:Range | e:≥ 0 | -e:≤ 1 | +e:< 1\n=_2 n:currency | t:string\n~b3 h:Always | -c:EUR | +c:USD\n=_2 n:status | t:string\n~n3 h:Allowed | e:open | e:paid | +e:refunded\n+n3 h:Default | c:open\n~b2 n:metadata | -t:any value | +t:object\n~b2 n:legacy | -t:string | +t:nothing allowed",
+   "source": "breaking · [Added] required status to `apiVersion`\nbreaking · [Replaced] constant value of `apiVersion` from `2025-06` to `2026-01`\nannotation · [Added] annotation (example) to `lines[].sku`\nbreaking · [Added] maximum validator with value `999` to `lines[].quantity`\nbreaking · [Replaced] exclusiveMinimum validator of `lines[].price` from `0` to `1`\nnon-breaking · [Removed] maximum validator with value `1` from `lines[].discount`\nbreaking · [Added] exclusiveMaximum validator with value `1` to `lines[].discount`\nbreaking · [Replaced] constant value of `lines[].currency` from `EUR` to `USD`\nnon-breaking · [Added] possible value `refunded` to `lines[].status`\nnon-breaking · [Added] default value `open` to `lines[].status`\nbreaking · [Replaced] property `metadata` `true` (any value was valid) with a schema of type `object` of `lines[]`\nbreaking · [Replaced] property `legacy` with `false` (no value is valid) of `lines[]`\nnon-breaking · [Removed] definition `Cheque`"
+  },
+  {
+   "title": "DEF OrderLine",
+   "note": "changed · 6 breaking, 3 non-breaking, 1 annotation",
+   "dsl": "=_0 l:OrderLine\n=_1 n:sku | t:string | P:Required\n~a2 h:Examples | c:ABC-1042 | +c:XYZ-7\n=_1 n:quantity | t:integer\n~b2 h:Range | e:≥ 1 | +e:≤ 999\n=_2 h:Default | c:1\n=_1 n:price | t:number\n~b2 h:Range | -e:> 0 | +e:> 1\n=_1 n:discount | t:number\n~b2 h:Range | e:≥ 0 | -e:≤ 1 | +e:< 1\n=_1 n:currency | t:string\n~b2 h:Always | -c:EUR | +c:USD\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+n2 h:Default | c:open\n~b1 n:metadata | -t:any value | +t:object\n~b1 n:legacy | -t:string | +t:nothing allowed",
+   "source": "annotation · [Added] annotation (example) to `sku`\nbreaking · [Added] maximum validator with value `999` to `quantity`\nbreaking · [Replaced] exclusiveMinimum validator of `price` from `0` to `1`\nnon-breaking · [Removed] maximum validator with value `1` from `discount`\nbreaking · [Added] exclusiveMaximum validator with value `1` to `discount`\nbreaking · [Replaced] constant value of `currency` from `EUR` to `USD`\nnon-breaking · [Added] possible value `refunded` to `status`\nnon-breaking · [Added] default value `open` to `status`\nbreaking · [Replaced] property `metadata` `true` (any value was valid) with a schema of type `object`\nbreaking · [Replaced] property `legacy` with `false` (no value is valid)"
+  },
+  {
+   "title": "DEF Shapes",
+   "note": "changed · 5 breaking, 1 non-breaking",
+   "dsl": "=_0 l:Shapes\n=_1 n:roles | t:array[string]\n~n2 h:Must contain | x:at least 1 item equal to one of | e:owner | +e:admin\n=_1 n:labels | t:object\n~b2 h:Key names | -c:^[a-z]+$ | +x:up to 40 characters | +c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:extras | t:object\n+b2 o:No other keys allowed\n=_1 n:pair | t:array[2]\n._2 2 fields\n#_2 o:#0 | t:string\n#_2 o:#1 | t:number\n+b2 o:No more items\n~b1 n:link | t:string | -t:<URL reference> | +t:<URL>",
+   "source": "non-breaking · [Added] possible value `admin` to `roles`\nbreaking · [Replaced] pattern validator of `labels` from `^[a-z]+$` to `^[a-z-]+$`\nbreaking · [Added] maxLength validator with value `40` to `labels`\nbreaking · [Replaced] schema for additional properties with `false` (no value is valid) of `extras{.*}`\nbreaking · [Added] schema for additional array items `false` to `pair`\nbreaking · [Replaced] value format of `link` from `uri-reference` to `uri`"
+  },
+  {
+   "title": "DEF Payment",
+   "note": "changed · 3 breaking, 1 non-breaking",
+   "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer | -Cheque\n[ 0\n=_2 n:number | t:string\n]\n[ 1\n=_2 n:iban | t:string\n]\n[ 2\n-_2 n:chequeNumber | t:string\n]\n=_1 n:creditCard | t:string\n+b2 h:Then also | x:billingAddress becomes required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:giftCode | t:string\n=_1 o:When | n:giftCode | o:is present\n~b2 n:giftMessage | t:string | +P:Required",
+   "source": "breaking · [Removed] oneOf schema from `method`\nbreaking · [Added] required status to `giftMessage`\nbreaking · [Added] creditCard validator\nnon-breaking · [Removed] definition `Cheque`"
+  },
+  {
+   "title": "DEF Card",
+   "note": "unchanged",
+   "dsl": "=_0 l:Card\n=_1 n:number | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF BankTransfer",
+   "note": "unchanged",
+   "dsl": "=_0 l:Bank transfer\n=_1 n:iban | t:string",
+   "source": "no changes"
+  },
+  {
+   "title": "DEF Cheque",
+   "note": "removed · 1 non-breaking",
+   "dsl": "-n0 l:Cheque\n-_1 n:chequeNumber | t:string",
+   "source": "non-breaking · [Removed] definition `Cheque`"
+  }
+ ],
+ "format": "JSON Schema"
+}

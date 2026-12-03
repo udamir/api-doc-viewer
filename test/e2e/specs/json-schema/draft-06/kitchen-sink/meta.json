@@ -1,0 +1,28 @@
+{
+ "title": "Kitchen sink",
+ "notes": "Every draft-06 keyword a reader sees, with the ones draft-06 added: const, examples, boolean schemas (as properties, items, additionalProperties and whole definitions), propertyNames, contains, exclusiveMinimum / exclusiveMaximum as numbers, $id, and the new formats uri-reference, uri-template and json-pointer. $ref siblings are ignored in draft-06.",
+ "covers": [
+  "const",
+  "examples",
+  "boolean schemas",
+  "propertyNames",
+  "contains",
+  "exclusiveMinimum (number)",
+  "exclusiveMaximum (number)",
+  "format uri-reference / uri-template / json-pointer",
+  "$id",
+  "type list",
+  "enum",
+  "default",
+  "items (array)",
+  "additionalItems",
+  "uniqueItems",
+  "additionalProperties",
+  "dependencies",
+  "oneOf",
+  "allOf",
+  "not",
+  "$ref",
+  "definitions"
+ ]
+}

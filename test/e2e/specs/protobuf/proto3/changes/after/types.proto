@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package orders.v1;
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FieldOptions {
+  bool sensitive = 50100;
+}
+
+// Status of an order.
+enum Status {
+  option allow_alias = true;
+  STATUS_UNSPECIFIED = 0;
+  OPEN = 6;
+  SETTLED = 2;
+  DISPATCHED = 3;
+  SHIPPED = 3;
+  CANCELLED = 5;
+  reserved 4;
+  reserved "RETURNED";
+}
+
+// A line of an order.
+message Line {
+  string sku = 1;
+  int64 quantity = 2;
+  string note = 3;
+}

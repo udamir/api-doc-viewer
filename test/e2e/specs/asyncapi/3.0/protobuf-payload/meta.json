@@ -1,0 +1,15 @@
+{
+  "title": "Protobuf payload",
+  "notes": "AsyncAPI 3.0.0 lists Protocol Buffers (application/vnd.google.protobuf;version=3) among the schema formats of a Multi Format Schema Object; the schema is the .proto text as a string. The engine's input sniffing sees the embedded `syntax = \"proto3\"` line and parses the whole YAML document as a .proto file, so the document cannot be opened at all. The before version has an older .proto: celsius was int32, and alert.proto had no CRITICAL level and no text field.",
+  "covers": [
+    "Multi Format Schema Object",
+    "schemaFormat Protobuf 3",
+    "$ref to a .proto file",
+    "$ref to a .md description",
+    "Protobuf payload changes"
+  ],
+  "labels": [
+    "v1",
+    "v2"
+  ]
+}

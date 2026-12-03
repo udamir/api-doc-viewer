@@ -1,0 +1,137 @@
+asyncapi: 2.0.0
+info:
+  title: Shop events
+  version: 1.1.0
+servers:
+  production:
+    url: events.example.com:9093
+    protocol: kafka-secure
+    security:
+      - userPass: []
+channels:
+  orders/created:
+    publish:
+      operationId: handleOrderCreated
+      summary: An order was created
+      description: Sent once per order, after payment is authorised.
+      tags:
+        - name: orders
+        - name: billing
+      message:
+        $ref: '#/components/messages/OrderCreated'
+  orders/{orderId}/shipped:
+    parameters:
+      orderId:
+        description: The order.
+        schema:
+          type: string
+          format: uuid
+    publish:
+      operationId: onOrderShipped
+      summary: Order shipped
+      bindings:
+        kafka:
+          groupId:
+            type: string
+            enum: [shipping, billing]
+      message:
+        $ref: '#/components/messages/OrderShipped'
+  orders/refunded:
+    publish:
+      operationId: onOrderRefunded
+      summary: Order refunded
+      message:
+        $ref: '#/components/messages/OrderRefunded'
+  orders/events:
+    publish:
+      operationId: onOrderEvent
+      summary: Any order event
+      message:
+        oneOf:
+          - $ref: '#/components/messages/OrderCreated'
+          - $ref: '#/components/messages/OrderRefunded'
+  orders/avro:
+    publish:
+      operationId: onOrderAvro
+      summary: Order created, Avro
+      message:
+        $ref: '#/components/messages/OrderAvro'
+components:
+  messages:
+    OrderCreated:
+      contentType: application/cloudevents+json
+      correlationId:
+        location: $message.header#/requestId
+      headers:
+        type: object
+        required: [tenant]
+        properties:
+          traceId:
+            type: string
+          tenant:
+            type: string
+      payload:
+        $ref: '#/components/schemas/Order'
+    OrderShipped:
+      payload:
+        type: object
+        required: [orderId]
+        properties:
+          orderId:
+            type: string
+            format: uuid
+          carrier:
+            type: string
+            enum: [dhl, ups, fedex]
+    OrderRefunded:
+      payload:
+        type: object
+        required: [orderId, amount]
+        properties:
+          orderId:
+            type: string
+          amount:
+            type: number
+            exclusiveMinimum: 0
+    OrderAvro:
+      schemaFormat: application/vnd.apache.avro;version=1.9.0
+      payload:
+        type: record
+        name: Order
+        namespace: com.shop
+        fields:
+          - name: orderId
+            type: string
+          - name: total
+            type: double
+          - name: note
+            type: [ 'null', string ]
+            default: null
+  schemas:
+    Order:
+      type: object
+      required: [orderId, couponCode]
+      properties:
+        orderId:
+          type: string
+        total:
+          $ref: '#/components/schemas/Money'
+        status:
+          type: string
+          enum: [open, paid, refunded]
+        couponCode:
+          type: string
+          maxLength: 20
+    Money:
+      type: object
+      required: [amount, currency]
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+          minLength: 3
+          maxLength: 3
+  securitySchemes:
+    userPass:
+      type: userPassword

@@ -1,0 +1,16 @@
+[
+ "asyncapi-3.0-changes › RECEIVE orders/events: counts annotation but no line has that severity",
+ "graphql-2021-10-before-after › QUERY owner: counts non-breaking but no line has that severity",
+ "graphql-2021-10-before-after › INPUT BookFilter: counts deprecated but no line has that severity",
+ "graphql-2021-10-before-after › INPUT AddBookInput: counts breaking, deprecated but no line has that severity",
+ "graphql-2025-09-before-after › MUTATION placeOrder: counts annotation but no line has that severity",
+ "graphql-2025-09-before-after › TYPE Order: counts deprecated, annotation but no line has that severity",
+ "json-schema-2020-12-changes › DEF Carrier: counts annotation but no line has that severity",
+ "json-schema-draft-06-changes › DEF Payment: counts non-breaking but no line has that severity",
+ "json-schema-draft-07-changes › DEF Settings: counts annotation but no line has that severity",
+ "openapi-3.0-changes › SCHEMA Appointment: counts non-breaking but no line has that severity",
+ "openapi-3.1-changes › SCHEMA Price: counts annotation but no line has that severity",
+ "openapi-3.2-changes › SCHEMA Article: counts non-breaking, annotation but no line has that severity",
+ "protobuf-editions-2023-file-features › FILE settings.proto: changed (1 annotation) but no line is marked",
+ "protobuf-editions-2024-changes › FILE catalog.proto: changed (1 risky) but no line is marked"
+]
