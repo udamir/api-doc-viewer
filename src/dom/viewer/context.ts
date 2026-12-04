@@ -54,6 +54,8 @@ export interface ViewerState {
   scroll: ScrollMode
   /** the theme drawn: `theme`, with 'system' resolved */
   appliedTheme: 'light' | 'dark'
+  /** the changes bar above an entry's lines in a comparison (shown, or left out of the layout) */
+  changesBar: boolean
 }
 
 /** a mode the document drawn has, with the label a switch shows ('Changes', or the label of a version) */
@@ -99,6 +101,8 @@ export interface ViewState {
   pane: Pane
   sidebar: boolean
   examples: ExamplesAt
+  /** the changes bar above an entry's lines (a comparison) */
+  changesBar: boolean
 }
 
 export interface ViewerCtx {

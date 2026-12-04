@@ -90,19 +90,26 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></>
-    <details.av-changes open>
-     <summary>5 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="2 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>3</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>5 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -125,9 +132,7 @@
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row title="shop.v1.Shop\nThe shop service." aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:svc:shop.v1.Shop style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Shop</><.av-ovt-n>3</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open GetOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open GetOrder" href=# data-entry=rpc:shop.v1.Shop/GetOrder>GetOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(GetOrderRequest) → Order">(GetOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell title="Get one order.">Get one order.</><.av-ovt-ch role=gridcell><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open ListOrders: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open ListOrders" href=# data-entry=rpc:shop.v1.Shop/ListOrders>ListOrders</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(ListOrdersRequest) → stream ListOrdersResponse">(ListOrdersRequest) → stream ListOrdersResponse</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/CancelOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open CancelOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open CancelOrder" href=# data-entry=rpc:shop.v1.Shop/CancelOrder>CancelOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(CancelOrderRequest) → Order">(CancelOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
-#hash lines 139-169 359058b29ead1f63
+#hash lines 144-176 f3a80f60903d7198
 -- every line of .av-lines (scrolled): 15
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></></>
@@ -176,19 +181,26 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></>
-    <details.av-changes open>
-     <summary>5 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="2 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>3</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>5 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -211,9 +223,7 @@
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row title="shop.v1.Shop\nThe shop service." aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:svc:shop.v1.Shop style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Shop</><.av-ovt-n>3</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open GetOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open GetOrder" href=# data-entry=rpc:shop.v1.Shop/GetOrder>GetOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(GetOrderRequest) → Order">(GetOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell title="Get one order.">Get one order.</><.av-ovt-ch role=gridcell><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open ListOrders: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open ListOrders" href=# data-entry=rpc:shop.v1.Shop/ListOrders>ListOrders</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(ListOrdersRequest) → stream ListOrdersResponse">(ListOrdersRequest) → stream ListOrdersResponse</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/CancelOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open CancelOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open CancelOrder" href=# data-entry=rpc:shop.v1.Shop/CancelOrder>CancelOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(CancelOrderRequest) → Order">(CancelOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
-#hash lines 255-285 ef83e5dd67dfbcea
+#hash lines 267-299 dd99e60c2b42580d
 -- every line of .av-lines (scrolled): 15
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></></>
@@ -262,19 +272,26 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></>
-    <details.av-changes open>
-     <summary>5 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="2 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>3</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>5 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="add /components/messages/shop.v1.GetOrderRequest/properties/include_items"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `include_items` (2) to message `shop.v1.GetOrderRequest`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="rename /components/messages/shop.v1.Order/properties"><.av-dot.av-t-risky></><.av-cdesc>[Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="replace /components/messages/shop.v1.Order/properties/total_cents/type"><.av-dot.av-t-risky></><.av-cdesc>[Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/shop.v1.Item/properties/note"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `note` (3) to message `shop.v1.Item`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/enums/shop.v1.Status/values/STATUS_CANCELLED"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -297,9 +314,7 @@
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row title="shop.v1.Shop\nThe shop service." aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:svc:shop.v1.Shop style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Shop</><.av-ovt-n>3</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open GetOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open GetOrder" href=# data-entry=rpc:shop.v1.Shop/GetOrder>GetOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(GetOrderRequest) → Order">(GetOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell title="Get one order.">Get one order.</><.av-ovt-ch role=gridcell><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>3</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open ListOrders: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open ListOrders" href=# data-entry=rpc:shop.v1.Shop/ListOrders>ListOrders</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(ListOrdersRequest) → stream ListOrdersResponse">(ListOrdersRequest) → stream ListOrdersResponse</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/CancelOrder style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open CancelOrder: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open CancelOrder" href=# data-entry=rpc:shop.v1.Shop/CancelOrder>CancelOrder</></>< role=gridcell><.av-sb-m.av-tok-rpc title=rpc>RPC</></><.av-ovt-path role=gridcell title="(CancelOrderRequest) → Order">(CancelOrderRequest) → Order</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
-#hash lines 371-402 fe5de45458894b59
+#hash lines 390-423 f5d9dc3c6034fe8d
 -- every line of .av-lines (scrolled): 16
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Shop.GetOrder</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Get one order.</></></></>

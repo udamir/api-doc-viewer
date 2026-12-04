@@ -50,6 +50,7 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
  * the main shell (layout axes `sidebar`, `pane`, `examples`). With a `pointer` attribute the embedded shell:
  * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
  * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
+ * `changes-bar="false"`: the main shell without the changes bar above an entry's lines (the embed has none).
  * Attributes take URLs; the `session` property shares a session between elements (and takes objects, SDL or `.proto`
  * sources through `createSession`). Every attribute is observed; changes are applied once per microtask.
  */
@@ -86,6 +87,7 @@ export class ApiViewerElement extends ElementBase {
     'max-height',
     'sidebar-width',
     'stack-max-width',
+    'changes-bar',
   ]
   /** the main shell (no `pointer` attribute) */
   viewer?: Viewer
@@ -145,6 +147,7 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('sidebar-width') && typeof lengthOf(a('sidebar-width')) === 'number')
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
+      if (d.has('changes-bar')) v.setChangesBar(flag(a('changes-bar'), true))
     }
     if (this.embed) {
       const e = this.embed
@@ -234,6 +237,7 @@ export class ApiViewerElement extends ElementBase {
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
+        changesBar: flag(a('changes-bar'), true),
       })
       this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))

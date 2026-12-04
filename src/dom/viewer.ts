@@ -96,6 +96,13 @@ export interface ViewerOptions {
    * else 'preview'. Changed later with `setScroll`.
    */
   scroll?: ScrollOption
+  /**
+   * the changes bar above an open entry's lines in a comparison (default true): its status, a counter per change type
+   * that filters (the change list and the lines' marks, as `setFilters`), the side-by-side / inline switch, previous /
+   * next change with the position, and the change list (expand / collapse, resizable). false: no bar, the lines start
+   * right under the entry's title. `setChangesBar`.
+   */
+  changesBar?: boolean
 }
 
 export interface Viewer {
@@ -123,6 +130,8 @@ export interface Viewer {
   setStackMaxWidth(width: number | string | undefined): void
   /** the change types the outline, the overview and the entry head list */
   setFilters(types: DiffType[]): void
+  /** the changes bar above an entry's lines in a comparison: shown, or left out of the layout */
+  setChangesBar(on: boolean): void
   /** unchanged fields folded (true) or shown */
   setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
@@ -205,6 +214,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       pane: options.pane ?? 'single',
       sidebar: options.sidebar ?? true,
       examples: options.examples ?? 'style',
+      changesBar: options.changesBar ?? true,
     },
     hideSchemas: options.hideSchemas,
     expand: options.expand,
@@ -284,10 +294,18 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     }),
     onError: (message) => emit('error', { kind: 'lines', message }),
   }
-  // a change of the entry head's list: its line (the usage the list stepped to)
-  const head = new EntryHead(c, (g, usage) => {
-    if (st.entryId) void revealChange(st.entryId, g, { usage })
+  // the entry head's changes bar: a change of its list shows its line (the usage the list stepped to); its counters,
+  // layout switch and previous / next do what the viewer's calls do
+  const head = new EntryHead(c, {
+    reveal: (g, usage) => {
+      if (st.entryId) void revealChange(st.entryId, g, { usage })
+    },
+    filters: (types) => setFilters(types),
+    layout: (l) => setLayout(l),
+    step: (dir) => stepLines(dir),
+    position: () => change ?? (entryPane.view ? { position: 0, total: entryPane.view.changeStops.length } : undefined),
   })
+  head.setShown(st.changesBar)
   const entryPane = new EntryPane(paneHost, linesHost)
   const stackPane = new StackPane(paneHost, stackEl, options.expand)
   let examplesPane: ExamplesPane | undefined
@@ -350,6 +368,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     layout: st.layout,
     sidebar: st.sidebar,
     sidebarWidth: resize.width,
+    changesBar: st.changesBar,
     examples: st.examples,
     filters: DIFF_TYPES.filter((t) => st.filters.has(t)),
     hideUnchanged: st.hideUnchanged,
@@ -447,6 +466,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       onDone: (lines) => {
         c.stats.rows = lines
         c.stats.buildMs = performance.now() - t0
+        // every line arrived: the changes bar counts the changes to step through
+        if (!change) head.setPosition(entryPane.view ? { position: 0, total: entryPane.view.changeStops.length } : undefined)
         stats()
       },
     })
@@ -462,11 +483,26 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     entryPane.close()
     linesScroll.style.display = 'none'
   }
+  function setLayout(l: Layout): void {
+    st.layout = l
+    applyMode()
+    stackPane.update({ view: linesMode(c) })
+    entryPane.update({ view: linesMode(c) })
+    // the changes bar's switch shows the layout
+    const e = entryPane.view && st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined
+    if (e) head.render(e)
+    changed()
+  }
+  function setFilters(types: DiffType[]): void {
+    sidebar.setFilter({ severities: severitiesOf(new Set(types)) })
+    applyFilters(types)
+  }
   function stepLines(dir: 1 | -1): void {
     const v = entryPane.view
     if (!v) return
     const r = v.nextChange(dir)
     change = { position: r.total ? r.pos + 1 : 0, total: r.total }
+    head.setPosition(change)
     stats()
   }
   /** wait (a few frames, up to 3 s) until `ok()`: an entry pane or a stack drawn after a navigation */
@@ -744,16 +780,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       if (st.pane === 'single') showExamples(st.entryId, true)
       changed()
     },
-    setLayout(l) {
-      st.layout = l
-      applyMode()
-      stackPane.update({ view: linesMode(c) })
-      entryPane.update({ view: linesMode(c) })
+    setLayout,
+    setFilters,
+    setChangesBar(on) {
+      if (on === st.changesBar) return
+      st.changesBar = on
+      head.setShown(on)
       changed()
-    },
-    setFilters(types) {
-      sidebar.setFilter({ severities: severitiesOf(new Set(types)) })
-      applyFilters(types)
     },
     setHideUnchanged(on) {
       if (on === st.hideUnchanged) return

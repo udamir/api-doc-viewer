@@ -14,6 +14,8 @@ const story = (o: LayoutStory): StoryObj => ({ render: (_a, { globals }) => layo
 
 export const StackedWithSidebar = story({ example: 'openapi', diff: true, sidebar: true, pane: 'stacked', examples: 'style' })
 export const SingleWithoutSidebar = story({ example: 'openapi', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'GET /pets' })
+// the changes bar left out of the layout: the lines start right under the entry's title
+export const SingleWithoutChangesBar = story({ example: 'openapi', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'GET /pets', changesBar: false })
 export const SingleWithExamplesColumn = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'panel', entry: 'POST /pets' })
 // a comparison has no examples column (single or stacked): its examples are a block in the lines, before beside after
 export const SingleWithExamplesColumnChanges = story({ example: 'openapi', diff: true, sidebar: true, pane: 'single', examples: 'panel', entry: 'POST /pets' })

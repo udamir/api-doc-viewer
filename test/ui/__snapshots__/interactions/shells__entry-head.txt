@@ -1,0 +1,189 @@
+### shells-entry-head--changes-bar
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
+## step 1: only breaking
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show every type" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt.av-off title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=false data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt.av-off title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=false data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt.av-off title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=false data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt.av-off title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=false data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>2 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
+## step 2: every type again
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
+## step 3: close the list
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=false><.av-cb-chev aria-hidden=true>▸</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+-- focus <button.av-cb-exp type=button aria-expanded=false>
+## step 4: open the list
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
+-- focus <button.av-cb-exp type=button aria-expanded=true>
+## step 5: taller list
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="9 rows"></>
+-- focus <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="9 rows">
+## step 6: next change
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="9 rows"></>
+-- focus <button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>
+## step 7: inline
+<div.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:880px>
+ <div.av-cb role=region aria-label=Changes>
+  <div.av-cb-row>
+   <.av-s-changed.av-status>changed</>
+   <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</></>
+   <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>9 changes</>
+   <.av-cb-tools>
+    <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=false data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=true data-layout=inline>Inline</></>
+    <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 11</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+  <div.av-cb-list>
+   <div.av-glist>
+    <div.lb-sc.lb-sc-list>
+     <div.lb-vp tabindex=0 aria-label=Changes>
+      <div.av-stack.lb-ly>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key=c0><.av-dot.av-t-breaking></><.av-cdesc>Change 1: the `field1` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Pet" data-i=1 data-key=c1><.av-dot.av-t-non-breaking></><.av-cdesc>Change 2: the `field2` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key=c2><.av-dot.av-t-non-breaking></><.av-cdesc>Change 3: the `field3` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key=c3><.av-dot.av-t-annotation></><.av-cdesc>Change 4: the `field4` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key=c4><.av-dot.av-t-risky></><.av-cdesc>Change 5: the `field5` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key=c5><.av-dot.av-t-deprecated></><.av-cdesc>Change 6: the `field6` type changed</><.av-times title="the same change at 3 usages">×3</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key=c6><.av-dot.av-t-breaking></><.av-cdesc>Change 7: the `field7` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=7 data-key=c7><.av-dot.av-t-non-breaking></><.av-cdesc>Change 8: the `field8` type changed</></>
+       <div.av-group role=button tabindex=0 title="Show this change" data-i=8 data-key=c8><.av-dot.av-t-non-breaking></><.av-cdesc>Change 9: the `field9` type changed</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="9 rows"></>

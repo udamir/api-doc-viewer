@@ -1,7 +1,19 @@
 // The shells and components on a live session in a story: the layout axes of the main shell, the embed by pointer,
 // the standalone sidebar and examples block. One session at a time (a story switch destroys the one before, its
 // worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
-import { createEmbed, createExamples, createSession, createSidebar, createViewer, type ScrollOption, type Session, type SidebarFilter } from '../../src'
+import {
+  type ChangeGroup,
+  createChangesBar,
+  createEmbed,
+  createExamples,
+  createSession,
+  createSidebar,
+  createViewer,
+  type DiffType,
+  type ScrollOption,
+  type Session,
+  type SidebarFilter,
+} from '../../src'
 import type { Mode } from '../../src/session/session'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
@@ -68,6 +80,8 @@ export interface LayoutStory {
   width?: string
   /** the sidebar's width (px) */
   sidebarWidth?: number
+  /** the changes bar above the open entry's lines (default: the viewer's, shown) */
+  changesBar?: boolean
   /** a stack's largest content width, centred */
   stackMaxWidth?: number | string
   /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'panel'; default 1) */
@@ -92,6 +106,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.scroll ? { scroll: o.scroll } : {}),
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
+      ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -222,6 +237,57 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
     readyAll(host, ['.sb-pagescroll-viewer .av-lines .lb-pane > [data-k]', '.sb-pagescroll-viewer .lb-mm', '.av-embed-in .lb-pane > [data-k]', '.av-embed-in .lb-mm'])
   })()
   return host
+}
+
+/**
+ * The changes bar on its own, fed with data: an entry's status, counters, the layout switch, previous / next and its
+ * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
+ */
+export function changesBarStory(o: { groups: number; expanded?: boolean; listHeight?: number }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  host.style.height = 'auto'
+  host.style.maxWidth = '880px'
+  host.classList.add('av-root')
+  host.dataset.theme = themeOf(g)
+  const TYPES: DiffType[] = ['breaking', 'non-breaking', 'non-breaking', 'annotation', 'risky', 'deprecated']
+  const groups: ChangeGroup[] = Array.from({ length: o.groups }, (_, i) => ({
+    key: 'c' + i,
+    type: TYPES[i % TYPES.length]!,
+    action: 'replace',
+    description: `Change ${i + 1}: the \`field${i + 1}\` type changed`,
+    scope: '',
+    count: i % 4 === 1 ? 3 : 1,
+    pointers: i % 4 === 1 ? ['/a', '/b', '/c'] : ['/p/' + i],
+    ...(i === 1 ? { origin: '/components/schemas/Pet' } : {}),
+  }))
+  const counts = [0, 0, 0, 0, 0, 0]
+  for (const x of groups) counts[['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'].indexOf(x.type)]!++
+  let filters: DiffType[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
+  let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
+  let position = 0
+  const bar = createChangesBar(host, {
+    remember: false,
+    ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
+    ...(o.listHeight !== undefined ? { listHeight: o.listHeight } : {}),
+  })
+  current.push(bar)
+  const draw = () => bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 } })
+  bar.on('filters', (f) => {
+    filters = f.types
+    draw()
+  })
+  bar.on('layout', (l) => {
+    layout = l.layout
+    draw()
+  })
+  bar.on('step', (s) => {
+    position = ((position - 1 + s.dir + o.groups + 2) % (o.groups + 2)) + 1
+    bar.setPosition({ position, total: o.groups + 2 })
+  })
+  draw()
+  requestAnimationFrame(() => (host.dataset.uiReady = '1'))
+  return component(host, 'ChangesBar')
 }
 
 /** the examples block on its own, of one entry */

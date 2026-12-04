@@ -37,7 +37,7 @@ export type {
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
 
-// ---- components: the navigation sidebar, the examples block ----------------------------------------------------------------
+// ---- components: the navigation sidebar, the examples block, the changes bar --------------------------------------------
 export {
   createSidebar,
   type Sidebar,
@@ -48,6 +48,14 @@ export {
   type SidebarStatus,
 } from './dom/sidebar'
 export { createExamples, type ExamplesBlock, type ExamplesEvents, type ExamplesOptions } from './dom/examples'
+export {
+  createChangesBar,
+  type ChangesBar,
+  type ChangesBarData,
+  type ChangesBarEvents,
+  type ChangesBarOptions,
+  type ChangesLayout,
+} from './dom/changes-bar'
 export { pairExamples, type ExamplePair } from './lines/examples'
 export { generateExample, generateProtoExample, type GenerateExampleOptions } from './core/generate'
 

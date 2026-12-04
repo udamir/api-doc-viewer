@@ -261,6 +261,30 @@ export const SCENARIOS = [
   },
   { id: 'shells-sidebar--open-api-changes-paths', steps: [FOLDER(0), { name: 'overview', click: '.av-o-ovw' }] },
   { id: 'shells-components--examples', steps: [EXST] },
+  // the changes bar: a counter filters (again: every type), the list closes and opens, its handle resizes it (keys),
+  // next change
+  {
+    id: 'shells-entry-head--changes-bar',
+    steps: [
+      { name: 'only breaking', click: '.av-cb-cnt[data-type="breaking"]' },
+      { name: 'every type again', click: '.av-cb-cnt[data-type="breaking"]' },
+      { name: 'close the list', click: '.av-cb-exp' },
+      { name: 'open the list', click: '.av-cb-exp' },
+      { name: 'taller list', focus: '.av-cb-grip', key: 'ArrowDown' },
+      { name: 'next change', click: '.av-cb-step[data-dir="1"]' },
+      { name: 'inline', click: '.av-cb-lay[data-layout="inline"]' },
+    ],
+  },
+  // the viewer's changes bar: a counter filters the change list and the sidebar, next change, the layout switch
+  {
+    id: 'shells-layouts--single-without-sidebar',
+    name: 'changes bar',
+    steps: [
+      { name: 'only one type', click: '.av-entry-head .av-cb-cnt' },
+      { name: 'next change', click: '.av-entry-head .av-cb-step[data-dir="1"]' },
+      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
+    ],
+  },
   { id: 'shells-components--examples-async-api', steps: [EXST] },
   { id: 'shells-components--examples-changes', name: 'show pretty', steps: [EX_PRETTY(0), EX_PRETTY(0)] },
   // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name

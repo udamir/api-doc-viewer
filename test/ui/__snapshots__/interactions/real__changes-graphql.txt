@@ -93,21 +93,28 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></>
-    <details.av-changes open>
-     <summary>7 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>7 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -129,9 +136,7 @@
           <div.av-ov-meta>10 diffs · 10 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 146-175 2800f39690cb8196
+#hash lines 151-182 cecd6bd2bbdf97cb
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
@@ -180,21 +185,28 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></>
-    <details.av-changes open>
-     <summary>7 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>7 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -216,9 +228,7 @@
           <div.av-ov-meta>10 diffs · 10 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 262-291 95fa34c3e0956785
+#hash lines 274-305 9ee430d3d5e434b9
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
@@ -267,21 +277,28 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></>
-    <details.av-changes open>
-     <summary>7 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <.av-s-changed.av-status>changed</>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
+      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>7 changes</>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+     <div.av-cb-list>
+      <div.av-glist>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp tabindex=0 aria-label=Changes>
+         <div.av-stack.lb-ly>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="remove /components/objects/Book/methods/pages"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] field `pages` from object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/objects/Book/methods/title/nonNull"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] non-null status to field `Book.title`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/objects/Book/methods/pageCount"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `pageCount` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/objects/Book/methods/publishedAt"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] field `publishedAt` to object type `Book`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=4 data-key="add /components/objects/Author/methods/books/args/first"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] argument `first` to field `Author.books`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=5 data-key="remove /components/enums/Genre/values/HISTORY"><.av-dot.av-t-breaking></><.av-cdesc>[Removed] enum value `HISTORY` from enum `Genre`</></>
+          <div.av-group role=button tabindex=0 title="Show this change" data-i=6 data-key="add /components/enums/Genre/values/POETRY"><.av-dot.av-t-risky></><.av-cdesc>[Added] enum value `POETRY` to enum `Genre`</></>
+        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -303,9 +320,7 @@
           <div.av-ov-meta>10 diffs · 10 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 378-408 d769322bea7d9cde
+#hash lines 397-429 4c32bf1313b5efae
 -- every line of .av-lines (scrolled): 14
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>

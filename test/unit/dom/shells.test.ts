@@ -169,6 +169,43 @@ describe("main shell: state for a host's bars", () => {
     return page({ before: await e.before!(), after: await e.after(), labels: ['v1', 'v2'] })
   }
 
+  it('the changes bar above an open entry: counters filter, the layout switch, previous / next; hidden with changesBar false', async () => {
+    const el = host()
+    const v = viewerOn(el, { session: await diffSession() })
+    await v.ready
+    v.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-entry-head .av-cb .av-cb-cnt') && !!el.querySelector('.av-lines .lb-pane > [data-k]'))
+    const bar = el.querySelector<HTMLElement>('.av-entry-head .av-cb')!
+    // a counter: that type only (the viewer's filters), again: every type
+    const first = bar.querySelector<HTMLElement>('.av-cb-cnt')!
+    const type = first.dataset.type!
+    first.click()
+    expect(v.state().filters).toEqual([type])
+    bar.querySelector<HTMLElement>(`.av-cb-cnt[data-type="${type}"]`)!.click()
+    expect(v.state().filters.length).toBe(6)
+    // the layout switch
+    bar.querySelector<HTMLElement>('.av-cb-lay[data-layout="inline"]')!.click()
+    expect(v.state().layout).toBe('inline')
+    expect(el.querySelector('.av-cb-lay[data-layout="inline"]')!.getAttribute('aria-pressed')).toBe('true')
+    // next change: the position
+    await until(() => (el.querySelector('.av-cb-pos')?.textContent ?? '').startsWith('– / '))
+    el.querySelector<HTMLElement>('.av-cb-step[data-dir="1"]')!.click()
+    expect(v.stats().change?.position).toBe(1)
+    expect(el.querySelector('.av-cb-pos')!.textContent).toBe(`1 / ${v.stats().change!.total}`)
+    // hidden: no bar, the lines start under the title; shown again
+    expect(v.state().changesBar).toBe(true)
+    v.setChangesBar(false)
+    expect(v.state().changesBar).toBe(false)
+    expect(el.querySelector('.av-entry-head')!.innerHTML).toBe('')
+    v.setChangesBar(true)
+    expect(el.querySelector('.av-entry-head .av-cb-cnt')).not.toBeNull()
+    const off = viewerOn(host(), { session: v.session, changesBar: false })
+    await off.ready
+    off.navigate({ entry: 'POST /pets', mode: 'diff' })
+    await until(() => !!off.session && off.state().entry === 'POST /pets')
+    expect(document.querySelectorAll('.av-entry-head .av-cb').length).toBe(1)
+  })
+
   it('draws no toolbar and no status bar', async () => {
     const el = host()
     const v = viewerOn(el, { session: await diffSession() })
@@ -590,8 +627,24 @@ describe('<api-viewer>', () => {
       'max-height',
       'sidebar-width',
       'stack-max-width',
+      'changes-bar',
     ])
       expect(ApiViewerElement.observedAttributes).toContain(a)
+  })
+
+  it('changes-bar: the main shell with or without its changes bar, changed in place', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = make({ 'changes-bar': 'false' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => !!el.viewer)
+    expect(el.viewer!.state().changesBar).toBe(false)
+    const v = el.viewer
+    el.setAttribute('changes-bar', 'true')
+    await until(() => el.viewer!.state().changesBar)
+    // in place: the same viewer
+    expect(el.viewer).toBe(v)
   })
 
   it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {
