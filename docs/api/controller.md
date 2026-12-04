@@ -1,0 +1,105 @@
+# Controller and entry view
+
+The parts of a viewer — the sidebar, the changes bar, an entry's lines, the examples — work together through a
+**controller**: the state they share, without any DOM. Connect each component to one and lay them out yourself
+([Custom shells](/guide/custom-shell)); the built-in [`createViewer`](/api/) runs on one too (`viewer.controller`).
+
+## createController
+
+```ts
+function createController(session: Session, options?: ControllerOptions): Controller
+```
+
+It follows the session's loads (each load starts where `start` says) and holds the reader's state. Destroying it
+leaves the session as it is; the components connected stop following it.
+
+| Option | Type | Default | Meaning |
+| --- | --- | --- | --- |
+| `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how a comparison's lines are drawn |
+| `filters` | [`DiffType`](/api/types#difftype)`[]` | every type | the change types kept |
+| `hideUnchanged` | `boolean` | `true` | unchanged fields start folded |
+| `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | the components' theme |
+| `entry` | `string` | none | the entry open at the first load |
+| `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | the mode of the first load |
+| `start` | `(info) => { mode?, entry? }` | | where each load starts (default: `mode` and `entry` at the first load, then what was open, when the new document has it) |
+
+| Member | Meaning |
+| --- | --- |
+| `session`, `info` | the session, the load drawn (`undefined` before the first) |
+| `state(): ControllerState` | the state (a copy; also the `state` event) |
+| `navigate({ entry?, mode? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays |
+| `setLayout(layout)` | side by side or inline |
+| `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
+| `setHideUnchanged(on)`, `setTheme(theme)` | |
+| `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's lines; returns `{ position, total }` (undefined: no lines) |
+| `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown |
+| `pickResponse(status)` | show a response in the open entry's lines (a switch: its option picked); `false` when they have none of that status |
+| `lines` | the open entry's `LinesView` (an entry view draws it), `undefined` when none |
+| `on(event, cb)`, `destroy()` | |
+
+```ts
+interface ControllerState {
+  mode: 'diff' | 'before' | 'after'
+  entry: string | undefined
+  layout: 'side-by-side' | 'inline'
+  view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
+  filters: DiffType[]                            // in severity order
+  hideUnchanged: boolean
+  theme: 'light' | 'dark' | 'system'
+  appliedTheme: 'light' | 'dark'
+  change: { position: number; total: number } | undefined   // k / N (position 0: not stepped yet)
+  responses: ResponsesState | undefined          // the open entry's responses as its lines show them
+}
+```
+
+Events: `load` (the session's load, the state started again), `unload` (the session destroyed), `navigate`
+`{ entry, mode, previous }`, `filters` `{ types }`, `layout` `{ layout }`, `hideUnchanged` `{ on }`, `theme`
+`{ theme, applied, system }`, `changes` `{ entry, groups }` (the open entry's change list: with its lines, or from the
+session when no entry view is connected), `position` (`{ position, total }`), `lines` `{ view }` (the open entry's
+lines drawn or closed), `response` (`ResponsesState`), and `state` after any of them.
+
+## Components on a controller
+
+Each component takes `controller` in its options and keeps working without one.
+
+| Component | With `{ controller }` |
+| --- | --- |
+| [`createSidebar`](/api/components#sidebar) | `session` is not needed. Its mode is the controller's, the open entry is selected (its folders opened), a pick opens the entry; its severity filter is the controller's filters both ways (none checked: every type). Changed only and the statuses only narrow the sidebar |
+| [`createChangesBar`](/api/components#changes-bar) | drawn from the open entry in a comparison (its status, counts, change list, the filters, the layout, `k / N`), hidden (`root.hidden`) otherwise; its counters call `setFilters`, its switch `setLayout`, ↑ ↓ `nextChange`, a change of its list `revealChange` |
+| [`createExamples`](/api/components#examples) | `session` is not needed. Shows the open entry's examples in the mode shown; while the lines show one response at a time, its Responses section shows that response, and a response picked there is picked in the lines. Its theme follows the controller's unless `theme` is given |
+| [`createEntryView`](#createentryview) | the open entry's lines |
+
+Mounted alone (not inside a viewer), each makes its host a root of its own (`av-root`, with the controller's theme).
+A component can be destroyed and created again at any time: it starts from the controller's current state.
+
+## createEntryView
+
+```ts
+function createEntryView(host: HTMLElement, options: EntryViewOptions): EntryView
+```
+
+The open entry's lines, streamed from the session, as the controller says: its entry and mode, the layout, the
+change-type filters, hide unchanged and the theme. A document entry is one stack (its parts, Info open, then every
+entry of the API, grouped as the outline); a Protobuf file has what it declares stacked under its lines. Previous /
+next and `revealChange` act on it, and the examples follow the response its lines show. No entry open: the host is
+empty. The main viewer's single pane is one.
+
+| Option | Meaning |
+| --- | --- |
+| `controller` | the controller (required) |
+| `scroll` | the scrollbar beside the lines, as [`LinesViewOptions.scroll`](/api/lines#scrolling-and-the-scrollbar) (default: the viewer style's, else `'preview'`); its ticks mark the change types kept |
+| `examples` | documentation: `'style'` (default) as the [viewer style](/guide/styling) says, `'inline'` in the lines, `'panel'` in the view's own panel, `'external'` out of the lines with no panel (an examples block on the controller shows them) |
+| `height`, `maxHeight` | `'fill'` (default): it fills its host, which gives it a height; `'auto'`: as tall as its lines up to `maxHeight` |
+| `hideSchemas` | a document entry's stack lists only what a client calls |
+| `grouping` | a document entry's stack is grouped as this outline grouping (default the outline's first) |
+
+Members: `root` (the host), `lines` (the open entry's `LinesView`), `setScroll(scroll)`, `setExamples(examples)`,
+`expandAll()`, `collapseAll()`, `on(event, cb)` — `lines` `{ entry, view }` once an entry's lines are drawn (or none),
+`error` `{ message }` — and `destroy()`.
+
+```ts
+const controller = createController(session, { entry: 'GET /pets' })
+const lines = createEntryView(main, { controller, examples: 'external' })
+createExamples(side, { controller })
+next.onclick = () => controller.nextChange(1)
+```

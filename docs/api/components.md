@@ -37,7 +37,8 @@ and of a document, grouped Flat:
 
 | Option | Meaning |
 | --- | --- |
-| `session` | the session listed |
+| `session` | the session listed (not needed with `controller`) |
+| `controller` | a [controller](/api/controller) to work with: the mode is its mode, the open entry is selected, a pick opens it, the severity filter is its change-type filters |
 | `mode` | `'diff' \| 'before' \| 'after'` (default: the session's default mode) |
 | `grouping` | `'tag'` (default), `'path'` or `'flat'` for OpenAPI; `'kind'` (default), `'channel'` or `'flat'` for AsyncAPI; `'kind'` (default) or `'flat'` for GraphQL; `'service'` (default) or `'flat'` for Protocol Buffers. Kept until the next document (a load starts again from this option) |
 | `filter` | the change filters at the start: `{ changedOnly?, statuses?, severities? }` (default: changed only, every status and change type) |
@@ -57,6 +58,8 @@ interface SidebarFilter {
   severities: DiffType[]                         // none: every change type
 }
 ```
+
+A sidebar, a changes bar, an entry's lines and an examples block that work together connect to one [controller](/api/controller) ([Custom shells](/guide/custom-shell)); without one, the host wires the events itself:
 
 ```ts
 const sidebar = createSidebar(nav, { session })
@@ -88,6 +91,7 @@ Each example is titled with its section's title: `Request`, `200 OK`, `Message Â
 | Option | Meaning |
 | --- | --- |
 | `session` | with it, `show(entry, mode?)` asks the session |
+| `controller` | a [controller](/api/controller) to work with: the block shows its open entry and follows the response its lines show (a response picked in the block is picked in the lines) |
 | `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` (items given as data without `kind` / `label` / `status` are read from their `where`) |
 | `picker` | the Responses section's selector (default `true`, shown for two responses or more); `false`: the response shown is the one `setResponse` names, else the first |
 | `go` | each example leads to its line: its title is a button, a click on the example emits `go` (the examples column of a stacked entry) |
@@ -121,6 +125,7 @@ An entry's changes at a glance, the bar the viewer draws above an open entry's l
 | `expanded` | the list open at the start (default: open with 12 changes or fewer) |
 | `listHeight` | the list's height in px at the start (default: the reader's, else 8 rows) |
 | `remember` | keep the reader's height page-wide (default `true`) |
+| `controller` | a [controller](/api/controller) to work with: the bar is drawn from its open entry (hidden when it has no changes to show) and its counters, switch, previous / next and list act on it; no `update` needed |
 
 `update(data)` draws an entry's changes: `{ status?, counts?, groups, filters?, layout?, position? }` â€” `counts` per change type in `DIFF_TYPES` order, `groups` the entry's change list (`ChangeGroup[]`, every type: the bar lists those `filters` keeps), `position` `{ position, total }`. Methods: `setPosition(p)`, `setExpanded(on)`, `expanded`, `setListHeight(px)`, `listHeight`, `on(event, cb)`, `destroy()`. Events: `filters` `{ types }`, `layout` `{ layout }`, `step` `{ dir }`, `reveal` `{ group, usage }`, `expand` `{ expanded }`, `resize` `{ height }`.
 

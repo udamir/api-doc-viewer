@@ -20,6 +20,7 @@ It shows the documentation of one version, or the changes between two — side b
 - An overview of every document and a navigation sidebar with search and change filters.
 - Large documents: a Web Worker, lines drawn on demand, the viewer's own scrolling with a preview scrollbar.
 - Embeddable: the full viewer, an embed of one operation, schema or field by JSON pointer, or the `<api-viewer>` custom element.
+- Your own shell: the sidebar, the changes bar, an entry's lines and the examples as components on one controller, placed where your layout wants them.
 - No framework, one stylesheet that never reaches the host page, light and dark themes.
 
 ## Install
@@ -45,6 +46,18 @@ Or as a custom element, after `defineApiViewer()`:
 
 ```html
 <api-viewer src="/specs/petstore.yaml" style="height: 80vh"></api-viewer>
+```
+
+Or your own shell, each part where your layout puts it, working together on one controller:
+
+```ts
+import { createChangesBar, createController, createEntryView, createExamples, createSession, createSidebar } from 'api-doc-viewer'
+
+const controller = createController(createSession({ before: { url: '/v1.yaml' }, after: { url: '/v2.yaml' } }))
+createSidebar(nav, { controller })
+createChangesBar(bar, { controller })
+createEntryView(main, { controller, examples: 'external' })
+createExamples(aside, { controller })
 ```
 
 More in the [guide](https://udamir.github.io/api-doc-viewer/guide/getting-started) and the [API reference](https://udamir.github.io/api-doc-viewer/api/).

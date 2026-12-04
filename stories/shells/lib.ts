@@ -4,7 +4,9 @@
 import {
   type ChangeGroup,
   createChangesBar,
+  createController,
   createEmbed,
+  createEntryView,
   createExamples,
   createSession,
   createSidebar,
@@ -386,4 +388,39 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')
+}
+
+/**
+ * A custom shell built from the public API only: one controller, and the sidebar (left), the changes bar (top), the
+ * entry view (middle) and the examples block (right), each placed by the host in a CSS grid
+ */
+export function customShellStory(o: { example: string; diff: boolean; entry: string }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  host.classList.add('sb-cshell')
+  host.innerHTML = `<aside class="sb-cs-side"></aside><header class="sb-cs-bar"></header><main class="sb-cs-lines"></main><aside class="sb-cs-ex"></aside>`
+  const $ = (sel: string) => host.querySelector<HTMLElement>(sel)!
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const controller = createController(session, {
+      entry: o.entry,
+      theme: themeOf(g),
+      layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+    })
+    const parts = [
+      createSidebar($('.sb-cs-side'), { controller }),
+      createChangesBar($('.sb-cs-bar'), { controller }),
+      // documentation: the examples leave the lines for the block on the right
+      createEntryView($('.sb-cs-lines'), { controller, examples: 'external' }),
+      createExamples($('.sb-cs-ex'), { controller }),
+    ]
+    current.push(controller, ...parts)
+    readyAll(host, [
+      '.sb-cs-side .av-o-sel',
+      '.sb-cs-lines .lb-pane > [data-k]',
+      '.sb-cs-ex .lb-ex-i, .sb-cs-ex .lb-ex-none',
+      ...(o.diff ? ['.sb-cs-bar .av-cb-pos'] : []),
+    ])
+  })()
+  return component(host, 'Custom shell')
 }

@@ -50,3 +50,9 @@ body:has(> #storybook-root > .sb-canvas),body:has(> #storybook-root > .sb-canvas
 .sb-canvas-full.sb-bounds .sb-comp{outline:0}
 .sb-canvas-full.sb-bounds .sb-comp::after{content:"";position:absolute;inset:0;z-index:5;border:1px dashed var(--sb-edge);pointer-events:none}
 .sb-canvas-full.sb-bounds .sb-comp::before{top:-20px;left:6px;right:auto;border-radius:3px}
+/* the custom shell story: a host's own grid around the components (sidebar left, changes bar on top, lines, examples right) */
+.sb-cshell{display:grid;grid-template-columns:280px minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);gap:0 12px}
+.sb-cshell .sb-cs-side{grid-row:1/3;min-height:0;display:flex;flex-direction:column}
+.sb-cshell .sb-cs-bar{grid-column:2/4;padding:0 12px}
+.sb-cshell .sb-cs-lines{min-height:0;min-width:0}
+.sb-cshell .sb-cs-ex{min-height:0;overflow:auto}

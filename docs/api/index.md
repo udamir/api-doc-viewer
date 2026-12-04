@@ -35,6 +35,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | Member | Meaning |
 | --- | --- |
 | `session` | the session drawn |
+| `controller` | the viewer's [controller](/api/controller): its open entry, mode, layout, filters, previous / next and the response shown. Components connected to it (`createExamples(el, { controller: viewer.controller })`, …) work with the viewer |
 | `state(): ViewerState` | the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme (a copy; also the `state` event) |
 | `info(): ViewerInfo \| undefined` | the document shown: title, version, format, its modes with their labels, change counts per type; `undefined` before a load |
 | `setSource(input): Promise<void>` | show one document (in a shared session: every shell on it reloads) |

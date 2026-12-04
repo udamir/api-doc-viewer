@@ -1,13 +1,14 @@
 <script setup lang="ts">
 // A live component in a page, as a host would use it: the main viewer (`createViewer`), the embed of one pointer
-// (`createEmbed`, with `pointer`) or the navigation sidebar on its own (`createSidebar`, with `component="sidebar"`),
+// (`createEmbed`, with `pointer`), the navigation sidebar on its own (`createSidebar`, with `component="sidebar"`) or a
+// custom shell (`component="custom-shell"`: a controller and the sidebar, changes bar, entry view and examples in a grid),
 // on a session of an example of the demo (by id) or of a document written in the page (`source`, `before` / `after` as
 // YAML or JSON text). Only the options the page passes are set; a caption above it shows the call. No demo bars: the
 // full demo is the /demo page. The component follows the portal's light / dark theme.
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { ApiInput } from '../../../src/core/types'
-import type { Embed, Sidebar, Viewer, ViewerOptions } from '../../../src'
+import type { Controller, Embed, Sidebar, Viewer, ViewerOptions } from '../../../src'
 import { example } from './examples'
 
 const props = withDefaults(
@@ -20,8 +21,10 @@ const props = withDefaults(
     source?: string
     before?: string
     after?: string
-    /** which component: the main viewer (default), the sidebar on its own */
-    component?: 'viewer' | 'sidebar'
+    /** which component: the main viewer (default), the sidebar on its own, a custom shell on a controller */
+    component?: 'viewer' | 'sidebar' | 'custom-shell'
+    /** the custom shell: the entry open at the start */
+    entry?: string
     /** options of the main viewer (only the ones given are set) */
     pane?: 'single' | 'stacked'
     sidebar?: boolean
@@ -47,6 +50,8 @@ const { isDark } = useData()
 let viewer: Viewer | undefined
 let embed: Embed | undefined
 let side: Sidebar | undefined
+let ctl: Controller | undefined
+let parts: { destroy(): void }[] = []
 let owned: { destroy(): void } | undefined
 
 /** the options the page sets (the defaults are left out, as a host would) */
@@ -61,6 +66,7 @@ const given = computed(() => {
     put('expand', props.expand)
     put('examples', props.examples)
   } else if (props.component === 'sidebar') put('grouping', props.grouping)
+  else if (props.component === 'custom-shell') put('entry', props.entry)
   else {
     put('pane', props.pane)
     put('sidebar', props.sidebar)
@@ -72,6 +78,8 @@ const given = computed(() => {
   return o
 })
 const call = computed(() => {
+  if (props.component === 'custom-shell')
+    return `createController(session${props.entry ? `, { entry: '${props.entry}' }` : ''}) + createSidebar, createChangesBar, createEntryView, createExamples`
   const fn = props.pointer !== undefined ? 'createEmbed' : props.component === 'sidebar' ? 'createSidebar' : 'createViewer'
   const opts = Object.entries(given.value).map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : String(v)}`)
   return `${fn}(el, { session${opts.length ? ', ' + opts.join(', ') : ''} })`
@@ -80,7 +88,8 @@ const call = computed(() => {
 const text = (t: string): ApiInput => ({ text: t, name: 'document.yaml' })
 
 onMounted(async () => {
-  const { createEmbed, createSession, createSidebar, createViewer } = await import('../../../src')
+  const { createChangesBar, createController, createEmbed, createEntryView, createExamples, createSession, createSidebar, createViewer } =
+    await import('../../../src')
   if (!host.value) return
   const session = createSession()
   session.on('error', (e) => (error.value = `${e.kind}: ${e.message}`))
@@ -90,7 +99,19 @@ onMounted(async () => {
     embed = createEmbed(host.value, { session, theme, maxHeight: props.height, ...(o as object), pointer: props.pointer })
     embed.on('link', (l) => void embed?.setPointer(l.pointer))
   } else if (props.component === 'sidebar') side = createSidebar(host.value, { session, theme, ...(o as object) })
-  else viewer = createViewer(host.value, { session, routing: 'none', theme, ...(o as ViewerOptions) })
+  else if (props.component === 'custom-shell') {
+    const el = host.value
+    el.classList.add('live-cshell')
+    el.innerHTML = '<aside class="cs-nav"></aside><header class="cs-bar"></header><main class="cs-lines"></main><aside class="cs-ex"></aside>'
+    const $ = (sel: string) => el.querySelector<HTMLElement>(sel)!
+    const controller = (ctl = createController(session, { theme, ...(props.entry ? { entry: props.entry } : {}) }))
+    parts = [
+      createSidebar($('.cs-nav'), { controller }),
+      createChangesBar($('.cs-bar'), { controller }),
+      createEntryView($('.cs-lines'), { controller, examples: 'external' }),
+      createExamples($('.cs-ex'), { controller }),
+    ]
+  } else viewer = createViewer(host.value, { session, routing: 'none', theme, ...(o as ViewerOptions) })
   owned = session
   const load = (i: Parameters<typeof session.load>[0]) => session.load(i).catch(() => undefined)
   if (props.source) return void load(text(props.source))
@@ -107,11 +128,14 @@ watch(isDark, (dark) => {
   viewer?.setTheme(dark ? 'dark' : 'light')
   embed?.setTheme(dark ? 'dark' : 'light')
   side?.setTheme(dark ? 'dark' : 'light')
+  ctl?.setTheme(dark ? 'dark' : 'light')
 })
 onBeforeUnmount(() => {
   viewer?.destroy()
   embed?.destroy()
   side?.destroy()
+  for (const p of parts.reverse()) p.destroy()
+  ctl?.destroy()
   owned?.destroy()
 })
 </script>
