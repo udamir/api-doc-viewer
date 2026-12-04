@@ -12,14 +12,11 @@ import {
   ExamplePartView,
   exampleSections,
   pairExamples,
-  type PartsState,
   placeOf,
   responseChoices,
   responsesHead,
   shownResponse,
 } from '../lines/examples'
-import { setExampleOpen } from '../lines/render'
-import { onStyle, readStyle } from '../lines/style'
 import type { Mode, Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
@@ -58,11 +55,6 @@ export interface ExamplesOptions {
    * has several: `200 OK · application/xml`)
    */
   placeLabel?: (where: string) => string
-  /**
-   * values start pretty-printed (true) or on one line (false); each has its own Show pretty / Collapse. Default: the
-   * page-wide viewer style's `examplesExpanded` (false), followed when it changes
-   */
-  expanded?: boolean
 }
 
 export interface ExamplesEvents {
@@ -97,14 +89,15 @@ type Row = { pair?: ExamplePair; item: ExampleItem }
 
 const STATUS_WORD: Record<ExamplePair['status'], string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
 
-function partsHtml(parts: ExamplePart[], i: number, side: string, row: string, st: PartsState): string {
-  // both sides of a changed example share one state per part: Show pretty opens the before and the after value together
+function partsHtml(parts: ExamplePart[], i: number, side: string, row: string, uid: string): string {
   return parts
-    .map((p, k) => ExamplePartView(p, `${row}|${k}`, ` data-i="${i}" data-p="${k}" data-side="${side}"`, st, side === 'before' ? 'b' : 'a'))
+    .map((p, k) =>
+      ExamplePartView(p, `${row}|${k}`, ` data-i="${i}" data-p="${k}" data-side="${side}"`, uid, side === 'before' ? 'b' : 'a'),
+    )
     .join('')
 }
 
-/** a row's key for its Show pretty state: its place, title and which of that place and title it is (kept across setItems) */
+/** a row's key (its values' ids): its place, title and which of that place and title it is */
 function rowKeys(rows: readonly Row[]): string[] {
   const n = new Map<string, number>()
   return rows.map((r) => {
@@ -133,10 +126,7 @@ class ExamplesPart implements ExamplesBlock {
   private diff = false
   private empty = 'No examples.'
   private marked: string | undefined
-  /** the reader's Show pretty / Collapse per value (see exampleOpen) */
-  private more = new Set<string>()
   private readonly uid = 'lbx' + (++blockUid).toString(36)
-  private offStyle: (() => void) | undefined
 
   constructor(
     host: HTMLElement,
@@ -151,16 +141,6 @@ class ExamplesPart implements ExamplesBlock {
     }
     host.appendChild(this.root)
     this.root.addEventListener('click', this.onClick)
-    // the page-wide style says whether values start pretty (unless the option does)
-    if (o.expanded === undefined && typeof window !== 'undefined') {
-      let was = readStyle().examplesExpanded
-      this.offStyle = onStyle(() => {
-        const now = readStyle().examplesExpanded
-        if (now === was) return
-        was = now
-        this.render()
-      })
-    }
     const ctl = o.controller ? implOf(o.controller) : undefined
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
     this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
@@ -249,12 +229,7 @@ class ExamplesPart implements ExamplesBlock {
       this.root.innerHTML = `${title}<p class="lb-ex-none">${esc(this.empty)}</p>`
       return
     }
-    const ps: PartsState = {
-      more: this.more,
-      expanded: this.o.expanded ?? readStyle().examplesExpanded,
-      uid: this.uid,
-      act: 'pretty-ex',
-    }
+    const ps = this.uid
     const keys = rowKeys(this.rows)
     const choices = responseChoices(this.rows.map((r) => r.item))
     const shown = shownResponse(choices, this.wanted)
@@ -303,16 +278,6 @@ class ExamplesPart implements ExamplesBlock {
       if (focused) this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus()
       const where = this.rows.find((r) => placeOf(r.item).status === status)?.item.where
       this.emit('pick', { where, status })
-      return
-    }
-    const tg = t.closest<HTMLElement>('[data-act="pretty-ex"]')
-    if (tg && this.root.contains(tg)) {
-      // Show pretty / Collapse: the reader's choice for this value, kept across draws and new items
-      const focused = document.activeElement === tg
-      const controls = tg.getAttribute('aria-controls') ?? ''
-      setExampleOpen(this.more, tg.dataset.key ?? '', tg.getAttribute('aria-expanded') !== 'true')
-      this.render()
-      if (focused) this.root.querySelector<HTMLElement>(`[data-act="pretty-ex"][aria-controls="${CSS.escape(controls)}"]`)?.focus()
       return
     }
     const cp = t.closest<HTMLElement>('[data-act="copy-ex"]')
@@ -376,7 +341,6 @@ class ExamplesPart implements ExamplesBlock {
     for (const f of this.offCtl) f()
     this.offCtl = []
     this.link?.destroy()
-    this.offStyle?.()
     this.root.removeEventListener('click', this.onClick)
     this.root.remove()
     this.listeners.clear()

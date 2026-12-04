@@ -422,16 +422,7 @@ export class LinesView {
       this.root.appendChild(this.exCol)
       this.exSc = new StaticScroller(this.exCol, { label: 'Examples' })
     }
-    this.exSc!.el.innerHTML = ExamplesPanel(
-      this.exItems,
-      {
-        more: this.more,
-        expanded: (this.ctx?.style ?? this.style).examplesExpanded,
-        uid: this.uid,
-        act: 'pretty-ex',
-      },
-      this.panelResponse(),
-    )
+    this.exSc!.el.innerHTML = ExamplesPanel(this.exItems, this.uid, this.panelResponse())
     this.exSc!.changed()
   }
 
@@ -1348,17 +1339,16 @@ export class LinesView {
       this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus({ preventScroll: true })
       return
     }
-    if (act === 'pretty' || act === 'pretty-ex') {
-      // an example's Show pretty / Collapse: the reader's choice, kept across draws, scrolling and style changes
+    if (act === 'pretty') {
+      // an example's Show pretty / Collapse in the lines: the reader's choice, kept across draws, scrolling and style
+      // changes (the examples panel's values are always pretty)
       const open = el.getAttribute('aria-expanded') === 'true'
       const controls = el.getAttribute('aria-controls')
       const focused = typeof document !== 'undefined' && document.activeElement === el
       setExampleOpen(this.more, key, !open)
-      if (act === 'pretty') {
-        // the example's line stays where it is (the lines below it move)
-        this.anchorLine(key.replace(/:j$/, ''), open)
-        this.render()
-      } else this.panelColumn()
+      // the example's line stays where it is (the lines below it move)
+      this.anchorLine(key.replace(/:j$/, ''), open)
+      this.render()
       // the action drawn again keeps the focus
       if (focused && controls)
         this.root.querySelector<HTMLElement>(`[data-act="${act}"][aria-controls="${CSS.escape(controls)}"]`)?.focus({ preventScroll: true })

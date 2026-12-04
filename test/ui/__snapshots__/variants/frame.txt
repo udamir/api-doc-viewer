@@ -1914,15 +1914,15 @@
    <section.lb-ex-i>
     <div.lb-ex-w>Request <.lb-ex-g>generated</></>
     <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+     <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"tag"</>: <.lb-j-s>"string"</>\n}</></>
   <div.lb-ex-sec data-sec=response>
    <div.lb-ex-sh><.lb-ex-sn>Responses</></>
    <section.lb-ex-i>
     <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
     <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+     <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"category"</>: {\n    <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n    <.lb-j-k>"children"</>: []\n  },\n  <.lb-j-k>"owner"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-n>0</>,\n    <.lb-j-k>"email"</>: <.lb-j-s>"user@example.com"</>,\n    <.lb-j-k>"contact"</>: {\n      <.lb-j-k>"phone"</>: <.lb-j-s>"string"</>\n    }\n  },\n  <.lb-j-k>"vaccinated"</>: <.lb-j-l>false</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
 
 ### shells-components--examples-changes
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
@@ -1933,15 +1933,15 @@
    <section.lb-ex-i.lb-ex-unchanged>
     <div.lb-ex-w>Request <.lb-ex-g>generated</></>
     <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+     <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"tag"</>: <.lb-j-s>"string"</>\n}</></>
   <div.lb-ex-sec data-sec=response>
    <div.lb-ex-sh><.lb-ex-sn>Responses</></>
    <section.lb-ex-added.lb-ex-i>
     <div.lb-ex-w>201 Created <.lb-ex-g>generated</><.lb-ex-st.lb-ex-st-added>added</></>
     <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+     <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"category"</>: {\n    <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n    <.lb-j-k>"children"</>: []\n  },\n  <.lb-j-k>"owner"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-n>0</>,\n    <.lb-j-k>"email"</>: <.lb-j-s>"user@example.com"</>,\n    <.lb-j-k>"contact"</>: {\n      <.lb-j-k>"phone"</>: <.lb-j-s>"string"</>\n    }\n  },\n  <.lb-j-k>"vaccinated"</>: <.lb-j-l>false</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
 
 ### shells-embed--fills-its-host
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>

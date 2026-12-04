@@ -47,9 +47,9 @@ export function variantStories(stories) {
 const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', nth })
 const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
 const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
-// an example starts on one line: Show pretty draws it indented (the same action again collapses it)
+// an example in the lines starts on one line: Show pretty draws it indented (the same action again collapses it); the
+// examples panel and columns are always pretty (no action)
 const PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-pane .lb-jbtn', nth })
-const EX_PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-ex [data-act="pretty-ex"]', nth })
 const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
 const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
 const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
@@ -136,8 +136,8 @@ export const SCENARIOS = [
   },
   { id: 'e2e-graphql-2021-10-before-and-after-changes--entry-04', steps: [FOLD, T(0), PICK] },
   { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, PRETTY(), T(0)] },
-  // examples: collapsed by default, Show pretty and Collapse (documentation, both comparison layouts), pretty by the
-  // viewer style (examplesExpanded)
+  // examples in the lines: collapsed by default, Show pretty and Collapse (documentation, both comparison layouts),
+  // pretty by the viewer style (examplesExpanded)
   { id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02', name: 'show pretty', steps: [PRETTY(), PRETTY()] },
   {
     id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02',
@@ -286,7 +286,6 @@ export const SCENARIOS = [
     ],
   },
   { id: 'shells-components--examples-async-api', steps: [EXST] },
-  { id: 'shells-components--examples-changes', name: 'show pretty', steps: [EX_PRETTY(0), EX_PRETTY(0)] },
   // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name
   {
     id: 'shells-overview--open-api-changes',

@@ -211,7 +211,7 @@ describe('examples columns in a stack', () => {
     expect(where('op0')).toBe('201 Created')
     expect(titles('op0')).toEqual(['Request', '201 Created'])
     expect(marked('op0')).toEqual(['201 Created'])
-    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('{"out":0}')
+    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('"out": 0')
     // not drawn again: the same block
     expect(col(h, 'op0')!.querySelector('.lb-ex')).toBe(block)
     // the next entry, below the reading line: its first section

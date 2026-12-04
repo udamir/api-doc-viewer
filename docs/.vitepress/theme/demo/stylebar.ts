@@ -98,7 +98,7 @@ const TOGGLES: [ToggleKey, string][] = [
   ['colored', 'Colored'],
   ['darken', 'Darken'],
   ['rounded', 'Rounded'],
-  ['examplesExpanded', 'Pretty examples'],
+  ['examplesExpanded', 'Pretty inline examples'],
 ]
 
 /** rounded corners exist on frames and trees; shading only on frames and gutters (a tree has lines, no blocks) */

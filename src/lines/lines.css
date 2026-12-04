@@ -488,13 +488,13 @@
 .lb-ex-d{margin:0;color:var(--muted)}
 .lb-ex-p{position:relative;display:flex;flex-direction:column;gap:4px}
 .lb-ex-l{font-size:12px;color:var(--muted)}
-/* a part's head: its label, then Show pretty / Collapse and Copy at the right */
+/* a part's head: its label, then Copy at the right */
 .lb-ex-ph{display:flex;align-items:center;gap:4px;min-height:20px}
 .lb-ex-ph>.lb-ex-l{margin-right:auto}
 .lb-ex-ph>button:first-child{margin-left:auto}
-.lb-ex-cp,.lb-ex-tg{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
-.lb-ex-cp:hover,.lb-ex-tg:hover{color:var(--text)}
-.lb-ex-cp:focus-visible,.lb-ex-tg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-ex-cp{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
+.lb-ex-cp:hover{color:var(--text)}
+.lb-ex-cp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lb-ex-st{font-size:11px;padding:1px 7px;border-radius:999px}
 .lb-ex-st-added{background:var(--add-bg);color:var(--add-fg)}
 .lb-ex-st-removed{background:var(--rem-bg);color:var(--rem-fg)}
@@ -506,8 +506,6 @@
 .lb-ex-removed .lb-ex-v,.lb-ex-side[data-side="before"] .lb-ex-v{background:var(--rem-bg)}
 .lb-ex-removed .lb-ex-v{text-decoration:line-through;text-decoration-color:var(--rem-fg)}
 .lb-ex-v{margin:0;padding:10px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--border);overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
-/* a collapsed value: one line, cut with an ellipsis */
-.lb-ex-v.lb-ex-v1{padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 /* examples in a comparison: a section's example lines are one block, each side in its column (side by side) or the
    before value above the after value (inline); each example's status as a whole, no severity (examples are data) */
 .lb-theme{--ex-bg:var(--subtle);--ex-edge:var(--border2);--ex-border:var(--border)}

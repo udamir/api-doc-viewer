@@ -25,7 +25,7 @@ const off = onStyle(() => console.log(readStyle()))
 | `options` | choices as `'segments'`, a `'dropdown'` or an inline `'list'` | `'segments'` |
 | `annotations` | show descriptions, examples, docs and extensions (rules always show) | `true` |
 | `examples` | `'inline'` or in a `'panel'` beside the lines (documentation; in a stack, a column in each open entry; a comparison always draws them in its lines, see [Examples in a comparison](#examples-in-a-comparison)) | `'inline'` |
-| `examplesExpanded` | examples start pretty-printed instead of on one line; each still has its own Show pretty / Collapse ([Examples](/guide/lines#examples)) | `false` |
+| `examplesExpanded` | examples drawn in the lines (`examples: 'inline'`, and a comparison's examples) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse. The examples panel and columns are always pretty-printed ([Examples](/guide/lines#examples)) | `false` |
 | `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
 | `scrollZoom` | the preview's zoom of every pane that does not set its own `scroll.zoom`: `'auto'`, `'fit'` or px per line (`2`: VS Code's minimap; at most 6) — see [the preview's zoom](/api/lines#scrolling-and-the-scrollbar) | unset (`'auto'`) |
 | `scrollWidth` | the preview's width in px (16–400) of every pane that does not set its own `scroll.width` | unset (80) |
@@ -71,7 +71,7 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-tk-n`, `lb-tk-t`, `lb-tk-l`, `lb-tk-q`, `lb-tk-c` | a field's name, type, type label, description, code |
 | `lb-tk-m-get`, `lb-tk-m-post`, … | an operation's method |
 | `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
-| `lb-ex`, `lb-ex-i` | the examples block and one example; a value's head `lb-ex-ph` (its label, Show pretty / Collapse `lb-ex-tg`, Copy `lb-ex-cp`), the value `lb-ex-v` (`lb-ex-v1` collapsed to one line) |
+| `lb-ex`, `lb-ex-i` | the examples block and one example; a value's head `lb-ex-ph` (its label, Copy `lb-ex-cp`), the value `lb-ex-v` (always pretty-printed) |
 | `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
 | `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`, its tiles `lb-mm-pc`, its zoom controls `lb-mm-zc` with the buttons `lb-mm-zb`, the one in use `lb-mm-zon`, and the scale `lb-mm-zl`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |

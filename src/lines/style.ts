@@ -17,8 +17,9 @@ export interface ViewerStyle {
   /** examples of bodies, responses and messages: in the lines, or in a panel beside them (documentation only) */
   examples: 'inline' | 'panel'
   /**
-   * examples (bodies, responses, messages, parameter and schema examples) start pretty-printed instead of on one line;
-   * each example still has its own Show pretty / Collapse (default false: one line)
+   * examples drawn in the lines (bodies, responses, messages, parameter and schema examples; `examples: 'inline'` and a
+   * comparison's examples) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse
+   * (default false: one line). The examples panel and columns always draw their values pretty-printed.
    */
   examplesExpanded: boolean
   /**

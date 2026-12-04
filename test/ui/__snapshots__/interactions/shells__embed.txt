@@ -542,9 +542,8 @@
                  <section.lb-ex-i.lb-ex-on data-i=0>
                   <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>200 OK</><.lb-ex-g>generated</></>
                   <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="200 OK||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v.lb-ex-v1><code>[{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}]</></>
-#hash lines 133-135 5a5f518486ebc068
+                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+#hash lines 132-135 311d724337decf1b
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -717,9 +716,8 @@
                  <section.lb-ex-i.lb-ex-on data-i=0>
                   <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>200 OK</><.lb-ex-g>generated</></>
                   <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="200 OK||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v.lb-ex-v1><code>[{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}]</></>
-#hash lines 133-135 5a5f518486ebc068
+                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+#hash lines 132-135 311d724337decf1b
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -816,8 +814,8 @@
                  <section.lb-ex-i data-i=1>
                   <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>Any other status</><.lb-ex-g>generated</></>
                   <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="Any other status||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v.lb-ex-v1><code>{"code":0,"message":"string","details":["string"]}</></>
+                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v><code>{\n  <.lb-j-k>"code"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"message"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"details"</>: [\n    <.lb-j-s>"string"</>\n  ]\n}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=2>
          <section.av-stk-i data-id="POST /pets">
@@ -922,8 +920,8 @@
                  <section.lb-ex-i data-i=1>
                   <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>Any other status</><.lb-ex-g>generated</></>
                   <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="Any other status||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v.lb-ex-v1><code>{"code":0,"message":"string","details":["string"]}</></>
+                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v><code>{\n  <.lb-j-k>"code"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"message"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"details"</>: [\n    <.lb-j-s>"string"</>\n  ]\n}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=2>
          <section.av-stk-i data-id="POST /pets">
@@ -965,6 +963,7 @@
           <button.av-stk-h type=button aria-expanded=false data-i=10><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Category</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=11>
-#hash lines 382-390 0aa28e9286f94644
+         <section.av-stk-i data-id="schema Owner">
+#hash lines 383-390 3cda96a3ea728a2a
 ## step 7: examples columns
 -- examples column of "GET /pets": at the top of its entry

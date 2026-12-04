@@ -1,8 +1,9 @@
-// Examples start collapsed: one line (the value as written, cut with an ellipsis) with a Show pretty button that draws
-// it indented and coloured, and Collapse to go back. The same in the lines (documentation and comparisons, side by side
-// and inline), the examples panel of a view, the standalone examples block and the columns that use it. The reader's
-// choice is kept per example (across draws, scrolling and style changes); the style's examplesExpanded starts them
-// pretty; Copy always copies the pretty value; the example's line stays in place when its height changes.
+// Examples in the lines start collapsed: one line (the value as written, cut with an ellipsis) with a Show pretty button
+// that draws it indented and coloured, and Collapse to go back (documentation and comparisons, side by side and inline).
+// The reader's choice is kept per example (across draws, scrolling and style changes); the style's examplesExpanded
+// starts them pretty; the example's line stays in place when its height changes. The examples panel of a view, the
+// standalone examples block and the columns that use it always draw their values pretty-printed, with no one-line state
+// and no Show pretty; Copy copies the pretty value.
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createExamples } from '../../../src/dom/examples'
 import type { ExampleItem } from '../../../src/lines/examples'
@@ -260,26 +261,21 @@ describe('examples in a comparison', () => {
 })
 
 describe("a view's examples panel", () => {
-  it('values start collapsed; Show pretty and Collapse; Copy copies the pretty value in both states', async () => {
+  it('values are always pretty-printed, even with examplesExpanded off; no Show pretty; Copy copies the pretty value', () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     const h = host()
-    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'panel', style: { examples: 'inline' } })
-    const tg = () => h.querySelector<HTMLElement>('.lb-ex [data-act="pretty-ex"]')!
-    expect(tg().getAttribute('aria-expanded')).toBe('false')
-    expect(target(tg())!.classList.contains('lb-ex-v1')).toBe(true)
+    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'panel', style: { examples: 'inline', examplesExpanded: false } })
     const pretty = JSON.stringify({ id: 'x-1', tags: ['a', 'b'], ok: true, n: 12 }, null, 2)
+    const v = h.querySelector<HTMLElement>('.lb-ex .lb-ex-v')!
+    expect(v.textContent).toBe(pretty)
+    expect(v.classList.contains('lb-ex-v1')).toBe(false)
+    expect(v.querySelector('.lb-j-k')).toBeTruthy()
+    expect(h.querySelector('.lb-ex [data-act="pretty-ex"], .lb-ex .lb-ex-tg')).toBeNull()
     click(h.querySelector('.lb-ex [data-act="copy-ex"]')!)
     expect(writeText).toHaveBeenLastCalledWith(pretty)
-    click(tg())
-    expect(tg().getAttribute('aria-expanded')).toBe('true')
-    expect(tg().textContent).toBe('Collapse')
-    expect(target(tg())!.textContent).toBe(pretty)
-    click(h.querySelector('.lb-ex [data-act="copy-ex"]')!)
-    expect(writeText).toHaveBeenLastCalledWith(pretty)
-    // drawn again (a style change): the choice is kept
-    view.update({ style: { examples: 'inline', blocks: 'frame' } })
-    expect(tg().getAttribute('aria-expanded')).toBe('true')
+    view.update({ style: { examples: 'inline', examplesExpanded: true, blocks: 'frame' } })
+    expect(h.querySelector('.lb-ex .lb-ex-v')!.textContent).toBe(pretty)
     view.destroy()
   })
 })
@@ -294,54 +290,47 @@ describe('the examples block (createExamples)', () => {
       parts: [{ label: '', value: v, pretty: JSON.stringify(value, null, 2) }],
     }
   }
-  const tgs = (b: { root: HTMLElement }) => [...b.root.querySelectorAll<HTMLElement>('[data-act="pretty-ex"]')]
+  const values = (b: { root: HTMLElement }) => [...b.root.querySelectorAll<HTMLElement>('.lb-ex-v')]
 
-  it('collapsed by default, toggled, the choice kept across setItems; Copy copies the pretty value', () => {
+  it('values are pretty-printed, with no Show pretty; Copy copies the pretty value', () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     const el = document.createElement('div')
     document.body.append(el)
-    const items = [item('Request', { a: 1, b: [1, 2] }), item('200 OK', { ok: true })]
-    const block = createExamples(el, { items })
-    const copies: string[] = []
-    block.on('copy', (c) => copies.push(c.part.value))
-    expect(tgs(block).map((b) => b.getAttribute('aria-expanded'))).toEqual(['false', 'false'])
-    expect(target(tgs(block)[0]!)!.textContent).toBe('{"a":1,"b":[1,2]}')
+    const block = createExamples(el, { items: [item('Request', { a: 1, b: [1, 2] }), item('200 OK', { ok: true })] })
+    expect(values(block).map((v) => v.textContent)).toEqual([
+      JSON.stringify({ a: 1, b: [1, 2] }, null, 2),
+      JSON.stringify({ ok: true }, null, 2),
+    ])
+    expect(values(block).some((v) => v.classList.contains('lb-ex-v1'))).toBe(false)
+    expect(values(block)[1]!.querySelector('.lb-j-l')!.textContent).toBe('true')
+    expect(block.root.querySelector('[data-act="pretty-ex"], .lb-ex-tg')).toBeNull()
     click(block.root.querySelector('[data-act="copy-ex"]')!)
     expect(writeText).toHaveBeenLastCalledWith(JSON.stringify({ a: 1, b: [1, 2] }, null, 2))
-    click(tgs(block)[1]!)
-    expect(tgs(block).map((b) => b.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
-    expect(target(tgs(block)[1]!)!.querySelector('.lb-j-l')!.textContent).toBe('true')
-    // the same examples again (a stream's new array): the choice stays
-    block.setItems(items.map((x) => ({ ...x })))
-    expect(tgs(block).map((b) => b.getAttribute('aria-expanded'))).toEqual(['false', 'true'])
     block.destroy()
   })
 
-  it('a click on Show pretty does not go to the line (option go); `expanded: true` starts them pretty', () => {
+  it('a text value (YAML) is drawn as written, on its own lines', () => {
     const el = document.createElement('div')
     document.body.append(el)
-    const block = createExamples(el, { items: [item('Request', { a: 1 })], go: true, expanded: true })
-    const go = vi.fn()
-    block.on('go', go)
-    expect(tgs(block)[0]!.getAttribute('aria-expanded')).toBe('true')
-    click(tgs(block)[0]!)
-    expect(go).not.toHaveBeenCalled()
-    expect(tgs(block)[0]!.getAttribute('aria-expanded')).toBe('false')
+    const yaml = 'name: Rex\ntags:\n  - a\n  - b'
+    const block = createExamples(el, {
+      items: [{ where: 'Request', generated: false, parts: [{ label: 'application/yaml', value: yaml }] }],
+    })
+    expect(values(block)[0]!.textContent).toBe(yaml)
     block.destroy()
   })
 
-  it('a changed example of a comparison: before and after collapsed, one Show pretty state for both', () => {
+  it('a changed example of a comparison: before and after, both pretty', () => {
     const el = document.createElement('div')
     document.body.append(el)
     const block = createExamples(el, { diff: { before: [item('Request', { a: 1 }, 'card')], after: [item('Request', { a: 2 }, 'card')] } })
     expect(block.root.querySelector('.lb-ex-changed .lb-ex-st-changed')).toBeTruthy()
-    const [b, a] = tgs(block)
+    const [b, a] = values(block)
     expect(b!.closest('[data-side="before"]')).toBeTruthy()
-    expect(target(b!)!.textContent).toBe('{"a":1}')
-    expect(target(a!)!.textContent).toBe('{"a":2}')
-    click(a!)
-    expect(tgs(block).map((x) => x.getAttribute('aria-expanded'))).toEqual(['true', 'true'])
+    expect(b!.textContent).toBe(JSON.stringify({ a: 1 }, null, 2))
+    expect(a!.textContent).toBe(JSON.stringify({ a: 2 }, null, 2))
+    expect(new Set([b!.id, a!.id]).size).toBe(2)
     block.destroy()
   })
 })

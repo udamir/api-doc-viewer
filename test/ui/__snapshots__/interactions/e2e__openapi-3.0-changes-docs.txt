@@ -44,15 +44,15 @@
           <section.lb-ex-i>
            <div.lb-ex-w>Request <.lb-ex-g>generated</></>
            <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key=ex:0:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
-            <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","species":"dog","legacyCode":"string"}</></>
+            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
+            <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"legacyCode"</>: <.lb-j-s>"string"</>\n}</></>
          <div.lb-ex-sec data-sec=response>
           <div.lb-ex-sh><.lb-ex-sn>Responses</></>
           <section.lb-ex-i>
            <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
            <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key=ex:1:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
-            <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</></>
+            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
+            <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"weightKg"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"chip"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 ## step 1: toggle a line
 <div.sb-case>
@@ -94,15 +94,15 @@
           <section.lb-ex-i>
            <div.lb-ex-w>Request <.lb-ex-g>generated</></>
            <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key=ex:0:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
-            <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","species":"dog","legacyCode":"string"}</></>
+            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
+            <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"legacyCode"</>: <.lb-j-s>"string"</>\n}</></>
          <div.lb-ex-sec data-sec=response>
           <div.lb-ex-sh><.lb-ex-sn>Responses</></>
           <section.lb-ex-i>
            <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
            <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key=ex:1:0 data-p=0>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
-            <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","species":"dog","weightKg":0,"chip":"string","birthDate":"2024-01-15"}</></>
+            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
+            <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"weightKg"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"chip"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <div.lb-vp tabindex=0 aria-label=Lines>
 

@@ -4,7 +4,7 @@
  * it is under), its title, whether it was generated from the schema, and its parts (Headers, Payload, Value, Sent as).
  */
 import type { Line, Token } from './model'
-import { esc, exampleOpen, hashKey, jsonHtml, prettyJson } from './render'
+import { esc, hashKey, jsonHtml, prettyJson } from './render'
 import { STATUS_RE } from './status'
 
 export interface ExamplePart {
@@ -295,44 +295,23 @@ function part(label: string, value: string): ExamplePart {
   return pretty && pretty !== value ? { label, value, pretty } : { label, value }
 }
 
-/** a value long enough to collapse: JSON, more than one line, or longer than a short value */
-export const foldable = (p: ExamplePart): boolean => !!p.pretty || p.value.includes('\n') || p.value.length > 80
-
-/** how a panel draws its parts: the reader's choices (see exampleOpen), the default, the ids' prefix, the action's name */
-export interface PartsState {
-  more: ReadonlySet<string>
-  /** pretty unless the reader collapsed it (the style's examplesExpanded) */
-  expanded: boolean
-  uid: string
-  act: string
-}
-
 /**
- * One part of an example in a panel: its label, Show pretty / Collapse (a value that can collapse), Copy (always the
- * pretty value) and the value: one line cut with an ellipsis, or indented and coloured (JSON) or as written.
+ * One part of an example in a panel: its label, Copy (the pretty value) and the value, always pretty: indented and
+ * coloured (JSON) or as written (YAML, XML, text), on as many lines as it has. `uid`: the prefix of the value's id.
  */
-export function ExamplePartView(p: ExamplePart, key: string, attrs: string, st: PartsState, idSuffix = ''): string {
-  const fold = foldable(p)
-  const open = !fold || exampleOpen(st.more, key, st.expanded)
-  const id = `${st.uid}-e${hashKey(key)}${idSuffix}`
-  const tg = fold
-    ? `<button type="button" class="lb-ex-tg" data-act="${esc(st.act)}" data-key="${esc(key)}"${attrs} aria-expanded="${open}" aria-controls="${esc(id)}">${open ? 'Collapse' : 'Show pretty'}</button>`
-    : ''
-  const value = open ? (p.pretty ? jsonHtml(p.pretty) : esc(p.value)) : esc(p.value.trim())
-  return `<div class="lb-ex-p"><div class="lb-ex-ph">${p.label ? `<span class="lb-ex-l">${esc(p.label)}</span>` : ''}${tg}<button type="button" class="lb-ex-cp" data-act="copy-ex"${attrs}>Copy</button></div><pre class="lb-ex-v${open ? '' : ' lb-ex-v1'}" id="${esc(id)}"><code>${value}</code></pre></div>`
+export function ExamplePartView(p: ExamplePart, key: string, attrs: string, uid: string, idSuffix = ''): string {
+  const id = `${uid}-e${hashKey(key)}${idSuffix}`
+  const value = p.pretty ? jsonHtml(p.pretty) : esc(p.value)
+  return `<div class="lb-ex-p"><div class="lb-ex-ph">${p.label ? `<span class="lb-ex-l">${esc(p.label)}</span>` : ''}<button type="button" class="lb-ex-cp" data-act="copy-ex"${attrs}>Copy</button></div><pre class="lb-ex-v" id="${esc(id)}"><code>${value}</code></pre></div>`
 }
 
 /**
  * The panel's HTML: the examples in sections (Request, Responses, Messages), the Responses section with the examples
  * of one response and a selector of the responses that have examples (`data-act="ex-resp"`); each value has a Copy
- * button (data-act="copy-ex", data-i, data-p) and, when it can collapse, Show pretty (data-act="pretty-ex").
+ * button (data-act="copy-ex", data-i, data-p); values are always pretty-printed.
  * `response`: the response asked for (the lines' chosen one, or the reader's pick in the panel).
  */
-export function ExamplesPanel(
-  items: ExampleItem[],
-  st: PartsState = { more: new Set(), expanded: false, uid: 'lb', act: 'pretty-ex' },
-  response?: string,
-): string {
+export function ExamplesPanel(items: ExampleItem[], uid = 'lb', response?: string): string {
   if (!items.length)
     return `<aside class="lb-ex" aria-label="Examples"><div class="lb-ex-h">Examples</div><p class="lb-ex-none">No examples.</p></aside>`
   const choices = responseChoices(items)
@@ -348,7 +327,7 @@ export function ExamplesPanel(
       const rows = sec.rows
         .filter(({ row }) => sec.kind !== 'response' || placeOf(row).status === shown)
         .map(({ row: x, i }) => {
-          const parts = x.parts.map((p, k) => ExamplePartView(p, `ex:${i}:${k}`, ` data-i="${i}" data-p="${k}"`, st)).join('')
+          const parts = x.parts.map((p, k) => ExamplePartView(p, `ex:${i}:${k}`, ` data-i="${i}" data-p="${k}"`, uid)).join('')
           return `<section class="lb-ex-i">${exampleHeadHtml(x)}${parts}</section>`
         })
         .join('')
