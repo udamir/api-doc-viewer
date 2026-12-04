@@ -114,12 +114,12 @@
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>10</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>10</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>9</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>8</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>3</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>3</></>
     <button.av-sb-reset type=button disabled>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -161,12 +161,12 @@
     <label.av-sb-opt><input type=checkbox checked value=true></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>10</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>10</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>9</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>8</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>3</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>3</></>
     <button.av-sb-reset type=button>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -194,12 +194,12 @@
     <label.av-sb-opt><input type=checkbox checked value=true></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>10</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox checked value=true></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>10</></>
+    <label.av-sb-opt><input type=checkbox checked value=true></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>9</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>8</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>3</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>3</></>
     <button.av-sb-reset type=button>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -227,12 +227,12 @@
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>10</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>10</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>9</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>8</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>3</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>3</></>
     <button.av-sb-reset type=button disabled>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>

@@ -1,6 +1,6 @@
 ### e2e-graphql-2021-10-before-and-after-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>QUERY search</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY search</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -30,7 +30,7 @@
 #hash lines 78-93 72ca1faa7ad26523
 ## step 1: open a fold
 <div.sb-case.wide>
- <div.sb-head><b>QUERY search</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY search</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -60,7 +60,7 @@
 #hash lines 172-188 3569d0a22ed6c410
 ## step 2: toggle a line
 <div.sb-case.wide>
- <div.sb-head><b>QUERY search</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY search</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -90,7 +90,7 @@
 #hash lines 267-283 976dcaeb3a6bc0ee
 ## step 3: pick another option
 <div.sb-case.wide>
- <div.sb-head><b>QUERY search</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY search</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

@@ -181,7 +181,7 @@
 
 ### e2e-asyncapi-3-0-changes-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 2 breaking, 1 non-breaking</></>
+ <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -228,7 +228,7 @@
 
 ### e2e-asyncapi-3-0-changes-changes--entry-05
 <div.sb-case.wide>
- <div.sb-head><b>RECEIVE orders/{region}/refunded</><>Order refunded · added · 2 non-breaking, 1 unclassified</></>
+ <div.sb-head><b>RECEIVE orders/{region}/refunded</><>Order refunded · added · 2 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

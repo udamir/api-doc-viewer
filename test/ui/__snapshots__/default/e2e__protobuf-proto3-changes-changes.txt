@@ -259,7 +259,7 @@
 
 ### e2e-protobuf-proto3-changes-of-every-kind-changes--entry-06
 <div.sb-case.wide>
- <div.sb-head><b>RPC SearchOrders</><>added · 10 breaking, 9 risky, 12 non-breaking, 1 deprecated, 1 annotation, 1 unclassified</></>
+ <div.sb-head><b>RPC SearchOrders</><>added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -332,7 +332,7 @@
 
 ### e2e-protobuf-proto3-changes-of-every-kind-changes--entry-07
 <div.sb-case.wide>
- <div.sb-head><b>RPC CancelOrder</><>added · 10 breaking, 9 risky, 12 non-breaking, 1 deprecated, 1 annotation, 1 unclassified</></>
+ <div.sb-head><b>RPC CancelOrder</><>added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -405,7 +405,7 @@
 
 ### e2e-protobuf-proto3-changes-of-every-kind-changes--entry-08
 <div.sb-case.wide>
- <div.sb-head><b>RPC FindOrder</><>removed · 11 breaking, 9 risky, 11 non-breaking, 1 deprecated, 1 annotation, 1 unclassified</></>
+ <div.sb-head><b>RPC FindOrder</><>removed · 1 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

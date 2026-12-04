@@ -1,6 +1,6 @@
 ### e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -36,7 +36,7 @@
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
 ## step 1: open a fold
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -73,7 +73,7 @@
 #hash lines 72-72 302b3b58e3b2b2d6
 ## step 2: pick another option
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -110,7 +110,7 @@
 #hash lines 109-110 1a0ab70997d53b18
 ## step 3: toggle a line
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

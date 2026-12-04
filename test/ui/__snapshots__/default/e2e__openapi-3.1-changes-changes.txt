@@ -188,7 +188,7 @@
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>GET /books/{isbn}/stock</><>Stock of a book · added · 2 non-breaking, 1 annotation</></>
+ <div.sb-head><b>GET /books/{isbn}/stock</><>Stock of a book · added · 2 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -241,7 +241,7 @@
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-05
 <div.sb-case.wide>
- <div.sb-head><b>POST /orders</><>Place an order · changed · 8 breaking, 1 risky, 9 non-breaking</></>
+ <div.sb-head><b>POST /orders</><>Place an order · changed · 8 breaking, 1 risky, 8 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -289,7 +289,7 @@
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-06
 <div.sb-case.wide>
- <div.sb-head><b>GET /books/{isbn}/price</><>Price of a book · removed · 1 breaking, 1 risky, 1 non-breaking, 2 annotation</></>
+ <div.sb-head><b>GET /books/{isbn}/price</><>Price of a book · removed · 1 breaking, 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -434,7 +434,7 @@
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-09
 <div.sb-case.wide>
- <div.sb-head><b>POST webhook priceChanged</><>removed · 1 breaking, 1 risky, 1 annotation</></>
+ <div.sb-head><b>POST webhook priceChanged</><>removed · 1 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -555,7 +555,7 @@
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-12
 <div.sb-case.wide>
- <div.sb-head><b>SCHEMA Order</><>changed · 6 breaking, 1 risky, 2 non-breaking</></>
+ <div.sb-head><b>SCHEMA Order</><>changed · 6 breaking, 1 risky, 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

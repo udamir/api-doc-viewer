@@ -71,7 +71,7 @@
 
 ### e2e-asyncapi-2-6-changes-changes--entry-02
 <div.sb-case.wide>
- <div.sb-head><b>PUB payments/{paymentId}/refund</><>A refund is requested · changed · 4 breaking, 3 non-breaking</></>
+ <div.sb-head><b>PUB payments/{paymentId}/refund</><>A refund is requested · changed · 4 breaking, 2 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

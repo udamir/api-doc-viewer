@@ -1,6 +1,6 @@
 ### e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-01
 <div.sb-case.wide>
- <div.sb-head><b>ROOT Order</><>changed · 8 breaking, 4 non-breaking, 1 annotation</></>
+ <div.sb-head><b>ROOT Order</><>changed · 8 breaking, 3 non-breaking, 1 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -163,7 +163,7 @@
 
 ### e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

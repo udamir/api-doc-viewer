@@ -309,15 +309,15 @@
   },
   {
    "title": "SEND shipping.requests",
-   "note": "Ship an order · changed · 2 breaking, 1 non-breaking",
+   "note": "Ship an order · changed · 1 non-breaking",
    "dsl": "=_0 m:SEND | n:shipping.requests\n=_1 h:Summary | x:Ship an order\n=_1 h:Operation | c:shipOrder\n=_1 h:Channel | c:shipRequests\n=_1 h:Servers | e:production\nS_0 Message · ShipOrder\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\nS+0 Reply :: sent to the address in headers.replyTo\n+n0 o:Reply | x:sent to the address in | c:headers.replyTo\n=_0 t:Message | l:ShipmentConfirmed\n~b1 n:orderId | t:string | +P:Required\n~b1 n:trackingId | t:string | +P:Required",
-   "source": "non-breaking · [Added] reply of operation `shipOrder`\nbreaking · [Added] required status to `orderId` in message payload of channel `shipReplies`\nbreaking · [Added] required status to `trackingId` in message payload of channel `shipReplies`"
+   "source": "non-breaking · [Added] reply of operation `shipOrder`"
   },
   {
    "title": "RECEIVE orders/{region}/refunded",
-   "note": "Order refunded · added · 2 non-breaking, 1 unclassified",
+   "note": "Order refunded · added · 2 non-breaking",
    "dsl": "+n0 m:RECEIVE | n:orders/{region}/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Channel | c:refunds\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:region | t:string | P:Required\n+_1 h:Allowed | e:eu | e:us | e:latam\nS+0 Message · OrderAvro\n+_0 t:Payload | c:Avro 1.9.0 | l:Order\n+_1 n:orderId | t:string | P:Required\n+_1 n:total | t:number <double precision> | P:Required\n+_1 n:note | t:string or null\n+_2 h:Default | c:null",
-   "source": "non-breaking · [Added] channel `refunds`\nnon-breaking · [Added] operation `onOrderRefunded`\nunclassified · [Replaced] `schema` of payload in message component `OrderAvro`"
+   "source": "non-breaking · [Added] channel `refunds`\nnon-breaking · [Added] operation `onOrderRefunded`"
   },
   {
    "title": "RECEIVE shop/{region}/orders/created",

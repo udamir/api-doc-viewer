@@ -68,7 +68,7 @@
 
 ### e2e-openapi-3-0-pet-clinic-v1-to-v2-changes--entry-02
 <div.sb-case.wide>
- <div.sb-head><b>POST /patients</><>Register a patient · changed · 11 breaking, 1 risky, 10 non-breaking, 2 deprecated</></>
+ <div.sb-head><b>POST /patients</><>Register a patient · changed · 6 breaking, 3 non-breaking, 1 deprecated</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -354,7 +354,7 @@
 
 ### e2e-openapi-3-0-pet-clinic-v1-to-v2-changes--entry-07
 <div.sb-case.wide>
- <div.sb-head><b>POST /appointments</><>Book an appointment · changed · 9 breaking, 1 risky, 5 non-breaking</></>
+ <div.sb-head><b>POST /appointments</><>Book an appointment · changed · 9 breaking, 1 risky, 4 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -525,7 +525,7 @@
 
 ### e2e-openapi-3-0-pet-clinic-v1-to-v2-changes--entry-11
 <div.sb-case.wide>
- <div.sb-head><b>SCHEMA Appointment</><>changed · 7 breaking, 1 non-breaking</></>
+ <div.sb-head><b>SCHEMA Appointment</><>changed · 7 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

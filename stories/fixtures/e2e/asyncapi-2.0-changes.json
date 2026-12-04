@@ -246,21 +246,21 @@
   },
   {
    "title": "PUB orders/{orderId}/shipped",
-   "note": "Order shipped · added · 2 breaking, 1 risky, 1 non-breaking",
+   "note": "Order shipped · added · 1 breaking, 1 non-breaking",
    "dsl": "+n0 m:RECEIVE | n:orders/{orderId}/shipped\n+_1 h:Summary | x:Order shipped\n+_1 h:Operation | c:onOrderShipped\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:orderId | t:string <UUID> | P:Required\n+_1 q:The order.\nS+0 Kafka :: operation settings\n+_0 h:Consumer group | c:shipping | c:billing\nS+0 Message · OrderShipped\n+_0 t:Payload\n+_1 n:orderId | t:string <UUID> | P:Required\n+_1 n:carrier | t:string\n+_2 h:Allowed | e:dhl | e:ups | e:fedex",
-   "source": "breaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nnon-breaking · [Added] publish operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
+   "source": "breaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nnon-breaking · [Added] publish operation of channel `orders/{orderId}/shipped`"
   },
   {
    "title": "SUB orders/{orderId}/shipped",
-   "note": "Order shipped · removed · 3 breaking, 1 risky",
+   "note": "Order shipped · removed · 2 breaking",
    "dsl": "-b0 m:SEND | n:orders/{orderId}/shipped\n-_1 h:Summary | x:Order shipped\n-_1 h:Operation | c:sendOrderShipped\n-_1 h:Servers | e:production\nS-0 Channel parameters :: 1 parameter\n-_0 n:orderId | t:string | P:Required\n-_1 q:The order.\nS-0 Kafka :: operation settings\n-_0 h:Consumer group | c:shipping\nS-0 Message · OrderShipped\n-_0 t:Payload\n-_1 n:orderId | t:string | P:Required\n-_1 n:carrier | t:string\n-_2 h:Allowed | e:dhl | e:ups",
-   "source": "breaking · [Removed] subscribe operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
+   "source": "breaking · [Removed] subscribe operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`"
   },
   {
    "title": "PUB orders/refunded",
-   "note": "Order refunded · added · 2 non-breaking",
+   "note": "Order refunded · added · 1 non-breaking",
    "dsl": "+n0 m:RECEIVE | n:orders/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Servers | e:production\nS+0 Message · OrderRefunded\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
-   "source": "non-breaking · [Added] channel `orders/refunded`\nnon-breaking · [Added] message component `OrderRefunded`"
+   "source": "non-breaking · [Added] channel `orders/refunded`"
   },
   {
    "title": "PUB orders/events",

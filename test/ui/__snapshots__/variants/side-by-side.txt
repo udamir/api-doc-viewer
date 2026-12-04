@@ -186,7 +186,7 @@
 
 ### e2e-asyncapi-3-0-changes-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 2 breaking, 1 non-breaking</></>
+ <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -725,7 +725,7 @@
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
        <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
@@ -754,7 +754,7 @@
           <div.av-ov-meta>10 diffs · 10 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 55-73 b54655baa850be77
+#hash lines 55-73 4fabecd3edbcfc28
 
 ### real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes
 <div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
@@ -811,7 +811,7 @@
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:defs style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Definitions</><.av-ovt-n>8</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key="e:g:defs:$defs:Card" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Card: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Card" href=# data-entry="$defs:Card">Card</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
-#hash lines 55-68 27518b4ec686c764
+#hash lines 55-68 9e3061e9fb9cfd05
 
 ### real-documents-changes-pet-store-openapi-3-1--changes
 <div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
@@ -871,7 +871,7 @@
            <div.av-ov-stat><b><.av-dot.av-t-annotation></>3</><>Annotation</></>
            <div.av-ov-stat title="3 with repeated usages"><b><.av-dot.av-t-unclassified></>1</><>Unclassified</></>
           <div.av-ov-meta>52 diffs · 52 marks in the merged document · compare # ms · index # ms · convert # ms</>
-#hash lines 58-81 3915ef4cf1fadadb
+#hash lines 58-81 f59c54758b4773e7
 
 ### real-documents-changes-shop-protocol-buffers--changes
 <div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>

@@ -1,6 +1,6 @@
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-01
 <div.sb-case.wide>
- <div.sb-head><b>GET /articles</><>List articles · changed · 5 breaking, 1 risky, 4 non-breaking, 1 deprecated, 1 annotation</></>
+ <div.sb-head><b>GET /articles</><>List articles · changed · 5 breaking, 1 risky, 3 non-breaking, 1 deprecated, 1 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -66,7 +66,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-02
 <div.sb-case.wide>
- <div.sb-head><b>POST /articles</><>Publish an article · changed · 6 breaking, 5 non-breaking, 1 annotation</></>
+ <div.sb-head><b>POST /articles</><>Publish an article · changed · 6 breaking, 4 non-breaking, 1 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -130,7 +130,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-03
 <div.sb-case.wide>
- <div.sb-head><b>QUERY /articles</><>Search articles · added · 6 breaking, 1 risky, 2 non-breaking, 1 annotation</></>
+ <div.sb-head><b>QUERY /articles</><>Search articles · added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -195,7 +195,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>GET /articles/{id}</><>Get an article · changed · 3 breaking, 1 risky, 5 non-breaking</></>
+ <div.sb-head><b>GET /articles/{id}</><>Get an article · changed · 3 breaking, 1 risky, 4 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -401,7 +401,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-08
 <div.sb-case.wide>
- <div.sb-head><b>SCHEMA Article</><>changed · 6 breaking, 1 risky, 1 non-breaking, 1 annotation</></>
+ <div.sb-head><b>SCHEMA Article</><>changed · 6 breaking, 1 risky, 1 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

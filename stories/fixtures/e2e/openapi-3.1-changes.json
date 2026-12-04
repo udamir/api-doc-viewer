@@ -301,21 +301,21 @@
   },
   {
    "title": "GET /books/{isbn}/stock",
-   "note": "Stock of a book · added · 2 non-breaking, 1 annotation",
+   "note": "Stock of a book · added · 2 non-breaking",
    "dsl": "+n0 m:GET | n:/books/{isbn}/stock\n+_1 h:Summary | x:Stock of a book\n+_1 h:Operation | c:getStock\n+_1 h:Tags | e:books\n+_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate\nS+0 Path :: 1 parameter\n+_0 n:isbn | t:string | l:Isbn | P:Required\n+_1 q:ISBN-13 without dashes\n+_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR+_ 200 OK\n+_0 q:Copies in stock\n+_0 t:Body | c:application/json\n+_1 n:copies | t:integer\n+_2 h:Range | e:≥ 0",
-   "source": "non-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Added] operation `GET /books/{isbn}/stock`\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`"
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nnon-breaking · [Added] operation `GET /books/{isbn}/stock`"
   },
   {
    "title": "POST /orders",
-   "note": "Place an order · changed · 8 breaking, 1 risky, 9 non-breaking",
+   "note": "Place an order · changed · 8 breaking, 1 risky, 8 non-breaking",
    "dsl": "=_0 m:POST | n:/orders\n=_1 h:Summary | x:Place an order\n=_1 h:Operation | c:placeOrder\n=_1 h:Tags | e:orders\n~b1 h:Access | x:OAuth 2 with | c:orders:write | +o:and | +x:client certificate\nS_0 Request body :: application/json · required\n~n0 n:id | t:string | +t:<UUID> | i:Response only\n=_0 n:lines | t:array[object] | P:Required\n+b1 h:Size | x:at least 1 item\n=_1 n:isbn | t:string | P:Required\n~b1 n:quantity | t:integer | +P:Required\n~b2 h:Range | e:≥ 1 | +e:≤ 20\n~b0 n:payment | t:one of | +P:Required\nT=1 CardPayment | *!b1 GiftCard | +Invoice\n[ 0\n._1 2 fields\n#_1 n:method | t:string\n#_2 h:Always | c:card\n#_1 n:token | t:string\n]\n[ 1\n=_1 n:method | t:string\n=_2 h:Always | c:gift\n=_1 n:code | t:string\n+b2 h:Length | e:≥ 16\n]\n[ 2\n+_1 n:method | t:string\n+_2 h:Always | c:invoice\n+_1 n:vatId | t:string\n]\n-r0 n:coupon | t:string\nR=_ 201 Created\n=_0 q:Placed\n=_0 t:Body | c:application/json | l:Order\n~n1 n:id | t:string | +t:<UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n+n2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n~n2 n:quantity | t:integer | +P:Required\n~n3 h:Range | e:≥ 1 | +e:≤ 20\n~n1 n:payment | t:one of | +P:Required\nT=2 CardPayment | *!b1 GiftCard | +Invoice\n[ 0\n._2 2 fields\n#_2 n:method | t:string\n#_3 h:Always | c:card\n#_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n+b3 h:Length | e:≥ 16\n]\n[ 2\n+_2 n:method | t:string\n+_3 h:Always | c:invoice\n+_2 n:vatId | t:string\n]\n-n1 n:coupon | t:string\n>b0 -s:422 Unprocessable Content | +s:4XX Any client error\n=_0 q:Invalid order\n=_0 o:No body",
-   "source": "breaking · [Added] security scheme `mtls` to a security requirement of operation `POST /orders`\nbreaking · [Added] required status to `payment` in Request Body content (application/json) (×2)\nrisky · [Removed] property `coupon` in Request Body content (application/json) (×2)\nnon-breaking · [Added] value format `uuid` to `id` in Request Body content (application/json) (×2)\nbreaking · [Added] required status to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] minItems validator with value `1` to `lines` in Request Body content (application/json) (×2)\nbreaking · [Added] oneOf schema to `payment` in Request Body content (application/json) (×2)\nbreaking · [Renamed] Response `422` to `4XX`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`\nnon-breaking · [Added] schema component `Invoice`"
+   "source": "breaking · [Added] security scheme `mtls` to a security requirement of operation `POST /orders`\nbreaking · [Added] required status to `payment` in Request Body content (application/json) (×2)\nrisky · [Removed] property `coupon` in Request Body content (application/json) (×2)\nnon-breaking · [Added] value format `uuid` to `id` in Request Body content (application/json) (×2)\nbreaking · [Added] required status to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in Request Body content (application/json) (×2)\nbreaking · [Added] minItems validator with value `1` to `lines` in Request Body content (application/json) (×2)\nbreaking · [Added] oneOf schema to `payment` in Request Body content (application/json) (×2)\nbreaking · [Renamed] Response `422` to `4XX`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`"
   },
   {
    "title": "GET /books/{isbn}/price",
-   "note": "Price of a book · removed · 1 breaking, 1 risky, 1 non-breaking, 2 annotation",
+   "note": "Price of a book · removed · 1 breaking, 1 non-breaking",
    "dsl": "-b0 m:GET | n:/books/{isbn}/price\n-_1 h:Summary | x:Price of a book\n-_1 h:Operation | c:getPrice\n-_1 h:Tags | e:books\n-_1 h:Access | x:OAuth 2 with | c:books:read\nS-0 Path :: 1 parameter\n-_0 n:isbn | t:string | l:Isbn | P:Required\n-_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\nR-_ 200 OK\n-_0 q:The price\n-_0 t:Body | c:application/json | l:Price\n-_1 n:amount | t:number | P:Required\n-_2 h:Range | e:> 0\n-_1 n:currency | t:string | P:Required\n-_2 h:Allowed | e:EUR | e:USD",
-   "source": "non-breaking · [Added] security requirement `mtls` to global security\nbreaking · [Removed] operation `GET /books/{isbn}/price`\nannotation · [Added] annotation (description) `ISBN-13 without dashes` to path parameter `isbn`\nrisky · [Added] possible value `GBP` to `currency` in schema component `Price`\nannotation · [Replaced] annotation (example) in schema component `Price`"
+   "source": "non-breaking · [Added] security requirement `mtls` to global security\nbreaking · [Removed] operation `GET /books/{isbn}/price`"
   },
   {
    "title": "POST webhook stockLow",
@@ -331,9 +331,9 @@
   },
   {
    "title": "POST webhook priceChanged",
-   "note": "removed · 1 breaking, 1 risky, 1 annotation",
+   "note": "removed · 1 breaking",
    "dsl": "S-0 Webhook · priceChanged :: we call the URL you registered\n-_0 m:POST | n:priceChanged | o:webhook\n-_1 h:Summary | x:A price changed\nS-0 Request body :: application/json\n-_0 n:amount | t:number | P:Required\n-_1 h:Range | e:> 0\n-_0 n:currency | t:string | P:Required\n-_1 h:Allowed | e:EUR | e:USD\nR-_ 200 OK\n-_0 q:Acknowledged\n-_0 o:No body",
-   "source": "breaking · [Removed] webhook `priceChanged`\nrisky · [Added] possible value `GBP` to `currency` in schema component `Price`\nannotation · [Replaced] annotation (example) in schema component `Price`"
+   "source": "breaking · [Removed] webhook `priceChanged`"
   },
   {
    "title": "SCHEMA Book",
@@ -349,9 +349,9 @@
   },
   {
    "title": "SCHEMA Order",
-   "note": "changed · 6 breaking, 1 risky, 2 non-breaking",
+   "note": "changed · 6 breaking, 1 risky, 1 non-breaking",
    "dsl": "=_0 l:Order\n~n1 n:id | t:string | +t:<UUID> | i:Response only\n=_1 n:lines | t:array[object] | P:Required\n+b2 h:Size | x:at least 1 item\n=_2 n:isbn | t:string | P:Required\n~b2 n:quantity | t:integer | +P:Required\n~b3 h:Range | e:≥ 1 | +e:≤ 20\n~b1 n:payment | t:one of | +P:Required\nT=2 CardPayment | GiftCard | *+Invoice\n[ 0\n._2 2 fields\n#_2 n:method | t:string\n#_3 h:Always | c:card\n#_2 n:token | t:string\n]\n[ 1\n=_2 n:method | t:string\n=_3 h:Always | c:gift\n=_2 n:code | t:string\n+b3 h:Length | e:≥ 16\n]\n[ 2\n+_2 n:method | t:string\n+_3 h:Always | c:invoice\n+_2 n:vatId | t:string\n]\n-r1 n:coupon | t:string",
-   "source": "breaking · [Added] required status to `payment` in schema component `Order`\nrisky · [Removed] property `coupon` in schema component `Order`\nnon-breaking · [Added] value format `uuid` to `id` in schema component `Order`\nbreaking · [Added] required status to `lines[].quantity` in schema component `Order`\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in schema component `Order`\nbreaking · [Added] minItems validator with value `1` to `lines` in schema component `Order`\nbreaking · [Added] oneOf schema to `payment` in schema component `Order`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`\nnon-breaking · [Added] schema component `Invoice`"
+   "source": "breaking · [Added] required status to `payment` in schema component `Order`\nrisky · [Removed] property `coupon` in schema component `Order`\nnon-breaking · [Added] value format `uuid` to `id` in schema component `Order`\nbreaking · [Added] required status to `lines[].quantity` in schema component `Order`\nbreaking · [Added] maximum validator with value `20` to `lines[].quantity` in schema component `Order`\nbreaking · [Added] minItems validator with value `1` to `lines` in schema component `Order`\nbreaking · [Added] oneOf schema to `payment` in schema component `Order`\nbreaking · [Added] minLength validator with value `16` to `code` in schema component `GiftCard`"
   },
   {
    "title": "SCHEMA CardPayment",

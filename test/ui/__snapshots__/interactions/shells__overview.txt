@@ -147,8 +147,8 @@
        <div.av-o-entry role=treeitem title="DELETE /v1/projects-1/r1/{id}\nDelete Aroduct3" aria-level=2 aria-selected=false data-i=30 data-key="e:g:tag:projects-1:DELETE /v1/projects-1/r1/{id}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete Aroduct3</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2\nList Tustomer5" aria-level=2 aria-selected=false data-i=31 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-1/r2\nCreate Tustomer5" aria-level=2 aria-selected=false data-i=32 data-key="e:g:tag:projects-1:POST /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Tustomer5</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-#hash lines 292-341 26018043343ef40c
-#hash lines 342-360 6b1e6919a309ac02
+#hash lines 292-341 d334475878d856e0
+#hash lines 342-360 9c5bec2871a0bd69
 ## step 3: sort by name from the sticky headers
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -197,8 +197,8 @@
        <div.av-o-entry role=treeitem title="DELETE /v1/projects-1/r1/{id}\nDelete Aroduct3" aria-level=2 aria-selected=false data-i=30 data-key="e:g:tag:projects-1:DELETE /v1/projects-1/r1/{id}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete Aroduct3</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2\nList Tustomer5" aria-level=2 aria-selected=false data-i=31 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-1/r2\nCreate Tustomer5" aria-level=2 aria-selected=false data-i=32 data-key="e:g:tag:projects-1:POST /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Tustomer5</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-#hash lines 409-458 13ed8d85ad83a984
-#hash lines 459-476 7a97062076823edf
+#hash lines 409-458 d91824fbea4bbe75
+#hash lines 459-476 60e24025f6a8e280
 
 ### shells-overview--open-api-changes
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -263,7 +263,7 @@
         <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=4 data-i=3 data-key=g:g:tag:pets/photos style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>photos</><.av-ovt-n>1</><.av-dot.av-t-deprecated title="Most severe change: deprecated"></></></>
         <div.av-ovt-dep.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=3 aria-rowindex=5 data-i=4 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=--d:2><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List photos of a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List photos of a pet (deprecated)" href=# data-entry="GET /pets/{petId}/photos">List photos of a pet</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/pets/{petId}/photos">/pets/<.av-ovt-param>{petId}</>/photos</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:tag:pets:GET /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title="kind (required), limit, cursor"><.av-ovt-q.av-ovt-req title=required>kind<i aria-label=required>*</></><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>6</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
-#hash lines 63-81 fd81f7b1de11138d
+#hash lines 63-81 f7ccead3d71854b5
 ## step 1: open the changes of an entry
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -327,7 +327,7 @@
         <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=4 data-i=3 data-key=g:g:tag:pets/photos style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>photos</><.av-ovt-n>1</><.av-dot.av-t-deprecated title="Most severe change: deprecated"></></></>
         <div.av-ovt-dep.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=3 aria-rowindex=5 data-i=4 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=--d:2><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List photos of a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List photos of a pet (deprecated)" href=# data-entry="GET /pets/{petId}/photos">List photos of a pet</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/pets/{petId}/photos">/pets/<.av-ovt-param>{petId}</>/photos</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:tag:pets:GET /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title="kind (required), limit, cursor"><.av-ovt-q.av-ovt-req title=required>kind<i aria-label=required>*</></><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>6</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
-#hash lines 145-174 2ec558a24600fdb2
+#hash lines 145-174 f233ec8fab4a8dcd
 ## step 2: show a change
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>

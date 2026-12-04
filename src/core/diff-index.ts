@@ -233,11 +233,21 @@ export function buildDiffIndex({ merged, before, after, diffs: all, errors = [],
   }
 
   const outline = adapter.outline(merged)
+  // a reference inside a node added or removed as a whole draws its target as part of that one change (the lines show
+  // one added or removed block, a single change stop): the target's own changes do not reach the entry through it
+  const swallowed = (p: Pointer): boolean => {
+    for (let q = p; ; q = parent(q)) {
+      const m = marks.get(q)
+      if (m && (m.action === 'add' || m.action === 'remove')) return true
+      if (!q) return false
+    }
+  }
   const through = changedThroughRefs(
     merged,
     [...outline.entries.values()].map((e) => e.pointer),
     subtree,
     new Set(adapter.nameOnlyRefKeys ?? []),
+    swallowed,
   )
   const entries: [string, EntrySummary][] = []
   const byEntry = new Map<string, number[]>()
@@ -325,12 +335,15 @@ export function buildDiffIndex({ merged, before, after, diffs: all, errors = [],
 /**
  * Entries (by pointer) that reach a changed subtree through local `$ref`s, directly or through other references.
  * One walk of the merged document collects the references; the changed targets then propagate backwards along them.
+ * `ignore(location)`: a reference that does not carry its target's changes (one inside a node added or removed as a
+ * whole, where the target reads as part of that change).
  */
 export function changedThroughRefs(
   merged: unknown,
   entryPointers: Pointer[],
   subtree: Map<Pointer, Counts>,
   skip = new Set<string>(),
+  ignore?: (location: Pointer) => boolean,
 ): Map<Pointer, Set<Pointer>> {
   const changed = (p: Pointer) => {
     const c = subtree.get(p)
@@ -350,7 +363,7 @@ export function changedThroughRefs(
     const r = (v as any).$ref
     if (typeof r === 'string' && r.startsWith('#')) {
       const t = refToPointer(r)
-      if (t !== undefined) {
+      if (t !== undefined && !ignore?.(p)) {
         refs.push([p, t])
         targets.add(t)
       }

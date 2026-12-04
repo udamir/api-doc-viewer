@@ -215,9 +215,9 @@
   },
   {
    "title": "RPC CancelOrder",
-   "note": "added · 2 risky, 4 non-breaking",
+   "note": "added · 1 non-breaking",
    "dsl": "+n0 m:RPC | n:Shop.CancelOrder\nS+0 Request :: CancelOrderRequest\n+_0 o:#1 | n:id | t:string\n+_0 o:#2 | n:reason | t:string\nS+0 Returns :: Order\n+_0 o:#1 | n:id | t:string\n+_0 o:#2 | n:customer_id | t:string\n+_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n+_0 o:#4 | n:status | l:Status\n+_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n+_0 o:#5 | n:labels | t:map\n+_1 e:key: string | t:string\n+_0 o:#6 | n:items | t:array[Item]\n+_1 o:#1 | n:sku | t:string\n+_1 o:#2 | n:quantity | t:integer <32-bit>\n+_1 o:#3 | n:note | t:string | p:may be unset",
-   "source": "non-breaking · [Added] rpc `CancelOrder` to service `shop.v1.Shop`\nrisky · [Renamed] field `customer` (2) to `customer_id` in message `shop.v1.Order`\nrisky · [Replaced] type of field `total_cents` (3) in message `shop.v1.Order` from `int32` to `int64`\nnon-breaking · [Added] field `note` (3) to message `shop.v1.Item`\nnon-breaking · [Added] message `shop.v1.CancelOrderRequest` to file `shop/v1/shop.proto`\nnon-breaking · [Added] value `STATUS_CANCELLED` (3) to enum `shop.v1.Status`"
+   "source": "non-breaking · [Added] rpc `CancelOrder` to service `shop.v1.Shop`"
   },
   {
    "title": "FILE shop/v1/shop.proto",

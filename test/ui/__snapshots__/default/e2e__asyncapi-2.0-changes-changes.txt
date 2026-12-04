@@ -65,7 +65,7 @@
 
 ### e2e-asyncapi-2-0-changes-changes--entry-02
 <div.sb-case.wide>
- <div.sb-head><b>PUB orders/{orderId}/shipped</><>Order shipped · added · 2 breaking, 1 risky, 1 non-breaking</></>
+ <div.sb-head><b>PUB orders/{orderId}/shipped</><>Order shipped · added · 1 breaking, 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -114,7 +114,7 @@
 
 ### e2e-asyncapi-2-0-changes-changes--entry-03
 <div.sb-case.wide>
- <div.sb-head><b>SUB orders/{orderId}/shipped</><>Order shipped · removed · 3 breaking, 1 risky</></>
+ <div.sb-head><b>SUB orders/{orderId}/shipped</><>Order shipped · removed · 2 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -163,7 +163,7 @@
 
 ### e2e-asyncapi-2-0-changes-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>PUB orders/refunded</><>Order refunded · added · 2 non-breaking</></>
+ <div.sb-head><b>PUB orders/refunded</><>Order refunded · added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

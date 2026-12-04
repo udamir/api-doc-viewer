@@ -183,7 +183,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>QUERY search</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY search</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -274,7 +274,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-06
 <div.sb-case.wide>
- <div.sb-head><b>QUERY shelves</><>added · 7 breaking, 3 risky, 7 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY shelves</><>added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -343,7 +343,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-07
 <div.sb-case.wide>
- <div.sb-head><b>QUERY popular</><>removed · 8 breaking, 3 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>QUERY popular</><>removed · 1 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -641,7 +641,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-13
 <div.sb-case.wide>
- <div.sb-head><b>TYPE Shelf</><>added · 7 breaking, 3 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>TYPE Shelf</><>added · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -818,7 +818,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-18
 <div.sb-case.wide>
- <div.sb-head><b>UNION SearchResult</><>changed · 8 breaking, 5 risky, 6 non-breaking, 3 deprecated, 5 annotation</></>
+ <div.sb-head><b>UNION SearchResult</><>changed · 8 breaking, 4 risky, 5 non-breaking, 3 deprecated, 5 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -975,7 +975,7 @@
 
 ### e2e-graphql-2021-10-before-and-after-changes--entry-22
 <div.sb-case.wide>
- <div.sb-head><b>INPUT AddBookInput</><>changed · 1 breaking, 2 risky, 1 deprecated</></>
+ <div.sb-head><b>INPUT AddBookInput</><>changed · 1 risky</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
