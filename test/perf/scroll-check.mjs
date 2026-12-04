@@ -365,7 +365,8 @@ async function exercise(page, sel, out, columns = false) {
     const m = pane?.querySelector('.lb-vp')?.__scroller?.minimap
     const g = m?.geometry
     if (!m || m.mode !== 'preview' || !g) return undefined
-    const track = pane.querySelector('.lb-mm').getBoundingClientRect().height
+    // the pane's own bar (a nested scroller, an examples column, comes first in the DOM)
+    const track = m.el.getBoundingClientRect().height
     const want = Math.min(6, track / Math.max(1, g.rows))
     return { zoom: m.zoom, scale: +g.scale.toPrecision(4), rows: g.rows, track: Math.round(track), content: Math.round(g.content), fills: m.zoom !== 'auto' || (Math.abs(g.scale - want) <= want * 0.025 && g.scroll === 0) }
   }, sel)
