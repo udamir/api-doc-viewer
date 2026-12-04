@@ -1,5 +1,5 @@
 /**
- * The demo's style bar (docs/architecture/05 §5.4): the ten viewer style parameters, on the package's public style API.
+ * The demo's style bar (docs/architecture/05 §5.4): the viewer style parameters, on the package's public style API.
  * Choices are segments, on / off parameters are pill toggles; every control is a real button. One setting for every
  * viewer on the page: the bar writes it with `writeStyle` and follows it with `onStyle`, so bars and viewers stay in
  * sync.
@@ -9,7 +9,7 @@ import { onStyle, readStyle, writeStyle, type ViewerStyle } from '../../../../sr
 const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
-type ChoiceKey = 'blocks' | 'chevron' | 'options' | 'examples' | 'scroll'
+type ChoiceKey = 'blocks' | 'chevron' | 'options' | 'examples' | 'scroll' | 'scrollZoom' | 'scrollWidth'
 type ToggleKey = 'colored' | 'darken' | 'rounded' | 'annotations' | 'examplesExpanded'
 /** a segment: value, visible text, accessible name when the text is a glyph */
 type Seg = [value: string, text: string, name?: string]
@@ -59,9 +59,40 @@ const CHOICES: [ChoiceKey, string, Seg[]][] = [
       ['standard', 'Bar'],
     ],
   ],
+  [
+    'scrollZoom',
+    'Preview zoom',
+    [
+      ['auto', 'Auto'],
+      ['fit', 'Fit'],
+      ['2', '2px'],
+      ['4', '4px'],
+    ],
+  ],
+  [
+    'scrollWidth',
+    'Preview width',
+    [
+      ['default', '80'],
+      ['64', '64'],
+      ['120', '120'],
+    ],
+  ],
 ]
-/** a choice's value in a style ('default': the page-wide scrollbar is not set) */
-const valueOf = (s: ViewerStyle, k: keyof ViewerStyle): unknown => (k === 'scroll' ? (s.scroll ?? 'default') : s[k])
+/** a choice's value in a style ('default': the page-wide scrollbar, or the preview's width, is not set) */
+const valueOf = (s: ViewerStyle, k: keyof ViewerStyle): unknown =>
+  k === 'scroll'
+    ? (s.scroll ?? 'default')
+    : k === 'scrollZoom'
+      ? String(s.scrollZoom ?? 'auto')
+      : k === 'scrollWidth'
+        ? s.scrollWidth
+          ? String(s.scrollWidth)
+          : 'default'
+        : s[k]
+/** a segment's value as the style takes it */
+const styleValue = (k: keyof ViewerStyle, v: string): unknown =>
+  k === 'scrollZoom' ? (v === 'auto' || v === 'fit' ? v : Number(v)) : k === 'scrollWidth' ? (v === 'default' ? undefined : Number(v)) : v
 const TOGGLES: [ToggleKey, string][] = [
   ['annotations', 'Annotations'],
   ['colored', 'Colored'],
@@ -86,9 +117,9 @@ function toggle([k, title]: [ToggleKey, string], s: ViewerStyle) {
 
 /** StyleBar: the bar's HTML for a style */
 export function StyleBar(style: ViewerStyle, label = 'Style'): string {
-  const [blocks, chevron, sw, ex, scroll] = CHOICES.map((c) => choice(c, style))
+  const [blocks, chevron, sw, ex, scroll, zoom, width] = CHOICES.map((c) => choice(c, style))
   const [annotations, colored, darken, rounded, pretty] = TOGGLES.map((t) => toggle(t, style))
-  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${pretty}${scroll}</div>`
+  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${pretty}${scroll}${zoom}${width}</div>`
 }
 
 export interface StyleBarOptions {
@@ -122,7 +153,7 @@ export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { 
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]')
     if (!b || b.disabled || !root.contains(b)) return
     const k = b.dataset.k as keyof ViewerStyle
-    writeStyle(b.dataset.v === undefined ? { [k]: !readStyle()[k] } : { [k]: b.dataset.v })
+    writeStyle(b.dataset.v === undefined ? { [k]: !readStyle()[k] } : { [k]: styleValue(k, b.dataset.v) })
   }
   root.addEventListener('click', onClick)
 
