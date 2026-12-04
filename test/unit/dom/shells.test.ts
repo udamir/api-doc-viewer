@@ -541,12 +541,39 @@ describe('<api-viewer>', () => {
       'hide-unchanged',
       'keys',
       'scroll',
+      'scroll-width',
+      'scroll-zoom',
+      'scroll-zoom-controls',
       'height',
       'max-height',
       'sidebar-width',
       'stack-max-width',
     ])
       expect(ApiViewerElement.observedAttributes).toContain(a)
+  })
+
+  it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = make({ pointer: '#/paths/~1pets/get', height: 'fill', scroll: 'preview', 'scroll-width': '100', 'scroll-zoom': '2' })
+    el.style.height = '600px'
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    const bar = () => el.querySelector<HTMLElement>('.av-embed-in .lb-mm')
+    await until(() => !!bar())
+    expect(bar()!.classList.contains('lb-mm-preview')).toBe(true)
+    expect(bar()!.style.width).toBe('100px')
+    const minimap = () =>
+      (el.querySelector('.av-embed-in .lb-vp') as unknown as { __scroller: { minimap: { zoom: unknown } } }).__scroller.minimap
+    expect(minimap().zoom).toBe(2)
+    expect(bar()!.querySelector('.lb-mm-zc')).not.toBeNull()
+    el.setAttribute('scroll-zoom', 'fit')
+    el.setAttribute('scroll-zoom-controls', 'false')
+    await until(() => minimap().zoom === 'fit')
+    expect(bar()!.querySelector('.lb-mm-zc')).toBeNull()
+    el.removeAttribute('scroll-zoom')
+    await until(() => minimap().zoom === 'auto')
+    expect(bar()!.style.width).toBe('100px')
   })
 
   it('stack-max-width and sidebar-width: the stack centred within a width, the sidebar width', async () => {

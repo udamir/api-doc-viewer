@@ -7,12 +7,30 @@
  *   problems (errors, warnings), the entries of a stack, and later search hits. Ticks are counted per pixel row of the
  *   bar (`bucket`), from the column store and the projection, without building a line view: a 179k-line entry costs
  *   one pass over typed arrays. Drawn on a canvas.
- * - 'preview': a miniature of the lines (./preview.ts) with a box over the part in view. No ticks: the miniature
- *   itself shows the changes (added, removed and changed lines coloured as in the lines).
+ * - 'preview': a miniature of the lines (./preview.ts) at a zoom (`zoom`: 'auto' by default, 'fit', or px per line)
+ *   with a box over the part in view, and a severity gutter. No ticks: the miniature itself shows the changes (added,
+ *   removed and changed lines coloured as in the lines, every change marked in its severity's colour in the gutter).
+ *   With `zoomControls` (default true) the reader zooms it: buttons over the bar's foot on hover (Auto, Fit, 2px, −,
+ *   +), Ctrl, Alt or ⌘ with the wheel over the bar, and the keys + − 0 on the focused bar; the choice is kept by the bar
+ *   (in memory) until its options change.
  *
  * Either way the bar is `role="scrollbar"` with the same keys, values and input.
  */
-import { geometry, PreviewLayer, type PreviewGeometry, type PreviewRows, yAtBar, yOfBox } from './preview'
+import {
+  fitScale,
+  geometry,
+  MAX_SCALE,
+  PreviewLayer,
+  type PreviewGeometry,
+  type PreviewRows,
+  scaleFor,
+  scaleText,
+  yAtBar,
+  yOfBox,
+  type Zoom,
+} from './preview'
+
+export type { Zoom } from './preview'
 
 /** severity codes of the marks: 1 breaking … 6 unclassified (api-smart-diff's order, most severe first), 0 none */
 export const MARK_TYPES = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'] as const
@@ -27,6 +45,16 @@ export type ScrollMode = 'preview' | 'standard' | 'none'
 /** the scroll modes the page-wide viewer style can set (its `scroll`) */
 export type StyleScroll = 'preview' | 'standard'
 
+/** the page-wide viewer style's scrollbar parameters (src/lines/style.ts) */
+export interface ScrollStyle {
+  /** the mode of every pane that does not set its own */
+  scroll?: StyleScroll
+  /** the preview's zoom */
+  scrollZoom?: Zoom
+  /** the preview's width (px) */
+  scrollWidth?: number
+}
+
 export interface ScrollOptions {
   /** the bar's mode; absent or 'style': as the page-wide viewer style says, else the component's default */
   mode?: ScrollMode | 'style'
@@ -34,6 +62,14 @@ export interface ScrollOptions {
   width?: number
   /** ticks of the standard bar: true (default) every change type; a list of the change types marked; false none */
   markers?: boolean | readonly MarkType[]
+  /**
+   * the preview's scale: 'auto' (default) and 'fit' `min(6, track ÷ lines)` px per line (a short entry zoomed in to
+   * fill the track, a long one fitted whole; 'auto' waits for the position to rest before it follows rows that come
+   * and go); a number that many px per line (2: VS Code's minimap), between the fit scale and 6
+   */
+  zoom?: Zoom
+  /** the preview's zoom controls: buttons on hover, Ctrl / Alt / ⌘ + wheel, the keys + − 0 (default true) */
+  zoomControls?: boolean
 }
 
 /**
@@ -44,19 +80,37 @@ export interface ScrollOptions {
 export type ScrollOption = ScrollMode | 'style' | ScrollOptions
 
 /**
- * The `scroll` option as options with a mode: an explicit mode as given; 'style' or none: `style` (the viewer style's
- * scroll, when it sets one), else `dflt` (the component's default)
+ * The `scroll` option as options with a mode: an explicit mode as given; 'style' or none: the viewer style's `scroll`
+ * (when it sets one), else `dflt` (the component's default). A preview's zoom and width: the option's, else the
+ * viewer style's (`scrollZoom`, `scrollWidth`), else the defaults ('auto', 80 px). A style given as a mode alone is
+ * its `scroll`.
  */
-export function scrollOptions(o: ScrollOption | undefined, dflt: ScrollMode, style?: StyleScroll): ScrollOptions & { mode: ScrollMode } {
-  const fallback = style ?? dflt
-  if (o === undefined || o === 'style') return { mode: fallback }
-  if (typeof o === 'string') return { mode: o }
-  return { ...o, mode: !o.mode || o.mode === 'style' ? fallback : o.mode }
+export function scrollOptions(
+  o: ScrollOption | undefined,
+  dflt: ScrollMode,
+  style?: StyleScroll | ScrollStyle,
+): ScrollOptions & { mode: ScrollMode } {
+  const st: ScrollStyle = typeof style === 'string' ? { scroll: style } : (style ?? {})
+  const fallback = st.scroll ?? dflt
+  const own: ScrollOptions = o === undefined || o === 'style' ? {} : typeof o === 'string' ? { mode: o } : o
+  const mode = !own.mode || own.mode === 'style' ? fallback : own.mode
+  const out: ScrollOptions & { mode: ScrollMode } = { ...own, mode }
+  if (mode === 'preview') {
+    const zoom = own.zoom ?? st.scrollZoom
+    const width = own.width ?? st.scrollWidth
+    if (zoom !== undefined) out.zoom = zoom
+    if (width !== undefined) out.width = width
+  }
+  return out
 }
 
-/** two resolved scroll options draw the same bar (mode, width, ticks on or off) */
+/** two resolved scroll options draw the same bar (mode, width, ticks on or off, zoom and its controls) */
 export const sameBar = (a: ScrollOptions & { mode: ScrollMode }, b: ScrollOptions & { mode: ScrollMode }): boolean =>
-  a.mode === b.mode && a.width === b.width && (a.markers === false) === (b.markers === false)
+  a.mode === b.mode &&
+  a.width === b.width &&
+  (a.markers === false) === (b.markers === false) &&
+  (a.zoom ?? 'auto') === (b.zoom ?? 'auto') &&
+  (a.zoomControls !== false) === (b.zoomControls !== false)
 
 /** the scroll modes (the element's `scroll` attribute) */
 export const SCROLL_MODES: readonly ScrollMode[] = ['preview', 'standard', 'none']
@@ -108,6 +162,11 @@ export function emptyMarks(rows: number, split: boolean): MinimapMarks {
   return { left: new Uint8Array(rows), right: split ? new Uint8Array(rows) : new Uint8Array(0), split, problems: new Uint8Array(rows) }
 }
 
+/** ms the position rests before the auto zoom follows rows that came or went */
+const SETTLE = 250
+/** the zoom buttons' and keys' step */
+const ZOOM_STEP = 1.6
+
 const COLORS = ['--sev-b', '--sev-r', '--sev-n', '--sev-d', '--sev-a', '--sev-u']
 
 /** what the minimap moves */
@@ -143,6 +202,16 @@ export class Minimap {
   private view = 0
   private frame = 0
   private theme = ''
+  /** the preview's zoom (the option's, then the reader's) and the scale drawn (px per row), with when it was set */
+  private zoomNow: Zoom
+  private scaleNow = 0
+  private scaleH = 0
+  private scaleAt = -1e9
+  private settle = 0
+  /** the zoom controls (absent: off, or the standard bar) */
+  private zc: HTMLDivElement | undefined
+  private zl: HTMLSpanElement | undefined
+  private zkey = ''
 
   constructor(
     host: HTMLElement,
@@ -152,6 +221,7 @@ export class Minimap {
   ) {
     this.mode = o.mode === 'preview' && source?.rows ? 'preview' : 'standard'
     this.markersOn = o.markers !== false
+    this.zoomNow = o.zoom ?? 'auto'
     this.types = new Set(
       (Array.isArray(o.markers) ? o.markers : MARK_TYPES).map((t) => MARK_TYPES.indexOf(t as MarkType) + 1).filter((x) => x > 0),
     )
@@ -175,6 +245,7 @@ export class Minimap {
     this.thumb.className = 'lb-mm-th'
     if (this.mode === 'standard') this.el.append(this.canvas)
     this.el.append(this.thumb)
+    if (this.mode === 'preview' && o.zoomControls !== false) this.controls()
     host.appendChild(this.el)
     this.el.addEventListener('pointerdown', this.onDown)
     this.el.addEventListener('pointermove', this.onMove)
@@ -227,6 +298,122 @@ export class Minimap {
     return this.preview
   }
 
+  /** the preview's zoom: the option's, or the reader's choice since ('auto', 'fit', px per line) */
+  get zoom(): Zoom {
+    return this.zoomNow
+  }
+
+  /** @internal the preview's scale drawn (px per row; 0 before its first rows) */
+  get scale(): number {
+    return this.scaleNow
+  }
+
+  /**
+   * Zoom the preview: 'auto', 'fit', or px per line (clamped to [the fit scale, 6]; at or below the fit scale it is
+   * 'fit'). The position stays; the miniature is drawn again at the new scale after the frame (the old drawing shows
+   * until then).
+   */
+  setZoom(z: Zoom): void {
+    if (typeof z === 'number') {
+      const rows = this.source?.rows?.()
+      const fit = fitScale(rows?.count ?? 0, this.trackH || this.el.clientHeight)
+      z = !(z > 0) || z <= fit * 1.01 ? 'fit' : Math.min(MAX_SCALE, z)
+    }
+    this.zoomNow = z
+    this.scaleNow = 0
+    this.position(this.sc.y, this.view || this.sc.view, this.total)
+  }
+
+  /** zoom in (f > 1) or out from the scale drawn */
+  private zoomBy(f: number): void {
+    const s = this.scaleNow || fitScale(this.source?.rows?.()?.count ?? 0, this.trackH || this.el.clientHeight)
+    this.setZoom(s * f)
+  }
+
+  /**
+   * The scale for the rows now: the zoom's (`scaleFor`). 'auto' follows rows that come and go (a stream, a toggle, a
+   * stack's entries drawn while it scrolls) once the position has rested for SETTLE ms, at most every SETTLE ms, and
+   * only for a change of more than 2 % (or one that overflows the track): no jitter while scrolling. A resize applies
+   * at once.
+   */
+  private scaleOf(count: number, h: number): number {
+    const target = scaleFor(this.zoomNow, count, h)
+    const cur = this.scaleNow
+    if (!cur || this.zoomNow !== 'auto' || h !== this.scaleH) return this.applyScale(target, h)
+    if (target === cur || (target > cur && target / cur - 1 <= 0.02)) return cur
+    const now = performance.now()
+    if (now - this.movedAt >= SETTLE && now - this.scaleAt >= SETTLE) return this.applyScale(target, h)
+    if (!this.settle)
+      this.settle = setTimeout(() => {
+        this.settle = 0
+        this.position(this.sc.y, this.view || this.sc.view, this.total)
+      }, SETTLE) as unknown as number
+    return cur
+  }
+
+  private applyScale(s: number, h: number): number {
+    if (s !== this.scaleNow) this.scaleAt = performance.now()
+    this.scaleNow = s
+    this.scaleH = h
+    return s
+  }
+
+  /** the zoom controls over the bar's foot (shown on hover): Auto, Fit, 2px; −, the scale, + */
+  private controls() {
+    const zc = (this.zc = document.createElement('div'))
+    zc.className = 'lb-mm-zc'
+    // the bar is the scrollbar for assistive technology (its keys + − 0 zoom too): the buttons are for the pointer
+    zc.setAttribute('aria-hidden', 'true')
+    const row = () => {
+      const r = document.createElement('div')
+      r.className = 'lb-mm-zr'
+      zc.appendChild(r)
+      return r
+    }
+    const button = (r: HTMLElement, z: string, text: string, title: string) => {
+      const b = document.createElement('button')
+      b.type = 'button'
+      b.tabIndex = -1
+      b.className = 'lb-mm-zb'
+      b.dataset.z = z
+      b.title = title
+      b.textContent = text
+      r.appendChild(b)
+    }
+    const r1 = row()
+    button(r1, 'auto', 'Auto', 'Auto: zoom in on short entries, the whole entry when long')
+    button(r1, 'fit', 'Fit', 'The whole entry')
+    button(r1, '2', '2px', '2 px per line')
+    const r2 = row()
+    button(r2, 'out', '−', 'Zoom out (Ctrl / Alt + wheel, −)')
+    this.zl = document.createElement('span')
+    this.zl.className = 'lb-mm-zl'
+    r2.appendChild(this.zl)
+    button(r2, 'in', '+', 'Zoom in (Ctrl / Alt + wheel, +)')
+    // no focus taken from the page, no jump of the bar under the button
+    zc.addEventListener('pointerdown', (e) => e.preventDefault())
+    zc.addEventListener('click', (e) => {
+      const z = (e.target as HTMLElement).closest<HTMLElement>('[data-z]')?.dataset.z
+      if (!z) return
+      if (z === 'in') this.zoomBy(ZOOM_STEP)
+      else if (z === 'out') this.zoomBy(1 / ZOOM_STEP)
+      else this.setZoom(z === 'auto' || z === 'fit' ? z : Number(z))
+    })
+    this.el.appendChild(zc)
+  }
+
+  /** the controls' label and pressed button follow the zoom and the scale (only when they change) */
+  private label() {
+    if (!this.zc || !this.zl) return
+    const z = this.zoomNow
+    const text = this.scaleNow ? scaleText(this.scaleNow) : ''
+    const key = `${z}|${text}`
+    if (key === this.zkey) return
+    this.zkey = key
+    this.zl.textContent = text
+    for (const b of this.zc.querySelectorAll<HTMLElement>('[data-z]')) b.classList.toggle('lb-mm-zon', b.dataset.z === String(z))
+  }
+
   /**
    * The thumb (or the preview's box) at the position: every frame of a scroll, a transform and a few attributes; the
    * preview's strip moves with a transform too.
@@ -253,8 +440,9 @@ export class Minimap {
     if (this.preview) {
       const rows = this.source?.rows?.()
       const w = this.trackW || (this.trackW = this.el.clientWidth)
-      this.g = rows && h ? geometry(rows, y, view, max, h) : undefined
+      this.g = rows && h ? geometry(rows, y, view, max, h, this.scaleOf(rows.count, h)) : undefined
       this.preview.update(rows, this.g, Math.max(0, w), h)
+      this.label()
       // the box over the rows in view, at their scale (nothing to scroll: over every row drawn), as VS Code's slider
       th = this.g ? this.g.boxH : 0
       top = this.g ? this.g.boxTop : 0
@@ -373,6 +561,8 @@ export class Minimap {
   // ---- input ----------------------------------------------------------------------------------------------------------
   private onDown = (e: PointerEvent) => {
     if (e.button !== 0) return
+    // the zoom controls take their own clicks
+    if (this.zc && (e.target as Element).closest?.('.lb-mm-zc')) return
     e.preventDefault()
     const r = this.el.getBoundingClientRect()
     const sc = this.sc
@@ -385,7 +575,7 @@ export class Minimap {
       let g = this.g
       if (e.target !== this.thumb) {
         sc.scrollTo(yAtBar(rows, g, e.clientY - r.top) - sc.view / 2, { smooth: true })
-        g = geometry(rows, sc.goal, sc.view, max, h)
+        g = geometry(rows, sc.goal, sc.view, max, h, g.scale)
       }
       this.el.setPointerCapture?.(e.pointerId)
       this.drag = { id: e.pointerId, from: e.clientY, y: sc.goal, ratio: 0, top: g.boxTop, g }
@@ -428,6 +618,13 @@ export class Minimap {
   }
 
   private onWheel = (e: WheelEvent) => {
+    // the preview's zoom: Ctrl, Alt or ⌘ with the wheel over the bar
+    if (this.zc && (e.ctrlKey || e.altKey || e.metaKey)) {
+      e.preventDefault()
+      const d = (e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? 300 : 1)
+      if (d) this.zoomBy(Math.pow(1.0025, -d))
+      return
+    }
     if (e.ctrlKey) return
     e.preventDefault()
     const unit = e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? this.sc.view : 1
@@ -435,6 +632,13 @@ export class Minimap {
   }
 
   private onKey = (e: KeyboardEvent) => {
+    // the preview's zoom: + − 0 (the browser's own zoom keeps Ctrl / ⌘)
+    if (this.zc && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '0')) {
+      if (e.key === '0') this.setZoom('auto')
+      else this.zoomBy(e.key === '-' ? 1 / ZOOM_STEP : ZOOM_STEP)
+      e.preventDefault()
+      return
+    }
     const page = Math.max(40, this.sc.view - 40)
     const by: Record<string, number> = { ArrowDown: 40, ArrowUp: -40, PageDown: page, PageUp: -page }
     if (e.key in by) this.sc.scrollBy(by[e.key]!, { smooth: true })
@@ -446,6 +650,7 @@ export class Minimap {
 
   destroy(): void {
     if (this.frame) clearTimeout(this.frame)
+    if (this.settle) clearTimeout(this.settle)
     this.ro?.disconnect()
     this.preview?.destroy()
     this.el.remove()

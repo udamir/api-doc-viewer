@@ -1002,8 +1002,7 @@ export class EntryStack {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    const style = this.opts.lines().style?.scroll ?? readStyle().scroll
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', style)
+    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', { ...readStyle(), ...this.opts.lines().style })
   }
 
   /** the scrollbar: another mode ('style': as the page-wide style says), or the same with other ticks (the change types marked) */

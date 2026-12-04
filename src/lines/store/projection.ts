@@ -1089,8 +1089,10 @@ export class Projection {
 
   /**
    * Row k of the preview (src/lines/preview.ts): its kind (a heading or section is a band), indentation, the
-   * background of each side (added, removed, changed; side by side, a side without the line), and, with `tokens`, its
-   * tokens as colour codes and text lengths. Read from the typed columns: no line view is built.
+   * background of each side (added, removed, changed; side by side, a side without the line), a changed line's
+   * severity code (1 breaking … 6 unclassified; `inh` when it has none of its own and takes its parent's, as `marks`
+   * does), and, with `tokens`, its tokens as colour codes and text lengths. Read from the typed columns: no line view
+   * is built.
    */
   previewLine(k: number, out: PreviewLine, tokens: boolean): void {
     resetLine(out)
@@ -1105,6 +1107,9 @@ export class Projection {
     const act = s.action[i]!
     if (view !== 'docs' && act !== A_SAME && r !== R.section) {
       const both = act === A_ADD ? BG.add : act === A_REMOVE ? BG.remove : BG.change
+      const sev = s.severity[i]!
+      out.sev = sev
+      out.inh = !sev && this.has(i, F.inherited) ? 1 : 0
       if (!split) out.bg0 = both
       else {
         out.bg0 = act === A_ADD ? BG.missing : both

@@ -1,3 +1,5 @@
+import { type Zoom, zoomOf } from './preview'
+
 /**
  * Viewer style (docs/architecture/05 §5.4): ten parameters, one setting for every viewer on the page, kept per browser.
  */
@@ -25,6 +27,13 @@ export interface ViewerStyle {
    * (the viewer and a lines view 'preview', the embed 'standard')
    */
   scroll?: 'preview' | 'standard'
+  /**
+   * the preview's zoom of every pane that does not set its own (`scroll.zoom`): 'auto' (unset, the default), 'fit', or
+   * px per line (2: VS Code's minimap). A reader's zoom on a bar (its buttons, Ctrl + wheel) stays with that bar.
+   */
+  scrollZoom?: Zoom
+  /** the preview's width (px) of every pane that does not set its own (`scroll.width`); unset: 80 */
+  scrollWidth?: number
 }
 
 export const DEFAULT_STYLE: ViewerStyle = {
@@ -61,19 +70,31 @@ export function readStyle(): ViewerStyle {
       examples: g.examples === 'panel' || g.examples === 'inline' ? g.examples : DEFAULT_STYLE.examples,
       examplesExpanded: typeof g.examplesExpanded === 'boolean' ? g.examplesExpanded : DEFAULT_STYLE.examplesExpanded,
       ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
+      ...(zoomOf(g.scrollZoom) !== undefined ? { scrollZoom: zoomOf(g.scrollZoom) } : {}),
+      ...(widthOf(g.scrollWidth) !== undefined ? { scrollWidth: widthOf(g.scrollWidth) } : {}),
     }
   } catch {
     return { ...DEFAULT_STYLE }
   }
 }
 
+/** a preview's width: a positive number of px (at least 16, at most 400) */
+const widthOf = (v: unknown): number | undefined =>
+  typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.max(16, Math.min(400, Math.round(v))) : undefined
+
 /**
  * Save and tell every viewer on the page (and other tabs, through the storage event). `scroll: undefined` clears the
- * page-wide scrollbar (each component's own default again).
+ * page-wide scrollbar (each component's own default again); `scrollZoom` and `scrollWidth` undefined their defaults.
  */
 export function writeStyle(patch: Partial<ViewerStyle>) {
   const next = { ...readStyle(), ...patch }
   if (next.scroll !== 'preview' && next.scroll !== 'standard') delete next.scroll
+  const zoom = zoomOf(next.scrollZoom)
+  if (zoom === undefined || zoom === 'auto') delete next.scrollZoom
+  else next.scrollZoom = zoom
+  const width = widthOf(next.scrollWidth)
+  if (width === undefined) delete next.scrollWidth
+  else next.scrollWidth = width
   try {
     localStorage.setItem(KEY, JSON.stringify(next))
   } catch {

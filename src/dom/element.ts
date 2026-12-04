@@ -1,5 +1,6 @@
 import type { ApiInput, DiffType } from '../core/types'
-import { SCROLL_MODES, type ScrollMode } from '../lines/minimap'
+import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
+import { zoomOf } from '../lines/preview'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed } from './embed'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
@@ -26,6 +27,23 @@ const flag = (v: string | null, dflt: boolean) => (v === null ? dflt : v !== 'fa
  */
 const scrollOf = (v: string | null): ScrollMode | 'style' | undefined =>
   SCROLL_MODES.includes(v as ScrollMode) || v === 'style' ? (v as ScrollMode | 'style') : undefined
+/** the attributes that make the `scroll` option */
+const SCROLL_ATTRS = ['scroll', 'scroll-width', 'scroll-zoom', 'scroll-zoom-controls']
+/**
+ * The `scroll` option of the attributes: `scroll` (the mode), `scroll-width` (px), `scroll-zoom` ('auto', 'fit' or px
+ * per line), `scroll-zoom-controls="false"`. A mode alone is the mode; undefined: none set (the page-wide style's).
+ */
+function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined {
+  const mode = scrollOf(a('scroll'))
+  const w = lengthOf(a('scroll-width'))
+  const o: ScrollOptions = {}
+  if (typeof w === 'number' && w > 0) o.width = w
+  const zoom = zoomOf(a('scroll-zoom'))
+  if (zoom !== undefined) o.zoom = zoom
+  if (a('scroll-zoom-controls') !== null) o.zoomControls = flag(a('scroll-zoom-controls'), true)
+  if (!Object.keys(o).length) return mode
+  return { mode: mode ?? 'style', ...o }
+}
 
 /**
  * `<api-viewer src="spec.yaml">`, `<api-viewer before="a.yaml" after="b.yaml" layout="inline" filters="breaking,risky">`:
@@ -61,6 +79,9 @@ export class ApiViewerElement extends ElementBase {
     'worker',
     'keys',
     'scroll',
+    'scroll-width',
+    'scroll-zoom',
+    'scroll-zoom-controls',
     'height',
     'max-height',
     'sidebar-width',
@@ -120,7 +141,7 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('sidebar')) v.setSidebar(flag(a('sidebar'), true))
       if (d.has('examples')) v.setExamples((a('examples') as ExamplesAt) ?? 'style')
       if (d.has('mode') && a('mode')) v.navigate({ mode: a('mode') as Mode })
-      if (d.has('scroll')) v.setScroll(scrollOf(a('scroll')) ?? 'style')
+      if (SCROLL_ATTRS.some((n) => d.has(n))) v.setScroll(scrollAttrs(a) ?? 'style')
       if (d.has('sidebar-width') && typeof lengthOf(a('sidebar-width')) === 'number')
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
@@ -130,7 +151,7 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('layout') && a('layout')) e.setLayout(a('layout') as Layout)
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
-      if (d.has('scroll')) e.setScroll(scrollOf(a('scroll')) ?? 'style')
+      if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
       if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
       if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
         this.recreate()
@@ -189,7 +210,7 @@ export class ApiViewerElement extends ElementBase {
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         hideSchemas: flag(a('hide-schemas'), false),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
-        ...(scrollOf(a('scroll')) ? { scroll: scrollOf(a('scroll')) } : {}),
+        ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(a('height') === 'fill' || a('height') === 'auto' ? { height: a('height') as 'fill' | 'auto' } : {}),
         ...(a('max-height') ? { maxHeight: /^\d+(\.\d+)?$/.test(a('max-height')!) ? Number(a('max-height')) : a('max-height')! } : {}),
       })
@@ -210,7 +231,7 @@ export class ApiViewerElement extends ElementBase {
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         hideSchemas: flag(a('hide-schemas'), false),
         keys: flag(a('keys'), true),
-        ...(scrollOf(a('scroll')) ? { scroll: scrollOf(a('scroll')) } : {}),
+        ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
       })
