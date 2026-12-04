@@ -8,8 +8,9 @@ import type { ViewMode } from '../../lines/model'
 import type { Mode, Session, SessionInfo } from '../../session/session'
 import type { SidebarPart } from '../sidebar'
 
-export type Layout = 'side-by-side' | 'inline'
-export type Theme = 'light' | 'dark' | 'system'
+import type { Layout, Theme } from '../controller'
+
+export type { Layout, Theme }
 /** one entry beside the outline, or every entry stacked */
 export type Pane = 'single' | 'stacked'
 /** where examples go: as the viewer style says, in the lines, or in a column beside them */

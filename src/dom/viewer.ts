@@ -12,8 +12,10 @@ import { StaticScroller } from '../lines/scroller'
 import { onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, versionLabel } from '../session/session'
+import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import { EntryViewPart } from './entry-view'
 import { esc } from './html'
-import { SidebarPart } from './sidebar'
+import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
 import {
   type ExamplesAt,
   examplesColumn,
@@ -32,7 +34,7 @@ import {
   type ViewerStats,
 } from './viewer/context'
 import { EntryHead } from './viewer/entry-head'
-import { type EntryPaneHost, EntryPane } from './viewer/entry-pane'
+import type { EntryPaneHost } from './viewer/entry-pane'
 import { ExamplesPane } from './viewer/examples-pane'
 import { overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
@@ -108,6 +110,11 @@ export interface ViewerOptions {
 export interface Viewer {
   /** the session drawn */
   readonly session: Session
+  /**
+   * the viewer's controller: its open entry, mode, layout, change-type filters, previous / next and the response shown.
+   * Components connected to it (`createExamples(host, { controller: viewer.controller })`…) work with the viewer.
+   */
+  readonly controller: Controller
   /** load a document into the viewer's session (a shared session: every shell on it follows) */
   setSource(input: ApiInput): Promise<void>
   setCompare(before: ApiInput, after: ApiInput, labels?: [string, string]): Promise<void>
@@ -161,6 +168,17 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
   const routing = options.routing ?? 'hash'
+  // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
+  const ctl = new ControllerImpl(session, {
+    layout: options.layout ?? 'side-by-side',
+    filters: options.filters ?? [...DIFF_TYPES],
+    hideUnchanged: options.hideUnchanged ?? true,
+    theme: options.theme ?? 'system',
+    start: (next) => {
+      const r = readHash()
+      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', entry: r.entry }
+    },
+  })
 
   // ---------------------------------------------------------------- DOM skeleton
   host.classList.add('av-root')
@@ -192,24 +210,47 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
         : ''
     },
     open: (entry) => navigate({ entry }),
-    revealChange: (entry, g) => void revealChange(entry, g),
+    revealChange: (entry, g) => void ctl.revealChange(entry, g),
   })
   table.el.hidden = true
   const linesScroll = $('.av-lines')
   const linesHost = $('.av-lines-in')
   const stackEl = $('.av-stackpane')
 
+  /** the load drawn (set once the viewer drew it) */
+  let loaded: SessionInfo | undefined
   const c: ViewerCtx = {
     host,
     session,
-    loaded: undefined,
+    get loaded() {
+      return loaded
+    },
+    // the shared part of the state is the controller's; the layout axes are the viewer's own
     state: {
-      mode: 'after',
-      entryId: undefined,
-      layout: options.layout ?? 'side-by-side',
-      filters: new Set<DiffType>(options.filters ?? DIFF_TYPES),
-      hideUnchanged: options.hideUnchanged ?? true,
-      theme: options.theme ?? 'system',
+      get mode() {
+        return ctl.mode
+      },
+      set mode(m) {
+        ctl.mode = m
+      },
+      get entryId() {
+        return ctl.entry
+      },
+      set entryId(e) {
+        ctl.entry = e
+      },
+      get layout() {
+        return ctl.layout
+      },
+      get filters() {
+        return ctl.filters
+      },
+      get hideUnchanged() {
+        return ctl.hideUnchanged
+      },
+      get theme() {
+        return ctl.theme
+      },
       scroll: options.scroll ?? 'style',
       pane: options.pane ?? 'single',
       sidebar: options.sidebar ?? true,
@@ -224,16 +265,15 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     $,
   }
   const st = c.state
-  // the outline: the sidebar part, driven by the viewer (same DOM as a standalone sidebar)
-  // one source of truth for the change types: the sidebar's severity filter is the viewer's filters (none checked: all)
-  const severitiesOf = (types: ReadonlySet<DiffType>): DiffType[] =>
-    DIFF_TYPES.every((t) => types.has(t)) ? [] : DIFF_TYPES.filter((t) => types.has(t))
+  // the outline: the sidebar part, driven by the viewer (same DOM as a standalone sidebar); one source of truth for the
+  // change types: the sidebar's severity filter is the controller's filters (none checked: all)
   const sidebar = (c.sidebar = new SidebarPart(
     body,
     { session, filter: { severities: severitiesOf(st.filters) }, hideSchemas: options.hideSchemas },
     true,
   ))
-  sidebar.on('select', (e) => navigate({ entry: e.entry }))
+  // a pick opens the entry, the severity filter filters: as a connected sidebar does
+  wireSidebar(sidebar, ctl)
   // its width: the handle on its right edge; the reader's width is kept page-wide
   const defaultWidth = options.sidebarWidth ?? SIDEBAR_WIDTH
   const resize = new SidebarResize(host, sidebar.root, {
@@ -246,8 +286,6 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   })
   let tableFilter = ''
   sidebar.on('filter', (f) => {
-    const types = f.severities.length ? f.severities : DIFF_TYPES
-    if (types.length !== st.filters.size || types.some((t) => !st.filters.has(t))) applyFilters(types)
     // the overview's table follows the sidebar's grouping and change filters (not its search)
     const k = `${f.grouping}|${f.changedOnly}|${f.statuses}|${f.severities}`
     if (k !== tableFilter) {
@@ -257,66 +295,64 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   })
 
   let stackMaxWidth = options.stackMaxWidth
-  /** cycle rows opened per entry and mode (kept while the document is loaded) */
-  const cycleState = new Map<string, Set<string>>()
-  /**
-   * The change-type filters in the panes: the lines of the types filtered out are hidden (previous / next skip them),
-   * the scrollbar's ticks (and a stack's bars) mark the types kept
-   */
-  // the mode stays unresolved ('style' or none: the panes follow the page-wide style, else their default 'preview')
-  const minimapOption = (): Pick<LinesViewOptions, 'scroll' | 'changeTypes'> => {
-    const o = typeof st.scroll === 'object' ? st.scroll : st.scroll === 'style' ? {} : { mode: st.scroll }
-    const kept = DIFF_TYPES.filter((t) => st.filters.has(t))
-    return { scroll: { ...o, markers: o.markers === false ? false : kept }, changeTypes: kept }
-  }
-  const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => ({
-    view: linesMode(c),
-    labels: c.loaded?.labels ?? ['before', 'after'],
-    theme: themeOf(c),
-    showUnchanged: !st.hideUnchanged,
-    ...examplesOption(c),
-    ...minimapOption(),
+  const stackExtras = () => ({
+    maxWidth: stackMaxWidth,
+    openElsewhere: (e: EntryRef) => {
+      st.pane = 'single'
+      navigate({ entry: e.id })
+    },
   })
+  // the single pane: an entry view of the controller, opened in the viewer's order
+  const entryView = new EntryViewPart(
+    linesHost,
+    ctl,
+    {
+      scroll: st.scroll,
+      examples: examplesOption(c).examples,
+      hideSchemas: options.hideSchemas,
+      grouping: () => sidebar.grouping,
+      stackExtras,
+    },
+    true,
+  )
+  entryView.on('error', (e) => emit('error', { kind: 'lines', message: e.message }))
+  const entryPane = entryView.pane
+  /** the stacked pane's lines: an entry view's, with the stack's examples */
+  const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => {
+    const { examples: _x, ...o } = entryView.lineOptions()
+    return { ...o, ...examplesOption(c) }
+  }
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
     lines: lineOptions,
-    opened(id) {
-      const k = `${st.mode}|${id}`
-      let s = cycleState.get(k)
-      if (!s) cycleState.set(k, (s = new Set()))
-      return s
-    },
+    opened: (id) => ctl.opened(id),
     hideSchemas: options.hideSchemas,
     grouping: () => sidebar.grouping,
-    stackExtras: () => ({
-      maxWidth: stackMaxWidth,
-      openElsewhere: (e: EntryRef) => {
-        st.pane = 'single'
-        navigate({ entry: e.id })
-      },
-    }),
+    stackExtras,
     onError: (message) => emit('error', { kind: 'lines', message }),
   }
-  // the entry head's changes bar: a change of its list shows its line (the usage the list stepped to); its counters,
-  // layout switch and previous / next do what the viewer's calls do
-  const head = new EntryHead(c, {
-    reveal: (g, usage) => {
-      if (st.entryId) void revealChange(st.entryId, g, { usage })
-    },
-    filters: (types) => setFilters(types),
-    layout: (l) => setLayout(l),
-    step: (dir) => stepLines(dir),
-    position: () => change ?? (entryPane.view ? { position: 0, total: entryPane.view.changeStops.length } : undefined),
-  })
+  // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
+  // switch and previous / next act on the controller
+  const head = new EntryHead(ctl, $('.av-entry-head'))
   head.setShown(st.changesBar)
-  const entryPane = new EntryPane(paneHost, linesHost)
   const stackPane = new StackPane(paneHost, stackEl, options.expand)
   let examplesPane: ExamplesPane | undefined
-  let openSeq = 0
-  /** where n / p stopped in the open entry */
-  let change: { position: number; total: number } | undefined
   const keys = options.keys ?? true
+  // previous / next and a change revealed act on the pane shown: the entry view, or the stack
+  const stackTarget: LinesTarget = {
+    view: undefined,
+    async openPart(entry, rowId, current) {
+      const s = stackPane.stack
+      if (!s || !(await until(() => !current() || !!s.viewOf(entry) || !s.has(entry)))) return false
+      await s.viewOf(entry)?.openPart(rowId)
+      return true
+    },
+    async revealLine(entry, key) {
+      return !!stackPane.stack && stackPane.stack.revealLine(entry, key)
+    },
+  }
+  ctl.targetOf = () => (st.pane === 'stacked' ? stackTarget : entryView)
 
   // ---------------------------------------------------------------- layout axes
   function applyAxes(): void {
@@ -328,17 +364,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const panel = examplesColumn(c)
     host.classList.toggle('av-ex-panel', panel)
     // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
-    if (panel && !examplesPane) {
-      examplesPane = new ExamplesPane(body, session, themeOf(c))
-      examplesPane.follow(entryPane.view)
-    }
+    if (panel && !examplesPane) examplesPane = new ExamplesPane(body, ctl, themeOf(c))
     if (!panel && examplesPane) {
       examplesPane.destroy()
       examplesPane = undefined
     }
   }
   function showExamples(entry: string | undefined, force = false): void {
-    examplesPane?.show(c.loaded ? entry : undefined, st.mode, force)
+    examplesPane?.show(c.loaded ? entry : undefined, force)
   }
 
   /** what follows the mode and the layout: the outline's head (title, grouping switch, filter button), the root's classes */
@@ -350,21 +383,68 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     host.classList.toggle('av-inline', st.layout === 'inline')
   }
 
-  /** the change types counted: the outline (its severity filter is already set), overview, entry head, minimaps */
-  function applyFilters(types: readonly DiffType[]): void {
-    st.filters = new Set(types)
+  // ---------------------------------------------------------------- the controller's state, drawn in the viewer's order
+
+  /** the change types counted: the outline (its severity filter is the controller's), overview, entry head, the panes */
+  ctl.on('filters', () => {
+    syncSidebar(sidebar, ctl)
     applyMode()
     sidebar.build()
     // the panes show the lines of the change types kept, their minimaps mark them
-    stackPane.update(minimapOption())
-    entryPane.update(minimapOption())
-    // previous / next counts the changes left: where it stopped starts again
-    change = undefined
-    const e = entryPane.view && st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined
-    if (e) head.render(e)
+    stackPane.update(entryView.minimap())
+    entryView.update(entryView.minimap())
+    // previous / next counts the changes left: where it stopped starts again (the controller did)
+    if (entryView.view && openEntryRef()) head.render()
     else if (st.pane === 'single' && !st.entryId) renderOverview()
     changed()
-  }
+  })
+  ctl.on('layout', () => {
+    applyMode()
+    stackPane.update({ view: linesMode(c) })
+    entryView.update({ view: linesMode(c) })
+    // the changes bar's switch shows the layout
+    if (entryView.view && openEntryRef()) head.render()
+    changed()
+  })
+  ctl.on('hideUnchanged', (e) => {
+    stackPane.update({ showUnchanged: !e.on })
+    entryView.update({ showUnchanged: !e.on })
+    changed()
+  })
+  ctl.on('theme', (t) => {
+    applyTheme()
+    // the system's theme changed: the root follows it
+    if (t.system) return changed()
+    applyMode()
+    entryPane.view?.update({ theme: themeOf(c) })
+    stackPane.update({ theme: themeOf(c) })
+    entryPane.stack?.update({ theme: themeOf(c) })
+    examplesPane?.setTheme(themeOf(c))
+    changed()
+  })
+  // previous / next stopped (n / p, the changes bar, `nextChange`)
+  ctl.on('position', (p) => {
+    head.setPosition(p)
+    if (ctl.stopped) stats()
+  })
+  ctl.on('navigate', (e) => {
+    if (!c.loaded) return
+    const t = ctl.lastNav
+    writeHash()
+    // the stack stays when only the entry changes: the entry is revealed in it
+    if (st.pane === 'stacked' && st.mode === e.previous.mode && 'entry' in t && t.entry && stackPane.reveal(t.entry)) {
+      syncSidebar(sidebar, ctl)
+      sidebar.build()
+      emit('navigate', { entry: st.entryId, mode: st.mode })
+      changed()
+      return
+    }
+    showAll()
+  })
+  ctl.on('load', (next) => finishLoad(next))
+
+  /** the open entry, when the outline has it */
+  const openEntryRef = (): EntryRef | undefined => (st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined)
 
   // ---------------------------------------------------------------- state, for a host's bar
   const stateOf = (): ViewerState => ({
@@ -417,24 +497,17 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
 
   // ---------------------------------------------------------------- theme
-  const media = window.matchMedia('(prefers-color-scheme: dark)')
   const applyTheme = () => {
-    host.dataset.theme = st.theme === 'system' ? (media.matches ? 'dark' : 'light') : st.theme
+    host.dataset.theme = ctl.appliedTheme
   }
-  const onMedia = () => {
-    if (st.theme !== 'system') return
-    applyTheme()
-    changed()
-  }
-  media.addEventListener('change', onMedia)
 
   // ---------------------------------------------------------------- entry pane
   async function openEntry(): Promise<void> {
-    const seq = ++openSeq
-    const o = outlineOf(c)
-    const e = st.entryId ? o?.entries.get(st.entryId) : undefined
+    const e = openEntryRef()
     closeLines()
     if (!c.loaded || !e) {
+      // what was opening stops
+      ctl.seq++
       overviewEl.style.display = ''
       head.clear()
       renderOverview()
@@ -442,28 +515,25 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       stats()
       return
     }
-    head.groupsOfEntry = []
+    // the entry's change list comes with its first lines
+    ctl.opening()
     showExamples(e.id)
-    await guarded('lines', () => openLines(e, seq))
+    await guarded('lines', () => openLines(e))
   }
 
   /** draw the open entry: its lines streamed from the session (a document: its parts and every entry, stacked) */
-  async function openLines(e: EntryRef, seq: number): Promise<void> {
-    const mode = st.mode
-    const current = () => seq === openSeq && !!c.loaded && st.mode === mode
+  async function openLines(e: EntryRef): Promise<void> {
     overviewEl.style.display = 'none'
     ovBody.innerHTML = ''
     linesScroll.style.display = ''
-    head.render(e)
-    change = undefined
+    head.render()
     c.stats.rows = 0
     c.stats.firstLinesMs = c.stats.buildMs = undefined
     const t0 = performance.now()
-    const drawn = await entryPane.open(e, current, {
-      onGroups: (g) => {
-        head.groupsOfEntry = g
-        head.render(e)
-      },
+    // the examples column follows the response the lines show (the controller links them once drawn)
+    entryView.useExamples(examplesOption(c).examples)
+    const drawn = await entryView.open(e, {
+      onGroups: () => head.render(),
       onChunk: (lines, first) => {
         c.stats.rows = lines
         if (first) c.stats.firstLinesMs = performance.now() - t0
@@ -473,88 +543,25 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
         c.stats.rows = lines
         c.stats.buildMs = performance.now() - t0
         // every line arrived: the changes bar counts the changes to step through
-        if (!change) head.setPosition(entryPane.view ? { position: 0, total: entryPane.view.changeStops.length } : undefined)
+        if (!ctl.stopped) head.setPosition(ctl.change)
         stats()
       },
     })
-    if (drawn) {
-      // the examples column follows the response the lines show
-      examplesPane?.follow(entryPane.view)
-      stats()
-    }
+    if (drawn) stats()
   }
 
   function closeLines(): void {
-    examplesPane?.follow(undefined)
-    entryPane.close()
+    entryView.close()
     linesScroll.style.display = 'none'
   }
   function setLayout(l: Layout): void {
-    st.layout = l
-    applyMode()
-    stackPane.update({ view: linesMode(c) })
-    entryPane.update({ view: linesMode(c) })
-    // the changes bar's switch shows the layout
-    const e = entryPane.view && st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined
-    if (e) head.render(e)
-    changed()
+    ctl.setLayout(l)
   }
   function setFilters(types: DiffType[]): void {
-    sidebar.setFilter({ severities: severitiesOf(new Set(types)) })
-    applyFilters(types)
+    ctl.setFilters(types)
   }
   function stepLines(dir: 1 | -1): void {
-    const v = entryPane.view
-    if (!v) return
-    const r = v.nextChange(dir)
-    change = { position: r.total ? r.pos + 1 : 0, total: r.total }
-    head.setPosition(change)
-    stats()
-  }
-  /** wait (a few frames, up to 3 s) until `ok()`: an entry pane or a stack drawn after a navigation */
-  async function until(ok: () => boolean, ms = 3000): Promise<boolean> {
-    for (const t0 = performance.now(); !ok();) {
-      if (performance.now() - t0 > ms) return false
-      await new Promise((r) => requestAnimationFrame(r))
-    }
-    return true
-  }
-
-  async function revealChange(entry: string, change: ChangeGroup | string, o: { usage?: number } = {}): Promise<boolean> {
-    const l = c.loaded
-    if (!l?.summary || !session.outline('diff')?.entries.has(entry)) return false
-    let pointers = typeof change === 'string' ? [change] : [...change.pointers]
-    // the usage asked for first, the others after it (one of them may draw nothing)
-    const u = o.usage ?? 0
-    if (u > 0 && u < pointers.length) pointers = [...pointers.slice(u), ...pointers.slice(0, u)]
-    if (!pointers.length) return false
-    if (st.entryId !== entry || st.mode !== 'diff') navigate({ entry, mode: 'diff' })
-    const seq = openSeq
-    const stacked = st.pane === 'stacked'
-    const current = () => seq === openSeq && st.entryId === entry && st.mode === 'diff' && c.loaded === l
-    const opened = paneHost.opened(entry)
-    for (let tries = 0; tries < 8; tries++) {
-      const r = await session.locate(entry, pointers, { mode: 'diff', opened })
-      if (!current() || !r.key) return false
-      if (r.open) {
-        // a part not laid out holds it: open it (the lines come again with it), then ask again
-        if (stacked) {
-          const s = stackPane.stack
-          if (!s || !(await until(() => !current() || !!s.viewOf(entry) || !s.has(entry)))) return false
-          await s.viewOf(entry)?.openPart(r.open)
-        } else {
-          if (!(await until(() => !current() || !!entryPane.view))) return false
-          await entryPane.openPart(r.open)
-        }
-        if (!current()) return false
-        continue
-      }
-      if (stacked) return !!stackPane.stack && stackPane.stack.revealLine(entry, r.key)
-      if (!(await until(() => !current() || !!entryPane.view || !!entryPane.stack))) return false
-      if (!current()) return false
-      return entryPane.revealLine(r.key, r.part)
-    }
-    return false
+    ctl.nextChange(dir)
   }
 
   // keys of the entry pane: n / p next / previous change, e / E expand / collapse all
@@ -623,7 +630,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
 
   // ---------------------------------------------------------------- stats
-  const stats = () => updateStats(c, !!entryPane.view, change)
+  const stats = () => updateStats(c, !!entryPane.view, ctl.stopped)
 
   // ---------------------------------------------------------------- routing
   function readHash(): { entry?: string; mode?: Mode } {
@@ -649,7 +656,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   function showAll(): void {
     applyAxes()
-    sidebar.select(st.entryId)
+    syncSidebar(sidebar, ctl)
     applyMode()
     sidebar.build()
     if (st.pane === 'stacked') {
@@ -669,21 +676,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
 
   function navigate(t: { entry?: string; mode?: Mode }): void {
-    const l = c.loaded
-    if (!l) return
-    const before = st.mode
-    if (t.mode && (t.mode === 'after' || l.summary)) st.mode = t.mode
-    if ('entry' in t) st.entryId = t.entry
-    writeHash()
-    // the stack stays when only the entry changes: the entry is revealed in it
-    if (st.pane === 'stacked' && st.mode === before && 'entry' in t && t.entry && stackPane.reveal(t.entry)) {
-      sidebar.select(st.entryId)
-      sidebar.build()
-      emit('navigate', { entry: st.entryId, mode: st.mode })
-      changed()
-      return
-    }
-    showAll()
+    if (!c.loaded) return
+    ctl.navigate(t)
   }
 
   // ---------------------------------------------------------------- loading
@@ -708,12 +702,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     emit('error', { kind, message })
   }
 
+  /** a load: the controller set where it starts (the route), the viewer draws it */
   function finishLoad(next: SessionInfo): void {
-    c.loaded = next
-    cycleState.clear()
-    const r = readHash()
-    st.mode = next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after'
-    st.entryId = r.entry && session.outline(st.mode)?.entries.has(r.entry) ? r.entry : undefined
+    loaded = next
     if (next.hydrateMs !== undefined) c.stats.hydrateMs = next.hydrateMs
     sidebar.reset()
     examplesPane?.reset()
@@ -727,10 +718,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       setLoading(loadingText ?? 'Loading document…')
       loadingText = undefined
     }),
-    session.on('ready', (i) => finishLoad(i)),
     session.on('error', (e) => fail(e.kind, e.message)),
     session.on('destroy', () => {
-      c.loaded = undefined
+      loaded = undefined
       closeLines()
       stackPane.destroy()
       overviewEl.style.display = ''
@@ -749,6 +739,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   const api: Viewer = {
     session,
+    controller: ctl,
     state: stateOf,
     info: infoOf,
     setSource: (input) => load('Loading document…', input),
@@ -780,9 +771,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       if (x === st.examples) return
       st.examples = x
       applyAxes()
-      const patch = { examples: examplesOption(c).examples ?? 'style' } as const
-      stackPane.update(patch)
-      entryPane.update(patch)
+      stackPane.update({ examples: examplesOption(c).examples ?? 'style' })
+      entryView.setExamples(examplesOption(c).examples)
       if (st.pane === 'single') showExamples(st.entryId, true)
       changed()
     },
@@ -795,38 +785,28 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       changed()
     },
     setHideUnchanged(on) {
-      if (on === st.hideUnchanged) return
-      st.hideUnchanged = on
-      stackPane.update({ showUnchanged: !on })
-      entryPane.update({ showUnchanged: !on })
-      changed()
+      ctl.setHideUnchanged(on)
     },
     setTheme(t) {
-      st.theme = t
-      applyTheme()
-      applyMode()
-      entryPane.view?.update({ theme: themeOf(c) })
-      stackPane.update({ theme: themeOf(c) })
-      entryPane.stack?.update({ theme: themeOf(c) })
-      examplesPane?.setTheme(themeOf(c))
-      changed()
+      ctl.setTheme(t)
     },
     setScroll(s) {
       st.scroll = s
       styleScroll = stateOf().scroll
-      stackPane.update(minimapOption())
-      entryPane.update(minimapOption())
+      entryView.useScroll(s)
+      stackPane.update(entryView.minimap())
+      entryView.update(entryView.minimap())
       changed()
     },
     nextChange: (dir = 1) => stepLines(dir),
-    revealChange,
+    revealChange: (entry, change, o) => ctl.revealChange(entry, change, o),
     expandAll() {
       if (st.pane === 'stacked' && stackPane.stack) return stackPane.expandAll()
-      entryPane.expandAll()
+      entryView.expandAll()
     },
     collapseAll() {
       if (st.pane === 'stacked' && stackPane.stack) return stackPane.collapseAll()
-      entryPane.collapseAll()
+      entryView.collapseAll()
     },
     stats: () => c.stats,
     on(event, cb) {
@@ -835,21 +815,22 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       return () => listeners.get(event)!.delete(cb)
     },
     destroy() {
-      openSeq++
+      ctl.seq++
       offStyle()
       for (const f of offSession) f()
       stackPane.destroy()
       head.destroy()
       host.removeEventListener('keydown', onHostKey)
       window.removeEventListener('popstate', onPop)
-      media.removeEventListener('change', onMedia)
       closeLines()
+      entryView.destroy()
       examplesPane?.destroy()
       examplesPane = undefined
       resize.destroy()
       sidebar.destroy()
       table.destroy()
       overview.destroy()
+      ctl.destroy()
       if (own) session.destroy()
       host.innerHTML = ''
       host.style.removeProperty('--av-sidebar-w')
@@ -865,7 +846,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   linesScroll.style.display = 'none'
   if (options.compare) void api.setCompare(options.compare.before, options.compare.after, options.compare.labels)
   else if (options.source) void api.setSource(options.source)
-  else if (session.state === 'ready' && session.info) queueMicrotask(() => session.info && !c.loaded && finishLoad(session.info))
+  else if (session.state === 'ready' && session.info)
+    queueMicrotask(() => session.info && !c.loaded && ctl.loaded && finishLoad(ctl.loaded))
   else if (session.state === 'loading') setLoading('Loading document…')
   return api
 }

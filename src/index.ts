@@ -19,6 +19,16 @@ export type {
   SessionState,
 } from './session/session'
 
+// ---- the controller: the state the components share (open entry, mode, layout, filters, previous / next, response) ------
+export {
+  createController,
+  type Controller,
+  type ControllerEvents,
+  type ControllerOptions,
+  type ControllerState,
+  type ResponsesState,
+} from './dom/controller'
+
 // ---- the shells: the main viewer (layout axes), the embed by JSON pointer, the custom element ------------------------------
 export { createViewer } from './dom/viewer'
 export type {
@@ -37,7 +47,7 @@ export type {
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
 
-// ---- components: the navigation sidebar, the examples block, the changes bar --------------------------------------------
+// ---- components: the navigation sidebar, the examples block, the changes bar, the entry view -------------------------------------------
 export {
   createSidebar,
   type Sidebar,
@@ -56,6 +66,7 @@ export {
   type ChangesBarOptions,
   type ChangesLayout,
 } from './dom/changes-bar'
+export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
 export { generateExample, generateProtoExample, type GenerateExampleOptions } from './core/generate'
 

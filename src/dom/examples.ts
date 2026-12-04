@@ -21,6 +21,7 @@ import {
 import { setExampleOpen } from '../lines/render'
 import { onStyle, readStyle } from '../lines/style'
 import type { Mode, Session } from '../session/session'
+import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -28,6 +29,12 @@ export type Theme = 'light' | 'dark' | 'system'
 export interface ExamplesOptions {
   /** with it, `show(entry, mode)` asks the session for the entry's examples */
   session?: Session
+  /**
+   * a controller the block works with (`createController`): it shows the open entry's examples in the mode shown, and
+   * while the entry's lines show one response at a time its Responses section shows that response, and a response
+   * picked here is picked in the lines
+   */
+  controller?: Controller
   /** documentation examples to show at once */
   items?: ExampleItem[]
   /** both sides of a comparison to show at once */
@@ -154,10 +161,32 @@ class ExamplesPart implements ExamplesBlock {
         this.render()
       })
     }
-    this.setTheme(o.theme ?? 'system')
+    const ctl = o.controller ? implOf(o.controller) : undefined
+    if (ctl && !o.session) this.o = { ...o, session: ctl.session }
+    this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
     if (o.diff) this.setItems(o.diff)
     else this.setItems(o.items ?? [])
+    if (ctl) {
+      // connected: the open entry's examples, the response the lines show
+      const link = (this.link = new ExamplesLink(this, ctl))
+      const show = () => link.show()
+      this.offCtl.push(
+        ctl.on('load', () => {
+          link.reset()
+          show()
+        }),
+        ctl.on('unload', show),
+        ctl.on('navigate', show),
+        ctl.on('theme', (t) => {
+          if (o.theme === undefined) this.setTheme(t.applied)
+        }),
+      )
+      if (ctl.loaded) show()
+    }
   }
+
+  private link: ExamplesLink | undefined
+  private offCtl: (() => void)[] = []
 
   private emit<E extends keyof ExamplesEvents>(e: E, v: ExamplesEvents[E]) {
     for (const cb of [...(this.listeners.get(e) ?? [])]) cb(v)
@@ -344,6 +373,9 @@ class ExamplesPart implements ExamplesBlock {
 
   destroy(): void {
     this.seq++
+    for (const f of this.offCtl) f()
+    this.offCtl = []
+    this.link?.destroy()
     this.offStyle?.()
     this.root.removeEventListener('click', this.onClick)
     this.root.remove()
@@ -355,7 +387,51 @@ class ExamplesPart implements ExamplesBlock {
   }
 }
 
-/** an examples block: an entry's examples from a session, or examples given as data */
+/**
+ * @internal an examples block and a controller: the block shows the open entry's examples (`show`, deduplicated), the
+ * response the controller's lines show (a switch) is the one its Responses section shows, and a response picked in the
+ * block is picked in the lines (listed responses: the block's own selector)
+ */
+export class ExamplesLink {
+  private shown: { entry?: string; mode?: Mode } = {}
+  private offs: (() => void)[]
+
+  constructor(
+    readonly block: ExamplesBlock,
+    private ctl: ControllerImpl,
+  ) {
+    const apply = (r: ControllerImpl['responses']) => {
+      if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
+    }
+    this.offs = [ctl.on('response', apply), block.on('pick', (p) => void ctl.pickResponse(p.status))]
+    if (ctl.followed) apply(ctl.responses)
+  }
+
+  /** show the open entry's examples (again when the document was reloaded: `force`); `entry`: another one */
+  show(force = false, entry: string | undefined = this.ctl.loaded ? this.ctl.entry : undefined): void {
+    const mode = this.ctl.mode
+    if (!force && this.shown.entry === entry && this.shown.mode === mode) return
+    // another entry: its first response, until the lines say which one they show
+    if (entry !== this.shown.entry) this.block.setResponse(undefined)
+    this.shown = { entry, mode }
+    void this.block.show(entry, mode)
+  }
+
+  /** a new document: the next show asks again */
+  reset(): void {
+    this.shown = {}
+  }
+
+  destroy(): void {
+    for (const f of this.offs) f()
+    this.offs = []
+  }
+}
+
+/**
+ * An examples block: an entry's examples from a session, or examples given as data. With a controller it shows the
+ * controller's open entry and follows the response its lines show.
+ */
 export function createExamples(host: HTMLElement, options: ExamplesOptions = {}): ExamplesBlock {
   return new ExamplesPart(host, options)
 }

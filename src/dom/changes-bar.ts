@@ -10,7 +10,9 @@
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import { HeightIndex } from '../core/heights'
 import type { ChangeGroup, DiffType } from '../core/types'
+import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
+import { distinctOf } from './viewer/filters'
 import { VirtualList } from './virtual-list'
 
 export type ChangesLayout = 'side-by-side' | 'inline'
@@ -71,6 +73,11 @@ export interface ChangesBarOptions {
   listHeight?: number
   /** keep the reader's list height page-wide (default true) */
   remember?: boolean
+  /**
+   * a controller the bar works with (`createController`): it shows the open entry's changes in a comparison (hidden
+   * otherwise), and its counters, layout switch, previous / next and change list act on the controller
+   */
+  controller?: Controller
 }
 
 export interface ChangesBarEvents {
@@ -136,6 +143,40 @@ class ChangesBarPart implements ChangesBar {
     this.root.addEventListener('keydown', this.onKey)
     this.root.addEventListener('pointerdown', this.onDown)
     this.root.addEventListener('dblclick', this.onDbl)
+    if (o.controller) this.connect(implOf(o.controller), host)
+  }
+
+  private offCtl: (() => void)[] = []
+  private standalone: HTMLElement | undefined
+
+  /** connected: drawn from the controller's state, hidden while it has no entry's changes to show */
+  private connect(ctl: ControllerImpl, host: HTMLElement) {
+    if (!host.closest('.av-root')) {
+      this.standalone = host
+      host.classList.add('av-root', 'av-changes-root')
+      host.dataset.theme = ctl.appliedTheme
+    }
+    const draw = () => {
+      const d = barData(ctl)
+      this.root.hidden = !d
+      if (d) this.update(d)
+    }
+    this.offCtl.push(
+      wireBar(this, ctl),
+      ctl.on('load', draw),
+      ctl.on('unload', draw),
+      ctl.on('navigate', draw),
+      ctl.on('filters', draw),
+      ctl.on('layout', draw),
+      ctl.on('changes', draw),
+      ctl.on('position', (p) => {
+        if (!this.root.hidden) this.setPosition(p ?? { position: 0, total: 0 })
+      }),
+      ctl.on('theme', (t) => {
+        if (this.standalone) this.standalone.dataset.theme = t.applied
+      }),
+    )
+    draw()
   }
 
   private emit<E extends keyof ChangesBarEvents>(e: E, v: ChangesBarEvents[E]) {
@@ -402,6 +443,12 @@ class ChangesBarPart implements ChangesBar {
     this.list?.destroy()
     this.list = undefined
     this.listeners.clear()
+    for (const f of this.offCtl) f()
+    this.offCtl = []
+    if (this.standalone) {
+      this.standalone.classList.remove('av-root', 'av-changes-root')
+      delete this.standalone.dataset.theme
+    }
     this.root.removeEventListener('click', this.onClick)
     this.root.removeEventListener('keydown', this.onKey)
     this.root.removeEventListener('pointerdown', this.onDown)
@@ -416,7 +463,45 @@ const rowsText = (h: number) => `${Math.round(h / CHANGE_ROW)} rows`
 const posText = (p: { position: number; total: number }) =>
   `${p.position ? p.position.toLocaleString() : '–'} / ${p.total.toLocaleString()}`
 
-/** a changes bar in `host`: fed with `update(data)`, its events say what the reader asked for */
+/**
+ * @internal the bar's data from a controller: the open entry's changes in a comparison (undefined: no bar, not the
+ * changes or no entry)
+ */
+export function barData(ctl: ControllerImpl): ChangesBarData | undefined {
+  const id = ctl.entry
+  const s = ctl.mode === 'diff' && id !== undefined ? ctl.loaded?.summary?.entries.get(id) : undefined
+  if (!s) return undefined
+  return {
+    status: s.status,
+    // each change once, as the list has it (a change seen at several usages counts once)
+    counts: distinctOf(s),
+    groups: ctl.groupsOf(id),
+    filters: [...ctl.filters],
+    layout: ctl.layout,
+    position: ctl.change ?? { position: 0, total: 0 },
+  }
+}
+
+/** @internal what the reader asks for in the bar goes to the controller; returns the unwiring */
+export function wireBar(bar: ChangesBar, ctl: ControllerImpl): () => void {
+  const offs = [
+    // a change of the list: its line (the usage the list stepped to)
+    bar.on('reveal', (r) => {
+      if (ctl.entry) void ctl.revealChange(ctl.entry, r.group, { usage: r.usage })
+    }),
+    bar.on('filters', (f) => ctl.setFilters(f.types)),
+    bar.on('layout', (l) => ctl.setLayout(l.layout)),
+    bar.on('step', (st) => void ctl.nextChange(st.dir)),
+  ]
+  return () => {
+    for (const f of offs) f()
+  }
+}
+
+/**
+ * A changes bar in `host`: fed with `update(data)`, its events say what the reader asked for. With a controller it is
+ * fed by the controller and acts on it.
+ */
 export function createChangesBar(host: HTMLElement, options: ChangesBarOptions = {}): ChangesBar {
   return new ChangesBarPart(host, options)
 }
