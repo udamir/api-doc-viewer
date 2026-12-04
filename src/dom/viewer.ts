@@ -351,7 +351,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     filters: DIFF_TYPES.filter((t) => st.filters.has(t)),
     hideUnchanged: st.hideUnchanged,
     theme: st.theme,
-    scroll: scrollOptions(st.scroll, 'preview', readStyle().scroll).mode,
+    scroll: scrollOptions(st.scroll, 'preview', readStyle()).mode,
     appliedTheme: themeOf(c),
   })
   const changed = () => emit('state', stateOf())

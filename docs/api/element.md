@@ -34,12 +34,15 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `hide-unchanged` | both | `false`: unchanged lines shown |
 | `keys` | viewer | `false`: the viewer's keys off |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
+| `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
+| `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
+| `scroll-zoom-controls` | both | `false`: no zoom controls on the preview (buttons on hover, Ctrl / Alt / ⌘ + wheel, `+` `−` `0`); default on |
 | `height` | embed | `auto` (default): as tall as the lines up to `max-height`; `fill`: fills the element (give it a height) |
 | `max-height` | embed | the largest height with `height="auto"`: px (`max-height="400"`) or a CSS length (`60vh`, `30rem`; default `80vh`) |
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page |
 
-Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

@@ -63,8 +63,8 @@ function monitor() {
     }
   }
   /**
-   * The preview scrollbar of the pane: every 8 px of its rows in the track (rows of 2 px from its top, as VS Code's
-   * minimap: min(rows × 2 − its own scroll, the track)) must be covered by a chunk canvas that is drawn (a chunk canvas
+   * The preview scrollbar of the pane: every 8 px of its rows in the track (rows at the preview's scale from its top,
+   * as VS Code's minimap: min(rows × scale − its own scroll, the track)) must be covered by a chunk canvas that is drawn (a chunk canvas
    * gets its size when it is first drawn) in every frame; a frame with an uncovered band is a blank (or blinking) preview
    */
   function previewCheck(pane) {
@@ -206,7 +206,7 @@ const bars = (page) =>
         const vp = m.parentElement.querySelector(':scope > .lb-vp')
         const a = m.getBoundingClientRect()
         const v = vp?.getBoundingClientRect()
-        // the preview, as VS Code's minimap: its rows at 2 px from the top of the track, drawn over min(rows × 2, track)
+        // the preview, as VS Code's minimap: its rows at its scale from the top of the track, drawn over min(rows × scale, track)
         // (a short entry leaves the rest empty); the box over the rows in view, at their scale, inside what is drawn
         const g = vp?.__scroller?.minimap?.geometry
         let drawn = a.height
@@ -358,9 +358,22 @@ async function exercise(page, sel, out, columns = false) {
     out.columnBad = res.colBad
     if (res.colBad) out.columnWorst = res.colAt
   }
+  // the preview's auto zoom: the entry fills the track (min(6 px per line, track ÷ lines)): a short entry zoomed in to
+  // at most 6 px per line, a long one (huge-op-100k) fitted whole, nothing scrolled in the bar
+  out.zoom = await page.evaluate((sel) => {
+    const pane = document.querySelector(sel)
+    const m = pane?.querySelector('.lb-vp')?.__scroller?.minimap
+    const g = m?.geometry
+    if (!m || m.mode !== 'preview' || !g) return undefined
+    // the pane's own bar (a nested scroller, an examples column, comes first in the DOM)
+    const track = m.el.getBoundingClientRect().height
+    const want = Math.min(6, track / Math.max(1, g.rows))
+    return { zoom: m.zoom, scale: +g.scale.toPrecision(4), rows: g.rows, track: Math.round(track), content: Math.round(g.content), fills: m.zoom !== 'auto' || (Math.abs(g.scale - want) <= want * 0.025 && g.scroll === 0) }
+  }, sel)
+  if (out.zoom && !out.zoom.fills) out.zoomBad = true
   out.previewBlankFrames = res.mmBlank
   if (res.mmBlank) out.previewWorst = `${res.mmWorst}px in ${res.mmAt}`
-  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!columns || res.col > 0)
+  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!columns || res.col > 0) && !out.zoomBad
 }
 
 async function demoScenario(browser, base, s) {

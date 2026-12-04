@@ -1,7 +1,7 @@
 // The shells and components on a live session in a story: the layout axes of the main shell, the embed by pointer,
 // the standalone sidebar and examples block. One session at a time (a story switch destroys the one before, its
 // worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
-import { createEmbed, createExamples, createSession, createSidebar, createViewer, type Session, type SidebarFilter } from '../../src'
+import { createEmbed, createExamples, createSession, createSidebar, createViewer, type ScrollOption, type Session, type SidebarFilter } from '../../src'
 import type { Mode } from '../../src/session/session'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
@@ -59,8 +59,8 @@ export interface LayoutStory {
   examples: 'style' | 'inline' | 'panel'
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
-  /** the panes' scrollbar (default: the viewer's, 'preview') */
-  scroll?: 'preview' | 'standard'
+  /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
+  scroll?: ScrollOption
   /** a layout or theme of its own instead of the toolbar's */
   layout?: 'side-by-side' | 'inline'
   theme?: 'light' | 'dark'
@@ -138,8 +138,8 @@ export interface EmbedStory {
   /** 'auto' (the embed's default): in the page's flow, as tall as its lines up to `maxHeight`; 'fill': a 640 px host */
   height?: 'auto' | 'fill'
   maxHeight?: number | string
-  /** the scrollbar (default: the embed's, 'standard') */
-  scroll?: 'preview' | 'standard'
+  /** the scrollbar (default: the embed's, 'standard'): a mode, or a mode with its zoom and width */
+  scroll?: ScrollOption
 }
 
 /** the embed of one pointer: lines only */

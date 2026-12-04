@@ -542,12 +542,23 @@
 .lb-mm-pv{position:absolute;top:0;bottom:0;left:0;right:0;overflow:hidden;pointer-events:none}
 .lb-mm-ps{position:absolute;top:0;left:0;right:0}
 .lb-mm-pc{position:absolute;left:0;display:block}
-.lb-mm-preview .lb-mm-th{right:0;background:var(--mm-box,rgb(127 127 127 / .16));box-shadow:inset 0 0 0 1px var(--mm-box-border,rgb(127 127 127 / .3));transition:background-color .12s}
+.lb-mm-preview .lb-mm-th{right:0;background:var(--mm-box,rgb(127 127 127 / .16));box-shadow:inset 0 0 0 1px var(--mm-box-border,rgb(127 127 127 / .55));transition:background-color .12s}
 .lb-mm-preview:hover .lb-mm-th,.lb-mm-preview.lb-mm-drag .lb-mm-th{background:var(--mm-box-active,rgb(127 127 127 / .26))}
+/* the preview's zoom controls: over the bar's foot while the pointer is over the bar (Auto, Fit, 2px; −, the scale, +) */
+.lb-mm-zc{position:absolute;left:2px;right:2px;bottom:2px;display:none;flex-direction:column;gap:1px;padding:1px;box-sizing:border-box;background:var(--mm-zoom-bg,var(--bg,#fff));border:1px solid var(--mm-zoom-border,var(--border,#dfe3ea));border-radius:5px;font:600 9.5px/1 system-ui,sans-serif;color:var(--muted,#5b6577)}
+@media (hover:hover){.lb-mm-preview:hover .lb-mm-zc{display:flex}}
+.lb-mm-preview.lb-mm-drag .lb-mm-zc{display:none}
+.lb-mm-zr{display:flex;align-items:center;gap:1px}
+.lb-mm-zb{flex:1 1 auto;min-width:0;margin:0;padding:3px 2px;border:0;border-radius:3px;background:transparent;color:var(--text,#1f2430);font:inherit;cursor:pointer;white-space:nowrap}
+.lb-mm-zb:hover{background:var(--sunken,#eef0f4)}
+.lb-mm-zb.lb-mm-zon{background:var(--accent-soft,rgb(47 111 224 / .14));color:var(--accent,#2f6fe0)}
+.lb-mm-zr .lb-mm-zb:first-child,.lb-mm-zr .lb-mm-zb:last-child{flex:none;width:18px}
+.lb-mm-zr:first-child .lb-mm-zb{flex:1 1 0;width:auto}
+.lb-mm-zl{flex:1 1 auto;min-width:0;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-sc-auto{flex:none;height:auto}
 .lb-sc-static>.lb-mm,.lb-sc-list>.lb-mm{width:8px}
 @media (prefers-reduced-motion:reduce){.lb-mm-standard .lb-mm-th,.lb-mm-preview .lb-mm-th{transition:none}}
-@media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}}
+@media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}.lb-mm-zc{background:Canvas;border-color:CanvasText;color:CanvasText}.lb-mm-zb{color:ButtonText;background:ButtonFace}.lb-mm-zb.lb-mm-zon{color:HighlightText;background:Highlight}}
 /* a view that fills its host ('fill') or is as tall as its lines up to a maximum ('auto'): the lines' scroller, and
    the examples panel's column beside it (as tall as the lines) */
 .lb-fill{display:flex;height:100%;min-height:0;min-width:0}

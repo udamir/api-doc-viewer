@@ -1,6 +1,7 @@
 // The two renderings of a pane's scrollbar (`scroll`): 'preview' (a miniature of the lines) and 'standard' (a thin bar
 // with ticks). Switching between them, the preview's geometry (line → row, the miniature scrolling itself, the box),
-// sampling of huge entries, side-by-side columns, a stack's rows, ARIA in both modes, and the track spanning the pane.
+// side-by-side columns, a stack's rows, ARIA in both modes, and the track spanning the pane. The preview's zoom (auto,
+// fit, a fixed scale, aggregation, the controls): preview-zoom.test.ts.
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
@@ -11,17 +12,15 @@ import { emptyMarks, scrollOptions } from '../../../src/lines/minimap'
 import {
   BG,
   C,
+  GAP,
   geometry,
+  GUTTER,
   K,
-  MAX_ROWS,
+  MAX_SCALE,
   paintRows,
-  type Palette,
   type PreviewRows,
   previewLine,
-  ROW,
   rowOf,
-  sample,
-  stride,
   yAtBar,
   yOf,
   yOfBox,
@@ -31,6 +30,10 @@ import { localSource } from '../../../src/lines/source'
 import { Projection } from '../../../src/lines/store/projection'
 import { LinesView } from '../../../src/lines/view'
 import { frames, host, LINE, VIEWPORT } from '../../helpers/geometry'
+import { palette, recorder } from '../../helpers/preview'
+
+/** px per row of a fixed 2 px zoom (VS Code's minimap) */
+const ROW = 2
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -50,6 +53,7 @@ function rows(n: number, h = 20): PreviewRows {
       out.bg0 = r % 7 === 3 ? BG.add : BG.none
       out.bg1 = 0
       out.sev = 0
+      out.inh = 0
       out.n = 0
     },
   }
@@ -149,8 +153,8 @@ describe('the track spans the pane', () => {
       const mm = v.root.querySelector<HTMLElement>('.lb-mm')!
       const th = mm.querySelector<HTMLElement>('.lb-mm-th')!
       expect(mm.classList.contains('lb-mm-none')).toBe(true)
-      // as VS Code's minimap: two rows of ROW px at the top, the box over them (the rest of the track is empty)
-      expect(th.style.height).toBe(mode === 'standard' ? VIEWPORT + 'px' : 2 * ROW + 'px')
+      // auto zoom: two rows zoomed in to MAX_SCALE px at the top, the box over them (the rest of the track is empty)
+      expect(th.style.height).toBe(mode === 'standard' ? VIEWPORT + 'px' : 2 * MAX_SCALE + 'px')
       expect(th.style.transform).toBe('translateY(0px)')
       v.destroy()
     }
@@ -159,7 +163,7 @@ describe('the track spans the pane', () => {
   it('preview of a short entry: rows at their fixed scale from the top, the box over the rows in view (VS Code)', () => {
     // 40 lines of 20 px = 800 px of content, a 300 px view: 80 px of rows at the top of a 600 px bar
     const src = rows(40)
-    const g = geometry(src, 100, 300, 500, 600)
+    const g = geometry(src, 100, 300, 500, 600, ROW)
     expect(g.content).toBe(40 * ROW)
     expect(g.scroll).toBe(0)
     // the rows in view: lines 5 to 20
@@ -205,91 +209,37 @@ describe('the preview box always shows the position', () => {
 describe('preview geometry', () => {
   it('maps a line to its row and back (fractions inside a line)', () => {
     const src = rows(1_000)
-    expect(rowOf(src, 1, 0)).toBe(0)
-    expect(rowOf(src, 1, 30)).toBeCloseTo(1.5)
-    expect(rowOf(src, 1, 20_000)).toBe(1_000)
-    expect(yOf(src, 1, 1.5)).toBeCloseTo(30)
-    for (const y of [0, 17, 4_321, 19_999]) expect(yOf(src, 1, rowOf(src, 1, y))).toBeCloseTo(y)
+    expect(rowOf(src, 0)).toBe(0)
+    expect(rowOf(src, 30)).toBeCloseTo(1.5)
+    expect(rowOf(src, 20_000)).toBe(1_000)
+    expect(yOf(src, 1.5)).toBeCloseTo(30)
+    for (const y of [0, 17, 4_321, 19_999]) expect(yOf(src, rowOf(src, y))).toBeCloseTo(y)
   })
 
-  it('more rows than the bar: rows of ROW px, the miniature scrolls itself and the box sits where a thumb would', () => {
+  it('more rows than the bar at a fixed zoom: the miniature scrolls itself and the box sits where a thumb would', () => {
     const src = rows(1_000)
     const total = 20_000
     const view = 600
     const max = total - view
-    const at0 = geometry(src, 0, view, max, 600)
+    const at0 = geometry(src, 0, view, max, 600, ROW)
     expect(at0.content).toBe(1_000 * ROW)
     expect(at0.scroll).toBe(0)
     expect(at0.boxTop).toBe(0)
     expect(at0.boxH).toBeCloseTo((view / 20) * ROW)
-    const end = geometry(src, max, view, max, 600)
+    const end = geometry(src, max, view, max, 600, ROW)
     expect(end.scroll).toBeCloseTo(1_000 * ROW - 600)
     expect(end.boxTop + end.boxH).toBeCloseTo(600)
-    const mid = geometry(src, max / 2, view, max, 600)
+    const mid = geometry(src, max / 2, view, max, 600, ROW)
     expect(mid.boxTop).toBeCloseTo((600 - mid.boxH) / 2)
     // the box covers the rows in view: row at its top = the line at y
-    expect((mid.scroll + mid.boxTop) / ROW).toBeCloseTo(rowOf(src, 1, max / 2))
+    expect((mid.scroll + mid.boxTop) / ROW).toBeCloseTo(rowOf(src, max / 2))
     // dragging the box maps over the free track like a scrollbar
     expect(yOfBox(src, mid, 0, max, 600)).toBe(0)
     expect(yOfBox(src, mid, 600 - mid.boxH, max, 600)).toBeCloseTo(max)
     // a click on a row: that row's line
-    expect(yAtBar(src, mid, 100)).toBeCloseTo(yOf(src, 1, (mid.scroll + 100) / ROW))
-  })
-
-  it('samples a huge entry: at most MAX_ROWS rows, each the strongest background of its lines', () => {
-    const n = 178_625
-    const k = stride(n)
-    expect(k).toBe(Math.ceil(n / MAX_ROWS))
-    const src = rows(n)
-    const g = geometry(src, 0, 600, n * 20 - 600, 600)
-    expect(g.rows).toBeLessThanOrEqual(MAX_ROWS)
-    expect(g.k).toBe(k)
-    const out = previewLine()
-    // lines 0..k-1 hold line 3 (added): the row is added; line 0 is a heading
-    sample(src, 0, k, out, previewLine())
-    expect(out.bg0).toBe(BG.add)
-    expect(out.kind).toBe(K.head)
-    // drawing a chunk of a sampled miniature reads k lines per row, tokens of the first only
-    let reads = 0
-    const counted: PreviewRows = {
-      ...src,
-      line: (r, o, t) => {
-        reads++
-        src.line(r, o, t)
-      },
-    }
-    paintRows(recorder(), counted, k, 0, 128, 75, 1, palette())
-    expect(reads).toBe(128 * k)
+    expect(yAtBar(src, mid, 100)).toBeCloseTo(yOf(src, (mid.scroll + 100) / ROW))
   })
 })
-
-/** a canvas context that records the rectangles drawn and their colours */
-function recorder() {
-  const rects: { x: number; y: number; w: number; h: number; style: string }[] = []
-  return {
-    rects,
-    fillStyle: '' as string | CanvasGradient | CanvasPattern,
-    globalAlpha: 1,
-    fillRect(x: number, y: number, w: number, h: number) {
-      rects.push({ x, y, w, h, style: String(this.fillStyle) })
-    },
-    clearRect() {},
-  }
-}
-function palette(): Palette {
-  return {
-    tokens: Array.from({ length: 10 }, (_, i): [string, number] => ['t' + (i + 1), 1]),
-    bg: [
-      ['add', 1],
-      ['remove', 1],
-      ['change', 1],
-      ['missing', 1],
-    ],
-    band: ['band', 1],
-    bar: ['bar', 1],
-    sev: Array.from({ length: 6 }, (_, i): [string, number] => ['sev' + (i + 1), 1]),
-  }
-}
 
 describe('preview rows from the projection', () => {
   const proj = (view: 'side-by-side' | 'inline' | 'docs') => {
@@ -328,12 +278,16 @@ describe('preview rows from the projection', () => {
       at: (y) => p.lineAt(y),
       line: (r, out, t) => p.previewLine(r, out, t),
     }
-    paintRows(ctx, rowsOf, 1, 0, p.count, 75, 1, palette())
+    paintRows(ctx, rowsOf, 0, p.count, 75, 1, palette(), ROW)
     const row = at(p, 'added')
+    // the after column starts right of the gutter, its first half and the gap
+    const middle = GUTTER + 1 + (75 - GUTTER - 1 - GAP) / 2
     const tokens = ctx.rects.filter((r) => r.y === row * ROW && r.style.startsWith('t'))
     expect(tokens.length).toBeGreaterThan(0)
-    for (const r of tokens) expect(r.x).toBeGreaterThan(75 / 2)
-    expect(ctx.rects.some((r) => r.y === row * ROW && r.style === 'add' && r.x > 75 / 2)).toBe(true)
+    for (const r of tokens) expect(r.x).toBeGreaterThan(middle)
+    expect(ctx.rects.some((r) => r.y === row * ROW && r.style === 'add' && r.x > middle)).toBe(true)
+    // the gutter marks the change in its severity's colour
+    expect(ctx.rects.some((r) => r.y === row * ROW && r.x === 0 && r.w === GUTTER && r.style.startsWith('sev'))).toBe(true)
   })
 
   it('inline: one column, each change its own background; documentation: none', () => {

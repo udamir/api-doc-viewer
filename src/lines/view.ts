@@ -242,7 +242,7 @@ export class LinesView {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style.scroll)
+    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style)
   }
 
   /**

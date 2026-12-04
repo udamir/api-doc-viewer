@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Features
+
+- **Zoomable preview scrollbar.** The preview now zooms: by default (`zoom: 'auto'`) a short entry is drawn at up to 6 px per line to fill the bar and a long one is fitted whole, its lines aggregated so each pixel row shows the most severe change under it, and a severity gutter marks every change at any scale. Choose a fixed scale (`zoom: 2` for VS Code's minimap, up to 6) or `'fit'`, set the width (`width`), and zoom on the bar with its hover buttons (Auto, Fit, 2px, −, +), Ctrl / Alt / ⌘ + wheel or `+` `−` `0` (`zoomControls: false` turns them off). Also as the element's `scroll-zoom`, `scroll-width` and `scroll-zoom-controls` attributes and the page-wide style's `scrollZoom` and `scrollWidth`.
+
 ## 0.1.0
 
 First release: a light, framework-free viewer for API documents and the changes between two versions of one.
