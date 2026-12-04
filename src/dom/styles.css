@@ -8,8 +8,8 @@
   --av-row-h: 24px;
   --av-indent: 16px;
   --av-bg: #ffffff;
-  --av-bg-subtle: #f7f8fa;
-  --av-bg-sunken: #eef0f4;
+  --av-bg-subtle: #f6f7f9;
+  --av-bg-sunken: #eceef3;
   --av-panel: #ffffff;
   --av-border: #e2e5eb;
   --av-border-strong: #c9ced8;
@@ -49,10 +49,10 @@
   color-scheme: light;
 }
 .av-root[data-theme="dark"] {
-  --av-bg: #14171d;
-  --av-bg-subtle: #191d24;
-  --av-bg-sunken: #20252e;
-  --av-panel: #191d24;
+  --av-bg: #12151b;
+  --av-bg-subtle: #171b22;
+  --av-bg-sunken: #1f242d;
+  --av-panel: #171b22;
   --av-border: #2a303b;
   --av-border-strong: #3a4250;
   --av-text: #e3e7ee;
