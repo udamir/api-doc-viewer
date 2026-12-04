@@ -645,7 +645,9 @@ export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
 /**
  * The examples of a body: the single `example`, then every named example (its title, description, value and how it is
  * sent); objects as one-line JSON that Show pretty indents. A body that documents none gets one generated from its
- * schema (documentation only, never in changes). Every line is an example line, so the viewer can move them out.
+ * schema (documentation only, never in changes), unless `generate` is false: a body with several media types where
+ * another one has an example of the document (that one is the body's example; no generated one beside it). Every
+ * line is an example line, so the viewer can move them out.
  */
 export function exampleLines(
   c: Ctx,
@@ -654,6 +656,7 @@ export function exampleLines(
   inh: Whole | undefined,
   schema?: TNode,
   direction?: 'request' | 'response',
+  generate = true,
 ): Line[] {
   const out: Line[] = []
   push(
@@ -737,7 +740,7 @@ export function exampleLines(
       ),
     )
   }
-  if (!out.length && !c.diff && schema) {
+  if (!out.length && !c.diff && schema && generate) {
     const v = generatedSample(c, schema, direction)
     if (v !== undefined)
       out.push({
@@ -748,6 +751,13 @@ export function exampleLines(
       })
   }
   return examples(out)
+}
+
+/** whether a media type (or a parameter) has an example of the document: `example`, or at least one of `examples` */
+export function documentsExample(c: Ctx, base: Pointer, side: Side = 'after'): boolean {
+  if (at(c, join(base, 'example'), side) !== undefined) return true
+  const named = at(c, join(base, 'examples'), side)
+  return isObject(named) && keysOf(named).length > 0
 }
 
 /** mark lines as example lines (the viewer can show them inline or in a side panel) */
@@ -872,9 +882,11 @@ export function mediaChoice(c: Ctx, media: TNode[], depth: number, inh: Whole | 
           choices.findIndex((o) => o.mark !== 'remove'),
         )
   choices[sel]!.selected = true
+  // the body has an example of the document (in one of its media types): none is generated for the others
+  const generate = !media.some((m) => documentsExample(c, mediaBase(m)))
   const lines = media.map((m, i) => {
     const mInh = inh ?? sectionInh(m.row) ?? (choices[i]!.mark as Whole | undefined)
-    return [...exampleLines(c, mediaBase(m), depth, mInh, m), ...bodyLines(c, m, depth, mInh)]
+    return [...exampleLines(c, mediaBase(m), depth, mInh, m, undefined, generate), ...bodyLines(c, m, depth, mInh)]
   })
   return withOptions({ kind: 'choices', depth, change: inh ? { action: inh } : { action: 'same' }, tokens: [], choices }, lines)
 }
