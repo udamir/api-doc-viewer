@@ -98,6 +98,8 @@ export type ScrollTarget = number | string | { px: number }
 
 /** px drawn beyond the view above and below; the window is drawn again when the view leaves its inner half */
 const MARGIN = 400
+/** how long a revealed line is highlighted, ms (lines.css `.lb-flash` fades over as long) */
+const FLASH_MS = 1200
 
 /** the lines a view draws: lines, or a source of streams */
 export type LinesInput = Line[] | LinesSource
@@ -157,6 +159,8 @@ export class LinesView {
   private full = true
   /** visible position of the line the last change navigation stopped at */
   private cursor = -1
+  /** the line flashed (revealed, stepped to) and when its flash started: a line drawn again keeps flashing */
+  private flashing: { key: string; at: number; timer: ReturnType<typeof setTimeout> } | undefined
   /** the examples panel's items, when the style puts examples in a panel */
   private exItems: ExampleItem[] | undefined
   /** the panel's response picked by the reader while the responses are listed (a switch: the lines' chosen one) */
@@ -830,6 +834,8 @@ export class LinesView {
       pn.classList.toggle('lb-win-mid', from > 0)
       pn.classList.toggle('lb-win-more', to < this.proj!.count)
     }
+    // a line drawn again while it flashes goes on flashing
+    if (this.flashing) for (const el of fresh) if ((el as HTMLElement).dataset.k === this.flashing.key) this.flashOn(el as HTMLElement)
     // heights measured: the markers move by as much, drawn again when the scrolling stops (the content's height)
     this.measure(fresh)
     this.measureChrome()
@@ -1118,13 +1124,38 @@ export class LinesView {
     this.flash(k)
   }
 
+  /**
+   * Highlight a line for a moment: an outline and a tint drawn over the line (its `::after`, above the cells and their
+   * added / removed / changed backgrounds, not taking pointer events), fading out (lines.css `.lb-flash`).
+   */
   private flash(k: number) {
     const p = this.proj!
-    const el = this.root.querySelector<HTMLElement>(`.lb-pane > [data-k="${CSS.escape(p.keyOf(p.visible[k]!))}"]`)
-    el?.animate?.([{ boxShadow: 'inset 0 0 0 2px var(--accent)' }, { boxShadow: 'inset 0 0 0 2px transparent' }], {
-      duration: 1200,
-      easing: 'ease-out',
-    })
+    const key = p.keyOf(p.visible[k]!)
+    this.unflash()
+    this.flashing = { key, at: performance.now(), timer: setTimeout(() => this.unflash(), FLASH_MS) }
+    const el = this.root.querySelector<HTMLElement>(`.lb-pane > [data-k="${CSS.escape(key)}"]`)
+    if (el) this.flashOn(el)
+  }
+
+  private flashOn(el: HTMLElement) {
+    const f = this.flashing!
+    // drawn again mid-flash: the fade goes on where it was
+    const t = Math.round(performance.now() - f.at)
+    if (t > 0) el.style.setProperty('--lb-flash-delay', `${-t}ms`)
+    el.classList.remove('lb-flash')
+    void el.offsetWidth
+    el.classList.add('lb-flash')
+  }
+
+  private unflash() {
+    const f = this.flashing
+    if (!f) return
+    clearTimeout(f.timer)
+    this.flashing = undefined
+    for (const el of this.root.querySelectorAll<HTMLElement>('.lb-pane > .lb-flash')) {
+      el.classList.remove('lb-flash')
+      el.style.removeProperty('--lb-flash-delay')
+    }
   }
 
   /** the lines that start a change (the first of a run inside an added or removed parent) */
@@ -1202,6 +1233,7 @@ export class LinesView {
   }
 
   destroy() {
+    this.unflash()
     this.respListeners.clear()
     this.destroyed = true
     this.offStyle()

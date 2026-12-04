@@ -91,6 +91,11 @@
 .lb-r .lb-g{z-index:3}
 .lb-r:hover .lb-g{z-index:70}
 .lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after{z-index:71}
+/* a line revealed or stepped to: an outline and a tint over the line, above the cells and their added / removed / changed backgrounds (and the gutter), fading out */
+.lb-flash{position:relative}
+.lb-flash::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);animation:lb-flash 1.2s ease-out var(--lb-flash-delay,0ms) both}
+@keyframes lb-flash{0%{opacity:1}45%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.lb-flash::after{animation:none}}
 /* required as inline text */
 .lb-tk-reqi{font-size:12px;font-weight:500;color:var(--rem-fg);white-space:nowrap}
 /* labels take their own width; wrapped values hang under the first value */

@@ -120,6 +120,25 @@ describe('revealChange', () => {
     await until(() => lonShown(el))
   })
 
+  it('the line shown is flashed over its own background: an overlay above the cells that takes no pointer events', async () => {
+    const { el, v, s } = await viewer()
+    const lon = (await s.changes(['POST /orders'])).get('POST /orders')!.find((g) => g.description.includes('lon'))!
+    expect(await v.revealChange('POST /orders', lon)).toBe(true)
+    await until(() => lonShown(el))
+    const line = () => drawn(el).find((x) => lineText(x).includes('lonnumber'))!
+    await until(() => line().classList.contains('lb-flash'))
+    // one line at a time
+    expect(el.querySelectorAll('.lb-pane > .lb-flash')).toHaveLength(1)
+    // the overlay: drawn over the changed cells' background (and the gutter), never catching a click
+    const css = fs.readFileSync(path.join(process.cwd(), 'src/lines/lines.css'), 'utf8')
+    const rule = /\.lb-flash::after\{([^}]*)\}/.exec(css)![1]!
+    expect(rule).toContain('pointer-events:none')
+    expect(rule).toContain('position:absolute')
+    expect(Number(/z-index:(\d+)/.exec(rule)![1])).toBeGreaterThan(Number(/\.lb-r \.lb-g\{z-index:(\d+)\}/.exec(css)![1]))
+    // and gone after a moment
+    await until(() => !el.querySelector('.lb-pane > .lb-flash'), 3000)
+  })
+
   it('a change inside a part not laid out: the part opens first (a GraphQL enum used by a field)', async () => {
     // the e2e spec read by path (happy-dom's URL is not the one node:fs takes)
     const dir = path.join(process.cwd(), 'test/e2e/specs/graphql/2021-10/before-after')

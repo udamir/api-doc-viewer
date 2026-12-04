@@ -18,7 +18,7 @@
    */
   const THROUGH = '.sb-canvas, .sb-comp'
   /** style properties that depend on measured or estimated heights and on scroll positions (spacers, virtual lists) */
-  const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width'])
+  const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width', '--lb-flash-delay'])
   /** the one line per element: a line row of a pane, a section bar, a column header, a row of the overview's table */
   const ROW = '.lb-pane > *, .av-stk-h, .av-o-entry, .av-o-group, .av-ovt-row'
   const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected']
@@ -123,7 +123,8 @@
    * differ between machines and as lines get measured), so they are left out; the minimap is written as what it is.
    */
   const VOLATILE_ATTR = new Set(['data-top', 'data-end', 'aria-valuenow', 'aria-valuemax', 'aria-controls'])
-  const VOLATILE_CLASS = new Set(['lb-mm-none', 'lb-mm-drag', 'lb-win-mid', 'lb-win-more'])
+  // lb-flash: a revealed line's highlight for a moment (whether a snapshot sees it is a matter of timing)
+  const VOLATILE_CLASS = new Set(['lb-mm-none', 'lb-mm-drag', 'lb-win-mid', 'lb-win-more', 'lb-flash'])
   /**
    * The scrollbar is written as what it is, on one line: its mode ('standard', 'preview') and role. Its inside (a canvas of
    * ticks, a thumb or box, the preview's chunk canvases attached as the miniature scrolls) is drawn after the frames and
