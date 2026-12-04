@@ -714,6 +714,8 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
   vis.forEach((x, i) => {
     if (shown[i]) out.push({ x, i })
   })
+  // the block (its parent's index) each frame stands for, until the frame edges are set
+  const frameAnc = new Map<Frame, number>()
   const views: LineView[] = out.map(({ x, i }, n) => {
     const change: Change = view === 'docs' ? { action: 'same' } : x.line.change
     // a cycle whose fields are not laid out yet: closed, and opening it asks for its fields
@@ -741,7 +743,7 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
       if (isParent[p] && !capHost[p] && !(p === parentOf[i] && x.role === 'detail')) ancestors.unshift(p)
     const frames = (side: 'before' | 'after' | 'both'): Frame[] =>
       ancestors
-        .map((a, k): Frame => {
+        .map((a, k): Frame & { anc: number } => {
           const pa = vis[a]!.line.change.action
           const d = vis[a]!.role === 'caption' ? vis[a]!.depth - 1 : vis[a]!.depth
           // a block inside the operation block moves left with its lines
@@ -752,9 +754,14 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
             last: false,
             deep: k >= 4,
             ...(view !== 'docs' && (pa === 'add' || pa === 'remove') ? { action: pa } : {}),
+            anc: a,
           }
         })
         .filter((f) => (side === 'before' ? f.action !== 'add' : side === 'after' ? f.action !== 'remove' : true))
+        .map(({ anc, ...f }) => {
+          frameAnc.set(f, anc)
+          return f
+        })
     // a node's own detail lines start where the node's name does, not one level in
     const owner = parentOf[i]! >= 0 ? vis[parentOf[i]!]! : undefined
     const alignDetail =
@@ -824,6 +831,8 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
   const cellsCount = views[0]?.cells.length ?? 1
   for (let c = 0; c < cellsCount; c++) {
     const lefts = views.map((v) => new Set((v.role === 'section' ? [] : (v.cells[c]?.frames ?? [])).map((f) => f.left)))
+    // the block each frame of a line stands for (a missing line has none)
+    const ancs: number[][] = views.map((v) => (v.cells[c]?.frames ?? []).map((f) => frameAnc.get(f)!))
     views.forEach((v, i) => {
       const cell = v.cells[c]
       if (!cell) return
@@ -832,6 +841,13 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
         first: !(i > 0 && lefts[i - 1]!.has(f.left)),
         last: !(i < views.length - 1 && lefts[i + 1]!.has(f.left)),
       }))
+    })
+    // tree style: a block's last direct child on this side, over all its lines shown (not only the run of its frame a
+    // line missing on the side cuts: a field after that line is still a following sibling)
+    const lastOf = new Map<number, number>()
+    views.forEach((v, k) => {
+      const a = ancs[k]!
+      if (a.length && (v.role === 'field' || v.role === 'fold')) lastOf.set(a[a.length - 1]!, k)
     })
     // tree style: which lines of a block are its direct children, the last of them, and the lines below it
     const innermost = (v: LineView) => {
@@ -844,11 +860,12 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
         if (!f.first) continue
         let end = i
         while (end < views.length - 1 && (views[end]!.cells[c]?.frames ?? []).some((g) => g.left === f.left && !g.last)) end++
-        let lastChild = -1
-        for (let k = i; k <= end; k++) if (directChild(views[k]!, f.left)) lastChild = k
         for (let k = i; k <= end; k++) {
-          const g = views[k]!.cells[c]?.frames.find((h) => h.left === f.left)
-          if (!g) continue
+          const fr = views[k]!.cells[c]?.frames ?? []
+          const at = fr.findIndex((h) => h.left === f.left)
+          if (at < 0) continue
+          const g = fr[at]!
+          const lastChild = lastOf.get(ancs[k]![at]!) ?? -1
           g.elbow = directChild(views[k]!, f.left)
           g.end = k === lastChild
           g.after = lastChild >= 0 && k > lastChild
