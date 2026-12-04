@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vite-plus/test'
 import type { EntryRef } from '../../../src/core/types'
 import { EntryStack, type StackItem } from '../../../src/dom/stack'
 import { parseLines } from '../../helpers/dsl'
-import { frames, host } from '../../helpers/geometry'
+import { BAR, frames, host } from '../../helpers/geometry'
 
 const entry = (i: number): EntryRef => ({
   id: 'op' + i,
@@ -198,5 +198,28 @@ describe('the stack’s maxWidth', () => {
     expect(own).toMatch(/max-width:\s*var\(--av-stack-max,\s*none\)/)
     expect(own).toMatch(/margin:\s*0 auto/)
     for (const m of rules.filter((r) => r[1]!.trim() !== '.av-stack-list')) expect(m[2]).not.toMatch(/max-width/)
+  })
+
+  it('bars drawn before the stack is in the page are measured once it is: none overlaps the next (a group heading)', async () => {
+    // a story (or a page) builds the stack in a detached element and inserts it afterwards: the first draw cannot
+    // measure, and the bars must not keep their estimated height (50 px; these measure 40) once they can
+    const detached = document.createElement('div')
+    const stack = new EntryStack(detached, {
+      items: items(8).map((it, i) => (i === 0 || i === 3 ? { ...it, heading: 'Group ' + i } : it)),
+      load: async (e) => lines(Number(e.id.slice(2))),
+      lines: () => ({ view: 'docs' }),
+      height: 'auto',
+      maxHeight: 'none',
+    })
+    host().append(detached)
+    stack.scroller.invalidate()
+    await frames()
+    const ys = [...detached.querySelectorAll<HTMLElement>('.av-stk-w')].map((w) =>
+      parseFloat(/translateY\(([-\d.]+)px\)/.exec(w.style.transform)![1]!),
+    )
+    expect(ys.length).toBe(8)
+    // each bar starts where the one before it ends (BAR px, the helper's height of a bar)
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBe(BAR)
+    stack.destroy()
   })
 })

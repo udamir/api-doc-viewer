@@ -190,6 +190,8 @@ export class EntryStack {
   /** narrower than EX_MIN_WIDTH: the examples stay in the lines */
   private narrow = false
   private ro: ResizeObserver | undefined
+  /** the list's width as last observed (0: hidden, or not observed yet) */
+  private width = -1
 
   constructor(
     host: HTMLElement,
@@ -353,7 +355,10 @@ export class EntryStack {
           if (k === as && inLines) aLocal = local
         }
         if (this.dirty.has(k) || (v && !g) || (!v && g)) {
-          this.dirty.delete(k)
+          // a slot drawn while the stack is out of the page has no size yet: it stays dirty and is measured by the
+          // first draw that can (otherwise it would keep BAR, and a taller bar, one with a group heading, would be
+          // overlapped by the next)
+          if (this.measurable(el)) this.dirty.delete(k)
           changed = this.measureSlot(k, el, v) || changed
           if (v && !g) {
             const g2 = this.geom.get(k)
@@ -413,9 +418,14 @@ export class EntryStack {
     this.drawn = [a, b]
   }
 
+  /** whether an element can be measured: in the page (a hidden stack is measured again when it shows: `resized`) */
+  private measurable(el: HTMLElement): boolean {
+    return el.isConnected
+  }
+
   /** a slot's height measured: its element's, or an open entry's bar and frame around its lines (true: it changed) */
   private measureSlot(k: number, el: HTMLElement, v: LinesView | undefined): boolean {
-    if (!el.isConnected || (v && !v.root.isConnected)) return false
+    if (!this.measurable(el) || (v && !v.root.isConnected)) return false
     const r = el.getBoundingClientRect()
     if (v) {
       const vr = v.root.getBoundingClientRect()
@@ -450,6 +460,14 @@ export class EntryStack {
 
   /** the stack's width changed: below the minimum the examples go back into the lines */
   private resized(w: number) {
+    // shown after being hidden (no box: its slots were measured 0 high): every slot drawn is measured again
+    if (w > 0 && this.width === 0) {
+      const [a, b] = this.drawn
+      for (let k = a; k < b; k++) this.dirty.add(k)
+      this.geom.clear()
+      this.shifted()
+    }
+    this.width = w
     const n = this.isNarrow(w)
     if (n === this.narrow) return
     this.narrow = n

@@ -54,6 +54,8 @@ const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
 const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
 const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
 const STK = (nth = 0) => ({ name: 'open a stacked entry', click: '.av-stk-h[aria-expanded="false"]', nth })
+// the stacked bars' placement (page.js overlaps()): each bar where the one before it ends
+const BARS = { name: 'bars in place', check: 'overlaps' }
 const ENTRY = (nth = 0) => ({ name: 'open an entry', click: '.av-o-entry', nth })
 // the sidebar's folders start closed in documentation (open in a comparison)
 const FOLDER = (nth = 0) => ({ name: 'open a folder', click: '.av-o-group[aria-expanded="false"]', nth })
@@ -116,6 +118,13 @@ export const SCENARIOS = [
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
   { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PRETTY(), PICK] },
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-documentation--entry-14', steps: [STK(0), STK(1), T(0)] },
+  // bars with a group heading are as tall as measured: none overlaps the next (the stack is built before it is in the
+  // page); again after a bar opens and closes
+  {
+    id: 'e2e-openapi-3-2-newsroom-kitchen-sink-documentation--entry-14',
+    name: 'bars in place',
+    steps: [BARS, STK(1), BARS, { name: 'close it', click: '.av-stk-h[aria-expanded="true"]', nth: 1 }, BARS],
+  },
   { id: 'e2e-graphql-2021-10-before-and-after-changes--entry-04', steps: [FOLD, T(0), PICK] },
   { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, PRETTY(), T(0)] },
   // examples: collapsed by default, Show pretty and Collapse (documentation, both comparison layouts), pretty by the

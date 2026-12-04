@@ -186,6 +186,11 @@ async function render(page, c) {
     if (SHOT) await shot(page, c, 0)
     for (const [i, st] of (c.steps ?? []).entries()) {
       out.push(`## step ${i + 1}: ${st.name}`)
+      // a check: what an in-page function reports (geometry the DOM snapshot leaves out), no action
+      if (st.check) {
+        out.push(...(await page.evaluate((n) => window.__ui[n](), st.check)))
+        continue
+      }
       const loc = page
         .locator(st.click ?? st.focus)
         .filter({ visible: true })

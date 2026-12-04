@@ -287,5 +287,23 @@
     return [...rows.values()]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames }
+  /**
+   * The stacked bars as placed: each one must start at or below the end of the one before it (a bar placed at a height
+   * that was never measured, one with a group heading, overlaps the next). Positions differ between machines: only the
+   * verdict and the overlapping bars are written.
+   */
+  function overlaps() {
+    const ws = [...document.querySelectorAll('.av-stk-w')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i))
+    const bad = []
+    for (let i = 1; i < ws.length; i++) {
+      const a = ws[i - 1].getBoundingClientRect()
+      const b = ws[i].getBoundingClientRect()
+      const name = (w) => w.querySelector('.av-stk-h')?.textContent.trim().slice(0, 60)
+      if (b.top < a.bottom - 0.5) bad.push(`! bar ${q(name(ws[i]))} overlaps ${q(name(ws[i - 1]))}`)
+      else if (b.top > a.bottom + 0.5) bad.push(`! gap above bar ${q(name(ws[i]))}`)
+    }
+    return [`-- stacked bars: ${ws.length}, ${bad.length ? bad.length + ' misplaced' : 'each where the one before it ends'}`, ...bad]
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps }
 })()
