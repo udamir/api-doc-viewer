@@ -81,20 +81,57 @@ DOM: `aside.av-outline` (as in the main viewer): `.av-sb-head` (`.av-sb-bar`: `.
 function createExamples(host: HTMLElement, options?: ExamplesOptions): ExamplesBlock
 ```
 
-An entry's examples — request and response bodies, message payloads and headers, generated from the schema where the document has none — with a picker over the places they belong to (`All`, `Request`, `200 OK · application/json`, …). In a comparison it shows both sides paired: added, removed, changed (before and after side by side) or unchanged.
+An entry's examples — request and response bodies, message payloads and headers, generated from the schema where the document has none (a body with an example of the document in any of its media types gets none generated) — in sections: **Request**, **Responses** (and **Messages** for AsyncAPI; other places last, without a heading). The Responses section shows the examples of one response at a time, with a selector of the responses that have examples (`200`, `404`, …; two or more). In a comparison it shows both sides paired: added, removed, changed (before and after side by side) or unchanged.
+
+Each example is titled with its section's title: `Request`, `200 OK`, `Message · Light measured` — no media type and no "required", except when the body has several media types: then each example names its own (`200 OK · application/xml`). A generated example has its badge after the title, on the same line (`200 OK generated`); a named example's own title is on the line below.
 
 | Option | Meaning |
 | --- | --- |
 | `session` | with it, `show(entry, mode?)` asks the session |
-| `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` |
-| `picker` | the places picker (default `true`, shown for two places or more) |
-| `go` | each example leads to its line: its place label is a button, a click on the example emits `go` (the examples column of a stacked entry) |
+| `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` (items given as data without `kind` / `label` / `status` are read from their `where`) |
+| `picker` | the Responses section's selector (default `true`, shown for two responses or more); `false`: the response shown is the one `setResponse` names, else the first |
+| `go` | each example leads to its line: its title is a button, a click on the example emits `go` (the examples column of a stacked entry) |
+| `placeLabel` | `(where) => string`: an example's title instead of its section's |
 | `expanded` | values start pretty-printed (`true`) or on one line (`false`); default: the page-wide style's `examplesExpanded` (`false`), followed when it changes. Each value that can collapse has its own Show pretty / Collapse; both sides of a changed example open together |
 | `theme`, `title` | |
 
-Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part }` (the copied text is always the pretty value, collapsed or not), `pick` `{ where }`, `go` `{ item, where, index }` (option `go`; a click on Show pretty, Collapse or Copy is not one).
+Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `setResponse(status)` (the response the Responses section shows — a host's lines' chosen one; one without examples is named, none shown; `undefined`: the first), `response` (the status shown), `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part }` (the copied text is always the pretty value, collapsed or not), `pick` `{ where, status }` (a response picked in the selector), `go` `{ item, where, index }` (option `go`; a click on Show pretty, Collapse or Copy is not one).
 
-DOM: `aside.lb-ex.av-examples`, `.lb-ex-pick > button[data-where]`, `section.lb-ex-i` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison; `.lb-ex-sides > .lb-ex-side[data-side]` for a changed one), each value `.lb-ex-p` with its head `.lb-ex-ph` (`button.lb-ex-tg[data-act="pretty-ex"][aria-expanded][aria-controls]`, `button.lb-ex-cp`) and `pre.lb-ex-v` (`lb-ex-v1` while collapsed).
+**Beside lines.** The viewer's examples column (single pane), each open entry's column in a stack and the embed's panel follow the lines' responses: while the lines show one response at a time (segments or a dropdown), the Responses section shows that response, and a response picked in the section is picked in the lines; with the options list (every response listed) the section keeps its own selector. A comparison has no column: its examples are a block in the lines, one per section.
+
+`ExampleItem`: `where` (the place as the section's line reads it: the key of its place), `kind` (`'request'`, `'response'`, `'message'`, `'other'`), `label` (its section's title), `status` (a response's: `200`, `4XX`, `default`), `media` (when its body has several media types), `title`, `description`, `generated`, `parts`.
+
+DOM: `aside.lb-ex.av-examples`, a section per kind `div.lb-ex-sec[data-sec]` with its head `.lb-ex-sh` (`.lb-ex-sn` its name; the Responses selector `.lb-ex-rs > button.lb-ex-rb[data-act="ex-resp"][data-status][aria-selected]`), `section.lb-ex-i` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison; `.lb-ex-sides > .lb-ex-side[data-side]` for a changed one) with its title `.lb-ex-w` (and `.lb-ex-g` generated), each value `.lb-ex-p` with its head `.lb-ex-ph` (`button.lb-ex-tg[data-act="pretty-ex"][aria-expanded][aria-controls]`, `button.lb-ex-cp`) and `pre.lb-ex-v` (`lb-ex-v1` while collapsed).
+
+## Changes bar
+
+```ts
+function createChangesBar(host: HTMLElement, options?: ChangesBarOptions): ChangesBar
+```
+
+An entry's changes at a glance, the bar the viewer draws above an open entry's lines in a comparison (`changesBar: false` leaves it out). Data in, events out: the host decides what a click does.
+
+- **Status and counters.** The entry's status, and a counter per change type with changes (each change once, as the list has it). A counter is a quick filter: a click keeps that type only, the same click again every type; Shift / Ctrl / ⌘ + click adds or removes one type. A type not kept is drawn dimmed.
+- **Layout.** The side-by-side / inline switch (with `layout` in the data).
+- **Navigation.** Previous / next change and where the reader is, `k / N` (with `position` in the data; `–` before the first step).
+- **The change list.** Behind an expand / collapse action (`9 changes`; open at the start with 12 changes or fewer). A row: the change's severity dot, its description and `×N` when it is seen at several usages; a click or Enter asks for its line, the next usage on each click (`· 2/3`). Where a shared definition declares the change is in the row's tooltip, not in the row. Open, the list's height is set with the handle under it: drag it, or focus it and use ↑ ↓ (Shift: more), Home and End; a double click resets it; 2 to 24 rows, kept page-wide (localStorage, as the sidebar's width).
+
+| Option | Meaning |
+| --- | --- |
+| `expanded` | the list open at the start (default: open with 12 changes or fewer) |
+| `listHeight` | the list's height in px at the start (default: the reader's, else 8 rows) |
+| `remember` | keep the reader's height page-wide (default `true`) |
+
+`update(data)` draws an entry's changes: `{ status?, counts?, groups, filters?, layout?, position? }` — `counts` per change type in `DIFF_TYPES` order, `groups` the entry's change list (`ChangeGroup[]`, every type: the bar lists those `filters` keeps), `position` `{ position, total }`. Methods: `setPosition(p)`, `setExpanded(on)`, `expanded`, `setListHeight(px)`, `listHeight`, `on(event, cb)`, `destroy()`. Events: `filters` `{ types }`, `layout` `{ layout }`, `step` `{ dir }`, `reveal` `{ group, usage }`, `expand` `{ expanded }`, `resize` `{ height }`.
+
+```ts
+const bar = createChangesBar(el)
+bar.update({ status: 'changed', counts: summary.distinct, groups, filters: [...types], layout: 'side-by-side', position: { position: 0, total: 12 } })
+bar.on('filters', ({ types }) => viewer.setFilters(types))
+bar.on('reveal', ({ group, usage }) => viewer.revealChange(entryId, group, { usage }))
+```
+
+DOM: `div.av-cb[role=region]` with its row `.av-cb-row` (`.av-status`, `.av-cb-counts > button.av-cb-cnt[data-type][aria-pressed]`, `button.av-cb-exp[aria-expanded]`, `.av-cb-seg > button.av-cb-lay[data-layout][aria-pressed]`, `.av-cb-nav` with `button.av-cb-step[data-dir]` and `.av-cb-pos`), and the open list `.av-cb-list` (`.av-glist` of `.av-group` rows, `.av-cb-grip[role=separator]` with `aria-valuenow` in px and `aria-valuetext` in rows).
 
 ## Generating examples
 

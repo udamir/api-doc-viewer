@@ -4,7 +4,19 @@
 
 ### Features
 
+- **Changes bar.** Above an open entry's lines in a comparison, the entry's status and a counter per change type that is also a quick filter (a click keeps that type only, again shows every type; Shift + click adds or removes one), the side-by-side / inline switch, previous / next change with the position (`3 / 13`), and the entry's change list behind an expand / collapse action, resizable with a handle (drag or arrow keys; the height is kept page-wide). It replaces the entry head's counts and "N changes in this entry" list. A component of its own, `createChangesBar`; the viewer's `changesBar: false` (`setChangesBar`, the element's `changes-bar="false"`) leaves it out, and the lines start right under the entry's title.
+- **Examples by Request and Responses.** The examples panel, the stacked entries' columns and the embed's panel show the examples in sections, Request and Responses. The Responses section shows one response: the one the lines show when they show one at a time (a status picked in the panel is picked in the lines too), or with the options list one picked in the panel's own selector. `ExamplesBlock.setResponse` and `response`, `LinesView.responses()`, `pickResponse` and `onResponses` for hosts.
 - **Zoomable preview scrollbar.** The preview now zooms: by default (`zoom: 'auto'`) a short entry is drawn at up to 6 px per line to fill the bar and a long one is fitted whole, its lines aggregated so each pixel row shows the most severe change under it, and a severity gutter marks every change at any scale. Choose a fixed scale (`zoom: 2` for VS Code's minimap, up to 6) or `'fit'`, set the width (`width`), and zoom on the bar with its hover buttons (Auto, Fit, 2px, −, +), Ctrl / Alt / ⌘ + wheel or `+` `−` `0` (`zoomControls: false` turns them off). Also as the element's `scroll-zoom`, `scroll-width` and `scroll-zoom-controls` attributes and the page-wide style's `scrollZoom` and `scrollWidth`.
+
+### Changes
+
+- **Example titles.** Examples are titled by their section, `Request` or `200 OK`, with the *generated* badge after the title; no "required" and no media type, unless the body has several media types (then `200 OK · application/xml`). The examples block's `picker` option is now the Responses section's selector, and its `pick` event carries `{ where, status }`.
+- **No generated example beside the document's.** A request body or response with several media types no longer gets a generated example for a media type without one when another media type has the document's example.
+- **The embed's examples columns stay in place.** Embedding a whole document with `examples: 'panel'`, each open entry's examples column stays at the top of its entry instead of following the view; the viewer's stacked pane keeps following the reading line.
+
+### Fixes
+
+- **Stacked bars no longer overlap.** A stack created before it was in the page (a viewer inserted after it was made) kept an estimated height for its first bars, so a bar under a group heading was drawn over by the next one (in the OpenAPI 3.2 newsroom document, `QUERY /articles` over `GET /articles`).
 
 ## 0.1.0
 

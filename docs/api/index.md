@@ -22,7 +22,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |
 | `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |
 | `stackMaxWidth` | `number \| string` | the whole width | the widest a stack's content is — its title, bars, open entries and their examples columns — centred in the pane: px or a CSS length (`'960px'`, `'70rem'`, `'90%'`); the stacked pane and a document's stack in the single pane |
-| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | layout axis: examples as the [viewer style](/guide/styling) says, in the lines, or in a column beside the entry; in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). Documentation only: a comparison has no column, its examples are in the lines, one block per section with the before example beside the after one ([Examples in a comparison](/guide/styling#examples-in-a-comparison)) |
+| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | layout axis: examples as the [viewer style](/guide/styling) says, in the lines, or in a column beside the entry; in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). The examples are in sections, Request and Responses; the Responses section shows one response: the one the lines show when they show one at a time (a pick in either goes to the other), else its own selector ([Examples](/guide/lines#examples)). Documentation only: a comparison has no column, its examples are in the lines, one block per section with the before example beside the after one ([Examples in a comparison](/guide/styling#examples-in-a-comparison)) |
+| `changesBar` | `boolean` | `true` | a comparison: the [changes bar](/api/components#changes-bar) above the open entry's lines — its status, a counter per change type that filters (as `setFilters`), the side-by-side / inline switch, previous / next change with the position, and the change list (expand / collapse, resizable). `false`: no bar, the lines start right under the entry's title; `setChangesBar` |
 | `routing` | `'hash' \| 'none'` | `'hash'` | keep the open entry and mode in `location.hash` |
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
 | `hideSchemas` | `boolean` | `false` | list only what a client calls (operations, rpcs, root fields) plus the document and files |
@@ -45,7 +46,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
 | `setExamples('style' \| 'inline' \| 'panel')` | where examples go |
 | `setLayout('side-by-side' \| 'inline')` | switch the layout of changes |
-| `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked) |
+| `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked); the changes bar's counters set it too |
+| `setChangesBar(on)` | the changes bar above an entry's lines in a comparison: shown, or left out of the layout (`state().changesBar`) |
 | `setHideUnchanged(on)` | unchanged fields folded (`true`) or shown |
 | `setTheme(theme)` | `'light'`, `'dark'` or `'system'` |
 | `setScroll(scroll)` | the panes' scrollbar: `'preview'`, `'standard'`, `'none'` (or an object with its width, and the preview's `zoom` and `zoomControls`), `'style'` to follow the viewer style again; the position stays (`state().scroll`: the mode drawn, also after a style change) |
@@ -96,6 +98,7 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview |
 | `pane`, `layout`, `sidebar`, `examples` | | the layout axes and the layout of changes |
 | `sidebarWidth` | `number` | the sidebar's width, px |
+| `changesBar` | `boolean` | the changes bar shown above an entry's lines in a comparison |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | the change types listed, in severity order |
 | `hideUnchanged` | `boolean` | unchanged fields folded |
 | `theme` | `'light' \| 'dark' \| 'system'` | as set |

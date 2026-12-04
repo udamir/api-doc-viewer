@@ -15,7 +15,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
 | `hideUnchanged` | `boolean` | `true` | unchanged lines behind folds |
-| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | `'panel'`: the examples beside the lines (documentation; a comparison draws them in its lines, each side in its column) |
+| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | `'panel'`: the examples beside the lines (documentation; a comparison draws them in its lines, each side in its column). One entry: a column beside its lines, whose Responses section follows the response the lines show. The whole document (`pointer: '#'`) or a Protobuf file: a column in each open entry, **fixed at the top of its entry** — it scrolls away with the entry instead of following the view as the viewer's stacked pane does |
 | `expand`, `hideSchemas` | | | the whole document's stack |
 | `scroll` | `'style' \| 'standard' \| 'preview' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar: a thin bar with ticks for the changes and problems, a preview of the lines (no ticks), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'standard'`; `setScroll` changes it |
 | `height` | `'auto' \| 'fill'` | `'auto'` | `'auto'`: as tall as the lines up to `maxHeight`, then they scroll (fits a page's flow and any auto-height parent); `'fill'`: fills the host, which must give it a height |

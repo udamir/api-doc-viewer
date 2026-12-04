@@ -33,6 +33,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `hide-schemas` | both | present: list only what a client calls |
 | `hide-unchanged` | both | `false`: unchanged lines shown |
 | `keys` | viewer | `false`: the viewer's keys off |
+| `changes-bar` | viewer | `false`: no changes bar above an entry's lines (a comparison); changed in place |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
 | `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
