@@ -154,6 +154,23 @@ describe('examples columns in a stack', () => {
     stack.destroy()
   })
 
+  it('stickyExamples false (the embed): the column stays at the top of its entry and scrolls away with it', async () => {
+    COL = 2000
+    const { h, stack } = make({ stickyExamples: false })
+    await frames(6)
+    const sc = stack.scroller
+    const H = viewOf(stack, 'op0').contentHeight
+    for (const y of [0, 300, 700, 1100]) {
+      sc.scrollTo(y)
+      sc.flush()
+      expect(colTop(stack, h, 'op0', baseOf(stack, 0))).toBeCloseTo(baseOf(stack, 0) + STICK, 3)
+    }
+    // as tall as its content up to the entry's height (not the view's): taller content scrolls inside it
+    expect(parseFloat(col(h, 'op0')!.style.height)).toBeGreaterThan(VIEWPORT)
+    expect(parseFloat(col(h, 'op0')!.style.height)).toBeLessThanOrEqual(Math.min(COL, H - 2 * STICK) + 0.5)
+    stack.destroy()
+  })
+
   it('a column taller than the view is capped (it scrolls itself); the wheel scrolls it first, then the stack', async () => {
     COL = 2000
     const { h, stack } = make()
@@ -181,16 +198,18 @@ describe('examples columns in a stack', () => {
     const where = (id: string) => col(h, id)!.querySelector('.av-stk-exs')!.textContent
     const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-ex-w')].map((e) => e.textContent)
     const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-ex-w')].map((e) => e.textContent)
-    // the request's and the response's examples both, in the order of the sections; titles without "required" or "body"
-    expect(where('op0')).toBe('Request · application/json')
-    expect(titles('op0')).toEqual(['Request · application/json', '201 Created'])
-    expect(marked('op0')).toEqual(['Request · application/json'])
+    // the request's and the response's examples both, in the order of the sections; titles without the media type
+    // (one per body), "required" or "body"
+    expect(where('op0')).toBe('Request')
+    expect(titles('op0')).toEqual(['Request', '201 Created'])
+    expect([...col(h, 'op0')!.querySelectorAll('.lb-ex-sn')].map((e) => e.textContent)).toEqual(['Request', 'Responses'])
+    expect(marked('op0')).toEqual(['Request'])
     const block = col(h, 'op0')!.querySelector('.lb-ex')!
     // the reading line (120 px below the top) past the second section's line: the same examples, the mark moves
     stack.scroller.scrollTo((N + 6) * LINE)
     stack.scroller.flush()
     expect(where('op0')).toBe('201 Created')
-    expect(titles('op0')).toEqual(['Request · application/json', '201 Created'])
+    expect(titles('op0')).toEqual(['Request', '201 Created'])
     expect(marked('op0')).toEqual(['201 Created'])
     expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('{"out":0}')
     // not drawn again: the same block
@@ -199,16 +218,17 @@ describe('examples columns in a stack', () => {
     stack.scroller.scrollTo(viewOf(stack, 'op0').contentHeight - 200)
     await frames(4)
     expect(where('op0')).toBe('201 Created')
-    expect(where('op1')).toBe('Request · application/json')
-    expect(titles('op1')).toEqual(['Request · application/json', '201 Created'])
+    expect(where('op1')).toBe('Request')
+    expect(titles('op1')).toEqual(['Request', '201 Created'])
     stack.destroy()
   })
 
-  it('a place as a title: the section and its media type only', () => {
-    expect(shortPlace('Request body · application/json · required')).toBe('Request · application/json')
-    expect(shortPlace('Request body · application/xml · optional')).toBe('Request · application/xml')
-    expect(shortPlace('201 Created · application/json')).toBe('201 Created · application/json')
-    expect(shortPlace('Message · UserSignedUp · application/json')).toBe('Message · UserSignedUp · application/json')
+  it('a place as a title: the section only (no media type, no required)', () => {
+    expect(shortPlace('Request body · application/json · required')).toBe('Request')
+    expect(shortPlace('Request body · application/xml · optional')).toBe('Request')
+    expect(shortPlace('Request body · required')).toBe('Request')
+    expect(shortPlace('201 Created · application/json')).toBe('201 Created')
+    expect(shortPlace('Message · UserSignedUp · application/json')).toBe('Message · UserSignedUp')
     expect(shortPlace('')).toBe('')
   })
 

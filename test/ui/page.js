@@ -305,5 +305,59 @@
     return [`-- stacked bars: ${ws.length}, ${bad.length ? bad.length + ' misplaced' : 'each where the one before it ends'}`, ...bad]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps }
+  /**
+   * Each stacked entry's examples column: at the top of its entry (fixed: the embed's) or further down (sticky: it
+   * follows the view). Positions differ between machines: only where it is, in words.
+   */
+  function exColumns() {
+    const out = []
+    for (const c of document.querySelectorAll('.av-stk-ex')) {
+      const body = c.closest('.av-stk-b')
+      if (!body) continue
+      // the entry's top: its body's, less the lines not drawn above the view (the body is placed that far down)
+      const view = c.closest('.av-stk')?.__stack?.views?.get(c.dataset.id)
+      const d = c.getBoundingClientRect().top - body.getBoundingClientRect().top + (view?.skipped ?? 0)
+      out.push(
+        `-- examples column of ${q(c.dataset.id ?? '')}: ${Math.abs(d - 8) <= 2 ? 'at the top of its entry' : d > 10 ? 'below the top of its entry (follows the view)' : 'above its entry'}`,
+      )
+    }
+    return out.length ? out : ['-- no examples column']
+  }
+
+  /**
+   * The examples panels and columns in words: their sections, the response selector (selected marked *) and the titles
+   * shown; then the responses switch of each lines pane. What a pick in one changes in the other, in a few lines (the
+   * DOM snapshot keeps a panel's content past its budget as hashes).
+   */
+  function exState() {
+    const out = []
+    for (const p of document.querySelectorAll('.lb-ex')) {
+      const col = p.closest('.av-stk-ex')
+      const where = col
+        ? `column ${q(col.dataset.id ?? '')}`
+        : p.closest('.av-expane')
+          ? 'column'
+          : p.closest('.lb-exs')
+            ? 'panel'
+            : 'block'
+      const secs = [...p.querySelectorAll('.lb-ex-sn')].map((x) => x.textContent).join(', ')
+      const sel = [...p.querySelectorAll('[data-act="ex-resp"]')].map(
+        (b) => b.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : ''),
+      )
+      const shown = [...p.querySelectorAll('.lb-ex-i .lb-ex-w')].map((x) => x.textContent.trim())
+      out.push(
+        `-- examples ${where}: sections ${secs || 'none'}; responses ${sel.join(' ') || '(no selector)'}; shown ${shown.join(' | ') || 'none'}`,
+      )
+    }
+    for (const pane of document.querySelectorAll('.lb-pane')) {
+      const picks = [...pane.querySelectorAll('[data-act="pick"][data-key^="rs:"]')]
+      if (picks.length)
+        out.push(
+          `-- lines' responses: ${picks.map((b) => b.querySelector('.lb-label')?.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' ')}`,
+        )
+    }
+    return out.length ? out : ['-- no examples']
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, exColumns, exState }
 })()

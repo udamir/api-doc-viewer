@@ -192,19 +192,20 @@
      <div.lb-ly>
       <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
        <div.lb-ex-h>Examples</>
-       <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-       <section.lb-ex-i>
-        <div.lb-ex-w>Request body · application/json · required</>
-        <div.lb-ex-t><.lb-ex-g>generated</></>
-        <div.lb-ex-p>
-         <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-         <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-       <section.lb-ex-i>
-        <div.lb-ex-w>201 Created</>
-        <div.lb-ex-t><.lb-ex-g>generated</></>
-        <div.lb-ex-p>
-         <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-         <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+       <div.lb-ex-sec data-sec=request>
+        <div.lb-ex-sh><.lb-ex-sn>Request</></>
+        <section.lb-ex-i>
+         <div.lb-ex-w>Request <.lb-ex-g>generated</></>
+         <div.lb-ex-p>
+          <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+          <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+       <div.lb-ex-sec data-sec=response>
+        <div.lb-ex-sh><.lb-ex-sn>Responses</></>
+        <section.lb-ex-i>
+         <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
+         <div.lb-ex-p>
+          <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+          <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -634,21 +635,23 @@
             <div.lb-sc.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
-               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request · application/json</></>
+               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
                 <div.lb-ex-h>Examples</>
-                <section.lb-ex-i.lb-ex-on data-i=0>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=0>Request · application/json</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-                <section.lb-ex-i data-i=1>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+                <div.lb-ex-sec data-sec=request>
+                 <div.lb-ex-sh><.lb-ex-sn>Request</></>
+                 <section.lb-ex-i.lb-ex-on data-i=0>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>Request</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+                <div.lb-ex-sec data-sec=response>
+                 <div.lb-ex-sh><.lb-ex-sn>Responses</></>
+                 <section.lb-ex-i data-i=1>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
@@ -942,21 +945,23 @@
             <div.lb-sc.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
-               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request · application/json</></>
+               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=dark>
                 <div.lb-ex-h>Examples</>
-                <section.lb-ex-i.lb-ex-on data-i=0>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=0>Request · application/json</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-                <section.lb-ex-i data-i=1>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+                <div.lb-ex-sec data-sec=request>
+                 <div.lb-ex-sh><.lb-ex-sn>Request</></>
+                 <section.lb-ex-i.lb-ex-on data-i=0>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>Request</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+                <div.lb-ex-sec data-sec=response>
+                 <div.lb-ex-sh><.lb-ex-sn>Responses</></>
+                 <section.lb-ex-i data-i=1>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
@@ -1257,21 +1262,23 @@
             <div.lb-sc.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
-               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request · application/json</></>
+               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
                 <div.lb-ex-h>Examples</>
-                <section.lb-ex-i.lb-ex-on data-i=0>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=0>Request · application/json</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-                <section.lb-ex-i data-i=1>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+                <div.lb-ex-sec data-sec=request>
+                 <div.lb-ex-sh><.lb-ex-sn>Request</></>
+                 <section.lb-ex-i.lb-ex-on data-i=0>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>Request</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+                <div.lb-ex-sec data-sec=response>
+                 <div.lb-ex-sh><.lb-ex-sn>Responses</></>
+                 <section.lb-ex-i data-i=1>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
@@ -1835,21 +1842,23 @@
             <div.lb-sc.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
-               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request · application/json</></>
+               <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
                 <div.lb-ex-h>Examples</>
-                <section.lb-ex-i.lb-ex-on data-i=0>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=0>Request · application/json</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-                <section.lb-ex-i data-i=1>
-                 <button.lb-ex-go.lb-ex-w title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</>
-                 <div.lb-ex-t><.lb-ex-g>generated</></>
-                 <div.lb-ex-p>
-                  <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                  <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+                <div.lb-ex-sec data-sec=request>
+                 <div.lb-ex-sh><.lb-ex-sn>Request</></>
+                 <section.lb-ex-i.lb-ex-on data-i=0>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>Request</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
+                <div.lb-ex-sec data-sec=response>
+                 <div.lb-ex-sh><.lb-ex-sn>Responses</></>
+                 <section.lb-ex-i data-i=1>
+                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>201 Created</><.lb-ex-g>generated</></>
+                  <div.lb-ex-p>
+                   <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
+                   <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">

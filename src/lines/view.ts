@@ -82,6 +82,17 @@ export interface LinesFrame {
   reveal(top: number, bottom: number, align: 'nearest' | 'center' | 'start', smooth: boolean): void
 }
 
+/**
+ * The responses of an entry as its lines show them: listed (the options list: every response under its own line) or
+ * one at a time (a switch: segments or a dropdown), each response's status and title, the chosen one (a switch).
+ */
+export interface ResponsesState {
+  list: boolean
+  responses: { status: string; title: string }[]
+  /** the status of the response shown (a switch); undefined when listed */
+  selected?: string
+}
+
 /** where to scroll: a visible line's position, a line's key, or a position in px */
 export type ScrollTarget = number | string | { px: number }
 
@@ -148,6 +159,11 @@ export class LinesView {
   private cursor = -1
   /** the examples panel's items, when the style puts examples in a panel */
   private exItems: ExampleItem[] | undefined
+  /** the panel's response picked by the reader while the responses are listed (a switch: the lines' chosen one) */
+  private exResponse: string | undefined
+  /** listeners of the responses state, and its last signature */
+  private respListeners = new Set<(r: ResponsesState | undefined) => void>()
+  private respSig = ''
   /** bumped whenever the minimap's marks may have moved */
   private marksV = 0
   private width = 0
@@ -354,10 +370,17 @@ export class LinesView {
     this.root.className = styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex' : '')
     if (this.opts.theme && this.opts.theme !== 'system') this.root.setAttribute('data-theme', this.opts.theme)
     else this.root.removeAttribute('data-theme')
+    this.responsesChanged()
     if (this.mode === 'own') this.panelColumn()
     this.full = true
     this.marksV++
     this.redraw(true)
+  }
+
+  /** the response the view's own panel shows: the lines' chosen one (a switch), else the reader's pick in the panel */
+  private panelResponse(): string | undefined {
+    const r = this.responses()
+    return r && !r.list ? r.selected : this.exResponse
   }
 
   /** the examples panel in a column of its own beside the lines, scrolled by its own scroller */
@@ -374,12 +397,16 @@ export class LinesView {
       this.root.appendChild(this.exCol)
       this.exSc = new StaticScroller(this.exCol, { label: 'Examples' })
     }
-    this.exSc!.el.innerHTML = ExamplesPanel(this.exItems, {
-      more: this.more,
-      expanded: (this.ctx?.style ?? this.style).examplesExpanded,
-      uid: this.uid,
-      act: 'pretty-ex',
-    })
+    this.exSc!.el.innerHTML = ExamplesPanel(
+      this.exItems,
+      {
+        more: this.more,
+        expanded: (this.ctx?.style ?? this.style).examplesExpanded,
+        uid: this.uid,
+        act: 'pretty-ex',
+      },
+      this.panelResponse(),
+    )
     this.exSc!.changed()
   }
 
@@ -474,6 +501,8 @@ export class LinesView {
     // the lines in the window changed: drawn whole again; lines added past it: the window extends when it reaches them
     if (!this.win || p.lowerBound(ev.change.first) < Math.min(this.win.to, old)) this.full = true
     this.redraw(false)
+    // responses that arrived with the chunk: the listeners and the panel follow
+    if (this.responsesChanged() && this.exItems && this.mode === 'own') this.panelColumn()
     this.opts.onLines?.()
   }
 
@@ -540,6 +569,45 @@ export class LinesView {
   /** the entry's examples (bodies, responses, messages; generated ones when the document has none), for a host's own panel */
   examples(): ExampleItem[] {
     return this.stream?.examples ?? []
+  }
+
+  /** the entry's responses as its lines show them (listed or a switch, the chosen one); undefined: none */
+  responses(): ResponsesState | undefined {
+    const r = this.proj?.responseRun()
+    if (!r) return undefined
+    const sel = r.groups[r.selected]
+    return { list: r.list, responses: r.groups, ...(sel ? { selected: sel.status } : {}) }
+  }
+
+  /** show a response (a switch: its option picked, as a click on it does); false when the entry has none of that status */
+  pickResponse(status: string): boolean {
+    const p = this.proj
+    const r = p?.responseRun()
+    const i = r ? r.groups.findIndex((g) => g.status === status) : -1
+    if (!p || !r || i < 0) return false
+    if (r.list) return true
+    if (r.selected !== i) {
+      this.picks.set(r.key, i)
+      p.pick(r.key, i)
+      this.render()
+    }
+    return true
+  }
+
+  /** follow the responses state (the chosen response, responses that arrived); returns the unsubscribe */
+  onResponses(cb: (r: ResponsesState | undefined) => void): () => void {
+    this.respListeners.add(cb)
+    return () => this.respListeners.delete(cb)
+  }
+
+  /** the responses state changed since last told: the listeners and the view's own panel follow */
+  private responsesChanged(): boolean {
+    const r = this.responses()
+    const sig = r ? `${r.list}|${r.selected ?? ''}|${r.responses.map((x) => x.status).join(',')}` : ''
+    if (sig === this.respSig) return false
+    this.respSig = sig
+    for (const cb of [...this.respListeners]) cb(r)
+    return true
   }
 
   /** the entry's error and warning counts (a stack bar shows them) */
@@ -1134,6 +1202,7 @@ export class LinesView {
   }
 
   destroy() {
+    this.respListeners.clear()
     this.destroyed = true
     this.offStyle()
     this.ro?.disconnect()
@@ -1211,6 +1280,18 @@ export class LinesView {
         return
       }
       this.opts.onCycle?.(rowId, key)
+      return
+    }
+    if (act === 'ex-resp') {
+      // a response picked in the panel: a switch shows it in the lines (the panel follows); listed, the panel shows it
+      const status = el.dataset.status ?? ''
+      const r = this.responses()
+      if (r && !r.list) this.pickResponse(status)
+      else {
+        this.exResponse = status
+        this.panelColumn()
+      }
+      this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus({ preventScroll: true })
       return
     }
     if (act === 'pretty' || act === 'pretty-ex') {

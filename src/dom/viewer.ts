@@ -306,7 +306,10 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const panel = examplesColumn(c)
     host.classList.toggle('av-ex-panel', panel)
     // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
-    if (panel && !examplesPane) examplesPane = new ExamplesPane(body, session, themeOf(c))
+    if (panel && !examplesPane) {
+      examplesPane = new ExamplesPane(body, session, themeOf(c))
+      examplesPane.follow(entryPane.view)
+    }
     if (!panel && examplesPane) {
       examplesPane.destroy()
       examplesPane = undefined
@@ -447,10 +450,15 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
         stats()
       },
     })
-    if (drawn) stats()
+    if (drawn) {
+      // the examples column follows the response the lines show
+      examplesPane?.follow(entryPane.view)
+      stats()
+    }
   }
 
   function closeLines(): void {
+    examplesPane?.follow(undefined)
     entryPane.close()
     linesScroll.style.display = 'none'
   }

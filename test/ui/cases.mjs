@@ -56,6 +56,15 @@ const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pic
 const STK = (nth = 0) => ({ name: 'open a stacked entry', click: '.av-stk-h[aria-expanded="false"]', nth })
 // the stacked bars' placement (page.js overlaps()): each bar where the one before it ends
 const BARS = { name: 'bars in place', check: 'overlaps' }
+// where each stacked entry's examples column is (page.js exColumns()): fixed at its entry's top, or following the view
+const EXCOL = { name: 'examples columns', check: 'exColumns' }
+// the examples panels' sections, response selector and titles, and the lines' responses switch (page.js exState())
+const EXST = { name: 'examples and responses', check: 'exState' }
+const STK_DOWN = { name: 'scroll the stack 600 px', pane: '.av-stk .lb-vp', scroll: 600 }
+// a response picked in an examples panel or column (the lines follow when they show one response at a time)
+const EX_RESP = (sel = '', nth = 1) => ({ name: 'pick a response in the examples', click: `${sel} [data-act="ex-resp"]`.trim(), nth })
+// a response picked in the lines' switch (the examples follow)
+const RESP_PICK = { name: 'pick a response in the lines', click: '.lb-pane [data-act="pick"][data-key^="rs:"][aria-selected="false"]' }
 const ENTRY = (nth = 0) => ({ name: 'open an entry', click: '.av-o-entry', nth })
 // the sidebar's folders start closed in documentation (open in a comparison)
 const FOLDER = (nth = 0) => ({ name: 'open a folder', click: '.av-o-group[aria-expanded="false"]', nth })
@@ -199,7 +208,15 @@ export const SCENARIOS = [
   },
   {
     id: 'shells-layouts--single-with-examples-column',
-    steps: [ENTRY_T('List pets'), { name: 'pick a place', click: '.av-expane .lb-ex-pick button', nth: 1 }],
+    steps: [ENTRY_T('List pets'), EXST, EX_RESP('.av-expane'), EXST, RESP_PICK, EXST],
+  },
+  // the examples column: Request and Responses; listed responses (options list): the column's own selector, the lines
+  // stay as they are
+  {
+    id: 'shells-layouts--single-with-examples-column',
+    name: 'listed responses',
+    globals: 'options:list',
+    steps: [ENTRY_T('List pets'), EXST, EX_RESP('.av-expane'), EXST],
   },
   // examples 'panel' in the stacked pane: each open entry's own column; a click on an example goes to its line
   {
@@ -207,6 +224,15 @@ export const SCENARIOS = [
     steps: [{ name: 'go to an example', click: '.av-stk-ex .lb-ex-go' }, STK(0)],
   },
   { id: 'shells-embed--open-api-whole-document-with-examples', steps: [STK(1), STK(1)] },
+  // the embed's examples columns are fixed at the top of their entries (they scroll away with them); a response picked
+  // in a column is shown in the entry's lines
+  {
+    id: 'shells-embed--open-api-whole-document-with-examples',
+    name: 'fixed columns',
+    steps: [STK(1), EXCOL, EXST, EX_RESP('.av-stk-ex'), EXST, STK_DOWN, EXCOL],
+  },
+  // the viewer's stacked pane keeps its columns at the top of the view while their entry spans it
+  { id: 'shells-layouts--stacked-with-examples-per-entry', name: 'sticky columns', steps: [EXCOL, STK_DOWN, EXCOL] },
   { id: 'shells-embed--open-api-operation-changes', steps: [T(0), PICK] },
   { id: 'shells-embed--open-api-whole-document', steps: [STK(0), STK(1)] },
   { id: 'shells-components--sidebar', steps: [CLOSE_FOLDER(1)] },
@@ -234,7 +260,8 @@ export const SCENARIOS = [
     steps: [SB_FILTER, SB_PICK('removed'), SB_PICK('breaking'), { name: 'reset', click: '.av-sb-reset' }],
   },
   { id: 'shells-sidebar--open-api-changes-paths', steps: [FOLDER(0), { name: 'overview', click: '.av-o-ovw' }] },
-  { id: 'shells-components--examples', steps: [{ name: 'pick a place', click: '.lb-ex-pick button', nth: 1 }] },
+  { id: 'shells-components--examples', steps: [EXST] },
+  { id: 'shells-components--examples-async-api', steps: [EXST] },
   { id: 'shells-components--examples-changes', name: 'show pretty', steps: [EX_PRETTY(0), EX_PRETTY(0)] },
   // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name
   {

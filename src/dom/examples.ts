@@ -4,7 +4,20 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
-import { type ExampleItem, type ExamplePair, type ExamplePart, ExamplePartView, pairExamples, type PartsState } from '../lines/examples'
+import {
+  type ExampleItem,
+  exampleHeadHtml,
+  type ExamplePair,
+  type ExamplePart,
+  ExamplePartView,
+  exampleSections,
+  pairExamples,
+  type PartsState,
+  placeOf,
+  responseChoices,
+  responsesHead,
+  shownResponse,
+} from '../lines/examples'
 import { setExampleOpen } from '../lines/render'
 import { onStyle, readStyle } from '../lines/style'
 import type { Mode, Session } from '../session/session'
@@ -20,7 +33,11 @@ export interface ExamplesOptions {
   /** both sides of a comparison to show at once */
   diff?: { before: ExampleItem[]; after: ExampleItem[] }
   theme?: Theme
-  /** a picker over the places examples belong to (Request, 200 OK · application/json, …) when there are two or more (default true) */
+  /**
+   * The Responses section shows the examples of one response at a time: a selector of the responses that have examples
+   * when there are two or more (default true; false: no selector, the response shown is the one `setResponse` names,
+   * else the first)
+   */
   picker?: boolean
   /** the heading (default "Examples") */
   title?: string
@@ -29,7 +46,10 @@ export interface ExamplesOptions {
    * selection) emits `go` (the examples column beside a stack)
    */
   go?: boolean
-  /** the text of an example's place label (default: the place as it is, `Request body · application/json · required`) */
+  /**
+   * the text of an example's title (default: its place's title, `Request`, `200 OK`, with the media type when its body
+   * has several: `200 OK · application/xml`)
+   */
   placeLabel?: (where: string) => string
   /**
    * values start pretty-printed (true) or on one line (false); each has its own Show pretty / Collapse. Default: the
@@ -41,8 +61,8 @@ export interface ExamplesOptions {
 export interface ExamplesEvents {
   /** a value was copied */
   copy: { item: ExampleItem; part: ExamplePart }
-  /** the picker changed (undefined: all places) */
-  pick: { where: string | undefined }
+  /** a response picked in the Responses section's selector: its status and its place */
+  pick: { where: string | undefined; status: string }
   /** an example was clicked (option `go`): its place, and which example of that place it is */
   go: { item: ExampleItem; where: string; index: number }
 }
@@ -53,6 +73,13 @@ export interface ExamplesBlock {
   show(entry: string | undefined, mode?: Mode): Promise<void>
   setItems(items: ExampleItem[] | { before: ExampleItem[]; after: ExampleItem[] }): void
   setTheme(theme: Theme): void
+  /**
+   * the response whose examples the Responses section shows (its status: `200`, `4XX`; a host's lines' chosen
+   * response); one without examples is named with none shown; undefined: the first that has examples
+   */
+  setResponse(status: string | undefined): void
+  /** the response shown (its status), undefined when no response has examples */
+  readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
   mark(where: string | undefined): HTMLElement | undefined
   on<E extends keyof ExamplesEvents>(event: E, cb: (e: ExamplesEvents[E]) => void): () => void
@@ -83,15 +110,16 @@ function rowKeys(rows: readonly Row[]): string[] {
 
 let blockUid = 0
 
-function headHtml(x: ExampleItem, go = false, i = 0, label?: (where: string) => string): string {
-  const w = esc((x.where && label ? label(x.where) : x.where) || 'Example')
-  return `${go ? `<button type="button" class="lb-ex-w lb-ex-go" data-act="go-ex" data-i="${i}" title="Show in the lines">${w}</button>` : `<div class="lb-ex-w">${w}</div>`}${x.title || x.generated ? `<div class="lb-ex-t">${x.title ? esc(x.title) : ''}${x.generated ? '<span class="lb-ex-g">generated</span>' : ''}</div>` : ''}${x.description ? `<p class="lb-ex-d">${esc(x.description)}</p>` : ''}`
+function headHtml(x: ExampleItem, go = false, i = 0, label?: (where: string) => string, status = ''): string {
+  const item = label && x.where ? { ...x, kind: placeOf(x).kind, label: label(x.where), media: undefined } : x
+  return exampleHeadHtml(item, { go, i, status })
 }
 
 class ExamplesPart implements ExamplesBlock {
   readonly root: HTMLElement
   private rows: Row[] = []
-  private where: string | undefined
+  /** the response asked for (a host's, or the reader's pick) */
+  private wanted: string | undefined
   private seq = 0
   private listeners = new Map<string, Set<(e: any) => void>>()
   private standalone: HTMLElement | undefined
@@ -173,7 +201,16 @@ class ExamplesPart implements ExamplesBlock {
       this.diff = true
       this.rows = pairExamples(items.before, items.after).map((pair) => ({ pair, item: (pair.after ?? pair.before)! }))
     }
-    if (this.where !== undefined && !this.rows.some((r) => r.item.where === this.where)) this.where = undefined
+    this.render()
+  }
+
+  get response(): string | undefined {
+    return shownResponse(responseChoices(this.rows.map((r) => r.item)), this.wanted)
+  }
+
+  setResponse(status: string | undefined): void {
+    if (status === this.wanted) return
+    this.wanted = status
     this.render()
   }
 
@@ -183,16 +220,6 @@ class ExamplesPart implements ExamplesBlock {
       this.root.innerHTML = `${title}<p class="lb-ex-none">${esc(this.empty)}</p>`
       return
     }
-    const places = [...new Set(this.rows.map((r) => r.item.where))]
-    const picker =
-      this.o.picker !== false && places.length > 1
-        ? `<div class="lb-ex-pick" role="tablist">${[undefined, ...places]
-            .map(
-              (w) =>
-                `<button type="button" role="tab" class="${w === this.where ? 'av-on' : ''}" aria-selected="${w === this.where}"${w === undefined ? '' : ` data-where="${esc(w)}"`}>${esc(w === undefined ? 'All' : w || 'Example')}</button>`,
-            )
-            .join('')}</div>`
-        : ''
     const ps: PartsState = {
       more: this.more,
       expanded: this.o.expanded ?? readStyle().examplesExpanded,
@@ -200,36 +227,53 @@ class ExamplesPart implements ExamplesBlock {
       act: 'pretty-ex',
     }
     const keys = rowKeys(this.rows)
-    const body = this.rows
-      .map((r, i) => {
-        if (this.where !== undefined && r.item.where !== this.where) return ''
-        const go = !!this.o.go
-        const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
-        const at = go ? ` data-i="${i}"` : ''
-        const lb = this.o.placeLabel
-        if (!r.pair)
-          return `<section class="lb-ex-i${on}"${at}>${headHtml(r.item, go, i, lb)}${partsHtml(r.item.parts, i, 'after', keys[i]!, ps)}</section>`
-        const p = r.pair
-        const st = STATUS_WORD[p.status] ? `<span class="lb-ex-st lb-ex-st-${p.status}">${STATUS_WORD[p.status]}</span>` : ''
-        const head = headHtml(r.item, go, i, lb).replace(go ? '</button>' : '</div>', `${go ? '</button>' : ''}${st}${go ? '' : '</div>'}`)
-        const content =
-          p.status === 'changed'
-            ? `<div class="lb-ex-sides"><div class="lb-ex-side" data-side="before"><span class="lb-ex-sl">before</span>${partsHtml(p.before!.parts, i, 'before', keys[i]!, ps)}</div><div class="lb-ex-side" data-side="after"><span class="lb-ex-sl">after</span>${partsHtml(p.after!.parts, i, 'after', keys[i]!, ps)}</div></div>`
-            : partsHtml(r.item.parts, i, p.after ? 'after' : 'before', keys[i]!, ps)
-        return `<section class="lb-ex-i lb-ex-${p.status}${on}"${at}>${head}${content}</section>`
+    const choices = responseChoices(this.rows.map((r) => r.item))
+    const shown = shownResponse(choices, this.wanted)
+    const go = !!this.o.go
+    const lb = this.o.placeLabel
+    const row = (r: Row, i: number) => {
+      const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
+      const at = go ? ` data-i="${i}"` : ''
+      if (!r.pair)
+        return `<section class="lb-ex-i${on}"${at}>${headHtml(r.item, go, i, lb)}${partsHtml(r.item.parts, i, 'after', keys[i]!, ps)}</section>`
+      const p = r.pair
+      const st = STATUS_WORD[p.status] ? `<span class="lb-ex-st lb-ex-st-${p.status}">${STATUS_WORD[p.status]}</span>` : ''
+      const content =
+        p.status === 'changed'
+          ? `<div class="lb-ex-sides"><div class="lb-ex-side" data-side="before"><span class="lb-ex-sl">before</span>${partsHtml(p.before!.parts, i, 'before', keys[i]!, ps)}</div><div class="lb-ex-side" data-side="after"><span class="lb-ex-sl">after</span>${partsHtml(p.after!.parts, i, 'after', keys[i]!, ps)}</div></div>`
+          : partsHtml(r.item.parts, i, p.after ? 'after' : 'before', keys[i]!, ps)
+      return `<section class="lb-ex-i lb-ex-${p.status}${on}"${at}>${headHtml(r.item, go, i, lb, st)}${content}</section>`
+    }
+    const body = exampleSections(this.rows, (r) => r.item)
+      .map((sec) => {
+        const head =
+          sec.kind === 'response'
+            ? responsesHead(choices, shown, this.wanted, this.o.picker !== false)
+            : sec.heading
+              ? `<div class="lb-ex-sh"><span class="lb-ex-sn">${esc(sec.heading)}</span></div>`
+              : ''
+        const rows = sec.rows
+          .filter(({ row: r }) => sec.kind !== 'response' || placeOf(r.item).status === shown)
+          .map(({ row: r, i }) => row(r, i))
+          .join('')
+        return `<div class="lb-ex-sec" data-sec="${sec.kind}">${head}${rows}</div>`
       })
       .join('')
     this.root.classList.toggle('lb-ex-diff', this.diff)
-    this.root.innerHTML = `${title}${picker}${body}`
+    this.root.innerHTML = `${title}${body}`
   }
 
   private onClick = (ev: MouseEvent) => {
     const t = ev.target as HTMLElement
-    const pick = t.closest<HTMLElement>('.lb-ex-pick button')
-    if (pick) {
-      this.where = pick.dataset.where
+    const pick = t.closest<HTMLElement>('[data-act="ex-resp"]')
+    if (pick && this.root.contains(pick)) {
+      const status = pick.dataset.status ?? ''
+      const focused = document.activeElement === pick
+      this.wanted = status
       this.render()
-      this.emit('pick', { where: this.where })
+      if (focused) this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus()
+      const where = this.rows.find((r) => placeOf(r.item).status === status)?.item.where
+      this.emit('pick', { where, status })
       return
     }
     const tg = t.closest<HTMLElement>('[data-act="pretty-ex"]')

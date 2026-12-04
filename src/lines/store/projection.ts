@@ -291,6 +291,23 @@ export class Projection {
     }
   }
 
+  /**
+   * The entry's first run of responses: its switch key, whether every response is listed (options list), each
+   * response's status and title, and the chosen one's index (-1 when listed). Undefined: the entry has no responses.
+   */
+  responseRun(): { key: string; list: boolean; groups: { status: string; title: string }[]; selected: number } | undefined {
+    const id = this.runIds[0]
+    if (id === undefined) return undefined
+    const d = this.s.desc(id) as RunDesc
+    const m = this.runOf(id)
+    return {
+      key: d.key,
+      list: d.list,
+      groups: d.groups.map((g) => ({ status: g.label, title: g.title })),
+      selected: d.list ? -1 : m.sel,
+    }
+  }
+
   /** run ids of the store are the order of their descriptors: run k is the k-th run descriptor */
   private runIds: number[] = []
 

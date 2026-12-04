@@ -117,6 +117,12 @@ export interface StackOptions {
    * stack: px or a CSS length ('960px', '70rem', '90%'); default: the stack's whole width
    */
   maxWidth?: number | string
+  /**
+   * an open entry's examples column (examples 'panel'): true (default) follows the reading line, kept at the top of
+   * the view while the entry spans it; false stays at the top of the entry, beside its first lines, and scrolls away
+   * with it (the embed's)
+   */
+  stickyExamples?: boolean
   /** an entry that could not be drawn in the stack offers to open on its own */
   openElsewhere?: (e: EntryRef) => void
   /** an entry's lines failed to load or build: the bar says so, and this hears why */
@@ -543,6 +549,11 @@ export class EntryStack {
           this.opts.lines().theme ?? 'system',
           (where, nth) => void this.revealExample(id, where, nth),
           () => this.scroller.invalidate(),
+          // a response picked in the column: shown in the lines too (a switch; listed, the column alone shows it)
+          (status) => {
+            const r = this.views.get(id)?.responses()
+            if (r && !r.list) this.views.get(id)?.pickResponse(status)
+          },
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')
@@ -556,8 +567,13 @@ export class EntryStack {
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
       const where = placeFor(v.sectionPlaces(), at, c.places())
       if (where !== c.where) c.show(where)
-      const h = Math.min(c.contentHeight, Math.max(0, Math.min(view, h0) - 2 * STICK))
-      const y = stickTop(top + STICK, base + STICK, base + h0 - STICK, h)
+      // the responses a switch shows one at a time: the column shows the chosen one's examples
+      const rs = v.responses()
+      if (rs && !rs.list) c.follow(rs.selected)
+      // sticky: within the view (at its top while the entry spans it); fixed: at the entry's top, as tall as the entry
+      const sticky = this.opts.stickyExamples !== false
+      const h = Math.min(c.contentHeight, Math.max(0, (sticky ? Math.min(view, h0) : h0) - 2 * STICK))
+      const y = sticky ? stickTop(top + STICK, base + STICK, base + h0 - STICK, h) : base + STICK
       // the body's top is the lines view's: the slot's element is placed `skipped` px down
       c.place(y - (base + v.skipped), h)
     }

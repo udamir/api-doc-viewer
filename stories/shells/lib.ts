@@ -70,7 +70,7 @@ export interface LayoutStory {
   sidebarWidth?: number
   /** a stack's largest content width, centred */
   stackMaxWidth?: number | string
-  /** the examples of the revealed entry's column that must be drawn (stacked, examples 'panel'; default 1) */
+  /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'panel'; default 1) */
   examplesDrawn?: number
 }
 
@@ -110,7 +110,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     // below the minimum width, and none in a comparison: the examples are in the lines)
     if (o.examples === 'panel' && o.pane === 'single' && !o.diff) sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     if (o.examples === 'panel' && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
-      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-sec:nth-of-type(${o.examplesDrawn + 1}) .lb-ex-i` : '.av-stk-ex .lb-ex-i')
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')

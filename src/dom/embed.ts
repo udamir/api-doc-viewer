@@ -11,6 +11,7 @@ import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Resolution, type Session } from '../session/session'
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
+import { linkResponses } from './viewer/examples-pane'
 import type { ExamplesAt, Layout, Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
@@ -143,6 +144,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     hideSchemas: options.hideSchemas,
     size,
     grouping: () => '',
+    // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's
+    stackExtras: () => ({ stickyExamples: false }),
     onError: (message) => emit('error', { kind: 'lines', message }),
   }
   const pane = new EntryPane(paneHost, inner)
@@ -152,7 +155,15 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let exEl: HTMLElement | undefined
   let exSc: StaticScroller | undefined
 
+  let unlinkEx: (() => void) | undefined
+  /** the examples panel follows the response the lines show (a switch), and a response picked in it shows in them */
+  function linkEx(view: LinesView | undefined): void {
+    unlinkEx?.()
+    unlinkEx = exBlock && view ? linkResponses(exBlock, view) : undefined
+  }
+
   function clear(): void {
+    linkEx(undefined)
     pane.close()
     stack?.destroy()
     stack = undefined
@@ -173,6 +184,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (stack || currentMode() === 'diff') {
       exSc?.destroy()
       exEl?.remove()
+      linkEx(undefined)
       exBlock?.destroy()
       exBlock = exSc = exEl = undefined
       host.classList.remove('av-ex-panel')
@@ -186,6 +198,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       host.classList.add('av-ex-panel')
       exBlock = createExamples(exSc.el, { session, theme: themeOf() })
     }
+    exBlock.setResponse(undefined)
     void exBlock.show(entry, currentMode())
   }
 
@@ -220,8 +233,12 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (r.kind === 'document') {
       const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode())), options.expand)
       if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
-      // examples 'panel': the stack's column in each open entry (the lines of one entry keep the column beside them)
-      if (examples === 'panel') so.lines = () => ({ ...lineOptions(), examples: 'panel' })
+      // examples 'panel': the stack's column in each open entry (the lines of one entry keep the column beside them),
+      // fixed at the top of its entry: an embed scrolls with its page, the column does not follow the reading line
+      if (examples === 'panel') {
+        so.lines = () => ({ ...lineOptions(), examples: 'panel' })
+        so.stickyExamples = false
+      }
       stack = new EntryStack(inner, so)
       examplesFor(undefined)
       return r
@@ -230,6 +247,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       const e: EntryRef = { id: r.entry, kind: 'node', title: r.title, pointer: r.pointer }
       nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size })
       examplesFor(r.entry)
+      linkEx(nodeView)
       return r
     }
     const e = session.entry(r.entry, currentMode())
@@ -240,6 +258,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     examplesFor(e.id)
     try {
       await pane.open(e, current)
+      if (current()) linkEx(pane.view)
     } catch (err) {
       if (current()) {
         message(String((err as Error)?.message ?? err))

@@ -468,9 +468,18 @@
 .lb-ex-none{margin:0;color:var(--faint)}
 .lb-ex-i{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--border)}
 .lb-ex-i:first-of-type{border-top:0;padding-top:0}
-.lb-ex-w{font-weight:600}
+.lb-ex-w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600}
+.lb-ex-sec{display:flex;flex-direction:column;gap:10px}
+.lb-ex-sec+.lb-ex-sec{padding-top:12px;border-top:1px solid var(--border)}
+.lb-ex-sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:22px}
+.lb-ex-sn{font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lb-ex-rs{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
+.lb-ex-rb{font:12px/1.2 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
+.lb-ex-rb:hover{color:var(--text)}
+.lb-ex-rb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-ex-rb.lb-on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
 .lb-ex-t{display:flex;align-items:center;gap:8px;color:var(--muted)}
-.lb-ex-g{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--sunken);color:var(--muted)}
+.lb-ex-g{font-weight:400;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--sunken);color:var(--muted)}
 .lb-ex-d{margin:0;color:var(--muted)}
 .lb-ex-p{position:relative;display:flex;flex-direction:column;gap:4px}
 .lb-ex-l{font-size:12px;color:var(--muted)}
@@ -481,9 +490,6 @@
 .lb-ex-cp,.lb-ex-tg{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
 .lb-ex-cp:hover,.lb-ex-tg:hover{color:var(--text)}
 .lb-ex-cp:focus-visible,.lb-ex-tg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.lb-ex-pick{display:flex;flex-wrap:wrap;gap:4px}
-.lb-ex-pick button{font:12px/1.2 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
-.lb-ex-pick button.av-on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
 .lb-ex-st{font-size:11px;padding:1px 7px;border-radius:999px}
 .lb-ex-st-added{background:var(--add-bg);color:var(--add-fg)}
 .lb-ex-st-removed{background:var(--rem-bg);color:var(--rem-fg)}

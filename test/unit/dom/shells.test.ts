@@ -119,7 +119,7 @@ describe('main shell: layout axes', () => {
     // documentation: the examples are in the entry's column, not in its lines
     await until(() => !!el.querySelector('[data-id="POST /pets"] .av-stk-ex .lb-ex-i'), 3000)
     expect(el.querySelector('.av-stk-b .lb-pane .lb-ex, .av-stk-b .lb-pane [data-k].rex')).toBeNull()
-    expect(el.querySelector('[data-id="POST /pets"] .av-stk-exs')!.textContent).toMatch(/^Request · /)
+    expect(el.querySelector('[data-id="POST /pets"] .av-stk-exs')!.textContent).toBe('Request')
     expect(el.querySelector('.av-stk-w:has([data-id="POST /pets"])')!.classList.contains('av-stk-x')).toBe(true)
     // the style's examples panel with the axis 'style': the same columns in the stacked pane
     const { writeStyle } = await import('../../../src/lines/style')
@@ -371,6 +371,31 @@ describe('embed by pointer', () => {
     await until(() => !!el.querySelector('.lb-pane > [data-k]'))
   })
 
+  it('examples panel: the whole document’s columns fixed in their entries; one operation’s panel follows its response switch', async () => {
+    const s = await page(await ex('docs-openapi').after())
+    const el = host()
+    embedOn(el, { session: s, pointer: '#', examples: 'panel', expand: 'all' })
+    await until(() => !!el.querySelector('.av-stk-h'))
+    const stack = (el.querySelector('.av-stk') as unknown as { __stack: { opts: { stickyExamples?: boolean } } }).__stack
+    expect(stack.opts.stickyExamples).toBe(false)
+    // the viewer's stacked pane keeps its sticky columns
+    const vh = host()
+    const v = viewerOn(vh, { session: s, pane: 'stacked', examples: 'panel' })
+    await v.ready
+    await until(() => !!vh.querySelector('.av-stk'))
+    expect(
+      (vh.querySelector('.av-stk') as unknown as { __stack: { opts: { stickyExamples?: boolean } } }).__stack.opts.stickyExamples,
+    ).toBeUndefined()
+    // one operation: the panel beside it shows the response its lines show
+    const oh = host()
+    embedOn(oh, { session: s, pointer: '#/paths/~1pets/post', examples: 'panel' })
+    await until(() => !!oh.querySelector('.av-expane [data-sec="response"] .lb-ex-i') && !!oh.querySelector('.lb-pane [data-act="pick"]'))
+    const picks = [...oh.querySelectorAll<HTMLElement>('.lb-pane [data-act="pick"]')]
+    const shown = () => oh.querySelector('.av-expane [data-act="ex-resp"][aria-selected="true"]')?.textContent
+    const sel = picks.find((b) => b.getAttribute('aria-selected') === 'true')!
+    expect(shown() ?? sel.textContent).toBe(sel.textContent)
+  })
+
   it("the scrollbar: the page-wide style, else each shell's default (viewer preview, embed standard); an option wins", async () => {
     const s = await page(await ex('openapi').after())
     const vh = host()
@@ -486,18 +511,35 @@ describe('standalone components', () => {
   })
 
   const item = (where: string, value: string): ExampleItem => ({ where, generated: false, parts: [{ label: '', value }] })
-  it('an examples block: a picker over places, diff statuses', () => {
+  it('an examples block: Request and Responses, a selector of responses, diff statuses', () => {
     const el = host()
-    const b = createExamples(el, { items: [item('Request', '{"a":1}'), item('200 OK', '{"b":2}')] })
+    const picks: string[] = []
+    const b = createExamples(el, { items: [item('Request', '{"a":1}'), item('200 OK', '{"b":2}'), item('404 Not Found', '{"e":1}')] })
+    b.on('pick', (p) => picks.push(`${p.status}:${p.where}`))
     cleanups.push(() => b.destroy())
-    expect(el.querySelectorAll('.lb-ex-i').length).toBe(2)
-    const buttons = el.querySelectorAll<HTMLElement>('.lb-ex-pick button')
-    expect([...buttons].map((x) => x.textContent)).toEqual(['All', 'Request', '200 OK'])
-    buttons[2]!.click()
+    expect([...el.querySelectorAll('.lb-ex-sn')].map((x) => x.textContent)).toEqual(['Request', 'Responses'])
+    // the first response's examples; the selector names every response that has some
+    expect([...el.querySelectorAll('.lb-ex-i .lb-ex-w')].map((x) => x.textContent)).toEqual(['Request', '200 OK'])
+    const buttons = el.querySelectorAll<HTMLElement>('[data-act="ex-resp"]')
+    expect([...buttons].map((x) => `${x.textContent}:${x.getAttribute('aria-selected')}`)).toEqual(['200:true', '404:false'])
+    buttons[1]!.click()
+    expect([...el.querySelectorAll('.lb-ex-i .lb-ex-w')].map((x) => x.textContent)).toEqual(['Request', '404 Not Found'])
+    expect(picks).toEqual(['404:404 Not Found'])
+    expect(b.response).toBe('404')
+    // a host's response (the lines' chosen one); one without examples is named, none shown
+    b.setResponse('200')
+    expect(el.querySelector('[data-act="ex-resp"][aria-selected="true"]')!.textContent).toBe('200')
+    b.setResponse('500')
+    expect(el.querySelector('[data-sec="response"] .lb-ex-none')!.textContent).toBe('500: no examples.')
+    expect(el.querySelector('[data-act="ex-resp"][aria-selected="true"]')).toBeNull()
     expect(el.querySelectorAll('.lb-ex-i').length).toBe(1)
+    b.setResponse(undefined)
     b.setItems({ before: [item('Request', '{"a":1}'), item('404', '{}')], after: [item('Request', '{"a":2}'), item('201', '{}')] })
-    const st = [...el.querySelectorAll('.lb-ex-i')].map((x) => x.className.replace('lb-ex-i ', ''))
-    expect(st).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
+    const st = () => [...el.querySelectorAll('.lb-ex-i')].map((x) => x.className.replace('lb-ex-i ', ''))
+    // in the order of the pairs: the removed 404, then the added 201 behind the selector
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed'])
+    el.querySelectorAll<HTMLElement>('[data-act="ex-resp"]')[1]!.click()
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-added'])
     expect(el.querySelectorAll('.lb-ex-changed .lb-ex-side').length).toBe(2)
   })
 

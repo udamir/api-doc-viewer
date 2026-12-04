@@ -5,7 +5,7 @@
  * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
  * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
  */
-import type { ExampleItem } from '../lines/examples'
+import { type ExampleItem, exampleTitle, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
 import { esc } from './html'
@@ -35,13 +35,11 @@ export function placeFor(places: readonly string[], at: number, has: ReadonlySet
 }
 
 /**
- * A place as an example's title: the section and its media type, without what the lines already say
- * (`Request body · application/json · required` → `Request · application/json`; `201 Created · application/json` stays)
+ * A place as examples are titled: the section's title, without what the lines already say (`Request body ·
+ * application/json · required` → `Request`; `201 Created · application/json` → `201 Created`)
  */
 export function shortPlace(where: string): string {
-  const parts = where.split(' · ').filter((p) => !/^(required|optional)$/i.test(p))
-  if (/^request body$/i.test(parts[0] ?? '')) parts[0] = 'Request'
-  return parts.join(' · ')
+  return where ? placeOf({ where, generated: false, parts: [] }).label : ''
 }
 
 /** nothing shown yet */
@@ -61,7 +59,14 @@ export class EntryColumn {
   private ty = Number.NaN
   private h = -1
 
-  constructor(host: HTMLElement, id: string, theme: Theme, go: (where: string, index: number) => void, resized: () => void) {
+  constructor(
+    host: HTMLElement,
+    id: string,
+    theme: Theme,
+    go: (where: string, index: number) => void,
+    resized: () => void,
+    pick?: (status: string) => void,
+  ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
     this.el.dataset.id = id
@@ -71,8 +76,13 @@ export class EntryColumn {
     this.head = document.createElement('div')
     this.head.className = 'av-stk-exh'
     this.sc.el.append(this.head)
-    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, placeLabel: shortPlace })
+    this.block = createExamples(this.sc.el, { theme, go: true })
     this.block.on('go', (g) => go(g.where, g.index))
+    // a response picked in the column: the lines show it too (a switch)
+    this.block.on('pick', (p) => {
+      pick?.(p.status)
+      resized()
+    })
     this.sc.onHeight = resized
   }
 
@@ -92,11 +102,17 @@ export class EntryColumn {
    */
   show(where: string | undefined): void {
     this.where = where
-    this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${where ? `<span class="av-stk-exs">${esc(shortPlace(where))}</span>` : ''}`
     const d = this.src ?? []
-    if (d !== this.drawn) {
+    const item = where !== undefined ? d.find((x) => x.where === where) : undefined
+    this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${item ? `<span class="av-stk-exs">${esc(exampleTitle({ ...item, media: undefined }))}</span>` : ''}`
+    // the reading line in a response: its examples shown
+    const status = item ? placeOf(item).status : undefined
+    if (status !== undefined) this.followed = status
+    const was = this.block.response
+    if (d !== this.drawn) this.block.setItems(d)
+    if (status !== undefined) this.block.setResponse(status)
+    if (d !== this.drawn || this.block.response !== was) {
       this.drawn = d
-      this.block.setItems(d)
       // its height read once per change of content (never in a frame that only moves it)
       this.sc.changed()
     }
@@ -106,6 +122,17 @@ export class EntryColumn {
       const top = el.getBoundingClientRect().top - this.sc.el.getBoundingClientRect().top
       this.sc.sc.reveal(Math.max(0, top - STICK), top + el.offsetHeight, 'start')
     } else this.sc.sc.scrollTo(0)
+  }
+
+  /** the response last followed (the lines' chosen one, or the one at the reading line) */
+  private followed: string | undefined
+
+  /** the lines' chosen response (a switch): the column shows its examples */
+  follow(status: string | undefined): void {
+    if (status === undefined || status === this.followed) return
+    this.followed = status
+    this.block.setResponse(status)
+    this.sc.changed()
   }
 
   /** shown again at the next placement (new examples) */
