@@ -12,14 +12,23 @@
  */
 import { ClickGuard } from './click-guard'
 import { type ExampleItem, ExamplesPanel } from './examples'
-import { emptyMarks, type MarkType, type MinimapSource, sameBar, type ScrollMode, type ScrollOption, scrollOptions } from './minimap'
+import {
+  emptyMarks,
+  MARK_TYPES,
+  type MarkType,
+  type MinimapSource,
+  sameBar,
+  type ScrollMode,
+  type ScrollOption,
+  scrollOptions,
+} from './minimap'
 import type { PreviewLine, PreviewRows } from './preview'
 import type { Line, LineView, ViewMode } from './model'
 import { Legend, Line as LineHtml, Pane, type RenderContext, setExampleOpen } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
 import { LINE_KIND_IX } from './store/columns'
-import { EST, Projection } from './store/projection'
+import { ALL_TYPES, EST, Projection } from './store/projection'
 import { DEFAULT_STYLE, onStyle, readStyle, styleClasses, type ViewerStyle } from './style'
 
 export interface LinesViewOptions {
@@ -62,6 +71,12 @@ export interface LinesViewOptions {
   onCycle?: (rowId: string, lineKey: string) => void
   /** changes: show the unchanged lines behind every fold (default false: each fold opens on click) */
   showUnchanged?: boolean
+  /**
+   * changes: the change types whose lines are shown (default every type). A changed line of another type is hidden
+   * with its lines, unless one of them has a change of a type shown; unchanged lines stay. Previous / next change
+   * (`changeStops`, `nextChange`) and the scrollbar follow.
+   */
+  changeTypes?: readonly MarkType[]
   /** the entry's error and warning counts on its title line (default true; a stack shows the counts on its bar) */
   problemSummary?: boolean
   /** lines arrived from the source and were drawn (the view's height may have changed: a host's layout follows) */
@@ -98,6 +113,9 @@ export type ScrollTarget = number | string | { px: number }
 
 /** px drawn beyond the view above and below; the window is drawn again when the view leaves its inner half */
 const MARGIN = 400
+/** the change types shown as the projection's bits (1 << severity code; none given: every type) */
+const typesMask = (types: readonly MarkType[] | undefined): number =>
+  types ? types.reduce((m, t) => m | (1 << (MARK_TYPES.indexOf(t) + 1)), 0) : ALL_TYPES
 /** how long a revealed line is highlighted, ms (lines.css `.lb-flash` fades over as long) */
 const FLASH_MS = 1200
 
@@ -301,6 +319,8 @@ export class LinesView {
       const p = this.proj
       for (let i = 0; i < p.s.n; i++) if (p.isFold(i)) p.open[i] = 0
     }
+    // other change types shown: previous / next starts again from the top
+    if ('changeTypes' in patch && typesMask(patch.changeTypes) !== typesMask(this.opts.changeTypes)) this.cursor = -1
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
@@ -365,6 +385,7 @@ export class LinesView {
       cycles: !!this.opts.onCycle || !!this.source.openPart,
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
+      types: typesMask(this.opts.changeTypes),
     })
     const items = this.wantPanel(ctx.style) ? this.stream!.examples : []
     const panel = items.length > 0
@@ -468,6 +489,7 @@ export class LinesView {
       cycles: !!this.opts.onCycle || !!this.source.openPart,
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
+      types: typesMask(this.opts.changeTypes),
     })
     for (const [k, v] of this.picks) p.picks.set(k, v)
     for (const [k, v] of open) {

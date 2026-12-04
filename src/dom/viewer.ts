@@ -259,11 +259,15 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   let stackMaxWidth = options.stackMaxWidth
   /** cycle rows opened per entry and mode (kept while the document is loaded) */
   const cycleState = new Map<string, Set<string>>()
-  /** the scrollbar of the panes: its ticks (and a stack's bars) follow the change-type filters */
+  /**
+   * The change-type filters in the panes: the lines of the types filtered out are hidden (previous / next skip them),
+   * the scrollbar's ticks (and a stack's bars) mark the types kept
+   */
   // the mode stays unresolved ('style' or none: the panes follow the page-wide style, else their default 'preview')
-  const minimapOption = (): Pick<LinesViewOptions, 'scroll'> => {
+  const minimapOption = (): Pick<LinesViewOptions, 'scroll' | 'changeTypes'> => {
     const o = typeof st.scroll === 'object' ? st.scroll : st.scroll === 'style' ? {} : { mode: st.scroll }
-    return { scroll: { ...o, markers: o.markers === false ? false : DIFF_TYPES.filter((t) => st.filters.has(t)) } }
+    const kept = DIFF_TYPES.filter((t) => st.filters.has(t))
+    return { scroll: { ...o, markers: o.markers === false ? false : kept }, changeTypes: kept }
   }
   const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => ({
     view: linesMode(c),
@@ -351,12 +355,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     st.filters = new Set(types)
     applyMode()
     sidebar.build()
+    // the panes show the lines of the change types kept, their minimaps mark them
+    stackPane.update(minimapOption())
+    entryPane.update(minimapOption())
+    // previous / next counts the changes left: where it stopped starts again
+    change = undefined
     const e = entryPane.view && st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined
     if (e) head.render(e)
     else if (st.pane === 'single' && !st.entryId) renderOverview()
-    // the minimaps mark the change types kept
-    stackPane.update(minimapOption())
-    entryPane.update(minimapOption())
     changed()
   }
 
