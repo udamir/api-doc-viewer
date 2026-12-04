@@ -23,3 +23,23 @@ Bodies, responses and messages show their examples; when a document has none, on
 Every example starts **collapsed**: one line, the value as written (an object or a list as one-line JSON), cut with an ellipsis where the room ends. **Show pretty** beside it draws the value indented and coloured (keys, strings, numbers, `true` / `false` / `null`); a very long value scrolls inside its box, so a line never grows taller than about a screen. **Collapse** goes back to one line. A text value (XML, YAML, a serialized parameter) that has more than one line or is long collapses the same way and opens as written; a short value has no action. This holds wherever examples are drawn: in the lines (bodies, responses, messages, a parameter's or a schema's example), in the examples panel and columns, in the [examples block](/api/components#examples), and in a comparison, where the collapsed row shows the one-line before and after values with the example's status, and Show pretty opens both sides of the row at once.
 
 Each example keeps its own state while you read: it survives scrolling it out of view and back, a style change and the lines being drawn again (a new document starts collapsed again). The action is a button (`aria-expanded`, `aria-controls` naming the value), reachable with Tab and switched with Enter or Space; the focus stays on it. Opening or closing an example keeps its line where it is on the screen (the lines below it move), and the scrollbar's preview follows. **Expand all** opens lines, not example bodies: it leaves each example as it is. To start every example pretty, set the style's `examplesExpanded` (the demo's Style menu: **Pretty examples**; Storybook's toolbar: **Example values**); each example still has its own Collapse. Copy (in the panel, the columns and the block) always copies the pretty value, collapsed or not.
+
+## The preview scrollbar
+
+Beside the lines, the default scrollbar is a preview of them: a miniature of every visible line (its tokens as small
+blocks, changed lines coloured as in the lines), with a box over the part in view. A severity gutter on its left marks
+each change in its severity's colour, so the breaking ones stand out at any length.
+
+- **It zooms by itself.** A short entry is drawn large (up to 6 px per line) to fill the bar; a long one is fitted
+  whole, every line aggregated into the bar's pixel rows (each row the most severe change of its lines), so you see
+  where all the changes are and jump there with one click.
+- **Zoom it yourself.** Hover the bar for **Auto**, **Fit**, **2px**, **−** and **+** (the label says the scale:
+  `4.6px`, or `1:143` when many lines share a pixel row), use Ctrl, Alt or ⌘ with the wheel over it, or `+`, `−` and
+  `0` on the focused bar. Zoomed in past the bar's height, the miniature scrolls itself and the box drags like a
+  scrollbar thumb, as in VS Code.
+- **Click, drag, wheel.** A click centres that line; dragging the box scrolls; the wheel over the bar scrolls the
+  lines; the arrow keys, Page Up / Down and Home / End work on the focused bar.
+
+The zoom, width and controls are options (`scroll: { mode: 'preview', zoom, width, zoomControls }`, the element's
+`scroll-zoom` and `scroll-width`) and page-wide [style](/guide/styling#viewer-style) parameters (`scrollZoom`,
+`scrollWidth`); see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar).

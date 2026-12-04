@@ -34,7 +34,7 @@ One entry with the examples column:
 
 The columns in each stacked entry need a stack at least 720 px wide, wider than this page's viewers (they show the examples in the lines): see them in the [demo](/demo) with Stacked and Examples: column.
 
-Only the bars and lines in view are in the DOM, so a stack of thousands of operations scrolls like a short one. The stack scrolls as one pane, with one scrollbar over it. The preview draws the open entries' lines and each closed entry as one bar in its most severe change's colour; the standard bar ticks where each entry starts, the changes of the open entries at their lines, and a closed entry's most severe change over its bar.
+Only the bars and lines in view are in the DOM, so a stack of thousands of operations scrolls like a short one. The stack scrolls as one pane, with one scrollbar over it. The preview draws the open entries' lines and each closed entry as one bar, its most severe change marked in the severity gutter; at the auto zoom the whole stack fits the bar (each bar up to 6 px tall); the standard bar ticks where each entry starts, the changes of the open entries at their lines, and a closed entry's most severe change over its bar.
 
 ## Embedding one operation, schema or field
 

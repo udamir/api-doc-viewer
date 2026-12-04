@@ -27,6 +27,8 @@ const off = onStyle(() => console.log(readStyle()))
 | `examples` | `'inline'` or in a `'panel'` beside the lines (documentation; in a stack, a column in each open entry; a comparison always draws them in its lines, see [Examples in a comparison](#examples-in-a-comparison)) | `'inline'` |
 | `examplesExpanded` | examples start pretty-printed instead of on one line; each still has its own Show pretty / Collapse ([Examples](/guide/lines#examples)) | `false` |
 | `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
+| `scrollZoom` | the preview's zoom of every pane that does not set its own `scroll.zoom`: `'auto'`, `'fit'` or px per line (`2`: VS Code's minimap; at most 6) — see [the preview's zoom](/api/lines#scrolling-and-the-scrollbar) | unset (`'auto'`) |
+| `scrollWidth` | the preview's width in px (16–400) of every pane that does not set its own `scroll.width` | unset (80) |
 
 The scrollbar is chosen in this order: the component's own `scroll` option (`'preview'`, `'standard'`, `'none'`), else the
 viewer style's `scroll`, else the component's default. `scroll: 'style'` (the default of every component) follows the
@@ -34,6 +36,13 @@ style; `setScroll('style')` goes back to it after an explicit mode. A style chan
 place (the position stays): `writeStyle({ scroll: 'standard' })` gives every viewer and embed on the page the thin bar,
 `writeStyle({ scroll: undefined })` gives each its default again. The demo's toolbar (**Preview** / **Bar**) and its
 Style menu (**Scrollbar**), and the Storybook toolbar's **Scrollbar**, set it.
+
+The preview's zoom and width follow the same order, parameter by parameter: `scroll.zoom` / `scroll.width` of the
+component, else the style's `scrollZoom` / `scrollWidth`, else `'auto'` and 80 px. They apply to the preview only (a
+standard bar keeps its 10 px). `writeStyle({ scrollZoom: 2, scrollWidth: 120 })` gives every preview on the page VS
+Code's 2 px per line in a 120 px bar; a reader's zoom on one bar (its buttons, Ctrl + wheel) stays with that bar, in
+memory, until the options or the style change. The demo's Style menu (**Preview zoom**: Auto, Fit, 2px, 4px;
+**Preview width**) and the Storybook toolbar's **Zoom** and **Preview width** set them.
 
 ## CSS
 
@@ -65,7 +74,7 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-ex`, `lb-ex-i` | the examples block and one example; a value's head `lb-ex-ph` (its label, Show pretty / Collapse `lb-ex-tg`, Copy `lb-ex-cp`), the value `lb-ex-v` (`lb-ex-v1` collapsed to one line) |
 | `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
-| `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
+| `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`, its tiles `lb-mm-pc`, its zoom controls `lb-mm-zc` with the buttons `lb-mm-zb`, the one in use `lb-mm-zon`, and the scale `lb-mm-zl`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
 | `av-stk-h`, `av-expane`, `av-stk-ex` | a stack's bar, the examples column, a stacked entry's examples column |
 | `av-outline`, `av-o-group`, `av-o-entry`, `av-o-sel`, `av-o-unch`, `av-o-ovw`, `av-sb-pop`, `av-sb-menu` | the sidebar, a folder, an entry, the selected entry, an entry without changes in a comparison (grey), the overview row, the filter dialog, the view options menu |
 | `av-sb-resize` | the sidebar's resize handle (`av-sb-resizing` on the root while it is dragged) |
@@ -113,6 +122,8 @@ any ancestor of the panes); each falls back to the token named:
 | `--mm-add`, `--mm-remove`, `--mm-change`, `--mm-missing` | a line's background: added, removed, changed, absent on its side | `--add-fg`, `--rem-fg`, `--sev-d` at low opacity; `--hatch` |
 | `--mm-add-text`, `--mm-remove-text` | a token added or removed inside a changed line | `--add-fg`, `--rem-fg` |
 | `--mm-band`, `--mm-bar` | a heading's band; a closed entry's bar in a stack | `--sunken`; `--border2` |
+| `--sev-b`, `--sev-r`, `--sev-n`, `--sev-d`, `--sev-a`, `--sev-u` | the preview's severity gutter, and an aggregated row's background (below 1 px per line) at the severity's strength: breaking 0.95, risky 0.85, deprecated 0.7, unclassified 0.4, non-breaking 0.3, annotation 0.25 | the lines' severities |
+| `--mm-zoom-bg`, `--mm-zoom-border` | the preview's zoom controls (on hover); their buttons take `--text`, `--sunken`, and `--accent` / `--accent-soft` for the zoom in use | `--bg`; `--border` |
 
 A `--mm-*` value is used as it is (at full opacity); the token it falls back to is drawn with the opacity listed. Under
 `forced-colors: active` both bars draw with system colours (`CanvasText`, `Highlight`, `GrayText`).

@@ -17,7 +17,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `hideUnchanged` | `boolean` | `true` | unchanged lines behind folds |
 | `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | `'panel'`: the examples beside the lines (documentation; a comparison draws them in its lines, each side in its column) |
 | `expand`, `hideSchemas` | | | the whole document's stack |
-| `scroll` | `'style' \| 'standard' \| 'preview' \| 'none' \| { mode?, width?, markers? }` | `'style'` | the scrollbar: a thin bar with ticks for the changes and problems, a preview of the lines (no ticks), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'standard'`; `setScroll` changes it |
+| `scroll` | `'style' \| 'standard' \| 'preview' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar: a thin bar with ticks for the changes and problems, a preview of the lines (no ticks), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'standard'`; `setScroll` changes it |
 | `height` | `'auto' \| 'fill'` | `'auto'` | `'auto'`: as tall as the lines up to `maxHeight`, then they scroll (fits a page's flow and any auto-height parent); `'fill'`: fills the host, which must give it a height |
 | `maxHeight` | `number \| string` | `'80vh'` | `'auto'`: the largest height, px or a CSS length (`'none'`: no limit) |
 | `stackMaxWidth` | `number \| string` | the whole width | the whole document's stack (`pointer: '#'`): the widest its content is, centred (px or a CSS length) |
