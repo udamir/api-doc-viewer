@@ -10,7 +10,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -92,7 +92,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -187,7 +187,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
-   <div.lb-sc.lb-sc-static>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
       <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
@@ -253,7 +253,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -396,7 +396,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -525,7 +525,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -659,7 +659,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -754,7 +754,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L34><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>false</></></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L35><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="POST /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
@@ -836,7 +836,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -969,7 +969,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1064,7 +1064,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L34><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>false</></></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L35><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="POST /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
@@ -1146,7 +1146,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1293,7 +1293,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1381,7 +1381,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L34><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>false</></></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L35><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="POST /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
@@ -1463,7 +1463,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -1611,7 +1611,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -1744,7 +1744,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -1866,7 +1866,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1961,7 +1961,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L34><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>false</></></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L35><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="POST /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>

@@ -529,7 +529,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L26><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
              <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem title="Show the fields of this type here" aria-expanded=false aria-level=3 data-act=cycle data-cycle="response-200/mt:application~1json/items/p:category/p:children/items" data-k=L27 data-key=L27><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Category]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="GET /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
@@ -703,7 +703,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L26><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
              <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem title="Show the fields of this type here" aria-expanded=false aria-level=3 data-act=cycle data-cycle="response-200/mt:application~1json/items/p:category/p:children/items" data-k=L27 data-key=L27><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Category]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="GET /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
@@ -801,7 +801,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L46><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>message</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L47><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>details</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="GET /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
@@ -907,7 +907,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L46><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>message</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L47><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>details</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <aside.av-stk-ex aria-label=Examples data-id="GET /pets">
-            <div.lb-sc.lb-sc-static>
+            <div.lb-sc.lb-sc-hover.lb-sc-static>
              <div.lb-vp tabindex=0 aria-label=Examples>
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>

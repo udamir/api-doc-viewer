@@ -13,6 +13,7 @@
 
 - **Example titles.** Examples are titled by their section, `Request` or `200 OK`, with the *generated* badge after the title; no "required" and no media type, unless the body has several media types (then `200 OK · application/xml`). The examples block's `picker` option is now the Responses section's selector, and its `pick` event carries `{ where, status }`.
 - **Examples in the lines start on one line.** With `examples: 'inline'` and in a comparison, an example drawn among the fields starts as one line (the value as written, cut with an ellipsis) with a Show pretty action that draws it indented and coloured, and Collapse to go back; the reader's choice is kept per example. The new style option `examplesExpanded` starts them pretty. The examples panel, the stacked entries' columns, the embed's panel and `createExamples` always show their values pretty-printed, with Copy.
+- **Quieter sidebars.** The scrollbars of the navigation sidebar and the examples column show only while the pointer is over them (or while dragged or focused from the keyboard).
 - **No generated example beside the document's.** A request body or response with several media types no longer gets a generated example for a media type without one when another media type has the document's example.
 - **The embed's examples columns stay in place.** Embedding a whole document with `examples: 'panel'`, each open entry's examples column stays at the top of its entry instead of following the view; the viewer's stacked pane keeps following the reading line.
 

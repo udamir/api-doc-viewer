@@ -10,7 +10,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -79,7 +79,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -148,7 +148,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -218,7 +218,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -287,7 +287,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
-#hash lines 81-126 df20701793dae80c
+#hash lines 81-126 1cdf334e8ff5d71b
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -333,7 +333,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-3 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -402,7 +402,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-#hash lines 241-288 92882f183ee58b86
+#hash lines 241-288 53b41680d9290d0c
 -- every line of .av-lines (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -456,7 +456,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -525,8 +525,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-#hash lines 413-439 87ade9da64c2cdde
+#hash lines 412-439 54ce0f97a2386275
 -- every line of .av-lines (scrolled): 18
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -561,7 +560,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -631,7 +630,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-#hash lines 544-590 78e32b33a9c3c940
+#hash lines 544-590 2e943a0a334c1989
 -- every line of .av-lines (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -686,7 +685,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -755,7 +754,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
-#hash lines 81-130 6be74f1f6286c62d
+#hash lines 81-130 fa5265b05097ce78
 #hash lines 131-131 98828f3df24cc6fc
 -- every line of .av-lines (scrolled): 37
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -807,7 +806,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-3 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -876,7 +875,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-#hash lines 251-297 c446ebe8cb53944f
+#hash lines 251-297 e7efde93648fe936
 -- every line of .av-lines (scrolled): 49
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -931,7 +930,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1001,7 +1000,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-#hash lines 433-480 1d6cf6c26d0eaada
+#hash lines 433-480 bce8f74647ba0644
 -- every line of .av-lines (scrolled): 49
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -1057,7 +1056,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -1149,7 +1148,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
@@ -1247,7 +1246,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
@@ -1345,7 +1344,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
@@ -1449,7 +1448,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1523,7 +1522,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 86-135 0cb502df7d7bcbce
+#hash lines 86-135 3a62193e05708a3d
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -1569,7 +1568,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1643,7 +1642,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 255-304 68f4a253ce7164d9
+#hash lines 255-304 17f3d7e647f3a902
 #hash lines 305-326 d095499446326604
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -1690,7 +1689,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1765,7 +1764,7 @@
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 447-488 9cf08a09f3bc51c0
+#hash lines 447-488 db2e4aa650713a5b
 -- every line of .av-stackpane (scrolled): 36
 <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Info</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>Pet store</><.lb-tk-e>2.0.0</></></>
@@ -1816,7 +1815,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -1890,7 +1889,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 86-135 0cb502df7d7bcbce
+#hash lines 86-135 3a62193e05708a3d
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -1938,7 +1937,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -2008,7 +2007,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
              <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 253-302 85c9f3d460df9a73
+#hash lines 253-302 1c78294f77e90fc2
 #hash lines 303-330 24b8acdd24b6e302
 ## step 3: examples columns
 -- examples column of "POST /pets": below the top of its entry (follows the view)
@@ -2025,7 +2024,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -2130,7 +2129,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-3 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
@@ -2234,7 +2233,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-5 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>

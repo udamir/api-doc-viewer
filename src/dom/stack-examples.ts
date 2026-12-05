@@ -72,7 +72,7 @@ export class EntryColumn {
     this.el.dataset.id = id
     this.el.setAttribute('aria-label', 'Examples')
     host.appendChild(this.el)
-    this.sc = new StaticScroller(this.el, { label: 'Examples' })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
     this.head = document.createElement('div')
     this.head.className = 'av-stk-exh'
     this.sc.el.append(this.head)

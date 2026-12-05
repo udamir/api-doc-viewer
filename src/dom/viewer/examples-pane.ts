@@ -38,7 +38,7 @@ export class ExamplesPane {
     this.el.setAttribute('aria-label', 'Examples')
     body.appendChild(this.el)
     // the column scrolls with the component's scroller, as the lines do
-    this.sc = new StaticScroller(this.el, { label: 'Examples' })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
     this.block = createExamples(this.sc.el, { session: ctl.session, theme })
     // the controller's link: the response the lines show is the one the Responses section shows, and back
     this.link = new ExamplesLink(this.block, ctl)

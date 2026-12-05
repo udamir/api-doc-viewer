@@ -420,7 +420,7 @@ export class LinesView {
       this.exCol = document.createElement('div')
       this.exCol.className = 'lb-exs'
       this.root.appendChild(this.exCol)
-      this.exSc = new StaticScroller(this.exCol, { label: 'Examples' })
+      this.exSc = new StaticScroller(this.exCol, { label: 'Examples', className: 'lb-sc-hover' })
     }
     this.exSc!.el.innerHTML = ExamplesPanel(this.exItems, this.uid, this.panelResponse())
     this.exSc!.changed()

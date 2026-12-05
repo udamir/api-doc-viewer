@@ -62,7 +62,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -95,7 +95,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>

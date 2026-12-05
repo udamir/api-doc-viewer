@@ -194,7 +194,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exEl = document.createElement('aside')
       exEl.className = 'av-expane'
       body.appendChild(exEl)
-      exSc = new StaticScroller(exEl, { label: 'Examples' })
+      exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
       host.classList.add('av-ex-panel')
       exBlock = createExamples(exSc.el, { session, theme: themeOf() })
     }

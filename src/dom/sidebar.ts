@@ -222,6 +222,7 @@ export class SidebarPart implements Sidebar {
     this.list = new VirtualList({
       host: scroller,
       label: 'Entries',
+      barOnHover: true,
       keys: false,
       heights: () => this.heights,
       count: () => this.rows.length,

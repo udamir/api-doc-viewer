@@ -819,7 +819,7 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L35><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>birthDate</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <aside.av-expane>
-   <div.lb-sc.lb-sc-static>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
       <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>

@@ -566,6 +566,9 @@
 .lb-mm-zl{flex:1 1 auto;min-width:0;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-sc-auto{flex:none;height:auto}
 .lb-sc-static>.lb-mm,.lb-sc-list>.lb-mm{width:8px}
+/* a sidebar's scrollbar (navigation, examples): shown only while the pointer is over the sidebar, or the bar is dragged or focused by keyboard */
+.lb-sc-hover>.lb-mm-standard .lb-mm-th{opacity:0;transition:opacity .15s,left .12s,right .12s,background-color .12s}
+.lb-sc-hover:hover>.lb-mm-standard .lb-mm-th,.lb-sc-hover>.lb-mm-standard.lb-mm-drag .lb-mm-th,.lb-sc-hover>.lb-mm-standard:focus-visible .lb-mm-th{opacity:1}
 @media (prefers-reduced-motion:reduce){.lb-mm-standard .lb-mm-th,.lb-mm-preview .lb-mm-th{transition:none}}
 @media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}.lb-mm-zc{background:Canvas;border-color:CanvasText;color:CanvasText}.lb-mm-zb{color:ButtonText;background:ButtonFace}.lb-mm-zb.lb-mm-zon{color:HighlightText;background:Highlight}}
 /* a view that fills its host ('fill') or is as tall as its lines up to a maximum ('auto'): the lines' scroller, and
