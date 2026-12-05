@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) base → changed (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>base → changed</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="Operations on projects-0" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:projects-0 style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>projects-0 <.av-sb-cnt>(20)</></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-0/r0\nList Ievice9" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:projects-0:GET /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Ievice9</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-0/r0\nCreate Ievice9" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:projects-0:POST /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Ievice9</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -64,7 +64,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) base → changed (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>base → changed</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="Operations on projects-0" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:projects-0 style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>projects-0 <.av-sb-cnt>(20)</></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-0/r0\nList Ievice9" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:projects-0:GET /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Ievice9</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-0/r0\nCreate Ievice9" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:projects-0:POST /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Ievice9</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -97,8 +97,9 @@
        <div.av-o-entry role=treeitem title="DELETE /v1/projects-1/r1/{id}\nDelete Aroduct3" aria-level=2 aria-selected=false data-i=30 data-key="e:g:tag:projects-1:DELETE /v1/projects-1/r1/{id}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete Aroduct3</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2\nList Tustomer5" aria-level=2 aria-selected=false data-i=31 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-1/r2\nCreate Tustomer5" aria-level=2 aria-selected=false data-i=32 data-key="e:g:tag:projects-1:POST /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Tustomer5</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-#hash lines 170-219 1a602a42e8aca973
-#hash lines 220-243 d9fc2b083a548a97
+       <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2/{id}\nGet Tustomer5" aria-level=2 aria-selected=false data-i=33 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2/{id}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+#hash lines 171-220 46b47a2d957ae0b2
+#hash lines 221-243 72be624d0df19c05
 ## step 2: to the last row
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -114,7 +115,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) base → changed (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>base → changed</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="Operations on projects-0" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:projects-0 style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>projects-0 <.av-sb-cnt>(20)</></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-0/r0\nList Ievice9" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:projects-0:GET /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Ievice9</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-0/r0\nCreate Ievice9" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:projects-0:POST /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Ievice9</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -147,8 +148,9 @@
        <div.av-o-entry role=treeitem title="DELETE /v1/projects-1/r1/{id}\nDelete Aroduct3" aria-level=2 aria-selected=false data-i=30 data-key="e:g:tag:projects-1:DELETE /v1/projects-1/r1/{id}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete Aroduct3</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2\nList Tustomer5" aria-level=2 aria-selected=false data-i=31 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-1/r2\nCreate Tustomer5" aria-level=2 aria-selected=false data-i=32 data-key="e:g:tag:projects-1:POST /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Tustomer5</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-#hash lines 292-341 d334475878d856e0
-#hash lines 342-360 9c5bec2871a0bd69
+       <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2/{id}\nGet Tustomer5" aria-level=2 aria-selected=false data-i=33 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2/{id}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+#hash lines 293-342 1208f9ab955b1a4c
+#hash lines 343-360 f1ca788de05bc518
 ## step 3: sort by name from the sticky headers
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -164,7 +166,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) base → changed (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>base → changed</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (300 operations) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="Operations on projects-0" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:projects-0 style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>projects-0 <.av-sb-cnt>(20)</></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-0/r0\nList Ievice9" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:projects-0:GET /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Ievice9</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-0/r0\nCreate Ievice9" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:projects-0:POST /v1/projects-0/r0" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Ievice9</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -197,8 +199,9 @@
        <div.av-o-entry role=treeitem title="DELETE /v1/projects-1/r1/{id}\nDelete Aroduct3" aria-level=2 aria-selected=false data-i=30 data-key="e:g:tag:projects-1:DELETE /v1/projects-1/r1/{id}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete Aroduct3</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2\nList Tustomer5" aria-level=2 aria-selected=false data-i=31 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="POST /v1/projects-1/r2\nCreate Tustomer5" aria-level=2 aria-selected=false data-i=32 data-key="e:g:tag:projects-1:POST /v1/projects-1/r2" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Tustomer5</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-#hash lines 409-458 d91824fbea4bbe75
-#hash lines 459-476 60e24025f6a8e280
+       <div.av-o-entry role=treeitem title="GET /v1/projects-1/r2/{id}\nGet Tustomer5" aria-level=2 aria-selected=false data-i=33 data-key="e:g:tag:projects-1:GET /v1/projects-1/r2/{id}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get Tustomer5</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+#hash lines 410-459 120a363bb88e75fe
+#hash lines 460-476 d3e2fc0359249f4a
 
 ### shells-overview--open-api-changes
 <div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -215,7 +218,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
        <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
@@ -279,7 +282,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
        <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
@@ -343,7 +346,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
        <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>

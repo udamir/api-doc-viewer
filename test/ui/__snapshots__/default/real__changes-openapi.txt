@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
        <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>

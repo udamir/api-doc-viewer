@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 v1 → v1-next (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v1-next</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Shop\nThe shop service." aria-expanded=true aria-level=1 data-i=1 data-key=f:g:svc:shop.v1.Shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Shop <.av-sb-cnt>(3)</></></>
        <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
        <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=2 aria-selected=false data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>

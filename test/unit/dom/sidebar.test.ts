@@ -511,13 +511,14 @@ describe('the sidebar component', () => {
     expect(el.querySelector('.av-sb-empty')!.hasAttribute('hidden')).toBe(true)
   })
 
-  it('a comparison: before → after, one mark per row, a dot on closed folders with changes, the filter popover', async () => {
+  it('a comparison: no version on the overview row, one mark per row, a dot on closed folders with changes, the filter popover', async () => {
     const s = await session({ before: { document: trading('1.9.0') }, after: { document: changedTrading() }, labels: ['1.9.0', '2.0.0'] })
     const { el, sb } = sidebarOn(s)
     const filters: SidebarEvents['filter'][] = []
     sb.on('filter', (e) => filters.push(e))
     // the overview row: the version labels and the document's own change mark
-    expect(rowText(el.querySelector('.av-o-ovw')!)).toMatch(/^Overview 1\.9\.0 → 2\.0\.0/)
+    expect(rowText(el.querySelector('.av-o-ovw')!)).toMatch(/^Overview/)
+    expect(rowText(el.querySelector('.av-o-ovw')!)).not.toMatch(/1\.9\.0|2\.0\.0|→/)
     // a comparison starts with changed only, its folders with changes open
     expect(sb.filter).toEqual({ changedOnly: true, statuses: [], severities: [] })
     const all = rows(el).map(rowText)
@@ -600,7 +601,7 @@ describe('the sidebar component', () => {
     expect(el.querySelector('.av-sb-filter')!.hasAttribute('hidden')).toBe(true)
     // documentation: nothing is grey
     expect(el.querySelector('.av-o-unch')).toBeNull()
-    expect(rowText(el.querySelector('.av-o-ovw')!)).toBe('Overview 2.0.0')
+    expect(rowText(el.querySelector('.av-o-ovw')!)).toBe('Overview')
   })
 
   it('a large outline: a virtual list, search per keystroke', async () => {

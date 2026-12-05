@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:defs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Definitions <.av-sb-cnt>(8)</></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=2 aria-selected=false data-i=2 data-key="e:g:defs:$defs:Card" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=3 data-key="e:g:defs:$defs:Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>

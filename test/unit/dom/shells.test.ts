@@ -252,11 +252,11 @@ describe("main shell: state for a host's bars", () => {
     expect(v.info()!.modes.map((m) => m.label)).toEqual(['Changes', 'before', 'after'])
     await until(() => head(el) !== '')
     expect(head(el)).toBe('before → after')
-    expect(side(el)).toContain('before → after')
+    expect(side(el)).toBe('Overview') // the sidebar shows no version
     for (const t of [side(el), text(el.querySelector('.av-ovt-head h1'))]) expect(t).not.toMatch(/1\.4\.0|2\.0\.0/)
     v.navigate({ mode: 'before' })
     await until(() => head(el) === 'before')
-    expect(side(el)).toContain('before')
+    expect(side(el)).toBe('Overview')
     // labels given by the host (a commit, a branch)
     const el2 = host()
     const v2 = viewerOn(el2, { session: await page({ before: await e.before!(), after: await e.after(), labels: ['abc1234', 'main'] }) })
@@ -264,7 +264,7 @@ describe("main shell: state for a host's bars", () => {
     expect(v2.info()!.modes.map((m) => m.label)).toEqual(['Changes', 'abc1234', 'main'])
     await until(() => head(el2) !== '')
     expect(head(el2)).toBe('abc1234 → main')
-    expect(side(el2)).toContain('abc1234 → main')
+    expect(side(el2)).not.toMatch(/abc1234|main/)
     // the document entry's stack: its title with the label
     v2.navigate({ entry: 'document' })
     await until(() => !!el2.querySelector('.av-stk-title'))

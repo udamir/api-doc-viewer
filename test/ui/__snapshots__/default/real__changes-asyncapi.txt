@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=false data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>

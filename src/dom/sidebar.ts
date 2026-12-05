@@ -2,7 +2,7 @@
  * The navigation sidebar: a document's outline as a folder tree. On top a search field and, beside it, in a comparison a
  * filter button that opens the change filters and a "⋯" button that opens the view options menu (the grouping: Tags,
  * Paths or Flat; AsyncAPI Kinds, Channels or Flat; the other formats their own grouping or Flat); then the tree as a virtual list on the component's own scroller: its first row
- * the overview (the version label of the mode, `before → after` in a comparison, and the document's own change), then
+ * the overview (in a comparison with the document's own change), then
  * the folders and entries. Fed by a session; mountable on its own (`createSidebar`) or as the main shell's outline (same DOM:
  * `aside.av-outline`).
  */
@@ -10,7 +10,7 @@ import { ClickGuard } from '../lines/click-guard'
 import { HeightIndex } from '../core/heights'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import type { DiffType, EntryRef, Outline } from '../core/types'
-import { type Mode, type Session, versionLabel } from '../session/session'
+import { type Mode, type Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import {
@@ -813,22 +813,20 @@ export class SidebarPart implements Sidebar {
   }
 
   /**
-   * The overview row: its icon, "Overview", the version label of the mode (`before → after`, a side's label) and in a
-   * comparison the document's own change mark; the document's title in its tooltip
+   * The overview row: its icon, "Overview" and in a comparison the document's own change mark; the document's title in
+   * its tooltip (no version: the sidebar shows none)
    */
   private renderOverviewRow(el: HTMLElement, cur: boolean): void {
     const tree = this.tree
     const o = this.outline()
     const sel = this.overviewSelected()
-    // the version label as the host gave it (the document's own version is not a label)
-    const version = versionLabel(this.session.info, this.currentMode)
     const mark = this.diffUi() && tree?.overview ? markHtml(tree.overview, this.flt.severities) : ''
     el.className = `av-o-ovw${sel ? ' av-o-sel' : ''}${cur ? ' av-sb-cur' : ''}`
     el.removeAttribute('aria-expanded')
     el.setAttribute('aria-selected', String(sel))
     el.style.paddingLeft = '10px'
-    el.title = `${o?.title ?? ''}${version ? ` ${version}` : ''} (overview)`.trim()
-    el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
+    el.title = `${o?.title ?? ''} (overview)`.trim()
+    el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${mark}`
   }
 
   /** a new document: the grouping is chosen again, folders start as the mode says */

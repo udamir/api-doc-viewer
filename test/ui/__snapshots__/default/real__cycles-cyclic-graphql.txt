@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:queries style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Queries <.av-sb-cnt>(10)</></></>
        <div.av-o-entry role=treeitem title="QUERY Entity\nentity" aria-level=2 aria-selected=false data-i=2 data-key=e:g:queries:queries:entity style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>entity</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="QUERY User\nuser" aria-level=2 aria-selected=false data-i=3 data-key=e:g:queries:queries:user style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>user</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>

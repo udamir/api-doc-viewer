@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (6000 operations) base → changed (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>base → changed</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Generated API (6000 operations) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="Operations on devices-0" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:devices-0 style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>devices-0 <.av-sb-cnt>(9)</></></>
        <div.av-o-entry role=treeitem title="GET /v1/devices-0/r0\nList Qccount275" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:devices-0:GET /v1/devices-0/r0" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List Qccount275</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
        <div.av-o-entry role=treeitem title="POST /v1/devices-0/r0\nCreate Qccount275" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:devices-0:POST /v1/devices-0/r0" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create Qccount275</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>

@@ -180,7 +180,6 @@
 /* the overview row: an icon, "Overview", the version label, the document's own change mark */
 .av-o-ovw { font-weight: 500; }
 .av-sb-oi { flex-shrink: 0; color: var(--av-text-muted); }
-.av-sb-ver { flex-shrink: 1; min-width: 0; max-width: 55%; overflow: hidden; text-overflow: ellipsis; color: var(--av-text-faint); font-size: 11px; font-weight: 400; }
 /* a comparison: an entry without changes reads grey, its method or kind too */
 .av-o-entry.av-o-unch { color: var(--av-text-faint); }
 .av-o-unch .av-sb-m { color: var(--av-text-faint); opacity: 0.75; }
