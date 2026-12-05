@@ -784,11 +784,6 @@
          <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=5>
-         <h3.av-stk-g>owners</>
-         <section.av-stk-i data-id="GET /owners/{ownerId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}</><.av-stk-sub>Get an owner</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -1093,11 +1088,6 @@
          <h3.av-stk-g>pets · photos</>
          <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=dark><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=dark></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=5>
-         <h3.av-stk-g>owners</>
-         <section.av-stk-i data-id="GET /owners/{ownerId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=dark><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}</><.av-stk-sub>Get an owner</><.av-stk-prob.lb-theme data-theme=dark></></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-stackpane (scrolled): 32
@@ -1410,11 +1400,6 @@
          <h3.av-stk-g>pets · photos</>
          <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=5>
-         <h3.av-stk-g>owners</>
-         <section.av-stk-i data-id="GET /owners/{ownerId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}</><.av-stk-sub>Get an owner</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-stackpane (scrolled): 32
@@ -1990,11 +1975,6 @@
          <h3.av-stk-g>pets · photos</>
          <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=5>
-         <h3.av-stk-g>owners</>
-         <section.av-stk-i data-id="GET /owners/{ownerId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}</><.av-stk-sub>Get an owner</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-stackpane (scrolled): 32

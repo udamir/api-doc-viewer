@@ -89,6 +89,45 @@ Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--a
 `--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the
 system's dark mode with `theme: 'system'`).
 
+### Edges
+
+The viewer is borderless: no frame around it or around an entry's lines, no box around the examples, no rule under the
+changes bar or on the section bands. The navigation sidebar and the examples column sit on a tint of their own, the
+section bands (Request, Responses) are soft tinted bands, and the one line left is a quiet hairline between the before
+and after columns. Chips, switches, badges and buttons are filled, without outlines. The content area has one
+background (`--av-bg`, which equals the lines' `--bg`), in both themes.
+
+To bring edges back, set these custom properties: the `--av-*` ones on the viewer's root (or any ancestor), the `--lb-*`
+ones on `.lb-theme` (the lines' root, which sets its own defaults; `.av-root .lb-theme` reaches every pane):
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--av-divider` | the lines between the regions: the sidebar's right edge, the examples column's left edge, the rule under the changes bar | `transparent` |
+| `--av-chrome-bg` | the surface of the sidebar, the examples column (and a standalone examples block), the stack's bars and the overview's groups | `--av-text` at 3% over `--av-bg` |
+| `--av-nav-selected` | the sidebar's selected entry | `--av-accent` at 10% over `--av-bg` (18% in dark) |
+| `--av-seg-on`, `--av-seg-on-shadow` | the pressed segment of the changes bar's switch | `--av-bg` with a soft shadow; in dark a raised fill, no shadow |
+| `--lb-pane-border`, `--lb-pane-radius` | the frame around an entry's lines | `transparent`, `0` |
+| `--lb-band-bg` | a section band (Request, Responses, an older section bar) | `--text` at 3.5% over `--bg` |
+| `--lb-rule` | the rules on the section bands, above a part (Body, Headers), between responses, under the column labels | `transparent` |
+| `--lb-col-divider` | the line between the before and after columns | `--border` at 75% |
+| `--lb-chrome-bg` | the surface of the lines' own examples column | `--av-chrome-bg` |
+| `--lb-ex-border` | the frame around the examples block and its code blocks, the rules between its sections and items (and `--ex-border`) | `transparent` |
+| `--lb-code-bg` | an example's code block | `--bg`; in dark `--text` at 5% over `--bg` |
+| `--lb-btn-bg`, `--lb-btn-hover-bg` | the examples block's buttons (Copy, the response picker) | `--text` at 6% (8% in dark; 14% on hover in dark) |
+| `--lb-seg-on`, `--lb-seg-on-shadow` | the chosen segment of a switch in the lines (a response) | as `--av-seg-on` |
+| `--lb-mm-edge` | the preview scrollbar's left edge | `transparent` |
+
+For example, the framed look of 0.1.0:
+
+```css
+.av-root { --av-divider: var(--av-border); }
+.av-root .lb-theme { --lb-pane-border: var(--border); --lb-pane-radius: 9px; --lb-rule: var(--border); --lb-ex-border: var(--border); --lb-mm-edge: var(--border); }
+```
+
+Tree guides are drawn at half strength (`--fl-line`) and at full strength while the pointer or the keyboard is in the
+lines. A thin scrollbar's thumb shows only while the pointer is over its pane (or it is dragged or focused), and never
+when there is nothing to scroll.
+
 ### Examples in a comparison
 
 A comparison draws a section's examples as one block in its lines (documentation keeps the `examples` placement):
@@ -100,9 +139,9 @@ strip and no added / removed marks inside the value: examples are data. Its colo
 
 | Property | What | Default |
 | --- | --- | --- |
-| `--ex-bg` | an unchanged example's background (and the shown side of an added or removed one, outside its tint) | `--subtle` |
-| `--ex-edge` | the rule along the block's left edge | `--border2` |
-| `--ex-border` | the block's top and bottom edges | `--border` |
+| `--ex-bg` | an unchanged example's background (and the shown side of an added or removed one, outside its tint) | `--lb-band-bg` |
+| `--ex-edge` | the rule along the block's left edge | `--border` |
+| `--ex-border` | the block's top and bottom edges | `--lb-ex-border` (`transparent`) |
 | `--ex-chg-fg` | the gutter strip of a changed example | `--faint` |
 
 ### The scrollbar's colours
@@ -115,7 +154,7 @@ any ancestor of the panes); each falls back to the token named:
 | --- | --- | --- |
 | `--sb-thumb`, `--sb-thumb-active` | the standard bar's thumb, idle and hovered or dragged | translucent grey |
 | `--sb-track` | the standard bar's track while hovered or dragged | translucent grey |
-| `--mm-bg` | the preview's background | `--subtle` |
+| `--mm-bg` | the preview's background | `transparent` |
 | `--mm-box`, `--mm-box-active`, `--mm-box-border` | the preview's box over the part in view (always shown; `--mm-box-active` while the pointer is over the bar or it is dragged) | translucent grey |
 | `--mm-name`, `--mm-type`, `--mm-value`, `--mm-keyword`, `--mm-text`, `--mm-heading` | a token's block by kind (names; types and choices; values, codes, methods; keywords such as required and deprecated; descriptions and notes; headings and labels) | `--fl-name`, `--m-rpc`, `--m-put`, `--sev-a`, `--faint`, `--text` |
 | `--mm-error`, `--mm-warning` | a problem's block | `--sev-b`, `--sev-d` |
