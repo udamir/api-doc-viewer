@@ -39,6 +39,13 @@ export interface ExampleItem {
   /** made from the schema: the document has no example */
   generated: boolean
   parts: ExamplePart[]
+  /**
+   * collected from a comparison's lines: the side the item is (each example is collected once per side it is on; see
+   * `exampleSides`); absent in documentation
+   */
+  side?: 'before' | 'after'
+  /** collected from a comparison's lines: the same number on both sides' items of one example (the lines paired them) */
+  pair?: number
 }
 
 const text = (t: Token[], kind: string) =>
@@ -47,15 +54,64 @@ const text = (t: Token[], kind: string) =>
     .map((x) => x.text)
     .join(' ')
 
-/** the examples in a list of lines, in order */
+/** the examples in a list of lines, in order (a comparison's lines: both sides, see `exampleSides`) */
 export function examplesOf(lines: readonly Line[]): ExampleItem[] {
   const c = new ExampleCollector()
   c.push(lines)
   return c.items
 }
 
-/** the examples of lines that arrive in chunks (the worker streams an entry's lines): `items` grows as they come */
+/** a line as one side of a comparison has it: undefined when it is not on that side; its tokens of that side, unmarked */
+function sideLine(l: Line, side: 'before' | 'after'): Line | undefined {
+  if (l.kind === 'section') return l
+  const act = l.change.action
+  if ((act === 'add' && side === 'before') || (act === 'remove' && side === 'after')) return undefined
+  if (!l.tokens.some((t) => t.mark)) return l
+  const other = side === 'before' ? 'add' : 'remove'
+  return { ...l, tokens: l.tokens.filter((t) => t.mark !== other).map((t) => (t.mark ? { kind: t.kind, text: t.text } : t)) }
+}
+
+/**
+ * The examples of lines that arrive in chunks (the worker streams an entry's lines): `items` grows as they come. A
+ * comparison's lines (a change or a mark seen) give each example once per side it is on, tagged with its side, the
+ * after side's first; documentation lines give their examples untagged.
+ */
 export class ExampleCollector {
+  private after = new SideCollector()
+  private before = new SideCollector()
+  private diff = false
+  private pairs = 0
+  /** bumped when the items changed */
+  version = 0
+
+  /** the examples so far (with a value) */
+  get items(): ExampleItem[] {
+    if (!this.diff) return this.after.items
+    return [
+      ...this.after.items.map((x) => ({ ...x, side: 'after' as const })),
+      ...this.before.items.map((x) => ({ ...x, side: 'before' as const })),
+    ]
+  }
+
+  push(lines: readonly Line[]) {
+    for (const l of lines) {
+      if (!this.diff && (l.change.action !== 'same' || l.tokens.some((t) => t.mark))) this.diff = true
+      const a = sideLine(l, 'after')
+      const b = sideLine(l, 'before')
+      const ra = a ? this.after.line(a) : false
+      const rb = b ? this.before.line(b) : false
+      if (ra || rb) this.version++
+      // one line starts the example on both sides: the lines paired its sides
+      if (ra === 'new' && rb === 'new') {
+        this.after.last!.pair = this.pairs
+        this.before.last!.pair = this.pairs++
+      }
+    }
+  }
+}
+
+/** the examples of one side's lines */
+class SideCollector {
   private all: ExampleItem[] = []
   private where = ''
   private place: Partial<Place> = {}
@@ -63,59 +119,73 @@ export class ExampleCollector {
   private strips = new Map<number, string[]>()
   private cur: ExampleItem | undefined
   private top = 0
-  /** bumped when the items changed */
-  version = 0
 
-  /** the examples so far (with a value) */
   get items(): ExampleItem[] {
     return this.all.filter((x) => x.parts.length)
   }
 
-  push(lines: readonly Line[]) {
-    for (const l of lines) {
-      if (l.kind === 'section') {
-        this.where = [l.title, l.subtitle].filter(Boolean).join(' · ')
-        this.place = sectionPlace(l.title ?? '', !!l.response)
-        this.cur = undefined
-        continue
-      }
-      if (l.kind === 'choices' && l.group !== undefined && l.choices)
-        this.strips.set(
-          l.group,
-          l.choices.map((o) => o.label),
-        )
-      if (!l.example) {
-        this.cur = undefined
-        continue
-      }
-      this.version++
-      const label = l.tokens[0]?.kind === 'detailLabel' ? l.tokens[0].text : ''
-      const value = text(l.tokens, 'code')
-      // a new example: an Example line, or the first example line after other lines
-      if (label === 'Example' || !this.cur || l.depth < this.top) {
-        const o = l.opts?.[l.opts.length - 1]
-        const media = o ? this.strips.get(o[0])?.[o[1]] : undefined
-        const cur: ExampleItem = {
-          where: this.where,
-          ...this.place,
-          ...(media && MEDIA_RE.test(media) ? { media } : {}),
-          generated: l.tokens.some((t) => t.kind === 'note' && t.text === 'generated'),
-          parts: [],
-        }
-        const title = text(l.tokens, 'text')
-        if (title) cur.title = title
-        this.top = l.depth
-        this.all.push(cur)
-        this.cur = cur
-        if (value) cur.parts.push(part(label === 'Example' ? '' : label, value))
-        continue
-      }
-      if (l.tokens[0]?.kind === 'description') {
-        this.cur.description = [this.cur.description, l.tokens[0].text].filter(Boolean).join(' ')
-        continue
-      }
-      if (value) this.cur.parts.push(part(label, value))
+  get last(): ExampleItem | undefined {
+    return this.all[this.all.length - 1]
+  }
+
+  /** one line: `new` when it starts an example, `part` when it adds to one, false when it is no example's */
+  line(l: Line): 'new' | 'part' | false {
+    if (l.kind === 'section') {
+      this.where = [l.title, l.subtitle].filter(Boolean).join(' · ')
+      this.place = sectionPlace(l.title ?? '', !!l.response)
+      this.cur = undefined
+      return false
     }
+    if (l.kind === 'choices' && l.group !== undefined && l.choices)
+      this.strips.set(
+        l.group,
+        l.choices.map((o) => o.label),
+      )
+    if (!l.example) {
+      this.cur = undefined
+      return false
+    }
+    const label = l.tokens[0]?.kind === 'detailLabel' ? l.tokens[0].text : ''
+    const value = text(l.tokens, 'code')
+    // a new example: an Example line, or the first example line after other lines
+    if (label === 'Example' || !this.cur || l.depth < this.top) {
+      const o = l.opts?.[l.opts.length - 1]
+      const media = o ? this.strips.get(o[0])?.[o[1]] : undefined
+      const cur: ExampleItem = {
+        where: this.where,
+        ...this.place,
+        ...(media && MEDIA_RE.test(media) ? { media } : {}),
+        generated: l.tokens.some((t) => t.kind === 'note' && t.text === 'generated'),
+        parts: [],
+      }
+      const title = text(l.tokens, 'text')
+      if (title) cur.title = title
+      this.top = l.depth
+      this.all.push(cur)
+      this.cur = cur
+      if (value) cur.parts.push(part(label === 'Example' ? '' : label, value))
+      return 'new'
+    }
+    if (l.tokens[0]?.kind === 'description') {
+      this.cur.description = [this.cur.description, l.tokens[0].text].filter(Boolean).join(' ')
+      return 'part'
+    }
+    if (value) this.cur.parts.push(part(label, value))
+    return 'part'
+  }
+}
+
+/**
+ * Both sides of collected examples: a comparison's items split by their side (each without its tag); documentation
+ * items (untagged) are both sides. `diff`: the items came from a comparison.
+ */
+export function exampleSides(items: readonly ExampleItem[]): { before: ExampleItem[]; after: ExampleItem[]; diff: boolean } {
+  if (!items.some((x) => x.side)) return { before: [...items], after: [...items], diff: false }
+  const strip = ({ side: _s, ...x }: ExampleItem): ExampleItem => x
+  return {
+    before: items.filter((x) => x.side === 'before').map(strip),
+    after: items.filter((x) => x.side === 'after').map(strip),
+    diff: true,
   }
 }
 
@@ -237,55 +307,151 @@ export function exampleHeadHtml(x: ExampleItem, o: { go?: boolean; i?: number; s
 export interface ExamplePair {
   where: string
   title?: string
+  /** as a whole: only after, only before, different values, the same values (a rename alone keeps `unchanged`) */
   status: 'added' | 'removed' | 'changed' | 'unchanged'
   before?: ExampleItem
   after?: ExampleItem
+  /** paired across names (a named example renamed, `example` moved to `examples`): the before side's title */
+  renamedFrom?: string
+  /** one side generated from the schema, the other written in the document: `added` the after side is written now */
+  documented?: 'added' | 'removed'
+  /** both sides generated: the change follows the schema's (already counted there) */
+  generated?: true
 }
 
-/** the key that pairs an example with its counterpart: its place, its title, and which of that place and title it is */
-function pairKeys(items: readonly ExampleItem[]): string[] {
-  const n = new Map<string, number>()
-  return items.map((x) => {
-    const base = `${x.where}\u0000${x.title ?? ''}`
-    const k = n.get(base) ?? 0
-    n.set(base, k + 1)
-    return `${base}\u0000${k}`
-  })
+/** where an example is, for pairing: what its section is, a response's status (or the title), its media type */
+function placeKey(x: ExampleItem): string {
+  const p = placeOf(x)
+  return `${p.kind}\u0000${p.status ?? p.label}\u0000${x.media ?? ''}`
 }
 
 const sameParts = (a: ExampleItem, b: ExampleItem) =>
-  a.parts.length === b.parts.length && a.parts.every((p, i) => p.label === b.parts[i]!.label && p.value === b.parts[i]!.value)
+  a.parts.length === b.parts.length && a.parts.every((p, i) => p.label === b.parts[i]!.label && sameValue(p.value, b.parts[i]!.value))
+
+/** two values the same: as written, or as JSON (key order and spacing aside) */
+function sameValue(a: string, b: string): boolean {
+  if (a === b) return true
+  try {
+    return canon(JSON.parse(a)) === canon(JSON.parse(b))
+  } catch {
+    return false
+  }
+}
+const canon = (v: unknown): string =>
+  Array.isArray(v)
+    ? `[${v.map(canon).join(',')}]`
+    : v && typeof v === 'object'
+      ? `{${Object.keys(v)
+          .sort()
+          .map((k) => JSON.stringify(k) + ':' + canon((v as Record<string, unknown>)[k]))
+          .join(',')}}`
+      : JSON.stringify(v)
 
 /**
- * Both sides' examples paired by place and title, in the after side's order (what only the before side has comes
- * after the example that precedes it there): only after → added, only before → removed, different values → changed.
+ * Both sides' examples paired, in the after side's order (what only the before side has comes after the example that
+ * precedes it there). By place (the section's kind, a response's status, the media type), then title (the example's
+ * name), then position among the same title; then, among what is left in a place, equal values (a renamed example)
+ * and, when exactly one is left on each side, those two (renamed and edited, `example` moved to `examples`). A
+ * generated example pairs like a written one (`documented` says which way it went; `generated` when both are).
  */
 export function pairExamples(before: readonly ExampleItem[], after: readonly ExampleItem[]): ExamplePair[] {
-  const bk = pairKeys(before)
-  const ak = pairKeys(after)
-  const byKey = new Map(bk.map((k, i) => [k, before[i]!]))
-  const inAfter = new Set(ak)
-  const out: ExamplePair[] = []
-  const removedAfter = new Map<number, ExamplePair[]>()
+  const bOf = new Map<number, number>() // after index → before index
+  const usedB = new Set<number>()
+  // 0: the sides of one example in a comparison's lines
+  const byPair = new Map<number, number>()
+  before.forEach((x, i) => {
+    if (x.pair !== undefined) byPair.set(x.pair, i)
+  })
+  after.forEach((x, j) => {
+    const i = x.pair !== undefined ? byPair.get(x.pair) : undefined
+    if (i === undefined) return
+    bOf.set(j, i)
+    usedB.add(i)
+  })
+  // 1: place, title, n-th of that title
+  const nth = (xs: readonly ExampleItem[]) => {
+    const n = new Map<string, number>()
+    return xs.map((x) => {
+      const base = `${placeKey(x)}\u0000${x.title ?? ''}`
+      const k = n.get(base) ?? 0
+      n.set(base, k + 1)
+      return `${base}\u0000${k}`
+    })
+  }
+  const bk = nth(before)
+  const ak = nth(after)
+  const byKey = new Map(bk.map((k, i) => [k, i]))
+  ak.forEach((k, j) => {
+    const i = byKey.get(k)
+    if (i !== undefined && !bOf.has(j) && !usedB.has(i)) {
+      bOf.set(j, i)
+      usedB.add(i)
+    }
+  })
+  // 2 and 3, per place: equal values, then one left on each side
+  const places = new Set(after.map(placeKey))
+  for (const pk of places) {
+    const la = after.map((_x, j) => j).filter((j) => !bOf.has(j) && placeKey(after[j]!) === pk)
+    const lb = () => before.map((_x, i) => i).filter((i) => !usedB.has(i) && placeKey(before[i]!) === pk)
+    for (const j of la) {
+      const i = lb().find((i) => sameParts(before[i]!, after[j]!))
+      if (i === undefined) continue
+      bOf.set(j, i)
+      usedB.add(i)
+    }
+    const ra = la.filter((j) => !bOf.has(j))
+    const rb = lb()
+    if (ra.length === 1 && rb.length === 1) {
+      bOf.set(ra[0]!, rb[0]!)
+      usedB.add(rb[0]!)
+    }
+  }
+  const pairOf = (j: number): ExamplePair => {
+    const a = after[j]!
+    const i = bOf.get(j)
+    if (i === undefined) return { where: a.where, ...(a.title ? { title: a.title } : {}), status: 'added', after: a }
+    const b = before[i]!
+    const p: ExamplePair = {
+      where: a.where,
+      ...(a.title ? { title: a.title } : {}),
+      status: sameParts(a, b) ? 'unchanged' : 'changed',
+      before: b,
+      after: a,
+    }
+    if ((b.title ?? '') !== (a.title ?? '')) p.renamedFrom = b.title ?? ''
+    if (a.generated && b.generated) p.generated = true
+    else if (a.generated !== b.generated) p.documented = a.generated ? 'removed' : 'added'
+    return p
+  }
   // a removed example goes after the last example before it that the after side has (or first)
+  const removedAfter = new Map<number, ExamplePair[]>()
+  const aOf = new Map([...bOf].map(([j, i]) => [i, j]))
   let anchor = -1
-  bk.forEach((k, i) => {
-    if (inAfter.has(k)) {
-      anchor = ak.indexOf(k)
+  before.forEach((b, i) => {
+    const j = aOf.get(i)
+    if (j !== undefined) {
+      anchor = j
       return
     }
-    const b = before[i]!
-    const list = removedAfter.get(anchor) ?? []
+    // past the examples added in the anchor's place (when the removed one is in another place)
+    let at = anchor
+    const pk = placeKey(b)
+    while (
+      at >= 0 &&
+      at + 1 < after.length &&
+      !bOf.has(at + 1) &&
+      placeKey(after[at + 1]!) !== pk &&
+      placeKey(after[at + 1]!) === placeKey(after[anchor]!)
+    )
+      at++
+    const list = removedAfter.get(at) ?? []
     list.push({ where: b.where, ...(b.title ? { title: b.title } : {}), status: 'removed', before: b })
-    removedAfter.set(anchor, list)
+    removedAfter.set(at, list)
   })
-  out.push(...(removedAfter.get(-1) ?? []))
-  ak.forEach((k, i) => {
-    const a = after[i]!
-    const b = byKey.get(k)
-    const status = !b ? 'added' : sameParts(a, b) ? 'unchanged' : 'changed'
-    out.push({ where: a.where, ...(a.title ? { title: a.title } : {}), status, ...(b ? { before: b } : {}), after: a })
-    out.push(...(removedAfter.get(i) ?? []))
+  const out: ExamplePair[] = [...(removedAfter.get(-1) ?? [])]
+  after.forEach((_a, j) => {
+    out.push(pairOf(j))
+    out.push(...(removedAfter.get(j) ?? []))
   })
   return out
 }
