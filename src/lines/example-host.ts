@@ -23,6 +23,7 @@ import {
   type MiniRow,
   miniRows,
   nameOf,
+  ownChange,
   pairView,
   sectionCardHtml,
   type SideTab,
@@ -218,7 +219,9 @@ export class ExampleHost {
     if (!cur) return head
     const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
     if (xs.length > 1) head.push({ depth: 0, key: 0, text: 10, side: 'both' })
-    return [...head, ...miniRows(cur, this.draw(body, showUnchanged))]
+    const rows = miniRows(cur, this.draw(body, showUnchanged))
+    // an example made from the schema is no change: its rows unmarked
+    return [...head, ...(ownChange(cur) ? rows : rows.map((r) => ({ depth: r.depth, key: r.key, text: r.text, side: r.side })))]
   }
 
   /**

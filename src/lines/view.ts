@@ -25,7 +25,7 @@ import {
   type ScrollOption,
   scrollOptions,
 } from './minimap'
-import { BG, C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
+import { C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
 import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
@@ -971,14 +971,10 @@ export class LinesView {
         const m = blocks.get(k)![sub - 1]!
         out.kind = K.line
         out.indent = 2 + 2 * m.depth
-        const mark = docs ? undefined : m.mark
-        const bg = mark === 'add' ? BG.add : mark === 'remove' ? BG.remove : mark === 'replace' ? BG.change : BG.none
-        if (!split) out.bg0 = bg
-        else {
-          out.bg0 = m.side === 'after' ? BG.missing : bg
-          out.bg1 = m.side === 'before' ? BG.missing : bg
-        }
+        // an example's rows are code rows: no change background, no severity (a value diff is never counted); its
+        // added and removed values in the add / remove colour (none for an example made from the schema)
         if (!tokens) return
+        const mark = docs ? undefined : m.mark
         const color = mark === 'add' ? C.add : mark === 'remove' ? C.remove : C.value
         const sides = split ? (m.side === 'before' ? [0] : m.side === 'after' ? [1] : [0, 1]) : [0]
         for (const sd of sides) {
