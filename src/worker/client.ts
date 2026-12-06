@@ -1,8 +1,9 @@
 import type { ErrorResponse, LinesChunk, LinesDone, Request, Response, ResponseOf } from './protocol'
 import { spawnWorker } from './spawn'
+import type { Handler } from './handle'
 
 type Pending = { resolve: (r: Response) => void; chunk?: (c: LinesChunk) => void }
-type PageHandler = import('./handle').Handler
+type PageHandler = Handler
 
 /** request ids are unique on the page: page-mode clients share the cancel set of the lines loop */
 let seq = 0
