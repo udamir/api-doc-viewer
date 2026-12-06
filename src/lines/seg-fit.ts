@@ -51,7 +51,14 @@ function space(sw: HTMLElement) {
   const wrapped = () => !!prev && sw.getBoundingClientRect().top > prev.getBoundingClientRect().bottom - 4
   // a line that does not wrap (an example's title line): the control never takes a line of its own
   const wraps = !sw.classList.contains('lb-xpick') && (cs.flexWrap !== 'nowrap' || cs.display !== 'flex')
-  return { full: right - start - 2, wraps, fits: () => sw.scrollWidth + 4 <= avail && !wrapped() }
+  // a picker that grows into the room left is as wide as that room: what it holds is what is measured
+  const width = () => {
+    if (!pick) return sw.scrollWidth
+    const kids = [...sw.children].filter((c) => !(c as HTMLElement).hidden && !c.classList.contains('lb-swpop')) as HTMLElement[]
+    const sum = kids.reduce((w, k) => w + k.offsetWidth, 0)
+    return sum ? Math.min(sw.scrollWidth, sum + 2 * kids.length + 4) : sw.scrollWidth
+  }
+  return { full: right - start - 2, wraps, fits: () => width() + 4 <= avail && !wrapped() }
 }
 
 /** whether a control fits its line as drawn; undefined when it is not laid out (fitted before: measured again) */
