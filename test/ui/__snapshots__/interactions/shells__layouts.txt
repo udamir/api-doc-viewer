@@ -287,7 +287,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
-#hash lines 81-130 d0c1eca986ae39c7
+#hash lines 81-130 6da5f0a8e4a166fb
 #hash lines 131-149 51e3eb6c5a1271a3
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -403,7 +403,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-#hash lines 264-313 0cb934a5d633db8a
+#hash lines 264-313 2ae508a1423682f2
 #hash lines 314-330 3d73eb7de2b3bada
 -- every line of .av-lines (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
@@ -533,7 +533,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-#hash lines 460-492 dc73455f806403c8
+#hash lines 460-492 a38675b6ec346b25
 -- every line of .av-lines (scrolled): 18
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -638,8 +638,8 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
-#hash lines 81-130 d879c78255fc8503
-#hash lines 131-154 482e469a42e38aaa
+#hash lines 81-130 3921249be4266b42
+#hash lines 131-154 3748efd84bcd0828
 -- every line of .av-lines (scrolled): 37
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -759,8 +759,8 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-#hash lines 274-323 56cd29ff099afb24
-#hash lines 324-340 3d73eb7de2b3bada
+#hash lines 274-323 c8421984bbcdf3d4
+#hash lines 324-339 b459ae89e2cb6f86
 -- every line of .av-lines (scrolled): 49
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -799,135 +799,14 @@
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=4 data-k=L33><.lb-g></><.lb-c style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>phone</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=5 data-k=L34><.lb-g></><.lb-c style="padding-left:97px;--d:4"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-af.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\+[0-9]{6,}$</><.lb-tk-o>e.g. +012345</></></></>
 <div.lb-r.lb-r1.lb-rcap role=treeitem aria-level=4 data-k=L32:o1><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Address</></></>
-#hash lines 379-390 f2ebbfbf06cabb14
+#hash lines 378-389 f2ebbfbf06cabb14
 ## step 2: examples and responses
--- examples column: sections none; responses 200* Any other status; shown none
+-- examples column: sections none; responses (no selector); shown none
 -- lines' responses: 200 OK Any other status
 ## step 3: pick a response in the examples
-<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
- <div.av-body>
-  <aside.av-outline>
-   <div.av-sb-head>
-    <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
-     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
-     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
-    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-   <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-hover.lb-sc-list>
-     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
-      <div.av-stack.lb-ly>
-       <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
-       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
-       <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
-       <div.av-o-entry.av-o-sel role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=true data-i=3 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
-       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
-       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:tag:owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
-       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=7 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</></>
-       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=8 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=9 data-key=f:schemas style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(6)</></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Category" aria-level=2 aria-selected=false data-i=10 data-key="e:schemas:schema Category" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Category</></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=11 data-key="e:schemas:schema Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</></>
-       <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=2 aria-selected=false data-i=12 data-key="e:schemas:schema Kind" style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=2 aria-selected=false data-i=13 data-key="e:schemas:schema NewPet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=2 aria-selected=false data-i=14 data-key="e:schemas:schema Owner" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=2 aria-selected=false data-i=15 data-key="e:schemas:schema Pet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</></>
-     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
-   <div.av-sb-empty hidden>Nothing here</>
-   <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
-  <main.av-main>
-   <div.av-entry-head></>
-   <div.av-overview style=display:none>
-    <div.lb-sc.lb-sc-static style=display:none>
-     <div.lb-vp tabindex=0 aria-label=Overview>
-      <div.lb-ly></>
-     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
-    <div.av-ovt data-facts=1>
-     <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=18>
-       <div.av-ovt-rows.av-stack.lb-ly>
-        <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
-         <div.av-ov role=gridcell aria-colspan=6>
-          <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Pet store</>
-          <div.av-md.av-ov-desc>
-           <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
-           <p>Version 2 adds owners' pets and paging cursors.</>
-          <div.av-ov-stats>
-           <div.av-ov-stat><b>6</><>Endpoints</></>
-           <div.av-ov-stat><b>0</><>Webhooks</></>
-           <div.av-ov-stat><b>6</><>Schemas</></>
-           <div.av-ov-stat><b>1</><>Deprecated</></>
-        <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</></>
-        <div.av-ovt-group.av-ovt-row role=row title="Everything about pets" aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:tag:pets style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>pets</><.av-ovt-n>4</></></>
-        <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=4 data-i=3 data-key=g:g:tag:pets/photos style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>photos</><.av-ovt-n>1</></></>
-       <div.av-ovt-sticky hidden aria-hidden=true>
-        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</></>
-      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
-   <div.av-lines aria-label=Entry>
-    <div.av-lines-in>
-     <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-list.lb-theme data-theme=light>
-      <div.lb-main>
-       <div.lb-sc>
-        <div.lb-vp tabindex=0 aria-label=Lines>
-         <div.lb-ly>
-          <div.lb-docs.lb-inl.lb-pane role=tree>
-           <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>listPets</></></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>pets</></></></>
-           <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
-           <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
-           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-#hash lines 476-525 d7165d9149e926a6
-#hash lines 526-529 3936864467287982
--- every line of .av-lines (scrolled): 49
-<div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>listPets</></></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>pets</></></></>
-<div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
-<div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>How many items to return at one time (max 50)</></></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 50</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>cursor</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-fx.lb-swi title="200 OK"><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-fx.lb-swi title="Any other status"><.lb-label>Any other status</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=rs:L11><.lb-ck></><.lb-label>200 OK</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L11><.lb-ck></><.lb-label>Any other status</><.lb-mk.lb-sev-u></></></></></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L12><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A paged array of pets</></></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L11:rh><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-s.lb-tk-s2>200</><.lb-tk-rn>OK</></></>
-<div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L13 data-key=L13><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Headers</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>x-next</><.lb-tk-t>string <URL></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A link to the next page of responses</></></></>
-<div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L16 data-key=L16><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L18><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L22><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L23><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L24 data-key=L24><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L25><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L26><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem title="Show the fields of this type here" aria-expanded=false aria-level=3 data-act=cycle data-cycle="response-200/mt:application~1json/items/p:category/p:children/items" data-k=L27 data-key=L27><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Category]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L28 data-key=L28><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L29><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L30><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=3 data-act=toggle data-k=L31 data-key=L31><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>contact</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-fx.lb-swi title=Phone><.lb-label>Phone</><.lb-mk.lb-sev-u></></><.lb-fx.lb-swi title=Address><.lb-label>Address</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=ch:L32><.lb-ck></><.lb-label>Phone</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L32><.lb-ck></><.lb-label>Address</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rcap role=treeitem aria-level=4 data-k=L32:o0><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Phone</></></>
-<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=4 data-k=L33><.lb-g></><.lb-c style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>phone</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=5 data-k=L34><.lb-g></><.lb-c style="padding-left:97px;--d:4"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-af.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\+[0-9]{6,}$</><.lb-tk-o>e.g. +012345</></></></>
-<div.lb-r.lb-r1.lb-rcap role=treeitem aria-level=4 data-k=L32:o1><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Address</></></>
-#hash lines 568-579 f2ebbfbf06cabb14
+! no element .av-expane [data-act="ex-resp"] #1
 ## step 4: examples and responses
--- examples column: sections none; responses 200 Any other status*; shown none
+-- examples column: sections none; responses (no selector); shown none
 -- lines' responses: 200 OK Any other status
 
 ### shells-layouts--single-without-sidebar [changes bar]
@@ -995,8 +874,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key="e:g:tag:pets:POST /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create a pet" href=# data-entry="POST /pets">Create a pet</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
        <div.av-ovt-sticky hidden aria-hidden=true>
 #hash lines 64-113 08715433c5e18cb6
-#hash lines 114-163 e32856d68f2c2979
-#hash lines 164-171 1ec7ac39b740e811
+#hash lines 114-148 527ab53d066250ae
 -- every line of .av-lines (scrolled): 36
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -1019,7 +897,7 @@
 <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L16 data-key=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></></>
 <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L18><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-del.lb-tk-t>integer <64-bit></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-ins.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L19><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 194-208 b3897a080e609f9b
+#hash lines 171-185 b3897a080e609f9b
 ## step 1: only one type
 <div.av-diff.av-ex-panel.av-root.av-sidebar-off.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -1084,8 +962,8 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:tag:pets:GET /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title="kind (required), limit, cursor"><.av-ovt-q.av-ovt-req title=required>kind<i aria-label=required>*</></><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>6</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key="e:g:tag:pets:POST /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create a pet" href=# data-entry="POST /pets">Create a pet</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
        <div.av-ovt-sticky hidden aria-hidden=true>
-#hash lines 273-322 ce05bae65e6aaf43
-#hash lines 323-370 1fb8bf10fc887b12
+#hash lines 250-299 f229bbcd2851a383
+#hash lines 300-324 460f38c93147f49e
 -- every line of .av-lines (scrolled): 26
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -1108,7 +986,7 @@
 <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L25><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L29 data-key=L29><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-rfold data-k=L30><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L30>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L30>show</></></>
-#hash lines 393-397 54807c6966e44af8
+#hash lines 347-351 54807c6966e44af8
 ## step 2: next change
 <div.av-diff.av-ex-panel.av-root.av-sidebar-off.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -1173,8 +1051,8 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:tag:pets:GET /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title="kind (required), limit, cursor"><.av-ovt-q.av-ovt-req title=required>kind<i aria-label=required>*</></><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>6</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key="e:g:tag:pets:POST /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create a pet" href=# data-entry="POST /pets">Create a pet</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
        <div.av-ovt-sticky hidden aria-hidden=true>
-#hash lines 462-511 ce05bae65e6aaf43
-#hash lines 512-560 5dd65fe69f206dde
+#hash lines 416-465 f229bbcd2851a383
+#hash lines 466-491 c394c84b0ab532df
 -- every line of .av-lines (scrolled): 26
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -1197,7 +1075,7 @@
 <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L25><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L29 data-key=L29><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-rfold data-k=L30><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L30>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L30>show</></></>
-#hash lines 583-587 54807c6966e44af8
+#hash lines 514-518 54807c6966e44af8
 ## step 3: inline
 <div.av-diff.av-ex-panel.av-inline.av-root.av-sidebar-off.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
@@ -1262,8 +1140,8 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:tag:pets:GET /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title="kind (required), limit, cursor"><.av-ovt-q.av-ovt-req title=required>kind<i aria-label=required>*</></><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>6</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key="e:g:tag:pets:POST /pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create a pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create a pet" href=# data-entry="POST /pets">Create a pet</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
        <div.av-ovt-sticky hidden aria-hidden=true>
-#hash lines 652-701 1fa2794ee58cdc38
-#hash lines 702-749 1fb8bf10fc887b12
+#hash lines 583-632 a9abe83544e04975
+#hash lines 633-657 460f38c93147f49e
 -- every line of .av-lines (scrolled): 26
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -1378,7 +1256,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 86-135 cec12cf0aa339ab2
+#hash lines 86-135 ec7e327c9f1c1a0c
 #hash lines 136-151 5de68d773719437a
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -1499,7 +1377,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 271-320 cec12cf0aa339ab2
+#hash lines 271-320 ec7e327c9f1c1a0c
 #hash lines 321-363 7c38feb2c8a304eb
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -1621,7 +1499,7 @@
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 484-533 aacfd0a5ac9667c5
+#hash lines 484-533 b1d934da252e498e
 #hash lines 534-546 8f079069fd31065e
 -- every line of .av-stackpane (scrolled): 36
 <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Info</></></>
@@ -1747,7 +1625,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 86-135 cec12cf0aa339ab2
+#hash lines 86-135 ec7e327c9f1c1a0c
 #hash lines 136-151 5de68d773719437a
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
@@ -1866,7 +1744,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
              <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 269-318 1251fc23d90d0eb5
+#hash lines 269-318 b17ee63b676d1069
 #hash lines 319-367 9f0c572e37e532b0
 ## step 3: examples columns
 -- examples column of "POST /pets": below the top of its entry (follows the view)
@@ -2067,7 +1945,7 @@
              <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
              <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
              <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>pets/photos</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>pets/photos</></></></>
-#hash lines 214-263 9209ad3bd1b71af7
+#hash lines 214-263 92220e9e4a3a3d5d
 #hash lines 264-273 60d7462ab04527a2
 -- every line of .av-stackpane (scrolled): 10
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
@@ -2163,7 +2041,7 @@
              <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
              <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 368-417 ec5b52e0c18f952e
+#hash lines 368-417 1371c2ce8cfa8cde
 #hash lines 418-437 e8efefaefad4ad5b
 -- every line of .av-stackpane (scrolled): 42
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
