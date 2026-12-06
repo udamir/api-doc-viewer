@@ -65,6 +65,8 @@ export interface RowsInput {
   status?: EntrySummary['status']
   /** schema names per row id in the before / after documents (the merged document inlines references that changed) */
   names?: { before?: Map<string, string>; after?: Map<string, string>; afterValues?: Map<string, unknown> }
+  /** a comparison: the entry's slice of each version's own document (read when an example is made from a schema) */
+  sideDocs?: (side: Side) => unknown
   /** lines at most; the rest is cut with a note */
   maxLines?: number
   /** problems the converter found inside the entry: a chip on the line of the row they are about */

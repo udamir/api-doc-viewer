@@ -1,7 +1,7 @@
 # Examples
 
 Request bodies, responses and message payloads show their examples; where a document has none, one is generated from
-the schema and marked *generated*. The `examples` option says where they go, the same in documentation and in a
+the schema and marked *generated* (in a comparison, each version's from its own schema, in every placement). The `examples` option says where they go, the same in documentation and in a
 comparison:
 
 | `examples` | Where | Default of |

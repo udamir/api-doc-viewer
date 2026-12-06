@@ -645,7 +645,7 @@ export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
 /**
  * The examples of a body: the single `example`, then every named example (its title, description, value and how it is
  * sent); objects as one-line JSON that Show pretty indents. A body that documents none gets one generated from its
- * schema (documentation only, never in changes), unless `generate` is false: a body with several media types where
+ * schema (in a comparison, from each side's schema: see `generatedLine`), unless `generate` is false: a body with several media types where
  * another one has an example of the document (that one is the body's example; no generated one beside it). Every
  * line is an example line, so the viewer can move them out.
  */
@@ -749,17 +749,34 @@ export function exampleLines(
     choices.push(exampleOption(c, k, own, lines, inh))
   }
   namedExamples(out, depth, inh, choices, perKey)
-  if (!out.length && !c.diff && schema && generate) {
-    const v = generatedSample(c, schema, direction)
-    if (v !== undefined)
-      out.push({
-        kind: 'line',
-        depth,
-        change: { action: 'same' },
-        tokens: [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))],
-      })
+  if (!out.length && schema && generate) {
+    const l = generatedLine(c, depth, inh, (s) => {
+      const v = generatedSample(c, schema, direction, s)
+      return v !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))] : []
+    })
+    if (l) out.push(l)
   }
   return examples(out)
+}
+
+/**
+ * A line of an example generated from the schema: documentation, the after side's tokens; a comparison, each side's
+ * (made from that side's schema, so the examples show in changes as in documentation). Its value changes with the
+ * schema, whose change is already counted there: a line on both sides is never a change of its own (its value diff
+ * still shows what differs); one on one side only follows its section (added or removed).
+ */
+export function generatedLine(c: Ctx, depth: number, inh: Whole | undefined, f: (s: Side) => Token[]): Line | undefined {
+  if (!c.diff) {
+    const t = f('after')
+    return t.length ? { kind: 'line', depth, change: { action: 'same' }, tokens: t } : undefined
+  }
+  // it stands for no pointer of the document: the reads waiting for the next line stay theirs
+  const reads = shared.reads
+  if (reads) shared.reads = []
+  const l = lineOf(depth, f, inh ? { inh } : {})
+  shared.reads = reads
+  if (l && !l.change.inherited && l.change.action === 'change') l.change = { action: 'same' }
+  return l
 }
 
 /** a named example's option on the switch of names: added or removed as a whole, else how many of its lines changed */
@@ -821,15 +838,31 @@ export function examples(lines: Line[]): Line[] {
   return lines
 }
 
-/** an example made from a node's schema, references resolved in the document */
-export function generatedSample(c: Ctx, n: TNode, direction?: 'request' | 'response'): unknown {
+/** an example made from a node's schema on one side (default the after side), references resolved in the document */
+export function generatedSample(c: Ctx, n: TNode, direction?: 'request' | 'response', side: Side = 'after'): unknown {
   if (roleOf(n.row) === 'proto' || n.row.prefix === 'proto') {
-    const t = protoSource(c, n.row.dataPtr ?? n.row.ptr, 'after')?.text
+    const t = protoSource(c, n.row.dataPtr ?? n.row.ptr, side)?.text
     const pd = t !== undefined ? protoDocOf(t) : undefined
     const mp = protoMessageOf(pd)
     return mp ? protoSampleOf(pd, mp) : undefined
   }
-  const raw = (c.byId.get(n.row.id)?.value as unknown) ?? at(c, n.row.dataPtr ?? n.row.ptr, 'after')
+  const ptr = n.row.dataPtr ?? n.row.ptr
+  if (c.diff) {
+    // a comparison: made from that side's own document, as its documentation makes it (the merged one inlines changed
+    // references and holds both sides)
+    const doc = c.in.sideDocs?.(side)
+    if (doc === undefined) return undefined
+    const raw = get(doc, side === 'before' ? (remapped(ptr) ?? ptr) : ptr)
+    if (raw === undefined) return undefined
+    const resolve = (v: unknown): unknown => {
+      for (let i = 0; i < 8 && isObject(v) && typeof v.$ref === 'string' && refToPointer(v.$ref) !== undefined; i++)
+        v = get(doc, refToPointer(v.$ref)!)
+      return v
+    }
+    const v = schemaSample(raw, { resolve, direction })
+    return v === '<binary>' ? undefined : v
+  }
+  const raw = (c.byId.get(n.row.id)?.value as unknown) ?? at(c, ptr, 'after')
   if (raw === undefined) return undefined
   const v = schemaSample(raw, { resolve: (v) => derefAt(c, v, 'after'), direction })
   // a file body has nothing to show

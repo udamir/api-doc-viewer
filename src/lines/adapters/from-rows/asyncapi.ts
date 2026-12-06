@@ -9,7 +9,7 @@ import { capital, isScalarExample, labelled } from './details'
 import { embeddedProto } from './embed'
 import { descriptionLine, sectionInh, sectionLine, sectionOf, tagsOf } from './entries'
 import { chainSeverity, ownAct } from './fields'
-import { containerMark, docsLine, exampleOption, examples, generatedSample, namedExamples, runtimeWords } from './openapi'
+import { containerMark, docsLine, exampleOption, examples, generatedLine, generatedSample, namedExamples, runtimeWords } from './openapi'
 import { lineOf, push } from './tokens'
 import { at, gone, sevAt, sevUnder } from './values'
 import { impossible, plainWords, valueText } from './words'
@@ -939,20 +939,35 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
     choices.push(exampleOption(c, String(e?.name ?? e?.summary ?? `Example ${i + 1}`), own, lines, inh))
   }
   namedExamples(out, 0, inh, choices, perEx)
-  // no example: one made from the payload and headers schemas (documentation only)
-  if (out.length === exAt && !c.diff) {
+  // no example: one made from the payload and headers schemas (a comparison: from each side's)
+  if (out.length === exAt) {
     const part = (w: string) => s.nodes.find((n) => n.row.label === w && roleOf(n.row) !== 'opaque')
     const pay = part('payload')
     const hdr = part('headers')
-    const pv = pay ? generatedSample(c, pay) : undefined
-    const hv = hdr ? generatedSample(c, hdr) : undefined
-    if (pv !== undefined || hv !== undefined) {
-      out.push({ kind: 'line', depth: 0, change: { action: 'same' }, tokens: [tok('detailLabel', 'Example'), tok('note', 'generated')] })
-      if (hv !== undefined)
-        out.push({ kind: 'line', depth: 1, change: { action: 'same' }, tokens: [...labelled('Headers', [tok('code', valueText(hv))])] })
-      if (pv !== undefined)
-        out.push({ kind: 'line', depth: 1, change: { action: 'same' }, tokens: [...labelled('Payload', [tok('code', valueText(pv))])] })
+    // each side's value made once (the heading line and the part's line both read it)
+    const once = (n: TNode | undefined) => {
+      const m = new Map<Side, unknown>()
+      return (sd: Side) => {
+        if (!m.has(sd)) m.set(sd, n ? generatedSample(c, n, undefined, sd) : undefined)
+        return m.get(sd)
+      }
     }
+    const pv = once(pay)
+    const hv = once(hdr)
+    const ls = [
+      generatedLine(c, 0, inh, (sd) =>
+        pv(sd) !== undefined || hv(sd) !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated')] : [],
+      ),
+      generatedLine(c, 1, inh, (sd) => {
+        const v = hv(sd)
+        return v !== undefined ? labelled('Headers', [tok('code', valueText(v))]) : []
+      }),
+      generatedLine(c, 1, inh, (sd) => {
+        const v = pv(sd)
+        return v !== undefined ? labelled('Payload', [tok('code', valueText(v))]) : []
+      }),
+    ]
+    for (const l of ls) if (l) out.push(l)
   }
   examples(out.slice(exAt))
   push(out, docsLine(c, join(mp, 'externalDocs'), 0))

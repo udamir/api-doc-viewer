@@ -9,6 +9,8 @@ import { fitSegments, segKey } from '../../../src/lines/seg-fit'
 import type { Projection } from '../../../src/lines/store/projection'
 import { EX_HEIGHT, readStyle, writeStyle } from '../../../src/lines/style'
 import { LinesView, type LinesViewOptions } from '../../../src/lines/view'
+import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
+import { createSession } from '../../../src/session/session'
 import { parseLines } from '../../helpers/dsl'
 import { frames, host, key, LINE, lineHeights } from '../../helpers/geometry'
 
@@ -527,6 +529,56 @@ describe('sizes kept page-wide in the style', () => {
     expect(own.h.querySelector('.lb-xcol .lb-xfmt')).toBeNull()
     v.destroy()
     own.v.destroy()
+  })
+})
+
+describe('a comparison: examples made from the schema', () => {
+  const PETS = EXAMPLES.find((e) => e.id === 'openapi')!
+  const ENTRY = 'GET /pets/{petId}'
+
+  it('every placement shows them, each side made from its own version (as the sidebar), JSON | YAML switches them', async () => {
+    const s = createSession({ before: await PETS.before!(), after: await PETS.after() }, { worker: false })
+    await s.whenReady()
+    // the sidebar's: each version's documentation examples
+    const sides = await s.examples(ENTRY, 'diff')
+    const gen = (items: ExampleItem[]) => items.find((x) => x.generated && x.status === '200')!.parts[0]!.value
+    const before = JSON.parse(gen(sides.before!))
+    const after = JSON.parse(gen(sides.items))
+    expect(before.id).toBe(0)
+    expect(typeof after.id).toBe('string')
+    const drawn: string[] = []
+    for (const examples of ['block', 'tab', 'sidebar', 'inline'] as const)
+      for (const layout of ['side-by-side', 'inline'] as const) {
+        localStorage.clear()
+        const h = host()
+        const v = new LinesView(h, s.lines(ENTRY, { mode: 'diff' }), { view: layout, examples } as LinesViewOptions)
+        const where = `${examples} ${layout}`
+        for (let i = 0; i < 100 && !v.exampleSides().after.length; i++) await new Promise((r) => setTimeout(r, 10))
+        // the lines' examples (every placement's): the generated one on each side, as its version's documentation
+        const ex = v.exampleSides()
+        expect(ex.diff, where).toBe(true)
+        expect(gen(ex.before), where).toBe(gen(sides.before!))
+        expect(gen(ex.after), where).toBe(gen(sides.items))
+        // drawn out of the lines: its JSON | YAML switches both sides' bodies
+        await settle()
+        const box = () => h.querySelector<HTMLElement>('.lb-xb, .lb-xcol, .lb-xs')
+        if (examples !== 'inline') {
+          const text = () => [...box()!.querySelectorAll('.lb-xd')].map((e) => e.textContent).join('\n')
+          expect(box()!.textContent, where).toContain('generated')
+          expect(text(), where).toContain('"id": 0')
+          expect(text(), where).toContain(`"${after.id}"`)
+          box()!.querySelector<HTMLElement>('[data-act="ex-fmt"][data-fmt="yaml"]')!.click()
+          await settle()
+          expect(text(), where).not.toContain('"id"')
+          expect(text(), where).toContain('id: 0')
+          expect(text(), where).toContain(after.id)
+          drawn.push(where)
+        }
+        v.destroy()
+      }
+    // every placement out of the lines drew it (in the lines it is an example line: its toggle once opened: below)
+    expect(drawn).toEqual(['block', 'tab', 'sidebar'].flatMap((e) => [`${e} side-by-side`, `${e} inline`]))
+    s.destroy()
   })
 })
 
