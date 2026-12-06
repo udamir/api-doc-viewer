@@ -1,6 +1,6 @@
 // The viewer's back / forward (hash routing) goes through its controller: components attached to `viewer.controller`
 // hear a `navigate` event and follow the entry the history restores.
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createViewer } from '../../../src/dom/viewer'
 import { createSession } from '../../../src/session/session'
 import { host } from '../../helpers/geometry'
@@ -9,7 +9,7 @@ const cleanups: (() => void)[] = []
 afterEach(() => {
   for (const f of cleanups.splice(0).reverse()) f()
   document.body.innerHTML = ''
-  history.replaceState(null, '', location.pathname)
+  vi.restoreAllMocks()
 })
 const until = async (ok: () => boolean, ms = 4000) => {
   const t0 = Date.now()
@@ -31,6 +31,12 @@ describe("the viewer's history", () => {
     const session = createSession({ document: doc }, { worker: false })
     cleanups.push(() => session.destroy())
     await session.whenReady()
+    // the address bar, without happy-dom's own history (its entries are loaded again when its window closes)
+    let hash = ''
+    vi.spyOn(location, 'hash', 'get').mockImplementation(() => hash)
+    vi.spyOn(history, 'pushState').mockImplementation((_s, _t, url) => {
+      hash = String(url ?? '')
+    })
     const el = host()
     el.style.height = '600px'
     const v = createViewer(el, { session, routing: 'hash' })
@@ -43,7 +49,7 @@ describe("the viewer's history", () => {
     const seen: (string | undefined)[] = []
     cleanups.push(v.controller.on('navigate', (e) => seen.push(e.entry)))
     // the browser restores the first entry's address and tells the page
-    history.replaceState(null, '', first)
+    hash = first
     window.dispatchEvent(new PopStateEvent('popstate'))
     expect(seen).toEqual(['GET /pets'])
     expect(v.controller.state().entry).toBe('GET /pets')
