@@ -14,6 +14,7 @@ import {
   docsView,
   type ExBody,
   type ExDraw,
+  type ExFormat,
   type ExView,
   nameOf,
   pairView,
@@ -22,6 +23,7 @@ import {
   sidebarItemHtml,
 } from './example-view'
 import { esc } from './render'
+import { EX_SHARE } from './style'
 import { ValueDiffCache, type ValueDiffer } from './value-diffs'
 
 /** where a view's examples go when they are out of its lines */
@@ -30,7 +32,7 @@ export type ExamplesPlace = 'block' | 'tab' | 'sidebar'
 export type ExampleTab = 'schema' | 'example'
 
 /** the column's share of the lines' width: default, least and most */
-export const SHARE = { dflt: 0.4, min: 0.25, max: 0.6 }
+export const SHARE = EX_SHARE
 
 /**
  * Where an example sits in its column (px down from the column's top): at the view's top while its section passes
@@ -66,6 +68,8 @@ export class ExampleHost {
   /** the sidebar's tab per example */
   readonly sideTabs = new Map<string, SideTab>()
   share = SHARE.dflt
+  /** how a JSON value shows (the view's option, else the style's) */
+  format: ExFormat = 'json'
   private cache: ValueDiffCache
 
   constructor(differ: ValueDiffer, ready: () => void) {
@@ -152,7 +156,7 @@ export class ExampleHost {
   }
 
   private draw(body: ExBody, showUnchanged: boolean): ExDraw {
-    return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf }
+    return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
   }
 
   /** a section's example on the block surface (block, column, tab panel): its HTML */
@@ -181,14 +185,19 @@ export class ExampleHost {
         )
         .join('')}</div>`
     let h = ''
-    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf }
+    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
     for (const s of secs) {
       if (s.kind === 'response' && (s.status ?? s.label) !== shown) continue
-      for (const v of s.views) {
-        if (this.docs && !v.parts.some((p) => p.after !== undefined)) continue
-        const name = nameOf(v, this.docs)
-        h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
+      const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
+      const v = this.current(s)
+      if (!v || !xs.length) continue
+      // several named examples: one item, the one picked shown, a picker under its title
+      if (xs.length > 1) {
+        h += sidebarItemHtml(v, s.label, this.sideTabs.get(v.id), d, uid, { picker: { xs, where: s.where } })
+        continue
       }
+      const name = nameOf(v, this.docs)
+      h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
     }
     const none = response !== undefined && shown === undefined ? `<div class="lb-xs-none">${esc(response)}: no examples.</div>` : ''
     return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd">Examples</div>${sel}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
@@ -197,7 +206,7 @@ export class ExampleHost {
   /** what Copy copies of an example */
   copyText(id: string, side: 'before' | 'after'): string | undefined {
     const v = this.byId.get(id)
-    return v ? copyText(v, side) : undefined
+    return v ? copyText(v, side, this.format) : undefined
   }
 
   destroy(): void {

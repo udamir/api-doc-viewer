@@ -6,6 +6,7 @@
  * row, the side without it hatched). Unchanged runs fold. Colours: add / remove / change only, never a severity.
  */
 import { foldRows, type JsonDiffRow, parseJson, plainRows, plainTextRows, type Seg, type ValueDiff } from '../core/value-rows'
+import { yamlKind, yamlRows, yamlText } from '../core/value-yaml'
 import type { ExampleItem, ExamplePair } from './examples'
 import { esc } from './render'
 
@@ -29,6 +30,8 @@ export interface ExView {
   status: ExamplePair['status']
   /** generated from the schema: on both sides, or which way it went */
   generated?: 'both' | 'now-generated' | 'now-written'
+  /** the media type its place names (`200 OK · application/xml`), when it names one */
+  media?: string
   parts: ExPart[]
 }
 
@@ -38,6 +41,9 @@ export type DiffOf = (p: ExPart) => ValueDiff | 'pending' | undefined
 /** the body of a comparison follows the lines: inline or side by side; `before` / `after`: one version pretty */
 export type ExBody = 'inline' | 'sbs' | 'before' | 'after'
 
+/** how a JSON value shows: as JSON, or as YAML (the same rows and marks) */
+export type ExFormat = 'json' | 'yaml'
+
 export interface ExDraw {
   docs: boolean
   body: ExBody
@@ -46,6 +52,8 @@ export interface ExDraw {
   /** a fold opened by the reader (`<example id>:<fold id>`) */
   open: ReadonlySet<string>
   diffOf: DiffOf
+  /** a JSON value as JSON or as YAML (default 'json'); a value that is not JSON keeps its text */
+  format?: ExFormat
 }
 
 /** unchanged rows kept next to a change */
@@ -53,9 +61,11 @@ const CONTEXT = 3
 
 /** an example of documentation */
 export function docsView(x: ExampleItem, id: string): ExView {
+  const media = x.media ?? mediaIn(x.where)
   return {
     id,
     where: x.where,
+    ...(media ? { media } : {}),
     ...(x.title ? { title: x.title } : {}),
     status: 'unchanged',
     ...(x.generated ? { generated: 'both' as const } : {}),
@@ -90,9 +100,11 @@ export function pairView(p: ExamplePair, id: string): ExView {
         : a?.generated || b?.generated
           ? 'both'
           : undefined
+  const media = a?.media ?? b?.media ?? mediaIn(p.where)
   return {
     id,
     where: p.where,
+    ...(media ? { media } : {}),
     ...(p.title ? { title: p.title } : {}),
     ...(p.renamedFrom !== undefined ? { renamedFrom: p.renamedFrom } : {}),
     status: p.status,
@@ -101,39 +113,78 @@ export function pairView(p: ExamplePair, id: string): ExView {
   }
 }
 
+/** a media type a place names (`Request body · application/xml · required`) */
+const mediaIn = (where: string): string | undefined => /(?:^|\s)([a-z]+\/[\w.+-]+)(?:\s|$)/i.exec(where)?.[1]
+
+/** a media type whose value is JSON: none named, `application/json`, `+json`, `json` anywhere */
+const jsonMedia = (m: string | undefined) => !m || /json/i.test(m)
+
+/** a value written as a JSON object or array (the cheap test: its first character) */
+const structured = (t: string | undefined) => t !== undefined && /^\s*[[{]/.test(t)
+
+/**
+ * Whether an example offers JSON | YAML: a JSON object or array on a side, under no media type or a JSON one. Text,
+ * XML and an example already in YAML (a YAML media type: the value keeps its text, as written) do not.
+ */
+export function formatsOf(x: ExView): boolean {
+  if (!jsonMedia(x.media)) return false
+  return x.parts.some(
+    (p) => (structured(p.before) || structured(p.after)) && (!p.media || (jsonMedia(p.media[0]) && jsonMedia(p.media[1]))),
+  )
+}
+
 /** a part that differs between its sides (a value diff to ask for) */
 export const comparable = (p: ExPart): p is ExPart & { before: string; after: string } =>
   p.before !== undefined && p.after !== undefined && p.before !== p.after
 
 // ---- rows ------------------------------------------------------------------------------------------------------------
 
-/** a value's rows: pretty JSON, or its lines as written */
-function valueRows(text: string, side: JsonDiffRow['side'], mark?: 'add' | 'remove'): { rows: JsonDiffRow[]; json: boolean } {
+/** a body's syntax: JSON, YAML (rows of ./value-yaml.ts), or text lines */
+type Lang = 'json' | 'yaml' | 'text'
+
+/** JSON rows in the format asked for (YAML: the same rows laid out as YAML) */
+const inFormat = (rows: readonly JsonDiffRow[], format: ExFormat | undefined): { rows: readonly JsonDiffRow[]; lang: Lang } =>
+  format === 'yaml' ? { rows: yamlRows(rows), lang: 'yaml' } : { rows, lang: 'json' }
+
+/** a value's rows: pretty JSON (or YAML), or its lines as written */
+function valueRows(
+  text: string,
+  side: JsonDiffRow['side'],
+  mark?: 'add' | 'remove',
+  format?: ExFormat,
+): { rows: readonly JsonDiffRow[]; lang: Lang } {
   const v = parseJson(text)
-  return v ? { rows: plainRows(v.value, side, mark), json: true } : { rows: plainTextRows(text, side, mark), json: false }
+  return v ? inFormat(plainRows(v.value, side, mark), format) : { rows: plainTextRows(text, side, mark), lang: 'text' }
 }
 
-/** syntax classes of a JSON scalar or punctuation text */
-function val(text: string, json: boolean): string {
-  if (!json) return esc(text)
-  if (text === '{' || text === '}' || text === '[' || text === ']' || text === '{}' || text === '[]')
-    return `<span class="lb-xj-p">${esc(text)}</span>`
+const punct = (t: string) => `<span class="lb-xj-p">${esc(t)}</span>`
+
+/** syntax classes of a scalar or punctuation text */
+function val(text: string, lang: Lang): string {
+  if (lang === 'text') return esc(text)
+  if (lang === 'yaml') {
+    if (!text) return ''
+    const k = yamlKind(text)
+    return k === 'p' ? punct(text) : `<span class="lb-xj-${k}">${esc(text)}</span>`
+  }
+  if (text === '{' || text === '}' || text === '[' || text === ']' || text === '{}' || text === '[]') return punct(text)
   if (text[0] === '"') return `<span class="lb-xj-s">${esc(text)}</span>`
   if (text === 'true' || text === 'false' || text === 'null') return `<span class="lb-xj-l">${text}</span>`
   return `<span class="lb-xj-n">${esc(text)}</span>`
 }
 const segs = (s: Seg[], cls: string) => s.map((x) => (x.x ? `<span class="${cls}">${esc(x.t)}</span>` : esc(x.t))).join('')
-const ind = (r: JsonDiffRow) => '  '.repeat(r.depth)
+/** a row's indent and its YAML item dashes */
+const ind = (r: JsonDiffRow) => '  '.repeat(r.depth) + (r.lead ? punct(r.lead) : '')
 const key = (r: JsonDiffRow) => (r.key ? `<span class="lb-xj-k">${esc(r.key)}</span>` : '')
-const comma = (r: JsonDiffRow, side: 0 | 1, json: boolean) => (json && r.comma[side] ? '<span class="lb-xj-p">,</span>' : '')
+const comma = (r: JsonDiffRow, side: 0 | 1, lang: Lang) => (lang === 'json' && r.comma[side] ? '<span class="lb-xj-p">,</span>' : '')
 
 /** a row's code on one side; `tok`: the value marked as the old or the new one */
-function code(r: JsonDiffRow, side: 0 | 1, json: boolean, tok?: 'was' | 'now'): string {
+function code(r: JsonDiffRow, side: 0 | 1, lang: Lang, tok?: 'was' | 'now'): string {
   let v = r.words
     ? segs(side === 0 ? r.words.b : r.words.a, side === 0 ? 'lb-xd-wr' : 'lb-xd-wa')
-    : val(side === 0 && r.was !== undefined ? r.was : r.text, json)
+    : val(side === 0 && r.was !== undefined ? r.was : r.text, lang)
   if (tok) v = `<span class="lb-xd-${tok}${r.words ? ' lb-xd-soft' : ''}">${v}</span>`
-  return ind(r) + '<span class="lb-xd-t">' + key(r) + v + comma(r, side, json) + '</span>'
+  return ind(r) + '<span class="lb-xd-t">' + key(r) + v + comma(r, side, lang) + '</span>'
 }
 
 const moved = (r: JsonDiffRow) =>
@@ -147,14 +198,14 @@ function foldHtml(f: { from: number; to: number; id: string; at?: string }, exId
 }
 
 /** side by side: before | after, one grid row per row, the missing side hatched */
-export function sbsBody(rows: readonly JsonDiffRow[], json: boolean, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
+export function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
   const cell = (r: JsonDiffRow | undefined, s: 0 | 1) => {
     const right = s === 1 ? ' lb-xd-cr' : ''
     if (!r || r.side === (s === 0 ? 'after' : 'before')) return `<div class="lb-xd-c${right} lb-xd-hatch" aria-hidden="true"></div>`
     const own = s === 0 ? 'remove' : 'add'
     const cls = r.mark === own ? (s === 0 ? ' lb-xd-rem' : ' lb-xd-add') : r.mark === 'replace' ? ' lb-xd-chg' : ''
     const sign = r.mark === own ? (s === 0 ? '−' : '+') : r.mark === 'replace' ? '~' : ''
-    return `<div class="lb-xd-c${right}${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${code(r, s, json, r.mark === 'replace' ? (s === 0 ? 'was' : 'now') : undefined)}${s === 1 ? moved(r) : ''}</span></div>`
+    return `<div class="lb-xd-c${right}${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${code(r, s, lang, r.mark === 'replace' ? (s === 0 ? 'was' : 'now') : undefined)}${s === 1 ? moved(r) : ''}</span></div>`
   }
   const list = foldRows(rows, CONTEXT, (id) => d.open.has(exId + ':' + id), d.showUnchanged)
   let h = '<div class="lb-xd lb-xd-sbs" role="table" aria-label="Before and after">'
@@ -186,7 +237,7 @@ export function sbsBody(rows: readonly JsonDiffRow[], json: boolean, exId: strin
 }
 
 /** inline: one column, `old → new` on one row (a long string: its words marked and the old text on a row under it) */
-export function inlineBody(rows: readonly JsonDiffRow[], json: boolean, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
+export function inlineBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
   let h = '<div class="lb-xd lb-xd-u">'
   const line = (cls: string, sign: string, body: string) =>
     `<div class="lb-xd-l${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${body}</span></div>`
@@ -197,58 +248,55 @@ export function inlineBody(rows: readonly JsonDiffRow[], json: boolean, exId: st
     }
     const r = it.row
     if (r.mark === 'replace') {
-      const was = r.words ? segs(r.words.b, 'lb-xd-wr') : val(r.was ?? '', json)
-      const now = r.words ? segs(r.words.a, 'lb-xd-wa') : val(r.text, json)
+      const was = r.words ? segs(r.words.b, 'lb-xd-wr') : val(r.was ?? '', lang)
+      const now = r.words ? segs(r.words.a, 'lb-xd-wa') : val(r.text, lang)
       const body = r.words
-        ? `${ind(r)}${key(r)}<span class="lb-xd-now lb-xd-soft">${now}</span>${comma(r, 1, json)}`
-        : `${ind(r)}${key(r)}<span class="lb-xd-was">${was}</span><span class="lb-xd-arr" aria-hidden="true"> → </span><span class="lb-xd-now">${now}</span>${comma(r, 1, json)}`
+        ? `${ind(r)}${key(r)}<span class="lb-xd-now lb-xd-soft">${now}</span>${comma(r, 1, lang)}`
+        : `${ind(r)}${key(r)}<span class="lb-xd-was">${was}</span><span class="lb-xd-arr" aria-hidden="true"> → </span><span class="lb-xd-now">${now}</span>${comma(r, 1, lang)}`
       h += line(' lb-xd-chg', '~', body + moved(r))
       if (r.words)
         h += line(
           ' lb-xd-chg lb-xd-wasline',
           '',
-          `${ind(r)}<span class="lb-xd-wasl">was</span> <span class="lb-xd-was lb-xd-soft">${was}</span>`,
+          `${'  '.repeat(r.depth)}<span class="lb-xd-wasl">was</span> <span class="lb-xd-was lb-xd-soft">${was}</span>`,
         )
-    } else if (r.side === 'before') h += line(r.mark ? ' lb-xd-rem' : '', r.mark ? '−' : '', code(r, 0, json))
-    else if (r.side === 'after' && r.mark) h += line(' lb-xd-add', '+', code(r, 1, json))
-    else h += line('', '', code(r, 1, json) + moved(r))
+    } else if (r.side === 'before') h += line(r.mark ? ' lb-xd-rem' : '', r.mark ? '−' : '', code(r, 0, lang))
+    else if (r.side === 'after' && r.mark) h += line(' lb-xd-add', '+', code(r, 1, lang))
+    else h += line('', '', code(r, 1, lang) + moved(r))
   }
   return h + '</div>'
 }
 
 /** one version pretty-printed, no marks (documentation; the sidebar's Before / After) */
-export function prettyBody(text: string): string {
-  const { rows, json } = valueRows(text, 'both')
-  return `<div class="lb-xd lb-xd-u lb-xd-pre">${rows.map((r) => `<div class="lb-xd-l"><span class="lb-xd-code">${code(r, 1, json)}</span></div>`).join('')}</div>`
+export function prettyBody(text: string, format?: ExFormat): string {
+  const { rows, lang } = valueRows(text, 'both', undefined, format)
+  return `<div class="lb-xd lb-xd-u lb-xd-pre">${rows.map((r) => `<div class="lb-xd-l"><span class="lb-xd-code">${code(r, 1, lang)}</span></div>`).join('')}</div>`
 }
 
 /** one part of an example as the body shows it */
 function partBody(x: ExView, p: ExPart, i: number, d: ExDraw): string {
-  const id = `${x.id}:${i}`
+  // YAML: its folds have ids of their own (the rows are others)
+  const fmt = d.format === 'yaml' && formatsOf(x) ? 'yaml' : undefined
+  const id = `${x.id}:${i}${fmt ? ':y' : ''}`
   if (d.docs || d.body === 'after' || d.body === 'before') {
     const t = d.body === 'before' ? p.before : (p.after ?? p.before)
-    return t === undefined ? '' : prettyBody(t)
+    return t === undefined ? '' : prettyBody(t, fmt)
   }
-  const draw = (rows: JsonDiffRow[], json: boolean) => (d.body === 'sbs' ? sbsBody(rows, json, id, d) : inlineBody(rows, json, id, d))
-  if (p.after === undefined && p.before !== undefined) {
-    const r = valueRows(p.before, 'before', 'remove')
-    return draw(r.rows, r.json)
-  }
-  if (p.before === undefined && p.after !== undefined) {
-    const r = valueRows(p.after, 'after', 'add')
-    return draw(r.rows, r.json)
-  }
+  const draw = (r: { rows: readonly JsonDiffRow[]; lang: Lang }) =>
+    d.body === 'sbs' ? sbsBody(r.rows, r.lang, id, d) : inlineBody(r.rows, r.lang, id, d)
+  if (p.after === undefined && p.before !== undefined) return draw(valueRows(p.before, 'before', 'remove', fmt))
+  if (p.before === undefined && p.after !== undefined) return draw(valueRows(p.after, 'after', 'add', fmt))
   const diff = comparable(p) ? d.diffOf(p) : undefined
-  if (diff && diff !== 'pending' && diff.kind === 'diff') return draw(diff.rows, diff.format === 'json')
+  if (diff && diff !== 'pending' && diff.kind === 'diff')
+    return draw(diff.format === 'json' ? inFormat(diff.rows, fmt) : { rows: diff.rows, lang: 'text' })
   if (diff && diff !== 'pending' && diff.kind === 'skip') {
     // not compared (too large): the two values whole
-    const b = valueRows(p.before!, 'before', 'remove')
-    const a = valueRows(p.after!, 'after', 'add')
-    return draw([...b.rows, ...a.rows], b.json && a.json)
+    const b = valueRows(p.before!, 'before', 'remove', fmt)
+    const a = valueRows(p.after!, 'after', 'add', fmt)
+    return draw({ rows: [...b.rows, ...a.rows], lang: b.lang === a.lang ? b.lang : 'text' })
   }
   // the same, formatting only, or being compared: the after value
-  const r = valueRows(p.after!, 'both')
-  return draw(r.rows, r.json)
+  return draw(valueRows(p.after!, 'both', undefined, fmt))
 }
 
 /** the body of an example: each part (with its label when there are several) */
@@ -360,20 +408,22 @@ const COPY_SVG =
 export const copySide = (x: ExView, body: ExBody): 'before' | 'after' =>
   body === 'before' || x.parts.every((p) => p.after === undefined) ? 'before' : 'after'
 
-/** the code on its surface, a hover / focus Copy in its top-right corner */
-export function codeHtml(x: ExView, inner: string, side: 'before' | 'after'): string {
-  const t = side === 'before' ? 'Copy the before value' : 'Copy the value'
+/** the code on its surface, a hover / focus Copy in its top-right corner (it copies in the format shown) */
+export function codeHtml(x: ExView, inner: string, side: 'before' | 'after', format?: ExFormat): string {
+  const as = format === 'yaml' && formatsOf(x) ? ' as YAML' : ''
+  const t = (side === 'before' ? 'Copy the before value' : 'Copy the value') + as
   return `<div class="lb-xcode"><button type="button" class="lb-xcp" data-act="ex-copy" data-ex="${esc(x.id)}" data-side="${side}" title="${t}" aria-label="${t}">${COPY_SVG}</button><div class="lb-xbody">${inner}</div></div>`
 }
 
-/** the text Copy copies: each part's value of that side (JSON pretty-printed) */
-export function copyText(x: ExView, side: 'before' | 'after'): string {
+/** the text Copy copies: each part's value of that side (JSON pretty-printed, or as YAML) */
+export function copyText(x: ExView, side: 'before' | 'after', format?: ExFormat): string {
+  const yaml = format === 'yaml' && formatsOf(x)
   return x.parts
     .map((p) => {
       const t = side === 'before' ? p.before : p.after
       if (t === undefined) return ''
       const v = parseJson(t)
-      const s = v && v.value !== null && typeof v.value === 'object' ? JSON.stringify(v.value, null, 2) : t
+      const s = v && v.value !== null && typeof v.value === 'object' ? (yaml ? yamlText(v.value) : JSON.stringify(v.value, null, 2)) : t
       return x.parts.length > 1 && p.label ? `${p.label}:\n${s}` : s
     })
     .filter(Boolean)
@@ -399,21 +449,42 @@ export function nameOf(x: ExView, docs: boolean): string | undefined {
   return x.title
 }
 
-/** the named examples of a section: a small picker; a comparison dots the changed ones */
-function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d: ExDraw): string {
+/**
+ * The named examples of a section: a segmented control (the lines' switch: its look, "+N more" with a list when the
+ * names do not fit, fitted by src/lines/seg-fit.ts), ARIA tabs with a roving tabindex. A comparison dots the changed
+ * ones; a renamed one reads `old → new`.
+ */
+export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d: Pick<ExDraw, 'docs' | 'diffOf'>): string {
   if (xs.length < 2) return ''
-  let h = `<div class="lb-xpicks"><span class="lb-xpick" role="group" aria-label="Examples">`
+  let segs = ''
+  let opts = ''
   xs.forEach((x, i) => {
     const k = d.docs ? undefined : changeKind(x, d.diffOf)
-    const name = nameOf(x, d.docs) ?? `Example ${i + 1}`
-    h += `<button type="button" class="lb-xpk" aria-pressed="${x === cur}" data-act="ex-pick" data-key="${esc(where)}" data-ex="${esc(x.id)}"${d.docs ? '' : ` title="${x.status}"`}>${esc(name)}${k ? dot(k) : ''}</button>`
+    const name = esc(nameOf(x, d.docs) ?? `Example ${i + 1}`)
+    const on = x === cur
+    const tip = d.docs ? name : `${name} · ${esc(k ? changeTitle(x, d.diffOf) : x.status)}`
+    const attrs = `data-i="${i}" data-act="ex-pick" data-key="${esc(where)}" data-ex="${esc(x.id)}"`
+    segs += `<span role="tab" class="lb-swi${on ? ' lb-on' : ''}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${tip}" ${attrs}><span class="lb-label">${name}</span>${k ? dot(k) : ''}</span>`
+    opts += `<div role="option" tabindex="-1" class="lb-swo${on ? ' lb-on' : ''}" aria-selected="${on}" ${attrs}><span class="lb-ck">${on ? '✓' : ''}</span><span class="lb-label">${name}</span>${k ? dot(k) : ''}</div>`
   })
-  return h + '</span></div>'
+  return `<span class="lb-tk-sw lb-swseg lb-xpick" role="tablist" aria-label="Examples">${segs}<span class="lb-swmore" role="button" tabindex="-1" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span><div class="lb-swpop" role="listbox" aria-label="More examples" hidden>${opts}</div></span>`
 }
 
 /**
- * A section's example on the block surface: a header (`EXAMPLE` unless a tab says it, the state, the notes), the
- * named examples' picker, the code. `label`: the header's label; false: no header label (the tab panel).
+ * JSON | YAML: how an example shows its value (a radio group, ← / → to move), quiet in its header; nothing for an
+ * example that is not a JSON value (text, XML, an example in YAML)
+ */
+export function formatHtml(x: ExView, format: ExFormat | undefined): string {
+  if (!formatsOf(x)) return ''
+  const on = format === 'yaml' ? 'yaml' : 'json'
+  const b = (f: ExFormat, t: string) =>
+    `<button type="button" role="radio" class="lb-xfm" aria-checked="${on === f}" tabindex="${on === f ? 0 : -1}" data-act="ex-fmt" data-ex="${esc(x.id)}" data-fmt="${f}">${t}</button>`
+  return `<span class="lb-xfmt" role="radiogroup" aria-label="Show the value as">${b('json', 'JSON')}${b('yaml', 'YAML')}</span>`
+}
+
+/**
+ * A section's example on the block surface: a header (`EXAMPLE` unless a tab says it, the state, the notes, the
+ * named examples' picker, JSON | YAML), the code. `label`: the header's label; false: no header label (the tab panel).
  */
 export function sectionCardHtml(xs: readonly ExView[], cur: ExView | undefined, where: string, d: ExDraw, label: boolean): string {
   const t = label ? '<span class="lb-xh-t">Example</span>' : ''
@@ -421,8 +492,11 @@ export function sectionCardHtml(xs: readonly ExView[], cur: ExView | undefined, 
   const words = d.docs
     ? notesHtml(cur, d.diffOf, { docs: true })
     : (label || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '') + notesHtml(cur, d.diffOf)
-  const head = t || words ? `<div class="lb-xh">${t}${words}</div>` : ''
-  return `${head}${pickerHtml(xs, cur, where, d)}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body))}`
+  const pick = pickerHtml(xs, cur, where, d)
+  const fmt = formatHtml(cur, d.format)
+  const head =
+    t || words || pick || fmt ? `<div class="lb-xh">${t}${words}${pick}${fmt ? `<span class="lb-xgap"></span>${fmt}` : ''}</div>` : ''
+  return `${head}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
 }
 
 // ---- the sidebar's items ---------------------------------------------------------------------------------------------
@@ -450,23 +524,39 @@ export function sidebarItemHtml(
   tab: SideTab | undefined,
   d: Omit<ExDraw, 'body'>,
   uid: string,
-  o: { cls?: string; attrs?: string; go?: boolean } = {},
+  o: {
+    cls?: string
+    attrs?: string
+    go?: boolean
+    /** the section's named examples, `x` the one shown: a picker on a row under the title */
+    picker?: { xs: readonly ExView[]; where: string }
+  } = {},
 ): string {
   const head = o.go
     ? `<button type="button" class="lb-xs-t lb-ex-go" data-act="go-ex" title="Show in the lines">${esc(title)}</button>`
     : `<span class="lb-xs-t">${esc(title)}</span>`
+  const fmt = formatHtml(x, d.format)
+  const pick = o.picker ? pickerHtml(o.picker.xs, x, o.picker.where, d) : ''
   const item = (h: string, body: string) =>
-    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${h}</div>${body}</div>`
-  if (d.docs) return item(head + notesHtml(x, d.diffOf, { docs: true }), codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after'))
+    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${h}</div>${pick ? `<div class="lb-xs-pk">${pick}</div>` : ''}${body}</div>`
+  const tail = fmt ? `<span class="lb-xgap"></span>${fmt}` : ''
+  if (d.docs)
+    return item(
+      head + notesHtml(x, d.diffOf, { docs: true }) + tail,
+      codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format),
+    )
   if (x.status === 'added' || x.status === 'removed') {
     const body: ExBody = x.status === 'added' ? 'after' : 'before'
     return item(
-      head + stateHtml(x, d.diffOf) + notesHtml(x, d.diffOf, { rename: false }),
-      codeHtml(x, exampleBody(x, { ...d, body }), body),
+      head + stateHtml(x, d.diffOf) + notesHtml(x, d.diffOf, { rename: false }) + tail,
+      codeHtml(x, exampleBody(x, { ...d, body }), body, d.format),
     )
   }
   if (!hasDiff(x))
-    return item(head + notesHtml(x, d.diffOf, { rename: false }), codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after'))
+    return item(
+      head + notesHtml(x, d.diffOf, { rename: false }) + tail,
+      codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format),
+    )
   const on = sideTabOf(x, tab)
   const id = (t: SideTab) => `${uid}-${x.id.replace(/[^\w-]/g, '_')}-${t}`
   const k = changeKind(x, d.diffOf)
@@ -476,20 +566,24 @@ export function sidebarItemHtml(
   const tabs = `<div class="lb-xseg" role="tablist" aria-label="${esc(title)}: before, after or diff">${seg('before', 'Before')}${seg('after', 'After')}${seg('diff', 'Diff')}</div>`
   const body: ExBody = on === 'diff' ? 'inline' : on
   return item(
-    `${head}${notesHtml(x, d.diffOf, { rename: false })}<span class="lb-xgap"></span>${tabs}`,
-    `<div role="tabpanel" id="${id(on)}-p" aria-labelledby="${id(on)}">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after')}</div>`,
+    `${head}${notesHtml(x, d.diffOf, { rename: false })}<span class="lb-xgap"></span>${tabs}${fmt}`,
+    `<div role="tabpanel" id="${id(on)}-p" aria-labelledby="${id(on)}">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after', d.format)}</div>`,
   )
 }
 
-/** the arrow keys of a tab list (the sidebar's control, the Schema | Example strip): the tab to go to, or undefined */
+/**
+ * The arrow keys of a tab list (the sidebar's control, the Schema | Example strip) or a radio group (JSON | YAML): the
+ * tab or radio to go to, or undefined
+ */
 export function tabKey(e: KeyboardEvent, tab: HTMLElement): HTMLElement | undefined {
-  const list = tab.closest('[role="tablist"]')
+  const radio = tab.getAttribute('role') === 'radio'
+  const list = tab.closest(radio ? '[role="radiogroup"]' : '[role="tablist"]')
   if (!list) return undefined
-  const tabs = [...list.querySelectorAll<HTMLElement>('[role="tab"]:not([disabled])')]
+  const tabs = [...list.querySelectorAll<HTMLElement>(radio ? '[role="radio"]:not([disabled])' : '[role="tab"]:not([disabled])')]
   const i = tabs.indexOf(tab)
   if (i < 0) return undefined
-  if (e.key === 'ArrowRight') return tabs[(i + 1) % tabs.length]
-  if (e.key === 'ArrowLeft') return tabs[(i - 1 + tabs.length) % tabs.length]
+  if (e.key === 'ArrowRight' || (radio && e.key === 'ArrowDown')) return tabs[(i + 1) % tabs.length]
+  if (e.key === 'ArrowLeft' || (radio && e.key === 'ArrowUp')) return tabs[(i - 1 + tabs.length) % tabs.length]
   if (e.key === 'Home') return tabs[0]
   if (e.key === 'End') return tabs[tabs.length - 1]
   return undefined

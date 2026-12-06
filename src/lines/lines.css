@@ -643,12 +643,20 @@
 .lb-xh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:36px;padding:0 12px 0 14px;box-sizing:border-box;font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
 .lb-xh-t{margin-right:2px;text-transform:uppercase;font-size:11px;letter-spacing:.07em;color:var(--ex-block-head);font-weight:700}
 .lb-xnone{padding:0 14px 6px;color:var(--faint);font:12px system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xpicks{padding:0 12px 6px 14px}
-.lb-xpick{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 6%,transparent);font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xpk{all:unset;cursor:pointer;padding:1px 9px;border-radius:5px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;white-space:nowrap}
-.lb-xpk:hover{color:var(--text)}
-.lb-xpk[aria-pressed="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent)}
-.lb-xpk:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xh>.lb-swseg{min-width:0}
+/* the named examples' picker: the lines' segmented switch (lb-tk-sw lb-swseg), "+N more" fitted by the view */
+.lb-xpick .lb-swi .lb-label{max-width:18em}
+.lb-xpick .lb-swi .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
+.lb-xpick .lb-swi:hover{color:var(--text)}
+.lb-xpick .lb-swi:focus-visible,.lb-xpick .lb-swmore:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+.lb-xmk{display:inline-flex;align-items:center;gap:4px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.lb-xmk .lb-xdot{margin-left:0}
+/* JSON | YAML: small and quiet, the header's last control */
+.lb-xfmt{display:inline-flex;flex:none;gap:1px;padding:1px;border-radius:6px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.lb-xfm{all:unset;box-sizing:border-box;padding:0 6px;border-radius:5px;font:600 10px/17px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;color:var(--faint);cursor:pointer;white-space:nowrap}
+.lb-xfm:hover{color:var(--text)}
+.lb-xfm[aria-checked="true"]{background:var(--bg);color:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+.lb-xfm:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lb-xdot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;vertical-align:1px;background:var(--lb-xdot-chg)}
 .lb-xdot-add{background:var(--add-fg)}.lb-xdot-rem{background:var(--rem-fg)}
 .lb-xdotw{display:inline-flex;align-items:center}
@@ -671,7 +679,18 @@
    divider: symmetric margins); a tab's panel in place of a section's lines; a column's spacer */
 .lb-xr{display:grid;grid-template-columns:22px minmax(0,1fr)}
 .lb-docs .lb-xr{grid-template-columns:0 minmax(0,1fr)}
-.lb-xb{grid-column:2/-1;min-width:0;margin:10px 10px 16px;padding:0 0 10px;background:var(--ex-block-bg);cursor:auto}
+.lb-xb{position:relative;grid-column:2/-1;min-width:0;margin:10px 10px 16px;padding:0 0 10px;background:var(--ex-block-bg);cursor:auto}
+/* a block's code: as tall as its content up to --lb-xbh (the reader's height, page-wide; 'auto': 480px), then it
+   scrolls inside the block with a thin scrollbar shown on hover; its bottom edge's handle sets the height */
+.lb-xb>.lb-xcode>.lb-xbody{box-sizing:border-box;max-height:var(--lb-xbh,480px);scrollbar-width:thin;scrollbar-color:transparent transparent}
+.lb-xb>.lb-xcode>.lb-xbody:hover{scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
+.lb-xrz{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:ns-resize;touch-action:none;outline:none;z-index:3}
+.lb-xrz::after{content:"";position:absolute;left:50%;top:4px;width:36px;height:2px;margin-left:-18px;border-radius:1px;background:color-mix(in srgb,var(--text) 14%,transparent);transition:background-color .12s}
+.lb-xrz:hover::after,.lb-xrz.lb-drag::after{background:var(--accent)}
+.lb-xrz:focus-visible::after{background:var(--accent);height:3px}
+.lb-xrz:focus-visible{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 40%,transparent)}
+.lb-resizing-y,.lb-resizing-y *{cursor:ns-resize!important;user-select:none!important}
+.lb-resizing-x,.lb-resizing-x *{cursor:col-resize!important;user-select:none!important}
 .lb-xb.lb-xtp{margin:4px 10px 14px;padding-top:2px}
 .lb-xtp .lb-xh{min-height:30px}
 .lb-xb>.lb-xcode>.lb-xbody,.lb-xcol .lb-xcode>.lb-xbody{padding-top:2px}
@@ -709,7 +728,12 @@
 .lb-xsg[aria-selected="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
 .lb-xsg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lb-xsg .lb-xdot{margin-left:5px}
-.lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:460px}
+.lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:var(--lb-exs-w,380px);position:relative}
+/* the examples sidebar's width: a handle on its inner edge (the reader's width, page-wide) */
+.lb-exs-rz{position:absolute;z-index:6;top:0;bottom:0;left:-9px;width:8px;cursor:col-resize;touch-action:none;outline:none}
+.lb-exs-rz::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background-color .12s}
+.lb-exs-rz:hover::after,.lb-exs-rz:focus-visible::after,.lb-exs-rz.lb-drag::after{background:var(--accent)}
+.lb-xs-pk{display:flex;min-width:0;margin-top:-2px}
 .lb-xcol .lb-xbody{max-height:none;overflow:visible}
 .lb-ex>.lb-xs{padding:2px 4px 12px}
 .lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}

@@ -457,12 +457,16 @@
 .av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr); }
 .av-stacked.av-sidebar-on .av-outline { display: flex; }
 /* examples in a column beside the entries */
-.av-expane { min-height: 0; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--av-divider); background: var(--av-chrome-bg); }
+.av-expane { position: relative; min-height: 0; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--av-divider); background: var(--av-chrome-bg); }
+/* its width: a handle on its inner edge (the reader's width, page-wide: the viewer style's examplesSidebar) */
+.av-ex-resize { position: absolute; z-index: 6; top: 0; bottom: 0; left: -5px; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
+.av-ex-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color 0.12s; }
+.av-ex-resize:hover::after, .av-ex-resize:focus-visible::after, .av-ex-resize.lb-drag::after { background: var(--av-accent); }
 .av-expane > .lb-sc > .lb-vp > .lb-ly { padding: 12px; }
 .av-expane > .lb-ex { position: static; max-width: none; max-height: none; background: none; }
-.av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 360px; }
-.av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) 360px; }
-.av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 360px; }
+.av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+.av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
+.av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
 @media (max-width: 860px) {
   .av-ex-panel .av-body, .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr); }
   .av-expane { display: none; }
@@ -486,6 +490,6 @@
 /* height 'auto': the embed is as tall as its lines (their scroller sets it, up to its max height), in any parent */
 .av-embed-auto { height: auto; }
 .av-embed-auto > .av-embed-body { flex: none; }
-.av-embed .av-expane { flex: none; width: 360px; }
+.av-embed .av-expane { flex: none; width: var(--av-ex-w, 380px); }
 .av-embed .av-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .av-embed .av-link:hover { text-decoration-style: solid; }

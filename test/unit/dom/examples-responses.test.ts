@@ -85,7 +85,12 @@ describe('example titles', () => {
 })
 
 describe("a view's examples sidebar", () => {
-  const sideTitles = (h: HTMLElement) => [...h.querySelectorAll<HTMLElement>('.lb-xs .lb-xs-h')].map((x) => x.textContent!.trim())
+  const sideTitles = (h: HTMLElement) =>
+    [...h.querySelectorAll<HTMLElement>('.lb-xs .lb-xs-h')].map((x) => {
+      const c = x.cloneNode(true) as HTMLElement
+      c.querySelector('.lb-xfmt')?.remove()
+      return c.textContent!.trim()
+    })
   const sideSelector = (h: HTMLElement) =>
     [...h.querySelectorAll<HTMLElement>('.lb-xs [data-act="ex-resp"]')].map(
       (b) => b.textContent! + (b.getAttribute('aria-selected') === 'true' ? '*' : ''),

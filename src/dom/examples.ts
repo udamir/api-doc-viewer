@@ -4,7 +4,18 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
-import { copied, copyText, docsView, type ExView, nameOf, pairView, type SideTab, sidebarItemHtml, tabKey } from '../lines/example-view'
+import {
+  copied,
+  copyText,
+  docsView,
+  type ExFormat,
+  type ExView,
+  nameOf,
+  pairView,
+  type SideTab,
+  sidebarItemHtml,
+  tabKey,
+} from '../lines/example-view'
 import {
   type ExampleItem,
   type ExamplePair,
@@ -15,6 +26,8 @@ import {
   responseChoices,
   shownResponse,
 } from '../lines/examples'
+import { fitAll, SegPop, segKey } from '../lines/seg-fit'
+import { onStyle, readStyle, writeStyle } from '../lines/style'
 import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { Mode, Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
@@ -61,6 +74,11 @@ export interface ExamplesOptions {
   valueDiff?: ValueDiffer | false
   /** a comparison: unchanged rows of a Diff shown in full (no folds) */
   showUnchanged?: boolean
+  /**
+   * a JSON value shown as JSON or as YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json'. The
+   * reader's JSON | YAML toggle changes it here and page-wide.
+   */
+  exampleFormat?: ExFormat
 }
 
 export interface ExamplesEvents {
@@ -117,6 +135,12 @@ class ExamplesPart implements ExamplesBlock {
   private open = new Set<string>()
   private picker: boolean
   private cache: ValueDiffCache
+  /** the named example picked per place (its where: the row's view id) */
+  private picked = new Map<string, string>()
+  private pop = new SegPop({ theme: () => this.root, pick: (o) => this.pick(o) })
+  private offStyle: () => void
+  private ro: ResizeObserver | undefined
+  private width = 0
 
   constructor(
     host: HTMLElement,
@@ -141,6 +165,23 @@ class ExamplesPart implements ExamplesBlock {
     host.appendChild(this.root)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
+    // the page-wide style (JSON | YAML) changed: drawn again
+    let fmt = this.format
+    this.offStyle = onStyle(() => {
+      if (this.format === fmt) return
+      fmt = this.format
+      this.render()
+    })
+    if (typeof ResizeObserver !== 'undefined') {
+      // a picker fits its new width
+      this.ro = new ResizeObserver((e) => {
+        const w = Math.round(e[0]!.contentRect.width)
+        if (w === this.width) return
+        this.width = w
+        fitAll([this.root])
+      })
+      this.ro.observe(this.root)
+    }
     const ctl = o.controller ? implOf(o.controller) : undefined
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
     this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
@@ -216,7 +257,19 @@ class ExamplesPart implements ExamplesBlock {
     }
     this.sideTabs.clear()
     this.open.clear()
+    this.picked.clear()
     this.render()
+  }
+
+  /** how a JSON value shows: the option, else the page-wide style */
+  private get format(): ExFormat {
+    return this.o.exampleFormat ?? readStyle().exampleFormat ?? 'json'
+  }
+
+  /** the example a place shows: the reader's pick, else (a comparison) the first that changed, else the first */
+  private current(rows: readonly Row[], where: string): Row {
+    const id = this.picked.get(where)
+    return rows.find((r) => r.view.id === id) ?? (this.diff ? rows.find((r) => r.view.status !== 'unchanged') : undefined) ?? rows[0]!
   }
 
   get response(): string | undefined {
@@ -249,7 +302,7 @@ class ExamplesPart implements ExamplesBlock {
     const choices = responseChoices(this.rows.map((r) => r.item))
     const shown = shownResponse(choices, this.wanted)
     const lb = this.o.placeLabel
-    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf }
+    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
     const sel =
       this.picker && choices.length > 1
         ? `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${choices
@@ -262,34 +315,99 @@ class ExamplesPart implements ExamplesBlock {
     const none =
       this.wanted !== undefined && this.wanted !== shown ? `<p class="lb-ex-none lb-xs-none">${esc(this.wanted)}: no examples.</p>` : ''
     let items = ''
-    this.rows.forEach((r, i) => {
-      const place = placeOf(r.item)
-      if (place.kind === 'response' && place.status !== shown) return
-      const name = nameOf(r.view, !this.diff)
+    // one item per place: several named examples share it, the one picked shown, a picker under its title
+    const places = new Map<string, Row[]>()
+    for (const r of this.rows) {
+      const k = `${r.item.where}\u0000${r.item.media ?? ''}`
+      const list = places.get(k)
+      if (list) list.push(r)
+      else places.set(k, [r])
+    }
+    for (const [where, rows] of places) {
+      const place = placeOf(rows[0]!.item)
+      if (place.kind === 'response' && place.status !== shown) continue
+      const r = this.current(rows, where)
+      const i = this.rows.indexOf(r)
+      const name = rows.length > 1 ? undefined : nameOf(r.view, !this.diff)
       const t = (lb && r.item.where ? lb(r.item.where) : exampleTitle(r.item)) + (name ? ` · ${name}` : '')
       const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
       items += sidebarItemHtml(r.view, t, this.sideTabs.get(r.view.id), d, this.uid, {
         cls: ` lb-ex-i${r.pair ? ` lb-ex-${r.pair.status}` : ''}${on}`,
         attrs: ` data-i="${i}"`,
         go: !!this.o.go,
+        ...(rows.length > 1 ? { picker: { xs: rows.map((x) => x.view), where } } : {}),
       })
-    })
+    }
     this.root.classList.toggle('lb-ex-diff', this.diff)
+    this.pop.close()
     this.root.innerHTML = `<div class="lb-xs">${title}${sel}${none}${items}</div>`
+    fitAll([this.root])
+  }
+
+  /** a named example picked (its segment, or an option of "+N more"'s list): shown, the focus on its segment */
+  private pick(el: HTMLElement) {
+    if (el.dataset.act !== 'ex-pick') return
+    const id = el.dataset.ex ?? ''
+    this.picked.set(el.dataset.key ?? '', id)
+    const focused = document.activeElement === el || !this.root.contains(el)
+    this.render()
+    if (focused)
+      this.root.querySelector<HTMLElement>(`.lb-xpick [data-act="ex-pick"][data-ex="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+  }
+
+  /** JSON | YAML: this block's option follows the reader (it comes first), every component on the page through the style */
+  private setFormat(f: ExFormat, from: HTMLElement) {
+    if (f === this.format) return
+    const focused = document.activeElement === from
+    if (this.o.exampleFormat !== undefined) this.o = { ...this.o, exampleFormat: f }
+    writeStyle({ exampleFormat: f })
+    this.render()
+    if (focused)
+      this.root
+        .querySelector<HTMLElement>(`[data-act="ex-fmt"][data-ex="${CSS.escape(from.dataset.ex ?? '')}"][data-fmt="${f}"]`)
+        ?.focus({ preventScroll: true })
   }
 
   private onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement
-    if (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xseg')) return
+    // the picker: its shown segments and "+N more" (a segment is chosen as it is reached; Enter, Space or ↓ open the list)
+    if (t.closest?.('.lb-xpick')) {
+      if (t.classList.contains('lb-swmore') && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
+        e.preventDefault()
+        this.pop.toggle(t)
+        return
+      }
+      if (e.key === 'Escape') {
+        this.pop.close(true)
+        return
+      }
+      const to = segKey(e, t)
+      if (!to) return
+      e.preventDefault()
+      e.stopPropagation()
+      to.focus({ preventScroll: true })
+      if (to.getAttribute('role') === 'tab') this.pick(to)
+      return
+    }
+    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
+    if (!radio && (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xseg'))) return
     const to = tabKey(e, t)
     if (!to) return
     e.preventDefault()
     e.stopPropagation()
+    to.focus({ preventScroll: true })
     to.click()
   }
 
   private onClick = (ev: MouseEvent) => {
     const t = ev.target as HTMLElement
+    const seg = t.closest<HTMLElement>('[data-act="ex-pick"], [data-act="pop"], [data-act="ex-fmt"]')
+    if (seg && this.root.contains(seg)) {
+      if (seg.dataset.act === 'pop') this.pop.toggle(seg)
+      else if (seg.dataset.act === 'ex-fmt') this.setFormat(seg.dataset.fmt === 'yaml' ? 'yaml' : 'json', seg)
+      else this.pick(seg)
+      return
+    }
     const pick = t.closest<HTMLElement>('[data-act="ex-resp"]')
     if (pick && this.root.contains(pick)) {
       const status = pick.dataset.status ?? ''
@@ -344,7 +462,7 @@ class ExamplesPart implements ExamplesBlock {
     if (!part) return
     this.emit('copy', { item, part, side: sideOf })
     try {
-      void navigator.clipboard?.writeText(copyText(r.view, sideOf)).then(
+      void navigator.clipboard?.writeText(copyText(r.view, sideOf, this.format)).then(
         () => copied(cp),
         () => undefined,
       )
@@ -375,6 +493,9 @@ class ExamplesPart implements ExamplesBlock {
 
   destroy(): void {
     this.seq++
+    this.offStyle()
+    this.ro?.disconnect()
+    this.pop.destroy()
     for (const f of this.offCtl) f()
     this.offCtl = []
     this.link?.destroy()

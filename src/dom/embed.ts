@@ -11,7 +11,7 @@ import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Resolution, type Session } from '../session/session'
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
-import { linkResponses } from './viewer/examples-pane'
+import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
@@ -162,6 +162,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let exBlock: ExamplesBlock | undefined
   let exEl: HTMLElement | undefined
   let exSc: StaticScroller | undefined
+  let exWidth: (() => void) | undefined
 
   let unlinkEx: (() => void) | undefined
   /** the examples panel follows the response the lines show (a switch), and a response picked in it shows in them */
@@ -189,6 +190,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it (a
     // comparison: Before | After | Diff per example)
     if (exAt() !== 'sidebar' || stack) {
+      exWidth?.()
+      exWidth = undefined
       exSc?.destroy()
       exEl?.remove()
       linkEx(undefined)
@@ -202,6 +205,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exEl.className = 'av-expane'
       body.appendChild(exEl)
       exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
+      exWidth = examplesWidth(exEl, body)
       host.classList.add('av-ex-panel')
       exBlock = createExamples(exSc.el, { session, theme: themeOf() })
     }
@@ -380,6 +384,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       inner.removeEventListener('click', onClick)
       media.removeEventListener('change', applyTheme)
       clear()
+      exWidth?.()
       exBlock?.destroy()
       exSc?.destroy()
       if (own) session.destroy()

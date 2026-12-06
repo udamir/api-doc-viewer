@@ -1,7 +1,9 @@
 // The examples column of the main shell (layout axis examples: 'panel'): the open entry's examples (single pane) or
 // the entry last opened in the stack, from the session; in diff mode both sides paired.
 import type { ControllerImpl } from '../controller'
+import { bindEdgeResize, clampTo } from '../../lines/edge-resize'
 import { StaticScroller } from '../../lines/scroller'
+import { EX_SIDEBAR, onStyle, readStyle, writeStyle } from '../../lines/style'
 import type { LinesView, ResponsesState } from '../../lines/view'
 import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
 
@@ -28,17 +30,67 @@ export function linkResponses(block: ExamplesBlock, view: LinesView): () => void
   }
 }
 
+/**
+ * The examples column's width (the viewer's, the embed's): a handle on its inner (left) edge, dragged or moved with
+ * ← / →, a double click back to the default; the width is `--av-ex-w` on `root` (the grid or the flex row reads it),
+ * kept page-wide in the viewer style (`examplesSidebar`) and followed when another component changes it. Returns the
+ * unbind.
+ */
+export function examplesWidth(aside: HTMLElement, root: HTMLElement): () => void {
+  const rz = document.createElement('div')
+  rz.className = 'av-ex-resize'
+  rz.tabIndex = 0
+  rz.setAttribute('role', 'separator')
+  rz.setAttribute('aria-orientation', 'vertical')
+  rz.setAttribute('aria-label', 'Width of the examples column')
+  rz.setAttribute('aria-valuemin', String(EX_SIDEBAR.min))
+  rz.setAttribute('aria-valuemax', String(EX_SIDEBAR.max))
+  rz.title = 'Drag to resize, double-click to reset'
+  aside.appendChild(rz)
+  const write = (w: number | undefined) => {
+    if (w === undefined) root.style.removeProperty('--av-ex-w')
+    else root.style.setProperty('--av-ex-w', `${w}px`)
+    rz.setAttribute('aria-valuenow', String(w ?? EX_SIDEBAR.dflt))
+  }
+  write(readStyle().examplesSidebar)
+  const off = onStyle(() => write(readStyle().examplesSidebar))
+  const unbind = bindEdgeResize(rz, {
+    edge: 'left',
+    size: () => Math.round(aside.getBoundingClientRect().width) || (readStyle().examplesSidebar ?? EX_SIDEBAR.dflt),
+    min: EX_SIDEBAR.min,
+    // the entry keeps 360 px at least
+    max: () => {
+      const main = aside.parentElement?.querySelector<HTMLElement>(':scope > .av-main, :scope > .av-embed-in')
+      const room = main ? main.getBoundingClientRect().width + aside.getBoundingClientRect().width - 360 : EX_SIDEBAR.max
+      return clampTo(room, EX_SIDEBAR.min, EX_SIDEBAR.max)
+    },
+    apply: (w) => write(w),
+    commit: (w) => {
+      write(w)
+      writeStyle({ examplesSidebar: w })
+    },
+  })
+  return () => {
+    off()
+    unbind()
+    rz.remove()
+    root.style.removeProperty('--av-ex-w')
+  }
+}
+
 export class ExamplesPane {
   readonly el: HTMLElement
   private block: ExamplesBlock
   private link: ExamplesLink
   private sc: StaticScroller
+  private unwidth: () => void
 
   constructor(body: HTMLElement, ctl: ControllerImpl, theme: 'light' | 'dark') {
     this.el = document.createElement('aside')
     this.el.className = 'av-expane'
     this.el.setAttribute('aria-label', 'Examples')
     body.appendChild(this.el)
+    this.unwidth = examplesWidth(this.el, body)
     // the column scrolls with the component's scroller, as the lines do
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
     this.block = createExamples(this.sc.el, { session: ctl.session, theme })
@@ -61,6 +113,7 @@ export class ExamplesPane {
   }
 
   destroy(): void {
+    this.unwidth()
     this.link.destroy()
     this.block.destroy()
     this.sc.destroy()

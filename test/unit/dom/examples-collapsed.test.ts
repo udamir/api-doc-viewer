@@ -295,7 +295,18 @@ describe('the examples block (createExamples)', () => {
     [...b.root.querySelectorAll<HTMLElement>('.lb-xbody')].map((v) =>
       [...v.querySelectorAll('.lb-xd-l, .lb-xd-c')].map((r) => r.textContent).join('\n'),
     )
-  const heads = (b: { root: HTMLElement }) => [...b.root.querySelectorAll<HTMLElement>('.lb-xs-h')].map((h) => h.textContent!.trim())
+  /** an item's title row without its JSON | YAML toggle */
+  const heads = (b: { root: HTMLElement }) =>
+    [...b.root.querySelectorAll<HTMLElement>('.lb-xs-h')].map((h) => {
+      const c = h.cloneNode(true) as HTMLElement
+      c.querySelector('.lb-xfmt')?.remove()
+      return c.textContent!.trim()
+    })
+  /** the picker's segments: name, a dot (·) when changed, * the one shown */
+  const segs = (b: { root: HTMLElement }) =>
+    [...b.root.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')].map(
+      (x) => x.textContent! + (x.querySelector('.lb-xdot') ? '·' : '') + (x.getAttribute('aria-selected') === 'true' ? '*' : ''),
+    )
   const until = async (ok: () => boolean) => {
     for (let i = 0; i < 50 && !ok(); i++) await new Promise((r) => setTimeout(r, 10))
   }
@@ -360,7 +371,7 @@ describe('the examples block (createExamples)', () => {
     block.destroy()
   })
 
-  it('a comparison: an added or removed example says so (no control); a rename reads old → new', () => {
+  it('a comparison: several named examples of a place are one item with a picker; added / removed say so, a rename reads old → new', () => {
     const el = document.createElement('div')
     document.body.append(el)
     const block = createExamples(el, {
@@ -375,14 +386,14 @@ describe('the examples block (createExamples)', () => {
         ],
       },
     })
-    expect(heads(block)).toEqual([
-      'Request · bird → parrot',
-      'Request · cat',
-      'Request · goneremoved',
-      'Request · newadded',
-      'Request · neweradded',
-    ])
+    // the first that changed is shown: the removed one, its word in the title row, no Before | After | Diff
+    expect(heads(block)).toEqual(['Requestremoved'])
     expect(block.root.querySelector('.lb-xseg')).toBeNull()
+    expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·*', 'new·', 'newer·'])
+    // a segment picked: that example shown
+    block.root.querySelector<HTMLElement>('.lb-xpick > .lb-swi[data-i="3"]')!.click()
+    expect(heads(block)).toEqual(['Requestadded'])
+    expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·', 'new·*', 'newer·'])
     block.destroy()
   })
 })

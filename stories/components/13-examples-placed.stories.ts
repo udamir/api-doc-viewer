@@ -85,16 +85,73 @@ R=_ 400 Bad request
 ${Array.from({ length: 30 }, (_, i) => `=_1 n:field${i} | t:string`).join('\n')}
 =_1 z:example | h:Example | c:${j({ code: 400 })}`
 
+const order = (n: number, o: Record<string, unknown> = {}) => ({
+  id: `ord-${n}`,
+  items: [
+    { sku: 'PET-FOOD-12', qty: 2, price: 18.5 },
+    { sku: 'LEASH-RED', qty: 1, price: 12 },
+  ],
+  shipping: { method: 'standard', address: { line1: '1 Market St', city: 'Oslo', zip: '0150', country: 'NO' } },
+  note: 'Leave at the door\nRing twice',
+  ...o,
+})
+
+/** a request with seven named examples, long names: one changed, one renamed, one added, one removed (the picker's "+N more") */
+const MANY = `=_0 m:POST | n:/orders
+S_0 Request body :: application/json
+=_0 n:id | t:string
+=_0 n:items | t:array
+=_0 n:shipping | t:object
+=_0 n:note | t:string
+=_0 z:example | h:Example | x:standard-domestic-order
+=_1 z:example | h:Value | c:${j(order(1))}
+~u0 z:example | h:Example | x:international-order-with-customs-declaration
+~u1 z:example | h:Value | -c:${j(order(2, { customs: { value: 30.5, currency: 'EUR' } }))} | +c:${j(order(2, { customs: { value: 42, currency: 'EUR', hsCode: '2309.10' }, shipping: { method: 'express', address: { line1: '5 Rue de Rivoli', city: 'Paris', zip: '75001', country: 'FR' } } }))}
+~u0 z:example | h:Example | -x:gift-wrapped | +x:gift-order-with-a-personal-message
+=_1 z:example | h:Value | c:${j(order(3, { gift: { wrap: true, message: 'Happy birthday!' } }))}
+=_0 z:example | h:Example | x:subscription-renewal-every-month
+=_1 z:example | h:Value | c:${j(order(4, { subscription: { every: 'month', next: '2027-01-05' } }))}
+=_0 z:example | h:Example | x:bulk-order-for-a-shelter
+=_1 z:example | h:Value | c:${j(order(5, { items: [{ sku: 'PET-FOOD-25', qty: 40, price: 31 }] }))}
++n0 z:example | h:Example | x:pickup-at-the-store-with-no-shipping
++_1 z:example | h:Value | c:${j({ ...order(6), shipping: null, pickup: { store: 'Oslo Central', at: '2026-12-24T10:00:00Z' } })}
+-b0 z:example | h:Example | x:cash-on-delivery
+-_1 z:example | h:Value | c:${j(order(7, { payment: 'cash' }))}
+R=_ 201 Created
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:id | t:string
+=_1 z:example | h:Example | c:${j({ id: 'ord-1', status: 'placed', yes: 'no', on: true, empty: {}, none: [] })}`
+
+/** the documentation of the after version of MANY */
+const MANY_DOCS = MANY.split('\n')
+  .filter((l) => !/^-/.test(l))
+  .map((l) =>
+    l
+      .replace(/^([^SR])(\S)(\d*)/, (_m, _a: string, _b: string, d: string) => `=_${d}`)
+      .split(' | ')
+      .filter((t) => !t.startsWith('-'))
+      .map((t) => (t.startsWith('+') ? t.slice(1) : t))
+      .join(' | '),
+  )
+  .join('\n')
+
 interface Args {
   view: ViewMode
   examples: NonNullable<LinesViewOptions['examples']>
   dark?: boolean
   dsl?: string
+  /** JSON | YAML (the option; default: the page-wide style) */
+  format?: 'json' | 'yaml'
+  /** the column's share */
+  column?: number
+  /** a fixed style (block height, sidebar width) */
+  style?: LinesViewOptions['style']
+  height?: number
 }
 
 function render(a: Args, globals: Record<string, string>): HTMLElement {
   const host = document.createElement('div')
-  host.style.cssText = 'height: 760px'
+  host.style.cssText = `height: ${a.height ?? 760}px`
   const dark = a.dark || globals.theme === 'dark'
   new LinesView(host, parseLines(a.dsl ?? (a.view === 'docs' ? DOCS : CHANGES)), {
     view: a.view,
@@ -102,6 +159,10 @@ function render(a: Args, globals: Record<string, string>): HTMLElement {
     theme: dark ? 'dark' : 'light',
     examples: a.examples,
     scroll: 'standard',
+    // a story is the same whatever the reader chose page-wide
+    exampleFormat: a.format ?? 'json',
+    ...(a.column !== undefined ? { examplesColumn: a.column } : {}),
+    ...(a.style ? { style: a.style } : {}),
   })
   return component(host, 'LinesView')
 }
@@ -122,3 +183,30 @@ export const SidebarSideBySide = story('Sidebar · side by side', { view: 'side-
 export const SidebarDark = story('Sidebar · side by side, dark', { view: 'side-by-side', examples: 'sidebar', dark: true })
 export const BlockLong = story('Block · a long example, inline changes', { view: 'inline', examples: 'block', dsl: LONG })
 export const BlockLongSideBySide = story('Block · a long example, side by side', { view: 'side-by-side', examples: 'block', dsl: LONG })
+
+// JSON | YAML: the toggle in each example's title line; YAML draws the same rows with the same marks
+export const YamlDocs = story('YAML · documentation, block', { view: 'docs', examples: 'block', format: 'yaml' })
+export const YamlInline = story('YAML · inline changes, block', { view: 'inline', examples: 'block', format: 'yaml' })
+export const YamlSideBySide = story('YAML · side by side, block', { view: 'side-by-side', examples: 'block', format: 'yaml' })
+export const YamlSidebar = story('YAML · side by side, sidebar', { view: 'side-by-side', examples: 'sidebar', format: 'yaml' })
+export const YamlTabDark = story('YAML · tab, dark', { view: 'inline', examples: 'tab', format: 'yaml', dark: true })
+// several named examples: the segmented picker, "+N more" with a list when the names do not fit
+export const ManyNamedDocs = story('Named examples · seven, long names, documentation', { view: 'docs', examples: 'block', dsl: MANY_DOCS })
+export const ManyNamedInline = story('Named examples · seven, long names, inline changes', { view: 'inline', examples: 'block', dsl: MANY })
+export const ManyNamedSideBySide = story('Named examples · seven, side by side', { view: 'side-by-side', examples: 'block', dsl: MANY })
+export const ManyNamedTab = story('Named examples · seven, tab', { view: 'inline', examples: 'tab', dsl: MANY })
+export const ManyNamedSidebar = story('Named examples · seven, sidebar', { view: 'inline', examples: 'sidebar', dsl: MANY })
+// sizes: the column's share, a block's height (its code scrolls inside it), the sidebar's width
+export const ColumnWide = story('Resize · the column at 55 %', { view: 'inline', examples: 'block', column: 0.55, dsl: LONG })
+export const BlockHeight = story('Resize · a block after the section, 200 px', {
+  view: 'side-by-side',
+  examples: 'block',
+  dsl: LONG,
+  style: { examplesHeight: 200 },
+})
+export const TabHeight = story('Resize · a tab panel, 160 px', { view: 'inline', examples: 'tab', dsl: LONG, style: { examplesHeight: 160 } })
+export const SidebarWidth = story('Resize · the sidebar at 520 px', {
+  view: 'side-by-side',
+  examples: 'sidebar',
+  style: { examplesSidebar: 520 },
+})
