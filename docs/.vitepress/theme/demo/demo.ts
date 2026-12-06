@@ -136,8 +136,11 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       ...(stackMaxWidth ? { stackMaxWidth: /^\d+$/.test(stackMaxWidth) ? Number(stackMaxWidth) : stackMaxWidth } : {}),
     })
     // the viewer's bars, the demo's own on the viewer's API: the one bar (the example, title, modes, expand /
-    // collapse, the Style popup with every setting, theme) and the status bar (stats, load time, keys)
-    bars = [mountToolbar($('#toolbar'), viewer, { lead, settings }), mountStatusBar($('#statusbar'), viewer, { extra: status })]
+    // collapse, the Style popup with every setting; no theme button: the theme follows the portal's) and the status bar (stats, load time, keys)
+    bars = [
+      mountToolbar($('#toolbar'), viewer, { lead, settings, theme: false }),
+      mountStatusBar($('#statusbar'), viewer, { extra: status }),
+    ]
     // the settings changed in the popup are kept in the URL
     viewer.on('state', (st) => {
       if (st.pane !== pane) setQuery('pane', (pane = st.pane) === 'stacked' ? 'stacked' : undefined)
