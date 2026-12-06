@@ -202,3 +202,44 @@ describe('the worker: valueDiff', () => {
     expect(again.diffs[0]).toBe(r.diffs[0])
   })
 })
+
+describe('an AsyncAPI message', () => {
+  it("its payload's example in a column beside the Payload line (headers outside it)", async () => {
+    const h = host()
+    new LinesView(
+      h,
+      parseLines(`S_0 Message · OrderCreated :: application/json
+=_0 z:▾ | t:Headers
+=_1 n:traceId | t:string
+=_0 z:▾ | t:Payload | l:Order
+=_1 n:orderId | t:string
+~a0 z:example | h:Example | -c:${j({ orderId: 'a' })} | +c:${j({ orderId: 'b' })}`),
+      { view: 'inline', examples: 'block' },
+    )
+    await settle()
+    expect(h.querySelectorAll('.lb-xcol').length).toBe(1)
+    const inGroup = [...h.querySelectorAll<HTMLElement>('.lb-pane > .lb-rexc')].map((e) => e.dataset.k)
+    expect(inGroup).toEqual(['L3', 'L4'])
+  })
+})
+
+describe('an AsyncAPI message, tab', () => {
+  it('Schema | Example on the Payload line; Example replaces the payload, not the headers', async () => {
+    const h = host()
+    new LinesView(
+      h,
+      parseLines(`S_0 Message · OrderCreated :: application/json
+=_0 z:▾ | t:Headers
+=_1 n:traceId | t:string
+=_0 z:▾ | t:Payload | l:Order
+=_1 n:orderId | t:string
+~a0 z:example | h:Example | -c:${j({ orderId: 'a' })} | +c:${j({ orderId: 'b' })}`),
+      { view: 'inline', examples: 'tab' },
+    )
+    await settle()
+    expect(h.querySelector('.lb-pane > [data-k="L3"] .lb-xtabs')).toBeTruthy()
+    expect(keys(h)).toContain('L2')
+    expect(keys(h)).not.toContain('L4')
+    expect(h.querySelector('.lb-xtp .lb-xd-chg')!.textContent).toContain('"orderId": "a" → "b"')
+  })
+})

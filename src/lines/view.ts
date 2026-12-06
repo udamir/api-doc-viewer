@@ -1404,7 +1404,9 @@ export class LinesView {
     let cur: (typeof list)[number] | undefined
     const body = (i: number) => {
       const t = p.tokens(i)[0]
-      return p.role(i) === 'part' && t?.kind === 'heading' && /^(body|payload)$/i.test(t.text)
+      // an operation's Body part, a message's Payload line (a field drawn as a block)
+      const r = p.role(i)
+      return (r === 'part' || r === 'field') && (t?.kind === 'heading' || t?.kind === 'type') && /^(body|payload)$/i.test(t.text)
     }
     for (let i = 0; i < s.n; i++) {
       const r = s.kind[i] === SECTION || body(i) ? p.responseOf(i) : undefined
@@ -1493,7 +1495,7 @@ export class LinesView {
     const g = this.exGroupAt(k)
     if (!g) return v
     if (this.exBlock() === 'column' && v.role !== 'section') v = { ...v, exCol: true }
-    if (this.exPlace === 'tab' && k === g.a && this.proj!.role(g.anchor) === 'part') {
+    if (this.exPlace === 'tab' && k === g.a && (g.replaced || this.proj!.isParent(g.anchor))) {
       const ex = this.ex!
       const on = ex.tabOf(g.s.kind, this.opts.examplesTab ?? 'example')
       const dot = ex.sectionChange(g.s)
