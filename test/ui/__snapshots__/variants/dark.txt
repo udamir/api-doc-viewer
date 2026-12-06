@@ -2331,6 +2331,37 @@
 <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</><.lb-xtabs role=tablist aria-label="200 OK: schema or example"><button.lb-xtab role=tab tabindex=-1 type=button aria-selected=false data-act=ex-tab data-key=response data-tab=schema>Schema</><button.lb-xtab role=tab tabindex=0 title="Example changed: 5 changes" type=button aria-selected=true data-act=ex-tab data-key=response data-tab=example>Example<.lb-xdot.lb-xdot-chg role=img aria-label="Example changed: 5 changes"></></></></></>
 #hash lines 109-109 82fbc93cd6f7eb58
 
+### shells-multi-file--sidebar-documentation
+<div.av-root.av-sidebar-root.sb-live data-theme=dark data-ui-ready=1>
+ <aside.av-outline>
+  <div.av-sb-head>
+   <div.av-sb-bar>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 11 entries" aria-label="Search entries" value=""></></>
+    <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+    <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+   <div.av-sb-menu role=menu hidden aria-label="View options"></>
+  <div.av-outline-scroll>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
+    <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+     <div.av-stack.lb-ly>
+      <div.av-o-ovw.av-o-sel role=treeitem title="5 files (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=1 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.5.0</></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=2 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>pets <.av-sb-cnt>(3)</></></>
+      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=3 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml</><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.1.0</></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=4 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
+      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="billing.yaml\nOpenAPI 3.0.3\nBilling" aria-expanded=true aria-level=1 aria-selected=false data-i=5 data-key=f:F:billing style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>billing.yaml</><.av-sb-fb title="OpenAPI 3.0.3">OAS</><.av-sb-ver>1.0.0</></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=6 data-key=f:F:billing/g:tag:default style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>default <.av-sb-cnt>(2)</></></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=7 data-key=f:F:billing/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Schemas <.av-sb-cnt>(1)</></></>
+      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="shop.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 data-i=8 data-key=f:F:shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>shop.proto</><.av-sb-fb title="Protocol Buffers">PROTO</></>
+      <div.av-o-group role=treeitem title="shop.v1.Inventory\nThe shop's inventory service" aria-expanded=false aria-level=2 data-i=9 data-key=f:F:shop/g:svc:shop.v1.Inventory style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Inventory <.av-sb-cnt>(1)</></></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=10 data-key=f:F:shop/messages style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Messages <.av-sb-cnt>(2)</></></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=11 data-key=f:F:shop/files style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Files <.av-sb-cnt>(1)</></></>
+      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="common.yaml\nOpenAPI 3.1.0 (shared definitions)\ncommon.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=12 data-key=f:F:common style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>common.yaml</><.av-sb-fb title="OpenAPI 3.1.0 (shared definitions)">LIB</></>
+      <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=13 data-key=f:F:common/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Schemas <.av-sb-cnt>(2)</></></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.av-sb-empty hidden>Nothing here</>
+
 ### shells-scrollbar--embed-preview
 <div.av-diff.av-embed.av-embed-auto.av-root.sb-live data-theme=dark data-ui-ready=1>
  <div.av-embed-body>
