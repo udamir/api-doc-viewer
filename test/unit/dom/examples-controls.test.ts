@@ -246,6 +246,23 @@ describe('fitting a picker: the segments that do not fit go behind "+N more"', (
     expect(more(sw).hidden).toBe(true)
   })
 
+  it('a title line that does not wrap, too narrow even for the chosen one and "+N more": the chosen name opens them all', () => {
+    const sw = header([250, 60, 60])
+    Object.assign(sw.parentElement!.style, { display: 'flex', flexWrap: 'nowrap' })
+    fitSegments(sw)
+    expect(shown(sw)).toEqual([])
+    expect(more(sw).hidden).toBe(false)
+    expect(more(sw).classList.contains('lb-swdrop')).toBe(true)
+    expect(more(sw).querySelector('.lb-label')!.textContent).toBe('n0')
+    // its list: every name, the chosen one too
+    expect([...sw.querySelectorAll<HTMLElement>('.lb-swpop .lb-swo')].filter((o) => !o.hidden).length).toBe(3)
+    // fitted again with room: segments again, no dropdown
+    sw.parentElement!.getBoundingClientRect = () => ({ left: 0, right: 900, width: 900, top: 0, bottom: 20, height: 20 }) as DOMRect
+    fitSegments(sw)
+    expect(more(sw).classList.contains('lb-swdrop')).toBe(false)
+    expect(shown(sw)).toEqual(['0', '1', '2'])
+  })
+
   it('too wide: the last ones hide first, the chosen one stays, "+N more" counts them and its list shows only them', () => {
     const sw = header([60, 60, 60, 60, 60], 4, [3])
     fitSegments(sw)

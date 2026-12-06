@@ -125,6 +125,10 @@ class SideCollector {
   private strips = new Map<number, string[]>()
   private cur: ExampleItem | undefined
   private top = 0
+  /** the option strips of named examples (an example line that is a switch of their names), by group */
+  private exStrips = new Set<number>()
+  /** the named example (`group:index`) the current example is */
+  private curOpt: string | undefined
 
   get items(): ExampleItem[] {
     return this.all.filter((x) => x.parts.length)
@@ -147,16 +151,22 @@ class SideCollector {
         l.group,
         l.choices.map((o) => o.label),
       )
-    if (!l.example) {
-      this.cur = undefined
+    if (!l.example || l.kind === 'choices') {
+      if (l.example && l.group !== undefined) this.exStrips.add(l.group)
+      else this.cur = undefined
       return false
     }
     const label = l.tokens[0]?.kind === 'detailLabel' ? l.tokens[0].text : ''
     const value = text(l.tokens, 'code')
-    // a new example: an Example line, or the first example line after other lines
-    if (label === 'Example' || !this.cur || l.depth < this.top) {
-      const o = l.opts?.[l.opts.length - 1]
-      const media = o ? this.strips.get(o[0])?.[o[1]] : undefined
+    // a named example of a switch of names: its option (a new one starts a new example, titled by its name)
+    const opt = l.opts?.find((o) => this.exStrips.has(o[0]))
+    const optKey = opt ? `${opt[0]}:${opt[1]}` : undefined
+    // a new example: an Example line, a named example of a switch, or the first example line after other lines
+    if (label === 'Example' || (optKey !== undefined && optKey !== this.curOpt) || !this.cur || l.depth < this.top) {
+      this.curOpt = optKey
+      // the media type of its body: the option of a media types' switch it is under
+      const media = l.opts?.map((o) => this.strips.get(o[0])?.[o[1]]).find((m) => m !== undefined && MEDIA_RE.test(m))
+      const name = opt ? this.strips.get(opt[0])?.[opt[1]] : undefined
       const cur: ExampleItem = {
         where: this.where,
         ...this.place,
@@ -164,7 +174,7 @@ class SideCollector {
         generated: l.tokens.some((t) => t.kind === 'note' && t.text === 'generated'),
         parts: [],
       }
-      const title = text(l.tokens, 'text')
+      const title = name ?? text(l.tokens, 'text')
       if (title) cur.title = title
       this.top = l.depth
       this.all.push(cur)

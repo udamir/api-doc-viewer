@@ -549,8 +549,8 @@ export function sideTabOf(x: ExView, picked: SideTab | undefined): SideTab {
 }
 
 /**
- * One example in the sidebar: one header row (its title; a comparison: a Before | After | Diff control with a change
- * dot when it changed, a word when it is on one side only) and its code. Diff is always the inline body (the sidebar
+ * One example in the sidebar: one header row (its title, the named examples' picker, JSON | YAML; a comparison: a
+ * Before | After | Diff control with a change dot when it changed, a word when it is on one side only) and its code. Diff is always the inline body (the sidebar
  * is narrow). `title`: the place and name (`Request`, `200 OK · cat`); `uid`: the prefix of its ids.
  */
 export function sidebarItemHtml(
@@ -563,17 +563,19 @@ export function sidebarItemHtml(
     cls?: string
     attrs?: string
     go?: boolean
-    /** the section's named examples, `x` the one shown: a picker on a row under the title */
+    /** the section's named examples, `x` the one shown: a picker on the title line */
     picker?: { xs: readonly ExView[]; where: string }
   } = {},
 ): string {
-  const head = o.go
-    ? `<button type="button" class="lb-xs-t lb-ex-go" data-act="go-ex" title="Show in the lines">${esc(title)}</button>`
-    : `<span class="lb-xs-t">${esc(title)}</span>`
   const fmt = formatHtml(x, d.format)
+  // the named examples' picker on the title line, right after the title (its segments give way first: "+N more")
   const pick = o.picker ? pickerHtml(o.picker.xs, x, o.picker.where, d) : ''
+  const head =
+    (o.go
+      ? `<button type="button" class="lb-xs-t lb-ex-go" data-act="go-ex" title="Show in the lines">${esc(title)}</button>`
+      : `<span class="lb-xs-t">${esc(title)}</span>`) + pick
   const item = (h: string, body: string) =>
-    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${h}</div>${pick ? `<div class="lb-xs-pk">${pick}</div>` : ''}${body}</div>`
+    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${h}</div>${body}</div>`
   const tail = fmt ? `<span class="lb-xgap"></span>${fmt}` : ''
   if (d.docs)
     return item(
@@ -601,7 +603,7 @@ export function sidebarItemHtml(
   const tabs = `<div class="lb-xseg" role="tablist" aria-label="${esc(title)}: before, after or diff">${seg('before', 'Before')}${seg('after', 'After')}${seg('diff', 'Diff')}</div>`
   const body: ExBody = on === 'diff' ? 'inline' : on
   return item(
-    `${head}${notesHtml(x, d.diffOf, { rename: false })}<span class="lb-xgap"></span>${tabs}${fmt}`,
+    `${head}${notesHtml(x, d.diffOf, { rename: false })}<span class="lb-xs-ctl">${fmt}${tabs}</span>`,
     `<div role="tabpanel" id="${id(on)}-p" aria-labelledby="${id(on)}">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after', d.format)}</div>`,
   )
 }

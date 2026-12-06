@@ -9,7 +9,7 @@ import { capital, isScalarExample, labelled } from './details'
 import { embeddedProto } from './embed'
 import { descriptionLine, sectionInh, sectionLine, sectionOf, tagsOf } from './entries'
 import { chainSeverity, ownAct } from './fields'
-import { containerMark, docsLine, examples, generatedSample, runtimeWords } from './openapi'
+import { containerMark, docsLine, exampleOption, examples, generatedSample, namedExamples, runtimeWords } from './openapi'
 import { lineOf, push } from './tokens'
 import { at, gone, sevAt, sevUnder } from './values'
 import { impossible, plainWords, valueText } from './words'
@@ -886,37 +886,45 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
         },
       ),
     )
-  for (let i = 0; i < nEx; i++) {
+  // several examples: one `Example` line, a switch of their names (the lines' option strip), then the chosen one's
+  // lines; one: its title line, then its headers and payload
+  const objAt = (i: number, sd: Side) => {
+    const e = ex(sd)[i]
+    return isObject(e) &&
+      ((e.payload !== undefined && !isScalarExample(e.payload)) || (e.headers !== undefined && !isScalarExample(e.headers)))
+      ? e
+      : undefined
+  }
+  const shown = [...Array(nEx).keys()].filter((i) => objAt(i, 'before') || objAt(i, 'after'))
+  const several = shown.length > 1
+  const perEx: Line[][] = []
+  const choices: ChoiceOption[] = []
+  for (const i of shown) {
     const ep = join(join(mp, 'examples'), i)
-    const obj = (sd: Side) => {
-      const e = ex(sd)[i]
-      return isObject(e) &&
-        ((e.payload !== undefined && !isScalarExample(e.payload)) || (e.headers !== undefined && !isScalarExample(e.headers)))
-        ? e
-        : undefined
-    }
-    if (!obj('before') && !obj('after')) continue
+    const obj = (sd: Side) => objAt(i, sd)
     const mk = c.marks.get(ep)
     const own = mk && mk.action !== 'replace' ? mk : undefined
-    push(
-      out,
-      lineOf(
-        0,
-        (sd) => {
-          const e = obj(sd)
-          if (!e) return []
-          const name = [e.name, e.summary].filter(Boolean).join(' — ')
-          return name ? labelled('Example', [tok('text', name)]) : [tok('detailLabel', nEx > 1 ? `Example ${i + 1}` : 'Example')]
-        },
-        { inh, sev: sevUnder(c, ep), own },
-      ),
-    )
+    const lines: Line[] = []
+    if (!several)
+      push(
+        lines,
+        lineOf(
+          0,
+          (sd) => {
+            const e = obj(sd)
+            if (!e) return []
+            const name = [e.name, e.summary].filter(Boolean).join(' — ')
+            return name ? labelled('Example', [tok('text', name)]) : [tok('detailLabel', 'Example')]
+          },
+          { inh, sev: sevUnder(c, ep), own },
+        ),
+      )
     for (const [part, word] of [
       ['headers', 'Headers'],
       ['payload', 'Payload'],
     ] as const)
       push(
-        out,
+        lines,
         lineOf(
           1,
           (sd) => {
@@ -926,7 +934,11 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
           { inh: inh ?? (own?.action === 'add' || own?.action === 'remove' ? own.action : undefined), sev: sevUnder(c, join(ep, part)) },
         ),
       )
+    perEx.push(lines)
+    const e = obj('after') ?? obj('before')
+    choices.push(exampleOption(c, String(e?.name ?? e?.summary ?? `Example ${i + 1}`), own, lines, inh))
   }
+  namedExamples(out, 0, inh, choices, perEx)
   // no example: one made from the payload and headers schemas (documentation only)
   if (out.length === exAt && !c.diff) {
     const part = (w: string) => s.nodes.find((n) => n.row.label === w && roleOf(n.row) !== 'opaque')

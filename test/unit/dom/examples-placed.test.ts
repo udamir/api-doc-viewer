@@ -383,3 +383,73 @@ R+_ 201 Created
     } else expect(sub(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('')
   })
 })
+
+describe('named examples: one item per place, the picker on its title line', () => {
+  const LONG = [
+    'a-very-long-example-name-number-one',
+    'another-quite-long-example-name',
+    'third-example-with-a-long-name',
+    'fourth-example-with-a-long-name',
+    'fifth-example-with-a-long-name',
+    'sixth',
+  ]
+  const named = (names: string[], d: number, v: (i: number) => unknown) =>
+    names.map((n, i) => `=_${d} z:example | h:Example | x:${n}\n=_${d + 1} z:example | h:Value | c:${j(v(i))}`).join('\n')
+  const NAMED = `=_0 m:POST | n:/pets
+S_0 Request body :: application/json
+=_0 n:name | t:string
+${named(['cat', 'dog', 'parrot'], 0, (i) => ({ name: ['Tom', 'Rex', 'Polly'][i] }))}
+R=_ 200 OK
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:id | t:integer
+${named(LONG, 1, (i) => ({ id: i }))}
+R=_ 201 Created
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:id | t:integer
+${named(['one', 'two'], 1, (i) => ({ id: i }))}`
+  const docs = (examples: LinesViewOptions['examples']) => {
+    const h = host()
+    const view = new LinesView(h, parseLines(NAMED), { view: 'docs', examples } as LinesViewOptions)
+    return { h, view }
+  }
+  const segs = (el: Element) => [...el.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')].map((s) => s.textContent)
+
+  it('documentation, sidebar: "Request" and "200 OK" are one item each, their names on the title line', async () => {
+    const { h } = docs('sidebar')
+    await settle()
+    const items = [...h.querySelectorAll<HTMLElement>('.lb-xs-i')]
+    expect(items.map((i) => i.querySelector('.lb-xs-t')!.textContent)).toEqual(['Request', '200 OK'])
+    // no picker row of its own: the segments are in the title line
+    expect(items.every((i) => i.querySelector(':scope > .lb-xs-h > .lb-xpick'))).toBe(true)
+    expect(segs(items[0]!)).toEqual(['cat', 'dog', 'parrot'])
+    // the response's six long names: every one a segment, "+N more" ready for the ones that do not fit
+    expect(segs(items[1]!)).toEqual(LONG)
+    expect(items[1]!.querySelector('.lb-xpick > .lb-swmore')).toBeTruthy()
+    expect(items[1]!.querySelectorAll('.lb-xpick .lb-swpop .lb-swo').length).toBe(6)
+    // one code block per item
+    expect(items.map((i) => i.querySelectorAll('.lb-xcode').length)).toEqual([1, 1])
+  })
+
+  it("documentation, block: one block per section, the segments on the header's line beside EXAMPLE", async () => {
+    const { h } = docs('block')
+    await settle()
+    const heads = [...h.querySelectorAll<HTMLElement>('.lb-xh')]
+    expect(heads.length).toBeGreaterThanOrEqual(1)
+    expect(heads.every((x) => x.querySelector(':scope > .lb-xh-t') && x.querySelector(':scope > .lb-xpick'))).toBe(true)
+  })
+
+  it('the example picked per response is kept while the responses switch', async () => {
+    const { h, view } = docs('sidebar')
+    await settle()
+    const item = () => [...h.querySelectorAll<HTMLElement>('.lb-xs-i')][1]!
+    item().querySelector<HTMLElement>('.lb-xpick > .lb-swi[data-i="3"]')!.click()
+    await settle()
+    expect(item().querySelector('.lb-xpick > .lb-swi.lb-on')!.textContent).toBe(LONG[3])
+    view.pickResponse('201')
+    await settle()
+    expect(segs(item())).toEqual(['one', 'two'])
+    view.pickResponse('200')
+    await settle()
+    expect(item().querySelector('.lb-xpick > .lb-swi.lb-on')!.textContent).toBe(LONG[3])
+  })
+})

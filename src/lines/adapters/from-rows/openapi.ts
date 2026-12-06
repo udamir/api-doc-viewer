@@ -677,18 +677,24 @@ export function exampleLines(
   const resolve = (v: any, s: Side): any =>
     isObject(v) && typeof v.$ref === 'string' && refToPointer(v.$ref) ? (at(c, refToPointer(v.$ref)!, s) ?? v) : v
   const keys = [...new Set([...keysOf(named('before')), ...keysOf(named('after'))])]
+  // several named examples: one `Example` line, a switch of their names (the lines' option strip: "+N more" when they
+  // do not fit), then the chosen one's lines; one named example: its title, then its value one step in
+  const several = keys.length > 1
+  const perKey: Line[][] = []
+  const choices: ChoiceOption[] = []
   for (const k of keys) {
     const ep = join(join(base, 'examples'), k)
     const one = (s: Side) => resolve(named(s)?.[k], s)
     const mk = c.marks.get(ep)
     const own = mk && mk.action !== 'replace' ? mk : undefined
-    // a titled example: its title, then the value one step in; a lone untitled one: the value on the Example line
-    const titled = keys.length > 1 || [one('before'), one('after')].some((e) => isObject(e) && e.summary)
+    // a lone untitled one: the value on the Example line
+    const titled = several || [one('before'), one('after')].some((e) => isObject(e) && e.summary)
     const d = titled ? depth + 1 : depth
     const kInh = inh ?? (own?.action === 'add' || own?.action === 'remove' ? own.action : undefined)
-    if (titled)
+    const lines: Line[] = []
+    if (titled && !several)
       push(
-        out,
+        lines,
         lineOf(
           depth,
           (s) => {
@@ -699,7 +705,7 @@ export function exampleLines(
         ),
       )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -710,7 +716,7 @@ export function exampleLines(
       ),
     )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -729,7 +735,7 @@ export function exampleLines(
       ),
     )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -739,7 +745,10 @@ export function exampleLines(
         { inh: kInh, sev: sevAt(c, join(ep, 'serializedValue')) },
       ),
     )
+    perKey.push(lines)
+    choices.push(exampleOption(c, k, own, lines, inh))
   }
+  namedExamples(out, depth, inh, choices, perKey)
   if (!out.length && !c.diff && schema && generate) {
     const v = generatedSample(c, schema, direction)
     if (v !== undefined)
@@ -751,6 +760,52 @@ export function exampleLines(
       })
   }
   return examples(out)
+}
+
+/** a named example's option on the switch of names: added or removed as a whole, else how many of its lines changed */
+export function exampleOption(
+  c: Ctx,
+  label: string,
+  own: MarkMeta | undefined,
+  lines: readonly Line[],
+  inh: Whole | undefined,
+): ChoiceOption {
+  const o: ChoiceOption = { label }
+  if (!c.diff || inh) return o
+  if (own?.action === 'add' || own?.action === 'remove') o.mark = own.action
+  else {
+    const changed = lines.filter((l) => l.change.action !== 'same' && !l.change.inherited)
+    if (changed.length) {
+      o.changes = changed.length
+      const sev = changed.reduce<ChoiceOption['severity']>((w, l) => worst(w, l.change.severity), undefined)
+      if (sev) o.severity = sev
+    }
+  }
+  return o
+}
+
+/**
+ * A place's named examples into `out`: several are one `Example` line, a switch of their names (the lines' option
+ * strip, "+N more" when they do not fit; the first changed one chosen) and every example's lines under its option;
+ * one is its lines as they are
+ */
+export function namedExamples(out: Line[], depth: number, inh: Whole | undefined, choices: ChoiceOption[], perExample: Line[][]): void {
+  if (perExample.length < 2) {
+    for (const lines of perExample) append(out, lines)
+    return
+  }
+  const first = choices.findIndex((o) => o.mark === 'add' || o.changes)
+  choices[
+    first >= 0
+      ? first
+      : Math.max(
+          0,
+          choices.findIndex((o) => o.mark !== 'remove'),
+        )
+  ]!.selected = true
+  const change: Line['change'] = inh ? { action: inh } : { action: 'same' }
+  push(out, { kind: 'line', depth, change, tokens: [tok('detailLabel', 'Example')] })
+  append(out, withOptions({ kind: 'choices', depth: depth + 1, change, tokens: [], choices }, perExample))
 }
 
 /** whether a media type (or a parameter) has an example of the document: `example`, or at least one of `examples` */

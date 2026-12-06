@@ -29,6 +29,9 @@ function space(sw: HTMLElement) {
     }
   }
   let after = 0
+  // an example's picker: a sibling wrapped to the next line (the sidebar's controls) is not on its line
+  const pick = sw.classList.contains('lb-xpick')
+  const own = sw.getBoundingClientRect()
   // what follows the control on its line; the lines' hover line to required / optional stretches (it counts at its
   // minimum), an example header's gap stretches to nothing
   for (let n = sw.nextElementSibling; n; n = n.nextElementSibling) {
@@ -38,13 +41,17 @@ function space(sw: HTMLElement) {
       continue
     }
     if (n.classList.contains('lb-xgap')) continue
-    const w = n.getBoundingClientRect().width
+    const nb = n.getBoundingClientRect()
+    if (pick && nb.height && own.height && nb.top >= own.bottom - 2) break
+    const w = nb.width
     if (w) after += w + gap
   }
   const avail = right - left - after
   const prev = sw.previousElementSibling
   const wrapped = () => !!prev && sw.getBoundingClientRect().top > prev.getBoundingClientRect().bottom - 4
-  return { full: right - start - 2, fits: () => sw.scrollWidth + 4 <= avail && !wrapped() }
+  // a line that does not wrap (an example's title line): the control never takes a line of its own
+  const wraps = !sw.classList.contains('lb-xpick') && (cs.flexWrap !== 'nowrap' || cs.display !== 'flex')
+  return { full: right - start - 2, wraps, fits: () => sw.scrollWidth + 4 <= avail && !wrapped() }
 }
 
 /** whether a control fits its line as drawn; undefined when it is not laid out (fitted before: measured again) */
@@ -93,6 +100,7 @@ export function fitSegments(sw: HTMLElement): void {
     s.hidden = false
   })
   more.hidden = true
+  more.classList.remove('lb-swdrop')
   const m = space(sw)
   if (!m || m.fits()) return
   const order = segs.filter((s) => !s.classList.contains('lb-on')).reverse()
@@ -108,8 +116,9 @@ export function fitSegments(sw: HTMLElement): void {
     s.hidden = true
     hidden++
   }
-  if (!m.fits()) {
-    // a narrow cell: the control takes its own line and fits that
+  if (!m.fits() && m.wraps) {
+    // a narrow cell: the control takes its own line and fits that (on a line that does not wrap, the chosen one and
+    // "+N more" stay: the chosen name ellipsizes)
     segs.forEach((s) => {
       s.hidden = false
     })
@@ -124,9 +133,15 @@ export function fitSegments(sw: HTMLElement): void {
     more.hidden = true
     return
   }
+  // a line that does not wrap with no room even for the chosen one and "+N more": the chosen one's name opens the list
+  // of them all (a dropdown)
+  const on = segs.find((s) => s.classList.contains('lb-on'))
+  const pick = !m.fits() && !m.wraps && on ? on : undefined
+  if (pick) pick.hidden = true
   const hid = new Set(segs.filter((s) => s.hidden).map((s) => s.dataset.i))
   const changed = segs.filter((s) => s.hidden && changedSeg(s))
-  more.querySelector('.lb-label')!.textContent = '+' + hid.size + ' more'
+  more.classList.toggle('lb-swdrop', !!pick)
+  more.querySelector('.lb-label')!.textContent = pick ? (pick.querySelector('.lb-label')?.textContent ?? '') : '+' + hid.size + ' more'
   markMore(sw, mk, changed, changed.length)
   showOptions(sw, hid)
 }

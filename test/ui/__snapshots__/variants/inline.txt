@@ -119,22 +119,21 @@
        <div.lb-xs-i data-ex=x1>
         <div.lb-xs-h>
          <.lb-xs-t>Request</>
-         <.lb-xgap></>
-         <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 6 changed, 1 added" type=button aria-selected=true data-act=ex-side data-ex=x1 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
-         <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></>
-        <div.lb-xs-pk>
          <.lb-swseg.lb-tk-sw.lb-xpick role=tablist aria-label=Examples>
           <.lb-swi role=tab tabindex=-1 title="standard-domestic-order · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json"><.lb-label>standard-domestic-order</></>
-          <.lb-on.lb-swi role=tab tabindex=0 title="international-order-with-customs-declaration · Changed: 6 changed, 1 added" aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+          <.lb-on.lb-swi role=tab tabindex=0 title="international-order-with-customs-declaration · Changed: 6 changed, 1 added" hidden aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
           <.lb-swi role=tab tabindex=-1 title="gift-wrapped → gift-order-with-a-personal-message · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x2 data-i=2 data-key="Request body · application/json"><.lb-label>gift-wrapped → gift-order-with-a-personal-message</></>
           <.lb-swi role=tab tabindex=-1 title="subscription-renewal-every-month · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x3 data-i=3 data-key="Request body · application/json"><.lb-label>subscription-renewal-every-month</></>
           <.lb-swi role=tab tabindex=-1 title="bulk-order-for-a-shelter · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x4 data-i=4 data-key="Request body · application/json"><.lb-label>bulk-order-for-a-shelter</></>
           <.lb-swi role=tab tabindex=-1 title="cash-on-delivery → pickup-at-the-store-with-no-shipping · Changed: 2 changed, 1 added, 1 removed" hidden aria-selected=false data-act=ex-pick data-ex=x5 data-i=5 data-key="Request body · application/json"><.lb-label>cash-on-delivery → pickup-at-the-store-with-no-shipping</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
-          <.lb-swmore role=button tabindex=-1 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>+5 more</><.lb-mk.lb-xmk><.lb-xdot.lb-xdot-chg aria-hidden=true></>1</></>
+          <.lb-swdrop.lb-swmore role=button tabindex=-1 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>international-order-with-customs-declaration</><.lb-mk.lb-xmk><.lb-xdot.lb-xdot-chg aria-hidden=true></>2</></>
           <div.lb-swpop role=listbox hidden aria-label="More examples">
            <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json"><.lb-ck></><.lb-label>standard-domestic-order</></>
-           <div.lb-on.lb-swo role=option tabindex=-1 hidden aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-ck>✓</><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
-#hash lines 45-88 e62304fcfd0d2da8
+           <div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-ck>✓</><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+           <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=x2 data-i=2 data-key="Request body · application/json"><.lb-ck></><.lb-label>gift-wrapped → gift-order-with-a-personal-message</></>
+           <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=x3 data-i=3 data-key="Request body · application/json"><.lb-ck></><.lb-label>subscription-renewal-every-month</></>
+           <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=x4 data-i=4 data-key="Request body · application/json"><.lb-ck></><.lb-label>bulk-order-for-a-shelter</></>
+#hash lines 44-87 41578adb5bf04451
 
 ### components-switch--s-04
 <div.sb-case.wide>

@@ -300,6 +300,8 @@ describe('the examples block (createExamples)', () => {
     [...b.root.querySelectorAll<HTMLElement>('.lb-xs-h')].map((h) => {
       const c = h.cloneNode(true) as HTMLElement
       c.querySelector('.lb-xfmt')?.remove()
+      // the named examples' picker is on the title line: read apart (`segs`)
+      c.querySelector('.lb-xpick')?.remove()
       return c.textContent!.trim()
     })
   /** the picker's segments: name, a dot (·) when changed, * the one shown */
@@ -389,6 +391,8 @@ describe('the examples block (createExamples)', () => {
     // the first that changed is shown: the removed one, its word in the title row, no Before | After | Diff
     expect(heads(block)).toEqual(['Requestremoved'])
     expect(block.root.querySelector('.lb-xseg')).toBeNull()
+    // the picker on the title line, no row of its own
+    expect(block.root.querySelector('.lb-xs-h > .lb-xpick')).toBeTruthy()
     expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·*', 'new·', 'newer·'])
     // a segment picked: that example shown
     block.root.querySelector<HTMLElement>('.lb-xpick > .lb-swi[data-i="3"]')!.click()

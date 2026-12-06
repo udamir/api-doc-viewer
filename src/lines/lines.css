@@ -641,10 +641,17 @@
 .lb-xpart+.lb-xpart{margin-top:6px}
 .lb-xpart-l{padding:2px 14px;font:600 10.5px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ex-block-head)}
 /* the header: EXAMPLE, a change dot or a quiet word; the named examples' picker under it */
-.lb-xh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:36px;padding:0 12px 0 14px;box-sizing:border-box;font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.lb-xh{display:flex;flex-wrap:nowrap;align-items:center;gap:4px 8px;min-height:36px;padding:0 12px 0 14px;box-sizing:border-box;font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
 .lb-xh-t{margin-right:2px;text-transform:uppercase;font-size:11px;letter-spacing:.07em;color:var(--ex-block-head);font-weight:700}
 .lb-xnone{padding:0 14px 6px;color:var(--faint);font:12px system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xh>.lb-swseg{min-width:0}
+.lb-xh>.lb-swseg,.lb-xs-h>.lb-swseg{flex:0 1 auto;min-width:0;overflow:hidden}
+/* a picker on a title line: the title keeps its width, the chosen name ellipsizes, "+N more" always shows */
+.lb-xs-t:has(+.lb-xpick){flex:none;max-width:45%}
+.lb-xpick>.lb-swmore{flex:none}
+.lb-xpick>.lb-swi{flex-shrink:0}
+.lb-xpick>.lb-swmore.lb-swdrop{flex:0 1 auto;min-width:0}
+.lb-xpick>.lb-swmore.lb-swdrop .lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lb-xpick>.lb-swmore.lb-swdrop::after{content:"▾";margin-left:-2px;font-size:10px}
 /* the named examples' picker: the lines' segmented switch (lb-tk-sw lb-swseg), "+N more" fitted by the view */
 .lb-xpick .lb-swi .lb-label{max-width:18em}
 .lb-xpick .lb-swi .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
@@ -729,7 +736,12 @@
 .lb-xs-hd{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:-8px}
 .lb-xs-none{color:var(--faint);font-size:12px}
 .lb-xs-i{display:flex;flex-direction:column;gap:8px}
-.lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px}
+.lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px;min-width:0}
+/* the title line: title · named examples · JSON | YAML · Before | After | Diff; the names take the room left (their
+   segments give way first: "+N more", then a dropdown of the chosen one); a sidebar too narrow for the controls puts
+   them on a line of their own, at its end */
+.lb-xs-h>.lb-xpick{flex:1 1 0;min-width:7em}
+.lb-xs-ctl{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex:none}
 .lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-xs-i .lb-xbody{border-radius:8px;max-height:60vh;background:var(--ex-block-bg);padding:8px 0}
 .lb-xs-rs{display:flex;flex-wrap:wrap;gap:4px}
@@ -744,7 +756,6 @@
 .lb-exs-rz{position:absolute;z-index:6;top:0;bottom:0;left:-9px;width:8px;cursor:col-resize;touch-action:none;outline:none}
 .lb-exs-rz::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background-color .12s}
 .lb-exs-rz:hover::after,.lb-exs-rz:focus-visible::after,.lb-exs-rz.lb-drag::after{background:var(--accent)}
-.lb-xs-pk{display:flex;min-width:0;margin-top:-2px}
 .lb-xcol .lb-xbody{max-height:none;overflow:visible}
 .lb-ex>.lb-xs{padding:2px 4px 12px}
 .lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}

@@ -108,17 +108,16 @@
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h>
                   <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</>
-                  <.lb-xgap></>
-                  <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 2 changed" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
-                  <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
-                 <div.lb-xs-pk>
                   <.lb-swseg.lb-tk-sw.lb-xpick role=tablist aria-label=Examples>
-                   <.lb-on.lb-swi role=tab tabindex=0 title="card → card — A card payment · Changed: 2 changed" aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+                   <.lb-on.lb-swi role=tab tabindex=0 title="card → card — A card payment · Changed: 2 changed" hidden aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                    <.lb-swi role=tab tabindex=-1 title="cash → refund — A refund · Changed: 3 changed, 1 added" hidden aria-selected=false data-act=ex-pick data-ex=e1 data-i=1 data-key="Request body · application/json · required�"><.lb-label>cash → refund — A refund</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
-                   <.lb-swmore role=button tabindex=-1 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>+1 more</><.lb-mk.lb-xmk><.lb-xdot.lb-xdot-chg aria-hidden=true></>1</></>
+                   <.lb-swdrop.lb-swmore role=button tabindex=-1 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>card → card — A card payment</><.lb-mk.lb-xmk><.lb-xdot.lb-xdot-chg aria-hidden=true></>2</></>
                    <div.lb-swpop role=listbox hidden aria-label="More examples">
-                    <div.lb-on.lb-swo role=option tabindex=-1 hidden aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-ck>✓</><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+                    <div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-ck>✓</><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                     <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=e1 data-i=1 data-key="Request body · application/json · required�"><.lb-ck></><.lb-label>cash → refund — A refund</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+                  <.lb-xs-ctl>
+                   <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
+                   <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 2 changed" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
                  <div role=tabpanel aria-labelledby=lbx1-e0-diff>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
@@ -159,9 +158,9 @@
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h>
                   <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</>
-                  <.lb-xgap></>
-                  <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 1 added" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-add aria-hidden=true></></></>
-                  <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
+                  <.lb-xs-ctl>
+                   <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
+                   <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 1 added" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-add aria-hidden=true></></></>
                  <div role=tabpanel aria-labelledby=lbx2-e0-diff>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
