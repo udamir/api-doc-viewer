@@ -120,7 +120,7 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 
 ## Build your own bar
 
-Everything a toolbar shows comes from `info()` and `state()`, and follows the `state` event; every control is one call. The portal's [demo](/demo) has one, written this way: `docs/.vitepress/theme/demo/toolbar.ts` (title, modes, Single / Stacked, Side by side / Inline changes, the change-type chips, hide unchanged, Expand all / Collapse, the style bar, the theme) and `docs/.vitepress/theme/demo/statusbar.ts` (the stats line and the keys).
+Everything a toolbar shows comes from `info()` and `state()`, and follows the `state` event; every control is one call. The portal's [demo](/demo) has one, written this way: `docs/.vitepress/theme/demo/toolbar.ts` (the modes, Expand all / Collapse, the Style popup with hide unchanged and the style bar, the theme), with the demo's own example picker and layout (Sidebar, Stacked, Embedded with an entry picker on `session.outline()`) in `docs/.vitepress/theme/demo/demo.ts` and `docs/.vitepress/theme/demo/statusbar.ts` (the stats line and the keys).
 
 ```ts
 import { createViewer, DIFF_LABEL, DIFF_TYPES } from 'api-doc-viewer'

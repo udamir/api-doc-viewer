@@ -1,10 +1,10 @@
 // The demo's one bar over a viewer, built on the package's public API only: what the host puts first (the demo's
 // example picker and files), the mode switch (Changes and the two versions), expand /
-// collapse all, the Style popup and the theme. Every setting is in the Style popup: the viewer's own (single / stacked,
-// the sidebar, hide unchanged, and what the host adds there) and the page-wide viewer style (stylebar.ts). Side by
+// collapse all, the Style popup and the theme. The settings are in the Style popup: the viewer's own (hide unchanged,
+// and what the host adds there) and the page-wide viewer style (stylebar.ts). Side by
 // side / inline and the change-type filters are on the viewer's changes bar. The library has no toolbar: this is what
 // a host writes. It follows the viewer with its `state` event; every control calls a viewer method.
-import { type Mode, type Pane, readStyle, type Theme, type Viewer } from '../../../../src'
+import { type Mode, readStyle, type Theme, type Viewer } from '../../../../src'
 import { mountStyleBar } from './stylebar'
 import './toolbar.css'
 
@@ -36,8 +36,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
       <details class="dtb-style"><summary class="dtb-btn" title="Viewer settings and style">Style</summary><div class="dtb-style-pop">
         <div class="lb-theme avsb dtb-viewer" role="group" aria-label="Viewer">
           <span class="avsb-lab" aria-hidden="true">Viewer</span>
-          <span class="avsb-f"><span class="avsb-n" aria-hidden="true">Pane</span><span class="avsb-seg" role="group" aria-label="Pane"><button type="button" data-pane="single" title="One entry beside the outline">Single</button><button type="button" data-pane="stacked" title="Every entry one under another">Stacked</button></span></span>
-          <button type="button" class="avsb-tg dtb-sidebar" title="The outline beside the entries"><span class="kn" aria-hidden="true"></span>Sidebar</button>
           <button type="button" class="avsb-tg dtb-hide" title="Unchanged fields start folded (in the changes)"><span class="kn" aria-hidden="true"></span>Hide unchanged</button>
         </div>
       </div></details>
@@ -48,7 +46,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   const viewerEl = $('.dtb-viewer')
   if (opts.settings) viewerEl.appendChild(opts.settings)
   const modesEl = $('.dtb-modes')
-  const sidebarEl = $('.dtb-sidebar')
   const hideEl = $('.dtb-hide')
   const themeEl = root.querySelector<HTMLElement>('.dtb-theme')
   const stylePop = $('.dtb-style-pop')
@@ -72,11 +69,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
     const m = pick(e, 'mode')
     if (m) viewer.navigate({ mode: m as Mode })
   })
-  viewerEl.addEventListener('click', (e) => {
-    const p = pick(e, 'pane')
-    if (p) viewer.setPane(p as Pane)
-  })
-  sidebarEl.addEventListener('click', () => viewer.setSidebar(!viewer.state().sidebar))
   hideEl.addEventListener('click', () => viewer.setHideUnchanged(!viewer.state().hideUnchanged))
   $('.dtb-expand').addEventListener('click', () => viewer.expandAll())
   $('.dtb-collapse').addEventListener('click', () => viewer.collapseAll())
@@ -95,8 +87,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
           .join('')
       : ''
     modesEl.style.display = diff ? '' : 'none'
-    viewerEl.querySelectorAll<HTMLElement>('[data-pane]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pane === s.pane)))
-    sidebarEl.setAttribute('aria-pressed', String(s.sidebar))
     hideEl.setAttribute('aria-pressed', String(s.hideUnchanged))
     if (themeEl) themeEl.textContent = THEME_GLYPH[s.theme]
   }

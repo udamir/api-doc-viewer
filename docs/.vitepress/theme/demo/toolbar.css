@@ -93,3 +93,6 @@
 .avsb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .avsb-seg button:focus-visible{outline-offset:-2px;border-radius:6px}
 @media (prefers-reduced-motion: reduce){.avsb-tg .kn,.avsb-tg .kn::after{transition:none}}
+/* the demo's entry picker of the embedded layout */
+.dtb-lead select.dtb-entry { max-width: 300px; }
+.dtb-lead select.dtb-entry[hidden] { display: none; }
