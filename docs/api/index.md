@@ -23,7 +23,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |
 | `stackMaxWidth` | `number \| string` | the whole width | the widest a stack's content is — its title, bars, open entries and their examples columns — centred in the pane: px or a CSS length (`'960px'`, `'70rem'`, `'90%'`); the stacked pane and a document's stack in the single pane |
 | `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value, in the lines, the examples column and the stacked entries' columns: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |
-| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | layout axis: examples as the [viewer style](/guide/styling) says, in the lines, or in a column beside the entry; in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). The examples are in sections, Request and Responses; the Responses section shows one response: the one the lines show when they show one at a time (a pick in either goes to the other), else its own selector ([Examples](/guide/lines#examples)). Documentation only: a comparison has no column, its examples are in the lines, one block per section with the before example beside the after one ([Examples in a comparison](/guide/styling#examples-in-a-comparison)) |
+| `examples` | `'style' \| 'inline' \| 'block' \| 'tab' \| 'sidebar'` | `'style'` | layout axis, the same in documentation and in a comparison ([Examples](/guide/examples)): `'style'` as the [viewer style](/guide/styling#viewer-style) says (unset there: `'sidebar'`); `'inline'` in the lines; `'block'` beside or after each section; `'tab'` a Schema \| Example tab on each section; `'sidebar'` a column beside the entry — in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). The column's Responses section shows one response: the one the lines show when they show one at a time (a pick in either goes to the other), else its own selector. In a comparison each changed example has Before \| After \| Diff ([The value diff](/guide/examples#the-value-diff)). `'panel'` is the deprecated earlier name of `'sidebar'` |
 | `changesBar` | `boolean` | `true` | a comparison: the [changes bar](/api/components#changes-bar) above the open entry's lines — its status, a counter per change type that filters (as `setFilters`), the side-by-side / inline switch, previous / next change with the position, and the change list (expand / collapse, resizable). `false`: no bar, the lines start right under the entry's title; `setChangesBar` |
 | `routing` | `'hash' \| 'none'` | `'hash'` | keep the open entry and mode in `location.hash` |
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
@@ -46,7 +46,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setSidebar(on)` | show or hide the outline |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
-| `setExamples('style' \| 'inline' \| 'panel')` | where examples go |
+| `setExamples(examples)` | where examples go: `'style'`, `'inline'`, `'block'`, `'tab'` or `'sidebar'` (`state().examples`) |
 | `setLayout('side-by-side' \| 'inline')` | switch the layout of changes |
 | `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked); the changes bar's counters set it too |
 | `setChangesBar(on)` | the changes bar above an entry's lines in a comparison: shown, or left out of the layout (`state().changesBar`) |
@@ -98,7 +98,8 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | --- | --- | --- |
 | `mode` | `'diff' \| 'before' \| 'after'` | the changes, or the documentation of one version (`'after'` for one document) |
 | `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview |
-| `pane`, `layout`, `sidebar`, `examples` | | the layout axes and the layout of changes |
+| `pane`, `layout`, `sidebar`, `examples` | | the layout axes (`examples` as set: `'style'` included) and the layout of changes |
+| `scroll` | `'preview' \| 'standard' \| 'none'` | the panes' scrollbar as drawn (the option, else the style's, else `'preview'`) |
 | `sidebarWidth` | `number` | the sidebar's width, px |
 | `changesBar` | `boolean` | the changes bar shown above an entry's lines in a comparison |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | the change types listed, in severity order |

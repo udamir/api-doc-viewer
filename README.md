@@ -7,7 +7,7 @@ It shows the documentation of one version, or the changes between two — side b
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/changes-dark.webp">
-  <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its changed words marked" src="docs/public/screenshots/changes-light.webp">
+  <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its change list and its changed words marked, its examples in a column" src="docs/public/screenshots/changes-light.webp">
 </picture>
 
 **[Documentation](https://udamir.github.io/api-doc-viewer/)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)**
@@ -16,7 +16,8 @@ It shows the documentation of one version, or the changes between two — side b
 
 - Five formats, one reading vocabulary: fields with their types, rules and examples, requests and responses, choices, problems in the document.
 - Documentation and changes: every change classified and marked on the words that changed, with next / previous change navigation.
-- Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples in the lines or in a column.
+- Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples in the lines, with each section, behind a tab or in a column.
+- Examples in JSON or YAML, generated from the schema where the document has none; in a comparison, what changed inside each example.
 - An overview of every document and a navigation sidebar with search and change filters.
 - Large documents: a Web Worker, lines drawn on demand, the viewer's own scrolling with a preview scrollbar.
 - Embeddable: the full viewer, an embed of one operation, schema or field by JSON pointer, or the `<api-viewer>` custom element.

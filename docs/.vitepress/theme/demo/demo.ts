@@ -3,7 +3,8 @@
 // same session. Built on the package's public API only.
 //
 // URL parameters (the perf and scroll harnesses in test/perf/ use them): ?pane=stacked draws every entry stacked;
-// ?sidebar=0 hides the outline; ?examples=inline|panel puts examples in the lines or in a column; ?hideSchemas=1 lists
+// ?sidebar=0 hides the outline; ?examples=inline|block|tab|sidebar puts examples in the lines, with each
+// section, behind a tab or in a column ('panel', the earlier name of 'sidebar', is read as it); ?hideSchemas=1 lists
 // only what a client calls; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced);
 // ?scroll=standard|preview the viewer's own scrollbar (default: the page-wide style's, the toolbar's Preview / Bar);
 // ?stackMaxWidth=960 centres the stacks within a width (px or a CSS length); ?embed=<pointer> opens the embedded shell
@@ -39,7 +40,7 @@ const BAR = `
     <label id="show-label" title="A comparison's changes, or the documentation of its after version">Show <select id="show"><option value="changes">changes</option><option value="docs">documentation</option></select></label>
     <label title="Layout axis: one entry at a time, or every entry stacked">Pane <select id="pane"><option value="single">single</option><option value="stacked">stacked</option></select></label>
     <label class="viewer-demo-check" title="Layout axis: the outline beside the entries"><input id="sidebar" type="checkbox" checked /> sidebar</label>
-    <label title="Layout axis: where examples go">Examples <select id="examples"><option value="style">as the style</option><option value="inline">inline</option><option value="panel">column</option></select></label>
+    <label title="Layout axis: where examples go">Examples <select id="examples"><option value="style">as the style</option><option value="inline">inline</option><option value="block">block</option><option value="tab">tab</option><option value="sidebar">column</option></select></label>
     <label class="viewer-demo-check" title="List only what a client calls: no entries for schemas and types"><input id="hide-schemas" type="checkbox" /> hide schemas</label>
     <span class="viewer-demo-files">
       <label title="Before document (optional: leave empty for docs only)">Your files: before <input id="before-file" type="file" multiple accept="${FILES}" /></label>
@@ -94,7 +95,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   }
   // one session for the viewer and the embed: one worker, the document parsed once
   const session = createSession(undefined, { worker: q.get('worker') !== '0' })
-  const examplesAt = (v: string | null): ExamplesAt => (v === 'panel' || v === 'inline' ? v : 'style')
+  const examplesAt = (v: string | null): ExamplesAt =>
+    v === 'panel' ? 'sidebar' : v === 'inline' || v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
   const scroll = q.get('scroll')
   const stackMaxWidth = q.get('stackMaxWidth')
   paneEl.value = q.get('pane') === 'stacked' ? 'stacked' : 'single'

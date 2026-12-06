@@ -60,7 +60,7 @@ const controller = createController(session, { entry: 'GET /pets', layout: 'side
 const $ = (sel: string) => document.querySelector<HTMLElement>(sel)!
 createSidebar($('.nav'), { controller })
 createChangesBar($('.bar'), { controller })
-// documentation: the examples leave the lines for the block on the right
+// the examples leave the lines for the block on the right (a comparison: Before | After | Diff there)
 createEntryView($('.lines'), { controller, examples: 'external' })
 createExamples($('.examples'), { controller })
 ```

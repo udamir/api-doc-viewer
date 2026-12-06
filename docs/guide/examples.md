@@ -51,7 +51,7 @@ response switch shows the examples of the response shown.
 ## JSON or YAML
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
-(in the sidebar, after Before | After | Diff; an example drawn in the lines, `examples: 'inline'`, has it beside its
+(in the sidebar, before Before | After | Diff; an example drawn in the lines, `examples: 'inline'`, has it beside its
 Collapse once its value is open). YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
@@ -93,7 +93,7 @@ changed in its examples: green only additions, red only removals, amber a change
 <LiveViewer example="openapi-examples" mode="changes" pointer="#/paths/~1pets~1{petId}/get" examples="sidebar" layout="side-by-side" height="560px" />
 
 One small **Examples** heading, then each example as a header row (`Request`, `200 OK · A dog`) and its code; a
-section with several named examples is one item with the picker on a row under its title. In a
+section with several named examples is one item with the picker on its title line, after the title. In a
 comparison a changed example has a **Before | After | Diff** control with a change dot on Diff; it opens on Diff.
 Before and After show that version as written, pretty-printed. An unchanged example has no control; an added or removed
 one says so; a renamed one reads `old → new`. The lines' response switch picks the response the sidebar shows (with the
