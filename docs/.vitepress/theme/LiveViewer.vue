@@ -3,7 +3,7 @@
 // (`createEmbed`, with `pointer`), the navigation sidebar on its own (`createSidebar`, with `component="sidebar"`) or a
 // custom shell (`component="custom-shell"`: a controller and the sidebar, changes bar, entry view and examples in a grid),
 // on a session of an example of the demo (by id) or of a document written in the page (`source`, `before` / `after` as
-// YAML or JSON text). Only the options the page passes are set; a caption above it shows the call. No demo bars: the
+// YAML or JSON text). Only the options the page passes are set. No demo bars: the
 // full demo is the /demo page. The component follows the portal's light / dark theme.
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
@@ -38,8 +38,6 @@ const props = withDefaults(
     pointer?: string
     /** the main shell's height; the embed's largest height (it is as tall as its lines up to it) */
     height?: string
-    /** no caption with the call above the component */
-    bare?: boolean
   }>(),
   { mode: 'docs', component: 'viewer', height: '640px', sidebar: undefined, hideSchemas: undefined },
 )
@@ -76,13 +74,6 @@ const given = computed(() => {
     put('hideSchemas', props.hideSchemas)
   }
   return o
-})
-const call = computed(() => {
-  if (props.component === 'custom-shell')
-    return `createController(session${props.entry ? `, { entry: '${props.entry}' }` : ''}) + createSidebar, createChangesBar, createEntryView, createExamples`
-  const fn = props.pointer !== undefined ? 'createEmbed' : props.component === 'sidebar' ? 'createSidebar' : 'createViewer'
-  const opts = Object.entries(given.value).map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : String(v)}`)
-  return `${fn}(el, { session${opts.length ? ', ' + opts.join(', ') : ''} })`
 })
 
 const text = (t: string): ApiInput => ({ text: t, name: 'document.yaml' })
@@ -141,7 +132,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <figure class="live">
-    <figcaption v-if="!bare" class="live-call"><code>{{ call }}</code></figcaption>
     <div class="live-viewer" :class="{ 'live-auto': pointer !== undefined, 'live-side': component === 'sidebar' }" :style="{ height: pointer === undefined ? height : 'auto' }">
       <div ref="host" class="live-viewer-host"></div>
       <p v-if="error" class="live-viewer-error">{{ error }}</p>
