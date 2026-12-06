@@ -47,9 +47,22 @@ new LinesView(el, session.lines('GET /pets', { mode: 'diff' }), { view: 'side-by
 | `valueDiffs(pairs, options?): Promise<ValueDiff[]>` | example values compared in the worker (`{ before, after, media? }` each: one-line JSON or text): what changed inside each changed example, display detail never counted; the same as [`diffExampleValues`](/api/components#generating-examples) on the page. Needs no loaded document |
 | `resolve(pointer, mode?): Promise<Resolution>` | what a JSON pointer addresses (see [embed](/api/embed#pointers)); a workspace: an address (`petstore#/paths/~1pets/get`, `petstore#` that file), the resolution says its `file` |
 | `locate(entry, pointers, { mode?, opened? }): Promise<Located>` | the line of a document pointer in an entry's lines (a change's merged pointers, tried in order): `{ key?, part?, how, exact, open?, pointer? }` — `key` the line (`L12`; a document entry: in its part `part`), `how` `'exact'` (the pointer's own line), `'container'` (its closest container drawn), `'inside'` (the first line drawn inside it, such as an added schema's first field), `'reference'` (the line that uses the type it is in, for a type the entry only names) or `'entry'` (the entry's first line); `open`: the line is a part not laid out with the pointer inside — open that row (`LinesView.openPart`) and ask again with it in `opened`. Lines know every value they were built from, in a comparison and in documentation (`mode: 'after'` locates a pointer of the after version) |
+| `search(query, { mode?, limit?, perEntry? }): DocSearch` | [search](#search) the whole document (a workspace: every file) in the worker |
 | `changes(entries): Promise<Map<string, ChangeGroup[]>>` | a comparison: the change lists of entries (what the entry head lists), without building their lines; kept per load |
 | `facts(mode?): Promise<Map<string, EntryFacts>>` | what the overview's table shows of each entry: `{ d?, more?, q? }` — the description as plain text (up to 600 characters, `more` when it was longer) and the query parameters (`[name, required][]`; GraphQL: the arguments, required when non-null without a default); kept per load and mode |
 | `on(event, cb): () => void` | `loading`, `ready`, `error`, `destroy` |
+
+## Search
+
+```ts
+const s = session.search('petId')            // or { text, caseSensitive?, wholeWord?, in?: SearchField[] }
+const { hits, total, entries, truncated } = await s
+s.cancel()                                    // a newer search cancels the one before
+```
+
+The text of each entry's own definition is searched in the worker: names (fields, parameters, responses, operation ids), types (a `$ref` gives its target's name), descriptions (as read, markdown marks left out), values (enum, default, const) and examples; a property is found once, under the schema that has it, and a target no entry owns (an AsyncAPI channel, an OpenAPI component response) with the entry that uses it. The kinds searched are `in` (default every kind but `other`, which holds notes and extensions). The matching is case-insensitive unless asked, accents folded when the query has none, the query one literal. The first search of a document builds its index (about 0.1 s for 6,000 operations), later ones take milliseconds; it runs in slices beside the worker's other requests, so the lines of the entry being read keep coming.
+
+Each `DocHit` has its `entry` (a workspace: an entry key, and its `file`), the `pointer` of the value, its `field` (`'name' | 'type' | 'description' | 'value' | 'example' | 'other'`), the `snippet` around the first match with the match `ranges` in it, a reader's `path` in the entry (`responses › 200 › description`) and `count`; in a comparison (`mode: 'diff'`, both versions) `side` (`'both'`: the same text in both versions, else `'before'` or `'after'`) and the `change` at the value or its closest container. `controller.revealHit(hit)` opens it at its line. `limit` (default 2,000) and `perEntry` (default 50) bound the hits; `total` and `entries` count every match.
 
 ## Several files
 

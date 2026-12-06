@@ -67,6 +67,32 @@ interface FileInfo {
 }
 ```
 
+## SearchQuery, DocHit
+
+```ts
+type SearchField = 'name' | 'type' | 'description' | 'value' | 'example' | 'other'
+interface SearchQuery {
+  text: string
+  caseSensitive?: boolean   // default false
+  wholeWord?: boolean       // the match starts and ends at a word boundary
+  in?: SearchField[]        // default: every kind but 'other'
+}
+interface DocHit {
+  entry: string             // a workspace: an entry key
+  file?: string             // a workspace: the entry's file
+  pointer: string           // the value's pointer in the document (a comparison: of the version `side` says)
+  field: SearchField
+  side?: 'before' | 'after' | 'both'
+  change?: { action: 'add' | 'remove' | 'replace' | 'rename'; type: DiffType }
+  snippet: string           // the text around the first match (up to 120 characters)
+  ranges: [number, number][] // the matches in the snippet
+  path: string              // where in the entry: 'responses › 200 › description'
+  count: number             // matches in the text
+}
+```
+
+See [session.search](/api/session#search).
+
 ## Entry keys and addresses
 
 ```ts
