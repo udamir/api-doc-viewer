@@ -4,6 +4,7 @@
 // an entry opened to its changes (and its whole description) as rows under it.
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
 import { markdownToHtml } from '../../core/markdown'
+import type { FileInfo } from '../../core/files'
 import type { ChangeGroup, DiffSummary, DiffType, FormatId, Outline } from '../../core/types'
 import { FORMAT_LABEL } from '../../formats/registry'
 import type { EntryFacts } from '../../worker/facts'
@@ -24,10 +25,18 @@ export interface OverviewHeadInput {
   /** the version label of the mode drawn (`before → after`, a side's label; none for one document) */
   label?: string
   convertMs?: number
+  /**
+   * a workspace of several files: its files, each with its outline in the mode drawn and its own overview entry (a
+   * comparison: the pair's summary is on the file)
+   */
+  files?: { info: FileInfo; outline?: Outline; overview?: string }[]
+  /** the mode drawn (a workspace: which version of each file) */
+  mode?: 'diff' | 'before' | 'after'
 }
 
 /** the head of the overview: what the document is, its stats, or a comparison's totals and issues */
 export function overviewHeadHtml(v: OverviewHeadInput): string {
+  if (v.files && v.files.length > 1) return workspaceHeadHtml(v, v.files)
   const o = v.outline
   const idx = v.summary
   let html = `<div class="av-ov-kicker">${esc(FORMAT_LABEL[v.format])}${o.specVersion ? ` · ${esc(o.specVersion)}` : ''}</div><h1>${esc(o.title)}</h1>`
@@ -50,6 +59,82 @@ export function overviewHeadHtml(v: OverviewHeadInput): string {
   html += stats ? `<div class="av-ov-stats">${stats}</div>` : '<div class="av-ov-none">No changes</div>'
   html += `<div class="av-ov-meta">${idx.stats.diffs} diffs · ${idx.stats.marks} marks in the merged document · compare ${idx.stats.compareMs.toFixed(0)} ms · index ${idx.stats.indexMs.toFixed(0)} ms${v.convertMs ? ` · convert ${v.convertMs.toFixed(0)} ms` : ''}${idx.stats.unresolved ? ` · ${idx.stats.unresolved} diff(s) not located` : ''}</div>`
   if (idx.errors.length)
+    html += `<div class="av-ov-errors"><b>${idx.errors.length} comparison issue(s)</b><ul>${idx.errors
+      .slice(0, ISSUES_MAX)
+      .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
+      .join('')}</ul></div>`
+  return html
+}
+
+const FORMAT_SHORT: Record<FormatId, string> = {
+  openapi: 'OpenAPI',
+  asyncapi: 'AsyncAPI',
+  graphapi: 'GraphQL',
+  protoapi: 'Protobuf',
+  jsonschema: 'JSON Schema',
+}
+
+/**
+ * A workspace's head: how many files, the version labels, a comparison's totals over every file (a change of a shared
+ * file once) and issues, then the files table: one row per file (its format, version, entries; a comparison its
+ * status and changes per type; a file that failed its message), a click opens the file's own overview.
+ */
+function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHeadInput['files']>): string {
+  const idx = v.summary
+  const apis = files.filter((f) => f.info.role === 'api').length
+  const libs = files.length - apis
+  const what = `${apis} API file${apis === 1 ? '' : 's'}${libs ? ` and ${libs} librar${libs === 1 ? 'y' : 'ies'}` : ''}`
+  const formats = [...new Set(files.flatMap((f) => (f.info.format ? [FORMAT_LABEL[f.info.format]] : [])))]
+  let html = `<div class="av-ov-kicker">${esc(formats.join(' · '))}</div><h1>${esc(what)}</h1>`
+  if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
+  if (idx) {
+    const t = idx.totals
+    const u = idx.totalsDeduped
+    const stats = DIFF_TYPES.map((d, i) =>
+      u[i]
+        ? `<div class="av-ov-stat" title="${t[i]} counted in each file that uses a shared definition"><b><span class="av-dot av-t-${d}"></span>${u[i]}</b><span>${DIFF_LABEL[d]}</span></div>`
+        : '',
+    ).join('')
+    html += stats ? `<div class="av-ov-stats">${stats}</div>` : '<div class="av-ov-none">No changes</div>'
+  }
+  const diff = !!idx
+  const head = `<tr><th>File</th><th>Format</th><th>Version</th><th class="av-ovf-n">Entries</th>${
+    diff
+      ? `<th>Status</th>${DIFF_TYPES.map((d) => `<th class="av-ovf-n" title="${DIFF_LABEL[d]}"><span class="av-dot av-t-${d}"></span></th>`).join('')}`
+      : ''
+  }</tr>`
+  const rows = files
+    .map(({ info: f, outline, overview }) => {
+      const was =
+        f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
+          ? ` <span class="av-ovf-was">← ${esc(f.diff.before.title)}</span>`
+          : ''
+      const name = `<span class="av-ovf-name">${esc(f.title)}</span>${was}`
+      const fmt = f.format ? `${esc(f.specVersion ?? FORMAT_SHORT[f.format])}${f.role === 'library' ? ' (lib)' : ''}` : '—'
+      const ver = f.version
+      const version =
+        typeof ver === 'string'
+          ? ver
+          : ver
+            ? ver.before && ver.after && ver.before !== ver.after
+              ? `${ver.before} → ${ver.after}`
+              : (ver.after ?? ver.before ?? '')
+            : ''
+      const entries = outline ? [...outline.entries.values()].filter((e) => e.kind !== 'document').length : undefined
+      const attr = overview ? ` data-entry="${esc(overview)}" class="av-ovf-open"` : ''
+      if (f.state === 'error')
+        return `<tr class="av-ovf-failed"><td>${name}</td><td>${fmt}</td><td></td><td></td><td colspan="${diff ? 7 : 1}" class="av-ovf-err">${esc(f.error?.message ?? 'could not be read')}</td></tr>`
+      const counts = f.diff?.summary?.totalsDeduped
+      const changes = diff
+        ? `<td><span class="av-ovf-st av-ovf-${esc(f.diff?.status ?? 'unchanged')}">${esc(f.diff?.status ?? '')}</span></td>${DIFF_TYPES.map((_d, i) => `<td class="av-ovf-n">${counts?.[i] ? counts[i] : ''}</td>`).join('')}`
+        : ''
+      return `<tr${attr}><td>${name}</td><td>${fmt}</td><td>${esc(version)}</td><td class="av-ovf-n">${entries ?? ''}</td>${changes}</tr>`
+    })
+    .join('')
+  html += `<div class="av-ovf-wrap"><table class="av-ovf">${head}${rows}</table></div>`
+  if (diff && files.some((f) => f.info.usedBy.length))
+    html += `<div class="av-ov-meta">A change in a file other files use counts in each of their rows and once in the totals above.</div>`
+  if (idx?.errors.length)
     html += `<div class="av-ov-errors"><b>${idx.errors.length} comparison issue(s)</b><ul>${idx.errors
       .slice(0, ISSUES_MAX)
       .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)

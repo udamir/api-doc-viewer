@@ -2,6 +2,7 @@
 // tree under the search and the change filters, and the flat rows of its virtual list. Pure: no DOM, read only from the
 // outline the session holds (the worker made it), never from documents.
 import { DIFF_TYPES, topType } from '../core/diff-types'
+import type { FileInfo } from '../core/files'
 import type { DiffType, EntryRef, EntrySummary, FormatId, Group, Outline, SchemaShape } from '../core/types'
 import { distinctOf, listed } from './viewer/filters'
 
@@ -41,6 +42,21 @@ export interface Folder {
   title?: string
   folders: Folder[]
   leaves: Leaf[]
+  /** a workspace of several files: the folder is a file (the tree's first level) */
+  file?: FileFolder
+}
+
+/** a file's folder in a workspace: the file, its format's badge, its own overview entry */
+export interface FileFolder {
+  info: FileInfo
+  /** the format's short name in the badge column (OAS, ASYNC, GQL, PROTO, JSON; `lib` for a library file) */
+  badge: string
+  /** the format and spec version (tooltip) */
+  badgeTitle: string
+  /** the document's own entry (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`): the file's overview */
+  overview?: Leaf
+  /** entries counted (the search placeholder) */
+  count: number
 }
 
 export interface SidebarTree {
@@ -256,7 +272,9 @@ export function buildTree(input: TreeInput): SidebarTree {
   const leaves = new Map<string, Leaf>()
   let overview: Leaf | undefined
   for (const e of outline.entries.values()) {
-    const isOverview = OVERVIEW_IDS.includes(e.id) && (e.kind === 'document' || (fmt === 'jsonschema' && e.id === 'root'))
+    // a workspace's entry ids are entry keys: the id in its file decides
+    const lid = e.file !== undefined ? e.id.slice(e.file.length + 1) : e.id
+    const isOverview = OVERVIEW_IDS.includes(lid) && (e.kind === 'document' || (fmt === 'jsonschema' && lid === 'root'))
     if (!isOverview && !listed(e.kind, hideSchemas)) continue
     const s = summaries?.get(e.id)
     const [badge, token, badgeTitle] = badgeOf(e)
@@ -378,6 +396,90 @@ export function buildTree(input: TreeInput): SidebarTree {
   return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, noun, count, all }
 }
 
+/** the badge of a format in a file's row */
+const FORMAT_BADGE: Record<FormatId, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
+const FORMAT_NAME: Record<FormatId, string> = {
+  openapi: 'OpenAPI',
+  asyncapi: 'AsyncAPI',
+  graphapi: 'GraphQL',
+  protoapi: 'Protocol Buffers',
+  jsonschema: 'JSON Schema',
+}
+
+export interface WorkspaceTreeInput {
+  /** the workspace's files (a comparison: its pairs), in order */
+  files: readonly FileInfo[]
+  /** a file's outline in the mode drawn (undefined: the file has none in it, a file added has no before) */
+  outlineOf: (file: string) => Outline | undefined
+  summaries?: ReadonlyMap<string, EntrySummary>
+  grouping?: string
+  hideSchemas?: boolean
+}
+
+/**
+ * A workspace's tree: a folder per file (its title, its format's badge; a file that failed has no content), the
+ * file's own tree inside (each file grouped by the grouping when its format has it, else by its own first). The
+ * groupings offered are those of every format present.
+ */
+export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
+  const groupings: { id: string; label: string }[] = []
+  for (const f of input.files)
+    for (const g of (f.format && GROUPINGS[f.format]) || []) if (!groupings.some((x) => x.id === g.id)) groupings.push(g)
+  if (groupings.length && groupings[groupings.length - 1]!.id !== FLAT.id && groupings.some((g) => g.id === FLAT.id)) {
+    // Flat last
+    groupings.splice(
+      groupings.findIndex((g) => g.id === FLAT.id),
+      1,
+    )
+    groupings.push(FLAT)
+  }
+  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? ''
+  const roots: Folder[] = []
+  const all: Leaf[] = []
+  let count = 0
+  for (const f of input.files) {
+    const o = f.state === 'ready' ? input.outlineOf(f.id) : undefined
+    if (f.state === 'ready' && !o) continue
+    const fmt = f.format
+    const badge = f.role === 'library' ? 'LIB' : fmt ? FORMAT_BADGE[fmt] : '!'
+    const badgeTitle = fmt ? `${f.specVersion ?? FORMAT_NAME[fmt]}${f.role === 'library' ? ' (shared definitions)' : ''}` : 'not read'
+    const id = `F:${f.id}`
+    if (!o) {
+      roots.push({ id, label: f.title, title: f.error?.message, folders: [], leaves: [], file: { info: f, badge, badgeTitle, count: 0 } })
+      continue
+    }
+    const own = fmt ? GROUPINGS[fmt] : undefined
+    const t = buildTree({
+      outline: o,
+      summaries: input.summaries,
+      grouping: own?.some((g) => g.id === grouping) ? grouping : undefined,
+      hideSchemas: input.hideSchemas,
+    })
+    const prefix = (fs: Folder[]): Folder[] => fs.map((x) => ({ ...x, id: `${id}/${x.id}`, folders: prefix(x.folders) }))
+    const tip = [f.apiTitle, f.path && f.path !== f.title ? f.path : undefined].filter(Boolean).join('\n')
+    roots.push({
+      id,
+      label: f.title,
+      ...(tip ? { title: tip } : {}),
+      folders: prefix(t.roots),
+      leaves: t.loose,
+      file: { info: f, badge, badgeTitle, ...(t.overview ? { overview: t.overview } : {}), count: t.count },
+    })
+    all.push(...t.all)
+    count += t.count
+  }
+  return {
+    format: input.files.find((f) => f.format)?.format ?? 'openapi',
+    roots,
+    loose: [],
+    groupings,
+    grouping,
+    noun: 'entries',
+    count,
+    all,
+  }
+}
+
 /** folders that never merge with what they hold: "Other tags" collects undeclared tags, it is not a tag of its own */
 const UNMERGED = new Set(['g:tag:Other tags'])
 
@@ -459,7 +561,9 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       const leaves = f.leaves.filter((l) => keep(l, c))
       let total = leaves.length
       for (const n of folders) total += n.total
-      if (!total) continue
+      // a file that failed stays (its error is news), unless a search leaves it out
+      const failed = f.file?.info.state === 'error' && words.every((w) => c.includes(w))
+      if (!total && !failed) continue
       let top = -1
       if (diff) {
         for (const l of leaves) if (l.status !== 'unchanged') top = worse(top, DIFF_TYPES.indexOf(topOf(l, sevs) ?? 'unclassified'))

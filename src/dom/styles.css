@@ -200,6 +200,16 @@
 .av-sb-st { flex-shrink: 0; padding: 0 5px; border: 1px solid transparent; border-radius: 4px; background: color-mix(in srgb, currentColor 12%, transparent); font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em; line-height: 15px; text-transform: uppercase; }
 .av-sb-added { color: var(--av-add-fg); }
 .av-sb-removed { color: var(--av-remove-fg); }
+/* a workspace: a file's row (its name, the earlier name of a renamed file, its format's badge, its version, its mark) */
+.av-o-file .av-sb-file-i { color: var(--av-text-muted); }
+.av-o-file .av-sb-name { font-weight: 600; }
+.av-sb-was { margin-left: 6px; color: var(--av-text-faint); font-weight: 400; font-size: 11px; }
+.av-sb-fb { flex-shrink: 0; color: var(--av-text-muted); font: 600 9.5px/1 var(--av-font-mono); letter-spacing: 0.03em; }
+.av-sb-ver { flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; color: var(--av-text-faint); font-size: 11px; font-weight: 400; }
+.av-sb-fn { flex-shrink: 0; min-width: 12px; color: var(--av-text-muted); font-size: 11px; font-weight: 500; text-align: right; }
+.av-sb-renamed { color: var(--av-text-muted); }
+.av-sb-err { flex-shrink: 0; color: var(--av-remove-fg); }
+.av-o-failed .av-sb-name { color: var(--av-text-muted); }
 
 .av-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 18px; padding: 0 4px; border-radius: 4px; font: 600 10px var(--av-font-mono); flex-shrink: 0; color: var(--b, var(--av-method-other)); background: color-mix(in srgb, var(--b, var(--av-method-other)) 13%, transparent); border: 1px solid transparent; }
 .av-badge-lg { height: 22px; font-size: 11px; min-width: 52px; }
@@ -409,6 +419,15 @@
 .av-stk-w { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
 .av-stk-g { margin: 6px 0 -6px; font: 600 13px var(--av-font); letter-spacing: .02em; color: var(--av-text-muted); }
 .av-stk-w[data-i="0"] .av-stk-g { margin-top: 0; }
+/* a workspace: a file's band above its entries */
+.av-stk-band { display: flex; align-items: center; gap: 8px; margin: 18px 0 10px; padding: 7px 10px; border: 1px solid var(--av-border); border-radius: 8px; background: var(--av-bg-sunken); font: 500 13px var(--av-font); color: var(--av-text); white-space: nowrap; overflow: hidden; }
+.av-stk-w[data-i="0"] .av-stk-band { margin-top: 0; }
+.av-stk-band-i { flex-shrink: 0; color: var(--av-text-muted); }
+.av-stk-band-t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+.av-stk-band-was { color: var(--av-text-faint); font-size: 12px; }
+.av-stk-band-f { color: var(--av-text-muted); font: 600 10px var(--av-font-mono); letter-spacing: 0.03em; }
+.av-stk-band-v { color: var(--av-text-faint); font-size: 12px; }
+.av-stk-band-n { margin-left: auto; color: var(--av-text-faint); font-size: 12px; font-weight: 400; }
 .av-stk-i { border-radius: var(--av-band-radius); overflow: hidden; }
 .av-stk-h { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: var(--av-band-radius); background: var(--av-chrome-bg); cursor: pointer; font: 14px var(--av-font); color: var(--av-text); }
 .av-stk-h:hover { background: color-mix(in srgb, var(--av-text) 5%, var(--av-bg)); }
@@ -499,3 +518,21 @@
 .av-embed .av-expane { flex: none; width: var(--av-ex-w, 380px); }
 .av-embed .av-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .av-embed .av-link:hover { text-decoration-style: solid; }
+
+/* a workspace's overview: the files table in its head */
+.av-ovf-wrap { margin: 16px 0 4px; overflow-x: auto; }
+.av-ovf { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+.av-ovf th { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--av-border); color: var(--av-text-muted); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.av-ovf td { padding: 6px 8px; border-bottom: 1px solid var(--av-border-soft, var(--av-border)); white-space: nowrap; }
+.av-ovf .av-ovf-n { text-align: right; font-variant-numeric: tabular-nums; }
+.av-ovf-open { cursor: pointer; }
+.av-ovf-open:hover td { background: var(--av-bg-sunken); }
+.av-ovf-name { font-weight: 600; }
+.av-ovf-open .av-ovf-name { color: var(--av-accent); }
+.av-ovf-was { color: var(--av-text-faint); font-size: 12px; }
+.av-ovf-st { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; color: var(--av-text-muted); }
+.av-ovf-added { color: var(--av-add-fg); }
+.av-ovf-removed { color: var(--av-remove-fg); }
+.av-ovf-unchanged { color: var(--av-text-faint); }
+.av-ovf-failed td { color: var(--av-text-muted); }
+.av-ovf-err { color: var(--av-remove-fg); white-space: normal; }

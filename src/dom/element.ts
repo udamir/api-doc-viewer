@@ -62,8 +62,11 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
  * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
  * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
  * `changes-bar="false"`: the main shell without the changes bar above an entry's lines (the embed has none).
- * Attributes take URLs; the `session` property shares a session between elements (and takes objects, SDL or `.proto`
- * sources through `createSession`). Every attribute is observed; changes are applied once per microtask.
+ * Attributes take URLs; several whitespace-separated URLs are several files, one workspace
+ * (`<api-viewer src="petstore.yaml common.yaml">`; `before` / `after` two sets compared file by file, `pointer` an
+ * address such as `petstore#/paths/~1pets/get`). The `session` property shares a session between elements (and takes
+ * objects, SDL or `.proto` sources through `createSession`). Every attribute is observed; changes are applied once
+ * per microtask.
  */
 // Importing the package must not need a DOM (server rendering, Node scripts that use the headless session): without
 // HTMLElement the class extends a placeholder, and defineApiViewer() is the only thing that needs the real one.
@@ -181,13 +184,18 @@ export class ApiViewerElement extends ElementBase {
     const before = this.getAttribute('before')
     const after = this.getAttribute('after')
     const src = this.getAttribute('src')
-    if (before && after)
-      return {
-        before: input(before),
-        after: input(after),
-        labels: [this.getAttribute('before-label') ?? 'before', this.getAttribute('after-label') ?? 'after'],
-      }
-    if (src) return input(src)
+    const labels: [string, string] = [this.getAttribute('before-label') ?? 'before', this.getAttribute('after-label') ?? 'after']
+    // whitespace-separated URLs: several files, one workspace (a comparison of two sets of files)
+    const urls = (v: string) => v.trim().split(/\s+/)
+    if (before && after) {
+      const [b, a] = [urls(before), urls(after)]
+      if (b.length > 1 || a.length > 1) return { before: b.map((url) => ({ url })), after: a.map((url) => ({ url })), labels }
+      return { before: input(before), after: input(after), labels }
+    }
+    if (src) {
+      const u = urls(src)
+      return u.length > 1 ? { files: u.map((url) => ({ url })) } : input(src)
+    }
     return undefined
   }
 

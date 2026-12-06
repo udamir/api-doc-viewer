@@ -6,7 +6,8 @@ import type { LinesSource } from '../../lines/source'
 import type { ScrollHeight } from '../../lines/scroller'
 import { LinesView, type LinesViewOptions } from '../../lines/view'
 import { type LinesSourceHooks, type Mode, type Session, versionLabel } from '../../session/session'
-import { EntryStack, type StackItem, type StackOptions } from '../stack'
+import type { FileInfo } from '../../core/files'
+import { EntryStack, type StackBand, type StackItem, type StackOptions } from '../stack'
 import { listed } from './filters'
 
 export interface EntryPaneHost {
@@ -67,6 +68,20 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
  */
 export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = false, filter?: (e: EntryRef) => boolean): StackItem[] {
   if (!o || !h.session.info) return []
+  // a workspace's outline: each file's entries after a band with the file's name
+  const files = h.session.info.files
+  if (files && files.length > 1 && o === h.session.outline(h.mode())) {
+    const out: StackItem[] = []
+    for (const f of files) {
+      const fo = f.state === 'ready' ? h.session.outline(h.mode(), f.id) : undefined
+      if (!fo) continue
+      const items = stackItems(h, fo, whole, filter)
+      if (!items.length) continue
+      items[0] = { ...items[0]!, band: fileBand(f, h.mode(), items.length) }
+      out.push(...items)
+    }
+    return out
+  }
   const sums = summariesOf(h)
   const keep = (e: EntryRef) => (!whole || e.kind !== 'document') && listed(e.kind, h.hideSchemas) && (filter ? filter(e) : true)
   // the document's bar reads its title and the version label, not the document's own version
@@ -92,6 +107,36 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
   walk(o.groups[grouping] ?? [], [])
   for (const e of o.entries.values()) if (!seen.has(e.id) && keep(e)) out.push({ e: asItem(e), s: sums?.get(e.id) })
   return out
+}
+
+const BAND_FORMAT: Record<string, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
+
+/** a file's band in a workspace's stack: its name, format, version, entries and, in a comparison, its status */
+export function fileBand(f: FileInfo, mode: Mode, count: number): StackBand {
+  const v = f.version
+  const version =
+    typeof v === 'string'
+      ? v
+      : v
+        ? mode === 'before'
+          ? v.before
+          : mode === 'after'
+            ? v.after
+            : v.before && v.after && v.before !== v.after
+              ? `${v.before} → ${v.after}`
+              : (v.after ?? v.before)
+        : undefined
+  const st = mode === 'diff' ? f.diff?.status : undefined
+  return {
+    file: f.id,
+    title: f.title,
+    badge: f.role === 'library' ? 'LIB' : f.format ? BAND_FORMAT[f.format]! : '',
+    ...(f.specVersion ? { badgeTitle: f.specVersion } : {}),
+    ...(version ? { version } : {}),
+    ...(st && st !== 'unchanged' ? { status: st } : {}),
+    ...(st === 'renamed' && f.diff?.before && f.diff.before.title !== f.title ? { was: f.diff.before.title } : {}),
+    count,
+  }
 }
 
 export interface EntryPaneHooks {
@@ -130,7 +175,8 @@ export class EntryPane {
       if (parts[0]) parts[0].open = true
       this.partIds = parts.map((p) => p.e.id)
       this.stack = new EntryStack(this.host, {
-        ...stackOptions(h, [...parts, ...stackItems(h, h.session.outline(h.mode()), true)]),
+        // a workspace: the file's own entries
+        ...stackOptions(h, [...parts, ...stackItems(h, h.session.outline(h.mode(), e.file), true)]),
         // the document's title with the version label as the host gave it, not the document's own version
         ...(info.title ? { title: titled(info.title.text, versionLabel(h.session.info, h.mode())) } : {}),
       })
@@ -151,7 +197,8 @@ export class EntryPane {
     this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size })
     // a Protobuf file: what it declares (rpcs by service, messages, enums, extensions) stacked under its lines, in one
     // scroller: the file's lines are the stack's lead
-    if (h.session.info?.format === 'protoapi' && e.kind === 'file') {
+    const format = e.file !== undefined ? h.session.file(e.file)?.format : h.session.info?.format
+    if (format === 'protoapi' && e.kind === 'file') {
       const info = await h.session.entryInfo(e.id, h.mode())
       if (!current()) return false
       const o = h.session.outline(h.mode())

@@ -4,6 +4,7 @@
  * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
  * is an entry of the document is a `link` event for the host.
  */
+import type { ApiFile, FilePairing } from '../core/files'
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
@@ -23,10 +24,18 @@ export interface EmbedOptions {
   /** a session to draw (shared: not destroyed with the embed); else the embed makes its own */
   session?: Session
   source?: ApiInput
-  compare?: { before: ApiInput; after: ApiInput; labels?: [string, string] }
+  /** several documents, one workspace (`pointer` then takes addresses: `petstore#/paths/~1pets/get`, `petstore#`) */
+  files?: ApiFile[]
+  /** two versions of a document, or two sets of files */
+  compare?:
+    | { before: ApiInput; after: ApiInput; labels?: [string, string] }
+    | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
   /** its own session: in a Web Worker (default true) */
   worker?: boolean
-  /** what to show: '' or '#' the whole document stacked; an entry's or any node's pointer (#/paths/~1pets/get) */
+  /**
+   * what to show: '' or '#' the whole document stacked; an entry's or any node's pointer (#/paths/~1pets/get). A
+   * workspace: an address (`petstore#/paths/~1pets/get`; `petstore#` one file stacked, `#` every file stacked)
+   */
   pointer: string
   /** documentation of a side, or the changes (default: changes for a comparison, else the document) */
   mode?: Mode
@@ -71,8 +80,11 @@ export interface EmbedOptions {
 export interface EmbedEvents {
   /** the pointer was resolved and its lines are on the way */
   ready: { resolution: Resolution }
-  /** a type name that is an entry of the document was clicked */
-  link: { pointer: string; entry: string; text: string }
+  /**
+   * a type name that is an entry of the document was clicked; a workspace: `entry` an entry key, `pointer` an address
+   * (`common#/components/schemas/Pet`), `file` its file (a definition of another file links to that file)
+   */
+  link: { pointer: string; entry: string; text: string; file?: string }
   error: { kind: string; message: string }
 }
 
@@ -253,7 +265,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     }
     emit('ready', { resolution: r })
     if (r.kind === 'document') {
-      const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode())), options.expand)
+      // a workspace: `file#` that file's stack; `#` every file's, each after its band
+      const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode(), r.file)), options.expand)
       if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
       // examples 'sidebar': the stack's column in each open entry (the lines of one entry keep the column beside them),
       // fixed at the top of its entry: an embed scrolls with its page, the column does not follow the reading line
@@ -291,7 +304,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
 
   // ---- links: a type name that names an entry of the document
-  function linkOf(el: Element): { pointer: string; entry: string; text: string } | undefined {
+  function linkOf(el: Element): { pointer: string; entry: string; text: string; file?: string } | undefined {
     const raw = el.textContent?.trim()
     // a type label names the entry; a type (`array[Pet]`) names it in brackets
     const text = el.classList.contains('lb-tk-t') ? raw?.match(/\[([^\]]+)\]$/)?.[1] : raw
@@ -305,9 +318,20 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         break
       }
     }
+    // a workspace: a definition of another file is named `<file>.<name>` where it is used: it links to its own file
+    if (!hit && session.info?.files && text.includes('.')) {
+      const file = text.slice(0, text.indexOf('.'))
+      const name = text.slice(file.length + 1)
+      for (const e of session.outline(currentMode(), file)?.entries.values() ?? [])
+        if (LINKABLE.has(e.kind) && e.title === name) {
+          hit = e
+          break
+        }
+    }
     if (!hit) return undefined
     // the entry drawn links nowhere
     if (resolution?.kind === 'entry' && resolution.entry === hit.id) return undefined
+    if (hit.file !== undefined) return { pointer: `${hit.file}#${hit.pointer}`, entry: hit.id, text, file: hit.file }
     return { pointer: `#${hit.pointer}`, entry: hit.id, text }
   }
   const LINK = '.lb-tk-l, .lb-tk-t'
@@ -407,6 +431,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
 
   if (options.compare) void session.load({ ...options.compare }).catch(() => undefined)
+  else if (options.files) void session.load({ files: options.files }).catch(() => undefined)
   else if (options.source) void session.load(options.source).catch(() => undefined)
   else if (session.info) void draw()
   return api

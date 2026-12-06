@@ -2,6 +2,7 @@
 // the root's elements, and a few derived values. Each part (entry head, entry pane, stack pane, examples column, stats)
 // is a function or class of this context.
 import type { ScrollMode, ScrollOption } from '../../lines/minimap'
+import type { FileInfo } from '../../core/files'
 import type { DiffType, FormatId, Outline } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import type { ViewMode } from '../../lines/model'
@@ -50,8 +51,10 @@ export interface ViewerStats {
 export interface ViewerState {
   /** 'diff' (the changes), 'before' or 'after' (the documentation of one version); 'after' for one document */
   mode: Mode
-  /** the open entry (single) or the one revealed (stacked); undefined: the overview */
+  /** the open entry (single) or the one revealed (stacked); undefined: the overview. A workspace: an entry key */
   entry: string | undefined
+  /** a workspace of several files: the open entry's file (undefined: the workspace's overview, or one document) */
+  file?: string
   pane: Pane
   layout: Layout
   sidebar: boolean
@@ -91,11 +94,13 @@ export interface ViewerInfo {
   modes: ViewerMode[]
   /** a comparison: its changes per type over the whole document, each change once (the same in every mode) */
   counts?: Record<DiffType, number>
+  /** a workspace of several files: its files (a comparison: its pairs); `title` then says how many */
+  files?: FileInfo[]
 }
 
 export interface ViewerEvents {
   ready: { format: FormatId }
-  navigate: { entry?: string; mode: Mode }
+  navigate: { entry?: string; mode: Mode; file?: string }
   /** after any change of the state: navigation, a setter, a load, the system theme */
   state: ViewerState
   error: { kind: string; message: string }

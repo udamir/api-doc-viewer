@@ -7,6 +7,8 @@ export type {
   EntryExamples,
   EntryFacts,
   EntryInfo,
+  FilesCompareInput,
+  FilesInput,
   LinesSourceHooks,
   Located,
   Mode,
@@ -18,6 +20,10 @@ export type {
   SessionOptions,
   SessionState,
 } from './session/session'
+
+// ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------
+export { entryKey, parseAddress, parseEntryKey } from './core/files'
+export type { ApiFile, FileInfo, FilePairing } from './core/files'
 
 // ---- the controller: the state the components share (open entry, mode, layout, filters, previous / next, response) ------
 export {

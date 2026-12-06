@@ -40,8 +40,10 @@ export interface ControllerOptions {
 export interface ControllerState {
   /** 'diff' (the changes), 'before' or 'after' (the documentation of one version); 'after' for one document */
   mode: Mode
-  /** the open entry; undefined: none */
+  /** the open entry; undefined: none. A workspace of several files: an entry key (`petstore:GET /pets`) */
   entry: string | undefined
+  /** a workspace: the open entry's file */
+  file?: string
   layout: Layout
   /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
   view: ViewMode
@@ -240,9 +242,11 @@ export class ControllerImpl implements Controller {
   }
 
   state(): ControllerState {
+    const file = this.entry !== undefined && this.loaded?.files ? this.session.entry(this.entry, this.mode)?.file : undefined
     return {
       mode: this.mode,
       entry: this.entry,
+      ...(file !== undefined ? { file } : {}),
       layout: this.layout,
       view: this.view,
       filters: this.types,

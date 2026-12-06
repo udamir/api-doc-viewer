@@ -18,6 +18,7 @@
 import '../../../../src/dom/styles.css'
 import '../../../../src/lines/lines.css'
 import { createSession, createViewer, type ExamplesAt, type Group, type Mode, type Theme, type Viewer } from '../../../../src'
+import type { ApiFile } from '../../../../src/core/files'
 import type { ApiInput } from '../../../../src/core/types'
 import { examples, type PortalExample } from '../examples'
 import { mountStatusBar } from './statusbar'
@@ -270,7 +271,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     }
     if (ex.before) {
       const [before, after] = await Promise.all([ex.before(), ex.after()])
-      await viewer.setCompare(before, after, ex.labels)
+      await viewer.setCompare(before, after, ex.labels, ex.pairs ? { pairs: ex.pairs } : undefined)
     } else await viewer.setSource(await ex.after())
   }
   // an example, or your files: their inputs show and load once a file is chosen
@@ -280,13 +281,27 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     else void load(select.value)
   })
 
-  async function filesInput(files: FileList): Promise<ApiInput> {
+  /**
+   * The files chosen: one document, the .proto files of one package together, or several documents (one workspace,
+   * each file a group; `$ref`s between them resolve by their names)
+   */
+  async function filesInput(files: FileList): Promise<ApiInput | ApiFile[]> {
     const all = [...files]
-    if (all.some((f) => f.name.endsWith('.proto')))
-      return { proto: Object.fromEntries(await Promise.all(all.map(async (f) => [f.name, await f.text()]))) }
-    if (/\.(graphql|gql)$/.test(all[0]!.name)) return { graphql: await all[0]!.text() }
-    return { text: await all[0]!.text(), name: all[0]!.name }
+    const protos = all.filter((f) => f.name.endsWith('.proto'))
+    const others = all.filter((f) => !f.name.endsWith('.proto'))
+    const one = async (f: File): Promise<ApiInput> =>
+      /\.(graphql|gql)$/.test(f.name) ? { graphql: await f.text() } : { text: await f.text(), name: f.name }
+    const proto = async (): Promise<ApiInput> => ({
+      proto: Object.fromEntries(await Promise.all(protos.map(async (f) => [f.name, await f.text()]))),
+    })
+    if (!others.length) return proto()
+    if (others.length === 1 && !protos.length) return one(others[0]!)
+    const list: ApiFile[] = await Promise.all(others.map(async (f) => ({ path: f.name, source: await one(f) })))
+    if (protos.length) list.push({ path: protos.length === 1 ? protos[0]!.name : 'proto', source: await proto() })
+    return list
   }
+  /** what a file button shows: the name, or the first name and how many more */
+  const label = (files: FileList) => (files.length > 1 ? `${files.length} files` : files[0]!.name)
   async function loadFiles(): Promise<void> {
     if (!afterFile.files?.length) return
     source = 'files'
@@ -294,7 +309,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     started = performance.now()
     const after = await filesInput(afterFile.files)
     if (beforeFile.files?.length)
-      await viewer.setCompare(await filesInput(beforeFile.files), after, [beforeFile.files[0]!.name, afterFile.files[0]!.name])
+      await viewer.setCompare(await filesInput(beforeFile.files), after, [label(beforeFile.files), label(afterFile.files)])
     else await viewer.setSource(after)
   }
   // a file button shows the files chosen

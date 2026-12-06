@@ -7,6 +7,7 @@
 // full demo is the /demo page. The component follows the portal's light / dark theme.
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { ApiFile } from '../../../src/core/files'
 import type { ApiInput } from '../../../src/core/types'
 import type { Controller, Embed, Sidebar, Viewer, ViewerOptions } from '../../../src'
 import { example } from './examples'
@@ -105,14 +106,23 @@ onMounted(async () => {
   } else viewer = createViewer(host.value, { session, routing: 'none', theme, ...(o as ViewerOptions) })
   owned = session
   const load = (i: Parameters<typeof session.load>[0]) => session.load(i).catch(() => undefined)
+  // an example of several files: a workspace
+  const one = (x: ApiInput | ApiFile[]) => (Array.isArray(x) ? { files: x } : x)
   if (props.source) return void load(text(props.source))
   if (props.before && props.after) return void load({ before: text(props.before), after: text(props.after) })
   const ex = props.example ? await example(props.example) : undefined
   if (!ex) return void (error.value = `No example "${props.example}"`)
   if (props.mode === 'changes' && ex.before) {
     const [b, a] = await Promise.all([ex.before(), ex.after()])
-    await load({ before: b, after: a, labels: ex.labels })
-  } else await load(await ex.after())
+    if (Array.isArray(b) || Array.isArray(a))
+      await load({
+        before: Array.isArray(b) ? b : [{ source: b }],
+        after: Array.isArray(a) ? a : [{ source: a }],
+        labels: ex.labels,
+        ...(ex.pairs ? { pairs: ex.pairs } : {}),
+      })
+    else await load({ before: b, after: a, labels: ex.labels })
+  } else await load(one(await ex.after()))
 })
 
 watch(isDark, (dark) => {

@@ -34,8 +34,28 @@ import { EntryColumn, EX_MIN_WIDTH, placeFor, STICK, stickTop } from './stack-ex
 
 export { problemCounts, type ProblemCounts } from '../lines/parts'
 
+/** a file's band in a workspace's stack: drawn above the file's first item */
+export interface StackBand {
+  file: string
+  title: string
+  /** the format's short name (OAS, ASYNC, GQL, PROTO, JSON; LIB a library file) */
+  badge: string
+  /** the spec version (the badge's tooltip) */
+  badgeTitle?: string
+  /** the document's own version (a comparison: `1.4.0 → 1.5.0` when it changed) */
+  version?: string
+  /** a comparison: the file added, removed, renamed or changed */
+  status?: string
+  /** a renamed file: its earlier name */
+  was?: string
+  /** entries listed */
+  count: number
+}
+
 export interface StackItem {
   e: EntryRef
+  /** a workspace: the band of the file this item starts */
+  band?: StackBand
   /** changes of the entry (a comparison) */
   s?: EntrySummary
   /** a heading before this item (the group it starts) */
@@ -139,6 +159,15 @@ export function cssLength(w: number | string | undefined): string | undefined {
   const s = w?.trim()
   if (!s || s === 'none') return undefined
   return /^\d+(\.\d+)?$/.test(s) ? `${s}px` : s
+}
+
+const FILE_ICON =
+  '<svg class="av-stk-band-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>'
+
+/** a file's band: its icon, name, format, version, entries and status */
+function bandHtml(b: StackBand): string {
+  const st = b.status && b.status !== 'changed' ? `<span class="av-status av-s-${esc(b.status)}">${esc(b.status)}</span>` : ''
+  return `<div class="av-stk-band" data-file="${esc(b.file)}">${FILE_ICON}<span class="av-stk-band-t">${esc(b.title)}</span>${b.was ? `<span class="av-stk-band-was">← ${esc(b.was)}</span>` : ''}<span class="av-stk-band-f"${b.badgeTitle ? ` title="${esc(b.badgeTitle)}"` : ''}>${esc(b.badge)}</span>${b.version ? `<span class="av-stk-band-v">${esc(b.version)}</span>` : ''}<span class="av-stk-band-n">${b.count} ${b.count === 1 ? 'entry' : 'entries'}</span>${st}</div>`
 }
 
 /** px drawn above and below the visible part */
@@ -811,7 +840,7 @@ export class EntryStack {
     const wrap = document.createElement('div')
     wrap.className = 'av-stk-w'
     wrap.dataset.i = String(i)
-    wrap.innerHTML = `${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button><div class="av-stk-b" hidden></div></section>`
+    wrap.innerHTML = `${it.band ? bandHtml(it.band) : ''}${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button><div class="av-stk-b" hidden></div></section>`
     this.els.set(s, wrap)
     return wrap
   }

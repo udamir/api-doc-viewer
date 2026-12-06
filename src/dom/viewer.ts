@@ -5,6 +5,7 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
+import { type ApiFile, type FilePairing, entryKey, parseEntryKey } from '../core/files'
 import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
@@ -51,7 +52,12 @@ export interface ViewerOptions {
   /** a session to draw (shared with other shells: not destroyed with the viewer); else the viewer makes its own */
   session?: Session
   source?: ApiInput
-  compare?: { before: ApiInput; after: ApiInput; labels?: [string, string] }
+  /** several documents (formats may be mixed), one workspace: each file a group in the sidebar, the stack and the overview */
+  files?: ApiFile[]
+  /** two versions of a document, or two sets of files (paired by id, then path, then base name; `pairs` to say otherwise) */
+  compare?:
+    | { before: ApiInput; after: ApiInput; labels?: [string, string] }
+    | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
   /** its own session: conversion, comparison and the lines in a Web Worker (default true) */
   worker?: boolean
   /** layout axis: the outline beside the entries (default true) */
@@ -124,15 +130,28 @@ export interface Viewer {
    * Components connected to it (`createExamples(host, { controller: viewer.controller })`…) work with the viewer.
    */
   readonly controller: Controller
-  /** load a document into the viewer's session (a shared session: every shell on it follows) */
-  setSource(input: ApiInput): Promise<void>
-  setCompare(before: ApiInput, after: ApiInput, labels?: [string, string]): Promise<void>
+  /**
+   * load a document into the viewer's session (a shared session: every shell on it follows); a list of files: several
+   * documents, one workspace
+   */
+  setSource(input: ApiInput | ApiFile[]): Promise<void>
+  /** compare two versions of a document, or two sets of files (`pairs`: how their files are paired, default by name) */
+  setCompare(
+    before: ApiInput | ApiFile[],
+    after: ApiInput | ApiFile[],
+    labels?: [string, string],
+    o?: { pairs?: FilePairing },
+  ): Promise<void>
   /** the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme… (a copy) */
   state(): ViewerState
   /** the document drawn in the mode shown (title, version, format), its modes and change counts; undefined before a load */
   info(): ViewerInfo | undefined
-  /** open an entry (`entry: undefined`: the overview) and / or switch the mode; what is not given stays */
-  navigate(target: { entry?: string; mode?: Mode }): void
+  /**
+   * open an entry (`entry: undefined`: the overview) and / or switch the mode; what is not given stays. A workspace:
+   * `entry` an entry key (`petstore:GET /pets`), or `file` and the entry's id in it; `file` alone opens the file's own
+   * overview (its document entry), or the workspace's overview when its format has none.
+   */
+  navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
   /** one entry at a time, or every entry stacked */
   setPane(pane: Pane): void
@@ -185,7 +204,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     theme: options.theme ?? 'system',
     start: (next) => {
       const r = readHash()
-      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', entry: r.entry }
+      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', entry: routeEntry(r, next) }
     },
   })
 
@@ -215,6 +234,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
             summary: st.mode === 'diff' ? l.summary : undefined,
             label: versionLabel(l, st.mode),
             convertMs: l.convertMs,
+            ...(l.files && l.files.length > 1
+              ? {
+                  mode: st.mode,
+                  files: l.files
+                    .filter((f) => f.state === 'error' || session.outline(st.mode, f.id))
+                    .map((f) => ({ info: f, outline: session.outline(st.mode, f.id), overview: fileOverview(f.id) })),
+                }
+              : {}),
           })
         : ''
     },
@@ -452,7 +479,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     if (st.pane === 'stacked' && st.mode === e.previous.mode && 'entry' in t && t.entry && stackPane.reveal(t.entry)) {
       syncSidebar(sidebar, ctl)
       sidebar.build()
-      emit('navigate', { entry: st.entryId, mode: st.mode })
+      emit('navigate', navEvent())
       changed()
       return
     }
@@ -460,13 +487,51 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   })
   ctl.on('load', (next) => finishLoad(next))
 
+  /** the navigate event: the entry, the mode, a workspace's file */
+  const navEvent = (): ViewerEvents['navigate'] => {
+    const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : undefined
+    return { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}) }
+  }
+
   /** the open entry, when the outline has it */
   const openEntryRef = (): EntryRef | undefined => (st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined)
+
+  /** a workspace's file: its own overview entry in the mode shown (the document entry), when its format has one */
+  function fileOverview(file: string, mode: Mode = st.mode): string | undefined {
+    const o = session.outline(mode, file)
+    if (!o) return undefined
+    for (const id of ['document', 'schema', 'root']) {
+      const e = o.entries.get(entryKey(file, id))
+      if (e && (e.kind === 'document' || id === 'root')) return e.id
+    }
+    return undefined
+  }
+
+  /** the entry a route names: a workspace's file and the entry's id in it (a renamed file's earlier id too) */
+  function routeEntry(r: { entry?: string; file?: string }, info: SessionInfo): string | undefined {
+    const files = info.files
+    if (!files) return r.entry
+    const f = r.file !== undefined ? files.find((x) => x.id === r.file || x.diff?.before?.id === r.file) : undefined
+    if (f) return r.entry !== undefined ? entryKey(f.id, r.entry) : files.length > 1 ? fileOverviewIn(f.id, info) : undefined
+    if (r.entry === undefined) return undefined
+    // no file: the first file that has the entry
+    for (const x of files) {
+      const k = entryKey(x.id, r.entry)
+      if (session.outline(info.diff ? 'diff' : 'after')?.entries.has(k)) return k
+    }
+    return r.entry
+  }
+  const fileOverviewIn = (file: string, info: SessionInfo): string | undefined => {
+    const o = session.outline(info.diff ? 'diff' : 'after', file)
+    const k = entryKey(file, 'document')
+    return o?.entries.has(k) ? k : undefined
+  }
 
   // ---------------------------------------------------------------- state, for a host's bar
   const stateOf = (): ViewerState => ({
     mode: st.mode,
     entry: st.entryId,
+    ...(c.loaded?.files && st.entryId ? { file: openEntryRef()?.file ?? parseEntryKey(st.entryId).file } : {}),
     pane: st.pane,
     layout: st.layout,
     sidebar: st.sidebar,
@@ -517,6 +582,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       labels: [...l.labels],
       modes,
       ...(t ? { counts: Object.fromEntries(DIFF_TYPES.map((d, i) => [d, t[i]!])) as Record<DiffType, number> } : {}),
+      ...(l.files ? { files: l.files } : {}),
     }
   }
 
@@ -657,12 +723,16 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const stats = () => updateStats(c, !!entryPane.view, ctl.stopped)
 
   // ---------------------------------------------------------------- routing
-  function readHash(): { entry?: string; mode?: Mode } {
+  function readHash(): { entry?: string; mode?: Mode; file?: string } {
     return routing === 'hash' ? readRoute(location.hash) : {}
   }
   function writeHash(): void {
     if (routing !== 'hash') return
-    const h = writeRoute(location.hash, { entry: st.entryId, mode: c.loaded?.summary ? st.mode : undefined })
+    const mode = c.loaded?.summary ? st.mode : undefined
+    // a workspace: the file, and the entry's id in it
+    const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
+    const route = k?.file !== undefined ? { entry: k.entry, file: k.file, mode } : { entry: st.entryId, mode }
+    const h = writeRoute(location.hash, route)
     if (h !== location.hash) history.pushState(null, '', h)
   }
   const onPop = () => {
@@ -670,8 +740,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
+    const entry = routeEntry(r, l)
     // through the controller: components attached to it hear the navigation (the address is already the entry's)
-    if (m !== st.mode || r.entry !== st.entryId) ctl.navigate({ entry: r.entry, mode: m })
+    if (m !== st.mode || entry !== st.entryId) ctl.navigate({ entry, mode: m })
   }
   window.addEventListener('popstate', onPop)
 
@@ -687,7 +758,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       stackPane.destroy()
       void openEntry()
     }
-    emit('navigate', { entry: st.entryId, mode: st.mode })
+    emit('navigate', navEvent())
     changed()
   }
 
@@ -696,9 +767,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     if (st.entryId) stackPane.reveal(st.entryId)
   }
 
-  function navigate(t: { entry?: string; mode?: Mode }): void {
+  function navigate(t: { entry?: string; mode?: Mode; file?: string }): void {
     if (!c.loaded) return
-    ctl.navigate(t)
+    if (t.file === undefined) return ctl.navigate(t)
+    // a workspace: a file and the entry's id in it, or the file alone (its own overview)
+    const { file, ...rest } = t
+    ctl.navigate({ ...rest, entry: t.entry !== undefined ? entryKey(file, t.entry) : fileOverview(file, t.mode ?? st.mode) })
   }
 
   // ---------------------------------------------------------------- loading
@@ -763,8 +837,20 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     controller: ctl,
     state: stateOf,
     info: infoOf,
-    setSource: (input) => load('Loading document…', input),
-    setCompare: (before, after, labels = ['before', 'after']) => load('Comparing in a worker…', { before, after, labels }),
+    setSource: (input) =>
+      load(Array.isArray(input) ? 'Loading files…' : 'Loading document…', Array.isArray(input) ? { files: input } : input),
+    setCompare: (before, after, labels = ['before', 'after'], o) =>
+      load(
+        'Comparing in a worker…',
+        Array.isArray(before) || Array.isArray(after)
+          ? {
+              before: Array.isArray(before) ? before : [{ source: before }],
+              after: Array.isArray(after) ? after : [{ source: after }],
+              labels,
+              ...(o?.pairs ? { pairs: o.pairs } : {}),
+            }
+          : { before, after, labels },
+      ),
     navigate,
     setPane(p) {
       if (p === st.pane) return
@@ -863,7 +949,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   setLoading()
   overviewMessage('<div class="av-ov"><div class="av-ov-empty">No document loaded.</div></div>')
   linesScroll.style.display = 'none'
-  if (options.compare) void api.setCompare(options.compare.before, options.compare.after, options.compare.labels)
+  if (options.compare)
+    void api.setCompare(
+      options.compare.before,
+      options.compare.after,
+      options.compare.labels,
+      'pairs' in options.compare ? { pairs: options.compare.pairs } : undefined,
+    )
+  else if (options.files) void api.setSource(options.files)
   else if (options.source) void api.setSource(options.source)
   else if (session.state === 'ready' && session.info)
     queueMicrotask(() => session.info && !c.loaded && ctl.loaded && finishLoad(ctl.loaded))

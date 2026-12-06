@@ -15,12 +15,14 @@ import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import {
   buildTree,
+  buildWorkspaceTree,
   defaultOpen,
   DEFAULT_FILTER,
   filterActive,
   filterNarrows,
   type Filtered,
   filterTree,
+  type FNode,
   flatten,
   foldersOf,
   type Leaf,
@@ -71,9 +73,10 @@ export interface SidebarFilterState extends SidebarFilter {
 export interface SidebarEvents {
   /**
    * an entry was picked (click, Enter, Space); `entry` undefined: the overview row (`ref` is then the
-   * document's own entry when the format has one: OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`)
+   * document's own entry when the format has one: OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`).
+   * A workspace: `entry` an entry key, `file` its file (a file's row picks the file's own entry, its overview).
    */
-  select: { entry: string | undefined; ref: EntryRef | undefined }
+  select: { entry: string | undefined; ref: EntryRef | undefined; file?: string }
   /** the reader changed the search, the grouping or the change filters */
   filter: SidebarFilterState
 }
@@ -119,6 +122,9 @@ const ICON = {
     '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>',
   folderOpen:
     '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 18.5V6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h7.8A1.5 1.5 0 0 1 20 8.7V10"/><path d="M3 18.5l2.6-7.4A1.5 1.5 0 0 1 7 10h14l-2.8 8.9a1.5 1.5 0 0 1-1.4 1.1H4.5A1.5 1.5 0 0 1 3 18.5z"/></svg>',
+  file: '<svg class="av-sb-fi av-sb-file-i" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>',
+  failed:
+    '<svg class="av-sb-err" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>',
 }
 
 const HTML = `<div class="av-sb-head">
@@ -287,6 +293,12 @@ export class SidebarPart implements Sidebar {
     return this.session.outline(this.currentMode)
   }
 
+  /** a workspace of several files: its files (each a folder at the top of the tree) */
+  private files() {
+    const f = this.session.info?.files
+    return f && f.length > 1 ? f : undefined
+  }
+
   private diffUi(): boolean {
     return this.currentMode === 'diff' && !!this.session.info?.summary
   }
@@ -357,7 +369,7 @@ export class SidebarPart implements Sidebar {
       if (!el || !this.vp.contains(el)) return
       this.cur = Number(el.dataset.i)
       this.markCur()
-      this.activate(this.cur)
+      this.activate(this.cur, !!(ev.target as HTMLElement).closest('.av-sb-chev'))
     })
     this.vp.addEventListener('keydown', (ev) => this.onTreeKey(ev))
     // no redraw on focus: a click focuses the tree between mousedown and click, and must find its row in place
@@ -587,17 +599,27 @@ export class SidebarPart implements Sidebar {
   }
 
   /** a row picked: a folder opens or closes, an entry is selected */
-  private activate(i: number) {
+  private activate(i: number, toggle = false) {
     const r = this.rows[i]
     if (!r) return
     if (r.k === 'overview') this.pick(undefined)
-    else if (r.k === 'folder') this.setOpen(r.n.f.id, !r.open)
-    else this.pick(r.l.id)
+    else if (r.k === 'folder') {
+      // a file: its own overview opens (and the file with it); its chevron only opens or closes it
+      const ov = r.n.f.file?.overview
+      if (ov && !toggle) {
+        if (!r.open) this.open.set(r.n.f.id, true)
+        this.pick(ov.id)
+        this.build()
+      } else this.setOpen(r.n.f.id, !r.open)
+    } else this.pick(r.l.id)
   }
 
   private pick(id: string | undefined) {
-    const ref = id === undefined ? this.tree?.overview?.e : this.tree?.all.find((l) => l.id === id)?.e
-    this.emit('select', { entry: id, ref })
+    const ref =
+      id === undefined
+        ? this.tree?.overview?.e
+        : (this.tree?.all.find((l) => l.id === id)?.e ?? this.tree?.roots.find((f) => f.file?.overview?.id === id)?.file?.overview?.e)
+    this.emit('select', { entry: id, ref, ...(ref?.file !== undefined ? { file: ref.file } : {}) })
   }
 
   private setOpen(id: string, open: boolean) {
@@ -642,7 +664,17 @@ export class SidebarPart implements Sidebar {
     const summaries = this.diffUi() ? this.session.info?.summary?.entries : undefined
     const key = [o, this.group, summaries, this.hideSchemas]
     if (!this.tree || key.some((k, i) => k !== this.treeKey[i])) {
-      this.tree = buildTree({ outline: o, summaries, grouping: this.group, hideSchemas: this.hideSchemas })
+      const files = this.files()
+      const mode = this.currentMode
+      this.tree = files
+        ? buildWorkspaceTree({
+            files,
+            outlineOf: (id) => this.session.outline(mode, id),
+            summaries,
+            grouping: this.group,
+            hideSchemas: this.hideSchemas,
+          })
+        : buildTree({ outline: o, summaries, grouping: this.group, hideSchemas: this.hideSchemas })
       this.treeKey = key
       this.filteredKey = ''
     }
@@ -677,7 +709,10 @@ export class SidebarPart implements Sidebar {
     this.moreBtn.hidden = gs.length < 2
     if (this.moreBtn.hidden) this.closeMenu(false)
     else if (!this.menuEl.hidden) this.drawMenu()
-    this.searchEl.placeholder = tree ? `Search ${tree.count.toLocaleString('en-US')} ${tree.noun}` : 'Search'
+    const files = this.files()
+    this.searchEl.placeholder = tree
+      ? `Search ${files ? `${files.length} files · ` : ''}${tree.count.toLocaleString('en-US')} ${tree.noun}`
+      : 'Search'
     if (document.activeElement !== this.searchEl && this.searchEl.value !== this.query) this.searchEl.value = this.query
     this.filterBtn.hidden = !diff
     this.filterBtn.classList.toggle('av-sb-on', diff && filterActive(this.flt))
@@ -749,7 +784,13 @@ export class SidebarPart implements Sidebar {
       this.toReveal = undefined
       const path = reveal !== undefined ? foldersOf(this.filtered, reveal) : undefined
       if (path) for (const id of path) this.open.set(id, true)
-      this.rows = flatten(this.filtered, this.open, defaultOpen(diff, !!this.query.trim()))
+      const files = this.files()
+      // a workspace's documentation: its files open (at most 5 of them), their folders closed
+      const byDefault =
+        files && !diff && !this.query.trim()
+          ? (_n: unknown, depth: number) => depth === 0 && files.length <= 5
+          : defaultOpen(diff, !!this.query.trim())
+      this.rows = flatten(this.filtered, this.open, byDefault)
       // the overview: the tree's first row (not while searching)
       if (!this.query.trim()) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
       if (this.revealOverview && this.rows[0]?.k === 'overview') this.revealRow(0)
@@ -782,6 +823,7 @@ export class SidebarPart implements Sidebar {
     el.setAttribute('role', 'treeitem')
     el.setAttribute('aria-level', String(r.depth + 1))
     if (r.k === 'overview') return this.renderOverviewRow(el, cur)
+    if (r.k === 'folder' && r.n.f.file) return this.renderFileRow(el, r, cur)
     if (r.k === 'folder') {
       const f = r.n.f
       el.className = `av-o-group${r.open ? ' av-sb-open' : ''}${cur ? ' av-sb-cur' : ''}`
@@ -811,6 +853,51 @@ export class SidebarPart implements Sidebar {
     el.innerHTML = `<span class="av-sb-m av-tok-${esc(l.token)}">${esc(l.badge)}</span><span class="av-o-title">${esc(e.title)}</span>${
       this.diffUi() ? markHtml(l, this.flt.severities) : ''
     }`
+  }
+
+  /**
+   * A file of a workspace: chevron, file icon, its name (a renamed file: the earlier name too), its format's badge and
+   * the document's version; in a comparison the most severe change and the number of entries changed, or ADDED /
+   * REMOVED / RENAMED; a file that failed: a mark, the message in its tooltip
+   */
+  private renderFileRow(el: HTMLElement, r: Extract<Row, { k: 'folder' }>, cur: boolean): void {
+    const ff = r.n.f.file!
+    const f = ff.info
+    const sel = !!ff.overview && this.selected === ff.overview.id
+    el.className = `av-o-group av-o-file${r.open ? ' av-sb-open' : ''}${sel ? ' av-o-sel' : ''}${f.state === 'error' ? ' av-o-failed' : ''}${cur ? ' av-sb-cur' : ''}`
+    el.setAttribute('aria-expanded', String(r.open))
+    if (ff.overview) el.setAttribute('aria-selected', String(sel))
+    else el.removeAttribute('aria-selected')
+    el.style.paddingLeft = '6px'
+    el.title =
+      f.state === 'error'
+        ? `${f.title}: ${f.error?.message ?? 'could not be read'}`
+        : [f.title, ff.badgeTitle, r.n.f.title].filter(Boolean).join('\n')
+    const v = f.version
+    const version =
+      typeof v === 'string'
+        ? v
+        : v
+          ? v.before && v.after && v.before !== v.after
+            ? `${v.before} → ${v.after}`
+            : (v.after ?? v.before ?? '')
+          : ''
+    const was =
+      f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
+        ? `<span class="av-sb-was">← ${esc(f.diff.before.title)}</span>`
+        : ''
+    let mark = ''
+    if (f.state === 'error') mark = ICON.failed
+    else if (this.diffUi() && f.diff) {
+      const st = f.diff.status
+      if (st === 'added' || st === 'removed' || st === 'renamed')
+        mark = `<span class="av-sb-st av-sb-${st === 'renamed' ? 'renamed' : st}">${st === 'renamed' ? 'Renamed' : STATUS_LABEL[st]}</span>`
+      else if (r.n.changed && r.n.top) {
+        const n = countChanged(r.n)
+        mark = `<span class="av-dot av-sb-fdot av-t-${r.n.top}" title="${DIFF_LABEL[r.n.top]}"></span><span class="av-sb-fn">${n}</span>`
+      }
+    }
+    el.innerHTML = `${ICON.chevron}${ICON.file}<span class="av-sb-name">${esc(f.title)}${was}</span><span class="av-sb-fb" title="${esc(ff.badgeTitle)}">${esc(ff.badge)}</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
   }
 
   /**
@@ -952,6 +1039,17 @@ export class SidebarPart implements Sidebar {
       delete this.standalone.dataset.theme
     }
   }
+}
+
+/** the entries changed under a folder (each entry once) */
+function countChanged(n: FNode): number {
+  const seen = new Set<string>()
+  const walk = (x: FNode) => {
+    for (const l of x.leaves) if (l.status !== 'unchanged') seen.add(l.id)
+    for (const c of x.folders) walk(c)
+  }
+  walk(n)
+  return seen.size
 }
 
 /** a list with `v` in or out, in the order of `order` */

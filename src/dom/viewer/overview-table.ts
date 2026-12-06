@@ -37,6 +37,10 @@ const CHEVRON =
 const FOLDER =
   '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'
 
+/** a workspace's file (its group row) */
+const FILE =
+  '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>'
+
 let uid = 0
 
 /** the column headers: their sort column (none: not sortable), label and class */
@@ -258,7 +262,11 @@ export class OverviewTable {
     const t = ev.target as HTMLElement
     this.cur = i
     this.markCur()
-    if (r.k === 'cols') {
+    if (r.k === 'head') {
+      // a workspace's files table: a file opens its own overview
+      const f = t.closest<HTMLElement>('[data-entry]')
+      if (f) this.h.open(f.dataset.entry!)
+    } else if (r.k === 'cols') {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
     } else if (r.k === 'entry') {
@@ -386,7 +394,7 @@ export class OverviewTable {
           this.diff && n.top
             ? `<span class="av-dot av-t-${n.top}" title="Most severe change: ${DIFF_LABEL[n.top].toLowerCase()}"></span>`
             : ''
-        el.innerHTML = `<div ${span} class="av-ovt-gc">${FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${n.total}</span>${dot}</div>`
+        el.innerHTML = `<div ${span} class="av-ovt-gc">${n.f.file ? FILE : FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${n.total}</span>${dot}</div>`
         return
       }
       case 'entry':
