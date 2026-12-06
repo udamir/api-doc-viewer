@@ -18,7 +18,8 @@ It shows the documentation of one version, or the changes between two — side b
 - Documentation and changes: every change classified and marked on the words that changed, with next / previous change navigation.
 - Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples with each section, behind a tab or in a column.
 - Examples in JSON or YAML, generated from the schema where the document has none; in a comparison, what changed inside each example.
-- An overview of every document and a navigation sidebar with search and change filters.
+- An overview of every document and a navigation sidebar with change filters and a search through every entry's names, types, descriptions, values and examples.
+- Several documents in one viewer, formats mixed, `$ref`s between them resolved; two sets of files compared file by file.
 - Large documents: a Web Worker, lines drawn on demand, the viewer's own scrolling with a preview scrollbar.
 - Embeddable: the full viewer, an embed of one operation, schema or field by JSON pointer, or the `<api-viewer>` custom element.
 - Your own shell: the sidebar, the changes bar, an entry's lines and the examples as components on one controller, placed where your layout wants them.
