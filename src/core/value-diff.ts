@@ -39,7 +39,7 @@ export interface ValueDiffOptions {
   maxNodes?: number
   /** n × m cells of one LCS (an array's items, a text's lines, a string's words); over it, matched by position (default 250 000) */
   maxLcsCells?: number
-  /** rows of the result; over it, `skip: too-large` (default 10 000) */
+  /** rows of the result; over it, `skip: too-large` (default 30 000) */
   maxRows?: number
   /** a string longer than this (chars, either side) gets word marks when replaced (default 40) */
   wordsFrom?: number
@@ -50,7 +50,7 @@ const DEFAULTS: Required<ValueDiffOptions> = {
   maxText: 262_144,
   maxNodes: 20_000,
   maxLcsCells: 250_000,
-  maxRows: 10_000,
+  maxRows: 30_000,
   wordsFrom: 40,
 }
 

@@ -324,10 +324,10 @@ export function textDiffRows(
   let pairs = lcs(lb, la, o.budget)
   let approximate = false
   if (!pairs) {
+    // over the budget: lines matched where they are equal at the same position (an edit in place stays one line)
     approximate = true
     pairs = []
-    let s = 0
-    while (s < lb.length && s < la.length && lb[s] === la[s]) pairs.push([s, s++])
+    for (let i = 0; i < lb.length && i < la.length; i++) if (lb[i] === la[i]) pairs.push([i, i])
   }
   const rows: JsonDiffRow[] = []
   const changes: DataChange[] = []

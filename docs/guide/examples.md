@@ -79,7 +79,7 @@ A comparison shows what changed inside an example, not only that it changed:
   previous / next change are the same whatever the option. With `'block'` and `'tab'`, previous / next stops at a
   section whose examples changed.
 - **In the worker.** A value diff is computed when its example is drawn, in the session's worker (`session.valueDiffs`;
-  a lines view without a session compares on the page), and kept. Over 256 KB of text, 20,000 values or 10,000 rows per
+  a lines view without a session compares on the page), and kept. Over 256 KB of text, 20,000 values or 30,000 rows per
   example it is not computed (the two values are shown whole, *not compared: too large*); a list too long to match by
   equality is matched by position (*matched by position*).
 
