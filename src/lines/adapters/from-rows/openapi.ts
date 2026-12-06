@@ -644,10 +644,10 @@ export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
 /** example, named examples (3.2 dataValue / serializedValue, externalValue) of a media type or a parameter */
 /**
  * The examples of a body: the single `example`, then every named example (its title, description, value and how it is
- * sent); objects as one-line JSON that Show pretty indents. A body that documents none gets one generated from its
+ * sent); objects as one-line JSON (their place pretty-prints them). A body that documents none gets one generated from its
  * schema (in a comparison, from each side's schema: see `generatedLine`), unless `generate` is false: a body with several media types where
  * another one has an example of the document (that one is the body's example; no generated one beside it). Every
- * line is an example line, so the viewer can move them out.
+ * line is an example line: the viewer reads them out of the lines into their own place.
  */
 export function exampleLines(
   c: Ctx,
@@ -832,7 +832,7 @@ export function documentsExample(c: Ctx, base: Pointer, side: Side = 'after'): b
   return isObject(named) && keysOf(named).length > 0
 }
 
-/** mark lines as example lines (the viewer can show them inline or in a side panel) */
+/** mark lines as example lines (read out of the lines: the viewer shows them in their own place) */
 export function examples(lines: Line[]): Line[] {
   for (const l of lines) l.example = true
   return lines

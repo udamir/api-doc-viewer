@@ -9,7 +9,6 @@ import { chunkBuffers, StructureBuilder, type StoreChunk, type Variant } from '.
 export const variantOf = (view: ViewMode, o: LayoutOptions): Variant => ({
   docs: view === 'docs',
   annotations: o.annotations !== false,
-  examples: o.examples !== false,
   optionsList: !!o.optionsList,
 })
 
@@ -71,7 +70,7 @@ export function keyMap(lines: Line[], o: LayoutOptions): (k: string) => string {
   }
   const prod: number[] = []
   lines.forEach((l, i) => {
-    if (o.annotations === false ? l.example || (l.kind === 'line' && isAnnotation(l)) : o.examples === false && l.example) return
+    if (l.example || (o.annotations === false && l.kind === 'line' && isAnnotation(l))) return
     prod.push(i)
   })
   return (k) => k.replace(/^((?:ch|rs):)?L(\d+)/, (_m, pre: string | undefined, n: string) => (pre ?? '') + 'L' + prod[Number(n)])

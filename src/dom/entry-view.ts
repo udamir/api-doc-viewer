@@ -15,18 +15,19 @@ import type { StackOptions } from './stack'
 import { EntryPane, type EntryPaneHooks, type EntryPaneHost } from './viewer/entry-pane'
 
 /**
- * where an entry view puts examples: as the viewer style says, in the lines, beside or after each section ('block'),
- * behind a tab on each section ('tab'), in its own panel ('sidebar'; 'panel' is its earlier name), or out of the lines
+ * where an entry view puts examples: as the viewer style says, beside or after each section ('block'), behind a tab
+ * on each section ('tab'), in its own panel ('sidebar'; 'panel' is its earlier name), or with no place of its own (a
+ * host shows them). An earlier 'inline' (in the lines, no longer offered) is read as 'block'.
  */
-export type EntryViewExamples = 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
+export type EntryViewExamples = 'style' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
 
 export interface EntryViewOptions {
   controller: Controller
   /** the scrollbar beside the lines (as `LinesViewOptions.scroll`; default: the viewer style's, else 'preview') */
   scroll?: ScrollOption
   /**
-   * examples: 'style' (default) as the page-wide viewer style says, 'inline' in the lines, 'block' beside or after
-   * each section, 'tab' behind a Schema | Example tab on each section, 'sidebar' in the view's own panel beside them,
+   * examples: 'style' (default) as the page-wide viewer style says (else 'block'), 'block' beside or after each
+   * section, 'tab' behind a Schema | Example tab on each section, 'sidebar' in the view's own panel beside them,
    * 'external' out of the lines with no panel (a host's examples block shows them: `createExamples(host, { controller })`)
    */
   examples?: EntryViewExamples
@@ -180,7 +181,7 @@ export class EntryViewPart implements LinesTarget {
     this.update(this.minimap())
   }
 
-  /** examples: as the style says (undefined), in the lines, in a panel, or out of them */
+  /** examples: as the style says (undefined), in blocks, behind tabs, in a panel, or with no place of their own */
   setExamples(examples: EntryViewExamples | undefined): void {
     this.examples = examples
     this.update({ examples: examples ?? 'style' })

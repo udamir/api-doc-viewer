@@ -15,18 +15,13 @@ export interface ViewerStyle {
   /** show descriptions, examples, docs and extensions; rules always show */
   annotations: boolean
   /**
-   * examples of bodies, responses and messages, in documentation and comparisons: in the lines ('inline'), beside or
-   * after each section ('block'), behind a Schema | Example tab on each section ('tab'), or in a sidebar beside the
-   * lines ('sidebar'; 'panel', its earlier name, is deprecated and read as it). Unset (the default): each component's own default
-   * (the viewer 'sidebar', the embed 'block', a lines view and a stack 'inline').
+   * examples of bodies, responses and messages, in documentation and comparisons: beside or after each section
+   * ('block'), behind a Schema | Example tab on each section ('tab'), or in a sidebar beside the lines ('sidebar';
+   * 'panel', its earlier name, is deprecated and read as it). Unset (the default): each component's own default (the
+   * viewer 'sidebar', the embed, a lines view and a stack 'block'). An earlier 'inline' (examples in the lines, no
+   * longer offered) is read as 'block'.
    */
-  examples?: 'inline' | 'block' | 'tab' | 'sidebar'
-  /**
-   * examples drawn in the lines (bodies, responses, messages, parameter and schema examples; `examples: 'inline'` and a
-   * comparison's examples) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse
-   * (default false: one line). The examples panel and columns always draw their values pretty-printed.
-   */
-  examplesExpanded: boolean
+  examples?: ExamplesPlace
   /**
    * the scrollbar of every pane of lines that does not set its own `scroll`: 'preview' a miniature of the lines,
    * 'standard' a thin bar with ticks for the changes and problems; unset (the default): each component's own default
@@ -70,7 +65,6 @@ export const DEFAULT_STYLE: ViewerStyle = {
   chevron: 'triangle',
   options: 'segments',
   annotations: true,
-  examplesExpanded: false,
 }
 
 /** how examples show a JSON value: always JSON, always YAML, or a toggle that starts on JSON / on YAML */
@@ -105,6 +99,18 @@ function stored(): string | null | undefined {
   }
 }
 
+/** where examples go, out of the lines: beside or after each section, behind a tab on each section, in a sidebar */
+export type ExamplesPlace = 'block' | 'tab' | 'sidebar'
+
+/**
+ * An examples place as written (an option, an attribute, a stored style): 'panel' (the earlier name of 'sidebar') is
+ * 'sidebar', 'inline' (examples in the lines, no longer offered) is 'block'; anything else undefined
+ */
+export function examplesPlaceOf(x: unknown): ExamplesPlace | undefined {
+  if (x === 'block' || x === 'tab' || x === 'sidebar') return x
+  return x === 'panel' ? 'sidebar' : x === 'inline' ? 'block' : undefined
+}
+
 export function readStyle(): ViewerStyle {
   try {
     const g = JSON.parse(stored() || '{}') || {}
@@ -122,12 +128,7 @@ export function readStyle(): ViewerStyle {
             ? 'dropdown'
             : 'segments',
       annotations: typeof g.annotations === 'boolean' ? g.annotations : DEFAULT_STYLE.annotations,
-      ...(g.examples === 'inline' || g.examples === 'block' || g.examples === 'tab' || g.examples === 'sidebar'
-        ? { examples: g.examples }
-        : g.examples === 'panel'
-          ? { examples: 'sidebar' as const }
-          : {}),
-      examplesExpanded: typeof g.examplesExpanded === 'boolean' ? g.examplesExpanded : DEFAULT_STYLE.examplesExpanded,
+      ...(examplesPlaceOf(g.examples) ? { examples: examplesPlaceOf(g.examples) } : {}),
       ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
       ...(zoomOf(g.scrollZoom) !== undefined ? { scrollZoom: zoomOf(g.scrollZoom) } : {}),
       ...(widthOf(g.scrollWidth) !== undefined ? { scrollWidth: widthOf(g.scrollWidth) } : {}),

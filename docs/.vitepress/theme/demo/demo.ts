@@ -4,8 +4,8 @@
 // setting is in its Style popup. Built on the package's public API only.
 //
 // URL parameters (the perf and scroll harnesses in test/perf/ use them): ?pane=stacked draws every entry stacked;
-// ?sidebar=0 hides the outline; ?examples=inline|block|tab|sidebar puts examples in the lines, with each
-// section, behind a tab or in a column ('panel', the earlier name of 'sidebar', is read as it); ?hideSchemas=1 lists
+// ?sidebar=0 hides the outline; ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a
+// column ('panel', the earlier name of 'sidebar', is read as it); ?hideSchemas=1 lists
 // only what a client calls; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced);
 // ?scroll=standard|preview the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar);
 // ?stackMaxWidth=960 centres the stacks within a width (px or a CSS length); ?embed=<pointer> opens the embedded shell
@@ -105,7 +105,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // one session for the viewer and the embed: one worker, the document parsed once
   const session = createSession(undefined, { worker: q.get('worker') !== '0' })
   const examplesAt = (v: string | null): ExamplesAt =>
-    v === 'panel' ? 'sidebar' : v === 'inline' || v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
+    v === 'panel' ? 'sidebar' : v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
   const scroll = q.get('scroll')
   const stackMaxWidth = q.get('stackMaxWidth')
   // the viewer's settings from the URL (afterwards the viewer keeps them; made again, it starts from them)

@@ -243,7 +243,7 @@ describe('preview geometry', () => {
 
 describe('preview rows from the projection', () => {
   const proj = (view: 'side-by-side' | 'inline' | 'docs') => {
-    const st = localSource(parseLines(CHANGES)).stream({ docs: view === 'docs', annotations: true, examples: true, optionsList: false })
+    const st = localSource(parseLines(CHANGES)).stream({ docs: view === 'docs', annotations: true, optionsList: false })
     const p = new Projection(st.store, { view, chevron: 'triangle', cycles: false, unchanged: true, problemSummary: true })
     p.refresh()
     return p

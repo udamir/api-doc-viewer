@@ -31,10 +31,12 @@ describe('readStyle', () => {
     expect(readStyle()).toEqual(DEFAULT_STYLE)
   })
 
-  it("examples 'panel' (the earlier name) is read as 'sidebar'; an unknown value is unset", () => {
+  it("examples 'panel' (the earlier name) is read as 'sidebar', an earlier 'inline' as 'block'; an unknown value is unset", () => {
     stored({ examples: 'panel' })
     expect(readStyle().examples).toBe('sidebar')
-    for (const v of ['inline', 'block', 'tab', 'sidebar'] as const) {
+    stored({ examples: 'inline' })
+    expect(readStyle().examples).toBe('block')
+    for (const v of ['block', 'tab', 'sidebar'] as const) {
       stored({ examples: v })
       expect(readStyle().examples).toBe(v)
     }
@@ -51,11 +53,18 @@ describe('readStyle', () => {
   })
 
   it('values of the wrong type or unknown fall back to the defaults, one by one', () => {
-    stored({ blocks: 'boxes', chevron: 'arrow', annotations: 'yes', examplesExpanded: 1, scroll: 'mini', blocksOk: true })
+    stored({ blocks: 'boxes', chevron: 'arrow', annotations: 'yes', scroll: 'mini', blocksOk: true })
     const s = readStyle()
-    expect(s).toMatchObject({ blocks: DEFAULT_STYLE.blocks, chevron: DEFAULT_STYLE.chevron, annotations: true, examplesExpanded: false })
+    expect(s).toMatchObject({ blocks: DEFAULT_STYLE.blocks, chevron: DEFAULT_STYLE.chevron, annotations: true })
     expect(s).not.toHaveProperty('scroll')
     expect(s).not.toHaveProperty('blocksOk')
+  })
+
+  it('an earlier examplesExpanded (examples in the lines are always pretty now) is ignored', () => {
+    stored({ examplesExpanded: true, blocks: 'frame' })
+    const s = readStyle()
+    expect(s).not.toHaveProperty('examplesExpanded')
+    expect(s.blocks).toBe('frame')
   })
 
   it('the sizes are held within their bounds when read, whatever was stored', () => {

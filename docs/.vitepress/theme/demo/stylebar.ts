@@ -46,7 +46,6 @@ const CHOICES: [ChoiceKey, string, Seg[]][] = [
     'examples',
     'Examples',
     [
-      ['inline', 'Inline'],
       ['block', 'Block'],
       ['tab', 'Tab'],
       ['sidebar', 'Sidebar'],

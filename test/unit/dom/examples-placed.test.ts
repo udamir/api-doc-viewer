@@ -44,7 +44,7 @@ const settle = async () => {
 
 describe('the projection: parts replaced by their example', () => {
   it('a replaced part keeps its line and hides its lines; it still opens and closes (its chevron)', () => {
-    const { view } = make({ examples: 'inline' })
+    const { view } = make({ examples: 'block' })
     const p = proj(view)
     const body = p.itemOf('L6')
     const before = p.count
@@ -349,7 +349,7 @@ describe("the chosen response's name under the Responses band", () => {
   const band = (h: HTMLElement) => sub(h).previousElementSibling as HTMLElement
 
   it('only the example changed (out of the lines): the band keeps its mark, "OK" has none', async () => {
-    for (const examples of ['sidebar', 'block', 'tab', 'inline'] as const) {
+    for (const examples of ['sidebar', 'block', 'tab'] as const) {
       const { h } = make({ view: 'side-by-side', examples })
       await settle()
       expect(sub(h).textContent).toContain('OK')
@@ -371,7 +371,7 @@ R+_ 201 Created
 +_0 z:▾ | t:Body | c:application/json
 +_1 n:id | t:integer`
     const h = host()
-    const view = new LinesView(h, parseLines(dsl), { view: 'inline', examples: 'inline' } as LinesViewOptions)
+    const view = new LinesView(h, parseLines(dsl), { view: 'inline', examples: 'block' } as LinesViewOptions)
     await settle()
     expect(sub(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('')
     expect(band(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('Changed · breaking')

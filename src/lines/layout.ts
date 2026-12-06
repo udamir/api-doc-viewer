@@ -5,7 +5,6 @@
  * scripts' sanity check.
  */
 import { replaceRange } from '../core/array'
-import { type ExampleLines, exampleRow } from './example-block'
 import { STATUS_RE } from './status'
 import {
   BADGE_LABELS,
@@ -71,8 +70,6 @@ export interface LayoutOptions {
   chevron?: 'triangle' | 'chevron' | 'round'
   /** options of a choice: one at a time behind a switch (default), or every option listed under its caption */
   optionsList?: boolean
-  /** example lines (bodies, responses, messages) in the lines (default true); false when a panel shows them */
-  examples?: boolean
   /** the entry's error and warning counts on its title line (default true); false when a header shows them */
   problemSummary?: boolean
 }
@@ -530,7 +527,6 @@ function structureKey(lines: Line[], view: ViewMode, state: LayoutState, opts: L
   return [
     view,
     opts.annotations,
-    opts.examples,
     opts.optionsList,
     opts.unchanged,
     opts.problemSummary,
@@ -556,12 +552,9 @@ export function layout(lines: Line[], view: ViewMode, state: LayoutState = empty
   return project(st, view, state, opts)
 }
 
+/** example lines (bodies, responses, messages) are never drawn in the lines: their own place shows them */
 const shownLinesOf = (lines: Line[], opts: LayoutOptions): Line[] =>
-  opts.annotations === false
-    ? lines.filter((l) => !l.example && !(l.kind === 'line' && isAnnotation(l)))
-    : opts.examples === false
-      ? lines.filter((l) => !l.example)
-      : lines
+  opts.annotations === false ? lines.filter((l) => !l.example && !(l.kind === 'line' && isAnnotation(l))) : lines.filter((l) => !l.example)
 
 function structure(lines: Line[], view: ViewMode, state: LayoutState, opts: LayoutOptions): Structure {
   let items: Item[] = lines.map((line, i) => ({
@@ -807,26 +800,9 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
       cells,
       parent: isParent[i]!,
       ...(cyc ? { cycle: cyc } : {}),
-      ...(x.line.example ? { example: true } : {}),
       ...((n === 0 && x.depth === 0 && x.role === 'field' && isParent[i]) || x.line.entity ? { root: true } : {}),
     }
   })
-  // a comparison: each example line's place in its example block (one block per section, each example's status)
-  if (view !== 'docs' && views.some((v) => v.example)) {
-    const L: ExampleLines = {
-      count: views.length,
-      isExample: (k) => !!views[k]!.example,
-      isHead: (k) => {
-        const t = out[k]!.x.tokens[0]
-        return t?.kind === 'detailLabel' && t.text === 'Example'
-      },
-      depth: (k) => views[k]!.depth,
-      action: (k) => views[k]!.change.action,
-    }
-    views.forEach((v, k) => {
-      if (v.example) v.ex = exampleRow(L, k)
-    })
-  }
   // frame edges from the lines actually shown; a fold that holds all of a block's fields sits inside its frame
   const cellsCount = views[0]?.cells.length ?? 1
   for (let c = 0; c < cellsCount; c++) {

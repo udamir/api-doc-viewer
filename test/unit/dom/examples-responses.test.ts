@@ -98,7 +98,7 @@ describe("a view's examples sidebar", () => {
 
   it('a switch: the sidebar shows the response the lines show, with no selector of its own', async () => {
     const h = host()
-    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { examples: 'inline', options: 'segments' } })
+    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { options: 'segments' } })
     await frames()
     expect(sideTitles(h)).toEqual(['Request', '200 OK'])
     expect(sideSelector(h)).toEqual([])
@@ -117,7 +117,7 @@ describe("a view's examples sidebar", () => {
 
   it('listed responses: the sidebar has its own selector; the lines do not change', async () => {
     const h = host()
-    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { examples: 'inline', options: 'list' } })
+    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { options: 'list' } })
     await frames()
     expect(view.responses()!.list).toBe(true)
     expect(sideSelector(h)).toEqual(['200*', '404'])

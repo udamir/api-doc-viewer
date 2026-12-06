@@ -13,9 +13,7 @@
 ### Breaking changes
 
 - **`'panel'` is now `'sidebar'`.** Replace `examples: 'panel'` with `examples: 'sidebar'` in options, in the `<api-viewer examples="…">` attribute and in `writeStyle`. The old value still works at runtime but is deprecated, and TypeScript no longer accepts it in `writeStyle`.
-- **The viewer shows examples in a sidebar by default**, in documentation and in comparisons; the embed shows them beside each section. In 0.1.0 both showed them in the lines. To keep the old behaviour, pass `examples: 'inline'` (or `examples="inline"` on the element). `DEFAULT_STYLE` no longer sets `examples`.
-- **Comparisons move examples out of the lines** for every `examples` value except `'inline'`. In 0.1.0 a comparison always kept them in the lines.
-- **Examples in the lines start collapsed to one line**, with a Show pretty action. To start them pretty-printed, set `examplesExpanded: true` with `writeStyle`.
+- **Examples are no longer shown in the lines.** The examples of bodies, responses and messages now always have a place of their own: the viewer shows them in a sidebar by default, in documentation and in comparisons; the embed, a lines view and a stack show them beside or after each section. In 0.1.0 they were in the lines by default. Choose the place with `examples`: `'block'`, `'tab'` or `'sidebar'`. TypeScript no longer accepts `'inline'`; at runtime `'inline'` (an option, `examples="inline"` on the element, a stored style) is read as `'block'`. `DEFAULT_STYLE` no longer sets `examples`. The CSS custom properties `--ex-bg`, `--ex-edge` and `--ex-border`, which styled examples in the lines, are gone.
 - **Change-type filters now filter the lines too.** `filters`, `setFilters` and the sidebar's change filter also hide the filtered changes in the open entry and skip them in previous / next change. Clear the filters to see every change.
 - **The changes bar replaces the change counts in the entry header.** The counts and the "N changes in this entry" list under an entry's title are gone. Pass `changesBar: false` (or `changes-bar="false"`) if you do not want the bar.
 - **The sidebar no longer shows the document's version.**
@@ -41,12 +39,15 @@ Examples
 - New places for examples with the `examples` option: `'block'` puts each example in a column beside its request or response (or after it on narrow screens), `'tab'` adds a Schema | Example tab, and `'sidebar'` now works in comparisons too.
 - In a comparison, each example shows what changed in its value: old and new values on one row inline, or before | after side by side, with moved array items and changed words marked. XML, YAML and text examples are compared line by line. Examples are matched across versions even when renamed. This does not change any counts or filters. Hosts can compute the same diff with `diffExampleValues`.
 - `exampleFormat` shows JSON examples as JSON, as YAML, or with a JSON | YAML toggle that starts on either (`'json'`, `'yaml'`, `'json-yaml'`, `'yaml-json'`). Available on every component, as the `example-format` attribute and in `writeStyle`. Copy copies the format shown, and the reader's choice is remembered on the page.
+- The examples sidebar, the example block and column, and `createExamples` have one JSON | YAML toggle for all their examples, on the Examples heading.
+- In a comparison, a block, a tab or a column also shows the examples made from the schema when a request or response has no example of its own, as documentation does.
 - Several named examples of one request or response show as a picker in the example's title, with a "+N more" list when they do not fit.
 - Example areas can be resized by dragging their edge or with the arrow keys, and the sizes are remembered on the page: the column beside a section, the example block, the Example tab and the examples sidebar.
 - The examples sidebar and `createExamples` follow the response shown in the lines. New methods for hosts: `ExamplesBlock.setResponse()`, `setPicker()` and `response`, and `LinesView.responses()`, `pickResponse()` and `onResponses()`.
 
 Preview scrollbar
 
+- The preview draws the lines in greys and only the changes in colour, so changes stand out.
 - The preview can zoom: by default it fills the bar for short entries and fits long ones whole, still marking every change. Choose a fixed scale with `zoom` (`2` looks like the VS Code minimap) or `'fit'`, set `width`, or zoom on the bar with its buttons, Ctrl + wheel or the `+` `−` `0` keys (`zoomControls: false` hides them). Also available as the `scroll-zoom`, `scroll-width` and `scroll-zoom-controls` attributes.
 
 Look

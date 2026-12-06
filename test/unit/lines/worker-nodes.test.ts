@@ -40,7 +40,7 @@ async function resolve(h: Handler, pointer: string, doc: 'after' | 'merged' | 'b
 async function lineCount(h: Handler, entry: string, doc: 'after' | 'merged' = 'after'): Promise<number> {
   const done = await req(
     h,
-    { type: 'lines', doc, entry, opened: [], variant: { docs: doc !== 'merged', annotations: true, examples: true, optionsList: false } },
+    { type: 'lines', doc, entry, opened: [], variant: { docs: doc !== 'merged', annotations: true, optionsList: false } },
     () => undefined,
   )
   if (done.type !== 'linesDone') throw new Error(done.type === 'error' ? done.message : done.type)
@@ -164,14 +164,14 @@ describe('handlers keep their documents apart', () => {
       doc: 'after',
       entry: 'GET /pets',
       opened: [],
-      variant: { docs: true, annotations: true, examples: true, optionsList: false },
+      variant: { docs: true, annotations: true, optionsList: false },
     })
     const lb = await req(b, {
       type: 'lines',
       doc: 'after',
       entry: 'GET /pets',
       opened: [],
-      variant: { docs: true, annotations: true, examples: true, optionsList: false },
+      variant: { docs: true, annotations: true, optionsList: false },
     })
     expect(la.type).toBe('linesDone')
     expect(lb.type).toBe('error')

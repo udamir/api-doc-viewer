@@ -852,7 +852,7 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
     }
   }
   // examples: a scalar one on one line; one with object headers or payload as an Example line, then Headers / Payload
-  // as JSON (one line, Show pretty indents it)
+  // as one-line JSON (their place pretty-prints them)
   const exAt = out.length
   const ex = (sd: Side) => (Array.isArray(m(sd).examples) ? m(sd).examples : []) as any[]
   const nEx = Math.max(ex('before').length, ex('after').length)

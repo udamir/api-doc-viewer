@@ -112,7 +112,7 @@ describe('examples columns in a stack', () => {
     expect(col(h, 'op1')).toBeNull()
     expect(h.querySelector('.av-stk-w[data-i="1"]')!.classList.contains('av-stk-x')).toBe(false)
     // documentation: the examples are out of the lines
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('{"in":0}')
+    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('"in": 0')
     stack.close('op0')
     await frames()
     expect(col(h, 'op0')).toBeNull()
@@ -255,20 +255,22 @@ describe('examples columns in a stack', () => {
       const { h, stack } = make({ lines: () => ({ view, examples: 'sidebar' }) })
       await frames(6)
       expect(col(h, 'op0')).toBeTruthy()
-      expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex || v.example).length).toBe(0)
+      expect(
+        viewOf(stack, 'op0').lineViews.some((v) => v.cells.some((c) => c.tokens.some((t) => String(t.text ?? '').includes('"in"')))),
+      ).toBe(false)
       stack.destroy()
     }
   })
 
-  it('a comparison with examples in the lines (inline): no column, one block per section', async () => {
-    const { h, stack } = make({ lines: () => ({ view: 'side-by-side', examples: 'inline' }) })
+  it("a comparison with examples 'block': no column, a block after each section", async () => {
+    const { h, stack } = make({ lines: () => ({ view: 'side-by-side', examples: 'block' }) })
     await frames(6)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
-    expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex).length).toBe(2)
+    expect((viewOf(stack, 'op0') as unknown as { exPlace?: string }).exPlace).toBe('block')
     stack.destroy()
   })
 
-  it('narrower than the minimum: the examples go back into the lines', async () => {
+  it("narrower than the minimum: the examples are the lines' blocks", async () => {
     const { h, stack } = make()
     await frames(6)
     expect(col(h, 'op0')).toBeTruthy()
@@ -276,15 +278,15 @@ describe('examples columns in a stack', () => {
     await frames(4)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
     expect(h.querySelector('.av-stk-x')).toBeNull()
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).toContain('{"in":0}')
+    expect((viewOf(stack, 'op0') as unknown as { exPlace?: string }).exPlace).toBe('block')
     ;(stack as unknown as { resized(w: number): void }).resized(1000)
     await frames(4)
     expect(col(h, 'op0')).toBeTruthy()
     stack.destroy()
   })
 
-  it('examples inline or as the default style: no column', async () => {
-    const { h, stack } = make({ lines: () => ({ view: 'docs', examples: 'inline' }) })
+  it("examples 'block' (or an earlier 'inline'): no column", async () => {
+    const { h, stack } = make({ lines: () => ({ view: 'docs', examples: 'inline' as never }) })
     await frames(6)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
     stack.destroy()

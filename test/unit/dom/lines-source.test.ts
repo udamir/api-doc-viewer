@@ -27,7 +27,7 @@ const same = (a: string | undefined, b: string, what: string) => {
 const reference = (lines: Parameters<typeof layout>[0], view: ViewMode, state = emptyState()) => {
   const ctx: RenderContext = { view, style, more: new Set() }
   const t = document.createElement('div')
-  t.innerHTML = Pane(layout(lines, view, state, { annotations: true, chevron: style.chevron, examples: true }), ctx)
+  t.innerHTML = Pane(layout(lines, view, state, { annotations: true, chevron: style.chevron }), ctx)
   document.body.append(t)
   fitSwitches(t)
   t.remove()

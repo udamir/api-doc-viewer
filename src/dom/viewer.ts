@@ -1,8 +1,8 @@
 /**
  * The main shell: sidebar, entry pane (one entry, or every entry stacked),
  * an examples column, hash routing; fed by a session (its own, or one shared with other shells). Layouts
- * are combinable axes: sidebar on / off × single / stacked × examples inline / panel. It has no toolbar and no status
- * bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
+ * are combinable axes: sidebar on / off × single / stacked × examples block / tab / sidebar. It has no toolbar and
+ * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
 import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
@@ -70,7 +70,10 @@ export interface ViewerOptions {
    * ('960px', '70rem'); default the pane's whole width. The stacked pane and a document's stack. `setStackMaxWidth`.
    */
   stackMaxWidth?: number | string
-  /** layout axis: examples as the viewer style says (default), in the lines, or in a column beside them */
+  /**
+   * layout axis: examples as the viewer style says (default), beside or after each section, behind a tab, or in a
+   * column beside the entry
+   */
   examples?: ExamplesAt
   /**
    * how examples show a JSON value: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML
@@ -137,7 +140,7 @@ export interface Viewer {
   setSidebar(on: boolean): void
   /** the sidebar's width in px (180 to 640); not kept as the reader's width */
   setSidebarWidth(width: number): void
-  /** examples as the viewer style says, in the lines, or in a column */
+  /** examples as the viewer style says, beside or after each section, behind a tab, or in a column */
   setExamples(examples: ExamplesAt): void
   /** the widest a stack's content is, centred (px or a CSS length; undefined: the whole width) */
   setStackMaxWidth(width: number | string | undefined): void

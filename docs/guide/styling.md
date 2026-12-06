@@ -24,8 +24,7 @@ const off = onStyle(() => console.log(readStyle()))
 | `chevron` | `'triangle'`, `'chevron'`, `'round'` | `'triangle'` |
 | `options` | choices as `'segments'`, a `'dropdown'` or an inline `'list'` | `'segments'` |
 | `annotations` | show descriptions, examples, docs and extensions (rules always show) | `true` |
-| `examples` | where examples go, in documentation and in a comparison: `'inline'` (in the lines), `'block'` (beside or after each section), `'tab'` (a Schema \| Example tab on each section), `'sidebar'` (beside the lines; `'panel'`, its earlier name, is read as it). See [Examples](/guide/examples) | unset: each component's own (the viewer `'sidebar'`, the embed `'block'`, a lines view and a stack `'inline'`) |
-| `examplesExpanded` | examples drawn in the lines (`examples: 'inline'`, in documentation and in a comparison; a parameter's or a schema's example) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse. The examples panel and columns are always pretty-printed ([Examples](/guide/lines#examples)) | `false` |
+| `examples` | where examples go, in documentation and in a comparison: `'block'` (beside or after each section), `'tab'` (a Schema \| Example tab on each section), `'sidebar'` (beside the lines; `'panel'`, its earlier name, is read as it; an earlier `'inline'` as `'block'`). See [Examples](/guide/examples) | unset: each component's own (the viewer `'sidebar'`, the embed `'block'`, a lines view and a stack `'block'`) |
 | `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
 | `scrollZoom` | the preview's zoom of every pane that does not set its own `scroll.zoom`: `'auto'`, `'fit'` or px per line (`2`: VS Code's minimap; at most 6) — see [the preview's zoom](/api/lines#scrolling-and-the-scrollbar) | unset (`'auto'`) |
 | `scrollWidth` | the preview's width in px (16–400) of every pane that does not set its own `scroll.width` | unset (80) |
@@ -80,8 +79,7 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-xfmt`, `lb-xfm` | an example's JSON \| YAML toggle and its two buttons (`aria-checked` the one shown) |
 | `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the sidebar's heading `lb-xs-hd lb-xhd` (Examples, JSON \| YAML) and title line `lb-xs-h lb-xh` (the title `lb-xs-t`), the named examples' picker `lb-xpick` (a `lb-swseg` switch: `lb-swi`, `lb-swmore`, its dot count `lb-xmk`), a block's height handle `lb-xrz` (`--lb-xbh` its height) |
 | `lb-xcode`, `lb-xd` | an example's code (Copy `lb-xcp`, the body `lb-xbody`) and its body: `lb-xd-u` one column, `lb-xd-sbs` before \| after, `lb-xd-pre` one version; a row `lb-xd-l` (side by side a cell `lb-xd-c`), `lb-xd-add` / `lb-xd-rem` / `lb-xd-chg`, the old and new value `lb-xd-was` / `lb-xd-now`, words `lb-xd-wr` / `lb-xd-wa`, a fold `lb-xd-fold`, a move `lb-xd-mv`; JSON colours `lb-xj-k`, `lb-xj-s`, `lb-xj-n`, `lb-xj-l`, `lb-xj-p` |
-| `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
-| `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
+| `lb-jx` | a parameter's or a schema's example in the lines, whole: `lb-jx-txt` a text value; the JSON \| YAML toggle's row `lb-jhd`, the value `lb-jx-v` (`lb-tk-json`, `lb-jx-y` as YAML); pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`, its tiles `lb-mm-pc`, its zoom controls `lb-mm-zc` with the buttons `lb-mm-zb`, the one in use `lb-mm-zon`, and the scale `lb-mm-zl`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
 | `av-stk-h`, `av-expane`, `av-stk-ex` | a stack's bar, the examples column, a stacked entry's examples column |
 | `av-outline`, `av-o-group`, `av-o-entry`, `av-o-sel`, `av-o-unch`, `av-o-ovw`, `av-sb-pop`, `av-sb-menu` | the sidebar, a folder, an entry, the selected entry, an entry without changes in a comparison (grey), the overview row, the filter dialog, the view options menu |
@@ -121,7 +119,7 @@ ones on `.lb-theme` (the lines' root, which sets its own defaults; `.av-root .lb
 | `--lb-rule` | the rules on the section bands, above a part (Body, Headers), between responses, under the column labels | `transparent` |
 | `--lb-col-divider` | the line between the before and after columns | `--border` at 75% |
 | `--lb-chrome-bg` | the surface of the lines' own examples column | `--av-chrome-bg` |
-| `--lb-ex-border` | the frame around the examples block and its code blocks, the rules between its sections and items (and `--ex-border`) | `transparent` |
+| `--lb-ex-border` | the frame around the examples block and its code blocks, the rules between its sections and items | `transparent` |
 | `--lb-code-bg` | an example's code block | `--bg`; in dark `--text` at 5% over `--bg` |
 | `--lb-btn-bg`, `--lb-btn-hover-bg` | the examples block's buttons (Copy, the response picker) | `--text` at 6% (8% in dark; 14% on hover in dark) |
 | `--lb-seg-on`, `--lb-seg-on-shadow` | the chosen segment of a switch in the lines (a response) | as `--av-seg-on` |
@@ -140,8 +138,8 @@ when there is nothing to scroll.
 
 ### Examples in a comparison
 
-Where the examples go (`examples`: `'inline'`, `'block'`, `'tab'`, `'sidebar'`) is the same in documentation and in a
-comparison ([Examples](/guide/examples)). Out of the lines (`'block'`, `'tab'`, `'sidebar'`), a comparison shows what
+Where the examples go (`examples`: `'block'`, `'tab'`, `'sidebar'`) is the same in documentation and in a
+comparison ([Examples](/guide/examples)). A comparison shows what
 changed inside each example: the **value diff**, which follows the lines' layout — inline lines, the inline body (one
 column, `old → new` on a row, − / + rows); side by side, the side-by-side body (before | after a row per row, the side
 without a row hatched, under the lines' columns). The sidebar's Diff is always the inline body. The marks are add /
@@ -161,19 +159,6 @@ marks, on `.lb-theme`:
 
 Both surface tokens follow the theme (`data-theme`, and `prefers-color-scheme` when no theme is forced). The surface is
 borderless and square: its separation is the tint and the spacing.
-
-With `examples: 'inline'` a comparison draws a section's examples as one block in its lines: side by side the before
-example in the left column and the after one in the right, row by row (a side without the example shaded as any added
-or removed line); inline the before value above the after value. Each example's status is drawn as a whole — the row
-tint of an added, removed or changed example and a badge on its first line — with no marks inside the value. Its colours
-come from the lines' tokens (`--add-*`, `--rem-*`, `--chg-bg`) and:
-
-| Property | What | Default |
-| --- | --- | --- |
-| `--ex-bg` | an unchanged example's background (and the shown side of an added or removed one, outside its tint) | `--lb-band-bg` |
-| `--ex-edge` | the rule along the block's left edge | `--border` |
-| `--ex-border` | the block's top and bottom edges | `--lb-ex-border` (`transparent`) |
-| `--ex-chg-fg` | the gutter strip of a changed example | `--faint` |
 
 ### The scrollbar's colours
 

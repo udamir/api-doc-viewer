@@ -215,24 +215,6 @@ export const FormatJson = story("Format · 'json': always JSON, no toggle", { vi
 export const FormatYaml = story("Format · 'yaml': always YAML, no toggle", { view: 'docs', examples: 'block', format: 'yaml' })
 export const FormatJsonYaml = story("Format · 'json-yaml' (default): a toggle, starts on JSON", { view: 'docs', examples: 'block', format: 'json-yaml' })
 export const FormatYamlJson = story("Format · 'yaml-json': a toggle, starts on YAML", { view: 'docs', examples: 'block', format: 'yaml-json' })
-// examples in the lines: the toggle beside Collapse once a value is open (here open from the start)
-export const InlineToggleDocs = story('In the lines · JSON | YAML, documentation', {
-  view: 'docs',
-  examples: 'inline',
-  style: { examplesExpanded: true },
-})
-export const InlineToggleChanges = story('In the lines · JSON | YAML, inline changes', {
-  view: 'inline',
-  examples: 'inline',
-  style: { examplesExpanded: true },
-})
-export const InlineYamlDocs = story("In the lines · 'yaml-json', documentation, dark", {
-  view: 'docs',
-  examples: 'inline',
-  format: 'yaml-json',
-  dark: true,
-  style: { examplesExpanded: true },
-})
 // several named examples: the segmented picker, "+N more" with a list when the names do not fit
 export const ManyNamedDocs = story('Named examples · seven, long names, documentation', { view: 'docs', examples: 'block', dsl: MANY_DOCS })
 export const ManyNamedInline = story('Named examples · seven, long names, inline changes', { view: 'inline', examples: 'block', dsl: MANY })

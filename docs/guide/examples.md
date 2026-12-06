@@ -7,13 +7,13 @@ comparison:
 | `examples` | Where | Default of |
 | --- | --- | --- |
 | `'sidebar'` | a column beside the lines: the request's examples and those of the response the lines show | the viewer |
-| `'block'` | with each section: a column beside it, or a block after it | the embed |
+| `'block'` | with each section: a column beside it, or a block after it | the embed, a lines view, a stack |
 | `'tab'` | a **Schema \| Example** tab on each section's Body / Payload line | |
-| `'inline'` | in the lines, as lines (one line each, Show pretty to indent it) | a lines view, a stack |
 
 Set it on the viewer, the embed or the element (`examples="block"`), on a lines view (`LinesViewOptions.examples`), or
 page-wide with the viewer style's `examples` (`writeStyle({ examples: 'tab' })`), which every component that does not set
-its own follows. `'panel'`, the earlier name of `'sidebar'`, still works.
+its own follows. `'panel'`, the earlier name of `'sidebar'`, still works. Examples are no longer drawn in the lines: an
+earlier `'inline'` is read as `'block'`.
 
 The viewer opens with the sidebar: the lines stay as they are, one column holds every example of the entry, and a
 comparison has room for Before | After | Diff. The embed opens with the block: an embed is one operation in a page,
@@ -57,15 +57,15 @@ response switch shows the examples of the response shown.
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle: on the right of the Examples
 heading of a block, a column, the examples sidebar and `createExamples` (one toggle for all their examples), at the end
-of the title line of an Example tab's panel, and beside an example's Collapse in the lines (`examples: 'inline'`) once
-its value is open. YAML shows the same value as YAML: `key: value`, `- ` items (an item
+at the end of the title line of an Example tab's panel, and above a parameter's or a schema's object example in the
+lines. YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
 JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else
 double-quoted (`"2026-01-01"`, `"yes"`, `"a: b"`); a multiline string stays on its row, double-quoted with `\n`. Copy
 copies the value in the format shown.
 
-One parameter, `exampleFormat`, sets it for every placement (in the lines, block, column, tab, sidebar,
+One parameter, `exampleFormat`, sets it for every placement (block, column, tab, sidebar,
 `createExamples`, the viewer, the embed, `<api-viewer example-format="…">`, the viewer style):
 
 | `exampleFormat` | Shows | Toggle |

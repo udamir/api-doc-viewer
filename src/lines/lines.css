@@ -419,26 +419,18 @@
 /* a JSON value (example, default): indented on its own block under the label's row */
 .lb-tk-c.lb-tk-json{display:block;white-space:pre;overflow-x:auto;max-width:100%;padding:6px 8px;line-height:1.5;box-sizing:border-box}
 .lb-nb .lb-rdet .lb-vals>.lb-jc{flex:1 1 0;min-width:0}
-.lb-nb .lb-rdet .lb-vals>.lb-jc.lb-open{flex:1 1 100%}
+.lb-nb .lb-rdet .lb-vals>.lb-jc.lb-open,.lb-nb .lb-rdet .lb-vals>.lb-jx{flex:1 1 100%}
 .lb-jc>.lb-tk-c.lb-tk-json1{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* a pretty example scrolls inside its box: one line of the viewer never grows taller than a screen */
 .lb-jc>.lb-tk-c.lb-tk-json{display:block;-webkit-line-clamp:unset;white-space:pre;max-height:min(32em,60vh);overflow:auto}
-/* an example's value: collapsed, one line cut to its room beside Show pretty; open, the pretty value under Collapse */
-.lb-jx{display:flex;align-items:baseline;gap:8px;flex:1 1 220px;min-width:0;max-width:100%}
-.lb-jx>.lb-jx-v{flex:0 1 auto;min-width:0}
-.lb-jx.lb-open{flex-direction:column;align-items:flex-start;gap:2px;flex-basis:100%}
-.lb-jx.lb-open>.lb-jx-v{align-self:stretch}
-.lb-jx.lb-open>.lb-jbtn{order:-1}
-/* an open example value's JSON | YAML toggle: beside its Collapse, above the value; YAML: the example renderer's rows */
-.lb-jx.lb-open>.lb-jhd{order:-1;display:flex;align-items:center;gap:10px}
+/* a parameter's or a schema's example, whole (no one-line state): pretty, under its JSON | YAML toggle (YAML: the
+   example renderer's rows); a text value as written */
+.lb-jx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 100%;min-width:0;max-width:100%}
+.lb-jx>.lb-jx-v{align-self:stretch;min-width:0}
+.lb-jx>.lb-jhd{display:flex;align-items:center;gap:10px}
 .lb-jx>.lb-jx-y{display:block;padding:2px 0}
 .lb-jx>.lb-jx-y .lb-xd-pre .lb-xd-l>.lb-xd-code:first-child{padding-left:0}
 .lb-jx.lb-jx-txt>.lb-tk-c.lb-tk-json{white-space:pre-wrap;overflow-wrap:anywhere}
-.lb-jbtn{all:unset;flex:none;box-sizing:border-box;font:600 12px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);cursor:pointer;border-radius:4px;padding:0 2px;white-space:nowrap}
-.lb-jbtn:hover{text-decoration:underline;text-underline-offset:2px}
-.lb-jbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-/* an inline comparison's example: one action for both sides, on the after value */
-.lb-exside-b:has(~.lb-exside-a .lb-jbtn) .lb-jbtn{display:none}
 /* pretty JSON: keys, strings, numbers, true / false / null */
 .lb-j-k{color:var(--accent)}
 .lb-j-s{color:var(--sev-n)}
@@ -522,27 +514,6 @@
 .lb-ex-removed .lb-ex-v,.lb-ex-side[data-side="before"] .lb-ex-v{background:var(--rem-bg)}
 .lb-ex-removed .lb-ex-v{text-decoration:line-through;text-decoration-color:var(--rem-fg)}
 .lb-ex-v{margin:0;padding:10px 12px;border-radius:8px;background:var(--lb-code-bg);border:1px solid var(--lb-ex-border);overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
-/* examples in a comparison: a section's example lines are one block, each side in its column (side by side) or the
-   before value above the after value (inline); each example's status as a whole, no severity (examples are data) */
-.lb-theme{--ex-bg:var(--lb-band-bg);--ex-edge:var(--border);--ex-border:var(--lb-ex-border)}
-.lb-rex .lb-c:not(.lb-hatch){box-shadow:inset 3px 0 var(--ex-edge),var(--ex-t,0 0 transparent),var(--ex-b,0 0 transparent)}
-.lb-rex-f .lb-c{--ex-t:inset 0 1px var(--ex-border)}
-.lb-rex-l .lb-c{--ex-b:inset 0 -1px var(--ex-border)}
-.lb-rex-unchanged .lb-c:not(.lb-hatch){background-color:var(--ex-bg)}
-.lb-rex-added .lb-cb:not(.lb-hatch),.lb-rex-removed .lb-ca:not(.lb-hatch){background-color:var(--ex-bg)}
-.lb-rex-h .lb-c{padding-top:6px}
-.lb-rex-l .lb-c{padding-bottom:6px}
-.lb-exst{margin-left:auto;align-self:flex-start;font:600 10.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:0 7px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}
-.lb-exst-added{color:var(--add-fg)}
-.lb-exst-removed{color:var(--rem-fg)}
-.lb-exst-changed{color:var(--muted)}
-.lb-exsw{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
-/* an inline comparison's example sides (lb-exside, not lb-exs: that is the examples panel's column) */
-.lb-exside{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;min-width:0}
-.lb-exside-l{font:600 10px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border-radius:4px}
-.lb-exside-b .lb-exside-l{background:var(--rem-bg);color:var(--rem-fg)}
-.lb-exside-a .lb-exside-l{background:var(--add-bg);color:var(--add-fg)}
-.lb-c.lb-exstk{flex-wrap:nowrap;align-items:flex-start}
 /* a bar folds its content: the whole bar is the toggle */
 .lb-sec.lb-tg{cursor:pointer;user-select:none}
 .lb-sec.lb-tg:hover{background:var(--sunken)}

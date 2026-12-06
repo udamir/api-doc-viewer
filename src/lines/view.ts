@@ -27,7 +27,7 @@ import {
 } from './minimap'
 import type { PreviewLine, PreviewRows } from './preview'
 import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
-import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext, setExampleOpen } from './render'
+import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
 import { LINE_KIND_IX } from './store/columns'
@@ -38,6 +38,7 @@ import {
   EX_HEIGHT,
   EX_SIDEBAR,
   type ExampleFormat,
+  examplesPlaceOf,
   exampleShown,
   onStyle,
   readStyle,
@@ -99,23 +100,23 @@ export interface LinesViewOptions {
   /** lines arrived from the source and were drawn (the view's height may have changed: a host's layout follows) */
   onLines?: () => void
   /**
-   * Examples of bodies, responses and messages (documentation and comparisons alike):
-   * - 'style' (default): as the page-wide viewer style says, else 'inline';
-   * - 'inline': in the lines, as lines (a comparison: each side's value in its column);
+   * Examples of bodies, responses and messages (documentation and comparisons alike), never in the lines:
+   * - 'style' (default): as the page-wide viewer style says, else 'block';
    * - 'block': beside each section, in a column with a draggable width and sticky while the section scrolls by
    *   (documentation, inline changes; under 900 px: a block after the section), or a block after the section's last
    *   line, its before | after halves under the lines' columns (side by side);
    * - 'tab': a Schema | Example tab on each section's Body / Payload line; Example shows the same block in place of
    *   the section's lines;
    * - 'sidebar': in the view's own panel beside the lines (a comparison: Before | After | Diff per example); a view
-   *   drawn in a stack keeps them in its lines (the stack has its own column);
-   * - 'panel': the earlier name of 'sidebar' (deprecated);
+   *   drawn in a stack shows them as 'block' (the stack has its own column);
+   * - 'panel': the earlier name of 'sidebar' (deprecated); an earlier 'inline' (in the lines, no longer offered) is
+   *   read as 'block';
    * - 'external': out of the lines, with no panel (a host shows them: the main shell's examples column).
    *
    * A comparison's example diff follows the lines' layout: inline lines, the inline body; side by side, the side by
    * side body (the sidebar's Diff is always inline). It is display detail: never counted, filtered or stepped through.
    */
-  examples?: 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
+  examples?: 'style' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
   /** examples 'tab': the tab a section opens on until the reader picks one for its kind (default 'example') */
   examplesTab?: ExampleTab
   /**
@@ -214,6 +215,8 @@ export class LinesView {
   /** picks and open state kept by key across structures (a variant switch, a part opened) */
   private picks = new Map<string, number>()
   private ctx: RenderContext | undefined
+  /** how the examples show a JSON value, and whether their JSON | YAML toggle shows */
+  private exFormat: { format: ExFormat; toggle: boolean } | undefined
   /** how the view scrolls: its own scroller, or a stack's */
   private readonly guard: ClickGuard
   private readonly mode: 'own' | 'framed'
@@ -444,43 +447,31 @@ export class LinesView {
     return {
       docs: this.opts.view === 'docs',
       annotations: style.annotations,
-      // examples in their own place (block, tab, sidebar) or a host's: out of the lines
-      examples: !this.examplesOut(style),
       optionsList: style.options === 'list',
     }
   }
 
   /**
-   * Where examples go: the view's option, else the style's ('panel' is 'sidebar'); a framed view has no sidebar (they
-   * stay in the lines: a stack has its own column and says 'external' when it shows it)
+   * Where examples go: the view's option, else the style's, else 'block' ('panel' is 'sidebar', an earlier 'inline'
+   * is 'block'); a framed view has no sidebar: 'block' (a stack has its own column and says 'external' when it shows it)
    */
-  private examplesAt(style: ViewerStyle): 'inline' | 'external' | ExamplesPlace {
+  private examplesAt(style: ViewerStyle): 'external' | ExamplesPlace {
     const o = this.opts.examples
-    const at = o && o !== 'style' ? o : (style.examples ?? 'inline')
-    const v = at === 'panel' ? 'sidebar' : at
-    return v === 'sidebar' && this.mode === 'framed' ? 'inline' : v
+    if (o === 'external') return o
+    const v = (o && o !== 'style' ? examplesPlaceOf(o) : undefined) ?? style.examples ?? 'block'
+    return v === 'sidebar' && this.mode === 'framed' ? 'block' : v
   }
 
   private wantPanel(style: ViewerStyle) {
     return this.examplesAt(style) === 'sidebar' && style.annotations
   }
 
-  /** example lines leave the lines: to their own place (block, tab, sidebar), or to a host */
-  private examplesOut(style: ViewerStyle) {
-    return this.examplesAt(style) !== 'inline' && style.annotations
-  }
-
   render() {
     if (this.destroyed) return
     this.closePop()
     const style = this.style
-    const ctx: RenderContext = {
-      view: this.opts.view,
-      style,
-      more: this.more,
-      uid: this.uid,
-      exFormat: exampleShown(this.opts.exampleFormat ?? style.exampleFormat, style.exampleFormatPick),
-    }
+    const exFormat = (this.exFormat = exampleShown(this.opts.exampleFormat ?? style.exampleFormat, style.exampleFormatPick))
+    const ctx: RenderContext = { view: this.opts.view, style, more: this.more, exFormat }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
     if (st !== this.stream) {
@@ -512,8 +503,8 @@ export class LinesView {
         // by this render's draw, the others keep their heights (and their sections' spacers) until they are drawn
         if (this.exBlock() === 'column' && this.proj) this.captureAnchor()
       }
-      this.ex.format = ctx.exFormat!.format
-      this.ex.toggle = ctx.exFormat!.toggle
+      this.ex.format = exFormat.format
+      this.ex.toggle = exFormat.toggle
       this.setBlockHeight(ctx.style.examplesHeight)
       this.ex.setItems(this.stream!.examples, this.opts.view === 'docs')
     }
@@ -523,7 +514,6 @@ export class LinesView {
     this.applyReplaced()
     this.views.clear()
     this.exV++
-    ctx.examples = { has: (key: string) => p.isExample(p.itemOf(key)) } as ReadonlySet<string>
     const own = this.mode === 'own' ? (this.opts.height === 'auto' ? ' lb-auto' : ' lb-fill') : ''
     this.root.className =
       styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex lb-xside' : '') + (this.exBlock() === 'column' ? ' lb-xcols' : '')
@@ -708,18 +698,13 @@ export class LinesView {
     this.anchorKey = { key: p.keyOf(p.visible[k]!), off: this.chromeTop + p.sums[k]! - this.drawnTop, at: this.drawnTop }
   }
 
-  /**
-   * Keep a line where it is in the view across the next draw (an example shown pretty or collapsed: its height
-   * changes). A line that starts above the view and collapses is brought to the view's top (it would leave it).
-   */
-  private anchorLine(lineKey: string, collapse: boolean) {
+  /** Keep a line where it is in the view across the next draw (a section's Schema | Example tab: its height changes) */
+  private anchorLine(lineKey: string) {
     const p = this.proj
     if (!p || !this.win || !p.count) return
     const k = p.posOf(p.itemOf(lineKey))
     if (k < 0) return
-    let off = this.chromeTop + p.sums[k]! - this.drawnTop
-    if (collapse && off < 0) off = 0
-    this.anchorKey = { key: lineKey, off, at: this.drawnTop }
+    this.anchorKey = { key: lineKey, off: this.chromeTop + p.sums[k]! - this.drawnTop, at: this.drawnTop }
   }
 
   /** whether lines are still coming */
@@ -1320,24 +1305,15 @@ export class LinesView {
   }
 
   /**
-   * @internal the line an example leads to: the `nth` example of the section named `where` (its first line, when the
-   * examples are in the lines), else that section's line; undefined when no visible section has that name
+   * @internal the line an example leads to: the line of the section named `where` (examples are not in the lines);
+   * undefined when no visible section has that name
    */
-  exampleKey(where: string, nth = 0): string | undefined {
+  exampleKey(where: string): string | undefined {
     const p = this.proj
     if (!p || !p.count) return undefined
     const { ks, wheres } = this.sectionIndex()
     const j = wheres.indexOf(where)
-    if (j < 0) return undefined
-    const from = ks[j]!
-    const to = ks[j + 1] ?? p.count
-    let run = -1
-    for (let k = from + 1; k < to; k++) {
-      const i = p.visible[k]!
-      if (!p.isExample(i) || (k > from + 1 && p.isExample(p.visible[k - 1]!))) continue
-      if (++run === nth) return p.keyOf(i)
-    }
-    return p.keyOf(p.visible[from]!)
+    return j < 0 ? undefined : p.keyOf(p.visible[ks[j]!]!)
   }
 
   /** scroll a line into the middle of the view and flash it */
@@ -1902,12 +1878,12 @@ export class LinesView {
   private exWriting = false
 
   /**
-   * JSON | YAML picked on a toggle (an example in the lines or out of them): the reader's pick, kept page-wide in the
+   * JSON | YAML picked on a toggle: the reader's pick, kept page-wide in the
    * style (every view on the page follows it and draws again); the toggle keeps the focus
    */
   private pickFormat(el: HTMLElement) {
     const f: ExFormat = el.dataset.fmt === 'yaml' ? 'yaml' : 'json'
-    if (this.ctx?.exFormat?.format === f) return
+    if (this.exFormat?.format === f) return
     const sel = `[data-act="ex-fmt"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"][data-fmt="${f}"]`
     const focused = document.activeElement === el
     writeStyle({ exampleFormatPick: f })
@@ -1945,7 +1921,7 @@ export class LinesView {
       ex.tabs.set(kind, t)
       // the section's line stays where it is
       const line = el.closest<HTMLElement>('.lb-pane > [data-k]')?.dataset.k
-      if (line) this.anchorLine(line, false)
+      if (line) this.anchorLine(line)
     } else if (act === 'ex-side') {
       ex.sideTabs.set(el.dataset.ex ?? '', (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff')
       this.panelColumn()
@@ -2131,21 +2107,6 @@ export class LinesView {
         this.panelColumn()
       }
       this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus({ preventScroll: true })
-      return
-    }
-    if (act === 'pretty') {
-      // an example's Show pretty / Collapse in the lines: the reader's choice, kept across draws, scrolling and style
-      // changes (the examples panel's values are always pretty)
-      const open = el.getAttribute('aria-expanded') === 'true'
-      const controls = el.getAttribute('aria-controls')
-      const focused = typeof document !== 'undefined' && document.activeElement === el
-      setExampleOpen(this.more, key, !open)
-      // the example's line stays where it is (the lines below it move)
-      this.anchorLine(key.replace(/:j$/, ''), open)
-      this.render()
-      // the action drawn again keeps the focus
-      if (focused && controls)
-        this.root.querySelector<HTMLElement>(`[data-act="${act}"][aria-controls="${CSS.escape(controls)}"]`)?.focus({ preventScroll: true })
       return
     }
     if (act === 'more') {

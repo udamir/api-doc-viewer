@@ -28,11 +28,11 @@ import {
 } from './example-view'
 import type { Severity } from './model'
 import { esc } from './render'
-import { EX_SHARE } from './style'
+import { EX_SHARE, type ExamplesPlace } from './style'
 import { ValueDiffCache, type ValueDiffer } from './value-diffs'
 
 /** where a view's examples go when they are out of its lines */
-export type ExamplesPlace = 'block' | 'tab' | 'sidebar'
+export type { ExamplesPlace }
 /** a section's tab: its schema lines, or its example in their place */
 export type ExampleTab = 'schema' | 'example'
 

@@ -16,7 +16,7 @@ It shows the documentation of one version, or the changes between two — side b
 
 - Five formats, one reading vocabulary: fields with their types, rules and examples, requests and responses, choices, problems in the document.
 - Documentation and changes: every change classified and marked on the words that changed, with next / previous change navigation.
-- Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples in the lines, with each section, behind a tab or in a column.
+- Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples with each section, behind a tab or in a column.
 - Examples in JSON or YAML, generated from the schema where the document has none; in a comparison, what changed inside each example.
 - An overview of every document and a navigation sidebar with search and change filters.
 - Large documents: a Web Worker, lines drawn on demand, the viewer's own scrolling with a preview scrollbar.

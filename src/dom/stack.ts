@@ -29,7 +29,7 @@ import { documentTitle as titleOfParts, problemCounts, type ProblemCounts, secti
 import { AUTO_MAX, type ScrollHeight, Scroller } from '../lines/scroller'
 import { isSource, type LinesSource } from '../lines/source'
 import { LinesView, type LinesFrame, type LinesViewOptions } from '../lines/view'
-import { DEFAULT_STYLE, onStyle, readStyle } from '../lines/style'
+import { DEFAULT_STYLE, examplesPlaceOf, onStyle, readStyle } from '../lines/style'
 import { EntryColumn, EX_MIN_WIDTH, placeFor, STICK, stickTop } from './stack-examples'
 
 export { problemCounts, type ProblemCounts } from '../lines/parts'
@@ -193,7 +193,7 @@ export class EntryStack {
   private guard: ClickGuard
   /** where the examples go: a column in each open entry, and the lines views' option */
   private ex: { column: boolean; lines: LinesViewOptions['examples'] } = { column: false, lines: undefined }
-  /** narrower than EX_MIN_WIDTH: the examples stay in the lines */
+  /** narrower than EX_MIN_WIDTH: no examples column (the lines' blocks show them) */
   private narrow = false
   private ro: ResizeObserver | undefined
   /** the list's width as last observed (0: hidden, or not observed yet) */
@@ -482,23 +482,23 @@ export class EntryStack {
 
   /**
    * Where the examples go: the lines' option, or the style's with 'style'. 'sidebar' ('panel'): a column in each open
-   * entry and the lines without them (a comparison: Before | After | Diff per example). In the lines below the minimum
-   * width or with annotations off; 'block' and 'tab' are the lines' own.
+   * entry and the lines without them (a comparison: Before | After | Diff per example); below the minimum width or
+   * with annotations off, the lines' 'block'. 'block' and 'tab' are the lines' own.
    */
   private exState(): { column: boolean; lines: LinesViewOptions['examples'] } {
     const o = this.opts.lines()
     const st = { ...DEFAULT_STYLE, ...readStyle(), ...o.style }
-    const at = o.examples && o.examples !== 'style' ? o.examples : st.examples
-    if (at !== 'panel' && at !== 'sidebar') return { column: false, lines: o.examples }
-    if (this.narrow || !st.annotations) return { column: false, lines: 'inline' }
+    const at = o.examples && o.examples !== 'style' ? examplesPlaceOf(o.examples) : st.examples
+    if (at !== 'sidebar') return { column: false, lines: o.examples }
+    if (this.narrow || !st.annotations) return { column: false, lines: 'block' }
     return { column: true, lines: 'external' }
   }
 
   /** the options of an entry's lines view: the stack's, with the examples where the stack puts them */
   private linesOptions(lead = false): Omit<LinesViewOptions, 'frame' | 'height' | 'maxHeight'> {
     const o = this.opts.lines()
-    // the lead lines (a Protobuf file's own) have no column: their examples stay in them
-    const ex = lead && this.ex.column ? 'inline' : this.ex.lines
+    // the lead lines (a Protobuf file's own) have no column: their examples are the lines' blocks
+    const ex = lead && this.ex.column ? 'block' : this.ex.lines
     return ex === o.examples ? o : { ...o, examples: ex }
   }
 
@@ -546,7 +546,7 @@ export class EntryStack {
           body,
           id,
           this.opts.lines().theme ?? 'system',
-          (where, nth) => void this.revealExample(id, where, nth),
+          (where) => void this.revealExample(id, where),
           () => this.scroller.invalidate(),
           // a response picked in the column: shown in the lines too (a switch; listed, the column alone shows it)
           (status) => {
@@ -877,15 +877,15 @@ export class EntryStack {
   }
 
   /**
-   * Scroll to the line an example leads to (`where`: its place, `nth`: which example of that place): the entry opens
-   * when it is closed; its lines are waited for (up to 3 s), else the entry's bar is shown.
+   * Scroll to the line an example leads to (`where`: its place, the section's line): the entry opens when it is
+   * closed; its lines are waited for (up to 3 s), else the entry's bar is shown.
    */
-  async revealExample(id: string, where: string, nth = 0): Promise<void> {
+  async revealExample(id: string, where: string): Promise<void> {
     const s = this.indexOf(id) + this.off
     if (s < this.off) return
     const find = () => {
       const v = this.viewAt(s)
-      const key = v && this.geom.has(s) ? v.exampleKey(where, nth) : undefined
+      const key = v && this.geom.has(s) ? v.exampleKey(where) : undefined
       return v && key ? { v, key } : undefined
     }
     let hit = find()
@@ -1073,7 +1073,7 @@ export class EntryStack {
     for (const v of this.views.values()) v.update(rest)
     this.lead?.update(rest)
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
-    // another mode: documentation has the columns, a comparison its examples in the lines
+    // another mode, the examples or the style: the examples follow
     if ('examples' in patch || 'style' in patch || patch.view !== undefined) this.syncExamples()
     // another theme: the columns follow it
     if (patch.theme !== undefined) for (const c of this.cols.values()) c.setTheme(patch.theme)

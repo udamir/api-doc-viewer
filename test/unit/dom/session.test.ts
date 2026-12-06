@@ -50,7 +50,7 @@ describe('session', () => {
     const info = await second
     expect(info.format).toBe('openapi')
     const src = s.lines('GET /pets')
-    const st = src.stream({ docs: true, annotations: true, examples: true, optionsList: false })
+    const st = src.stream({ docs: true, annotations: true, optionsList: false })
     await new Promise<void>((r) => {
       if (st.ready) return r()
       st.listen(() => r())
@@ -59,7 +59,7 @@ describe('session', () => {
     const again = await s.load(await ex('proto').after())
     expect(again.generation).toBe(info.generation + 1)
     // the source of the older generation is closed: a new stream fails
-    const late = src.stream({ docs: true, annotations: false, examples: true, optionsList: false })
+    const late = src.stream({ docs: true, annotations: false, optionsList: false })
     expect(late.error).toBe('closed')
   })
 
@@ -107,6 +107,6 @@ describe('session', () => {
     expect(s.state).toBe('destroyed')
     expect(s.outline()).toBeUndefined()
     await expect(s.load(await ex('openapi').after())).rejects.toMatchObject({ kind: 'destroyed' })
-    expect(s.lines('GET /pets').stream({ docs: true, annotations: true, examples: true, optionsList: false }).error).toBe('closed')
+    expect(s.lines('GET /pets').stream({ docs: true, annotations: true, optionsList: false }).error).toBe('closed')
   })
 })

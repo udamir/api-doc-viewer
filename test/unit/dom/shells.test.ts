@@ -86,7 +86,10 @@ describe('main shell: layout axes', () => {
     v.setPane('single')
     v.navigate({ entry: 'POST /pets' })
     await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
-    v.setExamples('inline')
+    v.setExamples('block')
+    expect(el.querySelector('.av-expane')).toBeNull()
+    // an earlier 'inline' is read as 'block'
+    v.setExamples('inline' as never)
     expect(el.querySelector('.av-expane')).toBeNull()
   })
 
@@ -131,12 +134,12 @@ describe('main shell: layout axes', () => {
     // the style's examples panel with the axis 'style': the same columns in the stacked pane
     const { writeStyle } = await import('../../../src/lines/style')
     // the axis 'style': the style's examples, a sidebar where it says nothing (the viewer's default)
-    writeStyle({ examples: 'inline' })
+    writeStyle({ examples: 'block' })
     v.setExamples('style')
     expect(el.querySelector('.av-stk-ex')).toBeNull()
     writeStyle({ examples: 'panel' as never })
     await until(() => !!el.querySelector('.av-stk-ex .lb-ex-i'), 3000)
-    writeStyle({ examples: 'inline' })
+    writeStyle({ examples: 'tab' })
     expect(el.querySelector('.av-stk-ex')).toBeNull()
     writeStyle({ examples: undefined })
     await until(() => !!el.querySelector('.av-stk-ex .lb-ex-i'), 3000)

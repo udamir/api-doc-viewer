@@ -18,7 +18,6 @@ import { BASE, DETAIL_ALIGN, METRICS, afterName, glyphOf, headingTokens, hintOf,
 import type { Cell, Change, ChevronState, Frame, LineRole, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from '../model'
 import { ACTIONS, ROLES, SEVERITIES, SWITCH_KIND, TOKEN_KIND_IX, TOKEN_KINDS, TYPES_KIND } from './columns'
 import { bucket, type MinimapMarks } from '../minimap'
-import { type ExampleLines, exampleRow } from '../example-block'
 import { BG, C, K, type PreviewLine, pushToken, resetLine } from '../preview'
 import type { EntryStore } from './store'
 import { F, type RunDesc, type StripDesc } from './structure'
@@ -174,9 +173,6 @@ export class Projection {
     if (this.s.role[i] === R.caption) return true
     const v = this.open[i]!
     return v === 0 ? !this.has(i, F.closed) : v === 1
-  }
-  isExample(i: number) {
-    return this.has(i, F.example)
   }
   isFold(i: number) {
     return this.s.role[i] === R.fold
@@ -398,10 +394,10 @@ export class Projection {
     return this.o.view !== 'docs' && (this.o.types & ALL_TYPES) !== ALL_TYPES
   }
 
-  /** the change type code (1 … 6) of a changed line that has its own (0: unchanged, a section, inherited, an example) */
+  /** the change type code (1 … 6) of a changed line that has its own (0: unchanged, a section, inherited) */
   private ownCode(i: number): number {
     const s = this.s
-    if (s.action[i] === A_SAME || s.role[i] === R.section || this.has(i, F.inherited) || this.has(i, F.example)) return 0
+    if (s.action[i] === A_SAME || s.role[i] === R.section || this.has(i, F.inherited)) return 0
     return s.severity[i] || 6
   }
 
@@ -1078,27 +1074,8 @@ export class Projection {
       parent: isParent,
     }
     if (cyc) v.cycle = cyc
-    if (this.has(i, F.example)) {
-      v.example = true
-      // a comparison draws a section's examples as one block, each example with its status as a whole
-      if (view !== 'docs') v.ex = exampleRow(this.exampleLines, k)
-    }
     if ((k === 0 && depth === 0 && r === R.field && isParent) || this.has(i, F.entity)) v.root = true
     return v
-  }
-
-  /** the visible lines as example blocks read them */
-  private get exampleLines(): ExampleLines {
-    return {
-      count: this.count,
-      isExample: (k) => this.isExample(this.visible[k]!),
-      isHead: (k) => {
-        const t = this.s.tokens(this.visible[k]!)[0]
-        return t?.kind === 'detailLabel' && t.text === 'Example'
-      },
-      depth: (k) => this.s.depth[this.visible[k]!]!,
-      action: (k) => ACTIONS[this.s.action[this.visible[k]!]!]!,
-    }
   }
 
   /** visible positions of the lines that start a change (of a type the filters keep) */

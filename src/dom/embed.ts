@@ -36,9 +36,9 @@ export interface EmbedOptions {
   /** changes: unchanged lines behind folds (default true) */
   hideUnchanged?: boolean
   /**
-   * examples: as the viewer style says (default; unset there: 'block'), in the lines ('inline'), beside or after each
-   * section ('block'), behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar';
-   * 'panel' is its earlier name)
+   * examples: as the viewer style says (default; unset there: 'block'), beside or after each section ('block'),
+   * behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar'; 'panel' is its
+   * earlier name)
    */
   examples?: ExamplesAt
   /**

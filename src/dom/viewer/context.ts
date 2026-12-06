@@ -6,7 +6,7 @@ import type { DiffType, FormatId, Outline } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import type { ViewMode } from '../../lines/model'
 import type { Mode, Session, SessionInfo } from '../../session/session'
-import { readStyle } from '../../lines/style'
+import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/style'
 import type { SidebarPart } from '../sidebar'
 
 import type { Layout, Theme } from '../controller'
@@ -15,17 +15,16 @@ export type { Layout, Theme }
 /** one entry beside the outline, or every entry stacked */
 export type Pane = 'single' | 'stacked'
 /**
- * where examples go: as the viewer style says (else the component's default), in the lines, beside or after each
- * section ('block'), behind a Schema | Example tab on each section ('tab'), in a column beside the lines ('sidebar';
- * 'panel' is its earlier name)
+ * where examples go: as the viewer style says (else the component's default), beside or after each section
+ * ('block'), behind a Schema | Example tab on each section ('tab'), in a column beside the lines ('sidebar'; 'panel'
+ * is its earlier name). An earlier 'inline' (in the lines, no longer offered) is read as 'block'.
  */
-export type ExamplesAt = 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel'
-/** where examples are: an axis value resolved (the style's when 'style', else `dflt`; 'panel' is 'sidebar') */
-export type ExamplesPlaceAt = 'inline' | 'block' | 'tab' | 'sidebar'
+export type ExamplesAt = 'style' | 'block' | 'tab' | 'sidebar' | 'panel'
+/** where examples are: an axis value resolved (the style's when 'style', else `dflt`) */
+export type ExamplesPlaceAt = ExamplesPlace
 
 export function resolveExamples(at: ExamplesAt | undefined, dflt: ExamplesPlaceAt): ExamplesPlaceAt {
-  const v = !at || at === 'style' ? (readStyle().examples ?? dflt) : at
-  return v === 'panel' ? 'sidebar' : v
+  return (!at || at === 'style' ? undefined : examplesPlaceOf(at)) ?? readStyle().examples ?? dflt
 }
 
 export interface ViewerStats {
@@ -152,7 +151,7 @@ export const examplesColumn = (c: ViewerCtx): boolean => examplesPlace(c) === 's
 
 /**
  * The lines views' examples option: out of the lines when the shell's column shows them (single pane), 'sidebar' in
- * the stacked pane (the stack's column in each open entry), else where they go (in the lines, block, tab)
+ * the stacked pane (the stack's column in each open entry), else where they go (block, tab)
  */
 export const examplesOption = (c: ViewerCtx): Pick<LinesViewOptions, 'examples'> => {
   const at = examplesPlace(c)
