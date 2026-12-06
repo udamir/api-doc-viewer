@@ -292,7 +292,11 @@ export function foldRows(rows: readonly JsonDiffRow[], context: number, open: (i
       for (let k = i; k < i + head; k++) out.push({ row: rows[k]!, i: k })
       const next = rows[j - tail]
       // the value the next row is in (an item's opener: the item itself)
-      const at = next && !next.pointer.startsWith('L') ? pathOf(next.pointer.split('/').slice(0, -1).join('/')) || pathOf(next.pointer) : ''
+      const opener = !!next && next.key === undefined && (next.text === '{' || next.text === '[')
+      const at =
+        next && !next.pointer.startsWith('L')
+          ? pathOf(opener ? next.pointer : next.pointer.split('/').slice(0, -1).join('/')) || pathOf(next.pointer)
+          : ''
       out.push({ fold: { from: i + head, to: j - tail, id, ...(at ? { at } : {}) } })
       for (let k = j - tail; k < j; k++) out.push({ row: rows[k]!, i: k })
     } else for (let k = i; k < j; k++) out.push({ row: rows[k]!, i: k })

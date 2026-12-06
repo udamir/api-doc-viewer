@@ -339,6 +339,18 @@ export class Projection {
     }
   }
 
+  /**
+   * The response an item belongs to, in a run of responses (its title and subtitle as its section line has them: the
+   * place examples name); undefined outside a run
+   */
+  responseOf(i: number): { title: string; subtitle: string } | undefined {
+    const rs = this.s.rs[i]!
+    if (rs < 0) return undefined
+    const id = this.runIds[(rs >> 16) - 1]
+    const g = id !== undefined ? (this.s.desc(id) as RunDesc).groups[rs & 0xffff] : undefined
+    return g ? { title: g.title, subtitle: g.subtitle } : undefined
+  }
+
   /** run ids of the store are the order of their descriptors: run k is the k-th run descriptor */
   private runIds: number[] = []
 

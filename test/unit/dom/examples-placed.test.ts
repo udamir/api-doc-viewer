@@ -1,0 +1,204 @@
+// A lines view's examples out of its lines (examples 'block' | 'tab' | 'sidebar'): the projection's replaced parts,
+// the block row after a section, the column beside it (its rows, its spacer, sticky), the Schema | Example tabs, the
+// sidebar, previous / next change, the worker's valueDiff request.
+import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { stickTo } from '../../../src/lines/example-host'
+import type { Projection } from '../../../src/lines/store/projection'
+import { LinesView, type LinesViewOptions } from '../../../src/lines/view'
+import { handle } from '../../../src/worker/handle'
+import { parseLines } from '../../helpers/dsl'
+import { frames, host } from '../../helpers/geometry'
+
+afterEach(() => {
+  document.body.innerHTML = ''
+})
+
+const j = (v: unknown) => JSON.stringify(v)
+const DSL = `=_0 m:PATCH | n:/pets/{id}
+S_0 Request body :: application/json
+=_0 n:name | t:string
+=_0 n:status | t:string
+~a0 z:example | h:Example | -c:${j({ name: 'Rex', status: 'available' })} | +c:${j({ name: 'Rex', status: 'sold' })}
+R~a 200 OK
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:id | t:integer
+=_1 n:status | t:string
+~a1 z:example | h:Example | -c:${j({ id: 1, status: 'a' })} | +c:${j({ id: 1, status: 'b', tags: ['x'] })}
+R=_ 404 Not found
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:code | t:integer
+=_1 z:example | h:Example | c:${j({ code: 404 })}`
+
+const make = (o: Partial<LinesViewOptions>) => {
+  const h = host()
+  const view = new LinesView(h, parseLines(DSL), { view: 'inline', ...o } as LinesViewOptions)
+  return { h, view }
+}
+const proj = (v: LinesView) => (v as unknown as { proj: Projection }).proj
+const keys = (h: HTMLElement) => [...h.querySelectorAll<HTMLElement>('.lb-pane > [data-k]')].map((e) => e.dataset.k!)
+/** the value diffs answered (the page's differ: a dynamic import, then a frame) */
+const settle = async () => {
+  for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 5))
+  await frames(2)
+}
+
+describe('the projection: parts replaced by their example', () => {
+  it('a replaced part keeps its line, hides its lines, has a spacer chevron and does not open or close', () => {
+    const { view } = make({ examples: 'inline' })
+    const p = proj(view)
+    const body = p.itemOf('L6')
+    const before = p.count
+    expect(p.setReplaced(new Set([body]))).toBe(true)
+    expect(p.setReplaced(new Set([body]))).toBe(false)
+    expect(p.posOf(body)).toBeGreaterThan(0)
+    expect(p.posOf(p.itemOf('L7'))).toBe(-1)
+    expect(p.count).toBeLessThan(before)
+    const v = p.viewAt(p.posOf(body))
+    expect(v.expandable).toBe(false)
+    expect(v.cells[0]!.chevron).toBe('space')
+    p.setReplaced(new Set())
+    expect(p.count).toBe(before)
+  })
+})
+
+describe("examples 'block'", () => {
+  it('side by side: a block row after each section with examples, the before | after body', async () => {
+    const { h } = make({ view: 'side-by-side', examples: 'block' })
+    await settle()
+    // after the request's last line (L3) and the shown response's (L8); none for the hidden 404
+    expect(keys(h).filter((k) => k.endsWith(':ex'))).toEqual(['L3:ex', 'L8:ex'])
+    expect(h.querySelectorAll('.lb-xr .lb-xb').length).toBe(2)
+    expect(h.querySelector('.lb-xb .lb-xd-sbs')).toBeTruthy()
+    expect(h.querySelector('.lb-xb .lb-xh-t')!.textContent).toBe('Example')
+    // no example line in the lines
+    expect(h.querySelector('.lb-rex')).toBeNull()
+  })
+
+  it('inline changes: a column beside each section (its rows leave the room), a spacer after its last line', async () => {
+    const { h } = make({ examples: 'block' })
+    await settle()
+    expect(h.querySelector('.lb-root')!.classList.contains('lb-xcols')).toBe(true)
+    // the request's Body line and its fields are in the column's group; the operation and the bands are not
+    const inGroup = [...h.querySelectorAll<HTMLElement>('.lb-pane > .lb-rexc')].map((e) => e.dataset.k)
+    expect(inGroup).toEqual(['L1', 'L2', 'L3', 'L6', 'L7', 'L8'])
+    expect(h.querySelectorAll('.lb-xcl > .lb-xcol').length).toBe(2)
+    expect(h.querySelectorAll('.lb-xcl > .lb-xdiv[role="separator"]').length).toBe(2)
+    expect(keys(h).filter((k) => k.endsWith(':ex'))).toEqual(['L3:ex', 'L8:ex'])
+    expect(h.querySelector('.lb-xsp')).toBeTruthy()
+    // the inline body: old → new on one row
+    expect(h.querySelector('.lb-xcol .lb-xd-u .lb-xd-chg')!.textContent).toContain('"status": "available" → "sold"')
+  })
+
+  it('the response switch: the hidden response has no block; a closed Body hides its example', async () => {
+    const { h, view } = make({ view: 'side-by-side', examples: 'block' })
+    await settle()
+    view.pickResponse('404')
+    await settle()
+    expect(keys(h).filter((k) => k.endsWith(':ex'))).toEqual(['L3:ex', 'L12:ex'])
+    h.querySelector<HTMLElement>('.lb-pane > [data-k="L11"]')!.click()
+    await frames(2)
+    expect(keys(h).filter((k) => k.endsWith(':ex'))).toEqual(['L3:ex'])
+  })
+
+  it('previous / next change: one stop per section whose examples changed (an annotation), none with annotations filtered out', () => {
+    const { view } = make({ examples: 'block' })
+    const at = (k: number) => proj(view).keyOf(proj(view).visible[k]!)
+    const stops = view.changeStops.map(at)
+    expect(stops).toContain('L1')
+    expect(stops).toContain('L6')
+    view.update({ changeTypes: ['breaking'] })
+    expect(view.changeStops.map(at)).not.toContain('L1')
+  })
+
+  it('sticky: at the top of the view while its section passes, pushed up by its end, never above its top', () => {
+    // a section 1000 px tall from 200, an example 300 px tall
+    expect(stickTo(0, 200, 1000, 300)).toBe(0)
+    expect(stickTo(500, 200, 1000, 300)).toBe(300)
+    expect(stickTo(1100, 200, 1000, 300)).toBe(700)
+    expect(stickTo(5000, 200, 1000, 300)).toBe(700)
+    // an example taller than its section (the section grew to it): it never moves
+    expect(stickTo(500, 200, 300, 300)).toBe(0)
+  })
+})
+
+describe("examples 'tab'", () => {
+  it('a Schema | Example tab list on each Body line; Example (default) replaces the lines with a tabpanel', async () => {
+    const { h } = make({ examples: 'tab' })
+    await settle()
+    const strips = h.querySelectorAll('.lb-xtabs[role="tablist"]')
+    expect(strips.length).toBe(2)
+    const ex = strips[0]!.querySelector<HTMLElement>('[data-tab="example"]')!
+    expect(ex.getAttribute('aria-selected')).toBe('true')
+    expect(ex.tabIndex).toBe(0)
+    expect(strips[0]!.querySelector<HTMLElement>('[data-tab="schema"]')!.tabIndex).toBe(-1)
+    const panel = h.querySelector<HTMLElement>(`#${CSS.escape(ex.getAttribute('aria-controls')!)}`)!
+    expect(panel.getAttribute('role')).toBe('tabpanel')
+    expect(panel.getAttribute('aria-labelledby')).toBe(ex.id)
+    // the request's fields are replaced; a change dot on Example (a comparison)
+    expect(keys(h)).not.toContain('L2')
+    expect(ex.querySelector('.lb-xdot')).toBeTruthy()
+  })
+
+  it('Schema shows the lines again; the choice is kept per section kind (another response keeps it); ← / → move', async () => {
+    const { h, view } = make({ examples: 'tab' })
+    await settle()
+    const resp = () => [...h.querySelectorAll<HTMLElement>('.lb-xtabs')][1]!
+    resp().querySelector<HTMLElement>('[data-tab="schema"]')!.click()
+    await frames(2)
+    expect(keys(h)).toContain('L7')
+    view.pickResponse('404')
+    await frames(2)
+    expect(resp().querySelector('[data-tab="schema"]')!.getAttribute('aria-selected')).toBe('true')
+    expect(keys(h)).toContain('L12')
+    // the request kept Example
+    expect(keys(h)).not.toContain('L2')
+    const t = resp().querySelector<HTMLElement>('[data-tab="schema"]')!
+    t.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    await frames(2)
+    expect(resp().querySelector('[data-tab="example"]')!.getAttribute('aria-selected')).toBe('true')
+    expect(keys(h)).not.toContain('L12')
+  })
+
+  it("'examplesTab: schema' opens on the schema", () => {
+    const { h } = make({ examples: 'tab', examplesTab: 'schema' })
+    expect(keys(h)).toContain('L2')
+    expect(h.querySelector('.lb-xtp')).toBeNull()
+  })
+})
+
+describe("examples 'sidebar'", () => {
+  it('a changed example: Before | After | Diff, Diff by default (inline body even beside side-by-side lines)', async () => {
+    const { h } = make({ view: 'side-by-side', examples: 'sidebar' })
+    await settle()
+    const items = h.querySelectorAll('.lb-xs .lb-xs-i')
+    expect(items.length).toBe(2)
+    const tabs = [...items[0]!.querySelectorAll<HTMLElement>('[role="tab"]')]
+    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true'])
+    expect(items[0]!.querySelector('.lb-xd-u')).toBeTruthy()
+    expect(items[0]!.querySelector('.lb-xd-sbs')).toBeNull()
+    tabs[0]!.click()
+    expect(h.querySelectorAll('.lb-xs .lb-xs-i')[0]!.querySelector('[data-tab="before"]')!.getAttribute('aria-selected')).toBe('true')
+  })
+
+  it('documentation: the pretty example, no control', () => {
+    const { h } = make({ view: 'docs', examples: 'sidebar' })
+    expect(h.querySelector('.lb-xs .lb-xs-i')).toBeTruthy()
+    expect(h.querySelector('.lb-xs .lb-xseg')).toBeNull()
+  })
+})
+
+describe('the worker: valueDiff', () => {
+  it('needs no loaded document; answers each pair in order; a pair asked again is the same result (kept)', async () => {
+    const pairs = [
+      { before: '{"a":1}', after: '{"a":2}' },
+      { before: '{"a":1,"b":2}', after: '{"b":2,"a":1}' },
+      { before: 'x: 1', after: 'x: 2' },
+    ]
+    const r = await handle({ id: 1, type: 'valueDiff', pairs })
+    if (r.type !== 'valueDiff') throw new Error(r.type)
+    expect(r.diffs.map((d) => d.kind)).toEqual(['diff', 'same', 'diff'])
+    const again = await handle({ id: 2, type: 'valueDiff', pairs: [pairs[0]!] })
+    if (again.type !== 'valueDiff') throw new Error(again.type)
+    expect(again.diffs[0]).toBe(r.diffs[0])
+  })
+})

@@ -256,7 +256,8 @@ export function exampleBody(x: ExView, d: ExDraw): string {
   const parts = x.parts.filter((p) =>
     d.docs || d.body === 'after' ? p.after !== undefined : d.body === 'before' ? p.before !== undefined : true,
   )
-  if (parts.length === 1 && !parts[0]!.label) return partBody(x, parts[0]!, x.parts.indexOf(parts[0]!), d)
+  // one value: no label (a named example's `Value` is its value)
+  if (parts.length === 1) return partBody(x, parts[0]!, x.parts.indexOf(parts[0]!), d)
   return parts
     .map(
       (p) =>

@@ -11,7 +11,7 @@
  * of the view stays in place while heights become known.
  */
 import { ClickGuard } from './click-guard'
-import { ExampleHost, type ExampleSection, type ExamplesPlace, type ExampleTab, SHARE } from './example-host'
+import { ExampleHost, type ExampleSection, type ExamplesPlace, type ExampleTab, SHARE, stickTo } from './example-host'
 import { copied, tabKey } from './example-view'
 import { type ExampleItem, exampleSides } from './examples'
 import {
@@ -1407,8 +1407,23 @@ export class LinesView {
       return p.role(i) === 'part' && t?.kind === 'heading' && /^(body|payload)$/i.test(t.text)
     }
     for (let i = 0; i < s.n; i++) {
+      const r = s.kind[i] === SECTION || body(i) ? p.responseOf(i) : undefined
+      if (r) {
+        // a response of a run: its Body line, its place the response's
+        if (body(i))
+          list.push({
+            anchor: i,
+            end: p.end[i]! > i ? p.end[i]! : i + 1,
+            where: [r.title, r.subtitle].filter(Boolean).join(' · '),
+            part: true,
+          })
+        continue
+      }
       if (s.kind[i] === SECTION) {
         if (cur) cur.end = Math.min(cur.end, i)
+        cur = undefined
+        // the heading of a run of responses (its switch): each response is placed by its own Body line
+        if (p.tokens(i).some((t) => t.kind === 'switch')) continue
         const part = p.role(i) === 'part'
         cur = {
           anchor: i,
@@ -1425,6 +1440,8 @@ export class LinesView {
         if (p.end[i]! > i) cur.end = Math.min(cur.end, p.end[i]!)
       }
     }
+    // a section ends where the next one starts
+    for (let j = 0; j + 1 < list.length; j++) list[j]!.end = Math.min(list[j]!.end, list[j + 1]!.anchor)
     this.exAnchorsOf = { p, v: p.version, list }
     return list
   }
@@ -1588,7 +1605,7 @@ export class LinesView {
       const h = p.sums[g.b + 1]! - p.sums[g.a]!
       c.el.style.top = c.div.style.top = `${gTop}px`
       c.el.style.height = c.div.style.height = `${h}px`
-      inner.style.transform = `translateY(${Math.max(0, Math.min(viewTop - gTop, h - colH))}px)`
+      inner.style.transform = `translateY(${stickTo(viewTop, gTop, h, colH)}px)`
     }
     for (const [k, c] of this.exCols)
       if (!seen.has(k)) {

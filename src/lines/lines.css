@@ -710,3 +710,4 @@
 .lb-xsg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .lb-xsg .lb-xdot{margin-left:5px}
 .lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:460px}
+.lb-xcol .lb-xbody{max-height:none;overflow:visible}

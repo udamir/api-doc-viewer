@@ -23,7 +23,7 @@ const DESC_B = 'A friendly, house-trained Labrador who loves long walks on the b
 const DESC_A = 'A friendly, house-trained Labrador who loves long walks in the park and meeting new people.'
 
 /** a request, three responses (200 and 404 changed, 500 not), a named example renamed: the comparison */
-export const CHANGES = `=_0 m:PATCH | n:/pets/{id}
+const CHANGES = `=_0 m:PATCH | n:/pets/{id}
 S_0 Request body :: application/json
 =_0 n:name | t:string
 =_0 n:status | t:string
@@ -51,11 +51,11 @@ R=_ 500 Server error
 =_1 z:example | h:Example | c:${j({ code: 500 })}`
 
 /** the documentation of the after version */
-export const DOCS = CHANGES.split('\n')
+const DOCS = CHANGES.split('\n')
   .filter((l) => !/^-/.test(l))
   .map((l) =>
     l
-      .replace(/^(\S)(\S)(\d*)/, (_m, _a, _b, d: string) => (_a === 'R' ? 'R=_' : `=_${d}`))
+      .replace(/^([^S])(\S)(\d*)/, (_m, a: string, _b: string, d: string) => (a === 'R' ? 'R=_' : `=_${d}`))
       .split(' | ')
       .filter((t) => !t.startsWith('-'))
       .map((t) => (t.startsWith('+') ? t.slice(1) : t))
@@ -63,17 +63,40 @@ export const DOCS = CHANGES.split('\n')
   )
   .join('\n')
 
+const users = Array.from({ length: 28 }, (_, i) => ({
+  id: 1000 + i,
+  name: ['Ada Lovelace', 'Alan Turing', 'Grace Hopper', 'Edsger Dijkstra'][i % 4],
+  email: `user${1000 + i}@example.com`,
+  role: i % 5 === 0 ? 'admin' : 'member',
+  quota: { used: 100 + i * 7, limit: 1000 },
+}))
+const usersAfter = users.map((u) => (u.id === 1007 ? { ...u, role: 'owner' } : u.id === 1022 ? { ...u, email: 'grace@example.org' } : u))
+
+/** a long example: a list of 28 users with two edits (folds, the column sticky while its section scrolls by) */
+const LONG = `=_0 m:GET | n:/users
+R~a 200 OK
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:items | t:array
+=_1 n:next | t:string
+~a1 z:example | h:Example | -c:${j({ items: users, next: null })} | +c:${j({ items: usersAfter, next: null })}
+R=_ 400 Bad request
+=_0 z:▾ | t:Body | c:application/json
+=_1 n:code | t:integer
+${Array.from({ length: 30 }, (_, i) => `=_1 n:field${i} | t:string`).join('\n')}
+=_1 z:example | h:Example | c:${j({ code: 400 })}`
+
 interface Args {
   view: ViewMode
   examples: NonNullable<LinesViewOptions['examples']>
   dark?: boolean
+  dsl?: string
 }
 
 function render(a: Args, globals: Record<string, string>): HTMLElement {
   const host = document.createElement('div')
   host.style.cssText = 'height: 760px'
   const dark = a.dark || globals.theme === 'dark'
-  new LinesView(host, parseLines(a.view === 'docs' ? DOCS : CHANGES), {
+  new LinesView(host, parseLines(a.dsl ?? (a.view === 'docs' ? DOCS : CHANGES)), {
     view: a.view,
     labels: ['v1.4.0', 'v2.0.0'],
     theme: dark ? 'dark' : 'light',
@@ -97,3 +120,5 @@ export const SidebarDocs = story('Sidebar · documentation', { view: 'docs', exa
 export const SidebarInline = story('Sidebar · inline changes', { view: 'inline', examples: 'sidebar' })
 export const SidebarSideBySide = story('Sidebar · side by side', { view: 'side-by-side', examples: 'sidebar' })
 export const SidebarDark = story('Sidebar · side by side, dark', { view: 'side-by-side', examples: 'sidebar', dark: true })
+export const BlockLong = story('Block · a long example, inline changes', { view: 'inline', examples: 'block', dsl: LONG })
+export const BlockLongSideBySide = story('Block · a long example, side by side', { view: 'side-by-side', examples: 'block', dsl: LONG })

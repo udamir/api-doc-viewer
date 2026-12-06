@@ -32,6 +32,15 @@ export type ExampleTab = 'schema' | 'example'
 /** the column's share of the lines' width: default, least and most */
 export const SHARE = { dflt: 0.4, min: 0.25, max: 0.6 }
 
+/**
+ * Where an example sits in its column (px down from the column's top): at the view's top while its section passes
+ * under it, pushed up by the section's end, never above the section's top (`viewTop`, `top`: the view's and the
+ * section's top; `height`: the section's; `inner`: the example's)
+ */
+export function stickTo(viewTop: number, top: number, height: number, inner: number): number {
+  return Math.max(0, Math.min(viewTop - top, height - inner))
+}
+
 /** a section's examples */
 export interface ExampleSection {
   where: string
