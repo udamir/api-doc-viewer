@@ -443,7 +443,8 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
     if (f.state === 'ready' && !o) continue
     const fmt = f.format
     const badge = f.role === 'library' ? 'LIB' : fmt ? FORMAT_BADGE[fmt] : '!'
-    const badgeTitle = fmt ? `${f.specVersion ?? FORMAT_NAME[fmt]}${f.role === 'library' ? ' (shared definitions)' : ''}` : 'not read'
+    const spec = fmt === 'graphapi' || fmt === 'protoapi' ? undefined : f.specVersion
+    const badgeTitle = fmt ? `${spec ?? FORMAT_NAME[fmt]}${f.role === 'library' ? ' (shared definitions)' : ''}` : 'not read'
     const id = `F:${f.id}`
     if (!o) {
       roots.push({ id, label: f.title, title: f.error?.message, folders: [], leaves: [], file: { info: f, badge, badgeTitle, count: 0 } })

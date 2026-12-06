@@ -6,7 +6,7 @@ import type { LinesSource } from '../../lines/source'
 import type { ScrollHeight } from '../../lines/scroller'
 import { LinesView, type LinesViewOptions } from '../../lines/view'
 import { type LinesSourceHooks, type Mode, type Session, versionLabel } from '../../session/session'
-import type { FileInfo } from '../../core/files'
+import { type FileInfo, fileShown, fileVersion } from '../../core/files'
 import { EntryStack, type StackBand, type StackItem, type StackOptions } from '../stack'
 import { listed } from './filters'
 
@@ -73,7 +73,7 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
   if (files && files.length > 1 && o === h.session.outline(h.mode())) {
     const out: StackItem[] = []
     for (const f of files) {
-      const fo = f.state === 'ready' ? h.session.outline(h.mode(), f.id) : undefined
+      const fo = f.state === 'ready' && fileShown(f, h.mode()) ? h.session.outline(h.mode(), f.id) : undefined
       if (!fo) continue
       const items = stackItems(h, fo, whole, filter)
       if (!items.length) continue
@@ -113,25 +113,13 @@ const BAND_FORMAT: Record<string, string> = { openapi: 'OAS', asyncapi: 'ASYNC',
 
 /** a file's band in a workspace's stack: its name, format, version, entries and, in a comparison, its status */
 export function fileBand(f: FileInfo, mode: Mode, count: number): StackBand {
-  const v = f.version
-  const version =
-    typeof v === 'string'
-      ? v
-      : v
-        ? mode === 'before'
-          ? v.before
-          : mode === 'after'
-            ? v.after
-            : v.before && v.after && v.before !== v.after
-              ? `${v.before} → ${v.after}`
-              : (v.after ?? v.before)
-        : undefined
+  const version = fileVersion(f, mode)
   const st = mode === 'diff' ? f.diff?.status : undefined
   return {
     file: f.id,
     title: f.title,
     badge: f.role === 'library' ? 'LIB' : f.format ? BAND_FORMAT[f.format]! : '',
-    ...(f.specVersion ? { badgeTitle: f.specVersion } : {}),
+    ...(f.specVersion && f.format !== 'graphapi' && f.format !== 'protoapi' ? { badgeTitle: f.specVersion } : {}),
     ...(version ? { version } : {}),
     ...(st && st !== 'unchanged' ? { status: st } : {}),
     ...(st === 'renamed' && f.diff?.before && f.diff.before.title !== f.title ? { was: f.diff.before.title } : {}),

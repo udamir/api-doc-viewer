@@ -62,6 +62,21 @@ export interface FileInfo {
   convertMs?: number
 }
 
+/**
+ * A file's own version as a mode shows it: one version's, or in a comparison's changes `1.4.0 → 1.5.0` when it changed
+ */
+export function fileVersion(f: Pick<FileInfo, 'version'>, mode: 'diff' | 'before' | 'after'): string | undefined {
+  const v = f.version
+  if (typeof v === 'string' || v === undefined) return v || undefined
+  if (mode === 'before') return v.before
+  if (mode === 'after') return v.after
+  return v.before && v.after && v.before !== v.after ? `${v.before} → ${v.after}` : (v.after ?? v.before)
+}
+
+/** whether a version shows a file of a comparison: the later one has no file removed, the earlier none added */
+export const fileShown = (f: Pick<FileInfo, 'diff'>, mode: 'diff' | 'before' | 'after'): boolean =>
+  !(mode === 'after' && f.diff?.status === 'removed') && !(mode === 'before' && f.diff?.status === 'added')
+
 /** a file with its id, title and path settled */
 export interface NamedFile extends ApiFile {
   id: string

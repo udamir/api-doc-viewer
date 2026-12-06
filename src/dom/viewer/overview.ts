@@ -4,7 +4,7 @@
 // an entry opened to its changes (and its whole description) as rows under it.
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
 import { markdownToHtml } from '../../core/markdown'
-import type { FileInfo } from '../../core/files'
+import { type FileInfo, fileVersion } from '../../core/files'
 import type { ChangeGroup, DiffSummary, DiffType, FormatId, Outline } from '../../core/types'
 import { FORMAT_LABEL } from '../../formats/registry'
 import type { EntryFacts } from '../../worker/facts'
@@ -106,20 +106,14 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
   const rows = files
     .map(({ info: f, outline, overview }) => {
       const was =
-        f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
+        diff && f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
           ? ` <span class="av-ovf-was">← ${esc(f.diff.before.title)}</span>`
           : ''
       const name = `<span class="av-ovf-name">${esc(f.title)}</span>${was}`
-      const fmt = f.format ? `${esc(f.specVersion ?? FORMAT_SHORT[f.format])}${f.role === 'library' ? ' (lib)' : ''}` : '—'
-      const ver = f.version
-      const version =
-        typeof ver === 'string'
-          ? ver
-          : ver
-            ? ver.before && ver.after && ver.before !== ver.after
-              ? `${ver.before} → ${ver.after}`
-              : (ver.after ?? ver.before ?? '')
-            : ''
+      // the spec version of OpenAPI, AsyncAPI, JSON Schema (GraphQL and Protobuf name the viewer's own model)
+      const spec = f.format === 'graphapi' || f.format === 'protoapi' ? undefined : f.specVersion
+      const fmt = f.format ? `${esc(spec ?? FORMAT_SHORT[f.format])}${f.role === 'library' ? ' (lib)' : ''}` : '—'
+      const version = fileVersion(f, v.mode ?? (diff ? 'diff' : 'after')) ?? ''
       const entries = outline ? [...outline.entries.values()].filter((e) => e.kind !== 'document').length : undefined
       const attr = overview ? ` data-entry="${esc(overview)}" class="av-ovf-open"` : ''
       if (f.state === 'error')

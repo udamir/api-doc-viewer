@@ -33,6 +33,7 @@ import {
   topOf,
 } from './sidebar-tree'
 import { distinctOf } from './viewer/filters'
+import { fileShown, fileVersion } from '../core/files'
 import { VirtualList } from './virtual-list'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -826,7 +827,8 @@ export class SidebarPart implements Sidebar {
       this.tree = files
         ? buildWorkspaceTree({
             files,
-            outlineOf: (id) => this.session.outline(mode, id),
+            // a version shown: not the files it does not have
+            outlineOf: (id) => (fileShown(this.session.file(id) ?? {}, mode) ? this.session.outline(mode, id) : undefined),
             summaries,
             grouping: this.group,
             hideSchemas: this.hideSchemas,
@@ -868,7 +870,7 @@ export class SidebarPart implements Sidebar {
     else if (!this.menuEl.hidden) this.drawMenu()
     const files = this.files()
     this.searchEl.placeholder = tree
-      ? `Search ${files ? `${files.length} files · ` : ''}${tree.count.toLocaleString('en-US')} ${tree.noun}`
+      ? `Search ${files ? `${tree.roots.length} files · ` : ''}${tree.count.toLocaleString('en-US')} ${tree.noun}`
       : 'Search'
     if (document.activeElement !== this.searchEl && this.searchEl.value !== this.query) this.searchEl.value = this.query
     this.filterBtn.hidden = !diff
@@ -943,9 +945,10 @@ export class SidebarPart implements Sidebar {
       if (path) for (const id of path) this.open.set(id, true)
       const files = this.files()
       // a workspace's documentation: its files open (at most 5 of them), their folders closed
+      const shown = this.filtered.roots.length
       const byDefault =
         files && !diff && !this.query.trim()
-          ? (_n: unknown, depth: number) => depth === 0 && files.length <= 5
+          ? (_n: unknown, depth: number) => depth === 0 && shown <= 5
           : defaultOpen(diff, !!this.query.trim())
       this.rows = flatten(this.filtered, this.open, byDefault)
       // the content search's matches under their entries
@@ -1065,17 +1068,9 @@ export class SidebarPart implements Sidebar {
       f.state === 'error'
         ? `${f.title}: ${f.error?.message ?? 'could not be read'}`
         : [f.title, ff.badgeTitle, r.n.f.title].filter(Boolean).join('\n')
-    const v = f.version
-    const version =
-      typeof v === 'string'
-        ? v
-        : v
-          ? v.before && v.after && v.before !== v.after
-            ? `${v.before} → ${v.after}`
-            : (v.after ?? v.before ?? '')
-          : ''
+    const version = fileVersion(f, this.currentMode)
     const was =
-      f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
+      this.diffUi() && f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
         ? `<span class="av-sb-was">← ${esc(f.diff.before.title)}</span>`
         : ''
     let mark = ''

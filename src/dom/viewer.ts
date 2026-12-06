@@ -5,7 +5,7 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
-import { type ApiFile, type FilePairing, entryKey, parseEntryKey } from '../core/files'
+import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
 import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
@@ -238,8 +238,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
             ...(l.files && l.files.length > 1
               ? {
                   mode: st.mode,
+                  // a version shown: the files it has (a file removed is not in the later one, an added one not in the earlier)
                   files: l.files
-                    .filter((f) => f.state === 'error' || session.outline(st.mode, f.id))
+                    .filter((f) => f.state === 'error' || (!!session.outline(st.mode, f.id) && fileShown(f, st.mode)))
                     .map((f) => ({ info: f, outline: session.outline(st.mode, f.id), overview: fileOverview(f.id) })),
                 }
               : {}),
