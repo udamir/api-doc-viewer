@@ -213,6 +213,8 @@ export interface SidebarStory {
   filter?: Partial<SidebarFilter>
   /** the theme, whatever the toolbar says */
   theme?: 'light' | 'dark'
+  /** a search typed in its field once loaded (two characters or more: the content's matches are listed too) */
+  query?: string
 }
 
 /** the sidebar on its own (ready once its title and first rows are drawn) */
@@ -230,7 +232,22 @@ export function sidebarStory(o: SidebarStory, g: Record<string, string>): HTMLEl
       ...(o.filter ? { filter: o.filter } : {}),
     })
     current.push(sb)
-    readyWhen(host, '.av-o-group, .av-o-entry')
+    if (o.query) {
+      const q = o.query
+      const typed = () => {
+        const input = host.querySelector<HTMLInputElement>('.av-search')
+        if (!input || !host.querySelector('.av-o-group, .av-o-entry')) return false
+        input.value = q
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        return true
+      }
+      if (!typed()) {
+        const mo = new MutationObserver(() => typed() && mo.disconnect())
+        mo.observe(host, { childList: true, subtree: true })
+        current.push({ destroy: () => mo.disconnect() })
+      }
+      readyWhen(host, '.av-o-hit')
+    } else readyWhen(host, '.av-o-group, .av-o-entry')
   })()
   return component(host, 'Sidebar')
 }

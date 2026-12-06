@@ -10,7 +10,7 @@ import { ClickGuard } from '../lines/click-guard'
 import { HeightIndex } from '../core/heights'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import type { DiffType, EntryRef, Outline } from '../core/types'
-import { type Mode, type Session } from '../session/session'
+import { type DocHit, type DocSearch, type Mode, type SearchQuery, type Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import {
@@ -62,6 +62,11 @@ export interface SidebarOptions {
   selected?: string
   /** standalone only: the theme of its own root */
   theme?: Theme
+  /**
+   * the search looks in the content too (default true): typing two characters or more searches every entry's names,
+   * types, descriptions, values and examples in the worker, and lists the matches under their entries (and files)
+   */
+  content?: boolean
 }
 
 /** the sidebar's search, grouping and change filters, as the `filter` event gives them */
@@ -79,6 +84,8 @@ export interface SidebarEvents {
   select: { entry: string | undefined; ref: EntryRef | undefined; file?: string }
   /** the reader changed the search, the grouping or the change filters */
   filter: SidebarFilterState
+  /** a match of the content search was picked: its entry opens at the match (a controller does it; a host otherwise) */
+  hit: { hit: DocHit; query: SearchQuery }
 }
 
 export interface Sidebar {
@@ -105,6 +112,15 @@ export interface Sidebar {
 /** row height, px */
 const ROW_H = 26
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
+/** a content match's kind of text, as its row names it */
+const FIELD_LABEL: Record<DocHit['field'], string> = {
+  name: 'name',
+  type: 'type',
+  description: 'desc',
+  value: 'value',
+  example: 'example',
+  other: 'other',
+}
 
 const ICON = {
   chevron:
@@ -132,6 +148,7 @@ const HTML = `<div class="av-sb-head">
           <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
           <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
         </div>
+        <div class="av-sb-status" role="status" aria-live="polite" hidden></div>
         <div class="av-outline-scroll"></div>
         <div class="av-sb-empty" hidden></div>`
 
@@ -186,6 +203,17 @@ export class SidebarPart implements Sidebar {
   private emptyEl: HTMLElement
   private standalone: HTMLElement | undefined
   private uid = `av-sb-${++uid}`
+  /** the content search: on, its matches by entry, the query and mode they are for, the search in flight */
+  private content: boolean
+  private hits = new Map<string, DocHit[]>()
+  private hitsFor = ''
+  private found: Set<string> | undefined
+  private searching: DocSearch | undefined
+  private searchTimer: ReturnType<typeof setTimeout> | undefined
+  private statusEl: HTMLElement
+  private hitTotal = 0
+  /** the row of the content match opened last (Enter / Shift + Enter step from it) */
+  private hitAt = -1
 
   constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
     const ctl = o.controller ? implOf(o.controller) : undefined
@@ -203,6 +231,7 @@ export class SidebarPart implements Sidebar {
     }
     this.selected = o.selected
     this.toReveal = o.selected
+    this.content = o.content ?? true
     this.root = document.createElement('aside')
     this.root.className = 'av-outline'
     this.root.innerHTML = HTML
@@ -224,6 +253,7 @@ export class SidebarPart implements Sidebar {
     this.popEl.id = `${this.uid}-pop`
     this.filterBtn.setAttribute('aria-controls', this.popEl.id)
     this.emptyEl = $('.av-sb-empty')
+    this.statusEl = $('.av-sb-status')
     const scroller = $('.av-outline-scroll')
     this.list = new VirtualList({
       host: scroller,
@@ -339,6 +369,7 @@ export class SidebarPart implements Sidebar {
       this.build()
       this.list.sc.scrollTo(0)
       this.emitFilter()
+      this.searchContent()
     })
     this.searchEl.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
@@ -353,6 +384,8 @@ export class SidebarPart implements Sidebar {
         this.moveTo(this.cur >= 0 ? this.cur : 0)
       } else if (ev.key === 'Enter') {
         ev.preventDefault()
+        // matches in the content: Enter the next one (Shift: the previous), its entry opened at it
+        if (this.rows.some((r) => r.k === 'hit')) return this.stepHit(ev.shiftKey ? -1 : 1)
         const first = this.rows.findIndex((r) => r.k === 'leaf')
         if (first >= 0) {
           this.cur = first
@@ -603,7 +636,11 @@ export class SidebarPart implements Sidebar {
     const r = this.rows[i]
     if (!r) return
     if (r.k === 'overview') this.pick(undefined)
-    else if (r.k === 'folder') {
+    else if (r.k === 'hit') {
+      this.hitAt = i
+      this.markHit()
+      this.emit('hit', { hit: r.h, query: { text: this.query.trim() } })
+    } else if (r.k === 'folder') {
       // a file: its own overview opens (and the file with it); its chevron only opens or closes it
       const ov = r.n.f.file?.overview
       if (ov && !toggle) {
@@ -633,6 +670,111 @@ export class SidebarPart implements Sidebar {
     this.cur = -1
     this.build()
     this.emitFilter()
+    this.searchContent()
+  }
+
+  // ---------------------------------------------------------------------------------------------- the content search
+
+  /**
+   * The search in the content: two characters or more, debounced; the one in flight is cancelled by the next. Its
+   * matches are drawn under their entries; entries found only by their content join the tree.
+   */
+  private searchContent(): void {
+    clearTimeout(this.searchTimer)
+    const text = this.query.trim()
+    if (!this.content || !this.session.info || text.length < 2) {
+      this.searching?.cancel()
+      this.searching = undefined
+      if (this.hits.size || this.found) {
+        this.hits = new Map()
+        this.found = undefined
+        this.hitsFor = ''
+        this.build()
+      }
+      this.setStatus(text.length === 1 && this.content && this.session.info ? 'Type 2 characters to search the content' : '')
+      return
+    }
+    const mode = this.currentMode
+    const key = `${this.session.info.generation}|${mode}|${text}`
+    if (key === this.hitsFor) return
+    this.setStatus('Searching…')
+    this.searchTimer = setTimeout(() => {
+      this.searching?.cancel()
+      const s = (this.searching = this.session.search({ text }, { mode }))
+      s.then(
+        (r) => {
+          if (this.searching !== s) return
+          this.searching = undefined
+          const by = new Map<string, DocHit[]>()
+          for (const h of r.hits) {
+            const list = by.get(h.entry)
+            if (list) list.push(h)
+            else by.set(h.entry, [h])
+          }
+          this.hits = by
+          this.found = new Set(by.keys())
+          this.hitsFor = key
+          this.hitTotal = r.total
+          this.hitAt = -1
+          this.cur = -1
+          this.build()
+        },
+        () => {
+          if (this.searching === s) {
+            this.searching = undefined
+            this.setStatus('')
+          }
+        },
+      )
+    }, 150)
+  }
+
+  /** the next (1) or previous (-1) content match after the last one opened, wrapping; it opens */
+  private stepHit(dir: 1 | -1): void {
+    const n = this.rows.length
+    const start = this.hitAt >= 0 && this.hitAt < n ? this.hitAt : dir > 0 ? -1 : n
+    for (let k = 1; k <= n; k++) {
+      const i = (((start + dir * k) % n) + n) % n
+      if (this.rows[i]?.k !== 'hit') continue
+      this.hitAt = this.cur = i
+      const y = i * ROW_H
+      this.list.sc.reveal(y, y + ROW_H, 'nearest')
+      this.list.sc.flush()
+      this.markHit()
+      this.activate(i)
+      return
+    }
+  }
+
+  /** the content match opened last: marked in the list */
+  private markHit(): void {
+    for (const el of this.list.stack.children) el.classList.toggle('av-sb-hcur', Number((el as HTMLElement).dataset.i) === this.hitAt)
+  }
+
+  private setStatus(text: string): void {
+    this.statusEl.hidden = !text
+    this.statusEl.textContent = text
+  }
+
+  /** the content matches drawn: how many, in how many entries (those the filters hide are not counted) */
+  private statusOfHits(): void {
+    if (!this.hitsFor) return
+    let n = 0
+    let shown = 0
+    const entries = new Set<string>()
+    for (const r of this.rows)
+      if (r.k === 'hit') {
+        shown++
+        entries.add(r.parent)
+      }
+    for (const list of this.hits.values()) n += list.length
+    const all = this.hitTotal
+    const hidden = n - shown
+    this.setStatus(
+      all
+        ? `${all.toLocaleString('en-US')} match${all === 1 ? '' : 'es'} in content${entries.size ? ` · ${entries.size} entr${entries.size === 1 ? 'y' : 'ies'}` : ''}${hidden > 0 ? ` · ${hidden} under filters or closed folders` : ''}`
+        : 'No matches in content',
+    )
   }
 
   private moveTo(i: number) {
@@ -775,9 +917,9 @@ export class SidebarPart implements Sidebar {
       this.filtered = { roots: [], loose: [] }
       this.rows = []
     } else {
-      const fk = `${this.query}|${diff}|${this.flt.changedOnly}|${this.flt.statuses}|${this.flt.severities}`
+      const fk = `${this.query}|${diff}|${this.flt.changedOnly}|${this.flt.statuses}|${this.flt.severities}|${this.hitsFor}`
       if (fk !== this.filteredKey) {
-        this.filtered = filterTree(tree, this.query, diff ? this.flt : undefined)
+        this.filtered = filterTree(tree, this.query, diff ? this.flt : undefined, this.found)
         this.filteredKey = fk
       }
       const reveal = this.toReveal
@@ -791,6 +933,17 @@ export class SidebarPart implements Sidebar {
           ? (_n: unknown, depth: number) => depth === 0 && files.length <= 5
           : defaultOpen(diff, !!this.query.trim())
       this.rows = flatten(this.filtered, this.open, byDefault)
+      // the content search's matches under their entries
+      if (this.hits.size && this.query.trim()) {
+        const out: Row[] = []
+        for (const r of this.rows) {
+          out.push(r)
+          if (r.k !== 'leaf') continue
+          const hs = this.hits.get(r.l.id)
+          if (hs) hs.forEach((h, i) => out.push({ k: 'hit', h, depth: r.depth + 1, key: `h:${r.key}:${i}`, parent: r.l.id }))
+        }
+        this.rows = out
+      }
       // the overview: the tree's first row (not while searching)
       if (!this.query.trim()) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
       if (this.revealOverview && this.rows[0]?.k === 'overview') this.revealRow(0)
@@ -804,6 +957,7 @@ export class SidebarPart implements Sidebar {
     this.heights.build(new Float64Array(this.rows.length).fill(ROW_H))
     this.list.refresh()
     this.markCur()
+    this.statusOfHits()
     const filtered = diff && filterNarrows(this.flt)
     this.emptyEl.hidden = !tree || this.rows.some((r) => r.k !== 'overview')
     this.emptyEl.textContent = this.query.trim() || filtered ? 'Nothing matches' : 'Nothing here'
@@ -823,6 +977,7 @@ export class SidebarPart implements Sidebar {
     el.setAttribute('role', 'treeitem')
     el.setAttribute('aria-level', String(r.depth + 1))
     if (r.k === 'overview') return this.renderOverviewRow(el, cur)
+    if (r.k === 'hit') return this.renderHitRow(el, r, cur, i === this.hitAt)
     if (r.k === 'folder' && r.n.f.file) return this.renderFileRow(el, r, cur)
     if (r.k === 'folder') {
       const f = r.n.f
@@ -853,6 +1008,28 @@ export class SidebarPart implements Sidebar {
     el.innerHTML = `<span class="av-sb-m av-tok-${esc(l.token)}">${esc(l.badge)}</span><span class="av-o-title">${esc(e.title)}</span>${
       this.diffUi() ? markHtml(l, this.flt.severities) : ''
     }`
+  }
+
+  /** a match of the content search: what kind of text, the text around the match (marked), its version in a comparison */
+  private renderHitRow(el: HTMLElement, r: Extract<Row, { k: 'hit' }>, cur: boolean, opened: boolean): void {
+    const h = r.h
+    el.className = `av-o-hit${cur ? ' av-sb-cur' : ''}${opened ? ' av-sb-hcur' : ''}`
+    el.removeAttribute('aria-expanded')
+    el.removeAttribute('aria-selected')
+    el.style.paddingLeft = `${12 + r.depth * 12}px`
+    el.title = `${h.path || '(the entry)'}${h.side && h.side !== 'both' ? ` · ${h.side === 'before' ? 'earlier version' : 'later version'}` : ''}`
+    let text = ''
+    let at = 0
+    for (const [s, e] of h.ranges) {
+      text += `${esc(h.snippet.slice(at, s))}<mark>${esc(h.snippet.slice(s, e))}</mark>`
+      at = e
+    }
+    text += esc(h.snippet.slice(at))
+    const side =
+      this.diffUi() && h.side && h.side !== 'both'
+        ? `<span class="av-sb-hside av-sb-hside-${h.side}">${h.side === 'before' ? 'was' : 'now'}</span>`
+        : ''
+    el.innerHTML = `<span class="av-sb-hf">${FIELD_LABEL[h.field]}</span>${side}<span class="av-sb-hs">${text}</span>`
   }
 
   /**
@@ -919,6 +1096,11 @@ export class SidebarPart implements Sidebar {
 
   /** a new document: the grouping is chosen again, folders start as the mode says */
   reset(): void {
+    this.searching?.cancel()
+    this.searching = undefined
+    this.hits = new Map()
+    this.found = undefined
+    this.hitsFor = ''
     this.group = ''
     this.open.clear()
     this.cur = -1
@@ -928,6 +1110,10 @@ export class SidebarPart implements Sidebar {
   refresh(): void {
     this.renderHead()
     this.build()
+    // another load or mode: the content search runs again for the query in the box
+    if (this.query.trim().length >= 2 && this.hitsFor && !this.hitsFor.endsWith(`|${this.currentMode}|${this.query.trim()}`))
+      this.searchContent()
+    else if (this.query.trim().length >= 2 && !this.hitsFor && !this.searching) this.searchContent()
   }
 
   select(entry: string | undefined): void {
@@ -1027,6 +1213,8 @@ export class SidebarPart implements Sidebar {
   }
 
   destroy(): void {
+    clearTimeout(this.searchTimer)
+    this.searching?.cancel()
     for (const f of this.off) f()
     this.off = []
     document.removeEventListener('mousedown', this.onOutside, true)
@@ -1083,6 +1271,11 @@ export function syncSidebar(part: SidebarPart, ctl: ControllerImpl): void {
 export function wireSidebar(part: SidebarPart, ctl: ControllerImpl): () => void {
   const offs = [
     part.on('select', (e) => ctl.navigate({ entry: e.entry })),
+    // a match of the content search: its entry opens at its line, the query marked in the lines
+    part.on('hit', (e) => void ctl.revealHit(e.hit, e.query)),
+    part.on('filter', (f) => {
+      if (!f.query.trim() && ctl.highlight) ctl.setHighlight(undefined)
+    }),
     part.on('filter', (f) => {
       const types = typesOfSeverities(f.severities)
       if (!sameTypes(types, ctl.filters)) ctl.setFilters([...types])

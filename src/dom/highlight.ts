@@ -1,0 +1,82 @@
+// A search's query marked in the lines drawn: the matches in each drawn line's text, as ranges of the CSS Custom
+// Highlight API (`::highlight(av-find)`), computed again when lines are drawn (the lines are windowed: only what is in
+// the DOM can be marked). No DOM is changed, so measuring, clamps and switches are not disturbed. Where the API is
+// missing (older browsers, happy-dom) nothing is marked.
+import { compileQuery, type Matcher, type SearchQuery } from '../core/search'
+
+/** the one highlight of the page: each marker adds and removes its own ranges (several viewers do not clear each other) */
+let shared: Highlight | undefined
+const registry = (): HighlightRegistry | undefined => (typeof CSS !== 'undefined' && 'highlights' in CSS ? CSS.highlights : undefined)
+function highlight(): Highlight | undefined {
+  const reg = registry()
+  if (!reg || typeof Highlight === 'undefined') return undefined
+  if (!shared) {
+    shared = new Highlight()
+    reg.set('av-find', shared)
+  }
+  return shared
+}
+
+/** the lines' text: tokens of the lines drawn (not the gutters, buttons or chips) */
+const LINES = '.lb-pane [data-k]'
+
+export class LinesMarker {
+  private m: Matcher | undefined
+  private ranges: Range[] = []
+  private mo: MutationObserver | undefined
+  private frame = 0
+
+  constructor(private root: HTMLElement) {}
+
+  /** mark this query (undefined: nothing) */
+  set(q: SearchQuery | undefined): void {
+    this.m = q && q.text.trim() ? compileQuery(q) : undefined
+    if (this.m && !this.mo && typeof MutationObserver !== 'undefined' && highlight()) {
+      this.mo = new MutationObserver(() => this.schedule())
+      this.mo.observe(this.root, { childList: true, subtree: true, characterData: true })
+    } else if (!this.m) {
+      this.mo?.disconnect()
+      this.mo = undefined
+    }
+    this.paint()
+  }
+
+  private schedule(): void {
+    if (this.frame) return
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0
+      this.paint()
+    })
+  }
+
+  /** the matches in the lines drawn now */
+  private paint(): void {
+    const h = highlight()
+    if (!h) return
+    for (const r of this.ranges) h.delete(r)
+    this.ranges = []
+    const m = this.m
+    if (!m) return
+    for (const line of this.root.querySelectorAll(LINES)) {
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+        if (!n.data.trim() || n.parentElement?.closest('.lb-g, [aria-hidden="true"]')) continue
+        for (const [s, e] of m.ranges(n.data, 32)) {
+          const r = document.createRange()
+          r.setStart(n, s)
+          r.setEnd(n, e)
+          this.ranges.push(r)
+          h.add(r)
+        }
+      }
+    }
+  }
+
+  destroy(): void {
+    if (this.frame) cancelAnimationFrame(this.frame)
+    this.mo?.disconnect()
+    const h = highlight()
+    if (h) for (const r of this.ranges) h.delete(r)
+    this.ranges = []
+  }
+}

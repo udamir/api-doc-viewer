@@ -98,7 +98,7 @@ export function dropProductions(cache: LinesCache = defaultCache) {
 }
 
 /** a macrotask break: messages that arrived (a cancel) are read before the next chunk */
-const pause = (): Promise<void> =>
+export const pause = (): Promise<void> =>
   typeof MessageChannel !== 'undefined'
     ? new Promise((r) => {
         const ch = new MessageChannel()

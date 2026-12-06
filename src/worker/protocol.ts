@@ -1,6 +1,8 @@
 import type { ApiInput, ChangeGroup, Counts, DiffSummaryData, EntryDiffData, FormatId, Outline, Problem } from '../core/types'
 import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
 import type { ExampleItem } from '../lines/examples'
+import type { SearchQuery } from '../core/search'
+import type { SearchResult } from './search'
 import type { EntryFacts } from './facts'
 import type { StoreChunk, Variant } from '../lines/store/structure'
 
@@ -95,6 +97,11 @@ export type Request =
   | ({ id: number; type: 'changes'; entries: string[] } & InFile)
   /** what the overview table shows of each entry: a short description, the query parameters */
   | ({ id: number; type: 'facts'; doc: DocKey } & InFile)
+  /**
+   * texts of a document that match a query (a comparison: of both versions, joined): built on the first search into an
+   * index, run in slices outside the request queue, stopped by a `cancel`
+   */
+  | ({ id: number; type: 'search'; docs: DocKey[]; query: SearchQuery; limit?: number; perEntry?: number } & InFile)
   /** example values compared (display detail, never counted); needs no loaded document */
   | { id: number; type: 'valueDiff'; pairs: ValueDiffPair[]; options?: ValueDiffOptions }
 
@@ -114,6 +121,7 @@ export type Response =
       ms: number
     }
   | WorkspaceResponse
+  | SearchResponse
   | { id: number; type: 'slice'; doc: unknown; diff?: EntryDiffData; stubs: number; roots: string[]; problems?: Problem[]; ms: number }
   | LinesChunk
   | LinesDone
@@ -125,6 +133,12 @@ export type Response =
   | { id: number; type: 'changes'; groups: [string, ChangeGroup[]][] }
   | { id: number; type: 'facts'; facts: [string, EntryFacts][] }
   | ErrorResponse
+
+/** the hits of a search (`cancelled`: a newer search or a cancel stopped it) */
+export interface SearchResponse extends SearchResult {
+  id: number
+  type: 'searched'
+}
 
 /**
  * A workspace loaded: each file (each pair) ready or failed, in the order asked; a comparison's totals over every
@@ -239,6 +253,7 @@ export interface ResponseOf {
   load: Extract<Response, { type: 'loaded' }>
   compare: Extract<Response, { type: 'compared' }>
   workspace: WorkspaceResponse
+  search: SearchResponse
   slice: Extract<Response, { type: 'slice' }>
   subtree: Extract<Response, { type: 'slice' }>
   lines: LinesDone

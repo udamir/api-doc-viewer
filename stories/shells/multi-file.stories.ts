@@ -36,3 +36,10 @@ export const EmbedFile: StoryObj = { render: (_a, { globals }) => embedStory({ e
 export const EmbedAddress: StoryObj = {
   render: (_a, { globals }) => embedStory({ example: 'multi', diff: true, pointer: 'common#/components/schemas/Pet' }, globals),
 }
+/** the search in the content of every file: matches under their entries and files */
+export const SearchAcrossFiles: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'kind', filter: { changedOnly: false } }, globals),
+}
+export const SearchDocumentation: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: false, query: 'pet' }, globals),
+}

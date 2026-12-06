@@ -3,6 +3,7 @@
 // outline the session holds (the worker made it), never from documents.
 import { DIFF_TYPES, topType } from '../core/diff-types'
 import type { FileInfo } from '../core/files'
+import type { DocHit } from '../worker/search'
 import type { DiffType, EntryRef, EntrySummary, FormatId, Group, Outline, SchemaShape } from '../core/types'
 import { distinctOf, listed } from './viewer/filters'
 
@@ -536,7 +537,7 @@ export const filterNarrows = (f: SidebarFilter): boolean => f.changedOnly || f.s
  * The tree under the search (every word must be in the entry's text or in the name of one of its folders, so
  * `lps symbol` finds everything under LPs › Symbols) and, in a comparison, the change filters. Empty folders go.
  */
-export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilter | undefined): Filtered {
+export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilter | undefined, found?: ReadonlySet<string>): Filtered {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const diff = !!filter
   const stat = new Set<string>(filter?.statuses ?? [])
@@ -550,6 +551,8 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       // the change types of its change list (each change once, at its most severe type)
       if (sevIdx.length && !sevIdx.some((i) => (l.summary ? distinctOf(l.summary)[i]! : 0) > 0)) return false
     }
+    // an entry whose content matched the search (the sidebar's content search) stays whatever its name
+    if (found?.has(l.id)) return true
     for (const w of words) if (!l.hay.includes(w) && !ctx.includes(w)) return false
     return true
   }
@@ -587,6 +590,8 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
 
 export type Row =
   | { k: 'folder'; n: FNode; depth: number; open: boolean; key: string }
+  /** a match of the content search, under its entry */
+  | { k: 'hit'; h: DocHit; depth: number; key: string; parent: string }
   | { k: 'leaf'; l: Leaf; depth: number; key: string; parent?: string }
   /** the overview: the sidebar's first row (the document's own entry, its head and table) */
   | { k: 'overview'; depth: 0; key: string }

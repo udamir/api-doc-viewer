@@ -6,7 +6,9 @@
  * a host lays out itself; the built-in viewer runs on one too (`viewer.controller`).
  */
 import { DIFF_TYPES } from '../core/diff-types'
+import type { SearchQuery } from '../core/search'
 import type { ChangeGroup, DiffType } from '../core/types'
+import type { DocHit } from '../worker/search'
 import type { ViewMode } from '../lines/model'
 import type { LinesView, ResponsesState } from '../lines/view'
 import type { Mode, Session, SessionInfo } from '../session/session'
@@ -79,6 +81,8 @@ export interface ControllerEvents {
   lines: { view: LinesView | undefined }
   /** the responses the lines show changed (another one chosen, responses arrived) */
   response: ResponsesState | undefined
+  /** the text marked in the lines drawn (a search's query; undefined: none) */
+  highlight: SearchQuery | undefined
   /** after any of the above */
   state: ControllerState
 }
@@ -103,6 +107,18 @@ export interface Controller {
    * on the controller. Resolves whether a line was shown.
    */
   revealChange(entry: string, change: ChangeGroup | string, o?: { usage?: number }): Promise<boolean>
+  /**
+   * Open an entry at a document pointer (a search's hit, any value inside the entry), in the mode shown: its line
+   * scrolls into view and is highlighted, what hides it opens first. Resolves whether a line was shown.
+   */
+  reveal(entry: string, pointer: string | string[]): Promise<boolean>
+  /**
+   * Open a search's hit (`session.search`): its entry, at the line of its value (a comparison: the changes, or the
+   * version the text is only in when a version is shown); the query is marked in the lines (`setHighlight`)
+   */
+  revealHit(hit: DocHit, query?: SearchQuery | string): Promise<boolean>
+  /** mark a text in the lines drawn (every pane of the viewer; undefined: none) */
+  setHighlight(query: SearchQuery | string | undefined): void
   /** show a response in the open entry's lines (a switch: its option picked); false when they have none of that status */
   pickResponse(status: string): boolean
   /** the open entry's lines view (an entry view on the controller draws it), undefined when none */
@@ -148,6 +164,8 @@ export class ControllerImpl implements Controller {
   /** the lines whose responses are followed (an entry view's, once drawn) */
   followed: LinesView | undefined
   responses: ResponsesState | undefined
+  /** the text marked in the lines (a search's query) */
+  highlight: SearchQuery | undefined
   /** what shows the open entry's lines (an entry view connected, or a shell's own) */
   targetOf: () => LinesTarget | undefined = () => this.targets[0]
   readonly targets: LinesTarget[] = []
@@ -383,6 +401,53 @@ export class ControllerImpl implements Controller {
     this.emit('position', this.stopped)
     this.changed()
     return this.stopped
+  }
+
+  async reveal(entry: string, pointer: string | string[]): Promise<boolean> {
+    const l = this.loaded
+    const pointers = typeof pointer === 'string' ? [pointer] : pointer
+    if (!l || !pointers.length || !this.session.outline(this.mode)?.entries.has(entry)) return false
+    if (this.entry !== entry) this.navigate({ entry })
+    const seq = this.seq
+    const mode = this.mode
+    const current = () => seq === this.seq && this.entry === entry && this.mode === mode && this.loaded === l
+    const opened = this.opened(entry)
+    for (let tries = 0; tries < 8; tries++) {
+      const r = await this.session.locate(entry, pointers, { mode, opened })
+      if (!current() || !r.key) return false
+      const t = this.targetOf()
+      if (!t) return false
+      if (r.open) {
+        if (!(await t.openPart(entry, r.open, current))) return false
+        if (!current()) return false
+        continue
+      }
+      return t.revealLine(entry, r.key, r.part, current)
+    }
+    return false
+  }
+
+  async revealHit(hit: DocHit, query?: SearchQuery | string): Promise<boolean> {
+    if (query !== undefined) this.setHighlight(query)
+    // a text only the earlier version has, while a version is shown: that version
+    if (this.loaded?.summary && this.mode !== 'diff') {
+      const want = hit.side === 'before' ? 'before' : hit.side === 'after' ? 'after' : this.mode
+      if (want !== this.mode) this.navigate({ mode: want, entry: hit.entry })
+    }
+    if (!this.session.outline(this.mode)?.entries.has(hit.entry)) return false
+    return this.reveal(hit.entry, hit.pointer)
+  }
+
+  setHighlight(query: SearchQuery | string | undefined): void {
+    const q = typeof query === 'string' ? (query.trim() ? { text: query.trim() } : undefined) : query?.text.trim() ? query : undefined
+    if (
+      q?.text === this.highlight?.text &&
+      q?.caseSensitive === this.highlight?.caseSensitive &&
+      q?.wholeWord === this.highlight?.wholeWord
+    )
+      return
+    this.highlight = q
+    this.emit('highlight', q)
   }
 
   async revealChange(entry: string, change: ChangeGroup | string, o: { usage?: number } = {}): Promise<boolean> {

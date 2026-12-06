@@ -20,6 +20,8 @@
   --av-text-faint: #8a93a5;
   --av-accent: #4f6bed;
   --av-accent-soft: #e8ecfd;
+  --av-find-bg: #ffe066;
+  --av-find-fg: #1f2328;
   --av-selected: #eef1fe;
   --av-guide: #e6e9ef;
   --av-sev-breaking: #d93a49;
@@ -69,6 +71,8 @@
   --av-text-faint: #6f7889;
   --av-accent: #7d93ff;
   --av-accent-soft: #263055;
+  --av-find-bg: #8a6d00;
+  --av-find-fg: #fff8d6;
   --av-selected: #222a42;
   --av-guide: #262b35;
   --av-sev-breaking: #f06473;
@@ -536,3 +540,18 @@
 .av-ovf-unchanged { color: var(--av-text-faint); }
 .av-ovf-failed td { color: var(--av-text-muted); }
 .av-ovf-err { color: var(--av-remove-fg); white-space: normal; }
+
+/* a search: its query marked in the lines drawn (src/dom/highlight.ts), its matches in the sidebar under their entries */
+.av-root ::highlight(av-find) { background-color: var(--av-find-bg); color: var(--av-find-fg); }
+@media (forced-colors: active) { .av-root ::highlight(av-find) { background-color: Mark; color: MarkText; } }
+.av-sb-status { padding: 0 14px 6px; color: var(--av-text-faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av-sb-status[hidden] { display: none; }
+.av-o-hit { display: flex; align-items: center; gap: 6px; height: 26px; margin: 0 6px; padding-right: 8px; border-radius: 6px; cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--av-text-muted); }
+.av-o-hit:hover { background: var(--av-bg-sunken); }
+.av-sb-hf { flex-shrink: 0; width: 46px; color: var(--av-text-faint); font: 600 9.5px/1 var(--av-font-mono); text-transform: uppercase; letter-spacing: 0.03em; }
+.av-sb-hs { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.av-sb-hs mark { background: var(--av-find-bg); color: var(--av-find-fg); border-radius: 2px; }
+.av-sb-hside { flex-shrink: 0; font-size: 9.5px; font-weight: 600; text-transform: uppercase; }
+.av-sb-hside-before { color: var(--av-remove-fg); }
+.av-sb-hside-after { color: var(--av-add-fg); }
+.av-o-hit.av-sb-hcur { background: var(--av-nav-selected); color: var(--av-text); }

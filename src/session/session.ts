@@ -14,6 +14,8 @@ import type { LinesSource } from '../lines/source'
 import { WorkerClient } from '../worker/client'
 import type { EntryFacts } from '../worker/facts'
 import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution, WorkerFile } from '../worker/protocol'
+import type { DocHit } from '../worker/search'
+import type { SearchQuery } from '../core/search'
 import {
   buildWorkspace,
   combineSummaries,
@@ -30,6 +32,33 @@ export type { LinesSourceHooks } from '../dom/lines-source'
 export type { Resolution } from '../worker/protocol'
 export type { EntryFacts } from '../worker/facts'
 export type { FilesCompareInput, FilesInput } from './workspace'
+export type { DocHit } from '../worker/search'
+export type { SearchField, SearchQuery } from '../core/search'
+
+/** what `session.search` looks in and how much it gives */
+export interface DocSearchOptions {
+  /** 'diff': both versions (each hit says its side and its change); 'before' / 'after': that version (default: the session's default mode) */
+  mode?: Mode
+  /** at most this many hits (default 2,000); the totals stay exact */
+  limit?: number
+  /** at most this many hits per entry (default 50) */
+  perEntry?: number
+}
+
+/** a search's answer: the hits (entries in outline order; a workspace: files in order), how many matches and entries in all */
+export interface DocSearchResult {
+  hits: DocHit[]
+  total: number
+  entries: number
+  truncated: boolean
+  /** ms: building the index (the first search of a document), running the query */
+  ms: { index: number; query: number }
+}
+
+/** a search in flight: a promise of its result, and `cancel()` (the promise then rejects with a SessionError 'cancelled') */
+export interface DocSearch extends Promise<DocSearchResult> {
+  cancel(): void
+}
 
 /**
  * Where a document pointer is in an entry's lines (`session.locate`): `key` its line (a document entry: in the stack
@@ -144,6 +173,12 @@ export interface Session {
    * several usages). `opened`: the rows opened on demand, as the entry's lines source has them.
    */
   locate(entry: string, pointers: string | string[], o?: { mode?: Mode; opened?: ReadonlySet<string> }): Promise<Located>
+  /**
+   * Search the whole document (a workspace: every file) in the worker: names, types, descriptions, values and examples
+   * of each entry's own definition (a `$ref` names its target, which is searched in its own entry). The first search of
+   * a document builds its index; a search can be cancelled (a newer one should cancel the one before).
+   */
+  search(query: SearchQuery | string, options?: DocSearchOptions): DocSearch
   /** a comparison: the change lists of entries (what an entry head lists), without building their lines; kept per load */
   changes(entries: string[]): Promise<Map<string, ChangeGroup[]>>
   /** what an overview table shows of each entry: its description as text, its query parameters; kept per load and mode */
@@ -471,6 +506,57 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       if (res.type === 'error') throw new SessionError(res.kind, res.message)
       const { id: _i, type: _t, ...rest } = res
       return rest
+    },
+    search(query, o = {}) {
+      const q: SearchQuery = typeof query === 'string' ? { text: query } : query
+      const m = o.mode ?? session.defaultMode()
+      const docs: DocKey[] = m === 'diff' && info?.diff ? ['after', 'before'] : [m === 'diff' ? 'after' : m]
+      const w = ws
+      // a workspace: one search per file (files in order), each stopped by cancel
+      const files = w ? w.files.filter((f) => f.state === 'ready').map((f) => f.id) : [undefined]
+      const calls = files.map((file) =>
+        client.cancellable({
+          type: 'search',
+          docs,
+          query: q,
+          ...(o.limit ? { limit: o.limit } : {}),
+          ...(o.perEntry ? { perEntry: o.perEntry } : {}),
+          ...(file !== undefined ? { file } : {}),
+        }),
+      )
+      let stopped = false
+      const p = (async (): Promise<DocSearchResult> => {
+        if (!info) throw new SessionError('empty', 'nothing loaded')
+        const res = await Promise.all(calls.map((c) => c.done))
+        if (stopped) throw new SessionError('cancelled', 'the search was cancelled')
+        const out: DocSearchResult = { hits: [], total: 0, entries: 0, truncated: false, ms: { index: 0, query: 0 } }
+        const limit = o.limit ?? 2000
+        res.forEach((r, i) => {
+          if (r.type === 'error') throw new SessionError(r.kind, r.message)
+          if (r.cancelled) throw new SessionError('cancelled', 'the search was cancelled')
+          const file = files[i]
+          for (const h of r.hits) {
+            if (out.hits.length >= limit) {
+              out.truncated = true
+              break
+            }
+            out.hits.push(file !== undefined ? { ...h, entry: keyed(file, h.entry), file } : h)
+          }
+          out.total += r.total
+          out.entries += r.entries
+          out.truncated ||= r.truncated
+          out.ms.index += r.ms.index
+          out.ms.query = Math.max(out.ms.query, r.ms.query)
+        })
+        return out
+      })()
+      p.catch(() => undefined)
+      return Object.assign(p, {
+        cancel() {
+          stopped = true
+          for (const c of calls) c.cancel()
+        },
+      })
     },
     async changes(entries) {
       const i = ready()

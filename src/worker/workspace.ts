@@ -349,6 +349,7 @@ export async function loadWorkspace(
         const s = docSession(p.doc, p.format, adapter, gen)
         s.problems.after = problemsOf(p.doc)
         s.file = f.id
+        if (p.homes.size) s.hoisted = [...p.homes.keys()]
         s.outlines = { after: filtered(s.outlines.after, p.homes)! }
         sessions.set(f.id, s)
         for (const r of p.refs) usedBy.set(r, [...(usedBy.get(r) ?? []), f.id])
@@ -408,6 +409,7 @@ export async function loadWorkspace(
       const homes = new Map([...(pb2?.homes ?? []), ...(pa2?.homes ?? [])])
       const { session, index, summary } = await compareSession(beforeDoc, afterDoc, format, adapter, gen)
       session.file = pair.id
+      if (homes.size) session.hoisted = [...homes.keys()]
       session.problems = {
         before: problemsOf(beforeDoc),
         after: problemsOf(afterDoc),

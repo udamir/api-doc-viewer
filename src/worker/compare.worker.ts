@@ -16,6 +16,13 @@ self.onmessage = (e: MessageEvent<Request>) => {
     cancelled.add(req.target)
     return
   }
+  // a search runs beside the queue, in slices: an entry's lines asked meanwhile are not held behind it
+  if (req.type === 'search') {
+    void handle(req).then(post, (err: unknown) =>
+      post({ id: req.id, type: 'error', kind: 'worker', message: String((err as Error)?.message ?? err) }),
+    )
+    return
+  }
   queue = queue
     .then(async () => post(await handle(req, post)))
     .catch((err: unknown) => {

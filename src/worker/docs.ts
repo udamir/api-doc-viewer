@@ -32,6 +32,8 @@ export interface HandlerSession {
   gen: number
   /** a workspace: the file's id (the lines cache keeps the productions of several files) */
   file?: string
+  /** a workspace: pointers of definitions hoisted from other files (the search leaves them to their own file) */
+  hoisted?: string[]
 }
 
 /** one document: its outline */

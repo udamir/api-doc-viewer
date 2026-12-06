@@ -17,9 +17,10 @@ const Q = arg.q ? '?' + arg.q : ''
 const SCEN = [
   { ex: 'openapi', name: 'Pet store (OpenAPI, 14 entries)', entry: 'List pets' },
   { ex: 'cyclic', name: '30 mutually recursive schemas', entry: '/entitys/{id}', nth: 1 },
-  { ex: 'big-6000', name: 'Generated OpenAPI, 6,000 operations', entry: null },
-  { ex: 'huge-op-20k', name: 'One huge PUT, ~19k schema nodes', entry: null },
+  { ex: 'big-6000', name: 'Generated OpenAPI, 6,000 operations', entry: null, search: ['name', 'description'] },
+  { ex: 'huge-op-20k', name: 'One huge PUT, ~19k schema nodes', entry: null, search: ['name', 'Item'] },
   { ex: 'huge-op-100k', name: 'One huge PUT, ~100k schema nodes', entry: null },
+  { ex: 'multi', name: 'Workspace: 5 files compared (multi)', entry: 'Find a pet', search: ['pet', 'category'] },
 ].filter((s) => !arg.only || arg.only.split(',').includes(s.ex))
 
 const stats = (xs) => { if (!xs.length) return {}; const s = [...xs].sort((a, b) => a - b); const q = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))]; return { n: s.length, p50: +q(0.5).toFixed(1), p95: +q(0.95).toFixed(1), max: +s[s.length - 1].toFixed(1), mean: +(s.reduce((a, b) => a + b, 0) / s.length).toFixed(1) } }
@@ -169,6 +170,27 @@ for (const sc of SCEN) {
       return { onDemandMs: t && Math.round(t) }
     })
     res.single.push(cyc); console.log(' ', JSON.stringify(cyc))
+    // the sidebar's content search: typing a query to its matches listed (the first builds the index in the worker)
+    for (const [k, text] of (sc.search ?? []).entries()) {
+      const s = await measure(`content search "${text}"${k ? '' : ' (first: builds the index)'}`, async () => {
+        const t = await page.evaluate(async (text) => {
+          const input = document.querySelector('.av-search')
+          input.value = ''
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+          await new Promise((r) => setTimeout(r, 50))
+          const t0 = performance.now()
+          input.value = text
+          input.dispatchEvent(new Event('input', { bubbles: true }))
+          for (let i = 0; i < 6000; i++) {
+            await new Promise((r) => setTimeout(r, 5))
+            if (/match/.test(document.querySelector('.av-sb-status')?.textContent ?? '')) break
+          }
+          return { ms: performance.now() - t0, status: document.querySelector('.av-sb-status')?.textContent }
+        }, text)
+        return { toResultsMs: Math.round(t.ms), status: t.status, note: 'includes the 150 ms debounce' }
+      })
+      res.single.push(s); console.log(' ', JSON.stringify(s))
+    }
     await page.close()
   }
   // ---- stacked display

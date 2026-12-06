@@ -72,8 +72,9 @@ export class WorkerClient {
     return this.worker
   }
 
-  async request<B extends Body>(body: B): Promise<ResponseOf[B['type']] | ErrorResponse> {
+  async request<B extends Body>(body: B, onId?: (id: number) => void): Promise<ResponseOf[B['type']] | ErrorResponse> {
     const id = ++seq
+    onId?.(id)
     const req = { ...body, id } as Request
     if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
     if (this.mode === 'page') {
@@ -147,6 +148,32 @@ export class WorkerClient {
       }
     }
     return { id, done, cancel }
+  }
+
+  /**
+   * A request that can be stopped (a search): `cancel()` sends a cancel the worker reads at once (the request then
+   * answers with what it has, `cancelled`), and its answer is dropped
+   */
+  cancellable<B extends Body>(body: B): { done: Promise<ResponseOf[B['type']] | ErrorResponse>; cancel: () => void } {
+    let stop = false
+    let id = 0
+    const done = (async () => {
+      const r = this.request(body, (i) => (id = i))
+      const res = await r
+      return stop ? ({ id, type: 'error', kind: 'lines', message: 'cancelled' } as ErrorResponse) : res
+    })()
+    const cancel = () => {
+      if (stop) return
+      stop = true
+      if (this.mode === 'page') void import('./lines').then(({ cancelled }) => cancelled.add(id))
+      else
+        try {
+          this.worker?.postMessage({ id: ++seq, type: 'cancel', target: id } satisfies Request)
+        } catch {
+          /* the worker is gone */
+        }
+    }
+    return { done, cancel }
   }
 
   destroy(): void {

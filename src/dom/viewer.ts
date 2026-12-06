@@ -15,6 +15,7 @@ import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, versionLabel } from '../session/session'
 import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
+import { LinesMarker } from './highlight'
 import { esc } from './html'
 import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
 import {
@@ -486,6 +487,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     showAll()
   })
   ctl.on('load', (next) => finishLoad(next))
+  // a search's query marked in the lines drawn (the entry pane and the stack)
+  const marker = new LinesMarker(body)
+  ctl.on('highlight', (q) => marker.set(q))
 
   /** the navigate event: the entry, the mode, a workspace's file */
   const navEvent = (): ViewerEvents['navigate'] => {
@@ -925,6 +929,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       for (const f of offSession) f()
       stackPane.destroy()
       head.destroy()
+      marker.destroy()
       host.removeEventListener('keydown', onHostKey)
       window.removeEventListener('popstate', onPop)
       closeLines()

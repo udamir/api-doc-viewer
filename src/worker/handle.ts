@@ -21,6 +21,7 @@ import {
 import { isNodeId, nodeEntry, resolvePointer } from './nodes'
 import { handleValueDiff } from './value-diffs'
 import { loadWorkspace } from './workspace'
+import { searchSession } from './search'
 
 let gen = 0
 
@@ -151,6 +152,13 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
         if (!session) return { id: req.id, type: 'error', kind: 'parse', message: 'nothing loaded' }
         return { id: req.id, type: 'facts', facts: outlineFacts(session.format, session.docs[req.doc], session.outlines[req.doc]) }
       }
+      if (req.type === 'search') {
+        const s = sessionOf(req)
+        if (!s) return { id: req.id, type: 'error', kind: 'parse', message: 'nothing loaded' }
+        const r = await searchSession(s, req.query, { docs: req.docs, limit: req.limit, perEntry: req.perEntry, id: req.id })
+        cancelled.delete(req.id)
+        return { id: req.id, type: 'searched', ...r }
+      }
       if (req.type === 'workspace') {
         const w = await loadWorkspace(req, ++gen)
         cache.drop()
@@ -192,6 +200,7 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
                 req.type === 'locate' ||
                 req.type === 'changes' ||
                 req.type === 'facts' ||
+                req.type === 'search' ||
                 req.type === 'valueDiff'
               ? 'lines'
               : 'compare'
