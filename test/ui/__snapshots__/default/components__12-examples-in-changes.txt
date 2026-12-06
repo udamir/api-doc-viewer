@@ -74,7 +74,7 @@
 
 ### components-examples-in-changes--s-03
 <div.sb-stack>
- <div.sb-head><b>Stacked, side by side</><>Two open entries of a stack in a comparison, examples set to a panel: in a comparison there is no column, each entry draws its examples as blocks in its lines.</></>
+ <div.sb-head><b>Stacked, side by side</><>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, Before | After | Diff per changed example.</></>
  <div.av-root.sb-stack-host data-theme=light>
   <div.av-stk.av-stk-auto>
    <div.lb-sc.lb-sc-auto>
