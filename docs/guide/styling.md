@@ -78,7 +78,7 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
 | `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its header `lb-xs-h`, the Before \| After \| Diff control `lb-xseg`, the named examples' picker `lb-xpick` on the title line); the view's sidebar `lb-exs` and its resize handle `lb-exs-rz` |
 | `lb-xfmt`, `lb-xfm` | an example's JSON \| YAML toggle and its two buttons (`aria-checked` the one shown) |
-| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the header `lb-xh` (`lb-xh-t` its label), the named examples' picker `lb-xpick` (a `lb-swseg` switch: `lb-swi`, `lb-swmore`, its dot count `lb-xmk`), a block's height handle `lb-xrz` (`--lb-xbh` its height) |
+| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the sidebar's heading `lb-xs-hd lb-xhd` (Examples, JSON \| YAML) and title line `lb-xs-h lb-xh` (the title `lb-xs-t`), the named examples' picker `lb-xpick` (a `lb-swseg` switch: `lb-swi`, `lb-swmore`, its dot count `lb-xmk`), a block's height handle `lb-xrz` (`--lb-xbh` its height) |
 | `lb-xcode`, `lb-xd` | an example's code (Copy `lb-xcp`, the body `lb-xbody`) and its body: `lb-xd-u` one column, `lb-xd-sbs` before \| after, `lb-xd-pre` one version; a row `lb-xd-l` (side by side a cell `lb-xd-c`), `lb-xd-add` / `lb-xd-rem` / `lb-xd-chg`, the old and new value `lb-xd-was` / `lb-xd-now`, words `lb-xd-wr` / `lb-xd-wa`, a fold `lb-xd-fold`, a move `lb-xd-mv`; JSON colours `lb-xj-k`, `lb-xj-s`, `lb-xj-n`, `lb-xj-l`, `lb-xj-p` |
 | `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
@@ -116,6 +116,7 @@ ones on `.lb-theme` (the lines' root, which sets its own defaults; `.av-root .lb
 | `--av-nav-selected` | the sidebar's selected entry | `--av-accent` at 10% over `--av-bg` (18% in dark) |
 | `--av-seg-on`, `--av-seg-on-shadow` | the pressed segment of the changes bar's switch | `--av-bg` with a soft shadow; in dark a raised fill, no shadow |
 | `--lb-pane-border`, `--lb-pane-radius` | the frame around an entry's lines | `transparent`, `0` |
+| `--av-band-radius` (`--lb-band-radius` on `.lb-theme`) | the corners of a band: a section band, a stacked entry's bar, an example block or column, the sidebar's code | `6px` |
 | `--lb-band-bg` | a section band (Request, Responses, an older section bar) | `--text` at 3.5% over `--bg` |
 | `--lb-rule` | the rules on the section bands, above a part (Body, Headers), between responses, under the column labels | `transparent` |
 | `--lb-col-divider` | the line between the before and after columns | `--border` at 75% |
@@ -150,7 +151,8 @@ marks, on `.lb-theme`:
 | Property | What | Default |
 | --- | --- | --- |
 | `--ex-block-bg` | the example's surface: the block after a section, the column beside it, the Example tab's panel, the sidebar's code | `#eef2f8`; dark `#1b2230` |
-| `--ex-block-head` | the `EXAMPLE` label of a block or column | `#5a6479`; dark `#a3adbf` |
+| `--ex-block-head` | a part's label in an example's code (Headers, Payload) | `#5a6479`; dark `#a3adbf` |
+| `--lb-xin` | the left edge inside a block, a column or a tab panel: its heading, title line and code | `18px` |
 | `--lb-xd-add-tok`, `--lb-xd-rem-tok` | the tint of a new and an old value, of a word added or removed | `--add-fg` at 24%, `--rem-fg` at 20% |
 | `--lb-xd-chg-row` | a row with a changed value | `--chg-bg` at 70% |
 | `--lb-xd-hatch` | a row the other side has (side by side): its hatch, readable on the surface | `--text` at 8% |

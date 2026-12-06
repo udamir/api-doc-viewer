@@ -7,6 +7,8 @@
   --av-font-mono: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas, monospace;
   --av-row-h: 24px;
   --av-indent: 16px;
+  /* the radius of a band: a section's (Request, Responses), a stacked entry's bar, an example block or column */
+  --av-band-radius: 6px;
   --av-bg: #ffffff;
   --av-bg-subtle: #f6f7f9;
   --av-bg-sunken: #eceef3;
@@ -407,8 +409,8 @@
 .av-stk-w { display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
 .av-stk-g { margin: 6px 0 -6px; font: 600 13px var(--av-font); letter-spacing: .02em; color: var(--av-text-muted); }
 .av-stk-w[data-i="0"] .av-stk-g { margin-top: 0; }
-.av-stk-i { border-radius: 8px; overflow: hidden; }
-.av-stk-h { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: 8px; background: var(--av-chrome-bg); cursor: pointer; font: 14px var(--av-font); color: var(--av-text); }
+.av-stk-i { border-radius: var(--av-band-radius); overflow: hidden; }
+.av-stk-h { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px; border-radius: var(--av-band-radius); background: var(--av-chrome-bg); cursor: pointer; font: 14px var(--av-font); color: var(--av-text); }
 .av-stk-h:hover { background: color-mix(in srgb, var(--av-text) 5%, var(--av-bg)); }
 .av-stk-h:focus-visible { outline: 2px solid var(--av-accent); outline-offset: -2px; }
 .av-stk-tw { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex-shrink: 0; background: transparent; }
@@ -446,13 +448,10 @@
    places at the top of the view within the entry in each frame (a transform) */
 .av-stk-b { position: relative; }
 .av-stk-x > .av-stk-i > .av-stk-b { padding-right: calc(min(40%, 360px) + 16px); }
-.av-stk-ex { position: absolute; top: 0; right: 8px; width: min(40%, 360px); display: flex; flex-direction: column; background: var(--av-chrome-bg); overflow: hidden; will-change: transform; }
-.av-stk-ex > .lb-sc > .lb-vp > .lb-ly { padding: 10px 12px 12px; }
-.av-stk-ex .lb-ex { position: static; max-width: none; max-height: none; background: none; }
-.av-stk-ex .lb-ex-h { display: none; }
-.av-stk-exh { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin: 0 0 10px; font-size: 12px; line-height: 1.35; }
-.av-stk-exl { font-weight: 700; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--av-text-muted); }
-.av-stk-exs { color: var(--av-text); font-weight: 600; overflow-wrap: anywhere; }
+/* the column is the examples sidebar (its heading, items and spacing), rounded as the section bands */
+.av-stk-ex { position: absolute; top: 0; right: 8px; width: min(40%, 360px); display: flex; flex-direction: column; border-radius: var(--av-band-radius); background: var(--av-chrome-bg); overflow: hidden; will-change: transform; }
+.av-stk-ex .lb-ex { position: static; max-width: none; max-height: none; padding: 0; background: none; }
+.av-stk-ex .lb-ex > .lb-xs { padding: 14px 16px 16px; }
 
 
 /* ---------------------------------------------------------------- layout axes */

@@ -1,15 +1,15 @@
 /**
- * The examples column of an open entry in a stack: beside the entry's lines, every
- * example of the entry in the order of its sections (a request body's, then each response's), the section at the
- * reading line named in the head, its examples marked and scrolled into view; a click on an example reveals its line. The
+ * The examples column of an open entry in a stack, in the examples sidebar's look (its Examples heading with JSON |
+ * YAML, an item per section, titled): beside the entry's lines, every example of the entry in the order of its sections
+ * (a request body's, then the shown response's), those of the section at the reading line marked and scrolled into view;
+ * the response the lines show one at a time is the one it shows (no switch of its own then); a click on an example reveals its line. The
  * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
  * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
  */
-import { type ExampleItem, exampleSides, exampleTitle, placeOf } from '../lines/examples'
+import { type ExampleItem, exampleSides, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
 import type { ExampleFormat } from '../lines/style'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
-import { esc } from './html'
 
 /** px between a column and the top of the view, and between a column and its entry's top and bottom */
 export const STICK = 8
@@ -49,7 +49,6 @@ const NONE = '\0'
 export class EntryColumn {
   readonly el: HTMLElement
   private sc: StaticScroller
-  private head: HTMLElement
   private block: ExamplesBlock
   /** the examples in the entry's lines last seen (the stream's array) */
   src: ExampleItem[] | undefined
@@ -75,9 +74,6 @@ export class EntryColumn {
     this.el.setAttribute('aria-label', 'Examples')
     host.appendChild(this.el)
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
-    this.head = document.createElement('div')
-    this.head.className = 'av-stk-exh'
-    this.sc.el.append(this.head)
     this.block = createExamples(this.sc.el, { theme, go: true, ...(exampleFormat ? { exampleFormat } : {}) })
     this.block.on('go', (g) => go(g.where, g.index))
     // a response picked in the column: the lines show it too (a switch)
@@ -107,7 +103,6 @@ export class EntryColumn {
     const d = this.src ?? []
     const item =
       where !== undefined ? (d.find((x) => x.where === where && x.side !== 'before') ?? d.find((x) => x.where === where)) : undefined
-    this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${item ? `<span class="av-stk-exs">${esc(exampleTitle({ ...item, media: undefined }))}</span>` : ''}`
     // the reading line in a response: its examples shown
     const status = item ? placeOf(item).status : undefined
     if (status !== undefined) this.followed = status
@@ -139,6 +134,16 @@ export class EntryColumn {
     if (status === undefined || status === this.followed) return
     this.followed = status
     this.block.setResponse(status)
+    this.sc.changed()
+  }
+
+  private picker = true
+
+  /** whether the column has its own response switch: not while the lines show one response at a time (theirs) */
+  setPicker(on: boolean): void {
+    if (on === this.picker) return
+    this.picker = on
+    this.block.setPicker(on)
     this.sc.changed()
   }
 

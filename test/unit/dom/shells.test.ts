@@ -124,7 +124,9 @@ describe('main shell: layout axes', () => {
     // documentation: the examples are in the entry's column, not in its lines
     await until(() => !!el.querySelector('[data-id="POST /pets"] .av-stk-ex .lb-ex-i'), 3000)
     expect(el.querySelector('.av-stk-b .lb-pane .lb-ex, .av-stk-b .lb-pane [data-k].rex')).toBeNull()
-    expect(el.querySelector('[data-id="POST /pets"] .av-stk-exs')!.textContent).toBe('Request')
+    // the sidebar's look: its Examples heading, the section at the reading line marked
+    expect(el.querySelector('[data-id="POST /pets"] .av-stk-ex .lb-xs-hd > span')!.textContent).toBe('Examples')
+    expect(el.querySelector('[data-id="POST /pets"] .lb-ex-i.lb-ex-on .lb-xs-t')!.textContent).toBe('Request')
     expect(el.querySelector('.av-stk-w:has([data-id="POST /pets"])')!.classList.contains('av-stk-x')).toBe(true)
     // the style's examples panel with the axis 'style': the same columns in the stacked pane
     const { writeStyle } = await import('../../../src/lines/style')
@@ -138,6 +140,24 @@ describe('main shell: layout axes', () => {
     expect(el.querySelector('.av-stk-ex')).toBeNull()
     writeStyle({ examples: undefined })
     await until(() => !!el.querySelector('.av-stk-ex .lb-ex-i'), 3000)
+  })
+
+  it("the stacked pane's column: the lines show one response at a time, the column follows them (no switch of its own)", async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    const v = viewerOn(el, { session: s, pane: 'stacked', examples: 'panel' })
+    await v.ready
+    v.navigate({ entry: 'GET /pets' })
+    const entry = () => el.querySelector('.av-stk-w:has([data-id="GET /pets"])')
+    await until(() => !!entry()?.querySelector('.av-stk-ex .lb-ex-i'), 3000)
+    // two responses with examples, the lines' switch (200 | Any other status): the column has none
+    const stack = (
+      el.querySelector('.av-stk') as unknown as { __stack: { views: Map<string, { responses(): { list: boolean } | undefined }> } }
+    ).__stack
+    expect(stack.views.get('GET /pets')!.responses()!.list).toBe(false)
+    expect(entry()!.querySelector('.av-stk-ex [data-act="ex-resp"]')).toBeNull()
+    expect(entry()!.querySelector('.av-stk-ex .lb-xs-hd > span')!.textContent).toBe('Examples')
+    v.destroy()
   })
 
   it('two viewers share one session; a shared session outlives them', async () => {

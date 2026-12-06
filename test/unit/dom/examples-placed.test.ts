@@ -75,7 +75,9 @@ describe("examples 'block'", () => {
     expect(keys(h).filter((k) => k.endsWith(':ex'))).toEqual(['L3:ex', 'L8:ex'])
     expect(h.querySelectorAll('.lb-xr .lb-xb').length).toBe(2)
     expect(h.querySelector('.lb-xb .lb-xd-sbs')).toBeTruthy()
-    expect(h.querySelector('.lb-xb .lb-xh-t')!.textContent).toBe('Example')
+    // the sidebar's look: the Examples heading, then the example's title line (its section's title, once)
+    expect(h.querySelector('.lb-xb > .lb-xhd > span')!.textContent).toBe('Examples')
+    expect([...h.querySelectorAll('.lb-xb > .lb-xh > .lb-xs-t')].map((e) => e.textContent)).toEqual(['Request', '200 OK'])
     // no example line in the lines
     expect(h.querySelector('.lb-rex')).toBeNull()
   })
@@ -430,12 +432,14 @@ ${named(['one', 'two'], 1, (i) => ({ id: i }))}`
     expect(items.map((i) => i.querySelectorAll('.lb-xcode').length)).toEqual([1, 1])
   })
 
-  it("documentation, block: one block per section, the segments on the header's line beside EXAMPLE", async () => {
+  it("documentation, block: one block per section, the segments on the title's line beside its section's title", async () => {
     const { h } = docs('block')
     await settle()
     const heads = [...h.querySelectorAll<HTMLElement>('.lb-xh')]
     expect(heads.length).toBeGreaterThanOrEqual(1)
-    expect(heads.every((x) => x.querySelector(':scope > .lb-xh-t') && x.querySelector(':scope > .lb-xpick'))).toBe(true)
+    expect(heads.every((x) => x.querySelector(':scope > .lb-xs-t + .lb-xpick'))).toBe(true)
+    // JSON | YAML once, on the Examples heading: not on the title line
+    expect(heads.every((x) => !x.querySelector('.lb-xfmt'))).toBe(true)
   })
 
   it('the example picked per response is kept while the responses switch', async () => {

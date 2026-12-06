@@ -195,11 +195,13 @@ describe('examples columns in a stack', () => {
   it('shows every example of the entry by section, the section at the reading line marked, short titles', async () => {
     const { h, stack } = make()
     await frames(6)
-    const where = (id: string) => col(h, id)!.querySelector('.av-stk-exs')!.textContent
     const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-xs-t')].map((e) => e.textContent)
     const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-xs-t')].map((e) => e.textContent)
+    // the section at the reading line: its example marked (the column's heading is the sidebar's, `Examples`)
+    const where = (id: string) => marked(id)[0]
     // the request's and the response's examples both, in the order of the sections; titles without the media type
     // (one per body), "required" or "body"
+    expect(col(h, 'op0')!.querySelector('.lb-xs-hd > span')!.textContent).toBe('Examples')
     expect(where('op0')).toBe('Request')
     expect(titles('op0')).toEqual(['Request', '201 Created'])
     expect(marked('op0')).toEqual(['Request'])

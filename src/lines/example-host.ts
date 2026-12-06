@@ -194,10 +194,10 @@ export class ExampleHost {
     return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: this.toggle }
   }
 
-  /** a section's example on the block surface (block, column, tab panel): its HTML */
-  cardHtml(s: ExampleSection, body: 'inline' | 'sbs', showUnchanged: boolean, label: boolean): string {
+  /** a section's example on the block surface (block, column, tab panel): its HTML; `heading`: the Examples heading */
+  cardHtml(s: ExampleSection, body: 'inline' | 'sbs', showUnchanged: boolean, heading: boolean): string {
     const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
-    return sectionCardHtml(xs, this.current(s), s.where, this.draw(body, showUnchanged), label)
+    return sectionCardHtml(xs, this.current(s), s.where, this.draw(body, showUnchanged), s.label, heading)
   }
 
   /**

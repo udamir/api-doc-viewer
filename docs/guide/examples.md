@@ -33,6 +33,11 @@ the lines, 40 % by default; focus it and use ← / →). The width is kept page-
 `examplesColumn`, so every view on the page and the next visit open at it; a view's own `examplesColumn` option comes
 first. Below 900 px of lines the column folds into a block after the section.
 
+A block or column looks like the examples sidebar: the **Examples** heading with the JSON | YAML toggle on its right,
+then the example's title line (its section's title, `Request` or `200 OK`, and the name of its only example) and its
+code, all on one left edge, on a tinted surface rounded as the section bands. It shows the response the lines show and
+has no response switch of its own.
+
 Beside side-by-side changes, the example is a full-width block after the section's last line: its before half is under
 the before column and its after half under the after column. The block is as tall as its code up to 480 px; taller
 code scrolls inside the block. A handle on its bottom edge sets that height (drag it, or focus it and use ↑ / ↓,
@@ -50,9 +55,10 @@ response switch shows the examples of the response shown.
 
 ## JSON or YAML
 
-Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
-(an example drawn in the lines, `examples: 'inline'`, has it beside its Collapse once its value is open). The examples
-sidebar and `createExamples` have one toggle for all their examples, on the right of the Examples heading. YAML shows the same value as YAML: `key: value`, `- ` items (an item
+Every example whose value is a JSON object or array has a small **JSON | YAML** toggle: on the right of the Examples
+heading of a block, a column, the examples sidebar and `createExamples` (one toggle for all their examples), at the end
+of the title line of an Example tab's panel, and beside an example's Collapse in the lines (`examples: 'inline'`) once
+its value is open. YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
 JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else
@@ -97,7 +103,9 @@ section with several named examples is one item with the picker on its title lin
 comparison a changed example has a **Before | After | Diff** control with a change dot on Diff; it opens on Diff.
 Before and After show that version as written, pretty-printed. An unchanged example has no control; an added or removed
 one says so; a renamed one reads `old → new`. The lines' response switch picks the response the sidebar shows (with the
-options list, the sidebar has a selector of its own). Copy is an icon in the code's corner, on hover or focus.
+options list, the sidebar has a selector of its own). Copy is an icon in the code's corner, on hover or focus. In the
+stacked pane each open entry has the same column beside its lines, rounded as the section bands, with the examples of
+the section at the reading line marked.
 
 The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narrower (260–720 px; focus it and use ← /
 →, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own

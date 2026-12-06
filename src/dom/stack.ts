@@ -565,10 +565,11 @@ export class EntryStack {
       const h0 = v.contentHeight
       const base = this.topOf(k) + g.head
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
+      // the responses a switch shows one at a time: the column shows the chosen one's examples, the lines' switch its only one
+      const rs = v.responses()
+      c.setPicker(!rs || rs.list)
       const where = placeFor(v.sectionPlaces(), at, c.places())
       if (where !== c.where) c.show(where)
-      // the responses a switch shows one at a time: the column shows the chosen one's examples
-      const rs = v.responses()
       if (rs && !rs.list) c.follow(rs.selected)
       // sticky: within the view (at its top while the entry spans it); fixed: at the entry's top, as tall as the entry
       const sticky = this.opts.stickyExamples !== false

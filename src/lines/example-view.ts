@@ -529,20 +529,34 @@ export function headFormatHtml(xs: readonly ExView[], format: ExFormat | undefin
 }
 
 /**
- * A section's example on the block surface: a header (`EXAMPLE` unless a tab says it, the state, the notes, the
- * named examples' picker, JSON | YAML), the code. `label`: the header's label; false: no header label (the tab panel).
+ * A section's example on the block surface (the block after a section, the column beside it, the Example tab's
+ * panel), in the sidebar's look: the `Examples` heading with the one JSON | YAML (`heading`; the tab panel has none,
+ * its tab says it: JSON | YAML ends its title line), then the example as the sidebar draws an item: its title line
+ * (`place`, the section's title, and the name of its only example; the named examples' picker; its state and notes)
+ * and its code. No response switch: the block follows the lines' response.
  */
-export function sectionCardHtml(xs: readonly ExView[], cur: ExView | undefined, where: string, d: ExDraw, label: boolean): string {
-  const t = label ? '<span class="lb-xh-t">Example</span>' : ''
-  if (!cur) return `${t ? `<div class="lb-xh">${t}</div>` : ''}<div class="lb-xnone">No example${d.docs ? '' : ' in either version'}.</div>`
+export function sectionCardHtml(
+  xs: readonly ExView[],
+  cur: ExView | undefined,
+  where: string,
+  d: ExDraw,
+  place: string,
+  heading: boolean,
+): string {
+  const fmt = cur ? formatHtml(cur, d.format, d.toggle) : ''
+  const hd = heading ? `<div class="lb-xs-hd lb-xhd"><span>Examples</span>${fmt}</div>` : ''
+  if (!cur) return `${hd}<div class="lb-xnone">No example${d.docs ? '' : ' in either version'}.</div>`
+  // one example: its name in the title (a rename `old → new`); several: the picker names them
+  const name = xs.length > 1 ? undefined : nameOf(cur, d.docs)
+  const named = xs.length > 1 || name !== undefined
   const words = d.docs
     ? notesHtml(cur, d.diffOf, { docs: true })
-    : (label || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '') + notesHtml(cur, d.diffOf)
-  const pick = pickerHtml(xs, cur, where, d)
-  const fmt = formatHtml(cur, d.format, d.toggle)
-  const head =
-    t || words || pick || fmt ? `<div class="lb-xh">${t}${words}${pick}${fmt ? `<span class="lb-xgap"></span>${fmt}` : ''}</div>` : ''
-  return `${head}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
+    : (heading || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '') +
+      notesHtml(cur, d.diffOf, { rename: !named })
+  const tail = !heading && fmt ? `<span class="lb-xgap"></span>${fmt}` : ''
+  const title = `<span class="lb-xs-t">${esc(place + (name ? ` · ${name}` : ''))}</span>`
+  const row = `<div class="lb-xs-h lb-xh">${title}${pickerHtml(xs, cur, where, d)}${words}${tail}</div>`
+  return `${hd}${row}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
 }
 
 // ---- the sidebar's items ---------------------------------------------------------------------------------------------
