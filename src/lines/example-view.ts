@@ -351,9 +351,15 @@ export function changeCounts(
 /** whether an example of a comparison has something to compare (a Diff to show) */
 export const hasDiff = (x: ExView): boolean => x.status === 'changed'
 
-/** the colour of a change: only additions, only removals, else a change (no severity) */
+/**
+ * Whether an example's change is a change of its own: never for one made from the schema on both sides (its value
+ * follows the schema, whose change the lines count; its diff still shows as information)
+ */
+export const ownChange = (x: ExView): boolean => x.status !== 'unchanged' && x.generated !== 'both'
+
+/** the colour of a change: only additions, only removals, else a change (no severity); none when not its own change */
 export function changeKind(x: ExView, diffOf: DiffOf): 'add' | 'rem' | 'chg' | undefined {
-  if (x.status === 'unchanged') return undefined
+  if (!ownChange(x)) return undefined
   if (x.status === 'added') return 'add'
   if (x.status === 'removed') return 'rem'
   const c = changeCounts(x, diffOf)
@@ -374,10 +380,11 @@ export function changeTitle(x: ExView, diffOf: DiffOf): string {
 /**
  * An example's change as the lines have it: the action of its status, the change type of its lines (a changed example
  * without one is unclassified, as the lines' filters count it; an added or removed one without one is inside an added
- * or removed parent and takes its tint, as its lines do); undefined when unchanged
+ * or removed parent and takes its tint, as its lines do); undefined when unchanged or made from the schema (not a
+ * change of its own: see `ownChange`)
  */
 export function exampleChange(x: ExView): Change | undefined {
-  if (x.status === 'unchanged') return undefined
+  if (!ownChange(x)) return undefined
   if (x.status === 'added' || x.status === 'removed')
     return x.severity
       ? { action: x.status === 'added' ? 'add' : 'remove', severity: x.severity }

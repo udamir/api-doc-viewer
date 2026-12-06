@@ -563,6 +563,12 @@ describe('a comparison: examples made from the schema', () => {
         await settle()
         const box = () => h.querySelector<HTMLElement>('.lb-xb, .lb-xcol, .lb-xs')
         if (examples !== 'inline') {
+          // a section with only generated examples opens on its schema (its changes are there)
+          if (examples === 'tab') {
+            expect(h.querySelector('.lb-xtp'), where).toBeNull()
+            h.querySelector<HTMLElement>('[data-act="ex-tab"][data-tab="example"]')!.click()
+            await settle()
+          }
           const text = () => [...box()!.querySelectorAll('.lb-xd')].map((e) => e.textContent).join('\n')
           expect(box()!.textContent, where).toContain('generated')
           expect(text(), where).toContain('"id": 0')
@@ -578,6 +584,31 @@ describe('a comparison: examples made from the schema', () => {
       }
     // every placement out of the lines drew it (in the lines it is an example line: its toggle once opened: below)
     expect(drawn).toEqual(['block', 'tab', 'sidebar'].flatMap((e) => [`${e} side-by-side`, `${e} inline`]))
+    s.destroy()
+  })
+
+  it('are never a change of their own: no marker, no dot, no state word, no stop of previous / next change', async () => {
+    const s = createSession({ before: await PETS.before!(), after: await PETS.after() }, { worker: false })
+    await s.whenReady()
+    for (const examples of ['block', 'tab', 'sidebar'] as const) {
+      localStorage.clear()
+      const h = host()
+      const v = new LinesView(h, s.lines(ENTRY, { mode: 'diff' }), { view: 'side-by-side', examples } as LinesViewOptions)
+      for (let i = 0; i < 100 && !v.exampleSides().after.length; i++) await new Promise((r) => setTimeout(r, 10))
+      await settle()
+      // the schema's changes only, as before the generated examples showed in comparisons
+      expect(v.changeStops.length, examples).toBe(8)
+      expect(h.querySelector('.lb-xtab .lb-xdot'), examples).toBeNull()
+      if (examples === 'tab') {
+        h.querySelector<HTMLElement>('[data-act="ex-tab"][data-tab="example"]')!.click()
+        await settle()
+      }
+      const box = h.querySelector<HTMLElement>('.lb-xr, .lb-xcol, .lb-xs')!
+      expect(box.textContent, examples).toContain('generated')
+      expect(h.querySelector('.lb-xr > .lb-g[data-hint]:not([data-hint=""]), .lb-xcg'), examples).toBeNull()
+      expect(h.querySelector('.lb-xdot, .lb-xdotw, .lb-xtab .lb-xdot'), examples).toBeNull()
+      v.destroy()
+    }
     s.destroy()
   })
 })

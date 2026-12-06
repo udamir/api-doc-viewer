@@ -117,7 +117,10 @@ export interface LinesViewOptions {
    * side body (the sidebar's Diff is always inline). It is display detail: never counted, filtered or stepped through.
    */
   examples?: 'style' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
-  /** examples 'tab': the tab a section opens on until the reader picks one for its kind (default 'example') */
+  /**
+   * examples 'tab': the tab a section opens on until the reader picks one for its kind (default 'example'; a
+   * comparison's section with only examples made from the schema: 'schema')
+   */
   examplesTab?: ExampleTab
   /**
    * examples 'block': the column's share of the lines' width, 0.25–0.6. Default: the page-wide viewer style's
@@ -1568,7 +1571,7 @@ export class LinesView {
     if (this.exPlace === 'tab' && ex)
       for (const g of this.exAnchors(p)) {
         const s = ex.sections.get(g.where)
-        if (s && g.part && ex.tabOf(s.kind, this.opts.examplesTab ?? 'example') === 'example') set.add(g.anchor)
+        if (s && g.part && ex.tabOf(s, this.opts.examplesTab) === 'example') set.add(g.anchor)
       }
     p.setReplaced(set)
   }
@@ -1580,7 +1583,7 @@ export class LinesView {
     if (this.exBlock() === 'column' && v.role !== 'section') v = { ...v, exCol: true }
     if (this.exPlace === 'tab' && k === g.a && (g.replaced || this.proj!.isParent(g.anchor))) {
       const ex = this.ex!
-      const on = ex.tabOf(g.s.kind, this.opts.examplesTab ?? 'example')
+      const on = ex.tabOf(g.s, this.opts.examplesTab)
       const dot = ex.sectionChange(g.s)
       const tok: ViewToken = {
         kind: 'exampleTabs',
@@ -1917,7 +1920,7 @@ export class LinesView {
     else if (act === 'ex-tab') {
       const t = el.dataset.tab === 'schema' ? 'schema' : 'example'
       const kind = key as ExampleSection['kind']
-      if (ex.tabOf(kind, this.opts.examplesTab ?? 'example') === t) return true
+      if (ex.tabs.get(kind) === t) return true
       ex.tabs.set(kind, t)
       // the section's line stays where it is
       const line = el.closest<HTMLElement>('.lb-pane > [data-k]')?.dataset.k

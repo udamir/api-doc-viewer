@@ -149,9 +149,14 @@ export class ExampleHost {
     return xs.find((x) => x.id === id) ?? (this.docs ? undefined : xs.find((x) => x.status !== 'unchanged')) ?? xs[0]
   }
 
-  /** a section's tab: the reader's for its kind, else the default */
-  tabOf(kind: ExampleKind, dflt: ExampleTab): ExampleTab {
-    return this.tabs.get(kind) ?? dflt
+  /**
+   * A section's tab: the reader's for its kind, else the view's option, else 'example'; a comparison's section whose
+   * examples are all made from the schema opens on its schema (where its changes are: the examples are no change)
+   */
+  tabOf(s: ExampleSection, option: ExampleTab | undefined): ExampleTab {
+    const t = this.tabs.get(s.kind) ?? option
+    if (t) return t
+    return !this.docs && s.views.every((v) => v.generated === 'both') ? 'schema' : 'example'
   }
 
   /** a section changed (a comparison): its examples' change colour, for the Example tab's dot */
