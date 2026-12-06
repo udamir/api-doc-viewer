@@ -68,6 +68,9 @@ export {
 } from './dom/changes-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
+export { diffExampleValues, type ValueDiffer } from './lines/value-diffs'
+export type { DataAction, DataChange, DataCounts, JsonDiffRow, Seg, ValueDiff, ValueDiffPair } from './core/value-rows'
+export type { ValueDiffOptions } from './core/value-diff'
 export { generateExample, generateProtoExample, type GenerateExampleOptions } from './core/generate'
 
 // ---- change types: severity order (the order of `Counts`) and labels ------------------------------------------------------

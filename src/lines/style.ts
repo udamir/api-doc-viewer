@@ -17,7 +17,7 @@ export interface ViewerStyle {
   /**
    * examples of bodies, responses and messages, in documentation and comparisons: in the lines ('inline'), beside or
    * after each section ('block'), behind a Schema | Example tab on each section ('tab'), or in a sidebar beside the
-   * lines ('sidebar'; 'panel', its earlier name, is read as it). Unset (the default): each component's own default
+   * lines ('sidebar'; 'panel', its earlier name, is deprecated and read as it). Unset (the default): each component's own default
    * (the viewer 'sidebar', the embed 'block', a lines view and a stack 'inline').
    */
   examples?: 'inline' | 'block' | 'tab' | 'sidebar'

@@ -28,7 +28,7 @@ const props = withDefaults(
     /** options of the main viewer (only the ones given are set) */
     pane?: 'single' | 'stacked'
     sidebar?: boolean
-    examples?: 'style' | 'inline' | 'panel'
+    examples?: 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel'
     layout?: 'side-by-side' | 'inline'
     expand?: 'none' | 'all' | 'first'
     hideSchemas?: boolean

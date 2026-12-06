@@ -35,6 +35,7 @@ export default defineConfig({
             { text: 'Layouts and embedding', link: '/guide/displays' },
             { text: 'Custom shells', link: '/guide/custom-shell' },
             { text: 'Reading the lines', link: '/guide/lines' },
+            { text: 'Examples', link: '/guide/examples' },
             { text: 'Themes and style', link: '/guide/styling' },
             { text: 'Performance', link: '/guide/performance' },
           ],

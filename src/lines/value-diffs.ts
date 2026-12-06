@@ -3,6 +3,7 @@
  * per frame, from a differ (the session's worker, or the comparison imported on the page), and kept (the last 128).
  * A view draws a pending pair as its after value, then again when the answer arrives.
  */
+import type { ValueDiffOptions } from '../core/value-diff'
 import type { ValueDiff, ValueDiffPair } from '../core/value-rows'
 
 /** compares pairs of example values (the session's `valueDiffs`, or the page's) */
@@ -14,6 +15,16 @@ export type { ValueDiffPair } from '../core/value-rows'
 export const pageDiffer: ValueDiffer = async (pairs) => {
   const { diffValueTexts } = await import('../core/value-diff')
   return pairs.map((p) => diffValueTexts(p))
+}
+
+/**
+ * Compare two example values (one-line JSON or text, and their media types) on the page: the structural comparison
+ * (api-smart-diff, no classification; never counted) imported the first time. A session's `valueDiffs` does the same in
+ * its worker.
+ */
+export async function diffExampleValues(pair: ValueDiffPair, options?: ValueDiffOptions): Promise<ValueDiff> {
+  const { diffValueTexts } = await import('../core/value-diff')
+  return diffValueTexts(pair, options)
 }
 
 const KEEP = 128

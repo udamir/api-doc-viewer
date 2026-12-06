@@ -24,7 +24,7 @@ const off = onStyle(() => console.log(readStyle()))
 | `chevron` | `'triangle'`, `'chevron'`, `'round'` | `'triangle'` |
 | `options` | choices as `'segments'`, a `'dropdown'` or an inline `'list'` | `'segments'` |
 | `annotations` | show descriptions, examples, docs and extensions (rules always show) | `true` |
-| `examples` | `'inline'` or in a `'panel'` beside the lines (documentation; in a stack, a column in each open entry; a comparison always draws them in its lines, see [Examples in a comparison](#examples-in-a-comparison)) | `'inline'` |
+| `examples` | where examples go, in documentation and in a comparison: `'inline'` (in the lines), `'block'` (beside or after each section), `'tab'` (a Schema \| Example tab on each section), `'sidebar'` (beside the lines; `'panel'`, its earlier name, is read as it). See [Examples](/guide/examples) | unset: each component's own (the viewer `'sidebar'`, the embed `'block'`, a lines view and a stack `'inline'`) |
 | `examplesExpanded` | examples drawn in the lines (`examples: 'inline'`, and a comparison's examples) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse. The examples panel and columns are always pretty-printed ([Examples](/guide/lines#examples)) | `false` |
 | `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
 | `scrollZoom` | the preview's zoom of every pane that does not set its own `scroll.zoom`: `'auto'`, `'fit'` or px per line (`2`: VS Code's minimap; at most 6) — see [the preview's zoom](/api/lines#scrolling-and-the-scrollbar) | unset (`'auto'`) |
@@ -71,7 +71,9 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-tk-n`, `lb-tk-t`, `lb-tk-l`, `lb-tk-q`, `lb-tk-c` | a field's name, type, type label, description, code |
 | `lb-tk-m-get`, `lb-tk-m-post`, … | an operation's method |
 | `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
-| `lb-ex`, `lb-ex-i` | the examples block and one example; a value's head `lb-ex-ph` (its label, Copy `lb-ex-cp`), the value `lb-ex-v` (always pretty-printed) |
+| `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its header `lb-xs-h`, the Before \| After \| Diff control `lb-xseg`) |
+| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the header `lb-xh` (`lb-xh-t` its label), the named examples' picker `lb-xpick` |
+| `lb-xcode`, `lb-xd` | an example's code (Copy `lb-xcp`, the body `lb-xbody`) and its body: `lb-xd-u` one column, `lb-xd-sbs` before \| after, `lb-xd-pre` one version; a row `lb-xd-l` (side by side a cell `lb-xd-c`), `lb-xd-add` / `lb-xd-rem` / `lb-xd-chg`, the old and new value `lb-xd-was` / `lb-xd-now`, words `lb-xd-wr` / `lb-xd-wa`, a fold `lb-xd-fold`, a move `lb-xd-mv`; JSON colours `lb-xj-k`, `lb-xj-s`, `lb-xj-n`, `lb-xj-l`, `lb-xj-p` |
 | `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
 | `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`, its tiles `lb-mm-pc`, its zoom controls `lb-mm-zc` with the buttons `lb-mm-zb`, the one in use `lb-mm-zon`, and the scale `lb-mm-zl`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
@@ -130,12 +132,32 @@ when there is nothing to scroll.
 
 ### Examples in a comparison
 
-A comparison draws a section's examples as one block in its lines (documentation keeps the `examples` placement):
-side by side the before example in the left column and the after one in the right, row by row (a side without the
-example shaded as any added or removed line); inline the before value above the after value. Each example's status is
-drawn as a whole — the row tint of an added, removed or changed example and a badge on its first line — with no severity
-strip and no added / removed marks inside the value: examples are data. Its colours come from the lines' tokens
-(`--add-*`, `--rem-*`, `--chg-bg`) and, on `.lb-theme`:
+Where the examples go (`examples`: `'inline'`, `'block'`, `'tab'`, `'sidebar'`) is the same in documentation and in a
+comparison ([Examples](/guide/examples)). Out of the lines (`'block'`, `'tab'`, `'sidebar'`), a comparison shows what
+changed inside each example: the **value diff**, which follows the lines' layout — inline lines, the inline body (one
+column, `old → new` on a row, − / + rows); side by side, the side-by-side body (before | after a row per row, the side
+without a row hatched, under the lines' columns). The sidebar's Diff is always the inline body. The marks are add /
+remove / change only, never a severity: examples are data, and the value diff is never counted. The surface and the
+marks, on `.lb-theme`:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--ex-block-bg` | the example's surface: the block after a section, the column beside it, the Example tab's panel, the sidebar's code | `#eef2f8`; dark `#1b2230` |
+| `--ex-block-head` | the `EXAMPLE` label of a block or column | `#5a6479`; dark `#a3adbf` |
+| `--lb-xd-add-tok`, `--lb-xd-rem-tok` | the tint of a new and an old value, of a word added or removed | `--add-fg` at 24%, `--rem-fg` at 20% |
+| `--lb-xd-chg-row` | a row with a changed value | `--chg-bg` at 70% |
+| `--lb-xd-hatch` | a row the other side has (side by side): its hatch, readable on the surface | `--text` at 8% |
+| `--lb-xdot-chg` | the change dot (the Example tab, the sidebar's Diff, a changed example's header) | `--chg-bg` at 25% over amber |
+| `--lb-xd-mono` | the code's font | 12px / 1.55, monospace |
+
+Both surface tokens follow the theme (`data-theme`, and `prefers-color-scheme` when no theme is forced). The surface is
+borderless and square: its separation is the tint and the spacing.
+
+With `examples: 'inline'` a comparison draws a section's examples as one block in its lines: side by side the before
+example in the left column and the after one in the right, row by row (a side without the example shaded as any added
+or removed line); inline the before value above the after value. Each example's status is drawn as a whole — the row
+tint of an added, removed or changed example and a badge on its first line — with no marks inside the value. Its colours
+come from the lines' tokens (`--add-*`, `--rem-*`, `--chg-bg`) and:
 
 | Property | What | Default |
 | --- | --- | --- |

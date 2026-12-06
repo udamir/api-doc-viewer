@@ -19,3 +19,4 @@ export type { MarkType, ScrollMode, ScrollOption, ScrollOptions, Zoom } from './
 export { localSource, type LinesSource, type LinesStream, type LinesStreamEvent, type Variant } from './source'
 export { DEFAULT_STYLE, onStyle, readStyle, writeStyle, type ViewerStyle } from './style'
 export type { ExampleItem, ExamplePart } from './examples'
+export type { ExampleTab } from './example-host'
