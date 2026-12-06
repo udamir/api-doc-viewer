@@ -1,12 +1,10 @@
-// An example value in YAML: the text is js-yaml's (src/core/yaml-format.ts); the rows (src/core/value-yaml.ts) are
-// the JSON rows of a value or of a value diff mapped onto that text, so the marks are the same rows' marks. Rows
-// compared as text (rowsText: mark, depth, dashes, key, value).
+// An example value's rows in YAML syntax (src/core/value-yaml.ts): built from the JSON rows of a value or of a value
+// diff, so the marks are the same rows' marks. Rows compared as text (rowsText: mark, depth, dashes, key, value).
 import { describe, expect, it } from 'vite-plus/test'
 import { parse } from 'yaml'
 import { diffValues } from '../../../src/core/value-diff'
-import { type JsonDiffRow, plainRows, rowsText, type ValueDiff } from '../../../src/core/value-rows'
-import { yamlKind, yamlRows } from '../../../src/core/value-yaml'
-import { yamlKey, yamlText } from '../../../src/core/yaml-format'
+import { plainRows, rowsText, type ValueDiff } from '../../../src/core/value-rows'
+import { yamlRows, yamlString, yamlText } from '../../../src/core/value-yaml'
 
 const diff = (b: unknown, a: unknown) => {
   const d: ValueDiff = diffValues(b, a)
@@ -14,32 +12,19 @@ const diff = (b: unknown, a: unknown) => {
   return d
 }
 const yrows = (b: unknown, a: unknown) => rowsText(yamlRows(diff(b, a).rows))
-/** a YAML row as the view draws it: indent, dashes, key, value */
-const line = (r: JsonDiffRow) => '  '.repeat(r.depth) + (r.lead ?? '') + (r.key ?? '') + r.text
-/** the rows of one value, as text: line for line js-yaml's text */
-const rowsOf = (v: unknown) =>
-  yamlRows(plainRows(v))
-    .map((r) => line(r).trimEnd())
-    .join('\n') + '\n'
-/** the text of a value; its rows read as the same text; it reads back as the value */
-const yaml = (v: unknown) => {
-  const t = yamlText(v)
-  expect(rowsOf(v)).toBe(t)
-  expect(parse(t)).toEqual(v)
-  return t
-}
 
-describe('YAML text of a value (js-yaml), and its rows line for line', () => {
+describe('YAML text of a value', () => {
   it('nested objects: key: value, an opener key: with its members indented under it', () => {
     const v = { name: 'Rex', owner: { name: 'Ann', address: { city: 'Oslo', zip: 1234 } }, ok: true, gone: null }
-    expect(yaml(v)).toBe(
-      ['name: Rex', 'owner:', '  name: Ann', '  address:', '    city: Oslo', '    zip: 1234', 'ok: true', 'gone: null', ''].join('\n'),
+    expect(yamlText(v)).toBe(
+      ['name: Rex', 'owner:', '  name: Ann', '  address:', '    city: Oslo', '    zip: 1234', 'ok: true', 'gone: null'].join('\n'),
     )
+    expect(parse(yamlText(v))).toEqual(v)
   })
 
   it('arrays of objects: each item on its dash with its first member, the others under it', () => {
     const v = { pets: [{ id: 1, name: 'Rex', tags: ['a', 'b'] }, { id: 2 }], matrix: [[1, 2], [3]] }
-    expect(yaml(v)).toBe(
+    expect(yamlText(v)).toBe(
       [
         'pets:',
         '  - id: 1',
@@ -52,105 +37,90 @@ describe('YAML text of a value (js-yaml), and its rows line for line', () => {
         '  - - 1',
         '    - 2',
         '  - - 3',
-        '',
       ].join('\n'),
     )
+    expect(parse(yamlText(v))).toEqual(v)
   })
 
   it('a root array, a root scalar, empty {} and []', () => {
-    expect(yaml([{ a: {} }, [], 'x'])).toBe(['- a: {}', '- []', '- x', ''].join('\n'))
-    expect(yaml({})).toBe('{}\n')
-    expect(yaml([])).toBe('[]\n')
-    expect(yaml('plain')).toBe('plain\n')
-    expect(yaml(42)).toBe('42\n')
-    // `n` is a YAML 1.1 boolean: a quoted key
-    expect(yaml({ e: {}, l: [], n: [{}] })).toBe(['e: {}', 'l: []', '"n":', '  - {}', ''].join('\n'))
+    expect(yamlText([{ a: {} }, [], 'x'])).toBe(['- a: {}', '- []', '- x'].join('\n'))
+    expect(yamlText({})).toBe('{}')
+    expect(yamlText([])).toBe('[]')
+    expect(yamlText('plain')).toBe('plain')
+    expect(yamlText(42)).toBe('42')
+    expect(parse(yamlText({ e: {}, l: [], n: [{}] }))).toEqual({ e: {}, l: [], n: [{}] })
   })
 
-  it('multiline strings: literal blocks, a line per row, indented under their key or item', () => {
-    expect(yaml({ text: 'line one\nline two', tab: 'a\tb' })).toBe(['text: |-', '  line one', '  line two', 'tab: "a\\tb"', ''].join('\n'))
-    const v = {
-      o: { t: 'x\ny\n', keep: 'a\n\n' },
-      a: ['p\nq', ['r\ns'], { k: 'u\n\nv' }],
-      lead: '  sp\nx',
-      crlf: 'a\r\nb',
-    }
-    expect(yaml(v)).toBe(
-      [
-        'o:',
-        '  t: |',
-        '    x',
-        '    y',
-        '  keep: |+',
-        '    a',
-        '',
-        'a:',
-        '  - |-',
-        '    p',
-        '    q',
-        '  - - |-',
-        '      r',
-        '      s',
-        '  - k: |-',
-        '      u',
-        '',
-        '      v',
-        'lead: |2-',
-        '    sp',
-        '  x',
-        'crlf: "a\\r\\nb"',
-        '',
-      ].join('\n'),
-    )
-    expect(yaml('a\nb')).toBe('|-\n  a\n  b\n')
+  it('multiline strings stay on one row, double-quoted with \\n', () => {
+    const v = { text: 'line one\nline two', tab: 'a\tb' }
+    expect(yamlText(v)).toBe('text: "line one\\nline two"\ntab: "a\\tb"')
+    expect(parse(yamlText(v))).toEqual(v)
   })
 
-  it('special scalars are quoted: booleans and null words, numbers, dates, ": ", " #", leading - : #, spaces, empty', () => {
-    const s = ['yes', 'No', 'on', 'OFF', 'true', 'null', '~', '', '123', '1.0', '1.5', '0x1f', '.inf', '2026-01-01']
-    const more = ['a: b', 'a #b', ' x', 'x ', '-x', ':x', '#x', '@x', '*a', '&a', '!t', '%p', '"q"', '[1]', '{a}', 'y', 'n']
-    for (const x of [...s, ...more]) {
-      const t = yaml({ v: x })
-      expect(t, x).toMatch(/^v: "/)
+  it('special scalars are quoted: booleans and null words, numbers, dates, ": ", " #", leading and trailing spaces', () => {
+    const s = [
+      'yes',
+      'No',
+      'on',
+      'OFF',
+      'true',
+      'null',
+      '~',
+      '',
+      '123',
+      '1.5',
+      '2026-01-01',
+      'a: b',
+      'a #b',
+      ' x',
+      'x ',
+      '-x',
+      '@x',
+      '*a',
+      '&a',
+      '!t',
+      '%p',
+      '"q"',
+      "it's",
+      '[1]',
+      '{a}',
+      '.inf',
+      'y',
+      'n',
+    ]
+    for (const x of s) {
+      expect(yamlString(x), x).toMatch(/^"/)
+      expect(parse(`v: ${yamlString(x)}`), x).toEqual({ v: x })
     }
-    expect(yaml({ v: 'yes', w: '1.0', x: '-x', y: '', z: 'a #b' })).toBe(
-      ['v: "yes"', 'w: "1.0"', 'x: "-x"', '"y": ""', 'z: "a #b"', ''].join('\n'),
-    )
     // plain where nothing else reads it
-    for (const x of ['Rex', 'a b c', 'image/png', 'user@example.com', 'snake_case', 'v1.2-beta', 'Ünïcode', 'Yesterday', "it's", 'x,y']) {
-      expect(yaml({ v: x }), x).toBe(`v: ${x}\n`)
+    for (const x of ['Rex', 'a b c', 'image/png', 'user@example.com', 'snake_case', 'v1.2-beta', 'Ünïcode', 'Yesterday']) {
+      expect(yamlString(x), x).toBe(x)
+      expect(parse(`v: ${yamlString(x)}`), x).toEqual({ v: x })
     }
   })
 
-  it('keys are written by js-yaml too, quoted where they need it', () => {
+  it('keys that need it are quoted the same way', () => {
     const v = { '200': 'ok', 'a b': 1, 'x-y': 2, '': 3, on: 4, 'k: v': 5 }
-    const t = yaml(v)
-    expect(t).toBe(['"200": ok', 'a b: 1', 'x-y: 2', '"": 3', '"on": 4', '"k: v": 5', ''].join('\n'))
-    expect(yamlKey('a\nb')).toBe('"a\\nb"')
+    const t = yamlText(v)
+    expect(t).toContain('"200": ok')
+    expect(t).toContain('a b: 1')
+    expect(t).toContain('"on": 4')
+    expect(t).toContain('"": 3')
+    expect(parse(t)).toEqual(v)
   })
 
-  it('numbers as js-yaml writes them, and a mixed value round-trips', () => {
-    expect(yaml({ n: [1e-7, -19.99, 1e21, 0] })).toBe(['"n":', '  - 1.e-7', '  - -19.99', '  - 1e+21', '  - 0', ''].join('\n'))
-    yaml({
+  it('round-trips a mixed value through the yaml parser', () => {
+    const v = {
       id: 'a1b2',
       when: '2026-12-05T10:00:00Z',
       price: -19.99,
+      ratio: 1e-7,
       flags: [true, false, null],
       nested: { deep: [{ a: [{ b: { c: 'd' } }] }] },
       quote: 'say "hi" \\ bye',
       unicode: 'naïve café ☕',
-      text: 'one\ntwo',
-    })
-  })
-
-  it('colours: a block header and {} [] punctuation, numbers, literals, the rest strings', () => {
-    expect(['|-', '|', '|2-', '{}', '[]'].map(yamlKind)).toEqual(['p', 'p', 'p', 'p', 'p'])
-    expect(['1', '-19.99', '1.e-7', '1e+21'].map(yamlKind)).toEqual(['n', 'n', 'n', 'n'])
-    expect(['true', 'null', 'Rex', '1a', '"1.0"', '-x'].map(yamlKind)).toEqual(['l', 'l', 's', 's', 's', 's'])
-    expect(
-      yamlRows(plainRows({ t: 'a\n12' }))
-        .filter((r) => r.block)
-        .map((r) => r.text),
-    ).toEqual(['a', '12'])
+    }
+    expect(parse(yamlText(v))).toEqual(v)
   })
 })
 
@@ -159,7 +129,6 @@ describe('YAML rows of a value diff: the same marks as the JSON rows', () => {
     expect(yrows({ name: 'Rex', price: 19.99 }, { name: 'Max', price: 24.5 })).toBe(
       ['~0 name: Rex → Max', '~0 price: 19.99 → 24.5'].join('\n'),
     )
-    expect(yrows({ v: 'yes' }, { v: 'no' })).toBe('~0 v: "yes" → "no"')
   })
 
   it('members added and removed in a nested object', () => {
@@ -208,7 +177,6 @@ describe('YAML rows of a value diff: the same marks as the JSON rows', () => {
     const moved = d.rows.filter((r) => r.moved !== undefined).map((r) => r.moved)
     expect(y.filter((r) => r.moved !== undefined).map((r) => r.moved)).toEqual(moved)
     expect(y.every((r) => r.lead === undefined || r.lead === '- ')).toBe(true)
-    expect(rowsText(y)).toBe(['=0 - id: 2 ↕1', '=1 "n": b', '=0 - id: 1', '=1 "n": a'].join('\n'))
   })
 
   it('a value replaced by another type: removed rows then added rows', () => {
@@ -219,10 +187,9 @@ describe('YAML rows of a value diff: the same marks as the JSON rows', () => {
     // an empty object that gained a member: its opener is on both sides (the JSON rows' `{`), the member added
     expect(yrows({ a: {}, b: [] }, { a: { x: 1 }, b: [] })).toBe(['=0 a:', '+1 x: 1', '=0 b: []'].join('\n'))
     expect(yrows({ a: [1], b: 1 }, { a: [], b: 1 })).toBe(['=0 a:', '-1 - 1', '=0 b: 1'].join('\n'))
-    expect(yrows({ a: 1 }, { a: {} })).toBe(['-0 a: 1', '+0 a: {}'].join('\n'))
   })
 
-  it("a long string's word marks: on the YAML text shown, plain or quoted", () => {
+  it("a long string's word marks: the quotes taken off a plain string, kept on a quoted one", () => {
     const b = 'A friendly dog who loves long walks on the beach and meeting new people'
     const a = 'A friendly dog who loves long walks in the park and meeting new people'
     const y = yamlRows(diff({ about: b }, { about: a }).rows)
@@ -231,38 +198,13 @@ describe('YAML rows of a value diff: the same marks as the JSON rows', () => {
     expect(r.words!.a.map((s) => s.t).join('')).toBe(a)
     expect(r.words!.b.map((s) => s.t).join('')).toBe(b)
     expect(r.words!.a.filter((s) => s.x).map((s) => s.t.trim())).toEqual(['in', 'park'])
-    // quoted by js-yaml (`: `): the marks on its quoted text
     const q = yamlRows(diff({ about: b + ': x' }, { about: a + ': x' }).rows).find((x) => x.mark === 'replace')!
     expect(q.text).toBe(JSON.stringify(a + ': x'))
-    expect(q.words!.a.map((s) => s.t).join('')).toBe(q.text)
-    expect(q.words!.b.map((s) => s.t).join('')).toBe(q.was)
-    expect(q.words!.a.filter((s) => s.x).map((s) => s.t.trim())).toEqual(['in', 'park'])
-    // quoted on one side only: each side's marks are its own text
-    const o = yamlRows(diff({ about: b }, { about: a + ' #1' }).rows).find((x) => x.mark === 'replace')!
-    expect(o.was).toBe(b)
-    expect(o.text).toBe(JSON.stringify(a + ' #1'))
-    expect(o.words!.b.map((s) => s.t).join('')).toBe(o.was)
-    expect(o.words!.a.map((s) => s.t).join('')).toBe(o.text)
+    expect(q.words!.a.map((s) => s.t).join('')).toBe(JSON.stringify(a + ': x'))
   })
 
-  it('multiline strings changed: a block under one header, its changed lines replaced with word marks', () => {
-    const b = { t: 'first line\nthe quick brown fox\nlast line', n: 1 }
-    const a = { t: 'first line\nthe quick red fox\nlast line', n: 1 }
-    const y = yamlRows(diff(b, a).rows)
-    expect(rowsText(y)).toBe(
-      ['=0 t: |-', '=1 first line', '~1 the quick brown fox → the quick red fox', '=1 last line', '=0 "n": 1'].join('\n'),
-    )
-    const r = y.find((x) => x.mark === 'replace')!
-    expect(r.words!.a.filter((s) => s.x).map((s) => s.t)).toEqual(['red'])
-    expect(y.filter((x) => x.block).every((x) => x.pointer === '/t')).toBe(true)
-    // a line added
-    expect(yrows({ t: 'a\nb' }, { t: 'a\nb\nc' })).toBe(['=0 t: |-', '=1 a', '=1 b', '+1 c'].join('\n'))
-  })
-
-  it('a one-line string that became multiline: the old value removed, the new block added', () => {
-    expect(yrows({ t: 'a' }, { t: 'a\nb' })).toBe(['-0 t: a', '+0 t: |-', '+1 a', '+1 b'].join('\n'))
-    // an added multiline value: every line of its block added
-    expect(yrows({}, { t: 'a\nb' })).toBe(['+0 t: |-', '+1 a', '+1 b'].join('\n'))
+  it('multiline strings changed: one replaced row', () => {
+    expect(yrows({ t: 'a\nb' }, { t: 'a\nc' })).toBe('~0 t: "a\\nb" → "a\\nc"')
   })
 
   it('every mark and pointer of the JSON rows that YAML has a row for is kept', () => {

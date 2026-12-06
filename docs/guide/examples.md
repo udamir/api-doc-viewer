@@ -51,17 +51,12 @@ response switch shows the examples of the response shown.
 ## JSON or YAML
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
-(in the sidebar, after Before | After | Diff). YAML shows the same value as YAML, written by
-[js-yaml](https://github.com/nodeca/js-yaml): `key: value`, `- ` items (an item that is an object starts on its dash
-line), indentation instead of braces, the keys in the value's order. Strings are plain where YAML cannot read them as
-anything else, else double-quoted (`"2026-01-01"`, `"yes"`, `"a: b"`); a multiline string is a literal block (`|-`)
-with a line per row; long lines are never folded and a value used twice is written twice (no anchors). Copy copies the
-value in the format shown: in YAML, js-yaml's text.
-
-In a comparison it is the same value diff drawn in YAML syntax — the rows, the add / remove / change marks,
-`old → new`, word marks (on the YAML text shown) and folds are those of the JSON rows, not a diff of two YAML texts.
-A multiline string that changed shows its block once, its changed lines marked with their words, the lines added or
-removed; a string that became multiline (or one-line) is the old value removed and the new one added.
+(in the sidebar, after Before | After | Diff). YAML shows the same value as YAML: `key: value`, `- ` items (an item
+that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
+drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
+JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else
+double-quoted (`"2026-01-01"`, `"yes"`, `"a: b"`); a multiline string stays on its row, double-quoted with `\n`. Copy
+copies the value in the format shown.
 
 The choice is page-wide and kept: it is the viewer style's `exampleFormat` (`'json'` by default), so every example on
 the page follows a click, and the next visit opens on it. A component's own option (`LinesViewOptions.exampleFormat`,

@@ -6,8 +6,7 @@
  * row, the side without it hatched). Unchanged runs fold. Colours: add / remove / change only, never a severity.
  */
 import { foldRows, type JsonDiffRow, parseJson, plainRows, plainTextRows, type Seg, type ValueDiff } from '../core/value-rows'
-import { yamlKind, yamlRows } from '../core/value-yaml'
-import { yamlText } from '../core/yaml-format'
+import { yamlKind, yamlRows, yamlText } from '../core/value-yaml'
 import type { ExampleItem, ExamplePair } from './examples'
 import { esc } from './render'
 
@@ -161,11 +160,11 @@ function valueRows(
 const punct = (t: string) => `<span class="lb-xj-p">${esc(t)}</span>`
 
 /** syntax classes of a scalar or punctuation text */
-function val(text: string, lang: Lang, block?: boolean): string {
+function val(text: string, lang: Lang): string {
   if (lang === 'text') return esc(text)
   if (lang === 'yaml') {
     if (!text) return ''
-    const k = block ? 's' : yamlKind(text)
+    const k = yamlKind(text)
     return k === 'p' ? punct(text) : `<span class="lb-xj-${k}">${esc(text)}</span>`
   }
   if (text === '{' || text === '}' || text === '[' || text === ']' || text === '{}' || text === '[]') return punct(text)
@@ -183,7 +182,7 @@ const comma = (r: JsonDiffRow, side: 0 | 1, lang: Lang) => (lang === 'json' && r
 function code(r: JsonDiffRow, side: 0 | 1, lang: Lang, tok?: 'was' | 'now'): string {
   let v = r.words
     ? segs(side === 0 ? r.words.b : r.words.a, side === 0 ? 'lb-xd-wr' : 'lb-xd-wa')
-    : val(side === 0 && r.was !== undefined ? r.was : r.text, lang, r.block)
+    : val(side === 0 && r.was !== undefined ? r.was : r.text, lang)
   if (tok) v = `<span class="lb-xd-${tok}${r.words ? ' lb-xd-soft' : ''}">${v}</span>`
   return ind(r) + '<span class="lb-xd-t">' + key(r) + v + comma(r, side, lang) + '</span>'
 }
@@ -249,8 +248,8 @@ export function inlineBody(rows: readonly JsonDiffRow[], lang: Lang, exId: strin
     }
     const r = it.row
     if (r.mark === 'replace') {
-      const was = r.words ? segs(r.words.b, 'lb-xd-wr') : val(r.was ?? '', lang, r.block)
-      const now = r.words ? segs(r.words.a, 'lb-xd-wa') : val(r.text, lang, r.block)
+      const was = r.words ? segs(r.words.b, 'lb-xd-wr') : val(r.was ?? '', lang)
+      const now = r.words ? segs(r.words.a, 'lb-xd-wa') : val(r.text, lang)
       const body = r.words
         ? `${ind(r)}${key(r)}<span class="lb-xd-now lb-xd-soft">${now}</span>${comma(r, 1, lang)}`
         : `${ind(r)}${key(r)}<span class="lb-xd-was">${was}</span><span class="lb-xd-arr" aria-hidden="true"> → </span><span class="lb-xd-now">${now}</span>${comma(r, 1, lang)}`

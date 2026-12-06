@@ -22,8 +22,6 @@ export interface JsonDiffRow {
   key?: string
   /** YAML rows (./value-yaml.ts): the item dashes the row starts with (`- `, `- - `; a dash alone: `-`) */
   lead?: string
-  /** YAML rows (./value-yaml.ts): a line of a multiline string's block (string text, whatever it reads like) */
-  block?: true
   /** the value on the after side (a removed row: the before side): a scalar, `{`, `}`, `[`, `]`, `{}`, `[]`, a text line */
   text: string
   /** replace: the before value's text */
