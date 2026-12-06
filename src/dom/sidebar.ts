@@ -148,7 +148,6 @@ const HTML = `<div class="av-sb-head">
           <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
           <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
         </div>
-        <div class="av-sb-status" role="status" aria-live="polite" hidden></div>
         <div class="av-outline-scroll"></div>
         <div class="av-sb-empty" hidden></div>`
 
@@ -207,10 +206,13 @@ export class SidebarPart implements Sidebar {
   private content: boolean
   private hits = new Map<string, DocHit[]>()
   private hitsFor = ''
+  /** the query and mode of the search in flight (or waiting for its debounce) */
+  private searchFor = ''
   private found: Set<string> | undefined
   private searching: DocSearch | undefined
   private searchTimer: ReturnType<typeof setTimeout> | undefined
-  private statusEl: HTMLElement
+  /** the content search's status line under the field (made the first time it says something) */
+  private statusEl: HTMLElement | undefined
   private hitTotal = 0
   /** the row of the content match opened last (Enter / Shift + Enter step from it) */
   private hitAt = -1
@@ -253,7 +255,6 @@ export class SidebarPart implements Sidebar {
     this.popEl.id = `${this.uid}-pop`
     this.filterBtn.setAttribute('aria-controls', this.popEl.id)
     this.emptyEl = $('.av-sb-empty')
-    this.statusEl = $('.av-sb-status')
     const scroller = $('.av-outline-scroll')
     this.list = new VirtualList({
       host: scroller,
@@ -680,23 +681,27 @@ export class SidebarPart implements Sidebar {
    * matches are drawn under their entries; entries found only by their content join the tree.
    */
   private searchContent(): void {
-    clearTimeout(this.searchTimer)
     const text = this.query.trim()
     if (!this.content || !this.session.info || text.length < 2) {
+      clearTimeout(this.searchTimer)
       this.searching?.cancel()
       this.searching = undefined
+      this.searchFor = ''
       if (this.hits.size || this.found) {
         this.hits = new Map()
         this.found = undefined
         this.hitsFor = ''
         this.build()
       }
-      this.setStatus(text.length === 1 && this.content && this.session.info ? 'Type 2 characters to search the content' : '')
+      this.setStatus('')
       return
     }
     const mode = this.currentMode
     const key = `${this.session.info.generation}|${mode}|${text}`
-    if (key === this.hitsFor) return
+    // the matches drawn, or the search in flight, are for this already
+    if (key === this.hitsFor || key === this.searchFor) return
+    clearTimeout(this.searchTimer)
+    this.searchFor = key
     this.setStatus('Searching…')
     this.searchTimer = setTimeout(() => {
       this.searching?.cancel()
@@ -705,6 +710,7 @@ export class SidebarPart implements Sidebar {
         (r) => {
           if (this.searching !== s) return
           this.searching = undefined
+          this.searchFor = ''
           const by = new Map<string, DocHit[]>()
           for (const h of r.hits) {
             const list = by.get(h.entry)
@@ -722,6 +728,7 @@ export class SidebarPart implements Sidebar {
         () => {
           if (this.searching === s) {
             this.searching = undefined
+            this.searchFor = ''
             this.setStatus('')
           }
         },
@@ -752,6 +759,14 @@ export class SidebarPart implements Sidebar {
   }
 
   private setStatus(text: string): void {
+    if (!text && !this.statusEl) return
+    if (!this.statusEl) {
+      const el = (this.statusEl = document.createElement('div'))
+      el.className = 'av-sb-status'
+      el.setAttribute('role', 'status')
+      el.setAttribute('aria-live', 'polite')
+      this.root.querySelector('.av-outline-scroll')!.before(el)
+    }
     this.statusEl.hidden = !text
     this.statusEl.textContent = text
   }
@@ -1098,6 +1113,7 @@ export class SidebarPart implements Sidebar {
   reset(): void {
     this.searching?.cancel()
     this.searching = undefined
+    this.searchFor = ''
     this.hits = new Map()
     this.found = undefined
     this.hitsFor = ''
@@ -1111,9 +1127,7 @@ export class SidebarPart implements Sidebar {
     this.renderHead()
     this.build()
     // another load or mode: the content search runs again for the query in the box
-    if (this.query.trim().length >= 2 && this.hitsFor && !this.hitsFor.endsWith(`|${this.currentMode}|${this.query.trim()}`))
-      this.searchContent()
-    else if (this.query.trim().length >= 2 && !this.hitsFor && !this.searching) this.searchContent()
+    if (this.query.trim().length >= 2) this.searchContent()
   }
 
   select(entry: string | undefined): void {

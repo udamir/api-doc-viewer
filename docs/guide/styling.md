@@ -89,7 +89,7 @@ Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--a
 `--av-text`, `--av-text-muted`, `--av-text-faint`, `--av-border`, `--av-accent`, `--av-accent-soft`, the change colours
 (`--av-add-bg`, `--av-add-fg`, `--av-remove-bg`, `--av-remove-fg`, `--av-change-bg`), the severities
 (`--av-sev-breaking`, `--av-sev-risky`, `--av-sev-non-breaking`, `--av-sev-deprecated`, `--av-sev-annotation`,
-`--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
+`--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`), a search's matches `--av-find-bg`, `--av-find-fg` (in the sidebar, and in the lines as `::highlight(av-find)`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
 `--panel`, `--border`, `--text`, `--muted`, `--faint`, `--accent`, `--sev-b`, `--sev-r`, `--sev-n`, `--sev-d`, `--sev-a`,
 `--sev-u`, `--add-bg`, `--add-fg`, `--rem-bg`, `--rem-fg`, `--chg-bg`, `--m-get`, … and the field look `--fl-name`,
 `--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the

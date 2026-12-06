@@ -3,6 +3,9 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { MULTI_AFTER, MULTI_BEFORE, MULTI_PAIRS } from '../../../docs/.vitepress/examples/multi-example'
 import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
+import { createEmbed } from '../../../src/dom/embed'
+import type { ApiViewerElement } from '../../../src/dom/element'
+import { defineApiViewer } from '../../../src/dom/element'
 import { createSidebar } from '../../../src/dom/sidebar'
 import { buildWorkspaceTree, filterTree, flatten } from '../../../src/dom/sidebar-tree'
 import { createViewer } from '../../../src/dom/viewer'
@@ -190,5 +193,46 @@ describe('viewer', () => {
     cleanups.push(() => v.destroy())
     await until(() => v.state().entry !== undefined)
     expect(v.state().entry).toBe('events:op:onPetAdopted')
+  })
+})
+
+describe('embed and element', () => {
+  it('the embed takes addresses: one file stacked, a pointer in a file; a definition of another file links to it', async () => {
+    const s = await compared()
+    const el = host()
+    el.style.height = '600px'
+    const e = createEmbed(el, { session: s, pointer: 'events#', height: 'fill' })
+    cleanups.push(() => e.destroy())
+    await until(() => el.querySelectorAll('.av-stk-h').length > 0)
+    expect(el.querySelector('.av-stk-band')).toBeNull()
+    expect(e.resolution).toMatchObject({ kind: 'document', file: 'events' })
+    const r = await e.setPointer('common#/components/schemas/Pet')
+    expect(r).toMatchObject({ kind: 'entry', entry: 'common:schema Pet', file: 'common' })
+    const all = await e.setPointer('#')
+    expect(all).toEqual({ kind: 'document', pointer: '' })
+    await until(() => el.querySelectorAll('.av-stk-band').length === 6)
+  })
+
+  it('<api-viewer src="a b">: several files, one workspace', async () => {
+    defineApiViewer()
+    const texts = Object.fromEntries(MULTI_AFTER().map((f) => [f.path!, f.source && 'text' in f.source ? f.source.text : '']))
+    const real = globalThis.fetch
+    globalThis.fetch = (async (u: string | URL) => {
+      const name = String(u).split('/').pop()!
+      return new Response(texts[name] ?? '', { status: texts[name] ? 200 : 404 })
+    }) as typeof fetch
+    cleanups.push(() => (globalThis.fetch = real))
+    const el = document.createElement('api-viewer') as ApiViewerElement
+    el.setAttribute('worker', 'false')
+    el.setAttribute('routing', 'none')
+    el.setAttribute('src', 'http://x.test/specs/petstore.yaml   http://x.test/specs/common.yaml')
+    el.style.height = '600px'
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => el.viewer?.info()?.files?.length === 2)
+    expect(el.viewer!.info()!.files!.map((f) => [f.id, f.role])).toEqual([
+      ['petstore', 'api'],
+      ['common', 'library'],
+    ])
   })
 })

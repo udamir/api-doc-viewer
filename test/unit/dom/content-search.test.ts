@@ -58,7 +58,7 @@ describe('the sidebar searches the content', () => {
     // one character: no content search
     type(el, 'k')
     await until(() => el.querySelectorAll('.av-o-hit').length === 0)
-    expect(el.querySelector('.av-sb-status')!.textContent).toBe('Type 2 characters to search the content')
+    expect(el.querySelector<HTMLElement>('.av-sb-status')!.hidden).toBe(true)
   })
 
   it('content: false keeps the entries search only', async () => {
