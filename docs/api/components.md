@@ -100,7 +100,7 @@ The response shown: a selector of the responses that have examples (`200`, `404`
 | `go` | each example leads to its line: its title is a button, a click on the example emits `go` (the examples column of a stacked entry) |
 | `placeLabel` | `(where) => string`: an example's title instead of its section's |
 | `valueDiff` | a comparison's value diffs: a `ValueDiffer` (default: the session's, else compared on the page), or `false` (Diff shows the after value) |
-| `exampleFormat` | `'json'` or `'yaml'`: how a JSON value shows (default: the page-wide style's `exampleFormat`, else `'json'`); the reader's JSON \| YAML toggle changes it and the style |
+| `exampleFormat` | `'json'` / `'yaml'` (always, no toggle) or `'json-yaml'` / `'yaml-json'` (a JSON \| YAML toggle that starts on JSON / on YAML): how a JSON value shows (default: the page-wide style's `exampleFormat`, else `'json-yaml'`); the reader's pick on a toggle is kept in the style's `exampleFormatPick` |
 | `showUnchanged` | a Diff shows every unchanged row (no folds) |
 | `theme`, `title` | |
 

@@ -8,6 +8,7 @@ import { DIFF_TYPES } from '../core/diff-types'
 import type { EntryRef } from '../core/types'
 import type { ScrollOption } from '../lines/minimap'
 import type { ScrollHeight } from '../lines/scroller'
+import type { ExampleFormat } from '../lines/style'
 import type { LinesView, LinesViewOptions } from '../lines/view'
 import { type Controller, type ControllerImpl, implOf, type LinesTarget, until } from './controller'
 import type { StackOptions } from './stack'
@@ -36,6 +37,11 @@ export interface EntryViewOptions {
   hideSchemas?: boolean
   /** a document entry's stack is grouped as this outline grouping (default the outline's first) */
   grouping?: string
+  /**
+   * how examples show a JSON value: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML
+   * toggle that starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'.
+   */
+  exampleFormat?: ExampleFormat
 }
 
 export interface EntryViewEvents {
@@ -66,6 +72,7 @@ export class EntryViewPart implements LinesTarget {
   readonly paneHost: EntryPaneHost
   private scroll: ScrollOption | undefined
   private examples: EntryViewExamples | undefined
+  private exampleFormat: ExampleFormat | undefined
   private off: (() => void)[] = []
   private listeners = new Map<string, Set<(e: any) => void>>()
   private standalone: HTMLElement | undefined
@@ -81,6 +88,7 @@ export class EntryViewPart implements LinesTarget {
   ) {
     this.scroll = o.scroll
     this.examples = o.examples
+    this.exampleFormat = o.exampleFormat
     const grouping = o.grouping
     this.paneHost = {
       session: ctl.session,
@@ -150,6 +158,7 @@ export class EntryViewPart implements LinesTarget {
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
       ...(this.examples !== undefined ? { examples: this.examples } : {}),
+      ...(this.exampleFormat ? { exampleFormat: this.exampleFormat } : {}),
       // example value diffs in the session's worker
       valueDiff: (pairs) => c.session.valueDiffs(pairs),
       ...this.minimap(),

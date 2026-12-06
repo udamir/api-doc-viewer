@@ -51,16 +51,29 @@ response switch shows the examples of the response shown.
 ## JSON or YAML
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
-(in the sidebar, after Before | After | Diff). YAML shows the same value as YAML: `key: value`, `- ` items (an item
+(in the sidebar, after Before | After | Diff; an example drawn in the lines, `examples: 'inline'`, has it beside its
+Collapse once its value is open). YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
 JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else
 double-quoted (`"2026-01-01"`, `"yes"`, `"a: b"`); a multiline string stays on its row, double-quoted with `\n`. Copy
 copies the value in the format shown.
 
-The choice is page-wide and kept: it is the viewer style's `exampleFormat` (`'json'` by default), so every example on
-the page follows a click, and the next visit opens on it. A component's own option (`LinesViewOptions.exampleFormat`,
-`createExamples({ exampleFormat })`) comes first; a click on its toggle changes it and the style.
+One parameter, `exampleFormat`, sets it for every placement (in the lines, block, column, tab, sidebar,
+`createExamples`, the viewer, the embed, `<api-viewer example-format="…">`, the viewer style):
+
+| `exampleFormat` | Shows | Toggle |
+| --- | --- | --- |
+| `'json-yaml'` (default) | JSON until the reader picks YAML | yes |
+| `'yaml-json'` | YAML until the reader picks JSON | yes |
+| `'json'` | always JSON | no |
+| `'yaml'` | always YAML | no |
+
+It is taken from the component's option, else the viewer style's `exampleFormat`, else `'json-yaml'`. Where a toggle
+shows, the reader's pick is page-wide and kept: it is the style's `exampleFormatPick`, so every toggle on the page
+follows a click, the next visit opens on it, and it wins over where a toggle starts. It never overrides `'json'` or
+`'yaml'`. A style stored by an earlier version kept the reader's pick as `exampleFormat: 'json' | 'yaml'`; it is read
+as `exampleFormatPick` (the mode is stored under its own key since).
 
 Examples that are not JSON have no toggle: text and XML, and an example of a YAML media type, which keeps its text as
 written (its comments, anchors and key order are its own; a JSON view of it would lose them).
@@ -97,7 +110,7 @@ sidebar, the viewer's examples column and the embed's panel all follow it.
 | the column beside a section | 40 % of the lines | 25–60 % | `examplesColumn` |
 | a block after a section, an Example tab's panel | *auto*: its code, up to 480 px | 120–2000 px | `examplesHeight` (unset: auto) |
 | the examples sidebar | 380 px | 260–720 px | `examplesSidebar` |
-| JSON or YAML | JSON | | `exampleFormat` |
+| JSON or YAML | a toggle, JSON | `'json'`, `'yaml'`, `'json-yaml'`, `'yaml-json'` | `exampleFormat` (the mode), `exampleFormatPick` (the reader's pick) |
 
 ## The value diff
 

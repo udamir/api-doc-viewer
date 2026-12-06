@@ -639,8 +639,26 @@ describe('<api-viewer>', () => {
       'sidebar-width',
       'stack-max-width',
       'changes-bar',
+      'example-format',
     ])
       expect(ApiViewerElement.observedAttributes).toContain(a)
+  })
+
+  it('example-format: the mode of the JSON | YAML toggle (an unknown value is ignored), changed in place', async () => {
+    const s = await page(await ex('openapi-examples').after())
+    const el = make({ pointer: '#/paths/~1pets/post', 'example-format': 'yaml' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    const body = () => el.querySelector('.av-embed-in .lb-xd')?.textContent ?? ''
+    await until(() => body().includes('name: Rex'))
+    expect(el.querySelector('.lb-xfmt')).toBeNull()
+    el.setAttribute('example-format', 'json-yaml')
+    await until(() => !!el.querySelector('.av-embed-in .lb-xfmt') && body().includes('"name": "Rex"'))
+    el.setAttribute('example-format', 'yaml')
+    await until(() => body().includes('name: Rex'))
+    el.setAttribute('example-format', 'toml')
+    await until(() => !!el.querySelector('.av-embed-in .lb-xfmt') && body().includes('"name": "Rex"'))
   })
 
   it('changes-bar: the main shell with or without its changes bar, changed in place', async () => {

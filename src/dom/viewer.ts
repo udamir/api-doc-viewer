@@ -9,7 +9,7 @@ import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
-import { onStyle, readStyle } from '../lines/style'
+import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, versionLabel } from '../session/session'
 import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
@@ -72,6 +72,11 @@ export interface ViewerOptions {
   stackMaxWidth?: number | string
   /** layout axis: examples as the viewer style says (default), in the lines, or in a column beside them */
   examples?: ExamplesAt
+  /**
+   * how examples show a JSON value: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML
+   * toggle that starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'.
+   */
+  exampleFormat?: ExampleFormat
   layout?: Layout
   filters?: DiffType[]
   hideUnchanged?: boolean
@@ -310,6 +315,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     {
       scroll: st.scroll,
       examples: examplesOption(c).examples,
+      ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
       hideSchemas: options.hideSchemas,
       grouping: () => sidebar.grouping,
       stackExtras,
@@ -365,7 +371,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const panel = examplesColumn(c)
     host.classList.toggle('av-ex-panel', panel)
     // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
-    if (panel && !examplesPane) examplesPane = new ExamplesPane(body, ctl, themeOf(c))
+    if (panel && !examplesPane) examplesPane = new ExamplesPane(body, ctl, themeOf(c), options.exampleFormat)
     if (!panel && examplesPane) {
       examplesPane.destroy()
       examplesPane = undefined

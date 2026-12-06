@@ -27,7 +27,7 @@ import {
   shownResponse,
 } from '../lines/examples'
 import { fitAll, SegPop, segKey } from '../lines/seg-fit'
-import { onStyle, readStyle, writeStyle } from '../lines/style'
+import { type ExampleFormat, exampleShown, onStyle, readStyle, writeStyle } from '../lines/style'
 import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { Mode, Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
@@ -75,10 +75,11 @@ export interface ExamplesOptions {
   /** a comparison: unchanged rows of a Diff shown in full (no folds) */
   showUnchanged?: boolean
   /**
-   * a JSON value shown as JSON or as YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json'. The
-   * reader's JSON | YAML toggle changes it here and page-wide.
+   * how a JSON value shows: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML toggle that
+   * starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'. The reader's
+   * pick on a toggle is kept page-wide (the style's `exampleFormatPick`) and wins over the starting value.
    */
-  exampleFormat?: ExFormat
+  exampleFormat?: ExampleFormat
 }
 
 export interface ExamplesEvents {
@@ -166,10 +167,11 @@ class ExamplesPart implements ExamplesBlock {
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
     // the page-wide style (JSON | YAML) changed: drawn again
-    let fmt = this.format
+    const key = () => `${this.shown.format}|${this.shown.toggle}`
+    let fmt = key()
     this.offStyle = onStyle(() => {
-      if (this.format === fmt) return
-      fmt = this.format
+      if (key() === fmt) return
+      fmt = key()
       this.render()
     })
     if (typeof ResizeObserver !== 'undefined') {
@@ -263,7 +265,13 @@ class ExamplesPart implements ExamplesBlock {
 
   /** how a JSON value shows: the option, else the page-wide style */
   private get format(): ExFormat {
-    return this.o.exampleFormat ?? readStyle().exampleFormat ?? 'json'
+    return this.shown.format
+  }
+
+  /** the format shown and whether the toggle shows: the option, else the style's mode; the reader's pick */
+  private get shown(): { format: ExFormat; toggle: boolean } {
+    const s = readStyle()
+    return exampleShown(this.o.exampleFormat ?? s.exampleFormat, s.exampleFormatPick)
   }
 
   /** the example a place shows: the reader's pick, else (a comparison) the first that changed, else the first */
@@ -302,7 +310,7 @@ class ExamplesPart implements ExamplesBlock {
     const choices = responseChoices(this.rows.map((r) => r.item))
     const shown = shownResponse(choices, this.wanted)
     const lb = this.o.placeLabel
-    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
+    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf, ...this.shown }
     const sel =
       this.picker && choices.length > 1
         ? `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${choices
@@ -359,8 +367,7 @@ class ExamplesPart implements ExamplesBlock {
   private setFormat(f: ExFormat, from: HTMLElement) {
     if (f === this.format) return
     const focused = document.activeElement === from
-    if (this.o.exampleFormat !== undefined) this.o = { ...this.o, exampleFormat: f }
-    writeStyle({ exampleFormat: f })
+    writeStyle({ exampleFormatPick: f })
     this.render()
     if (focused)
       this.root

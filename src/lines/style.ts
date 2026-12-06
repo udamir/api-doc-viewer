@@ -41,11 +41,16 @@ export interface ViewerStyle {
   /** the preview's width (px) of every pane that does not set its own (`scroll.width`); unset: 80 */
   scrollWidth?: number
   /**
-   * how examples out of the lines (block, column, tab, sidebar, `createExamples`) show a JSON value: as JSON or as
-   * YAML (the same rows, the same marks of a comparison); the reader's JSON | YAML toggle sets it page-wide (default
-   * 'json'). A component's own `exampleFormat` option comes first.
+   * how every example (in the lines, block, column, tab, sidebar, `createExamples`) shows a JSON value: 'json' always
+   * JSON and 'yaml' always YAML (no toggle); 'json-yaml' (unset: the default) a JSON | YAML toggle that starts on JSON,
+   * 'yaml-json' one that starts on YAML. A component's own `exampleFormat` option comes first.
    */
-  exampleFormat: 'json' | 'yaml'
+  exampleFormat?: ExampleFormat
+  /**
+   * the reader's last pick on a JSON | YAML toggle, page-wide: it wins over the toggle's starting value ('json-yaml',
+   * 'yaml-json'); 'json' and 'yaml' ignore it. Written by the toggles; earlier versions kept it as `exampleFormat`.
+   */
+  exampleFormatPick?: 'json' | 'yaml'
   /** the examples column's share of the lines' width (examples 'block' beside a section), 0.25–0.6; unset: 0.4 */
   examplesColumn?: number
   /**
@@ -66,7 +71,26 @@ export const DEFAULT_STYLE: ViewerStyle = {
   options: 'segments',
   annotations: true,
   examplesExpanded: false,
-  exampleFormat: 'json',
+}
+
+/** how examples show a JSON value: always JSON, always YAML, or a toggle that starts on JSON / on YAML */
+export type ExampleFormat = 'json' | 'yaml' | 'json-yaml' | 'yaml-json'
+export const EXAMPLE_FORMATS: readonly ExampleFormat[] = ['json', 'yaml', 'json-yaml', 'yaml-json']
+/** a value read as an example format (undefined: not one) */
+export const exampleFormatOf = (v: unknown): ExampleFormat | undefined =>
+  EXAMPLE_FORMATS.includes(v as ExampleFormat) ? (v as ExampleFormat) : undefined
+
+/**
+ * What an example shows: the format of its JSON value and whether a JSON | YAML toggle shows, from the mode (the
+ * option, else the style's, else 'json-yaml') and the reader's page-wide pick (which a toggle's starting value yields to)
+ */
+export function exampleShown(
+  mode: ExampleFormat | undefined,
+  pick: 'json' | 'yaml' | undefined,
+): { format: 'json' | 'yaml'; toggle: boolean } {
+  const m = mode ?? 'json-yaml'
+  if (m === 'json' || m === 'yaml') return { format: m, toggle: false }
+  return { format: pick ?? (m === 'yaml-json' ? 'yaml' : 'json'), toggle: true }
 }
 const KEY = 'avViewerStyle'
 const EVENT = 'av-style'
@@ -107,7 +131,12 @@ export function readStyle(): ViewerStyle {
       ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
       ...(zoomOf(g.scrollZoom) !== undefined ? { scrollZoom: zoomOf(g.scrollZoom) } : {}),
       ...(widthOf(g.scrollWidth) !== undefined ? { scrollWidth: widthOf(g.scrollWidth) } : {}),
-      exampleFormat: g.exampleFormat === 'yaml' ? 'yaml' : 'json',
+      // stored: the mode as `exampleFormatMode`, the reader's pick as `exampleFormatPick` (an earlier `exampleFormat`,
+      // 'json' or 'yaml', was the reader's pick)
+      ...(exampleFormatOf(g.exampleFormatMode) ? { exampleFormat: exampleFormatOf(g.exampleFormatMode) } : {}),
+      ...((pickOf(g.exampleFormatPick) ?? pickOf(g.exampleFormat))
+        ? { exampleFormatPick: pickOf(g.exampleFormatPick) ?? pickOf(g.exampleFormat) }
+        : {}),
       ...(shareOf(g.examplesColumn) !== undefined ? { examplesColumn: shareOf(g.examplesColumn) } : {}),
       ...(blockHeightOf(g.examplesHeight) !== undefined ? { examplesHeight: blockHeightOf(g.examplesHeight) } : {}),
       ...(sidebarWidthOf(g.examplesSidebar) !== undefined ? { examplesSidebar: sidebarWidthOf(g.examplesSidebar) } : {}),
@@ -116,6 +145,8 @@ export function readStyle(): ViewerStyle {
     return { ...DEFAULT_STYLE }
   }
 }
+
+const pickOf = (v: unknown): 'json' | 'yaml' | undefined => (v === 'json' || v === 'yaml' ? v : undefined)
 
 /** a preview's width: a positive number of px (at least 16, at most 400) */
 const widthOf = (v: unknown): number | undefined =>
@@ -164,8 +195,11 @@ export function writeStyle(patch: Partial<ViewerStyle>) {
   const sw = sidebarWidthOf(next.examplesSidebar)
   if (sw === undefined) delete next.examplesSidebar
   else next.examplesSidebar = sw
-  if (next.exampleFormat !== 'yaml') next.exampleFormat = 'json'
-  memory = JSON.stringify(next)
+  if (!exampleFormatOf(next.exampleFormat)) delete next.exampleFormat
+  if (!pickOf(next.exampleFormatPick)) delete next.exampleFormatPick
+  // stored under its own key: an earlier `exampleFormat` in storage is the reader's pick
+  const { exampleFormat: mode, ...rest } = next
+  memory = JSON.stringify(mode ? { ...rest, exampleFormatMode: mode } : rest)
   try {
     localStorage.setItem(KEY, memory)
   } catch {

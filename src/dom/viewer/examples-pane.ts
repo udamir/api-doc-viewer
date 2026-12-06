@@ -3,7 +3,7 @@
 import type { ControllerImpl } from '../controller'
 import { bindEdgeResize, clampTo } from '../../lines/edge-resize'
 import { StaticScroller } from '../../lines/scroller'
-import { EX_SIDEBAR, onStyle, readStyle, writeStyle } from '../../lines/style'
+import { EX_SIDEBAR, type ExampleFormat, onStyle, readStyle, writeStyle } from '../../lines/style'
 import type { LinesView, ResponsesState } from '../../lines/view'
 import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
 
@@ -85,7 +85,7 @@ export class ExamplesPane {
   private sc: StaticScroller
   private unwidth: () => void
 
-  constructor(body: HTMLElement, ctl: ControllerImpl, theme: 'light' | 'dark') {
+  constructor(body: HTMLElement, ctl: ControllerImpl, theme: 'light' | 'dark', exampleFormat?: ExampleFormat) {
     this.el = document.createElement('aside')
     this.el.className = 'av-expane'
     this.el.setAttribute('aria-label', 'Examples')
@@ -93,7 +93,7 @@ export class ExamplesPane {
     this.unwidth = examplesWidth(this.el, body)
     // the column scrolls with the component's scroller, as the lines do
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
-    this.block = createExamples(this.sc.el, { session: ctl.session, theme })
+    this.block = createExamples(this.sc.el, { session: ctl.session, theme, ...(exampleFormat ? { exampleFormat } : {}) })
     // the controller's link: the response the lines show is the one the Responses section shows, and back
     this.link = new ExamplesLink(this.block, ctl)
   }

@@ -58,6 +58,8 @@ export interface ExDraw {
   diffOf: DiffOf
   /** a JSON value as JSON or as YAML (default 'json'); a value that is not JSON keeps its text */
   format?: ExFormat
+  /** the JSON | YAML toggle shows (default true; the 'json' and 'yaml' modes have none) */
+  toggle?: boolean
 }
 
 /** unchanged rows kept next to a change */
@@ -509,8 +511,8 @@ export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d:
  * JSON | YAML: how an example shows its value (a radio group, ← / → to move), quiet in its header; nothing for an
  * example that is not a JSON value (text, XML, an example in YAML)
  */
-export function formatHtml(x: ExView, format: ExFormat | undefined): string {
-  if (!formatsOf(x)) return ''
+export function formatHtml(x: ExView, format: ExFormat | undefined, toggle = true): string {
+  if (!toggle || !formatsOf(x)) return ''
   const on = format === 'yaml' ? 'yaml' : 'json'
   const b = (f: ExFormat, t: string) =>
     `<button type="button" role="radio" class="lb-xfm" aria-checked="${on === f}" tabindex="${on === f ? 0 : -1}" data-act="ex-fmt" data-ex="${esc(x.id)}" data-fmt="${f}">${t}</button>`
@@ -528,7 +530,7 @@ export function sectionCardHtml(xs: readonly ExView[], cur: ExView | undefined, 
     ? notesHtml(cur, d.diffOf, { docs: true })
     : (label || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '') + notesHtml(cur, d.diffOf)
   const pick = pickerHtml(xs, cur, where, d)
-  const fmt = formatHtml(cur, d.format)
+  const fmt = formatHtml(cur, d.format, d.toggle)
   const head =
     t || words || pick || fmt ? `<div class="lb-xh">${t}${words}${pick}${fmt ? `<span class="lb-xgap"></span>${fmt}` : ''}</div>` : ''
   return `${head}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
@@ -567,7 +569,7 @@ export function sidebarItemHtml(
     picker?: { xs: readonly ExView[]; where: string }
   } = {},
 ): string {
-  const fmt = formatHtml(x, d.format)
+  const fmt = formatHtml(x, d.format, d.toggle)
   // the named examples' picker on the title line, right after the title (its segments give way first: "+N more")
   const pick = o.picker ? pickerHtml(o.picker.xs, x, o.picker.where, d) : ''
   const head =

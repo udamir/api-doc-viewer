@@ -7,6 +7,7 @@
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
+import type { ExampleFormat } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Resolution, type Session } from '../session/session'
 import { createExamples, type ExamplesBlock } from './examples'
@@ -40,6 +41,11 @@ export interface EmbedOptions {
    * 'panel' is its earlier name)
    */
   examples?: ExamplesAt
+  /**
+   * how examples show a JSON value: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML
+   * toggle that starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'.
+   */
+  exampleFormat?: ExampleFormat
   /** the whole document's stack: entries open at the start */
   expand?: 'none' | 'all' | 'first'
   /** only what a client calls in the whole document's stack */
@@ -133,6 +139,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
     examples: exAt() === 'sidebar' ? 'external' : exAt(),
+    ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
     // example value diffs in the session's worker
     valueDiff: (pairs) => session.valueDiffs(pairs),
     scroll,
@@ -207,7 +214,11 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
       exWidth = examplesWidth(exEl, body)
       host.classList.add('av-ex-panel')
-      exBlock = createExamples(exSc.el, { session, theme: themeOf() })
+      exBlock = createExamples(exSc.el, {
+        session,
+        theme: themeOf(),
+        ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
+      })
     }
     exBlock.setResponse(undefined)
     void exBlock.show(entry, currentMode())

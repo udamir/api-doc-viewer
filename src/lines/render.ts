@@ -16,6 +16,7 @@ import type {
   ViewMode,
   ViewToken,
 } from './model'
+import { type ExView, formatHtml, formatsOf, prettyBody } from './example-view'
 import { glyphOf, hintOf, sideTokens } from './passes'
 import type { ViewerStyle } from './style'
 import { markdownToHtml } from '../core/markdown'
@@ -34,6 +35,8 @@ export interface RenderContext {
   uid?: string
   /** the side a cell draws (side by side, an inline example's before / after): part of its example values' ids */
   side?: 'b' | 'a'
+  /** how an example's JSON value shows (JSON or YAML) and whether its JSON | YAML toggle shows */
+  exFormat?: { format: 'json' | 'yaml'; toggle: boolean }
 }
 
 const SEV_CLASS: Record<string, string> = {
@@ -127,14 +130,20 @@ export function Token(
     const json = prettyJson(text, true)
     if (json || text.includes('\n') || text.length > LONG_CODE) {
       const key = lineKey + ':j'
+      const open = exampleOpen(ctx.more, key, ctx.style.examplesExpanded)
+      // pretty: JSON | YAML, as examples out of the lines (the same rule for a toggle, the same YAML rows)
+      const f = ctx.exFormat ?? { format: 'json', toggle: true }
+      const xv = open && json ? inlineExView(key, text) : undefined
       return ExampleValue({
         cls: c,
         text,
         pretty: json,
-        open: exampleOpen(ctx.more, key, ctx.style.examplesExpanded),
+        open,
         key,
         id: `${ctx.uid ?? 'lb'}-x${hashKey(key)}${ctx.side ?? ''}${i}`,
         act: 'pretty',
+        ...(xv && f.format === 'yaml' && formatsOf(xv) ? { yaml: prettyBody(text, 'yaml') } : {}),
+        ...(xv ? { fmt: formatHtml(xv, f.format, f.toggle) } : {}),
       })
     }
   }
@@ -219,7 +228,19 @@ export interface ExampleValueProps {
   act: string
   /** more attributes for the action (data-i, data-p, data-side of a panel's part) */
   attrs?: string
+  /** open: the value as YAML rows (the example renderer's), drawn instead of the indented JSON */
+  yaml?: string
+  /** open: the JSON | YAML toggle, before the action */
+  fmt?: string
 }
+
+/** an example value of the lines as the example renderer reads it (its JSON | YAML rule) */
+const inlineExView = (key: string, text: string): ExView => ({
+  id: key,
+  where: '',
+  status: 'unchanged',
+  parts: [{ label: '', before: text, after: text }],
+})
 
 /**
  * An example's value: collapsed, one line cut with an ellipsis to the room it has; open, indented and coloured (JSON)
@@ -227,9 +248,14 @@ export interface ExampleValueProps {
  */
 export function ExampleValue(x: ExampleValueProps): string {
   const body = x.open
-    ? `<span class="${x.cls} lb-tk-json lb-jx-v" id="${esc(x.id)}">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
+    ? x.yaml
+      ? `<span class="${x.cls} lb-tk-json lb-jx-v lb-jx-y" id="${esc(x.id)}">${x.yaml}</span>`
+      : `<span class="${x.cls} lb-tk-json lb-jx-v" id="${esc(x.id)}">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
     : `<span class="${x.cls} lb-tk-json1 lb-jx-v" id="${esc(x.id)}">${esc(x.text.trim())}</span>`
-  return `<span class="lb-jc lb-jx${x.open ? ' lb-open' : ''}${x.pretty ? '' : ' lb-jx-txt'}">${body}<button type="button" class="lb-jbtn" data-act="${esc(x.act)}" data-key="${esc(x.key)}"${x.attrs ?? ''} aria-expanded="${x.open}" aria-controls="${esc(x.id)}">${x.open ? 'Collapse' : 'Show pretty'}</button></span>`
+  const btn = `<button type="button" class="lb-jbtn" data-act="${esc(x.act)}" data-key="${esc(x.key)}"${x.attrs ?? ''} aria-expanded="${x.open}" aria-controls="${esc(x.id)}">${x.open ? 'Collapse' : 'Show pretty'}</button>`
+  // open with a JSON | YAML toggle: the action and the toggle on one row above the value
+  const acts = x.fmt ? `<span class="lb-jhd">${btn}${x.fmt}</span>` : btn
+  return `<span class="lb-jc lb-jx${x.open ? ' lb-open' : ''}${x.pretty ? '' : ' lb-jx-txt'}">${body}${acts}</span>`
 }
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */

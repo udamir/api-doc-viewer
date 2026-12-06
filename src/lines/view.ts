@@ -33,7 +33,19 @@ import { isSource, type LinesSource, type LinesStream, localSource, type Variant
 import { LINE_KIND_IX } from './store/columns'
 import { ALL_TYPES, EST, Projection } from './store/projection'
 import { bindEdgeResize, clampTo } from './edge-resize'
-import { DEFAULT_STYLE, EX_HEIGHT, EX_SIDEBAR, onStyle, readStyle, shareOf, styleClasses, type ViewerStyle, writeStyle } from './style'
+import {
+  DEFAULT_STYLE,
+  EX_HEIGHT,
+  EX_SIDEBAR,
+  type ExampleFormat,
+  exampleShown,
+  onStyle,
+  readStyle,
+  shareOf,
+  styleClasses,
+  type ViewerStyle,
+  writeStyle,
+} from './style'
 import { pageDiffer, type ValueDiffer } from './value-diffs'
 
 export interface LinesViewOptions {
@@ -112,10 +124,12 @@ export interface LinesViewOptions {
    */
   examplesColumn?: number
   /**
-   * examples out of the lines: a JSON value shown as JSON or as YAML. Default: the page-wide viewer style's
-   * `exampleFormat`, else 'json'. The reader's JSON | YAML toggle changes it here and page-wide.
+   * how every example (in the lines and out of them) shows a JSON value: 'json' or 'yaml' always (no toggle),
+   * 'json-yaml' / 'yaml-json' a JSON | YAML toggle that starts on JSON / on YAML. Default: the page-wide viewer
+   * style's `exampleFormat`, else 'json-yaml'. The reader's pick on a toggle is kept page-wide (the style's
+   * `exampleFormatPick`) and wins over the starting value.
    */
-  exampleFormat?: ExFormat
+  exampleFormat?: ExampleFormat
   /**
    * A comparison's example value diffs: a differ (the viewer passes its session's, which compares in the worker), or
    * false (no value diff: an example that changed is drawn as its after value). Default: compared on the page, the
@@ -459,7 +473,14 @@ export class LinesView {
   render() {
     if (this.destroyed) return
     this.closePop()
-    const ctx: RenderContext = { view: this.opts.view, style: this.style, more: this.more, uid: this.uid }
+    const style = this.style
+    const ctx: RenderContext = {
+      view: this.opts.view,
+      style,
+      more: this.more,
+      uid: this.uid,
+      exFormat: exampleShown(this.opts.exampleFormat ?? style.exampleFormat, style.exampleFormatPick),
+    }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
     if (st !== this.stream) {
@@ -491,7 +512,8 @@ export class LinesView {
         // by this render's draw, the others keep their heights (and their sections' spacers) until they are drawn
         if (this.exBlock() === 'column' && this.proj) this.captureAnchor()
       }
-      this.ex.format = this.opts.exampleFormat ?? ctx.style.exampleFormat ?? 'json'
+      this.ex.format = ctx.exFormat!.format
+      this.ex.toggle = ctx.exFormat!.toggle
       this.setBlockHeight(ctx.style.examplesHeight)
       this.ex.setItems(this.stream!.examples, this.opts.view === 'docs')
     }
@@ -1879,6 +1901,21 @@ export class LinesView {
   }
   private exWriting = false
 
+  /**
+   * JSON | YAML picked on a toggle (an example in the lines or out of them): the reader's pick, kept page-wide in the
+   * style (every view on the page follows it and draws again); the toggle keeps the focus
+   */
+  private pickFormat(el: HTMLElement) {
+    const f: ExFormat = el.dataset.fmt === 'yaml' ? 'yaml' : 'json'
+    if (this.ctx?.exFormat?.format === f) return
+    const sel = `[data-act="ex-fmt"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"][data-fmt="${f}"]`
+    const focused = document.activeElement === el
+    writeStyle({ exampleFormatPick: f })
+    // the style's event drew this view again; its sidebar's column too
+    if (this.exItems && this.mode === 'own') this.panelColumn()
+    if (focused) this.root.querySelector<HTMLElement>(sel)?.focus({ preventScroll: true })
+  }
+
   /** an example's action: a fold, a named example, a tab, the sidebar's tab, Copy; true when handled */
   private exAct(el: HTMLElement, act: string, key: string): boolean {
     const ex = this.ex
@@ -1909,19 +1946,6 @@ export class LinesView {
       // the section's line stays where it is
       const line = el.closest<HTMLElement>('.lb-pane > [data-k]')?.dataset.k
       if (line) this.anchorLine(line, false)
-    } else if (act === 'ex-fmt') {
-      const f: ExFormat = el.dataset.fmt === 'yaml' ? 'yaml' : 'json'
-      if (ex.format === f) return true
-      ex.format = f
-      // this view's option follows the reader (it comes first), and every view on the page through the style
-      if (this.opts.exampleFormat !== undefined) this.opts = { ...this.opts, exampleFormat: f }
-      writeStyle({ exampleFormat: f })
-      const sel = `[data-act="ex-fmt"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"][data-fmt="${f}"]`
-      const focused = document.activeElement === el
-      this.render()
-      if (this.exItems && this.mode === 'own') this.panelColumn()
-      if (focused) refocus(sel)
-      return true
     } else if (act === 'ex-side') {
       ex.sideTabs.set(el.dataset.ex ?? '', (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff')
       this.panelColumn()
@@ -2065,6 +2089,10 @@ export class LinesView {
     const act = el.dataset.act
     const key = el.dataset.key ?? ''
     const p = this.proj
+    if (act === 'ex-fmt') {
+      this.pickFormat(el)
+      return
+    }
     if (act?.startsWith('ex-') && act !== 'ex-resp' && this.exAct(el, act, key)) return
     if (act === 'pop') {
       this.pop.toggle(el)

@@ -1,6 +1,7 @@
 import type { ApiInput, DiffType } from '../core/types'
 import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
 import { zoomOf } from '../lines/preview'
+import { exampleFormatOf } from '../lines/style'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed } from './embed'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
@@ -8,7 +9,17 @@ import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } f
 const input = (v: string): ApiInput => ({ url: v })
 
 /** attributes the shell cannot change in place: the shell is made again */
-const RECREATE = new Set(['routing', 'worker', 'hide-schemas', 'expand', 'hide-unchanged', 'keys', 'height', 'max-height'])
+const RECREATE = new Set([
+  'routing',
+  'worker',
+  'hide-schemas',
+  'expand',
+  'hide-unchanged',
+  'keys',
+  'height',
+  'max-height',
+  'example-format',
+])
 /** a length attribute: digits are px, anything else a CSS length */
 const lengthOf = (v: string | null): number | string | undefined =>
   v === null || v === '' ? undefined : /^\d+(\.\d+)?$/.test(v) ? Number(v) : v
@@ -73,6 +84,7 @@ export class ApiViewerElement extends ElementBase {
     'pane',
     'sidebar',
     'examples',
+    'example-format',
     'hide-unchanged',
     'hide-schemas',
     'expand',
@@ -201,6 +213,8 @@ export class ApiViewerElement extends ElementBase {
     const theme = (a('theme') as Theme) ?? undefined
     const mode = (a('mode') as Mode) ?? undefined
     const examples = (a('examples') as ExamplesAt) ?? undefined
+    // an unknown value is ignored (the style's, else the default)
+    const exampleFormat = exampleFormatOf(a('example-format'))
     if (this.hasAttribute('pointer')) {
       this.embed = createEmbed(this, {
         session,
@@ -210,6 +224,7 @@ export class ApiViewerElement extends ElementBase {
         theme,
         hideUnchanged: flag(a('hide-unchanged'), true),
         ...(examples ? { examples } : {}),
+        ...(exampleFormat ? { exampleFormat } : {}),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         hideSchemas: flag(a('hide-schemas'), false),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
@@ -230,6 +245,7 @@ export class ApiViewerElement extends ElementBase {
         pane: a('pane') === 'stacked' ? 'stacked' : 'single',
         sidebar: flag(a('sidebar'), true),
         ...(examples ? { examples } : {}),
+        ...(exampleFormat ? { exampleFormat } : {}),
         hideUnchanged: flag(a('hide-unchanged'), true),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         hideSchemas: flag(a('hide-schemas'), false),

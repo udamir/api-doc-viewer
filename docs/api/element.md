@@ -24,6 +24,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `layout` | both | `side-by-side` or `inline` |
 | `theme` | both | `light`, `dark` or `system` |
 | `examples` | both | `style`, `inline` or `panel` |
+| `example-format` | both | `json`, `yaml`, `json-yaml` or `yaml-json`: how examples show a JSON value ([JSON or YAML](/guide/examples#json-or-yaml)); unset or another value: the style's, else `json-yaml` |
 | `filters` | viewer | comma-separated severities |
 | `pane` | viewer | `single` or `stacked` |
 | `sidebar` | viewer | `false` hides the outline |
@@ -43,7 +44,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page |
 
-Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height`, `example-format` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

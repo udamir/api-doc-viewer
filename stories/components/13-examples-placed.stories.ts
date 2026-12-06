@@ -158,8 +158,8 @@ interface Args {
   examples: NonNullable<LinesViewOptions['examples']>
   dark?: boolean
   dsl?: string
-  /** JSON | YAML (the option; default: the page-wide style) */
-  format?: 'json' | 'yaml'
+  /** JSON | YAML: the option's mode (default 'json-yaml': a toggle that starts on JSON) */
+  format?: 'json' | 'yaml' | 'json-yaml' | 'yaml-json'
   /** the column's share */
   column?: number
   /** a fixed style (block height, sidebar width) */
@@ -179,8 +179,8 @@ function render(a: Args, globals: Record<string, string>): HTMLElement {
     theme: dark ? 'dark' : 'light',
     examples: a.examples,
     scroll: a.scroll ?? 'standard',
-    // a story is the same whatever the reader chose page-wide
-    exampleFormat: a.format ?? 'json',
+    // the option's mode: a toggle starts where it says (a reader's pick, kept page-wide, wins over the start)
+    exampleFormat: a.format ?? 'json-yaml',
     ...(a.column !== undefined ? { examplesColumn: a.column } : {}),
     ...(a.style ? { style: a.style } : {}),
   })
@@ -205,11 +205,34 @@ export const BlockLong = story('Block · a long example, inline changes', { view
 export const BlockLongSideBySide = story('Block · a long example, side by side', { view: 'side-by-side', examples: 'block', dsl: LONG })
 
 // JSON | YAML: the toggle in each example's title line; YAML draws the same rows with the same marks
-export const YamlDocs = story('YAML · documentation, block', { view: 'docs', examples: 'block', format: 'yaml' })
-export const YamlInline = story('YAML · inline changes, block', { view: 'inline', examples: 'block', format: 'yaml' })
-export const YamlSideBySide = story('YAML · side by side, block', { view: 'side-by-side', examples: 'block', format: 'yaml' })
-export const YamlSidebar = story('YAML · side by side, sidebar', { view: 'side-by-side', examples: 'sidebar', format: 'yaml' })
-export const YamlTabDark = story('YAML · tab, dark', { view: 'inline', examples: 'tab', format: 'yaml', dark: true })
+export const YamlDocs = story('YAML · documentation, block', { view: 'docs', examples: 'block', format: 'yaml-json' })
+export const YamlInline = story('YAML · inline changes, block', { view: 'inline', examples: 'block', format: 'yaml-json' })
+export const YamlSideBySide = story('YAML · side by side, block', { view: 'side-by-side', examples: 'block', format: 'yaml-json' })
+export const YamlSidebar = story('YAML · side by side, sidebar', { view: 'side-by-side', examples: 'sidebar', format: 'yaml-json' })
+export const YamlTabDark = story('YAML · tab, dark', { view: 'inline', examples: 'tab', format: 'yaml-json', dark: true })
+// the four modes of exampleFormat: always JSON, always YAML (no toggle), a toggle that starts on JSON / on YAML
+export const FormatJson = story("Format · 'json': always JSON, no toggle", { view: 'docs', examples: 'block', format: 'json' })
+export const FormatYaml = story("Format · 'yaml': always YAML, no toggle", { view: 'docs', examples: 'block', format: 'yaml' })
+export const FormatJsonYaml = story("Format · 'json-yaml' (default): a toggle, starts on JSON", { view: 'docs', examples: 'block', format: 'json-yaml' })
+export const FormatYamlJson = story("Format · 'yaml-json': a toggle, starts on YAML", { view: 'docs', examples: 'block', format: 'yaml-json' })
+// examples in the lines: the toggle beside Collapse once a value is open (here open from the start)
+export const InlineToggleDocs = story('In the lines · JSON | YAML, documentation', {
+  view: 'docs',
+  examples: 'inline',
+  style: { examplesExpanded: true },
+})
+export const InlineToggleChanges = story('In the lines · JSON | YAML, inline changes', {
+  view: 'inline',
+  examples: 'inline',
+  style: { examplesExpanded: true },
+})
+export const InlineYamlDocs = story("In the lines · 'yaml-json', documentation, dark", {
+  view: 'docs',
+  examples: 'inline',
+  format: 'yaml-json',
+  dark: true,
+  style: { examplesExpanded: true },
+})
 // several named examples: the segmented picker, "+N more" with a list when the names do not fit
 export const ManyNamedDocs = story('Named examples · seven, long names, documentation', { view: 'docs', examples: 'block', dsl: MANY_DOCS })
 export const ManyNamedInline = story('Named examples · seven, long names, inline changes', { view: 'inline', examples: 'block', dsl: MANY })

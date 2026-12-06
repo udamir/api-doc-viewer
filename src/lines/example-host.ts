@@ -74,6 +74,8 @@ export class ExampleHost {
   share = SHARE.dflt
   /** how a JSON value shows (the view's option, else the style's) */
   format: ExFormat = 'json'
+  /** the JSON | YAML toggle shows (the 'json-yaml' and 'yaml-json' modes) */
+  toggle = true
   private cache: ValueDiffCache
 
   constructor(differ: ValueDiffer, ready: () => void) {
@@ -188,7 +190,7 @@ export class ExampleHost {
   }
 
   private draw(body: ExBody, showUnchanged: boolean): ExDraw {
-    return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
+    return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: this.toggle }
   }
 
   /** a section's example on the block surface (block, column, tab panel): its HTML */
@@ -217,7 +219,7 @@ export class ExampleHost {
         )
         .join('')}</div>`
     let h = ''
-    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format }
+    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: this.toggle }
     for (const s of secs) {
       if (s.kind === 'response' && (s.status ?? s.label) !== shown) continue
       const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views

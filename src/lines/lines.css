@@ -429,6 +429,10 @@
 .lb-jx.lb-open{flex-direction:column;align-items:flex-start;gap:2px;flex-basis:100%}
 .lb-jx.lb-open>.lb-jx-v{align-self:stretch}
 .lb-jx.lb-open>.lb-jbtn{order:-1}
+/* an open example value's JSON | YAML toggle: beside its Collapse, above the value; YAML: the example renderer's rows */
+.lb-jx.lb-open>.lb-jhd{order:-1;display:flex;align-items:center;gap:10px}
+.lb-jx>.lb-jx-y{display:block;padding:2px 0}
+.lb-jx>.lb-jx-y .lb-xd-pre .lb-xd-l>.lb-xd-code:first-child{padding-left:0}
 .lb-jx.lb-jx-txt>.lb-tk-c.lb-tk-json{white-space:pre-wrap;overflow-wrap:anywhere}
 .lb-jbtn{all:unset;flex:none;box-sizing:border-box;font:600 12px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);cursor:pointer;border-radius:4px;padding:0 2px;white-space:nowrap}
 .lb-jbtn:hover{text-decoration:underline;text-underline-offset:2px}

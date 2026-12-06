@@ -553,6 +553,7 @@ export class EntryStack {
             const r = this.views.get(id)?.responses()
             if (r && !r.list) this.views.get(id)?.pickResponse(status)
           },
+          this.opts.lines().exampleFormat,
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')

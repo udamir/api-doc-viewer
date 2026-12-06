@@ -7,6 +7,7 @@
  */
 import { type ExampleItem, exampleSides, exampleTitle, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
+import type { ExampleFormat } from '../lines/style'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
 import { esc } from './html'
 
@@ -66,6 +67,7 @@ export class EntryColumn {
     go: (where: string, index: number) => void,
     resized: () => void,
     pick?: (status: string) => void,
+    exampleFormat?: ExampleFormat,
   ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
@@ -76,7 +78,7 @@ export class EntryColumn {
     this.head = document.createElement('div')
     this.head.className = 'av-stk-exh'
     this.sc.el.append(this.head)
-    this.block = createExamples(this.sc.el, { theme, go: true })
+    this.block = createExamples(this.sc.el, { theme, go: true, ...(exampleFormat ? { exampleFormat } : {}) })
     this.block.on('go', (g) => go(g.where, g.index))
     // a response picked in the column: the lines show it too (a switch)
     this.block.on('pick', (p) => {

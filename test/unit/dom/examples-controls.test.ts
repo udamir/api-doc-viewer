@@ -56,7 +56,7 @@ describe('JSON | YAML', () => {
     expect(code(b.root)).toContain('"name": "Rex"')
     const yaml = b.root.querySelector<HTMLElement>('[data-act="ex-fmt"][data-fmt="yaml"]')!
     yaml.click()
-    expect(readStyle().exampleFormat).toBe('yaml')
+    expect(readStyle().exampleFormatPick).toBe('yaml')
     expect(code(b.root)).toBe(['name: Rex', 'tags:', '  - a'].join('\n'))
     expect(b.root.querySelector('[data-fmt="yaml"]')!.getAttribute('aria-checked')).toBe('true')
     b.root.querySelector<HTMLElement>('[data-act="ex-copy"]')!.click()
@@ -73,27 +73,68 @@ describe('JSON | YAML', () => {
     const json = b.root.querySelector<HTMLElement>('[data-fmt="json"]')!
     json.focus()
     press(json, 'ArrowRight')
-    expect(readStyle().exampleFormat).toBe('yaml')
+    expect(readStyle().exampleFormatPick).toBe('yaml')
     expect(document.activeElement).toBe(b.root.querySelector('[data-fmt="yaml"]'))
     press(document.activeElement!, 'ArrowLeft')
-    expect(readStyle().exampleFormat).toBe('json')
+    expect(readStyle().exampleFormatPick).toBe('json')
     b.destroy()
   })
 
-  it('precedence: the option, else the style, else json', () => {
-    expect(readStyle().exampleFormat).toBe('json')
-    writeStyle({ exampleFormat: 'yaml' })
-    const own = mount({ items: [item('Request', { k: 1 })], exampleFormat: 'json' })
+  it('the four modes: json / yaml always (no toggle), json-yaml / yaml-json a toggle that starts on JSON / YAML', () => {
+    const shown = (exampleFormat?: 'json' | 'yaml' | 'json-yaml' | 'yaml-json') => {
+      const b = mount({ items: [item('Request', { k: 1 })], ...(exampleFormat ? { exampleFormat } : {}) })
+      const r = { toggle: !!b.root.querySelector('.lb-xfmt'), yaml: code(b.root) === 'k: 1' }
+      b.destroy()
+      return r
+    }
+    expect(shown('json')).toEqual({ toggle: false, yaml: false })
+    expect(shown('yaml')).toEqual({ toggle: false, yaml: true })
+    expect(shown('json-yaml')).toEqual({ toggle: true, yaml: false })
+    expect(shown('yaml-json')).toEqual({ toggle: true, yaml: true })
+    // the default: json-yaml
+    expect(shown()).toEqual({ toggle: true, yaml: false })
+  })
+
+  it("precedence: the option, else the style's mode, else json-yaml; the reader's pick wins over a toggle's start only", () => {
+    expect(readStyle().exampleFormat).toBeUndefined()
+    writeStyle({ exampleFormat: 'yaml-json' })
     const styled = mount({ items: [item('Request', { k: 1 })] })
-    expect(code(own.root)).toContain('"k": 1')
+    const own = mount({ items: [item('Request', { k: 1 })], exampleFormat: 'json-yaml' })
     expect(code(styled.root)).toBe('k: 1')
+    expect(code(own.root)).toContain('"k": 1')
+    // the reader picks JSON on a toggle: every toggle on the page follows, whatever it starts on
+    styled.root.querySelector<HTMLElement>('[data-act="ex-fmt"][data-fmt="json"]')!.click()
+    expect(readStyle().exampleFormatPick).toBe('json')
+    expect(readStyle().exampleFormat).toBe('yaml-json')
+    expect(code(styled.root)).toContain('"k": 1')
+    own.root.querySelector<HTMLElement>('[data-act="ex-fmt"][data-fmt="yaml"]')!.click()
+    expect(code(own.root)).toBe('k: 1')
+    expect(code(styled.root)).toBe('k: 1')
+    // the pick does not override 'json' / 'yaml'
+    const fixed = mount({ items: [item('Request', { k: 1 })], exampleFormat: 'json' })
+    expect(code(fixed.root)).toContain('"k": 1')
     writeStyle({ exampleFormat: 'json' })
     expect(code(styled.root)).toContain('"k": 1')
-    // an unknown stored value reads as json
-    localStorage.setItem('avViewerStyle', JSON.stringify({ exampleFormat: 'toml' }))
-    expect(readStyle().exampleFormat).toBe('json')
+    expect(styled.root.querySelector('.lb-xfmt')).toBeNull()
+    expect(readStyle().exampleFormatPick).toBe('yaml')
     own.destroy()
     styled.destroy()
+    fixed.destroy()
+  })
+
+  it("stored values: an earlier exampleFormat (json / yaml) is the reader's pick; unknown values are dropped", () => {
+    localStorage.setItem('avViewerStyle', JSON.stringify({ exampleFormat: 'yaml' }))
+    expect(readStyle().exampleFormat).toBeUndefined()
+    expect(readStyle().exampleFormatPick).toBe('yaml')
+    localStorage.setItem('avViewerStyle', JSON.stringify({ exampleFormat: 'toml', exampleFormatMode: 'xml' }))
+    expect(readStyle().exampleFormat).toBeUndefined()
+    expect(readStyle().exampleFormatPick).toBeUndefined()
+    writeStyle({ exampleFormat: 'yaml', exampleFormatPick: 'json' })
+    const stored = JSON.parse(localStorage.getItem('avViewerStyle')!)
+    expect(stored.exampleFormatMode).toBe('yaml')
+    expect(stored.exampleFormatPick).toBe('json')
+    expect(stored.exampleFormat).toBeUndefined()
+    expect(readStyle().exampleFormat).toBe('yaml')
   })
 
   it('copyText: YAML of each part, JSON pretty, a text value as written', () => {
@@ -473,17 +514,70 @@ describe('sizes kept page-wide in the style', () => {
     v.destroy()
   })
 
-  it('JSON | YAML in a view: the toggle changes the view and the style; an option comes first', async () => {
+  it("JSON | YAML in a view: the toggle changes the view and the style; an option's 'json' comes first (no toggle)", async () => {
     const { h, v } = view({ examples: 'block' })
     await settle()
     h.querySelector<HTMLElement>('.lb-xcol [data-act="ex-fmt"][data-fmt="yaml"]')!.click()
     await frames(2)
-    expect(readStyle().exampleFormat).toBe('yaml')
+    expect(readStyle().exampleFormatPick).toBe('yaml')
     expect(h.querySelector('.lb-xcol .lb-xd')!.textContent).toContain('status: available → sold')
     const own = view({ examples: 'block', exampleFormat: 'json' })
     await settle()
     expect(own.h.querySelector('.lb-xcol .lb-xd')!.textContent).toContain('"status": "available" → "sold"')
+    expect(own.h.querySelector('.lb-xcol .lb-xfmt')).toBeNull()
     v.destroy()
     own.v.destroy()
+  })
+})
+
+describe('JSON | YAML on examples in the lines', () => {
+  const DOCS = `=_0 m:POST | n:/pets
+S_0 Request body :: application/json
+=_0 n:name | t:string
+=_0 z:example | h:Example | c:${j({ name: 'Rex', tags: ['a'] })}`
+  const lines = (o: Partial<LinesViewOptions>, dsl = DOCS) => {
+    const h = host()
+    return { h, v: new LinesView(h, parseLines(dsl), { view: 'docs', examples: 'inline', ...o } as LinesViewOptions) }
+  }
+  const open = async (h: HTMLElement) => {
+    h.querySelector<HTMLElement>('.lb-jbtn[data-act="pretty"]')!.click()
+    await frames(2)
+  }
+
+  it("an open example value: the toggle beside Collapse; YAML draws the example renderer's rows; the pick is page-wide", async () => {
+    const { h, v } = lines({})
+    await frames(2)
+    // one line: no toggle yet
+    expect(h.querySelector('.lb-jx .lb-xfmt')).toBeNull()
+    await open(h)
+    const hd = h.querySelector('.lb-jx.lb-open > .lb-jhd')!
+    expect(hd.querySelector('.lb-jbtn')!.textContent).toBe('Collapse')
+    expect(hd.querySelector('.lb-xfmt [data-fmt="json"]')!.getAttribute('aria-checked')).toBe('true')
+    hd.querySelector<HTMLElement>('[data-act="ex-fmt"][data-fmt="yaml"]')!.click()
+    await frames(2)
+    expect(readStyle().exampleFormatPick).toBe('yaml')
+    const y = h.querySelector('.lb-jx.lb-open > .lb-jx-y')!
+    expect([...y.querySelectorAll('.lb-xd-code')].map((c) => c.textContent)).toEqual(['name: Rex', 'tags:', '  - a'])
+    expect(h.querySelector('.lb-jx [data-fmt="yaml"]')!.getAttribute('aria-checked')).toBe('true')
+    v.destroy()
+  })
+
+  it("a comparison's example in the lines has it too; 'yaml' shows YAML with no toggle; a text value has none", async () => {
+    const { h, v } = lines({ view: 'inline' }, DSL)
+    await frames(2)
+    await open(h)
+    expect(h.querySelector('.lb-jx.lb-open .lb-xfmt')).toBeTruthy()
+    v.destroy()
+    const fixed = lines({ exampleFormat: 'yaml' })
+    await frames(2)
+    await open(fixed.h)
+    expect(fixed.h.querySelector('.lb-xfmt')).toBeNull()
+    expect(fixed.h.querySelector('.lb-jx-y')!.textContent).toContain('name: Rex')
+    fixed.v.destroy()
+    const text = lines({}, DOCS.replace(/c:\{.*\}$/m, `c:${'a long plain text example '.repeat(5)}`))
+    await frames(2)
+    await open(text.h)
+    expect(text.h.querySelector('.lb-xfmt')).toBeNull()
+    text.v.destroy()
   })
 })
