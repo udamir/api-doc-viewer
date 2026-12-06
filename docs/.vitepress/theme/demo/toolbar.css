@@ -54,6 +54,17 @@
 .dtb-style > summary::-webkit-details-marker { display: none; }
 .dtb-style-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: max-content; max-width: min(720px, 90vw); }
 .dtb-style:not([open]) .dtb-style-pop { display: none; }
+.dtb-style[open] .dtb-style-pop { display: flex; flex-direction: column; gap: 6px; }
+/* the host's controls at the start of the bar: the example picker, and its files */
+.dtb-lead { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dtb-lead select, .dtb-lead input[type='text'] { font: inherit; color: inherit; background: var(--dtb-panel); border: 1px solid var(--dtb-border); border-radius: 6px; padding: 3px 6px; }
+.dtb-lead select { max-width: 240px; }
+.dtb-files { display: inline-flex; align-items: center; gap: 8px; color: var(--dtb-text-muted); font-size: 12px; }
+.dtb-files[hidden] { display: none; }
+.dtb-files input { max-width: 180px; font-size: 12px; }
+/* the host's settings in the popup's Viewer section */
+.dtb-viewer input[type='text'] { font: 12px var(--dtb-font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 6px; width: 220px; }
+.dsb-load { color: var(--dtb-text-faint); }
 /* the status bar: stats on the left, the viewer's keys on the right */
 .dsb { display: flex; gap: 16px; align-items: center; height: 22px; padding: 0 10px; border-top: 1px solid var(--dtb-border); background: var(--dtb-panel); font: 11px var(--dtb-font-mono); color: var(--dtb-text-faint); white-space: nowrap; overflow: hidden; box-sizing: border-box; }
 .dsb-keys { margin-left: auto; }

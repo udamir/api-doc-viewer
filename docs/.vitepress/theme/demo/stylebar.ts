@@ -10,7 +10,7 @@ const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 
 type ChoiceKey = 'blocks' | 'chevron' | 'options' | 'examples' | 'scroll' | 'scrollZoom' | 'scrollWidth'
-type ToggleKey = 'colored' | 'darken' | 'rounded' | 'annotations' | 'examplesExpanded'
+type ToggleKey = 'colored' | 'darken' | 'rounded' | 'annotations'
 /** a segment: value, visible text, accessible name when the text is a glyph */
 type Seg = [value: string, text: string, name?: string]
 
@@ -100,7 +100,6 @@ const TOGGLES: [ToggleKey, string][] = [
   ['colored', 'Colored'],
   ['darken', 'Darken'],
   ['rounded', 'Rounded'],
-  ['examplesExpanded', 'Pretty inline examples'],
 ]
 
 /** rounded corners exist on frames and trees; shading only on frames and gutters (a tree has lines, no blocks) */
@@ -120,8 +119,8 @@ function toggle([k, title]: [ToggleKey, string], s: ViewerStyle) {
 /** StyleBar: the bar's HTML for a style */
 export function StyleBar(style: ViewerStyle, label = 'Style'): string {
   const [blocks, chevron, sw, ex, scroll, zoom, width] = CHOICES.map((c) => choice(c, style))
-  const [annotations, colored, darken, rounded, pretty] = TOGGLES.map((t) => toggle(t, style))
-  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${pretty}${scroll}${zoom}${width}</div>`
+  const [annotations, colored, darken, rounded] = TOGGLES.map((t) => toggle(t, style))
+  return `<div class="lb-theme avsb" role="group" aria-label="Viewer style">${label ? `<span class="avsb-lab" aria-hidden="true">${esc(label)}</span>` : ''}${blocks}${annotations}${colored}${darken}${rounded}${chevron}${sw}${ex}${scroll}${zoom}${width}</div>`
 }
 
 export interface StyleBarOptions {
