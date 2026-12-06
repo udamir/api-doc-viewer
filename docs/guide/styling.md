@@ -31,7 +31,6 @@ const off = onStyle(() => console.log(readStyle()))
 | `exampleFormat` | how every example shows a JSON value: `'json'` or `'yaml'` always (no toggle), `'json-yaml'` / `'yaml-json'` a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)); a component's own `exampleFormat` comes first | unset (`'json-yaml'`) |
 | `exampleFormatPick` | the reader's last pick on a JSON \| YAML toggle, `'json'` or `'yaml'`: written by the toggles, it wins over where a toggle starts (never over `'json'` / `'yaml'`). An earlier version stored it as `exampleFormat` and is read as it | unset |
 | `examplesColumn` | the examples column's share of the lines' width (0.25–0.6); the reader's drag of its divider sets it | unset (0.4) |
-| `examplesHeight` | the most an example block after a section or an Example tab's panel shows, px (120–2000), before its code scrolls inside it; the reader's drag of its bottom edge sets it | unset (*auto*: its code, up to 480) |
 | `examplesSidebar` | the examples sidebar's width, px (260–720): the view's own, the viewer's column, the embed's panel; the reader's drag of its inner edge sets it | unset (380) |
 
 The scrollbar is chosen in this order: the component's own `scroll` option (`'preview'`, `'standard'`, `'none'`), else the
@@ -75,9 +74,9 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-tk-n`, `lb-tk-t`, `lb-tk-l`, `lb-tk-q`, `lb-tk-c` | a field's name, type, type label, description, code |
 | `lb-tk-m-get`, `lb-tk-m-post`, … | an operation's method |
 | `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
-| `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its header `lb-xs-h`, the Before \| After \| Diff control `lb-xseg`, the named examples' picker `lb-xpick` on the title line); the view's sidebar `lb-exs` and its resize handle `lb-exs-rz` |
+| `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its title row `lb-xs-h` with the *generated* badge `lb-xw lb-xgen`, its control row `lb-xs-c` with the named examples' dropdown `lb-xpick` and the Before \| After \| Diff control `lb-xseg`); the view's sidebar `lb-exs` and its resize handle `lb-exs-rz` |
 | `lb-xfmt`, `lb-xfm` | an example's JSON \| YAML toggle and its two buttons (`aria-checked` the one shown) |
-| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the sidebar's heading `lb-xs-hd lb-xhd` (Examples, JSON \| YAML) and title line `lb-xs-h lb-xh` (the title `lb-xs-t`), the named examples' picker `lb-xpick` (a `lb-swseg` switch: `lb-swi`, `lb-swmore`, its dot count `lb-xmk`), a block's height handle `lb-xrz` (`--lb-xbh` its height) |
+| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the sidebar's heading `lb-xs-hd lb-xhd` (Examples, JSON \| YAML) and title row `lb-xs-h lb-xh` (the title `lb-xs-t`), the named examples' dropdown `lb-xpick` on its row `lb-xs-c lb-xc` (a `lb-swdd` switch: its button `lb-swdd-b`, the others' change count `lb-xmk`, the list `lb-swpop`) |
 | `lb-xcode`, `lb-xd` | an example's code (Copy `lb-xcp`, the body `lb-xbody`) and its body: `lb-xd-u` one column, `lb-xd-sbs` before \| after, `lb-xd-pre` one version; a row `lb-xd-l` (side by side a cell `lb-xd-c`), `lb-xd-add` / `lb-xd-rem` / `lb-xd-chg`, the old and new value `lb-xd-was` / `lb-xd-now`, words `lb-xd-wr` / `lb-xd-wa`, a fold `lb-xd-fold`, a move `lb-xd-mv`; JSON colours `lb-xj-k`, `lb-xj-s`, `lb-xj-n`, `lb-xj-l`, `lb-xj-p` |
 | `lb-jx` | a parameter's or a schema's example in the lines, whole: `lb-jx-txt` a text value; the JSON \| YAML toggle's row `lb-jhd`, the value `lb-jx-v` (`lb-tk-json`, `lb-jx-y` as YAML); pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-mm` | a pane's scrollbar: `lb-mm-preview` (the preview of the lines; its box `lb-mm-th`, its tiles `lb-mm-pc`, its zoom controls `lb-mm-zc` with the buttons `lb-mm-zb`, the one in use `lb-mm-zon`, and the scale `lb-mm-zl`) or `lb-mm-standard` (the thin bar; its thumb `lb-mm-th`) |
@@ -121,7 +120,7 @@ ones on `.lb-theme` (the lines' root, which sets its own defaults; `.av-root .lb
 | `--lb-chrome-bg` | the surface of the lines' own examples column | `--av-chrome-bg` |
 | `--lb-ex-border` | the frame around the examples block and its code blocks, the rules between its sections and items | `transparent` |
 | `--lb-code-bg` | an example's code block | `--bg`; in dark `--text` at 5% over `--bg` |
-| `--lb-btn-bg`, `--lb-btn-hover-bg` | the examples block's buttons (Copy, the response picker) | `--text` at 6% (8% in dark; 14% on hover in dark) |
+| `--lb-btn-bg`, `--lb-btn-hover-bg` | the examples block's buttons (Copy) | `--text` at 6% (8% in dark; 14% on hover in dark) |
 | `--lb-seg-on`, `--lb-seg-on-shadow` | the chosen segment of a switch in the lines (a response) | as `--av-seg-on` |
 | `--lb-mm-edge` | the preview scrollbar's left edge | `transparent` |
 

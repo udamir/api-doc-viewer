@@ -33,24 +33,21 @@ the lines, 40 % by default; focus it and use ← / →). The width is kept page-
 `examplesColumn`, so every view on the page and the next visit open at it; a view's own `examplesColumn` option comes
 first. Below 900 px of lines the column folds into a block after the section.
 
-A block or column looks like the examples sidebar: the **Examples** heading with the JSON | YAML toggle on its right,
-then the example's title line (its section's title, `Request` or `200 OK`, and the name of its only example) and its
-code, all on one left edge, on a tinted surface rounded as the section bands. It shows the response the lines show and
-has no response switch of its own.
+A block or column is laid out as an item of the examples sidebar: the **Examples** heading with the JSON | YAML toggle
+on its right, the title row (its section's title, `Request` or `200 OK`, the name of its only example, and the
+*generated* badge when it is made from the schema), the named examples' dropdown on a row of its own when the section
+has several, then the code, all on one left edge, on a tinted surface rounded as the section bands. It shows the
+response the lines show and has no response switch of its own.
 
 Beside side-by-side changes, the example is a full-width block after the section's last line: its before half is under
-the before column and its after half under the after column. The block is as tall as its code up to 480 px; taller
-code scrolls inside the block. A handle on its bottom edge sets that height (drag it, or focus it and use ↑ / ↓,
-Shift for bigger steps, Home / End; a double click goes back to *auto*), from 120 px up, for every block and Example
-tab panel on the page (the style's `examplesHeight`). A wheel gesture over code that can scroll scrolls the code; once
-it is at its top or bottom, the next gesture scrolls the lines (as the stacked entries' examples column does).
+the before column and its after half under the after column. The block is part of the document: it is as tall as its
+code, never scrolls inside, and the lines' scrollbar and preview count it (the preview draws its rows as code rows).
 
-A section with several named examples (an OpenAPI `examples` map, an AsyncAPI message's examples) has a segmented
-picker in its title line, the same control as the lines' response switch: a segment per name; the names that do not
-fit go behind **+N more**, which opens a list of them (fitted again when the width changes). In a comparison the
-changed ones carry a change dot (on *+N more* too, with how many), and a renamed one reads `old → new`. Keyboard: ← /
-→ / Home / End move over the segments and *+N more* and show the example reached; Enter, Space or ↓ on *+N more* opens
-the list, ↑ / ↓ move in it, Enter chooses, Escape closes it. A closed Body line hides its example with its fields; the
+A section with several named examples (an OpenAPI `examples` map, an AsyncAPI message's examples) has a dropdown of
+their names under its title, the same control as the lines' dropdown switch: the name shown, how many more, and a list
+of every name. In a comparison the changed ones carry a change dot (the shown one on the button, the others counted
+beside it), and a renamed one reads `old → new`. Keyboard: Enter, Space or ↓ on the dropdown opens its list, ↑ / ↓ /
+Home / End move in it, Enter chooses, Escape closes it. A closed Body line hides its example with its fields; the
 response switch shows the examples of the response shown.
 
 ## JSON or YAML
@@ -91,21 +88,29 @@ written (its comments, anchors and key order are its own; a JSON view of it woul
 Each Body / Payload line has a **Schema | Example** tab list (ARIA tabs: Tab to it, ← / → / Home / End to move).
 Example shows the same block in place of the section's fields; Schema shows the fields. The choice is kept per kind of
 section — request, response, message — so switching from 200 to 404 keeps it. `examplesTab: 'schema'` opens every
-section on its schema (the default is `'example'`). In a comparison the Example tab carries a dot in the colour of what
-changed in its examples: green only additions, red only removals, amber a change.
+section on its schema (the default is `'example'`; in a comparison a section whose examples are all made from the
+schema opens on its schema, where its changes are). The Example panel, like a block, is part of the document: its whole
+height, no scrolling inside. In a comparison the Example tab carries a dot in the colour of what changed in its
+examples: green only additions, red only removals, amber a change.
 
 ## Sidebar
 
 <LiveViewer example="openapi-examples" mode="changes" pointer="#/paths/~1pets~1{petId}/get" examples="sidebar" layout="side-by-side" height="560px" />
 
-One small **Examples** heading, then each example as a header row (`Request`, `200 OK · A dog`) and its code; a
-section with several named examples is one item with the picker on its title line, after the title. In a
-comparison a changed example has a **Before | After | Diff** control with a change dot on Diff; it opens on Diff.
-Before and After show that version as written, pretty-printed. An unchanged example has no control; an added or removed
-one says so; a renamed one reads `old → new`. The lines' response switch picks the response the sidebar shows (with the
-options list, the sidebar has a selector of its own). Copy is an icon in the code's corner, on hover or focus. In the
-stacked pane each open entry has the same column beside its lines, rounded as the section bands, with the examples of
-the section at the reading line marked.
+One small **Examples** heading with the JSON | YAML toggle, then each example as:
+
+1. its title row: the section's title (`Request`, `200 OK`, with the name of its only example: `200 OK · A dog`), the
+   *generated* badge when it is made from the schema, and *added* or *removed* when it is on one side only;
+2. its control row, when it has one: the named examples' dropdown on the left (a section with several), a comparison's
+   **Before | After | Diff** on the right (a changed example; a change dot on Diff; it opens on Diff);
+3. its code.
+
+Before and After show that version as written, pretty-printed. An unchanged example has no control; a renamed one reads
+`old → new`. The sidebar has no response selector: it shows the examples of the response the lines show on their
+switch (when the lines list every response, the one last chosen there, else the first). Copy is an icon in the code's
+corner, on hover or focus. The examples fill the sidebar's height and its own scrollbar (shown on hover, no track)
+scrolls them; code never scrolls inside. In the stacked pane each open entry has the same column beside its lines,
+rounded as the section bands, with the examples of the section at the reading line marked.
 
 The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narrower (260–720 px; focus it and use ← /
 →, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own
@@ -116,7 +121,6 @@ sidebar, the viewer's examples column and the embed's panel all follow it.
 | What | Default | Range | Kept in the style as |
 | --- | --- | --- | --- |
 | the column beside a section | 40 % of the lines | 25–60 % | `examplesColumn` |
-| a block after a section, an Example tab's panel | *auto*: its code, up to 480 px | 120–2000 px | `examplesHeight` (unset: auto) |
 | the examples sidebar | 380 px | 260–720 px | `examplesSidebar` |
 | JSON or YAML | a toggle, JSON | `'json'`, `'yaml'`, `'json-yaml'`, `'yaml-json'` | `exampleFormat` (the mode), `exampleFormatPick` (the reader's pick) |
 
@@ -132,13 +136,15 @@ A comparison shows what changed inside an example, not only that it changed:
 - **Unchanged runs fold** to three rows of context: `… 142 unchanged lines` (and where the next code is, `next:
   items[21]`); a click shows them. The lines' Show unchanged shows every row.
 - **Matching.** Objects by key (key order is no change); arrays by an identity key (`id`, `key`, `name`, `code`,
-  `uuid`), else by their longest run of equal items, the items between paired by position (so an edited item shows its
-  inner change); a value replaced by another type is a removed block and an added block. XML, YAML and text examples are
+  `uuid`; an item whose identity changed, its value or its type, is paired with the item most like it, so it shows as
+  one changed item, not removed and added), else by their longest run of equal items, the items between paired by
+  position (so an edited item shows its inner change); a value replaced by another type is a removed block and an added block. XML, YAML and text examples are
   compared line by line with word marks; a media type change compares the two as text without word marks; a change of
   whitespace or key order only says *formatting only*.
 - **Never counted.** The comparison counts one *annotation* per changed example, as before: badges, totals, filters and
   previous / next change are the same whatever the option. With `'block'` and `'tab'`, previous / next stops at a
-  section whose examples changed.
+  section whose examples changed. An example made from the schema is never a change of its own (its value follows the
+  schema, whose changes are counted): no marker, no dot, no stop; its value diff still shows what differs.
 - **In the worker.** A value diff is computed when its example is drawn, in the session's worker (`session.valueDiffs`;
   a lines view without a session compares on the page), and kept. Over 256 KB of text, 20,000 values or 30,000 rows per
   example it is not computed (the two values are shown whole, *not compared: too large*); a list too long to match by
