@@ -59,7 +59,7 @@ function make(o: Parameters<typeof createChangesBar>[1] = {}) {
 describe('the changes bar', () => {
   it('status, a counter per type with changes, the layout switch, previous / next with the position, the list toggle', () => {
     const { h } = make()
-    expect(h.querySelector('.av-status')!.textContent).toBe('changed')
+    expect(h.querySelector('.av-cb-st')!.textContent).toBe('changed')
     expect([...h.querySelectorAll('.av-cb-cnt')].map((x) => `${(x as HTMLElement).dataset.type}:${x.textContent}`)).toEqual([
       'breaking:2',
       'non-breaking:1',
@@ -72,7 +72,9 @@ describe('the changes bar', () => {
     expect(h.querySelector('.av-cb-pos')!.textContent).toBe('– / 5')
     // four changes: the list starts open (12 or fewer)
     expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-expanded')).toBe('true')
-    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('▾4 changes')
+    // the status and the number of changes are one badge that opens and closes the list
+    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('changed4▾')
+    expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-label')).toBe('changed: 4 changes')
   })
 
   it('a row per change: its dot, its description, ×N; no "via", where it is declared in the tooltip', async () => {
@@ -92,7 +94,7 @@ describe('the changes bar', () => {
     // the host applies it: the counters show what is kept, the list lists it
     bar.update({ counts: [2, 0, 1, 0, 1, 0], groups: GROUPS, filters: ['non-breaking'] })
     expect([...h.querySelectorAll('.av-cb-cnt')].map((x) => x.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
-    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('▾1 change')
+    expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-label')).toBe('1 change')
     click(h.querySelector('.av-cb-cnt[data-type="non-breaking"]')!)
     expect(ev.filters!.at(-1)!.types).toEqual(['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'])
     click(h.querySelector('.av-cb-cnt[data-type="breaking"]')!, { shiftKey: true })

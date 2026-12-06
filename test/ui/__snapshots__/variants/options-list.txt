@@ -2354,13 +2354,12 @@
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
      <div.av-cb-row>
-      <.av-s-changed.av-status>changed</>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 14 changes"><.av-cb-st>changed</><.av-cb-n>14</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>4</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="5 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>5</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="3 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>3</><button.av-cb-cnt.av-cnt title="Unclassified: show only these (Shift+click: add or remove)" type=button aria-label="1 Unclassified" aria-pressed=true data-type=unclassified><.av-dot.av-t-unclassified></>1</></>
-      <button.av-cb-exp type=button aria-expanded=false><.av-cb-chev aria-hidden=true>▸</>14 changes</>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
-#hash lines 45-94 b06c63ffe3fcaca8
-#hash lines 95-118 e477650c6a271bc7
+#hash lines 44-93 b06c63ffe3fcaca8
+#hash lines 94-117 e477650c6a271bc7
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -2377,7 +2376,7 @@
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-e>≤ 100 chars</></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-ins.lb-tk-e>≤ 60 chars</></></>
-#hash lines 135-151 8d46ecf077cd4d65
+#hash lines 134-150 8d46ecf077cd4d65
 
 ### shells-scrollbar--embed-preview
 <div.av-diff.av-embed.av-embed-auto.av-root.sb-live data-theme=light data-ui-ready=1>

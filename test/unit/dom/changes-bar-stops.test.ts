@@ -63,7 +63,7 @@ async function open(withResponse: boolean) {
   await until(() => el.querySelectorAll('.av-entry-head .av-group').length > 0)
   const bar = el.querySelector<HTMLElement>('.av-entry-head')!
   const stops = Number(/\/ (\d+)/.exec(bar.querySelector('.av-cb-pos')!.textContent!)![1])
-  const listed = Number(/(\d+) changes?/.exec(bar.querySelector('.av-cb-exp')!.textContent!)![1])
+  const listed = Number(bar.querySelector('.av-cb-n')!.textContent)
   const counted = [...bar.querySelectorAll('.av-cb-cnt')].reduce((n, x) => n + Number(x.textContent), 0)
   const rows = [...bar.querySelectorAll<HTMLElement>('.av-group')].map((x) => x.textContent ?? '')
   return { s, v, el, stops, listed, counted, rows }

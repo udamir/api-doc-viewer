@@ -115,9 +115,8 @@
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
      <div.av-cb-row>
-      <.av-s-changed.av-status>changed</>
+      <button.av-cb-exp.av-s-changed.av-status title="Hide the change list" type=button aria-expanded=true aria-label="changed: 2 changes"><.av-cb-st>changed</><.av-cb-n>2</><.av-cb-chev aria-hidden=true>▾</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show every type" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt.av-off title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=false data-type=non-breaking><.av-dot.av-t-non-breaking></>1</><button.av-cb-cnt.av-cnt.av-off title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=false data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
-      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>2 changes</>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 2</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
@@ -409,9 +408,8 @@
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
      <div.av-cb-row>
-      <.av-s-changed.av-status>changed</>
+      <button.av-cb-exp.av-s-changed.av-status title="Hide the change list" type=button aria-expanded=true aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▾</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
-      <button.av-cb-exp type=button aria-expanded=true><.av-cb-chev aria-hidden=true>▾</>4 changes</>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
@@ -480,8 +478,8 @@
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L14><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 110-159 5bff2fd4c66b9a01
-#hash lines 160-170 ba378fe3da95ad36
+#hash lines 109-158 5bff2fd4c66b9a01
+#hash lines 159-169 ba378fe3da95ad36
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -676,9 +674,8 @@
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
      <div.av-cb-row>
-      <.av-s-changed.av-status>changed</>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 16 changes"><.av-cb-st>changed</><.av-cb-n>16</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="6 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>6</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="8 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>8</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="1 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>1</><button.av-cb-cnt.av-cnt title="Unclassified: show only these (Shift+click: add or remove)" type=button aria-label="1 Unclassified" aria-pressed=true data-type=unclassified><.av-dot.av-t-unclassified></>1</></>
-      <button.av-cb-exp type=button aria-expanded=false><.av-cb-chev aria-hidden=true>▸</>16 changes</>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 13</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
@@ -740,7 +737,7 @@
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A link to the next page of responses</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A link to the next page of responses</></></></>
            <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L16 data-key=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></></>
            <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L17><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-del.lb-tk-t>integer <64-bit></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-ins.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 95-113 3e074da5bdc55a98
+#hash lines 94-112 3e074da5bdc55a98
 -- every line of .av-lines (scrolled): 36
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>

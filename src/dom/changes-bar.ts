@@ -1,8 +1,9 @@
 /**
- * The changes bar: an entry's changes at a glance above its lines. Its status, a counter per change type that is
+ * The changes bar: an entry's changes at a glance above its lines. Its status with the number of changes listed (one
+ * badge that opens and closes the change list), a counter per change type that is
  * also a quick filter (a click shows that type only, again all; Shift / Ctrl / Cmd + click adds or removes one), the
  * side-by-side / inline switch, previous / next change with where the reader is (`k / N`), and the entry's change
- * list behind an expand / collapse action. The open list is a virtual list whose height the reader sets with a
+ * list. The open list is a virtual list whose height the reader sets with a
  * handle under it (drag, arrow keys, Home / End; a double click resets it), kept page-wide as the sidebar's width is.
  * A row of the list: the change's severity dot, its description and ×N when it is seen at several usages; a click (or
  * Enter) asks for its line (each click the next usage). Data in, events out: the host decides what they do.
@@ -234,7 +235,7 @@ class ChangesBarPart implements ChangesBar {
   private render() {
     const d = this.data
     const filters = this.filters()
-    const status = d.status && d.status !== 'unchanged' ? `<span class="av-status av-s-${esc(d.status)}">${esc(d.status)}</span>` : ''
+    const st = d.status && d.status !== 'unchanged' ? d.status : ''
     const counts = d.counts
       ? DIFF_TYPES.map((t, i) => {
           const n = d.counts![i] ?? 0
@@ -258,13 +259,17 @@ class ChangesBarPart implements ChangesBar {
       : ''
     const n = this.groups.length
     const open = this.expanded && n > 0
-    const toggle = n
-      ? `<button type="button" class="av-cb-exp" aria-expanded="${open}" aria-controls="${this.id}"><span class="av-cb-chev" aria-hidden="true">${open ? '▾' : '▸'}</span>${n.toLocaleString()} change${n === 1 ? '' : 's'}</button>`
-      : ''
+    // the status and the number of changes listed are one badge, which opens and closes the list
+    const label = `${n.toLocaleString()} change${n === 1 ? '' : 's'}`
+    const status = n
+      ? `<button type="button" class="av-cb-exp av-status${st ? ` av-s-${esc(st)}` : ''}" aria-expanded="${open}" aria-controls="${this.id}" aria-label="${esc(st ? `${st}: ${label}` : label)}" title="${open ? 'Hide' : 'Show'} the change list">${st ? `<span class="av-cb-st">${esc(st)}</span>` : ''}<span class="av-cb-n">${n.toLocaleString()}</span><span class="av-cb-chev" aria-hidden="true">${open ? '▾' : '▸'}</span></button>`
+      : st
+        ? `<span class="av-status av-s-${esc(st)}">${esc(st)}</span>`
+        : ''
     const tools = layout || nav ? `<span class="av-cb-tools">${layout}${nav}</span>` : ''
     const row =
-      status || counts || toggle || tools
-        ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${toggle}${tools}</div>`
+      status || counts || tools
+        ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${tools}</div>`
         : ''
     const h = Math.min(this.h, n * CHANGE_ROW + 2)
     const list = open

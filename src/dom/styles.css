@@ -229,8 +229,13 @@
 .av-cb-cnt.av-off { opacity: .5; background: none; }
 .av-cb-cnt:focus-visible, .av-cb-lay:focus-visible, .av-cb-step:focus-visible, .av-cb-exp:focus-visible { outline: 2px solid var(--av-accent); outline-offset: 1px; }
 .av-cb-exp { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; color: var(--av-text-muted); cursor: pointer; border-radius: 4px; padding: 2px 4px; }
-.av-cb-exp:hover { color: var(--av-text); }
+.av-cb-exp:not(.av-status):hover { color: var(--av-text); }
 .av-cb-chev { width: 10px; display: inline-block; }
+.av-cb-exp.av-status { gap: 6px; padding: 2px 6px 2px 8px; border-radius: 999px; font-size: 11px; line-height: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; background: color-mix(in srgb, currentColor 12%, transparent); }
+.av-cb-exp.av-status:not([class*='av-s-']) { color: var(--av-text-muted); }
+.av-cb-exp.av-status:hover { background: color-mix(in srgb, currentColor 20%, transparent); }
+.av-cb-n { font-variant-numeric: tabular-nums; letter-spacing: 0; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 16%, transparent); }
+.av-cb-exp .av-cb-chev { width: 8px; text-align: center; }
 .av-cb-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .av-cb-seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 7px; background: var(--av-bg-sunken); overflow: hidden; }
 .av-cb-lay { font: inherit; border: 0; border-radius: 5px; padding: 3px 9px; background: none; color: var(--av-text-muted); cursor: pointer; }
