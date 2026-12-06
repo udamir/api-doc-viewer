@@ -127,7 +127,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     // revealed entry's own column (none below the minimum width)
     const side = o.examples === 'panel' || o.examples === 'sidebar'
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
-    if (side && o.pane === 'stacked' && o.entry && !o.width)
+    // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
+    if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
       sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
     // a block or a tab: the entry's first example placed
     if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')

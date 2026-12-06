@@ -243,3 +243,13 @@ describe('an AsyncAPI message, tab', () => {
     expect(h.querySelector('.lb-xtp .lb-xd-chg')!.textContent).toContain('"orderId": "a" → "b"')
   })
 })
+
+describe('revealing a line the Example tab hides', () => {
+  it('its section shows its schema again, and the line is shown', async () => {
+    const { h, view } = make({ examples: 'tab' })
+    expect(keys(h)).not.toContain('L2')
+    expect(await view.revealLine('L2')).toBe(true)
+    expect(keys(h)).toContain('L2')
+    expect(h.querySelector('.lb-xtabs [data-tab="schema"]')!.getAttribute('aria-selected')).toBe('true')
+  })
+})

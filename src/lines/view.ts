@@ -470,7 +470,8 @@ export class LinesView {
     const own = this.mode === 'own' ? (this.opts.height === 'auto' ? ' lb-auto' : ' lb-fill') : ''
     this.root.className =
       styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex lb-xside' : '') + (this.exBlock() === 'column' ? ' lb-xcols' : '')
-    if (this.ex) this.root.style.setProperty('--lb-xshare', String(this.ex.share))
+    if (this.ex && this.exBlock() === 'column') this.root.style.setProperty('--lb-xshare', String(this.ex.share))
+    else this.root.style.removeProperty('--lb-xshare')
     if (this.opts.theme && this.opts.theme !== 'system') this.root.setAttribute('data-theme', this.opts.theme)
     else this.root.removeAttribute('data-theme')
     this.responsesChanged()
@@ -1122,6 +1123,18 @@ export class LinesView {
     }
     const p = this.proj
     if (i < 0 || !p || this.destroyed) return false
+    // a line under a section whose Example tab shows: its section shows its schema again
+    if (this.exPlace === 'tab' && this.ex)
+      for (let q = p.parent[i]!; q >= 0; q = p.parent[q]!)
+        if (p.isReplaced(q)) {
+          const g = this.exAnchors(p).find((a) => a.anchor === q)
+          const sec = g && this.ex.sections.get(g.where)
+          if (sec) {
+            this.ex.tabs.set(sec.kind, 'schema')
+            this.render()
+          }
+          break
+        }
     const picks = p.expose(i)
     if (picks) {
       for (const [k, v] of picks) this.picks.set(k, v)

@@ -81,7 +81,7 @@
     <div.lb-vp tabindex=0 aria-label=Entries>
      <div.lb-ly>
       <div.av-stack-list>
-       <div.av-stk-w data-i=0>
+       <div.av-stk-w.av-stk-x data-i=0>
         <section.av-stk-i data-id=pay>
          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>POST /payments</><.av-stk-prob.lb-theme data-theme=light></></>
          <div.av-stk-b>
@@ -92,18 +92,61 @@
             <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
             <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></></>
             <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-            <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed.lb-rex-f.lb-rex-h role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Example changed" data-hint="Example changed" style="--s:var(--ex-chg-fg,var(--faint))">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>card</></><.lb-exst.lb-exst-changed>changed</></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>card — A card payment</></><.lb-exst.lb-exst-changed>changed</></></>
-            <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="" data-hint="" style="--s:var(--ex-chg-fg,var(--faint))"></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-1","amount":12.5,"method":"card"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L4:j>Show pretty</></></></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"5f0e9a2c-0000-4000-8000-000000000001","amount":1250,"method":"card"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L4:j>Show pretty</></></></></>
-            <div.lb-r.lb-r-add.lb-rdet.lb-rex.lb-rex-added.lb-rex-h role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="Example added" data-hint="Example added" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:19px;--d:1"></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>refund — A refund</></><.lb-exst.lb-exst-added>added</></></>
-            <div.lb-r.lb-r-add.lb-rdet.lb-rex.lb-rex-added role=treeitem aria-level=3 data-k=L6><.lb-g aria-label="" data-hint="" style="--s:var(--add-fg)"></><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-9","amount":-500,"method":"card","refund":true}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L6:j>Show pretty</></></></></>
-            <div.lb-r.lb-r-rem.lb-rdet.lb-rex.lb-rex-h.lb-rex-removed role=treeitem aria-level=2 data-k=L7><.lb-g aria-label="Example removed" data-hint="Example removed" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>cash</></><.lb-exst.lb-exst-removed>removed</></><.lb-c.lb-ca.lb-hatch style="padding-left:19px;--d:1"></></>
-            <div.lb-r.lb-r-rem.lb-rdet.lb-rex.lb-rex-l.lb-rex-removed role=treeitem aria-level=3 data-k=L8><.lb-g aria-label="" data-hint="" style="--s:var(--rem-fg)"></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-2","amount":7,"method":"cash"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L8:j>Show pretty</></></></><.lb-c.lb-ca.lb-hatch style="padding-left:64px;--d:2"></></>
             <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L9 data-key=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title="201 Created" aria-selected=false data-act=pick data-i=0 data-key=rs:L9><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=rs:L9><.lb-ck></><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title="201 Created" aria-selected=false data-act=pick data-i=0 data-key=rs:L9><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-add.lb-on.lb-swi role=tab title="202 Accepted" aria-selected=true data-act=pick data-i=1 data-key=rs:L9><.lb-label>202</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Added</><div.lb-add.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=1 data-key=rs:L9><.lb-ck>✓</><.lb-label>202 Accepted</><.lb-mk.lb-mk-add>+</></><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=rs:L9><.lb-ck></><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
             <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L9:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>Accepted</><.lb-tk-o>Payment queued</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>Accepted</><.lb-tk-o>Payment queued</></></>
             <div.lb-r.lb-r-add.lb-r-inh.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L14 data-key=L14><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Queued</></></>
             <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ticket</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-            <div.lb-r.lb-r-add.lb-rdet.lb-rex.lb-rex-added.lb-rex-f.lb-rex-h.lb-rex-l role=treeitem aria-level=1 data-k=L16><.lb-g aria-label="Example added" data-hint="Example added" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"ticket":"q-17"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L16:j>Show pretty</></></><.lb-exst.lb-exst-added>added</></></>
-       <div.av-stk-w data-i=1>
+          <aside.av-stk-ex aria-label=Examples data-id=pay>
+           <div.lb-sc.lb-sc-hover.lb-sc-static>
+            <div.lb-vp tabindex=0 aria-label=Examples>
+             <div.lb-ly>
+              <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
+              <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
+               <div.lb-xs>
+                <div.lb-ex-h.lb-xs-hd>Examples</>
+                <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="201 Created" type=button aria-selected=false data-act=ex-resp data-status=201>201</><button.lb-ex-rb.lb-on role=tab title="202 Accepted" type=button aria-selected=true data-act=ex-resp data-status=202>202</></>
+                <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
+                 <div.lb-xs-h>
+                  <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request · card → card — A card payment</>
+                  <.lb-xgap></>
+                  <div.lb-xseg role=tablist aria-label="Request · card → card — A card payment: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 2 changed" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
+                 <div role=tabpanel aria-labelledby=lbx1-e0-diff>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"paymentId": </><.lb-xd-was><.lb-xj-s>"p-1"</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"5f0e9a2c-0000-4000-8000-000000000001"</></><.lb-xj-p>,</></></>
+                     <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"amount": </><.lb-xd-was><.lb-xj-n>12.5</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-n>1250</></><.lb-xj-p>,</></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"method": </><.lb-xj-s>"card"</></></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+                <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e1 data-i=1>
+                 <div.lb-xs-h>
+                  <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request · cash → refund — A refund</>
+                  <.lb-xgap></>
+                  <div.lb-xseg role=tablist aria-label="Request · cash → refund — A refund: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 3 changed, 1 added" type=button aria-selected=true data-act=ex-side data-ex=e1 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
+                 <div role=tabpanel aria-labelledby=lbx1-e1-diff>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"paymentId": </><.lb-xd-was><.lb-xj-s>"p-2"</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"p-9"</></><.lb-xj-p>,</></></>
+                     <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"amount": </><.lb-xd-was><.lb-xj-n>7</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-n>-500</></><.lb-xj-p>,</></></>
+                     <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"method": </><.lb-xd-was><.lb-xj-s>"cash"</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"card"</></><.lb-xj-p>,</></></>
+                     <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"refund": </><.lb-xj-l>true</></></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+                <div.lb-ex-added.lb-ex-i.lb-xs-i data-ex=e3 data-i=3>
+                 <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>202 Accepted</><.lb-xw.lb-xw-add>added</></>
+                 <div.lb-xcode>
+                  <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e3 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                  <div.lb-xbody>
+                   <div.lb-xd.lb-xd-pre.lb-xd-u>
+                    <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                    <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"ticket": </><.lb-xj-s>"q-17"</></></></>
+                    <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+       <div.av-stk-w.av-stk-x data-i=1>
         <section.av-stk-i data-id=pet>
          <button.av-stk-h type=button aria-expanded=true data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>PUT /pets/{petId}</><.av-stk-prob.lb-theme data-theme=light></></>
          <div.av-stk-b>
@@ -112,4 +155,27 @@
             <div.lb-cols><></><>Before</><>After</></>
             <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-put>PUT</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-put>PUT</><.lb-tk-n>/pets/{petId}</></></>
             <div.lb-r.lb-rpart role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
-            <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed.lb-rex-f.lb-rex-h.lb-rex-l role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Example changed" data-hint="Example changed" style="--s:var(--ex-chg-fg,var(--faint))">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"name":"Rex","tag":"dog"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L2:j>Show pretty</></></><.lb-exst.lb-exst-changed>changed</></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"name":"Rex","tag":"dog","age":3}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L2:j>Show pretty</></></><.lb-exst.lb-exst-changed>changed</></></>
+          <aside.av-stk-ex aria-label=Examples data-id=pet>
+           <div.lb-sc.lb-sc-hover.lb-sc-static>
+            <div.lb-vp tabindex=0 aria-label=Examples>
+             <div.lb-ly>
+              <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
+              <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
+               <div.lb-xs>
+                <div.lb-ex-h.lb-xs-hd>Examples</>
+                <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
+                 <div.lb-xs-h>
+                  <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</>
+                  <.lb-xgap></>
+                  <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 1 added" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-add aria-hidden=true></></></>
+                 <div role=tabpanel aria-labelledby=lbx2-e0-diff>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"Rex"</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"age": </><.lb-xj-n>3</></></></>
+                     <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>

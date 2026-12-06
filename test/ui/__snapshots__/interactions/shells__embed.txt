@@ -534,16 +534,19 @@
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-                <div.lb-ex-h>Examples</>
-                <div.lb-ex-sec data-sec=response>
-                 <div.lb-ex-sh>
-                  <.lb-ex-sn>Responses</>
-                  <div.lb-ex-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
-                 <section.lb-ex-i.lb-ex-on data-i=0>
-                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>200 OK</><.lb-ex-g>generated</></>
-                  <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-#hash lines 132-135 311d724337decf1b
+                <div.lb-xs>
+                 <div.lb-ex-h.lb-xs-hd>Examples</>
+                 <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
+                 <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-pre.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>[</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+#hash lines 135-154 c49718c464a9318b
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -581,7 +584,7 @@
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=4 data-k=L33><.lb-g></><.lb-c style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>phone</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=5 data-k=L34><.lb-g></><.lb-c style="padding-left:97px;--d:4"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-af.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\+[0-9]{6,}$</><.lb-tk-o>e.g. +012345</></></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L38><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vaccinated</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 173-174 9121c9c4006cba60
+#hash lines 192-193 9121c9c4006cba60
 ## step 2: open a stacked entry
 ! no element .av-stk-h[aria-expanded="false"] #1
 
@@ -708,16 +711,19 @@
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-                <div.lb-ex-h>Examples</>
-                <div.lb-ex-sec data-sec=response>
-                 <div.lb-ex-sh>
-                  <.lb-ex-sn>Responses</>
-                  <div.lb-ex-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
-                 <section.lb-ex-i.lb-ex-on data-i=0>
-                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=0>200 OK</><.lb-ex-g>generated</></>
-                  <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-#hash lines 132-135 311d724337decf1b
+                <div.lb-xs>
+                 <div.lb-ex-h.lb-xs-hd>Examples</>
+                 <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
+                 <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-pre.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>[</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+#hash lines 135-154 c49718c464a9318b
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -755,11 +761,11 @@
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=4 data-k=L33><.lb-g></><.lb-c style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>phone</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=5 data-k=L34><.lb-g></><.lb-c style="padding-left:97px;--d:4"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-af.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\+[0-9]{6,}$</><.lb-tk-o>e.g. +012345</></></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L38><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vaccinated</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 173-174 9121c9c4006cba60
+#hash lines 192-193 9121c9c4006cba60
 ## step 2: examples columns
 -- examples column of "GET /pets": at the top of its entry
 ## step 3: examples and responses
--- examples column "GET /pets": sections Responses; responses 200* Any other status; shown 200 OK generated
+-- examples column "GET /pets": sections none; responses 200* Any other status; shown none
 -- lines' responses: 200* Any other status 200 OK* Any other status
 ## step 4: pick a response in the examples
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>
@@ -806,16 +812,22 @@
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-                <div.lb-ex-h>Examples</>
-                <div.lb-ex-sec data-sec=response>
-                 <div.lb-ex-sh>
-                  <.lb-ex-sn>Responses</>
-                  <div.lb-ex-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
-                 <section.lb-ex-i data-i=1>
-                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>Any other status</><.lb-ex-g>generated</></>
-                  <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v><code>{\n  <.lb-j-k>"code"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"message"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"details"</>: [\n    <.lb-j-s>"string"</>\n  ]\n}</></>
+                <div.lb-xs>
+                 <div.lb-ex-h.lb-xs-hd>Examples</>
+                 <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
+                 <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-pre.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=2>
          <section.av-stk-i data-id="POST /pets">
@@ -846,10 +858,7 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=8>
          <section.av-stk-i data-id="schema Pet">
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
--- focus <button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">
+#hash lines 290-293 d0c3b4033718020d
 -- every line of .av-embed-in (scrolled): 18
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -870,7 +879,7 @@
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L46><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>message</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L47><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>details</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 ## step 5: examples and responses
--- examples column "GET /pets": sections Responses; responses 200 Any other status*; shown Any other status generated
+-- examples column "GET /pets": sections none; responses 200 Any other status*; shown none
 -- lines' responses: 200 Any other status* 200 OK Any other status*
 ## step 6: scroll the stack 600 px
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>
@@ -912,16 +921,22 @@
               <div.lb-ly>
                <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>200 OK</></>
                <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-                <div.lb-ex-h>Examples</>
-                <div.lb-ex-sec data-sec=response>
-                 <div.lb-ex-sh>
-                  <.lb-ex-sn>Responses</>
-                  <div.lb-ex-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
-                 <section.lb-ex-i data-i=1>
-                  <div.lb-ex-w><button.lb-ex-go title="Show in the lines" type=button data-act=go-ex data-i=1>Any other status</><.lb-ex-g>generated</></>
-                  <div.lb-ex-p>
-                   <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-                   <pre.lb-ex-v><code>{\n  <.lb-j-k>"code"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"message"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"details"</>: [\n    <.lb-j-s>"string"</>\n  ]\n}</></>
+                <div.lb-xs>
+                 <div.lb-ex-h.lb-xs-hd>Examples</>
+                 <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
+                 <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xcode>
+                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+                   <div.lb-xbody>
+                    <div.lb-xd.lb-xd-pre.lb-xd-u>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=2>
          <section.av-stk-i data-id="POST /pets">
@@ -956,14 +971,6 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=9>
          <section.av-stk-i data-id="schema NewPet">
-          <button.av-stk-h type=button aria-expanded=false data-i=9><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>NewPet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=10>
-         <section.av-stk-i data-id="schema Category">
-          <button.av-stk-h type=button aria-expanded=false data-i=10><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Category</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=11>
-         <section.av-stk-i data-id="schema Owner">
-#hash lines 383-390 3cda96a3ea728a2a
+#hash lines 406-421 9858002fb01092d9
 ## step 7: examples columns
 -- examples column of "GET /pets": at the top of its entry

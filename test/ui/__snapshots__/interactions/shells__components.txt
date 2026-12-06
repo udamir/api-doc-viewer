@@ -1,40 +1,73 @@
 ### shells-components--examples
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-sec data-sec=request>
-   <div.lb-ex-sh><.lb-ex-sn>Request</></>
-   <section.lb-ex-i>
-    <div.lb-ex-w>Request <.lb-ex-g>generated</></>
-    <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"tag"</>: <.lb-j-s>"string"</>\n}</></>
-  <div.lb-ex-sec data-sec=response>
-   <div.lb-ex-sh><.lb-ex-sn>Responses</></>
-   <section.lb-ex-i>
-    <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
-    <div.lb-ex-p>
-     <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"category"</>: {\n    <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n    <.lb-j-k>"children"</>: []\n  },\n  <.lb-j-k>"owner"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-n>0</>,\n    <.lb-j-k>"email"</>: <.lb-j-s>"user@example.com"</>,\n    <.lb-j-k>"contact"</>: {\n      <.lb-j-k>"phone"</>: <.lb-j-s>"string"</>\n    }\n  },\n  <.lb-j-k>"vaccinated"</>: <.lb-j-l>false</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd>Examples</>
+   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"category": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 ## step 1: examples and responses
--- examples block: sections Request, Responses; responses (no selector); shown Request generated | 201 Created generated
+-- examples block: sections none; responses (no selector); shown none
 
 ### shells-components--examples-async-api
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-sec data-sec=message>
-   <div.lb-ex-sh><.lb-ex-sn>Messages</></>
-   <section.lb-ex-i>
-    <div.lb-ex-w>Message · UserSignedUp <.lb-ex-g>generated</></>
-    <div.lb-ex-p>
-     <div.lb-ex-ph><.lb-ex-l>Headers</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-     <pre.lb-ex-v><code>{\n  <.lb-j-k>"correlationId"</>: <.lb-j-s>"string"</>\n}</></>
-    <div.lb-ex-p>
-     <div.lb-ex-ph><.lb-ex-l>Payload</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=1 data-side=after>Copy</></>
-     <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"displayName"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"email"</>: <.lb-j-s>"user@example.com"</>,\n  <.lb-j-k>"locale"</>: <.lb-j-s>"en"</>\n}</></>
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd>Examples</>
+   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Message · UserSignedUp</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xpart>
+       <div.lb-xpart-l>Headers</>
+       <div.lb-xd.lb-xd-pre.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"correlationId": </><.lb-xj-s>"string"</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+      <div.lb-xpart>
+       <div.lb-xpart-l>Payload</>
+       <div.lb-xd.lb-xd-pre.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"displayName": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"locale": </><.lb-xj-s>"en"</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 ## step 1: examples and responses
--- examples block: sections Messages; responses (no selector); shown Message · UserSignedUp generated
+-- examples block: sections none; responses (no selector); shown none
 
 ### shells-components--sidebar
 <div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>

@@ -3,7 +3,7 @@
  <div.sb-head><b>POST /patients</><>Register a patient</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex.lb-xside data-theme=light>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
@@ -37,29 +37,40 @@
      <div.lb-sc.lb-sc-hover.lb-sc-static>
       <div.lb-vp tabindex=0 aria-label=Examples>
        <div.lb-ly>
-        <aside.lb-ex aria-label=Examples>
-         <div.lb-ex-h>Examples</>
-         <div.lb-ex-sec data-sec=request>
-          <div.lb-ex-sh><.lb-ex-sn>Request</></>
-          <section.lb-ex-i>
-           <div.lb-ex-w>Request <.lb-ex-g>generated</></>
-           <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
-            <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"legacyCode"</>: <.lb-j-s>"string"</>\n}</></>
-         <div.lb-ex-sec data-sec=response>
-          <div.lb-ex-sh><.lb-ex-sn>Responses</></>
-          <section.lb-ex-i>
-           <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
-           <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
-            <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"weightKg"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"chip"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
+        <div.lb-xs role=region aria-label=Examples>
+         <div.lb-xs-hd>Examples</>
+         <div.lb-xs-i data-ex=x0>
+          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xcode>
+           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+           <div.lb-xbody>
+            <div.lb-xd.lb-xd-pre.lb-xd-u>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"species": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"legacyCode": </><.lb-xj-s>"string"</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+         <div.lb-xs-i data-ex=x1>
+          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xcode>
+           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+           <div.lb-xbody>
+            <div.lb-xd.lb-xd-pre.lb-xd-u>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"species": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"weightKg": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"chip": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 ## step 1: toggle a line
 <div.sb-case>
  <div.sb-head><b>POST /patients</><>Register a patient</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex.lb-xside data-theme=light>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
@@ -87,22 +98,33 @@
      <div.lb-sc.lb-sc-hover.lb-sc-static>
       <div.lb-vp tabindex=0 aria-label=Examples>
        <div.lb-ly>
-        <aside.lb-ex aria-label=Examples>
-         <div.lb-ex-h>Examples</>
-         <div.lb-ex-sec data-sec=request>
-          <div.lb-ex-sh><.lb-ex-sn>Request</></>
-          <section.lb-ex-i>
-           <div.lb-ex-w>Request <.lb-ex-g>generated</></>
-           <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0>Copy</></>
-            <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"legacyCode"</>: <.lb-j-s>"string"</>\n}</></>
-         <div.lb-ex-sec data-sec=response>
-          <div.lb-ex-sh><.lb-ex-sn>Responses</></>
-          <section.lb-ex-i>
-           <div.lb-ex-w>201 Created <.lb-ex-g>generated</></>
-           <div.lb-ex-p>
-            <div.lb-ex-ph><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0>Copy</></>
-            <pre.lb-ex-v><code>{\n  <.lb-j-k>"id"</>: <.lb-j-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</>,\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"species"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"weightKg"</>: <.lb-j-n>0</>,\n  <.lb-j-k>"chip"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"birthDate"</>: <.lb-j-s>"2024-01-15"</>\n}</></>
+        <div.lb-xs role=region aria-label=Examples>
+         <div.lb-xs-hd>Examples</>
+         <div.lb-xs-i data-ex=x0>
+          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xcode>
+           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+           <div.lb-xbody>
+            <div.lb-xd.lb-xd-pre.lb-xd-u>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"species": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"legacyCode": </><.lb-xj-s>"string"</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+         <div.lb-xs-i data-ex=x1>
+          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xcode>
+           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+           <div.lb-xbody>
+            <div.lb-xd.lb-xd-pre.lb-xd-u>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"species": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"weightKg": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"chip": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <div.lb-vp tabindex=0 aria-label=Lines>
 
