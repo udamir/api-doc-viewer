@@ -70,7 +70,7 @@ export interface LayoutStory {
   diff: boolean
   sidebar: boolean
   pane: 'single' | 'stacked'
-  examples: 'style' | 'inline' | 'panel'
+  examples: 'style' | 'inline' | 'panel' | 'block' | 'tab' | 'sidebar'
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
   /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
@@ -123,11 +123,14 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
           ? '.av-lines .lb-pane > [data-k]'
           : '.av-ovt[data-facts="1"] .av-ov h1',
     ]
-    // examples 'panel': the column beside the entry, or in the stacked pane the revealed entry's own column (none
-    // below the minimum width, and none in a comparison: the examples are in the lines)
-    if (o.examples === 'panel' && o.pane === 'single' && !o.diff) sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
-    if (o.examples === 'panel' && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
-      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-sec:nth-of-type(${o.examplesDrawn + 1}) .lb-ex-i` : '.av-stk-ex .lb-ex-i')
+    // examples in a sidebar ('panel' its earlier name): the column beside the entry, or in the stacked pane the
+    // revealed entry's own column (none below the minimum width)
+    const side = o.examples === 'panel' || o.examples === 'sidebar'
+    if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
+    if (side && o.pane === 'stacked' && o.entry && !o.width)
+      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+    // a block or a tab: the entry's first example placed
+    if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')

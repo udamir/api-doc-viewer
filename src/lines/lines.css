@@ -711,3 +711,5 @@
 .lb-xsg .lb-xdot{margin-left:5px}
 .lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:460px}
 .lb-xcol .lb-xbody{max-height:none;overflow:visible}
+.lb-ex>.lb-xs{padding:2px 4px 12px}
+.lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}
