@@ -366,7 +366,7 @@ export function changeTitle(x: ExView, diffOf: DiffOf): string {
 /** a change dot (add / remove / change colour) */
 export const dot = (k: 'add' | 'rem' | 'chg') => `<span class="lb-xdot lb-xdot-${k}" aria-hidden="true"></span>`
 
-/** what the code cannot say, in quiet words: generated, renamed, formatting only, compared as text */
+/** what the code cannot say, in quiet words: generated, renamed, formatting only (no media type: the reader does not need it) */
 export function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs?: boolean } = {}): string {
   const n: string[] = []
   const w = (t: string, title = '') => `<span class="lb-xw"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>`
@@ -381,8 +381,6 @@ export function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs
     const d = comparable(p) ? diffOf(p) : undefined
     if (!d || d === 'pending') continue
     if (d.kind === 'same' && d.formatting) n.push(w('formatting only', 'The texts differ but the values are equal'))
-    else if (d.kind === 'diff' && d.note === 'media') n.push(w(`media type ${p.media?.[0]} → ${p.media?.[1]}: compared as text`))
-    else if (d.kind === 'diff' && d.note === 'text') n.push(w('compared line by line'))
     else if (d.kind === 'diff' && d.approximate) n.push(w('matched by position', 'A long list: its items are paired by position'))
     else if (d.kind === 'skip') n.push(w('not compared: too large'))
   }

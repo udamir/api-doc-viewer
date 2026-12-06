@@ -661,7 +661,7 @@
 .lb-xdot-add{background:var(--add-fg)}.lb-xdot-rem{background:var(--rem-fg)}
 .lb-xdotw{display:inline-flex;align-items:center}
 .lb-xdotw .lb-xdot{margin-left:0}
-.lb-xw{font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap}
+.lb-xw{font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lb-xw-add{color:var(--add-fg)}.lb-xw-rem{color:var(--rem-fg)}
 .lb-xgap{flex:1}
 /* the code and its hover / focus Copy in the top-right corner */
@@ -719,7 +719,7 @@
 .lb-xs-none{color:var(--faint);font-size:12px}
 .lb-xs-i{display:flex;flex-direction:column;gap:8px}
 .lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px}
-.lb-xs-t{font-weight:600;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lb-xs-i .lb-xbody{border-radius:8px;max-height:60vh;background:var(--ex-block-bg);padding:8px 0}
 .lb-xs-rs{display:flex;flex-wrap:wrap;gap:4px}
 .lb-xseg{display:inline-flex;gap:1px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent);flex:none}
