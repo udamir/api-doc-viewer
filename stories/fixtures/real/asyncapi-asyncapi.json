@@ -111,13 +111,13 @@
   {
    "title": "MSG UserSignedUp",
    "note": "changed · 3 breaking, 1 non-breaking",
-   "dsl": "S_0 Message · UserSignedUp :: application/json\n=_0 t:Payload\n~b1 n:id | t:string | +t:<UUID> | P:Required\n=_1 n:displayName | t:string\n~b1 n:email | t:string <email address> | +P:Required\n+n1 n:locale | t:string\n+_2 h:Allowed | e:en | e:de | e:fr\n+b0 t:Headers\n+_1 n:correlationId | t:string",
+   "dsl": "S_0 Message · UserSignedUp :: application/json\n=_0 z:example | h:Example | o:generated\n+u1 z:example | h:Headers | c:{\"correlationId\":\"string\"}\n=_1 z:example | h:Payload | -c:{\"id\":\"string\",\"displayName\":\"string\",\"email\":\"user@example.com\"} | +c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"displayName\":\"string\",\"email\":\"user@example.com\",\"locale\":\"en\"}\n=_0 t:Payload\n~b1 n:id | t:string | +t:<UUID> | P:Required\n=_1 n:displayName | t:string\n~b1 n:email | t:string <email address> | +P:Required\n+n1 n:locale | t:string\n+_2 h:Allowed | e:en | e:de | e:fr\n+b0 t:Headers\n+_1 n:correlationId | t:string",
    "source": "breaking · [Added] required status to `email` in message `UserSignedUp`\nbreaking · [Added] value format `uuid` to `id` in message `UserSignedUp`\nnon-breaking · [Added] property `locale` in message `UserSignedUp`\nbreaking · [Added] `headers` to message component `UserSignedUp`"
   },
   {
    "title": "MSG UserDeleted",
    "note": "changed · 1 non-breaking",
-   "dsl": "S_0 Message · UserDeleted\n=_0 t:Payload\n=_1 n:id | t:string\n+n1 n:reason | t:string",
+   "dsl": "S_0 Message · UserDeleted\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | -c:{\"id\":\"string\"} | +c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 t:Payload\n=_1 n:id | t:string\n+n1 n:reason | t:string",
    "source": "non-breaking · [Added] property `reason` in message `UserDeleted`"
   }
  ]

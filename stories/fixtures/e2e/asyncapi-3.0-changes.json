@@ -310,13 +310,13 @@
   {
    "title": "SEND shipping.requests",
    "note": "Ship an order · changed · 1 non-breaking",
-   "dsl": "=_0 m:SEND | n:shipping.requests\n=_1 h:Summary | x:Ship an order\n=_1 h:Operation | c:shipOrder\n=_1 h:Channel | c:shipRequests\n=_1 h:Servers | e:production\nS_0 Message · ShipOrder\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\nS+0 Reply :: sent to the address in headers.replyTo\n+n0 o:Reply | x:sent to the address in | c:headers.replyTo\n=_0 t:Message | l:ShipmentConfirmed\n~b1 n:orderId | t:string | +P:Required\n~b1 n:trackingId | t:string | +P:Required",
+   "dsl": "=_0 m:SEND | n:shipping.requests\n=_1 h:Summary | x:Ship an order\n=_1 h:Operation | c:shipOrder\n=_1 h:Channel | c:shipRequests\n=_1 h:Servers | e:production\nS_0 Message · ShipOrder\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\"}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required\nS+0 Reply :: sent to the address in headers.replyTo\n+n0 o:Reply | x:sent to the address in | c:headers.replyTo\n=_0 t:Message | l:ShipmentConfirmed\n~b1 n:orderId | t:string | +P:Required\n~b1 n:trackingId | t:string | +P:Required",
    "source": "non-breaking · [Added] reply of operation `shipOrder`"
   },
   {
    "title": "RECEIVE orders/{region}/refunded",
    "note": "Order refunded · added · 2 non-breaking",
-   "dsl": "+n0 m:RECEIVE | n:orders/{region}/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Channel | c:refunds\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:region | t:string | P:Required\n+_1 h:Allowed | e:eu | e:us | e:latam\nS+0 Message · OrderAvro\n+_0 t:Payload | c:Avro 1.9.0 | l:Order\n+_1 n:orderId | t:string | P:Required\n+_1 n:total | t:number <double precision> | P:Required\n+_1 n:note | t:string or null\n+_2 h:Default | c:null",
+   "dsl": "+n0 m:RECEIVE | n:orders/{region}/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Channel | c:refunds\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:region | t:string | P:Required\n+_1 h:Allowed | e:eu | e:us | e:latam\nS+0 Message · OrderAvro\n+_0 z:example | h:Example | o:generated\n+_1 z:example | h:Payload | c:{}\n+_0 t:Payload | c:Avro 1.9.0 | l:Order\n+_1 n:orderId | t:string | P:Required\n+_1 n:total | t:number <double precision> | P:Required\n+_1 n:note | t:string or null\n+_2 h:Default | c:null",
    "source": "non-breaking · [Added] channel `refunds`\nnon-breaking · [Added] operation `onOrderRefunded`"
   },
   {
@@ -328,7 +328,7 @@
   {
    "title": "SEND orders/archive",
    "note": "Archive an order · removed · 2 breaking",
-   "dsl": "-b0 m:SEND | n:orders/archive\n-_1 h:Summary | x:Archive an order\n-_1 h:Operation | c:archiveOrder\n-_1 h:Channel | c:archive\n-_1 h:Servers | e:production\nS-0 Message · ArchiveOrder\n-_0 t:Payload\n-_1 n:orderId | t:string",
+   "dsl": "-b0 m:SEND | n:orders/archive\n-_1 h:Summary | x:Archive an order\n-_1 h:Operation | c:archiveOrder\n-_1 h:Channel | c:archive\n-_1 h:Servers | e:production\nS-0 Message · ArchiveOrder\n-_0 z:example | h:Example | o:generated\n-_1 z:example | h:Payload | c:{\"orderId\":\"string\"}\n-_0 t:Payload\n-_1 n:orderId | t:string",
    "source": "breaking · [Removed] channel `archive`\nbreaking · [Removed] operation `archiveOrder`"
   },
   {
@@ -340,43 +340,43 @@
   {
    "title": "MSG OrderCreated",
    "note": "changed · 11 breaking, 1 risky, 2 non-breaking",
-   "dsl": "S_0 Message · OrderCreated :: application/avro\n~b0 o:Message · OrderCreated | -c:application/json | +c:application/avro\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+n1 n:tenant | t:string\n+b1 n:schemaVersion | t:integer | P:Required",
+   "dsl": "S_0 Message · OrderCreated :: application/avro\n~b0 o:Message · OrderCreated | -c:application/json | +c:application/avro\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | -c:{\"traceId\":\"string\"} | +c:{\"traceId\":\"string\",\"tenant\":\"string\",\"schemaVersion\":0}\n=_1 z:example | h:Payload | -c:{\"orderId\":\"string\",\"legacyId\":0,\"total\":0,\"status\":\"open\"} | +c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"string\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+n1 n:tenant | t:string\n+b1 n:schemaVersion | t:integer | P:Required",
    "source": "breaking · [Replaced] `contentType` of message component `OrderCreated` from `application/json` to `application/avro`\nbreaking · [Replaced] `location` of correlationId in message component `OrderCreated` from `$message.header#/correlationId` to `$message.header#/requestId`\nnon-breaking · [Added] property `tenant` in message `OrderCreated`\nbreaking · [Added] property `schemaVersion` in message `OrderCreated`\nbreaking · [Added] required status to `schemaVersion` in message `OrderCreated`\nbreaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
   },
   {
    "title": "MSG OrderShipped",
    "note": "changed · 1 breaking",
-   "dsl": "S_0 Message · OrderShipped\n=_0 t:Payload\n=_1 n:orderId | t:string\n~b1 n:warehouseId | t:string | +P:Required",
+   "dsl": "S_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"warehouseId\":\"string\"}\n=_0 t:Payload\n=_1 n:orderId | t:string\n~b1 n:warehouseId | t:string | +P:Required",
    "source": "breaking · [Added] required status to `warehouseId` in message `OrderShipped`"
   },
   {
    "title": "MSG OrderChanged",
    "note": "changed · 7 breaking, 1 risky, 1 non-breaking",
-   "dsl": "S_0 Message · OrderChanged\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n-r1 n:legacyId | t:integer",
+   "dsl": "S_0 Message · OrderChanged\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | -c:{\"orderId\":\"string\",\"legacyId\":0,\"total\":0,\"status\":\"open\"} | +c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"string\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n-r1 n:legacyId | t:integer",
    "source": "breaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
   },
   {
    "title": "MSG OrderRefunded",
    "note": "renamed · 1 breaking, 2 non-breaking, 1 annotation",
-   "dsl": "S_0 Message · OrderRefunded\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n+n1 n:amount | t:number",
+   "dsl": "S_0 Message · OrderRefunded\n+u0 z:example | h:Example | o:generated\n+u1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0}\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n+n1 n:amount | t:number",
    "source": "annotation · [Renamed] message component `OrderCancelled` to `OrderRefunded`\nnon-breaking · [Replaced] `name` of message component `OrderRefunded` (renamed from `OrderCancelled`) from `OrderCancelled` to `OrderRefunded`\nnon-breaking · [Added] property `amount` in message `OrderRefunded` (renamed from `OrderCancelled`)\nbreaking · [Added] required status to `orderId` in message `OrderRefunded` (renamed from `OrderCancelled`)"
   },
   {
    "title": "MSG ShipOrder",
    "note": "unchanged",
-   "dsl": "S_0 Message · ShipOrder\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required",
+   "dsl": "S_0 Message · ShipOrder\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\"}\n=_0 t:Payload\n=_1 n:orderId | t:string | P:Required",
    "source": "no changes"
   },
   {
    "title": "MSG ShipmentConfirmed",
    "note": "changed · 2 breaking",
-   "dsl": "S_0 Message · ShipmentConfirmed\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n~b1 n:trackingId | t:string | +P:Required",
+   "dsl": "S_0 Message · ShipmentConfirmed\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"trackingId\":\"string\"}\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n~b1 n:trackingId | t:string | +P:Required",
    "source": "breaking · [Added] required status to `orderId` in message `ShipmentConfirmed`\nbreaking · [Added] required status to `trackingId` in message `ShipmentConfirmed`"
   },
   {
    "title": "MSG OrderAvro",
    "note": "changed · 1 unclassified",
-   "dsl": "S_0 Message · OrderAvro\n~u0 t:Payload | c:Avro 1.9.0 | -t:record | +l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
+   "dsl": "S_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{}\n~u0 t:Payload | c:Avro 1.9.0 | -t:record | +l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
    "source": "unclassified · [Replaced] `schema` of payload in message component `OrderAvro`"
   },
   {

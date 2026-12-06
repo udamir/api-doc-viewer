@@ -247,25 +247,25 @@
   {
    "title": "PUB orders/{orderId}/shipped",
    "note": "Order shipped · added · 1 breaking, 1 non-breaking",
-   "dsl": "+n0 m:RECEIVE | n:orders/{orderId}/shipped\n+_1 h:Summary | x:Order shipped\n+_1 h:Operation | c:onOrderShipped\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:orderId | t:string <UUID> | P:Required\n+_1 q:The order.\nS+0 Kafka :: operation settings\n+_0 h:Consumer group | c:shipping | c:billing\nS+0 Message · OrderShipped\n+_0 t:Payload\n+_1 n:orderId | t:string <UUID> | P:Required\n+_1 n:carrier | t:string\n+_2 h:Allowed | e:dhl | e:ups | e:fedex",
+   "dsl": "+n0 m:RECEIVE | n:orders/{orderId}/shipped\n+_1 h:Summary | x:Order shipped\n+_1 h:Operation | c:onOrderShipped\n+_1 h:Servers | e:production\nS+0 Channel parameters :: 1 parameter\n+_0 n:orderId | t:string <UUID> | P:Required\n+_1 q:The order.\nS+0 Kafka :: operation settings\n+_0 h:Consumer group | c:shipping | c:billing\nS+0 Message · OrderShipped\n+_0 z:example | h:Example | o:generated\n+_1 z:example | h:Payload | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n+_0 t:Payload\n+_1 n:orderId | t:string <UUID> | P:Required\n+_1 n:carrier | t:string\n+_2 h:Allowed | e:dhl | e:ups | e:fedex",
    "source": "breaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`\nnon-breaking · [Added] publish operation of channel `orders/{orderId}/shipped`"
   },
   {
    "title": "SUB orders/{orderId}/shipped",
    "note": "Order shipped · removed · 2 breaking",
-   "dsl": "-b0 m:SEND | n:orders/{orderId}/shipped\n-_1 h:Summary | x:Order shipped\n-_1 h:Operation | c:sendOrderShipped\n-_1 h:Servers | e:production\nS-0 Channel parameters :: 1 parameter\n-_0 n:orderId | t:string | P:Required\n-_1 q:The order.\nS-0 Kafka :: operation settings\n-_0 h:Consumer group | c:shipping\nS-0 Message · OrderShipped\n-_0 t:Payload\n-_1 n:orderId | t:string | P:Required\n-_1 n:carrier | t:string\n-_2 h:Allowed | e:dhl | e:ups",
+   "dsl": "-b0 m:SEND | n:orders/{orderId}/shipped\n-_1 h:Summary | x:Order shipped\n-_1 h:Operation | c:sendOrderShipped\n-_1 h:Servers | e:production\nS-0 Channel parameters :: 1 parameter\n-_0 n:orderId | t:string | P:Required\n-_1 q:The order.\nS-0 Kafka :: operation settings\n-_0 h:Consumer group | c:shipping\nS-0 Message · OrderShipped\n-_0 z:example | h:Example | o:generated\n-_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"carrier\":\"dhl\"}\n-_0 t:Payload\n-_1 n:orderId | t:string | P:Required\n-_1 n:carrier | t:string\n-_2 h:Allowed | e:dhl | e:ups",
    "source": "breaking · [Removed] subscribe operation of channel `orders/{orderId}/shipped`\nbreaking · [Added] value format `uuid` in parameter `orderId` of channel `orders/{orderId}/shipped`"
   },
   {
    "title": "PUB orders/refunded",
    "note": "Order refunded · added · 1 non-breaking",
-   "dsl": "+n0 m:RECEIVE | n:orders/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Servers | e:production\nS+0 Message · OrderRefunded\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
+   "dsl": "+n0 m:RECEIVE | n:orders/refunded\n+_1 h:Summary | x:Order refunded\n+_1 h:Operation | c:onOrderRefunded\n+_1 h:Servers | e:production\nS+0 Message · OrderRefunded\n+_0 z:example | h:Example | o:generated\n+_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
    "source": "non-breaking · [Added] channel `orders/refunded`"
   },
   {
    "title": "PUB orders/events",
    "note": "Any order event · changed · 14 breaking, 2 risky, 1 non-breaking",
-   "dsl": "=_0 m:RECEIVE | n:orders/events\n=_1 h:Summary | x:Any order event\n=_1 h:Operation | c:onOrderEvent\n=_1 h:Servers | e:production\nS_0 Messages :: one of 2\nT=0 *!b4 OrderCreated | !b4 #2\n[ 0\n~b0 o:Message | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required\n]\n[ 1\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n+b1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0\n-r1 n:reason | t:string\n]",
+   "dsl": "=_0 m:RECEIVE | n:orders/events\n=_1 h:Summary | x:Any order event\n=_1 h:Operation | c:onOrderEvent\n=_1 h:Servers | e:production\nS_0 Messages :: one of 2\nT=0 *!b4 OrderCreated | !b4 #2\n[ 0\n~b0 o:Message | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | -c:{\"traceId\":\"string\"} | +c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | -c:{\"orderId\":\"string\",\"total\":0,\"legacyId\":0,\"status\":\"open\"} | +c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required\n]\n[ 1\n=_0 t:Payload\n~b1 n:orderId | t:string | +P:Required\n+b1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0\n-r1 n:reason | t:string\n]",
    "source": "risky · [Removed] property `reason` in publish message payload of channel `orders/events`\nbreaking · [Added] property `amount` in publish message payload of channel `orders/events`\nbreaking · [Added] required status to `orderId` in publish message payload of channel `orders/events`\nbreaking · [Added] required status to `amount` in publish message payload of channel `orders/events`\nbreaking · [Replaced] `contentType` of message component `OrderCreated` from `application/json` to `application/cloudevents+json`\nbreaking · [Replaced] `location` of correlationId in message component `OrderCreated` from `$message.header#/correlationId` to `$message.header#/requestId`\nbreaking · [Added] property `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
   },
   {
@@ -277,7 +277,7 @@
   {
    "title": "SUB orders/archived",
    "note": "Archive an order · removed · 1 breaking",
-   "dsl": "-b0 m:SEND | n:orders/archived\n-_1 h:Summary | x:Archive an order\n-_1 h:Operation | c:archiveOrder\n-_1 h:Servers | e:production\nS-0 Message\n-_0 t:Payload\n-_1 n:orderId | t:string",
+   "dsl": "-b0 m:SEND | n:orders/archived\n-_1 h:Summary | x:Archive an order\n-_1 h:Operation | c:archiveOrder\n-_1 h:Servers | e:production\nS-0 Message\n-_0 z:example | h:Example | o:generated\n-_1 z:example | h:Payload | c:{\"orderId\":\"string\"}\n-_0 t:Payload\n-_1 n:orderId | t:string",
    "source": "breaking · [Removed] channel `orders/archived`"
   },
   {
@@ -289,31 +289,31 @@
   {
    "title": "MSG OrderCreated",
    "note": "changed · 11 breaking, 1 risky, 1 non-breaking",
-   "dsl": "S_0 Message · OrderCreated :: application/cloudevents+json\n~b0 o:Message · OrderCreated | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required",
+   "dsl": "S_0 Message · OrderCreated :: application/cloudevents+json\n~b0 o:Message · OrderCreated | -c:application/json | +c:application/cloudevents+json\n~b0 h:Matched by | -c:headers.correlationId | +c:headers.requestId\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Headers | -c:{\"traceId\":\"string\"} | +c:{\"traceId\":\"string\",\"tenant\":\"string\"}\n=_1 z:example | h:Payload | -c:{\"orderId\":\"string\",\"total\":0,\"legacyId\":0,\"status\":\"open\"} | +c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}\n=_0 t:Payload | l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | +l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_0 t:Headers\n=_1 n:traceId | t:string\n+b1 n:tenant | t:string | P:Required",
    "source": "breaking · [Replaced] `contentType` of message component `OrderCreated` from `application/json` to `application/cloudevents+json`\nbreaking · [Replaced] `location` of correlationId in message component `OrderCreated` from `$message.header#/correlationId` to `$message.header#/requestId`\nbreaking · [Added] property `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `tenant` in message `OrderCreated`\nbreaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
   },
   {
    "title": "MSG OrderShipped",
    "note": "changed · 1 breaking, 1 risky",
-   "dsl": "S_0 Message · OrderShipped\n=_0 t:Payload\n~b1 n:orderId | t:string | +t:<UUID> | P:Required\n=_1 n:carrier | t:string\n~r2 h:Allowed | e:dhl | e:ups | +e:fedex",
+   "dsl": "S_0 Message · OrderShipped\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | -c:{\"orderId\":\"string\",\"carrier\":\"dhl\"} | +c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"dhl\"}\n=_0 t:Payload\n~b1 n:orderId | t:string | +t:<UUID> | P:Required\n=_1 n:carrier | t:string\n~r2 h:Allowed | e:dhl | e:ups | +e:fedex",
    "source": "breaking · [Added] value format `uuid` to `orderId` in message `OrderShipped`\nrisky · [Added] possible value `fedex` to `carrier` in message `OrderShipped`"
   },
   {
    "title": "MSG OrderRefunded",
    "note": "added · 1 non-breaking",
-   "dsl": "S+0 Message · OrderRefunded\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
+   "dsl": "S+0 Message · OrderRefunded\n+_0 z:example | h:Example | o:generated\n+_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"amount\":0.5}\n+_0 t:Payload\n+_1 n:orderId | t:string | P:Required\n+_1 n:amount | t:number | P:Required\n+_2 h:Range | e:> 0",
    "source": "non-breaking · [Added] message component `OrderRefunded`"
   },
   {
    "title": "MSG OrderAvro",
    "note": "changed · 1 unclassified",
-   "dsl": "S_0 Message · OrderAvro\n~u0 t:Payload | c:Avro 1.9.0 | -t:record | +l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
+   "dsl": "S_0 Message · OrderAvro\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{}\n~u0 t:Payload | c:Avro 1.9.0 | -t:record | +l:Order\n._1 3 fields\n#_1 n:orderId | t:string | P:Required\n#_1 n:total | t:number <double precision> | P:Required\n#_1 n:note | t:string or null\n#_2 h:Default | c:null",
    "source": "unclassified · [Replaced] `payload` of message component `OrderAvro`"
   },
   {
    "title": "MSG OrderCancelled",
    "note": "removed · 1 breaking",
-   "dsl": "S-0 Message · OrderCancelled\n-_0 t:Payload\n-_1 n:orderId | t:string\n-_1 n:reason | t:string",
+   "dsl": "S-0 Message · OrderCancelled\n-_0 z:example | h:Example | o:generated\n-_1 z:example | h:Payload | c:{\"orderId\":\"string\",\"reason\":\"string\"}\n-_0 t:Payload\n-_1 n:orderId | t:string\n-_1 n:reason | t:string",
    "source": "breaking · [Removed] message component `OrderCancelled`"
   },
   {
