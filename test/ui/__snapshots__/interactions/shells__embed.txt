@@ -538,15 +538,12 @@
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
                     <div.lb-xd.lb-xd-pre.lb-xd-u>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>[</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
-#hash lines 135-154 c49718c464a9318b
+#hash lines 132-154 cdf2d607c2a3c3ac
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -715,15 +712,12 @@
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb.lb-on role=tab title="200 OK" type=button aria-selected=true data-act=ex-resp data-status=200>200</><button.lb-ex-rb role=tab title="Any other status" type=button aria-selected=false data-act=ex-resp data-status="Any other status">Any other status</></>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>200 OK</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
                     <div.lb-xd.lb-xd-pre.lb-xd-u>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>[</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
-#hash lines 135-154 c49718c464a9318b
+#hash lines 132-154 cdf2d607c2a3c3ac
 -- every line of .av-embed-in (scrolled): 38
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -816,7 +810,7 @@
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -854,11 +848,7 @@
         <div.av-stk-w data-i=7>
          <h3.av-stk-g>Schemas</>
          <section.av-stk-i data-id="schema Kind">
-          <button.av-stk-h type=button aria-expanded=false data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Kind</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=8>
-         <section.av-stk-i data-id="schema Pet">
-#hash lines 290-293 d0c3b4033718020d
+#hash lines 286-293 42194781019ba64d
 -- every line of .av-embed-in (scrolled): 18
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -925,7 +915,7 @@
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="200 OK" type=button aria-selected=false data-act=ex-resp data-status=200>200</><button.lb-ex-rb.lb-on role=tab title="Any other status" type=button aria-selected=true data-act=ex-resp data-status="Any other status">Any other status</></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Any other status</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -967,10 +957,6 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=8>
          <section.av-stk-i data-id="schema Pet">
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=9>
-         <section.av-stk-i data-id="schema NewPet">
-#hash lines 406-421 9858002fb01092d9
+#hash lines 402-421 0600c7800ea6d700
 ## step 7: examples columns
 -- examples column of "GET /pets": at the top of its entry

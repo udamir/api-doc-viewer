@@ -86,7 +86,7 @@
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L22><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L23><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 88-133 5905c0b189684965
+#hash lines 88-133 8eb2b0245b59489d
 
 ### shells-custom-shell--docs
 <div.sb-cshell.sb-live data-ui-ready=1>
@@ -168,7 +168,7 @@
    <div.lb-xs>
     <div.lb-ex-h.lb-xs-hd>Examples</>
     <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
-     <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+     <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
      <div.lb-xcode>
       <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
       <div.lb-xbody>
@@ -179,7 +179,7 @@
         <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
         <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-     <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+     <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
      <div.lb-xcode>
       <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
       <div.lb-xbody>

@@ -87,7 +87,54 @@
        <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
        <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
        <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>next</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>next</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 15-16 50d92409742e1485
+#hash lines 15-16 179f9bcb5e3505ad
+
+### components-examples-placed--many-named-sidebar
+<div>
+ <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex.lb-xside data-theme=light>
+  <div.lb-main>
+   <div.lb-sc>
+    <div.lb-vp tabindex=0 aria-label=Lines>
+     <div.lb-ly>
+      <div.lb-inl.lb-pane role=tree>
+       <div.lb-cols.lb-cols1><></><>Inline changes</></>
+       <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/orders</></></>
+       <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
+       <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>shipping</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L20 data-key=L20><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L20><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L20><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
+       <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L20:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
+       <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L22><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.lb-exs>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <div.lb-xs role=region aria-label=Examples>
+       <div.lb-xs-hd>Examples</>
+       <div.lb-xs-i data-ex=x1>
+        <div.lb-xs-h>
+         <.lb-xs-t>Request</>
+         <.lb-xgap></>
+         <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 6 changed, 1 added" type=button aria-selected=true data-act=ex-side data-ex=x1 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
+         <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></>
+        <div.lb-xs-pk>
+         <.lb-swseg.lb-tk-sw.lb-xpick role=tablist aria-label=Examples>
+          <.lb-swi role=tab tabindex=-1 title="standard-domestic-order · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json"><.lb-label>standard-domestic-order</></>
+          <.lb-on.lb-swi role=tab tabindex=0 title="international-order-with-customs-declaration · Changed: 6 changed, 1 added" aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+          <.lb-swi role=tab tabindex=-1 title="gift-wrapped → gift-order-with-a-personal-message · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x2 data-i=2 data-key="Request body · application/json"><.lb-label>gift-wrapped → gift-order-with-a-personal-message</></>
+          <.lb-swi role=tab tabindex=-1 title="subscription-renewal-every-month · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x3 data-i=3 data-key="Request body · application/json"><.lb-label>subscription-renewal-every-month</></>
+          <.lb-swi role=tab tabindex=-1 title="bulk-order-for-a-shelter · unchanged" hidden aria-selected=false data-act=ex-pick data-ex=x4 data-i=4 data-key="Request body · application/json"><.lb-label>bulk-order-for-a-shelter</></>
+          <.lb-swi role=tab tabindex=-1 title="cash-on-delivery → pickup-at-the-store-with-no-shipping · Changed: 2 changed, 1 added, 1 removed" hidden aria-selected=false data-act=ex-pick data-ex=x5 data-i=5 data-key="Request body · application/json"><.lb-label>cash-on-delivery → pickup-at-the-store-with-no-shipping</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+          <.lb-swmore role=button tabindex=-1 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>+5 more</><.lb-mk.lb-xmk><.lb-xdot.lb-xdot-chg aria-hidden=true></>1</></>
+          <div.lb-swpop role=listbox hidden aria-label="More examples">
+           <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json"><.lb-ck></><.lb-label>standard-domestic-order</></>
+           <div.lb-on.lb-swo role=option tabindex=-1 hidden aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-ck>✓</><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+#hash lines 45-88 e62304fcfd0d2da8
 
 ### components-switch--s-04
 <div.sb-case.wide>
@@ -969,7 +1016,7 @@
   <div.lb-xs>
    <div.lb-ex-h.lb-xs-hd>Examples</>
    <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
-    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
     <div.lb-xcode>
      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
      <div.lb-xbody>
@@ -980,7 +1027,7 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
    <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
     <div.lb-xcode>
      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
      <div.lb-xbody>
@@ -1010,7 +1057,7 @@
   <div.lb-xs>
    <div.lb-ex-h.lb-xs-hd>Examples</>
    <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
-    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Both sides are made from the schema: the change follows the schema's">generated</></>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Both sides are made from the schema: the change follows the schema's">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
     <div.lb-xcode>
      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
      <div.lb-xbody>
@@ -1021,7 +1068,7 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
    <div.lb-ex-added.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw.lb-xw-add>added</><.lb-xw title="Both sides are made from the schema: the change follows the schema's">generated</></>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw.lb-xw-add>added</><.lb-xw title="Both sides are made from the schema: the change follows the schema's">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
     <div.lb-xcode>
      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
      <div.lb-xbody>

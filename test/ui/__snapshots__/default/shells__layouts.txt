@@ -187,6 +187,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
@@ -194,7 +195,7 @@
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd>Examples</>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
-         <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+         <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
          <div.lb-xcode>
           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
           <div.lb-xbody>
@@ -205,7 +206,7 @@
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
         <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-         <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+         <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
          <div.lb-xcode>
           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
           <div.lb-xbody>
@@ -219,16 +220,7 @@
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
-            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
-#hash lines 148-148 98828f3df24cc6fc
+#hash lines 140-149 b8e4329af3ae76bf
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -373,8 +365,8 @@
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L14><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 110-159 13dd68a78509a834
-#hash lines 160-169 b8e4329af3ae76bf
+#hash lines 110-159 5bff2fd4c66b9a01
+#hash lines 160-170 ba378fe3da95ad36
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -787,7 +779,7 @@
                 <div.lb-xs>
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -798,7 +790,7 @@
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -824,14 +816,7 @@
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}</><.av-stk-sub>Info for a specific pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=4>
-         <h3.av-stk-g>pets · photos</>
-         <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
-          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-#hash lines 159-159 1dbe61b0b9f660ca
+#hash lines 152-159 eb5ba00c5c80f801
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -1114,7 +1099,7 @@
                 <div.lb-xs>
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -1125,7 +1110,7 @@
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -1151,14 +1136,7 @@
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=dark><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}</><.av-stk-sub>Info for a specific pet</><.av-stk-prob.lb-theme data-theme=dark></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=4>
-         <h3.av-stk-g>pets · photos</>
-         <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
-          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=dark><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=dark></></>
-          <div.av-stk-b hidden></>
-#hash lines 159-159 1dbe61b0b9f660ca
+#hash lines 152-159 c53d86cfd2588644
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -1448,7 +1426,7 @@
                 <div.lb-xs>
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -1459,7 +1437,7 @@
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -2045,7 +2023,7 @@
                 <div.lb-xs>
                  <div.lb-ex-h.lb-xs-hd>Examples</>
                  <div.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -2056,7 +2034,7 @@
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
                  <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e1 data-fmt=yaml>YAML</></></>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -2082,14 +2060,7 @@
              <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
         <div.av-stk-w data-i=3>
          <section.av-stk-i data-id="GET /pets/{petId}">
-          <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}</><.av-stk-sub>Info for a specific pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=4>
-         <h3.av-stk-g>pets · photos</>
-         <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
-          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-#hash lines 159-159 1dbe61b0b9f660ca
+#hash lines 152-159 eb5ba00c5c80f801
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>

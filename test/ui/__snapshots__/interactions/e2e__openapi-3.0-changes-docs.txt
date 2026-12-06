@@ -40,7 +40,7 @@
         <div.lb-xs role=region aria-label=Examples>
          <div.lb-xs-hd>Examples</>
          <div.lb-xs-i data-ex=x0>
-          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -51,7 +51,7 @@
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"legacyCode": </><.lb-xj-s>"string"</></></></>
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
          <div.lb-xs-i data-ex=x1>
-          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></></>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x1 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -65,6 +65,7 @@
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+     <div.lb-exs-rz role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples sidebar" aria-orientation=vertical aria-valuemin=260></>
 ## step 1: toggle a line
 <div.sb-case>
  <div.sb-head><b>POST /patients</><>Register a patient</></>
@@ -101,7 +102,7 @@
         <div.lb-xs role=region aria-label=Examples>
          <div.lb-xs-hd>Examples</>
          <div.lb-xs-i data-ex=x0>
-          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -112,7 +113,7 @@
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"legacyCode": </><.lb-xj-s>"string"</></></></>
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
          <div.lb-xs-i data-ex=x1>
-          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</></>
+          <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xw title="Made from the schema: the document has no example">generated</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></></>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x1 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -126,6 +127,7 @@
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+     <div.lb-exs-rz role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples sidebar" aria-orientation=vertical aria-valuemin=260></>
 -- focus <div.lb-vp tabindex=0 aria-label=Lines>
 
 ### e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03
