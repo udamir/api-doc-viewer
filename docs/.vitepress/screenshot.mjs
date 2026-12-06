@@ -1,5 +1,5 @@
 // The README's screenshot of the changes view: the portal's demo page (Pet store comparison, side by side, POST /pets
-// open), cropped to the viewer and its bars, at device scale 2, light and dark, as WebP into docs/public/screenshots/.
+// open, examples with each section: no examples sidebar), cropped to the viewer and its bars, at device scale 2, light and dark, as WebP into docs/public/screenshots/.
 // usage: pnpm docs:build && node docs/.vitepress/screenshot.mjs        (BASE=<demo page URL> for a running portal)
 import fs from 'node:fs'
 import path from 'node:path'
@@ -14,7 +14,7 @@ fs.mkdirSync(OUT, { recursive: true })
 try {
   for (const scheme of ['light', 'dark']) {
     const page = await browser.newPage({ viewport: { width: 1400, height: 1010 }, deviceScaleFactor: 2, colorScheme: scheme })
-    await page.goto(`${demo.url}#example=openapi`)
+    await page.goto(`${demo.url}?examples=block#example=openapi`)
     await page.waitForFunction(() => /loaded in/.test(document.querySelector('#status')?.textContent ?? ''), null, { timeout: 60000 })
     await page.evaluate((entry) => window.viewer.navigate({ entry }), ENTRY)
     await page.waitForSelector('.av-lines [role="tree"] > [data-k]')
