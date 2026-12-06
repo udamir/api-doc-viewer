@@ -1,7 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite-plus'
-import { thirdPartyLicenses } from './build/third-party-licenses'
 
 // the files Biome used to check: sources, tests, scripts, the docs portal's demo and examples, the story generators and the root configs; the
 // generated fixtures and stories, the e2e input documents, the perf benches and the agent files are left as they are
@@ -80,8 +79,6 @@ export default defineConfig({
       minify: { compress: true, mangle: true, codegen: { removeWhitespace: false } },
       dts: false,
       deps: { alwaysBundle: [/.*/], onlyBundle: false },
-      // the engines inside the worker are redistributed: their licences and notices go with it
-      plugins: [thirdPartyLicenses('THIRD_PARTY_LICENSES.txt', 'Third-party software bundled in api-doc-viewer.worker.js')],
       outputOptions: { codeSplitting: false, comments: { legal: true, annotation: true, jsdoc: false } },
     },
   ],

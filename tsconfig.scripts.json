@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "types": ["node", "vite/client"], "allowImportingTsExtensions": false },
-  "include": ["build/**/*.ts", "stories/scripts/**/*.ts", "test/**/*.ts", "vite.config.ts"]
+  "include": ["stories/scripts/**/*.ts", "test/**/*.ts", "vite.config.ts"]
 }
