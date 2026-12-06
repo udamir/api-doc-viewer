@@ -103,6 +103,26 @@ describe('pairExamples', () => {
     expect(ps.map((p) => `${p.after?.media} ${p.status}`)).toEqual(['application/xml changed', 'application/json unchanged'])
   })
 
+  it('the lines paired them (`pair`): kept as a pair, whatever their titles and values', () => {
+    const b = [item('200 OK', '{"a":1}', { title: 'x', pair: 7 }), item('200 OK', '{"b":1}', { title: 'y', pair: 8 })]
+    const a = [item('200 OK', '{"b":2}', { title: 'x', pair: 8 }), item('200 OK', '{"a":1}', { title: 'z', pair: 7 })]
+    expect(show(pairExamples(b, a))).toEqual(['200 OK:x changed from y', '200 OK:z unchanged from x'])
+  })
+
+  it('never across places: a 200 example removed and a 201 example added stay removed and added (the removed first: nothing before it)', () => {
+    expect(show(pairExamples([item('200 OK', '{"a":1}')], [item('201 Created', '{"a":1}')]))).toEqual([
+      '200 OK removed',
+      '201 Created added',
+    ])
+  })
+
+  it('several renamed and edited in one place: no guess, each added and removed (one left on each side pairs)', () => {
+    const b = [item('R', '1', { title: 'a' }), item('R', '2', { title: 'b' })]
+    const a = [item('R', '3', { title: 'c' }), item('R', '4', { title: 'd' })]
+    expect(show(pairExamples(b, a)).sort()).toEqual(['R:a removed', 'R:b removed', 'R:c added', 'R:d added'])
+    expect(show(pairExamples(b.slice(0, 1), a.slice(0, 1)))).toEqual(['R:c changed from a'])
+  })
+
   it('position among the same title; a removed example keeps its place after the one before it', () => {
     expect(show(pairExamples([item('R', '1'), item('R', '2'), item('R', '9')], [item('R', '1'), item('R', '3')]))).toEqual([
       'R unchanged',

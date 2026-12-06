@@ -11,6 +11,7 @@ import {
   LIST_MIN_ROWS,
   LIST_ROWS,
   readListHeight,
+  writeListHeight,
 } from '../../../src/dom/changes-bar'
 import type { ChangeGroup, DiffType } from '../../../src/core/types'
 import { frames, host } from '../../helpers/geometry'
@@ -159,6 +160,26 @@ describe('the changes bar', () => {
     expect(next.listHeight).toBe((LIST_ROWS - 1) * CHANGE_ROW)
     expect(clampListHeight(1)).toBe(LIST_MIN_ROWS * CHANGE_ROW)
     expect(clampListHeight(1e6)).toBe(LIST_MAX_ROWS * CHANGE_ROW)
+  })
+
+  it('the options: listHeight and expanded at the start; remember: false neither reads nor keeps the height', () => {
+    writeListHeight(10 * CHANGE_ROW)
+    const own = createChangesBar(host(), { listHeight: 3 * CHANGE_ROW, expanded: false })
+    expect(own.listHeight).toBe(3 * CHANGE_ROW)
+    own.update({ groups: GROUPS })
+    expect(own.expanded).toBe(false)
+    expect(own.root.querySelector('.av-cb-list')).toBeNull()
+    // the API sets it within the bounds, not as the reader's
+    own.setListHeight(1)
+    expect(own.listHeight).toBe(LIST_MIN_ROWS * CHANGE_ROW)
+    expect(readListHeight()).toBe(10 * CHANGE_ROW)
+    const h = host()
+    const bar = createChangesBar(h, { remember: false })
+    expect(bar.listHeight).toBe(LIST_ROWS * CHANGE_ROW)
+    bar.update({ groups: GROUPS })
+    key(h.querySelector('.av-cb-grip')!, 'ArrowDown')
+    expect(bar.listHeight).toBe((LIST_ROWS + 1) * CHANGE_ROW)
+    expect(readListHeight()).toBe(10 * CHANGE_ROW)
   })
 
   it('more than 12 changes: the list starts closed; nothing to show: the bar is hidden', () => {

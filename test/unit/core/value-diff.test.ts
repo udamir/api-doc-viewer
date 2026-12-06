@@ -104,6 +104,60 @@ describe('arrays', () => {
     expect(r).toEqual({ mapped: { 0: 0, 1: 1, 2: 2 }, added: [], removed: [], approximate: true })
   })
 
+  it('identity: the first of id, key, name, code, uuid that every item has, scalar and unique per side', () => {
+    // no id: by name, so a reordered and edited item is one moved and edited item, not removed + added
+    expect(matchArray([{ name: 'a', v: 1 }, { name: 'b' }], [{ name: 'b' }, { name: 'a', v: 2 }])).toEqual({
+      mapped: { 0: 1, 1: 0 },
+      added: [],
+      removed: [],
+    })
+    // id repeated on a side: the next key (code)
+    expect(
+      matchArray(
+        [
+          { id: 1, code: 'x' },
+          { id: 1, code: 'y' },
+        ],
+        [{ id: 1, code: 'y' }],
+      ),
+    ).toEqual({ mapped: { 1: 0 }, added: [], removed: [0] })
+    // a key one item lacks, or an object as a key, is not an identity: the next one (uuid)
+    expect(
+      matchArray(
+        [
+          { key: 'k', uuid: 'u1' },
+          { uuid: 'u2', key: { k: 1 } },
+        ],
+        [{ uuid: 'u2' }],
+      ),
+    ).toEqual({ mapped: { 1: 0 }, added: [], removed: [0] })
+    // no identity at all: equal items by LCS, the rest paired by position
+    expect(matchArray([{ a: 1 }, { b: 1 }], [{ a: 1 }, { b: 2 }])).toEqual({ mapped: { 0: 0, 1: 1 }, added: [], removed: [] })
+    // identities with nothing in common: every item removed and added (never paired by position)
+    expect(matchArray([{ id: 1 }], [{ id: 2 }])).toEqual({ mapped: {}, added: [0], removed: [0] })
+    // the keys are an option
+    expect(matchArray([{ sku: 'a' }, { sku: 'b' }], [{ sku: 'b' }], { identityKeys: ['sku'], maxLcsCells: 1000 })).toEqual({
+      mapped: { 1: 0 },
+      added: [],
+      removed: [0],
+    })
+  })
+
+  it('items matched by name: an item moved and edited is one move and one replace in the rows', () => {
+    const d = diff(
+      [
+        { name: 'Bowl', qty: 1 },
+        { name: 'Leash', qty: 1 },
+      ],
+      [
+        { name: 'Leash', qty: 2 },
+        { name: 'Bowl', qty: 1 },
+      ],
+    )
+    expect(d.counts).toEqual({ add: 0, remove: 0, replace: 1, move: 1 })
+    expect(d.changes.map((c) => c.label)).toEqual(['↕ [0]', '~[0].qty'])
+  })
+
   it('increasingRun: the longest run that kept its order', () => {
     expect([...increasingRun([2, 0, 1])].sort()).toEqual([0, 1])
     expect([...increasingRun([0, 1, 2])].sort()).toEqual([0, 1, 2])
