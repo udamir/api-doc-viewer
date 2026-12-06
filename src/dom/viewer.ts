@@ -667,11 +667,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
-    if (m !== st.mode || r.entry !== st.entryId) {
-      st.mode = m
-      st.entryId = r.entry
-      showAll()
-    }
+    // through the controller: components attached to it hear the navigation (the address is already the entry's)
+    if (m !== st.mode || r.entry !== st.entryId) ctl.navigate({ entry: r.entry, mode: m })
   }
   window.addEventListener('popstate', onPop)
 
