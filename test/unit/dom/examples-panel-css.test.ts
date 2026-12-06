@@ -14,11 +14,14 @@ const rulesOf = (cls: string) =>
     .filter((r) => new RegExp(`\\.${cls}(?![\\w-])`).test(r.sel))
 
 describe('the examples panel column', () => {
-  it('is styled only as the column of a view (no bare .lb-exs rule)', () => {
+  it('is styled only as the column of a view (no bare .lb-exs rule; its content through descendant rules)', () => {
     const rules = rulesOf('lb-exs')
     expect(rules.length).toBeGreaterThan(0)
     for (const r of rules)
-      for (const s of r.sel.split(',')) expect(s.trim(), r.sel).toMatch(/^\.lb-(fill|auto)(\.lb-xside)?>\.lb-exs$|^\.lb-exs \.lb-ex$/)
+      for (const s of r.sel.split(','))
+        expect(s.trim(), r.sel).toMatch(
+          /^\.lb-(fill|auto)(\.lb-xside)?>\.lb-exs$|^\.lb-exs \.lb-[\w-]+(:last-child)?( [^,]+|>[^,]+)?$|^\.av-expane \S.*$/,
+        )
     expect(rules.some((r) => /flex-wrap|align-items:baseline/.test(r.body))).toBe(false)
   })
 })

@@ -215,21 +215,20 @@ export const FormatJson = story("Format · 'json': always JSON, no toggle", { vi
 export const FormatYaml = story("Format · 'yaml': always YAML, no toggle", { view: 'docs', examples: 'block', format: 'yaml' })
 export const FormatJsonYaml = story("Format · 'json-yaml' (default): a toggle, starts on JSON", { view: 'docs', examples: 'block', format: 'json-yaml' })
 export const FormatYamlJson = story("Format · 'yaml-json': a toggle, starts on YAML", { view: 'docs', examples: 'block', format: 'yaml-json' })
-// several named examples: the segmented picker, "+N more" with a list when the names do not fit
+// several named examples: a dropdown of their names under the section's title
 export const ManyNamedDocs = story('Named examples · seven, long names, documentation', { view: 'docs', examples: 'block', dsl: MANY_DOCS })
 export const ManyNamedInline = story('Named examples · seven, long names, inline changes', { view: 'inline', examples: 'block', dsl: MANY })
 export const ManyNamedSideBySide = story('Named examples · seven, side by side', { view: 'side-by-side', examples: 'block', dsl: MANY })
 export const ManyNamedTab = story('Named examples · seven, tab', { view: 'inline', examples: 'tab', dsl: MANY })
 export const ManyNamedSidebar = story('Named examples · seven, sidebar', { view: 'inline', examples: 'sidebar', dsl: MANY })
-// sizes: the column's share, a block's height (its code scrolls inside it), the sidebar's width
+// sizes: the column's share, the sidebar's width; a block and a tab panel are part of the document (their whole height)
 export const ColumnWide = story('Resize · the column at 55 %', { view: 'inline', examples: 'block', column: 0.55, dsl: LONG })
-export const BlockHeight = story('Resize · a block after the section, 200 px', {
+export const BlockInDocument = story('Document · a long example after the section, its whole height', {
   view: 'side-by-side',
   examples: 'block',
   dsl: LONG,
-  style: { examplesHeight: 200 },
 })
-export const TabHeight = story('Resize · a tab panel, 160 px', { view: 'inline', examples: 'tab', dsl: LONG, style: { examplesHeight: 160 } })
+export const TabInDocument = story('Document · a long example in a tab panel, its whole height', { view: 'inline', examples: 'tab', dsl: LONG })
 export const SidebarWidth = story('Resize · the sidebar at 520 px', {
   view: 'side-by-side',
   examples: 'sidebar',

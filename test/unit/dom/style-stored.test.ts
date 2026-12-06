@@ -3,9 +3,7 @@
 // sizes' bounds, onStyle, and what an example shows (exampleShown).
 import { afterEach, beforeEach, describe, expect, it } from 'vite-plus/test'
 import {
-  blockHeightOf,
   DEFAULT_STYLE,
-  EX_HEIGHT,
   EX_SHARE,
   EX_SIDEBAR,
   exampleShown,
@@ -69,7 +67,9 @@ describe('readStyle', () => {
 
   it('the sizes are held within their bounds when read, whatever was stored', () => {
     stored({ examplesColumn: 0.1, examplesHeight: 99999, examplesSidebar: 100 })
-    expect(readStyle()).toMatchObject({ examplesColumn: EX_SHARE.min, examplesHeight: EX_HEIGHT.max, examplesSidebar: EX_SIDEBAR.min })
+    expect(readStyle()).toMatchObject({ examplesColumn: EX_SHARE.min, examplesSidebar: EX_SIDEBAR.min })
+    // the block's height of earlier builds: no size any more, dropped
+    expect(readStyle()).not.toHaveProperty('examplesHeight')
   })
 })
 
@@ -83,12 +83,7 @@ describe('the sizes', () => {
     expect(shareOf('0.4')).toBeUndefined()
   })
 
-  it('blockHeightOf and sidebarWidthOf: whole px within their bounds; 0, negative or not a number: unset (the default)', () => {
-    expect(blockHeightOf(300.4)).toBe(300)
-    expect(blockHeightOf(1)).toBe(EX_HEIGHT.min)
-    expect(blockHeightOf(0)).toBeUndefined()
-    expect(blockHeightOf(-5)).toBeUndefined()
-    expect(blockHeightOf('auto')).toBeUndefined()
+  it('sidebarWidthOf: whole px within its bounds; 0, negative or not a number: unset (the default)', () => {
     expect(sidebarWidthOf(500.6)).toBe(501)
     expect(sidebarWidthOf(10_000)).toBe(EX_SIDEBAR.max)
     expect(sidebarWidthOf(0)).toBeUndefined()

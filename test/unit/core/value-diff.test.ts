@@ -156,7 +156,11 @@ describe('arrays', () => {
     const uuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
     const d = diff([pet(0, 0)], [pet(uuid, uuid)])
     expect(d.counts).toEqual({ add: 0, remove: 0, replace: 3, move: 0 })
-    expect(d.changes.map((c) => c.label)).toEqual(['[0].id: number → string', '[0].category.id: number → string', '[0].tags[0].id: number → string'])
+    expect(d.changes.map((c) => c.label)).toEqual([
+      '[0].id: number → string',
+      '[0].category.id: number → string',
+      '[0].tags[0].id: number → string',
+    ])
     // no whole item on one side
     expect(d.rows.filter((r) => r.side !== 'both')).toEqual([])
     expect(matchArray([{ id: 1, name: 'a' }], [{ id: '1', name: 'a' }])).toEqual({ mapped: { 0: 0 }, added: [], removed: [] })
@@ -178,7 +182,18 @@ describe('arrays', () => {
     )
     // 2 → 5 alike (`name` equal): one changed item; 4 is like no item: added; 3 moved
     expect(d.counts).toEqual({ add: 1, remove: 0, replace: 1, move: 1 })
-    expect(matchArray([{ id: 1, v: 'a' }, { id: 2, v: 'b' }], [{ id: 1, v: 'a' }, { id: 3, v: 'c' }])).toEqual({
+    expect(
+      matchArray(
+        [
+          { id: 1, v: 'a' },
+          { id: 2, v: 'b' },
+        ],
+        [
+          { id: 1, v: 'a' },
+          { id: 3, v: 'c' },
+        ],
+      ),
+    ).toEqual({
       mapped: { 0: 0 },
       added: [1],
       removed: [1],

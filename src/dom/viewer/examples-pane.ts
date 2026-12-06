@@ -8,26 +8,17 @@ import type { LinesView, ResponsesState } from '../../lines/view'
 import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
 
 /**
- * An examples block beside an entry's lines: while the lines show one response at a time (a switch), the block's
- * Responses section shows that response's examples, and a response picked in the block is picked in the lines; listed
- * responses leave the block its own selector. Returns the unlink.
+ * An examples block beside an entry's lines: it shows one response's examples, the one the lines show on their switch
+ * (lines that list every response: the one last chosen there, else the first). Returns the unlink.
  */
 export function linkResponses(block: ExamplesBlock, view: LinesView): () => void {
   const apply = (r: ResponsesState | undefined) => {
-    // the lines show one response at a time: they drive the block (no selector of its own), and back
-    block.setPicker(!r || r.list)
     if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
   }
+  block.setPicker(false)
   const off = view.onResponses(apply)
-  const offPick = block.on('pick', (p) => {
-    const r = view.responses()
-    if (r && !r.list) view.pickResponse(p.status)
-  })
   apply(view.responses())
-  return () => {
-    off()
-    offPick()
-  }
+  return off
 }
 
 /**

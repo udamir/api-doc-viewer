@@ -548,11 +548,6 @@ export class EntryStack {
           this.opts.lines().theme ?? 'system',
           (where) => void this.revealExample(id, where),
           () => this.scroller.invalidate(),
-          // a response picked in the column: shown in the lines too (a switch; listed, the column alone shows it)
-          (status) => {
-            const r = this.views.get(id)?.responses()
-            if (r && !r.list) this.views.get(id)?.pickResponse(status)
-          },
           this.opts.lines().exampleFormat,
         )
         this.cols.set(id, c)
@@ -565,9 +560,8 @@ export class EntryStack {
       const h0 = v.contentHeight
       const base = this.topOf(k) + g.head
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
-      // the responses a switch shows one at a time: the column shows the chosen one's examples, the lines' switch its only one
+      // the responses a switch shows one at a time: the column shows the chosen one's examples
       const rs = v.responses()
-      c.setPicker(!rs || rs.list)
       const where = placeFor(v.sectionPlaces(), at, c.places())
       if (where !== c.where) c.show(where)
       if (rs && !rs.list) c.follow(rs.selected)

@@ -1,8 +1,8 @@
 /**
  * The examples column of an open entry in a stack, in the examples sidebar's look (its Examples heading with JSON |
  * YAML, an item per section, titled): beside the entry's lines, every example of the entry in the order of its sections
- * (a request body's, then the shown response's), those of the section at the reading line marked and scrolled into view;
- * the response the lines show one at a time is the one it shows (no switch of its own then); a click on an example reveals its line. The
+ * (a request body's, then one response's: the one at the reading line, or the one the lines show on their switch),
+ * those of the section at the reading line marked and scrolled into view; a click on an example reveals its line. The
  * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
  * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
  */
@@ -65,7 +65,6 @@ export class EntryColumn {
     theme: Theme,
     go: (where: string, index: number) => void,
     resized: () => void,
-    pick?: (status: string) => void,
     exampleFormat?: ExampleFormat,
   ) {
     this.el = document.createElement('aside')
@@ -74,13 +73,9 @@ export class EntryColumn {
     this.el.setAttribute('aria-label', 'Examples')
     host.appendChild(this.el)
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
-    this.block = createExamples(this.sc.el, { theme, go: true, ...(exampleFormat ? { exampleFormat } : {}) })
+    // one response's examples: the one at the reading line, or the lines' chosen one
+    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, ...(exampleFormat ? { exampleFormat } : {}) })
     this.block.on('go', (g) => go(g.where, g.index))
-    // a response picked in the column: the lines show it too (a switch)
-    this.block.on('pick', (p) => {
-      pick?.(p.status)
-      resized()
-    })
     this.sc.onHeight = resized
   }
 
@@ -134,16 +129,6 @@ export class EntryColumn {
     if (status === undefined || status === this.followed) return
     this.followed = status
     this.block.setResponse(status)
-    this.sc.changed()
-  }
-
-  private picker = true
-
-  /** whether the column has its own response switch: not while the lines show one response at a time (theirs) */
-  setPicker(on: boolean): void {
-    if (on === this.picker) return
-    this.picker = on
-    this.block.setPicker(on)
     this.sc.changed()
   }
 

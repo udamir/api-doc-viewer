@@ -5,7 +5,7 @@
  */
 import type { Line, Severity, Token } from './model'
 import { worse } from './passes'
-import { esc, hashKey, jsonHtml, prettyJson } from './render'
+import { prettyJson } from './render'
 import { STATUS_RE } from './status'
 
 export interface ExamplePart {
@@ -250,30 +250,6 @@ export function exampleTitle(x: ExampleItem): string {
   return x.media ? `${t} · ${x.media}` : t
 }
 
-/** the sections of a panel, in this order; a section of other places has no heading */
-const SECTION_ORDER: ExampleKind[] = ['request', 'response', 'message', 'other']
-const SECTION_HEADING: Record<ExampleKind, string> = { request: 'Request', response: 'Responses', message: 'Messages', other: '' }
-
-export interface ExampleSection<T> {
-  kind: ExampleKind
-  /** Request, Responses, Messages; empty for other places */
-  heading: string
-  /** the section's rows and their index in the list */
-  rows: { row: T; i: number }[]
-}
-
-/** a panel's rows in sections: Request, Responses, Messages, the rest (each in the order of the list) */
-export function exampleSections<T>(rows: readonly T[], item: (r: T) => ExampleItem): ExampleSection<T>[] {
-  const by = new Map<ExampleKind, ExampleSection<T>>()
-  rows.forEach((row, i) => {
-    const kind = placeOf(item(row)).kind
-    let s = by.get(kind)
-    if (!s) by.set(kind, (s = { kind, heading: SECTION_HEADING[kind], rows: [] }))
-    s.rows.push({ row, i })
-  })
-  return SECTION_ORDER.map((k) => by.get(k)).filter((s): s is ExampleSection<T> => !!s)
-}
-
 /** the responses that have examples, in order: their status and title */
 export function responseChoices(items: readonly ExampleItem[]): { status: string; label: string }[] {
   const out: { status: string; label: string }[] = []
@@ -286,47 +262,12 @@ export function responseChoices(items: readonly ExampleItem[]): { status: string
 }
 
 /**
- * The response a panel shows: the one asked for (none when it has no examples: the panel says so), else the first
+ * The response a sidebar shows: the one asked for (none when it has no examples: the sidebar says so), else the first
  * that has examples. Undefined: none.
  */
 export function shownResponse(choices: readonly { status: string }[], wanted: string | undefined): string | undefined {
   if (wanted !== undefined) return choices.some((c) => c.status === wanted) ? wanted : undefined
   return choices[0]?.status
-}
-
-/**
- * The Responses section's head: its heading and a selector of the responses that have examples (two or more; each
- * button `data-act="ex-resp"` with `data-status`). `wanted`: the response asked for (one without examples is named,
- * with none selected).
- */
-export function responsesHead(
-  choices: readonly { status: string; label: string }[],
-  shown: string | undefined,
-  wanted?: string,
-  picker = true,
-): string {
-  const sel =
-    picker && choices.length > 1
-      ? `<div class="lb-ex-rs" role="tablist" aria-label="Response">${choices
-          .map(
-            (c) =>
-              `<button type="button" role="tab" class="lb-ex-rb${c.status === shown ? ' lb-on' : ''}" data-act="ex-resp" data-status="${esc(c.status)}" aria-selected="${c.status === shown}" title="${esc(c.label)}">${esc(c.status)}</button>`,
-          )
-          .join('')}</div>`
-      : ''
-  const none = wanted !== undefined && wanted !== shown ? `<p class="lb-ex-none">${esc(wanted)}: no examples.</p>` : ''
-  return `<div class="lb-ex-sh"><span class="lb-ex-sn">Responses</span>${sel}</div>${none}`
-}
-
-/** an example's title line: its title with the generated badge after it, then its own name (a named example) */
-export function exampleHeadHtml(x: ExampleItem, o: { go?: boolean; i?: number; status?: string } = {}): string {
-  const t = esc(exampleTitle(x))
-  const badge = x.generated ? ' <span class="lb-ex-g">generated</span>' : ''
-  const st = o.status ?? ''
-  const w = o.go
-    ? `<div class="lb-ex-w"><button type="button" class="lb-ex-go" data-act="go-ex" data-i="${o.i ?? 0}" title="Show in the lines">${t}</button>${badge}${st}</div>`
-    : `<div class="lb-ex-w">${t}${badge}${st}</div>`
-  return `${w}${x.title ? `<div class="lb-ex-t">${esc(x.title)}</div>` : ''}${x.description ? `<p class="lb-ex-d">${esc(x.description)}</p>` : ''}`
 }
 
 /** an example of a comparison: the same place and title on both sides, or on one only */
@@ -485,46 +426,4 @@ export function pairExamples(before: readonly ExampleItem[], after: readonly Exa
 function part(label: string, value: string): ExamplePart {
   const pretty = prettyJson(value, true)
   return pretty && pretty !== value ? { label, value, pretty } : { label, value }
-}
-
-/**
- * One part of an example in a panel: its label, Copy (the pretty value) and the value, always pretty: indented and
- * coloured (JSON) or as written (YAML, XML, text), on as many lines as it has. `uid`: the prefix of the value's id.
- */
-export function ExamplePartView(p: ExamplePart, key: string, attrs: string, uid: string, idSuffix = ''): string {
-  const id = `${uid}-e${hashKey(key)}${idSuffix}`
-  const value = p.pretty ? jsonHtml(p.pretty) : esc(p.value)
-  return `<div class="lb-ex-p"><div class="lb-ex-ph">${p.label ? `<span class="lb-ex-l">${esc(p.label)}</span>` : ''}<button type="button" class="lb-ex-cp" data-act="copy-ex"${attrs}>Copy</button></div><pre class="lb-ex-v" id="${esc(id)}"><code>${value}</code></pre></div>`
-}
-
-/**
- * The panel's HTML: the examples in sections (Request, Responses, Messages), the Responses section with the examples
- * of one response and a selector of the responses that have examples (`data-act="ex-resp"`); each value has a Copy
- * button (data-act="copy-ex", data-i, data-p); values are always pretty-printed.
- * `response`: the response asked for (the lines' chosen one, or the reader's pick in the panel).
- */
-export function ExamplesPanel(items: ExampleItem[], uid = 'lb', response?: string): string {
-  if (!items.length)
-    return `<aside class="lb-ex" aria-label="Examples"><div class="lb-ex-h">Examples</div><p class="lb-ex-none">No examples.</p></aside>`
-  const choices = responseChoices(items)
-  const shown = shownResponse(choices, response)
-  const body = exampleSections(items, (x) => x)
-    .map((sec) => {
-      const head =
-        sec.kind === 'response'
-          ? responsesHead(choices, shown, response)
-          : sec.heading
-            ? `<div class="lb-ex-sh"><span class="lb-ex-sn">${esc(sec.heading)}</span></div>`
-            : ''
-      const rows = sec.rows
-        .filter(({ row }) => sec.kind !== 'response' || placeOf(row).status === shown)
-        .map(({ row: x, i }) => {
-          const parts = x.parts.map((p, k) => ExamplePartView(p, `ex:${i}:${k}`, ` data-i="${i}" data-p="${k}"`, uid)).join('')
-          return `<section class="lb-ex-i">${exampleHeadHtml(x)}${parts}</section>`
-        })
-        .join('')
-      return `<div class="lb-ex-sec" data-sec="${sec.kind}">${head}${rows}</div>`
-    })
-    .join('')
-  return `<aside class="lb-ex" aria-label="Examples"><div class="lb-ex-h">Examples</div>${body}</aside>`
 }

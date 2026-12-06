@@ -27,7 +27,7 @@ import {
   responseChoices,
   shownResponse,
 } from '../lines/examples'
-import { fitAll, SegPop, segKey } from '../lines/seg-fit'
+import { SegPop } from '../lines/seg-fit'
 import { type ExampleFormat, exampleShown, onStyle, readStyle, writeStyle } from '../lines/style'
 import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { Mode, Session } from '../session/session'
@@ -41,8 +41,8 @@ export interface ExamplesOptions {
   session?: Session
   /**
    * a controller the block works with (`createController`): it shows the open entry's examples in the mode shown, and
-   * while the entry's lines show one response at a time its Responses section shows that response, and a response
-   * picked here is picked in the lines
+   * the examples of the response the entry's lines show (the one chosen on their switch; lines that list every
+   * response: the one last chosen, else the first)
    */
   controller?: Controller
   /** documentation examples to show at once */
@@ -51,9 +51,8 @@ export interface ExamplesOptions {
   diff?: { before: ExampleItem[]; after: ExampleItem[] }
   theme?: Theme
   /**
-   * The Responses section shows the examples of one response at a time: a selector of the responses that have examples
-   * when there are two or more (default true; false: no selector, the response shown is the one `setResponse` names,
-   * else the first)
+   * every response's examples, each item titled by its response (default true); false: the examples of one response,
+   * the one `setResponse` names, else the first (a block that follows lines: theirs)
    */
   picker?: boolean
   /** the heading (default "Examples") */
@@ -86,8 +85,6 @@ export interface ExamplesOptions {
 export interface ExamplesEvents {
   /** a value was copied: the example (its side's item), its first part, and which side (a comparison's Before or a removed example: 'before') */
   copy: { item: ExampleItem; part: ExamplePart; side: 'before' | 'after' }
-  /** a response picked in the Responses section's selector: its status and its place */
-  pick: { where: string | undefined; status: string }
   /** an example was clicked (option `go`): its place, and which example of that place it is */
   go: { item: ExampleItem; where: string; index: number }
 }
@@ -99,16 +96,14 @@ export interface ExamplesBlock {
   setItems(items: ExampleItem[] | { before: ExampleItem[]; after: ExampleItem[] }): void
   setTheme(theme: Theme): void
   /**
-   * the response whose examples the Responses section shows (its status: `200`, `4XX`; a host's lines' chosen
-   * response); one without examples is named with none shown; undefined: the first that has examples
+   * the response whose examples show while the block shows one response (`picker` false: its status, `200`, `4XX`;
+   * a host's lines' chosen response); one without examples is named with none shown; undefined: the first that has
+   * examples
    */
   setResponse(status: string | undefined): void
-  /**
-   * whether the Responses selector shows (a host whose lines show one response at a time drives the block from them:
-   * no selector of its own); default: the `picker` option
-   */
+  /** every response's examples (true), or one response's (false: the one `setResponse` names); default: the `picker` option */
   setPicker(on: boolean): void
-  /** the response shown (its status), undefined when no response has examples */
+  /** the response shown (its status) while one response shows, undefined when no response has examples */
   readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
   mark(where: string | undefined): HTMLElement | undefined
@@ -141,8 +136,6 @@ class ExamplesPart implements ExamplesBlock {
   private picked = new Map<string, string>()
   private pop = new SegPop({ theme: () => this.root, pick: (o) => this.pick(o) })
   private offStyle: () => void
-  private ro: ResizeObserver | undefined
-  private width = 0
 
   constructor(
     host: HTMLElement,
@@ -175,18 +168,10 @@ class ExamplesPart implements ExamplesBlock {
       fmt = key()
       this.render()
     })
-    if (typeof ResizeObserver !== 'undefined') {
-      // a picker fits its new width
-      this.ro = new ResizeObserver((e) => {
-        const w = Math.round(e[0]!.contentRect.width)
-        if (w === this.width) return
-        this.width = w
-        fitAll([this.root])
-      })
-      this.ro.observe(this.root)
-    }
     const ctl = o.controller ? implOf(o.controller) : undefined
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
+    // the controller's lines say which response shows
+    if (ctl) this.picker = false
     this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
     if (o.diff) this.setItems(o.diff)
     else this.setItems(o.items ?? [])
@@ -304,12 +289,13 @@ class ExamplesPart implements ExamplesBlock {
 
   private render() {
     const title = (fmt = '') => `<div class="lb-ex-h lb-xs-hd"><span>${esc(this.o.title ?? 'Examples')}</span>${fmt}</div>`
+    this.pop.close()
     if (!this.rows.length) {
       this.root.innerHTML = `<div class="lb-xs">${title()}<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p></div>`
       return
     }
-    const choices = responseChoices(this.rows.map((r) => r.item))
-    const shown = shownResponse(choices, this.wanted)
+    // one response (the lines' or the host's), or every response's (picker)
+    const shown = this.picker ? undefined : shownResponse(responseChoices(this.rows.map((r) => r.item)), this.wanted)
     const lb = this.o.placeLabel
     // JSON | YAML once, on the heading: not on each item
     const d = {
@@ -321,19 +307,12 @@ class ExamplesPart implements ExamplesBlock {
       toggle: false,
     }
     const views: ExView[] = []
-    const sel =
-      this.picker && choices.length > 1
-        ? `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${choices
-            .map(
-              (c) =>
-                `<button type="button" role="tab" class="lb-ex-rb${c.status === shown ? ' lb-on' : ''}" data-act="ex-resp" data-status="${esc(c.status)}" aria-selected="${c.status === shown}" title="${esc(c.label)}">${esc(c.status)}</button>`,
-            )
-            .join('')}</div>`
-        : ''
     const none =
-      this.wanted !== undefined && this.wanted !== shown ? `<p class="lb-ex-none lb-xs-none">${esc(this.wanted)}: no examples.</p>` : ''
+      !this.picker && this.wanted !== undefined && this.wanted !== shown
+        ? `<p class="lb-ex-none lb-xs-none">${esc(this.wanted)}: no examples.</p>`
+        : ''
     let items = ''
-    // one item per place: several named examples share it, the one picked shown, a picker under its title
+    // one item per place: several named examples share it, the one picked shown, a dropdown under its title
     const places = new Map<string, Row[]>()
     for (const r of this.rows) {
       const k = `${r.item.where}\u0000${r.item.media ?? ''}`
@@ -343,7 +322,7 @@ class ExamplesPart implements ExamplesBlock {
     }
     for (const [where, rows] of places) {
       const place = placeOf(rows[0]!.item)
-      if (place.kind === 'response' && place.status !== shown) continue
+      if (!this.picker && place.kind === 'response' && place.status !== shown) continue
       const r = this.current(rows, where)
       const i = this.rows.indexOf(r)
       views.push(r.view)
@@ -358,20 +337,20 @@ class ExamplesPart implements ExamplesBlock {
       })
     }
     this.root.classList.toggle('lb-ex-diff', this.diff)
-    this.pop.close()
-    this.root.innerHTML = `<div class="lb-xs">${title(headFormatHtml(views, this.shown.format, this.shown.toggle))}${sel}${none}${items}</div>`
-    fitAll([this.root])
+    this.root.innerHTML = `<div class="lb-xs">${title(headFormatHtml(views, this.shown.format, this.shown.toggle))}${none}${items}</div>`
   }
 
-  /** a named example picked (its segment, or an option of "+N more"'s list): shown, the focus on its segment */
+  /** a named example picked in its dropdown's list: shown, the focus back on the dropdown */
   private pick(el: HTMLElement) {
     if (el.dataset.act !== 'ex-pick') return
-    const id = el.dataset.ex ?? ''
-    this.picked.set(el.dataset.key ?? '', id)
-    const focused = document.activeElement === el || !this.root.contains(el)
+    const key = el.dataset.key ?? ''
+    this.picked.set(key, el.dataset.ex ?? '')
     this.render()
-    if (focused)
-      this.root.querySelector<HTMLElement>(`.lb-xpick [data-act="ex-pick"][data-ex="${CSS.escape(id)}"]`)?.focus({ preventScroll: true })
+    // (a place's key holds a NUL: matched by its value, not by a selector)
+    ;[...this.root.querySelectorAll<HTMLElement>('.lb-xpick')]
+      .find((x) => x.dataset.key === key)
+      ?.querySelector<HTMLElement>(':scope > [data-act="pop"]')
+      ?.focus({ preventScroll: true })
   }
 
   /** JSON | YAML: this block's option follows the reader (it comes first), every component on the page through the style */
@@ -388,23 +367,12 @@ class ExamplesPart implements ExamplesBlock {
 
   private onKey = (e: KeyboardEvent) => {
     const t = e.target as HTMLElement
-    // the picker: its shown segments and "+N more" (a segment is chosen as it is reached; Enter, Space or ↓ open the list)
-    if (t.closest?.('.lb-xpick')) {
-      if (t.classList.contains('lb-swmore') && (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown')) {
+    // the named examples' dropdown: Enter, Space or ↓ open its list, Escape closes it
+    if (t.dataset?.act === 'pop' && t.closest('.lb-xpick')) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault()
         this.pop.toggle(t)
-        return
-      }
-      if (e.key === 'Escape') {
-        this.pop.close(true)
-        return
-      }
-      const to = segKey(e, t)
-      if (!to) return
-      e.preventDefault()
-      e.stopPropagation()
-      to.focus({ preventScroll: true })
-      if (to.getAttribute('role') === 'tab') this.pick(to)
+      } else if (e.key === 'Escape') this.pop.close(true)
       return
     }
     const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
@@ -424,17 +392,6 @@ class ExamplesPart implements ExamplesBlock {
       if (seg.dataset.act === 'pop') this.pop.toggle(seg)
       else if (seg.dataset.act === 'ex-fmt') this.setFormat(seg.dataset.fmt === 'yaml' ? 'yaml' : 'json', seg)
       else this.pick(seg)
-      return
-    }
-    const pick = t.closest<HTMLElement>('[data-act="ex-resp"]')
-    if (pick && this.root.contains(pick)) {
-      const status = pick.dataset.status ?? ''
-      const focused = document.activeElement === pick
-      this.wanted = status
-      this.render()
-      if (focused) this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus()
-      const where = this.rows.find((r) => placeOf(r.item).status === status)?.item.where
-      this.emit('pick', { where, status })
       return
     }
     const side = t.closest<HTMLElement>('[data-act="ex-side"], [data-act="ex-fold"]')
@@ -512,7 +469,6 @@ class ExamplesPart implements ExamplesBlock {
   destroy(): void {
     this.seq++
     this.offStyle()
-    this.ro?.disconnect()
     this.pop.destroy()
     for (const f of this.offCtl) f()
     this.offCtl = []
@@ -530,9 +486,9 @@ class ExamplesPart implements ExamplesBlock {
 }
 
 /**
- * @internal an examples block and a controller: the block shows the open entry's examples (`show`, deduplicated), the
- * response the controller's lines show (a switch) is the one its Responses section shows, and a response picked in the
- * block is picked in the lines (listed responses: the block's own selector)
+ * @internal an examples block and a controller: the block shows the open entry's examples (`show`, deduplicated) and
+ * the examples of one response: the one the controller's lines show on their switch (lines that list every response:
+ * the one last chosen there, else the first)
  */
 export class ExamplesLink {
   private shown: { entry?: string; mode?: Mode } = {}
@@ -543,11 +499,10 @@ export class ExamplesLink {
     private ctl: ControllerImpl,
   ) {
     const apply = (r: ControllerImpl['responses']) => {
-      // the lines show one response at a time: they drive the block (no selector of its own), and back
-      block.setPicker(!r || r.list)
       if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
     }
-    this.offs = [ctl.on('response', apply), block.on('pick', (p) => void ctl.pickResponse(p.status))]
+    block.setPicker(false)
+    this.offs = [ctl.on('response', apply)]
     if (ctl.followed) apply(ctl.responses)
   }
 

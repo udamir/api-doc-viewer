@@ -47,12 +47,13 @@ describe('example titles', () => {
     ])
     const h = host()
     createExamples(h, { items })
-    expect(h.querySelector('[data-act="ex-resp"][data-status="404"]')).not.toBeNull()
-    click(h.querySelector('[data-act="ex-resp"][data-status="404"]')!)
+    // no selector of responses: every response's examples, each titled by its response
+    expect(h.querySelector('[data-act="ex-resp"]')).toBeNull()
+    expect([...h.querySelectorAll('.lb-xs-t')].map((t) => t.textContent)).toEqual(['Request', '200 OK', '404 Not Found'])
     // the badge on the title's line, after it
     const head = [...h.querySelectorAll<HTMLElement>('.lb-xs-h')].pop()!
     expect(head.querySelector('.lb-xs-t')!.textContent).toBe('404 Not Found')
-    expect(head.querySelector('.lb-xw')!.textContent).toBe('generated')
+    expect(head.querySelector('.lb-xs-t + .lb-xw.lb-xgen')!.textContent).toBe('generated')
   })
 
   it('several media types: each example names its media type', () => {
@@ -115,24 +116,31 @@ describe("a view's examples sidebar", () => {
     view.destroy()
   })
 
-  it('listed responses: the sidebar has its own selector; the lines do not change', async () => {
+  it('listed responses: no selector; the response last chosen on the switch, else the first', async () => {
     const h = host()
     const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { options: 'list' } })
     await frames()
     expect(view.responses()!.list).toBe(true)
-    expect(sideSelector(h)).toEqual(['200*', '404'])
-    const lines = h.querySelector('.lb-pane')!.innerHTML
-    click(h.querySelector('.lb-xs [data-act="ex-resp"][data-status="404"]')!)
-    await frames()
-    expect(sideSelector(h)).toEqual(['200', '404*'])
-    expect(sideTitles(h)).toEqual(['Request', '404 Not Foundgenerated'])
-    expect(h.querySelector('.lb-pane')!.innerHTML).toBe(lines)
+    expect(sideSelector(h)).toEqual([])
+    expect(sideTitles(h)).toEqual(['Request', '200 OK'])
     view.destroy()
+    // 404 chosen on the switch, then the responses listed: the sidebar keeps 404
+    const h2 = host()
+    const v2 = new LinesView(h2, DOC(), { view: 'docs', examples: 'sidebar', style: { options: 'segments' } })
+    await frames()
+    click(h2.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
+    await frames()
+    v2.update({ style: { options: 'list' } })
+    await frames()
+    expect(v2.responses()!.list).toBe(true)
+    expect(sideSelector(h2)).toEqual([])
+    expect(sideTitles(h2)).toEqual(['Request', '404 Not Foundgenerated'])
+    v2.destroy()
   })
 })
 
 describe('an examples block linked to lines (the viewer column, the embed panel)', () => {
-  it('follows the lines’ switch (no selector of its own meanwhile); listed responses keep its own selector, picked in both', async () => {
+  it('follows the lines’ switch (no selector of its own); unlinked, it stays where it was', async () => {
     const h = host()
     const view = new LinesView(h, DOC(), { view: 'docs', examples: 'external', style: { options: 'segments' } })
     await frames()
@@ -144,15 +152,12 @@ describe('an examples block linked to lines (the viewer column, the embed panel)
     click(h.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
     await frames()
     expect(block.response).toBe('404')
-    // the block's pick shows in the lines (as a host's selector would)
-    block.setPicker(true)
-    click(side.querySelector('[data-act="ex-resp"][data-status="200"]')!)
+    expect([...side.querySelectorAll('.lb-xs-t')].map((t) => t.textContent)).toEqual(['Request', '404 Not Found'])
+    unlink()
+    click(h.querySelector('.lb-pane [data-act="pick"][data-i="0"]')!)
     await frames()
     expect(view.responses()!.selected).toBe('200')
-    unlink()
-    click(h.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
-    await frames()
-    expect(block.response).toBe('200')
+    expect(block.response).toBe('404')
     view.destroy()
   })
 })

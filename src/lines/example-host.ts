@@ -20,6 +20,8 @@ import {
   type ExFormat,
   type ExView,
   headFormatHtml,
+  type MiniRow,
+  miniRows,
   nameOf,
   pairView,
   sectionCardHtml,
@@ -206,24 +208,27 @@ export class ExampleHost {
   }
 
   /**
-   * The sidebar: one "Examples" heading, then the examples of every section but the responses' and of the response
-   * shown (`response`: its status; undefined with `listed`: the first that has examples). `listed`: the lines list
-   * their responses (no switch): the sidebar has its own selector.
+   * The rows of a section's example on the block surface, for the preview: its heading (`heading`) and title rows, its
+   * named examples' dropdown row, then its body's rows (as `cardHtml` draws them)
    */
-  sidebarHtml(response: string | undefined, listed: boolean, showUnchanged: boolean, uid: string): string {
+  blockRows(s: ExampleSection, body: 'inline' | 'sbs', showUnchanged: boolean, heading: boolean): MiniRow[] {
+    const cur = this.current(s)
+    const head: MiniRow[] = heading ? [{ depth: 0, key: 0, text: 8, side: 'both' }] : []
+    head.push({ depth: 0, key: 0, text: s.label.length, side: 'both' })
+    if (!cur) return head
+    const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
+    if (xs.length > 1) head.push({ depth: 0, key: 0, text: 10, side: 'both' })
+    return [...head, ...miniRows(cur, this.draw(body, showUnchanged))]
+  }
+
+  /**
+   * The sidebar: one "Examples" heading, then the examples of every section but the responses' and of one response
+   * (`response`: its status, the lines' chosen one or the one last chosen; undefined: the first that has examples)
+   */
+  sidebarHtml(response: string | undefined, showUnchanged: boolean, uid: string): string {
     const secs = [...this.bySection.values()]
-    const resp = secs.filter((s) => s.kind === 'response')
-    const statuses = [...new Set(resp.map((s) => s.status ?? s.label))]
-    const shown =
-      response !== undefined && statuses.includes(response) ? response : listed || response === undefined ? statuses[0] : undefined
-    let sel = ''
-    if (listed && statuses.length > 1)
-      sel = `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${statuses
-        .map(
-          (st) =>
-            `<button type="button" role="tab" class="lb-ex-rb${st === shown ? ' lb-on' : ''}" data-act="ex-resp" data-status="${esc(st)}" aria-selected="${st === shown}">${esc(st)}</button>`,
-        )
-        .join('')}</div>`
+    const statuses = [...new Set(secs.filter((s) => s.kind === 'response').map((s) => s.status ?? s.label))]
+    const shown = response !== undefined ? (statuses.includes(response) ? response : undefined) : statuses[0]
     let h = ''
     // JSON | YAML once, on the heading: not on each item
     const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: false }
@@ -234,7 +239,7 @@ export class ExampleHost {
       const v = this.current(s)
       if (!v || !xs.length) continue
       views.push(v)
-      // several named examples: one item, the one picked shown, a picker under its title
+      // several named examples: one item, the one picked shown, a dropdown under its title
       if (xs.length > 1) {
         h += sidebarItemHtml(v, s.label, this.sideTabs.get(v.id), d, uid, { picker: { xs, where: s.where } })
         continue
@@ -243,7 +248,7 @@ export class ExampleHost {
       h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
     }
     const none = response !== undefined && shown === undefined ? `<div class="lb-xs-none">${esc(response)}: no examples.</div>` : ''
-    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd"><span>Examples</span>${headFormatHtml(views, this.format, this.toggle)}</div>${sel}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
+    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd"><span>Examples</span>${headFormatHtml(views, this.format, this.toggle)}</div>${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
   }
 
   /** what Copy copies of an example */

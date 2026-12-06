@@ -11,9 +11,9 @@
  * of the view stays in place while heights become known.
  */
 import { ClickGuard } from './click-guard'
-import { fitAll, SegPop, segKey } from './seg-fit'
+import { fitAll, SegPop } from './seg-fit'
 import { ExampleHost, type ExampleSection, type ExamplesPlace, type ExampleTab, SHARE, stickTo } from './example-host'
-import { copied, type ExFormat, tabKey } from './example-view'
+import { copied, type ExFormat, type MiniRow, tabKey } from './example-view'
 import { type ExampleItem, exampleSides } from './examples'
 import {
   emptyMarks,
@@ -25,7 +25,7 @@ import {
   type ScrollOption,
   scrollOptions,
 } from './minimap'
-import type { PreviewLine, PreviewRows } from './preview'
+import { BG, C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
 import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
@@ -35,7 +35,6 @@ import { ALL_TYPES, EST, Projection } from './store/projection'
 import { bindEdgeResize, clampTo } from './edge-resize'
 import {
   DEFAULT_STYLE,
-  EX_HEIGHT,
   EX_SIDEBAR,
   type ExampleFormat,
   examplesPlaceOf,
@@ -185,6 +184,8 @@ export type ScrollTarget = number | string | { px: number }
 
 /** px drawn beyond the view above and below; the window is drawn again when the view leaves its inner half */
 const MARGIN = 400
+/** an example block's estimated px before it is drawn: its margins and padding, a heading or title row, a code row */
+const BLOCK_EST = { chrome: 48, head: 30, row: 18.6 }
 /** the change types shown as the projection's bits (1 << severity code; none given: every type) */
 const typesMask = (types: readonly MarkType[] | undefined): number =>
   types ? types.reduce((m, t) => m | (1 << (MARK_TYPES.indexOf(t) + 1)), 0) : ALL_TYPES
@@ -264,19 +265,16 @@ export class LinesView {
   private exGroupsOf: { p: Projection; v: number; ex: number; count: number; groups: ExGroup[] } | undefined
   /** the column's spacer under each section (by its anchor line's key): px it adds so the section is as tall as its example */
   private exSpacer = new Map<string, number>()
+  /** the px of the example block each line holds as last measured (by item), for the preview's rows */
+  private exPx = new Map<number, number>()
   /** the columns drawn (by anchor key) and their HTML */
   private exCols = new Map<string, { el: HTMLElement; html: string; div: HTMLElement }>()
   private exLayer: HTMLElement | undefined
-  /** the most an example block shows (px; undefined: 'auto', up to EX_HEIGHT.auto) and the content height of each block drawn (by its key) */
-  private exH: number | undefined
-  private exContent = new Map<string, number>()
-  /** a wheel gesture over an example block's code: latched to the code (it scrolls) or to the lines */
-  private exWheel: { el: Element | null; at: number; inner: boolean } = { el: null, at: -1e9, inner: false }
   /** the column's divider is being dragged (its share is the reader's until the gesture ends) */
   private exDragging = false
   /** the examples sidebar's resize handle (unbind) */
   private exSideRz: (() => void) | undefined
-  /** the panel's response picked by the reader while the responses are listed (a switch: the lines' chosen one) */
+  /** the response last chosen on the lines' switch: the sidebar's while the lines list every response */
   private exResponse: string | undefined
   /** listeners of the responses state, and its last signature */
   private respListeners = new Set<(r: ResponsesState | undefined) => void>()
@@ -327,7 +325,6 @@ export class LinesView {
     this.root.addEventListener('keydown', this.onExKey, true)
     this.root.addEventListener('pointerdown', this.onDivider, true)
     // a wheel over an example block's code scrolls the code first, then (a new gesture at its edge) the lines
-    this.root.addEventListener('wheel', this.onExWheel, { passive: false, capture: true })
     // the page-wide style changed: the lines (and a scrollbar that follows the style) follow it
     this.offStyle = onStyle(() => {
       // an example size this view just kept page-wide: already laid out (a full draw would replace its handle)
@@ -351,6 +348,7 @@ export class LinesView {
             this.captureAnchor()
             this.proj.hgt.fill(0)
             this.proj.resum()
+            this.estimateBlocks()
             this.full = true
             this.redraw(true)
           }
@@ -508,7 +506,6 @@ export class LinesView {
       }
       this.ex.format = exFormat.format
       this.ex.toggle = exFormat.toggle
-      this.setBlockHeight(ctx.style.examplesHeight)
       this.ex.setItems(this.stream!.examples, this.opts.view === 'docs')
     }
     const items = place === 'sidebar' && this.wantPanel(ctx.style) && this.mode === 'own' ? this.stream!.examples : []
@@ -522,20 +519,19 @@ export class LinesView {
       styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex lb-xside' : '') + (this.exBlock() === 'column' ? ' lb-xcols' : '')
     if (this.ex && this.exBlock() === 'column') this.root.style.setProperty('--lb-xshare', String(this.ex.share))
     else this.root.style.removeProperty('--lb-xshare')
-    if (place && this.exH !== undefined) this.root.style.setProperty('--lb-xbh', `${this.exH}px`)
-    else this.root.style.removeProperty('--lb-xbh')
     if (panel && ctx.style.examplesSidebar !== undefined) this.root.style.setProperty('--lb-exs-w', `${ctx.style.examplesSidebar}px`)
     else this.root.style.removeProperty('--lb-exs-w')
     if (this.opts.theme && this.opts.theme !== 'system') this.root.setAttribute('data-theme', this.opts.theme)
     else this.root.removeAttribute('data-theme')
     this.responsesChanged()
     if (this.mode === 'own') this.panelColumn()
+    this.estimateBlocks()
     this.full = true
     this.marksV++
     this.redraw(true)
   }
 
-  /** the response the view's own panel shows: the lines' chosen one (a switch), else the reader's pick in the panel */
+  /** the response the view's own sidebar shows: the lines' chosen one (a switch), else the one last chosen there */
   private panelResponse(): string | undefined {
     const r = this.responses()
     return r && !r.list ? r.selected : this.exResponse
@@ -573,23 +569,17 @@ export class LinesView {
         min: EX_SIDEBAR.min,
         // the lines keep 320 px at least
         max: () => clampTo(this.root.clientWidth - 320, EX_SIDEBAR.min, EX_SIDEBAR.max),
-        apply: (w) => {
-          this.root.style.setProperty('--lb-exs-w', `${w}px`)
-          fitSwitches(col)
-        },
+        apply: (w) => this.root.style.setProperty('--lb-exs-w', `${w}px`),
         commit: (w) => {
           if (w === undefined) this.root.style.removeProperty('--lb-exs-w')
           this.keepStyle({ examplesSidebar: w })
-          fitSwitches(col)
         },
       })
     }
-    const r = this.responses()
     const rz = this.exCol.querySelector<HTMLElement>(':scope > .lb-exs-rz')
     rz?.setAttribute('aria-valuenow', String(this.style.examplesSidebar ?? EX_SIDEBAR.dflt))
-    this.exSc!.el.innerHTML = this.ex!.sidebarHtml(this.panelResponse(), !r || r.list, !!this.opts.showUnchanged, this.uid)
+    this.exSc!.el.innerHTML = this.ex!.sidebarHtml(this.panelResponse(), !!this.opts.showUnchanged, this.uid)
     this.exSc!.changed()
-    fitSwitches(this.exSc!.el)
   }
 
   /** draw again: now (a reader's action, a style change) or in the next frame */
@@ -639,6 +629,7 @@ export class LinesView {
       newOpen = old.newOpen
     }
     this.unlisten?.()
+    this.exPx.clear()
     this.stream = st
     const p = new Projection(st.store, {
       view: this.opts.view,
@@ -795,6 +786,7 @@ export class LinesView {
     const r = this.responses()
     const sig = r ? `${r.list}|${r.selected ?? ''}|${r.responses.map((x) => x.status).join(',')}` : ''
     if (sig === this.respSig) return false
+    if (r && !r.list && r.selected !== undefined) this.exResponse = r.selected
     this.respSig = sig
     for (const cb of [...this.respListeners]) cb(r)
     return true
@@ -854,16 +846,147 @@ export class LinesView {
     if (c && c.p === p && c.pv === p.version && c.sv === p.s.version && c.mv === this.marksV && c.view === view) return c.rows
     const split = view === 'side-by-side'
     const version = ++this.rowsV
-    const rows: PreviewRows = {
-      version,
-      count: p.count,
-      split,
-      top: (r) => this.chromeTop + p.sums[Math.max(0, Math.min(r, p.count))]!,
-      at: (y) => Math.max(0, Math.min(p.count - 1, p.lineAt(y - this.chromeTop))),
-      line: (r: number, out: PreviewLine, tokens: boolean) => p.previewLine(r, out, tokens),
-    }
+    const blocks = this.blockRows()
+    const rows: PreviewRows = blocks
+      ? this.withBlocks(p, version, split, blocks)
+      : {
+          version,
+          count: p.count,
+          split,
+          top: (r) => this.chromeTop + p.sums[Math.max(0, Math.min(r, p.count))]!,
+          at: (y) => Math.max(0, Math.min(p.count - 1, p.lineAt(y - this.chromeTop))),
+          line: (r: number, out: PreviewLine, tokens: boolean) => p.previewLine(r, out, tokens),
+        }
     this.rowsOf = { p, pv: p.version, sv: p.s.version, mv: this.marksV, view, rows }
     return rows
+  }
+
+  /**
+   * The example blocks in the lines (examples 'block' after a section, an Example tab's panel), for the preview: the
+   * visible position of the line that holds each and the rows it shows; undefined when there are none
+   */
+  private blockRows(only?: (k: number) => boolean): Map<number, MiniRow[]> | undefined {
+    const ex = this.ex
+    const row = this.exPlace === 'tab' || this.exBlock() === 'row'
+    if (!ex || !row || !this.proj) return undefined
+    const body = this.opts.view === 'side-by-side' ? 'sbs' : 'inline'
+    const out = new Map<number, MiniRow[]>()
+    for (const g of this.exGroups()) {
+      const p = this.proj
+      // a tab's panel while its part is open (as exExtra draws it)
+      if (this.exPlace === 'tab' && (!g.replaced || (p.expandable(g.anchor) && !p.openOf(g.anchor)))) continue
+      const k = this.exPlace === 'tab' ? g.a : g.b
+      if (only && !only(k)) continue
+      out.set(k, ex.blockRows(g.s, body, !!this.opts.showUnchanged, this.exPlace !== 'tab'))
+    }
+    return out.size ? out : undefined
+  }
+
+  /**
+   * The lines that hold an example block and are not measured yet: their height estimated with the block's rows (its
+   * code's rows and its title rows), so the scrollbar, the preview, previous / next and a reveal are close before the
+   * block is drawn (and measured)
+   */
+  private estimateBlocks() {
+    const p = this.proj
+    const blocks = p && this.blockRows((k) => !p.hgt[p.visible[k]!])
+    if (!p || !blocks) return
+    let first = Infinity
+    for (const [k, rs] of blocks) {
+      const item = p.visible[k]!
+      if (p.hgt[item]) continue
+      const heads = rs.findIndex((r) => r.depth > 0 || r.key > 0)
+      p.setHeight(item, EST + BLOCK_EST.chrome + Math.max(1, heads) * BLOCK_EST.head + Math.max(0, rs.length - heads) * BLOCK_EST.row)
+      first = Math.min(first, k)
+    }
+    if (first !== Infinity) p.resumFrom(first)
+  }
+
+  /**
+   * The preview's rows with the example blocks drawn in them: a line that holds a block is its own row, then a row per
+   * row of the block (as code rows), the line's height shared between them as drawn (its own part, then the block's:
+   * measured, else estimated at the block's share)
+   */
+  private withBlocks(p: Projection, version: number, split: boolean, blocks: Map<number, MiniRow[]>): PreviewRows {
+    const n = p.count
+    let extra = 0
+    for (const rs of blocks.values()) extra += rs.length
+    const count = n + extra
+    // the first row of each line, and each row's line and its row in the block (0: the line itself)
+    const first = new Int32Array(n + 1)
+    const lineOf = new Int32Array(count)
+    const subOf = new Int32Array(count)
+    let r = 0
+    for (let k = 0; k < n; k++) {
+      first[k] = r
+      lineOf[r] = k
+      subOf[r++] = 0
+      const rs = blocks.get(k)
+      if (rs)
+        for (let j = 1; j <= rs.length; j++) {
+          lineOf[r] = k
+          subOf[r++] = j
+        }
+    }
+    first[n] = count
+    const docs = this.opts.view === 'docs'
+    const base = () => this.chromeTop
+    // a line's own px (the rest is its block's) and the px of one of its block's rows
+    const split2 = (k: number, m: number): [own: number, step: number] => {
+      const h = p.sums[k + 1]! - p.sums[k]!
+      const bx = Math.min(h, this.exPx.get(p.visible[k]!) ?? h - Math.min(h, EST))
+      return [h - bx, m ? bx / m : 0]
+    }
+    const top = (q: number): number => {
+      if (q >= count) return base() + p.sums[n]!
+      const i = Math.max(0, q)
+      const k = lineOf[i]!
+      const sub = subOf[i]!
+      if (!sub) return base() + p.sums[k]!
+      const [own, step] = split2(k, blocks.get(k)!.length)
+      return base() + p.sums[k]! + own + (sub - 1) * step
+    }
+    return {
+      version,
+      count,
+      split,
+      top,
+      at: (y) => {
+        const k = Math.max(0, Math.min(n - 1, p.lineAt(y - base())))
+        const rs = blocks.get(k)
+        if (!rs) return first[k]!
+        const [own, step] = split2(k, rs.length)
+        const d = y - base() - p.sums[k]! - own
+        if (d < 0 || !step) return first[k]!
+        return first[k]! + Math.min(rs.length, 1 + Math.floor(d / step))
+      },
+      line: (q: number, out: PreviewLine, tokens: boolean) => {
+        const k = lineOf[q]!
+        const sub = subOf[q]!
+        if (!sub) {
+          p.previewLine(k, out, tokens)
+          return
+        }
+        resetLine(out)
+        const m = blocks.get(k)![sub - 1]!
+        out.kind = K.line
+        out.indent = 2 + 2 * m.depth
+        const mark = docs ? undefined : m.mark
+        const bg = mark === 'add' ? BG.add : mark === 'remove' ? BG.remove : mark === 'replace' ? BG.change : BG.none
+        if (!split) out.bg0 = bg
+        else {
+          out.bg0 = m.side === 'after' ? BG.missing : bg
+          out.bg1 = m.side === 'before' ? BG.missing : bg
+        }
+        if (!tokens) return
+        const color = mark === 'add' ? C.add : mark === 'remove' ? C.remove : C.value
+        const sides = split ? (m.side === 'before' ? [0] : m.side === 'after' ? [1] : [0, 1]) : [0]
+        for (const sd of sides) {
+          if (m.key) pushToken(out, sd, 0, m.key, mark ? color : C.key)
+          pushToken(out, sd, m.key ? m.key + 1 : 0, m.text, color)
+        }
+      },
+    }
   }
 
   /** @internal bumped whenever the minimap's marks of the view may have moved */
@@ -1039,7 +1162,6 @@ export class LinesView {
     // heights measured: the markers move by as much, drawn again when the scrolling stops (the content's height)
     this.measure(fresh)
     this.measureChrome()
-    if (this.exPlace === 'block' || this.exPlace === 'tab') this.readBlocks(fresh)
   }
 
   /** the drawn block's px above its first line and below its last (measured: padding, legend, borders, labels) */
@@ -1128,9 +1250,12 @@ export class LinesView {
     if (!p) return false
     const seen = new Map<number, number>()
     for (const el of els) {
-      const k = this.keyIndex((el as HTMLElement).dataset.k!.replace(/:(sub|ex)$/, ''))
+      const key = (el as HTMLElement).dataset.k!
+      const k = this.keyIndex(key.replace(/:(sub|ex)$/, ''))
       if (k < 0) continue
-      seen.set(k, (seen.get(k) ?? 0) + boxHeight(el))
+      const h = boxHeight(el)
+      seen.set(k, (seen.get(k) ?? 0) + h)
+      if (key.endsWith(':ex')) this.exPx.set(p.visible[k]!, h)
     }
     let first = Infinity
     for (const [k, h] of seen) {
@@ -1621,116 +1746,14 @@ export class LinesView {
       const p = this.proj!
       if (!g.replaced || k !== g.a || (p.expandable(g.anchor) && !p.openOf(g.anchor))) return ''
       const id = `${this.uid}-xt${hashKey(g.s.where)}`
-      return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}${this.heightHandle()}</div></div>`
+      return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}</div></div>`
     }
     if (k !== g.b) return ''
     if (mode === 'column') {
       const h = this.exSpacer.get(g.key) ?? 0
       return `<div class="lb-xr lb-xsp" data-k="${esc(v.key)}:ex" style="height: ${h}px" aria-hidden="true"></div>`
     }
-    return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}${this.heightHandle()}</div></div>`
-  }
-
-  /** an example block's bottom edge: the handle of its height (the same for every block: page-wide) */
-  private heightHandle(): string {
-    const h = this.exH
-    return `<div class="lb-xrz" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Height of the example" aria-valuemin="${EX_HEIGHT.min}" aria-valuemax="${EX_HEIGHT.max}" aria-valuenow="${h ?? EX_HEIGHT.auto}"${h === undefined ? ' aria-valuetext="auto"' : ''} title="Drag to resize, double-click for auto height"></div>`
-  }
-
-  /**
-   * The most an example block shows (px; undefined: 'auto', its content up to EX_HEIGHT.auto). The blocks drawn are
-   * measured again; a block out of the window whose content height was read moves its line's height by as much as
-   * its code grows or shrinks, so the prefix sums (the scrollbar, previous / next, revealLine) stay right.
-   */
-  private setBlockHeight(h: number | undefined) {
-    if (h === this.exH) return
-    const was = this.exH ?? EX_HEIGHT.auto
-    this.exH = h
-    const now = h ?? EX_HEIGHT.auto
-    if (h === undefined) this.root.style.removeProperty('--lb-xbh')
-    else this.root.style.setProperty('--lb-xbh', `${h}px`)
-    const p = this.proj
-    if (!p || !this.win) return
-    for (const el of this.root.querySelectorAll<HTMLElement>('.lb-xrz')) {
-      el.setAttribute('aria-valuenow', String(now))
-      if (h === undefined) el.setAttribute('aria-valuetext', 'auto')
-      else el.removeAttribute('aria-valuetext')
-    }
-    // the lines that hold a block now: a section's last line (a block after it), its Body line (a tab's panel)
-    const holds = new Set(
-      this.exGroups()
-        .filter((g) => (this.exPlace === 'tab' ? g.replaced : this.exBlock() === 'row'))
-        .map((g) => (this.exPlace === 'tab' ? g.a : g.b)),
-    )
-    let first = Infinity
-    for (const [key, content] of this.exContent) {
-      const k = this.keyIndex(key.replace(/:ex$/, ''))
-      if (k < 0 || this.drawnEls.has(k) || !holds.has(k)) continue
-      const item = p.visible[k]!
-      const old = p.hgt[item]!
-      const d = Math.min(content, now) - Math.min(content, was)
-      if (!old || !d) continue
-      p.setHeight(item, Math.max(1, old + d))
-      first = Math.min(first, k)
-    }
-    if (first !== Infinity) p.resumFrom(first)
-    this.captureAnchor()
-    const els: Element[] = []
-    for (const list of this.drawnEls.values()) els.push(...list)
-    this.measure(els)
-    this.measureChrome()
-    this.marksV++
-    this.redraw(false)
-  }
-
-  /** the content height of the example blocks just drawn (their code's whole height, read once per draw) */
-  private readBlocks(els: readonly Element[]) {
-    for (const el of els) {
-      const k = (el as HTMLElement).dataset.k
-      if (!k?.endsWith(':ex')) continue
-      const body = el.querySelector<HTMLElement>('.lb-xb > .lb-xcode > .lb-xbody')
-      if (body && body.scrollHeight) this.exContent.set(k, body.scrollHeight)
-      const rz = el.querySelector<HTMLElement>('.lb-xrz')
-      if (rz && !rz.dataset.b) {
-        rz.dataset.b = '1'
-        bindEdgeResize(rz, {
-          edge: 'bottom',
-          size: () => Math.round(body?.getBoundingClientRect().height ?? 0) || this.exH || EX_HEIGHT.auto,
-          min: EX_HEIGHT.min,
-          max: () => EX_HEIGHT.max,
-          // drawn in the frame of the drag (the line at the top kept in place)
-          apply: (px) => {
-            this.setBlockHeight(px)
-            this.redraw(true)
-          },
-          commit: (px) => {
-            if (px === undefined) {
-              this.setBlockHeight(undefined)
-              this.redraw(true)
-            }
-            this.keepStyle({ examplesHeight: px })
-          },
-        })
-      }
-    }
-  }
-
-  /** a wheel over an example block's code: a gesture that starts where the code can scroll scrolls it (then the next one the lines) */
-  private onExWheel = (e: WheelEvent) => {
-    if (e.ctrlKey || e.defaultPrevented) return
-    const body = (e.target as Element).closest?.('.lb-xb .lb-xbody') as HTMLElement | null
-    if (!body) return
-    const dy = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? Math.max(40, body.clientHeight - 40) : 1)
-    const w = this.exWheel
-    if (e.timeStamp - w.at > 160 || w.el !== body) {
-      w.el = body
-      w.inner = dy !== 0 && (dy < 0 ? body.scrollTop > 0.5 : body.scrollTop < body.scrollHeight - body.clientHeight - 0.5)
-    }
-    w.at = e.timeStamp
-    if (!w.inner || !dy) return
-    // the lines' scroller leaves an event its page took
-    e.preventDefault()
-    body.scrollTop += dy
+    return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}</div></div>`
   }
 
   /**
@@ -1790,7 +1813,6 @@ export class LinesView {
         const focus = c.el.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : undefined
         c.el.innerHTML = html
         c.html = html
-        fitSwitches(c.el)
         if (focus) c.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true })
       }
       c.div.setAttribute('aria-valuenow', String(Math.round(ex.share * 100)))
@@ -1858,8 +1880,6 @@ export class LinesView {
     this.measureChrome()
     this.marksV++
     this.redraw(true)
-    // the columns' pickers fit their new width
-    if (this.exLayer) for (const c of this.exCols.values()) fitSwitches(c.el)
   }
 
   /** the reader moved the column's divider: the share kept page-wide (and as this view's option, when it has one) */
@@ -1935,7 +1955,8 @@ export class LinesView {
       return true
     } else return false
     const id = el.id
-    const sel = id ? `#${CSS.escape(id)}` : act === 'ex-pick' ? `[data-act="ex-pick"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"]` : ''
+    // a named example picked: the focus back on its dropdown
+    const sel = id ? `#${CSS.escape(id)}` : act === 'ex-pick' ? `.lb-xpick[data-key="${CSS.escape(key)}"] > [data-act="pop"]` : ''
     this.render()
     if (this.exItems && this.mode === 'own') this.panelColumn()
     if (sel) refocus(sel)
@@ -1953,20 +1974,11 @@ export class LinesView {
       this.commitShare()
       return
     }
-    // a named example's picker: its shown segments and "+N more" (a segment is chosen as it is reached; ↓ opens the list)
-    if (t.closest?.('.lb-xpick')) {
-      if (t.classList.contains('lb-swmore') && e.key === 'ArrowDown') {
-        e.preventDefault()
-        e.stopPropagation()
-        this.pop.toggle(t)
-        return
-      }
-      const to = segKey(e, t)
-      if (!to) return
+    // a named examples' dropdown: ↓ opens its list too (Enter and Space: as every control)
+    if (e.key === 'ArrowDown' && t.dataset?.act === 'pop' && t.closest('.lb-xpick')) {
       e.preventDefault()
       e.stopPropagation()
-      to.focus({ preventScroll: true })
-      if (to.getAttribute('role') === 'tab') this.act(to)
+      this.pop.toggle(t)
       return
     }
     const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
@@ -2052,22 +2064,6 @@ export class LinesView {
   }
 
   private act(el: HTMLElement) {
-    if (el.dataset.act === 'copy-ex') {
-      const p = this.exItems?.[Number(el.dataset.i)]?.parts[Number(el.dataset.p)]
-      if (!p) return
-      const done = () => {
-        el.textContent = 'Copied'
-        setTimeout(() => {
-          el.textContent = 'Copy'
-        }, 1200)
-      }
-      try {
-        void navigator.clipboard.writeText(p.pretty ?? p.value).then(done, () => undefined)
-      } catch {
-        /* no clipboard */
-      }
-      return
-    }
     const act = el.dataset.act
     const key = el.dataset.key ?? ''
     const p = this.proj
@@ -2075,7 +2071,7 @@ export class LinesView {
       this.pickFormat(el)
       return
     }
-    if (act?.startsWith('ex-') && act !== 'ex-resp' && this.exAct(el, act, key)) return
+    if (act?.startsWith('ex-') && this.exAct(el, act, key)) return
     if (act === 'pop') {
       this.pop.toggle(el)
       return
@@ -2101,18 +2097,6 @@ export class LinesView {
         return
       }
       this.opts.onCycle?.(rowId, key)
-      return
-    }
-    if (act === 'ex-resp') {
-      // a response picked in the panel: a switch shows it in the lines (the panel follows); listed, the panel shows it
-      const status = el.dataset.status ?? ''
-      const r = this.responses()
-      if (r && !r.list) this.pickResponse(status)
-      else {
-        this.exResponse = status
-        this.panelColumn()
-      }
-      this.root.querySelector<HTMLElement>(`[data-act="ex-resp"][data-status="${CSS.escape(status)}"]`)?.focus({ preventScroll: true })
       return
     }
     if (act === 'more') {

@@ -212,7 +212,7 @@ describe('a custom shell on a controller', () => {
     expect(ctl.state().change!.position).toBe(0)
   })
 
-  it('the examples follow the response the lines show, and a response picked there is picked in the lines', async () => {
+  it('the examples follow the response the lines show (no selector of their own), and the controller picks too', async () => {
     const ctl = createController(await sessionOf(false), { entry: 'GET /pets' })
     cleanups.push(() => ctl.destroy())
     const s = shell(ctl, { examples: true })
@@ -220,19 +220,14 @@ describe('a custom shell on a controller', () => {
     await until(() => !!ctl.state().responses && !!s.exEl.querySelector('.lb-ex-i'))
     expect(ctl.state().responses).toMatchObject({ list: false, selected: '200' })
     expect(s.examples.response).toBe('200')
-    // the lines show one response at a time: the block has no selector of its own
+    // the block has no selector of its own: the examples of one response, titled by it
     expect(s.exEl.querySelector('[data-act="ex-resp"]')).toBeNull()
+    expect([...s.exEl.querySelectorAll('.lb-xs-t')].map((t) => t.textContent)).toEqual(['200 OK'])
     // the lines' switch: 404
     click(s.linesEl.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
     await frames()
     expect(ctl.state().responses!.selected).toBe('404')
     expect(s.examples.response).toBe('404')
-    // a selector shown anyway (a host's choice): 200 again, picked in the lines
-    s.examples.setPicker(true)
-    click(s.exEl.querySelector('[data-act="ex-resp"][data-status="200"]')!)
-    await frames()
-    expect(s.lines.lines!.responses()!.selected).toBe('200')
-    expect(ctl.state().responses!.selected).toBe('200')
     // the controller picks too
     expect(ctl.pickResponse('404')).toBe(true)
     await frames()

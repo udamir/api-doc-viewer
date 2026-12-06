@@ -481,39 +481,6 @@
 .lb-ex-none{margin:0;color:var(--faint)}
 .lb-ex-i{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--lb-ex-border)}
 .lb-ex-i:first-of-type{border-top:0;padding-top:0}
-.lb-ex-w{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:600}
-.lb-ex-sec{display:flex;flex-direction:column;gap:10px}
-.lb-ex-sec+.lb-ex-sec{padding-top:18px;border-top:1px solid var(--lb-ex-border)}
-.lb-ex-sh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-height:22px}
-.lb-ex-sn{font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.lb-ex-rs{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto}
-.lb-ex-rb{font:12px/1.2 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid transparent;background:var(--lb-btn-bg);color:var(--muted);cursor:pointer}
-.lb-ex-rb:hover{color:var(--text);background:var(--lb-btn-hover-bg)}
-.lb-ex-rb:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.lb-ex-rb.lb-on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
-.lb-ex-t{display:flex;align-items:center;gap:8px;color:var(--muted)}
-.lb-ex-g{font-weight:400;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--sunken);color:var(--muted)}
-.lb-ex-d{margin:0;color:var(--muted)}
-.lb-ex-p{position:relative;display:flex;flex-direction:column;gap:4px}
-.lb-ex-l{font-size:12px;color:var(--muted)}
-/* a part's head: its label, then Copy at the right */
-.lb-ex-ph{display:flex;align-items:center;gap:4px;min-height:20px}
-.lb-ex-ph>.lb-ex-l{margin-right:auto}
-.lb-ex-ph>button:first-child{margin-left:auto}
-.lb-ex-cp{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid transparent;background:var(--lb-btn-bg);color:var(--muted);cursor:pointer}
-.lb-ex-cp:hover{color:var(--text);background:var(--lb-btn-hover-bg)}
-.lb-ex-cp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.lb-ex-st{font-size:11px;padding:1px 7px;border-radius:999px}
-.lb-ex-st-added{background:var(--add-bg);color:var(--add-fg)}
-.lb-ex-st-removed{background:var(--rem-bg);color:var(--rem-fg)}
-.lb-ex-st-changed{background:var(--chg-bg);color:var(--text)}
-.lb-ex-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
-.lb-ex-side{display:flex;flex-direction:column;gap:4px;min-width:0}
-.lb-ex-sl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
-.lb-ex-added .lb-ex-v,.lb-ex-side[data-side="after"] .lb-ex-v{background:var(--add-bg)}
-.lb-ex-removed .lb-ex-v,.lb-ex-side[data-side="before"] .lb-ex-v{background:var(--rem-bg)}
-.lb-ex-removed .lb-ex-v{text-decoration:line-through;text-decoration-color:var(--rem-fg)}
-.lb-ex-v{margin:0;padding:10px 12px;border-radius:8px;background:var(--lb-code-bg);border:1px solid var(--lb-ex-border);overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
 /* a bar folds its content: the whole bar is the toggle */
 .lb-sec.lb-tg{cursor:pointer;user-select:none}
 .lb-sec.lb-tg:hover{background:var(--sunken)}
@@ -554,6 +521,8 @@
 .lb-mm-zl{flex:1 1 auto;min-width:0;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-sc-auto{flex:none;height:auto}
 .lb-sc-static>.lb-mm,.lb-sc-list>.lb-mm{width:8px}
+/* a sidebar's scrollbar has no track (no line along its edge on hover): its thumb only */
+.lb-sc-hover>.lb-mm-standard,.lb-sc-hover>.lb-mm-standard:hover,.lb-sc-hover>.lb-mm-standard.lb-mm-drag{background:transparent}
 /* a sidebar's scrollbar (navigation, examples): shown only while the pointer is over the sidebar, or the bar is dragged or focused by keyboard */
 .lb-sc-hover>.lb-mm-standard .lb-mm-th{opacity:0;transition:opacity .15s,left .12s,right .12s,background-color .12s}
 .lb-sc-hover:hover>.lb-mm-standard .lb-mm-th,.lb-sc-hover>.lb-mm-standard.lb-mm-drag .lb-mm-th,.lb-sc-hover>.lb-mm-standard:focus-visible .lb-mm-th{opacity:1}
@@ -625,19 +594,12 @@
 .lb-xh{margin-bottom:6px;color:var(--muted)}
 .lb-xh>.lb-xs-t{color:var(--text)}
 .lb-xnone{padding:2px var(--lb-xin) 0;color:var(--faint);font:12px system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xs-h>.lb-swseg{flex:0 1 auto;min-width:0;overflow:hidden}
-/* a picker on a title line: the title keeps its width, the chosen name ellipsizes, "+N more" always shows */
-.lb-xs-t:has(+.lb-xpick){flex:none;max-width:45%}
-.lb-xpick>.lb-swmore{flex:none}
-.lb-xpick>.lb-swi{flex-shrink:0}
-.lb-xpick>.lb-swmore.lb-swdrop{flex:0 1 auto;min-width:0}
-.lb-xpick>.lb-swmore.lb-swdrop .lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.lb-xpick>.lb-swmore.lb-swdrop::after{content:"▾";margin-left:-2px;font-size:10px}
-/* the named examples' picker: the lines' segmented switch (lb-tk-sw lb-swseg), "+N more" fitted by the view */
-.lb-xpick .lb-swi .lb-label{max-width:18em}
-.lb-xpick .lb-swi .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
-.lb-xpick .lb-swi:hover{color:var(--text)}
-.lb-xpick .lb-swi:focus-visible,.lb-xpick .lb-swmore:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+/* the named examples' dropdown (the lines' dropdown switch, lb-tk-sw lb-swdd): the name shown ellipsizes */
+.lb-xpick{flex:0 1 auto;min-width:0;max-width:100%}
+.lb-xpick>.lb-swdd-b{max-width:100%;box-sizing:border-box;min-width:0}
+.lb-xpick>.lb-swdd-b>.lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lb-xpick>.lb-swdd-b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xpick .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
 .lb-xmk{display:inline-flex;align-items:center;gap:4px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
 .lb-xmk .lb-xdot{margin-left:0}
 /* JSON | YAML: small and quiet, the header's last control */
@@ -652,10 +614,11 @@
 .lb-xdotw .lb-xdot{margin-left:0}
 .lb-xw{font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .lb-xw-add{color:var(--add-fg)}.lb-xw-rem{color:var(--rem-fg)}
+/* made from the schema: a badge */
+.lb-xw.lb-xgen{flex:none;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);font-size:11px;line-height:18px}
 .lb-xgap{flex:1}
 /* the code and its hover / focus Copy in the top-right corner */
 .lb-xcode{position:relative}
-.lb-xbody{max-height:70vh;overflow:auto}
 .lb-xcp{all:unset;box-sizing:border-box;position:absolute;top:6px;right:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent);cursor:pointer;opacity:0;transition:opacity .12s}
 .lb-xcode:hover>.lb-xcp,.lb-xcode:focus-within>.lb-xcp,.lb-xcp:focus-visible,.lb-xcp[data-done]{opacity:1}
 .lb-xcp:hover{color:var(--text)}
@@ -669,15 +632,6 @@
 .lb-xr{display:grid;grid-template-columns:22px minmax(0,1fr)}
 .lb-docs .lb-xr{grid-template-columns:0 minmax(0,1fr)}
 .lb-xb{position:relative;grid-column:2/-1;min-width:0;margin:10px 10px 16px;padding:12px 0 10px;border-radius:var(--lb-band-radius);background:var(--ex-block-bg);color:var(--text);cursor:auto}
-/* a block's code: as tall as its content up to --lb-xbh (the reader's height, page-wide; 'auto': 480px), then it
-   scrolls inside the block with a thin scrollbar shown on hover; its bottom edge's handle sets the height */
-.lb-xb>.lb-xcode>.lb-xbody{box-sizing:border-box;max-height:var(--lb-xbh,480px);scrollbar-width:thin;scrollbar-color:transparent transparent}
-.lb-xb>.lb-xcode>.lb-xbody:hover{scrollbar-color:color-mix(in srgb,var(--text) 28%,transparent) transparent}
-.lb-xrz{position:absolute;left:0;right:0;bottom:0;height:10px;cursor:ns-resize;touch-action:none;outline:none;z-index:3}
-.lb-xrz::after{content:"";position:absolute;left:50%;top:4px;width:36px;height:2px;margin-left:-18px;border-radius:1px;background:color-mix(in srgb,var(--text) 14%,transparent);transition:background-color .12s}
-.lb-xrz:hover::after,.lb-xrz.lb-drag::after{background:var(--accent)}
-.lb-xrz:focus-visible::after{background:var(--accent);height:3px}
-.lb-xrz:focus-visible{box-shadow:inset 0 -2px 0 color-mix(in srgb,var(--accent) 40%,transparent)}
 .lb-resizing-y,.lb-resizing-y *{cursor:ns-resize!important;user-select:none!important}
 .lb-resizing-x,.lb-resizing-x *{cursor:col-resize!important;user-select:none!important}
 .lb-xb.lb-xtp{margin:4px 10px 14px;padding-top:6px}
@@ -718,16 +672,14 @@
 .lb-xs-none{color:var(--faint);font-size:12px}
 .lb-xs-i{display:flex;flex-direction:column;gap:8px}
 .lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px;min-width:0}
-/* the title line: title · named examples · JSON | YAML · Before | After | Diff; the names take the room left (their
-   segments give way first: "+N more", then a dropdown of the chosen one); a sidebar too narrow for the controls puts
-   them on a line of their own, at its end */
-.lb-xs-h>.lb-xpick{flex:1 1 0;min-width:7em}
-.lb-xs-ctl{display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex:none}
+/* the control row: the named examples' dropdown on the left, Before | After | Diff on the right */
+.lb-xs-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.lb-xs-c>.lb-xseg{margin-left:auto}
+.lb-xc{padding:0 12px 0 var(--lb-xin);margin-bottom:6px}
 .lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a title that leads to its line (a button): the title's font, not the shell's button font (.av-root button) */
 .lb-xs-h>button.lb-xs-t{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xs-i .lb-xbody{border-radius:var(--lb-band-radius);max-height:60vh;background:var(--ex-block-bg);padding:8px 0}
-.lb-xs-rs{display:flex;flex-wrap:wrap;gap:4px}
+.lb-xs-i .lb-xbody{border-radius:var(--lb-band-radius);background:var(--ex-block-bg);padding:8px 0}
 .lb-xseg{display:inline-flex;gap:1px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent);flex:none}
 .lb-xsg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;font:11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .lb-xsg:hover{color:var(--text)}
@@ -739,6 +691,12 @@
 .lb-exs-rz{position:absolute;z-index:6;top:0;bottom:0;left:-9px;width:8px;cursor:col-resize;touch-action:none;outline:none}
 .lb-exs-rz::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background-color .12s}
 .lb-exs-rz:hover::after,.lb-exs-rz:focus-visible::after,.lb-exs-rz.lb-drag::after{background:var(--accent)}
-.lb-xcol .lb-xbody{max-height:none;overflow:visible}
 .lb-ex>.lb-xs{padding:2px 4px 12px}
+/* a sidebar (the viewer's, the view's own): the examples fill its height, the last one's code down to its bottom */
+.av-expane .lb-ex>.lb-xs{flex:1 0 auto;padding-bottom:0}
+.lb-exs .lb-ly{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
+.lb-exs .lb-xs{flex:1 0 auto;padding-bottom:0}
+.av-expane .lb-xs-i:last-child,.lb-exs .lb-xs-i:last-child{flex:1 0 auto}
+.av-expane .lb-xs-i:last-child .lb-xcode,.lb-exs .lb-xs-i:last-child .lb-xcode,.av-expane .lb-xs-i:last-child>[role=tabpanel],.lb-exs .lb-xs-i:last-child>[role=tabpanel]{flex:1 0 auto;display:flex;flex-direction:column}
+.av-expane .lb-xs-i:last-child .lb-xbody,.lb-exs .lb-xs-i:last-child .lb-xbody{flex:1 0 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}

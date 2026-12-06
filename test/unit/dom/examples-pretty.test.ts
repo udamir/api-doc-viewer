@@ -117,14 +117,22 @@ describe('the examples block (createExamples)', () => {
     [...b.root.querySelectorAll<HTMLElement>('.lb-xs-h')].map((h) => {
       const c = h.cloneNode(true) as HTMLElement
       c.querySelector('.lb-xfmt')?.remove()
-      // the named examples' picker is on the title line: read apart (`segs`)
-      c.querySelector('.lb-xpick')?.remove()
       return c.textContent!.trim()
     })
-  /** the picker's segments: name, a dot (·) when changed, * the one shown */
+  /** an item's control row: its dropdown's name shown and Before | After | Diff */
+  const ctls = (b: { root: HTMLElement }) =>
+    [...b.root.querySelectorAll<HTMLElement>('.lb-xs-i')].map((i) => {
+      const c = i.querySelector<HTMLElement>(':scope > .lb-xs-c')?.cloneNode(true) as HTMLElement | undefined
+      c?.querySelector('.lb-swpop')?.remove()
+      return c?.textContent!.trim() ?? ''
+    })
+  /** the dropdown's options: name, a dot (·) when changed, * the one shown */
   const segs = (b: { root: HTMLElement }) =>
-    [...b.root.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')].map(
-      (x) => x.textContent! + (x.querySelector('.lb-xdot') ? '·' : '') + (x.getAttribute('aria-selected') === 'true' ? '*' : ''),
+    [...b.root.querySelectorAll<HTMLElement>('.lb-xpick .lb-swo')].map(
+      (x) =>
+        x.querySelector('.lb-label')!.textContent! +
+        (x.querySelector('.lb-xdot') ? '·' : '') +
+        (x.getAttribute('aria-selected') === 'true' ? '*' : ''),
     )
   const until = async (ok: () => boolean) => {
     for (let i = 0; i < 50 && !ok(); i++) await new Promise((r) => setTimeout(r, 10))
@@ -186,11 +194,13 @@ describe('the examples block (createExamples)', () => {
     expect(copies).toEqual(['after'])
     // the unchanged response: no control
     expect(block.root.querySelectorAll('.lb-xs-i')[1]!.querySelector('.lb-xseg')).toBeNull()
-    expect(heads(block)).toEqual(['Request · cardBeforeAfterDiff', '200 OK'])
+    // the title rows; every response's examples (a block of its own: no lines to follow); the control row of the changed one
+    expect(heads(block)).toEqual(['Request · card', '200 OK', '404 Not foundremoved', '201 Createdadded'])
+    expect(ctls(block)).toEqual(['BeforeAfterDiff', '', '', ''])
     block.destroy()
   })
 
-  it('a comparison: several named examples of a place are one item with a picker; added / removed say so, a rename reads old → new', () => {
+  it('a comparison: several named examples of a place are one item with a dropdown; added / removed say so, a rename reads old → new', () => {
     const el = document.createElement('div')
     document.body.append(el)
     const block = createExamples(el, {
@@ -208,11 +218,12 @@ describe('the examples block (createExamples)', () => {
     // the first that changed is shown: the removed one, its word in the title row, no Before | After | Diff
     expect(heads(block)).toEqual(['Requestremoved'])
     expect(block.root.querySelector('.lb-xseg')).toBeNull()
-    // the picker on the title line, no row of its own
-    expect(block.root.querySelector('.lb-xs-h > .lb-xpick')).toBeTruthy()
+    // the dropdown on the control row under the title: the one shown, "4 more", 2 of them changed; its list dots them
+    expect(block.root.querySelector('.lb-xs-c > .lb-xpick')).toBeTruthy()
+    expect(ctls(block)).toEqual(['gone4 more2'])
     expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·*', 'new·', 'newer·'])
-    // a segment picked: that example shown
-    block.root.querySelector<HTMLElement>('.lb-xpick > .lb-swi[data-i="3"]')!.click()
+    // an option picked: that example shown
+    block.root.querySelector<HTMLElement>('.lb-xpick .lb-swo[data-i="3"]')!.click()
     expect(heads(block)).toEqual(['Requestadded'])
     expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·', 'new·*', 'newer·'])
     block.destroy()

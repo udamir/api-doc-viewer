@@ -580,36 +580,33 @@ describe('standalone components', () => {
   })
 
   const item = (where: string, value: string): ExampleItem => ({ where, generated: false, parts: [{ label: '', value }] })
-  it('an examples block: Request and Responses, a selector of responses, diff statuses', () => {
+  it('an examples block: every response, or one (`picker` false: the one a host names); diff statuses', () => {
     const el = host()
-    const picks: string[] = []
     const b = createExamples(el, { items: [item('Request', '{"a":1}'), item('200 OK', '{"b":2}'), item('404 Not Found', '{"e":1}')] })
-    b.on('pick', (p) => picks.push(`${p.status}:${p.where}`))
     cleanups.push(() => b.destroy())
     const titles = () => [...el.querySelectorAll('.lb-ex-i .lb-xs-t')].map((x) => x.textContent)
-    // the first response's examples; the selector names every response that has some
+    // no selector of responses: every response's examples, each titled by its response
+    expect(titles()).toEqual(['Request', '200 OK', '404 Not Found'])
+    expect(el.querySelector('[data-act="ex-resp"]')).toBeNull()
+    // one response at a time: the first, else the host's (the lines' chosen one); one without examples is named
+    b.setPicker(false)
     expect(titles()).toEqual(['Request', '200 OK'])
-    const buttons = el.querySelectorAll<HTMLElement>('[data-act="ex-resp"]')
-    expect([...buttons].map((x) => `${x.textContent}:${x.getAttribute('aria-selected')}`)).toEqual(['200:true', '404:false'])
-    buttons[1]!.click()
+    b.setResponse('404')
     expect(titles()).toEqual(['Request', '404 Not Found'])
-    expect(picks).toEqual(['404:404 Not Found'])
     expect(b.response).toBe('404')
-    // a host's response (the lines' chosen one); one without examples is named, none shown
-    b.setResponse('200')
-    expect(el.querySelector('[data-act="ex-resp"][aria-selected="true"]')!.textContent).toBe('200')
     b.setResponse('500')
     expect(el.querySelector('.lb-ex-none')!.textContent).toBe('500: no examples.')
-    expect(el.querySelector('[data-act="ex-resp"][aria-selected="true"]')).toBeNull()
     expect(el.querySelectorAll('.lb-ex-i').length).toBe(1)
     b.setResponse(undefined)
     b.setItems({ before: [item('Request', '{"a":1}'), item('404', '{}')], after: [item('Request', '{"a":2}'), item('201', '{}')] })
     const st = () =>
       [...el.querySelectorAll('.lb-ex-i')].map((x) => [...x.classList].find((c) => /^lb-ex-(changed|added|removed|unchanged)$/.test(c)))
-    // in the order of the pairs: the removed 404, then the added 201 behind the selector
+    // in the order of the pairs: the removed 404 first
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed'])
-    el.querySelectorAll<HTMLElement>('[data-act="ex-resp"]')[1]!.click()
+    b.setResponse('201')
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-added'])
+    b.setPicker(true)
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
     // the changed example: Before | After | Diff
     expect(el.querySelectorAll('.lb-ex-changed .lb-xseg [role="tab"]').length).toBe(3)
   })

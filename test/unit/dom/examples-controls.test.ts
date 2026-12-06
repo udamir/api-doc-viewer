@@ -1,13 +1,14 @@
 // The examples' controls out of the lines: JSON | YAML (the toggle, Copy, the style's exampleFormat and its
-// precedence), the named examples' picker (segments, "+N more" fitting, its list, the keyboard) and the sizes (the
-// column's share, a block's height, the sidebar's width: handles, keys, the style, the prefix sums).
+// precedence), the named examples' dropdown (its list, the keyboard), the lines' switch fitting and the sizes (the
+// column's share, the sidebar's width: handles, keys, the style), a block in the document (the prefix sums, the preview).
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createExamples } from '../../../src/dom/examples'
 import { copyText, docsView, formatsOf } from '../../../src/lines/example-view'
 import type { ExampleItem } from '../../../src/lines/examples'
-import { fitSegments, segKey } from '../../../src/lines/seg-fit'
+import { fitSegments } from '../../../src/lines/seg-fit'
 import type { Projection } from '../../../src/lines/store/projection'
-import { EX_HEIGHT, readStyle, writeStyle } from '../../../src/lines/style'
+import { previewLine } from '../../../src/lines/preview'
+import { readStyle, writeStyle } from '../../../src/lines/style'
 import { LinesView, type LinesViewOptions } from '../../../src/lines/view'
 import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
 import { createSession } from '../../../src/session/session'
@@ -147,82 +148,56 @@ describe('JSON | YAML', () => {
   })
 })
 
-describe('the named examples picker', () => {
+describe('the named examples dropdown', () => {
   const many = (n: number) => Array.from({ length: n }, (_, i) => item('Request', { i }, `a-rather-long-example-name-${i}`))
+  const btn = (root: HTMLElement) => root.querySelector<HTMLElement>('.lb-xpick > .lb-swdd-b')!
+  const layer = () => document.getElementById('lb-layer')!
+  const opts = () => [...layer().querySelectorAll<HTMLElement>('.lb-swo:not([hidden])')]
 
-  it('one item per place with a segment per name, the one shown selected (roving tabindex)', () => {
+  it('one item per place, a dropdown on its control row naming the one shown; its list names them all', () => {
     const b = mount({ items: many(6) })
     expect(b.root.querySelectorAll('.lb-xs-i').length).toBe(1)
-    const segs = [...b.root.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')]
-    expect(segs.length).toBe(6)
-    expect(segs.map((s) => s.tabIndex)).toEqual([0, -1, -1, -1, -1, -1])
+    // the title row says the place; the dropdown is on the row under it
+    expect(b.root.querySelector('.lb-xs-h')!.textContent).toBe('Request')
+    expect(b.root.querySelector('.lb-xs-c > .lb-xpick')).toBeTruthy()
+    expect(b.root.querySelector('.lb-swseg')).toBeNull()
+    expect(btn(b.root).querySelector('.lb-label')!.textContent).toBe('a-rather-long-example-name-0')
+    expect(btn(b.root).getAttribute('aria-haspopup')).toBe('listbox')
     expect(b.root.querySelectorAll('.lb-xpick .lb-swpop .lb-swo').length).toBe(6)
-    segs[2]!.click()
+    btn(b.root).click()
+    expect(opts().length).toBe(6)
+    opts()[2]!.click()
     expect(code(b.root)).toContain('"i": 2')
-    expect(b.root.querySelector('.lb-xpick > .lb-swi[aria-selected="true"]')!.textContent).toBe('a-rather-long-example-name-2')
+    expect(btn(b.root).querySelector('.lb-label')!.textContent).toBe('a-rather-long-example-name-2')
+    expect(document.activeElement).toBe(btn(b.root))
     b.destroy()
   })
 
-  it('← / → / Home / End move over the shown segments and "+N more", choosing as they go', () => {
-    const b = mount({ items: many(4) })
-    const sw = b.root.querySelector<HTMLElement>('.lb-xpick')!
-    // the last two do not fit: hidden, "+2 more" shown
-    const s = [...sw.querySelectorAll<HTMLElement>(':scope > .lb-swi')]
-    s[2]!.hidden = s[3]!.hidden = true
-    sw.querySelector<HTMLElement>('.lb-swmore')!.hidden = false
-    const more = sw.querySelector<HTMLElement>('.lb-swmore')!
-    expect(segKey(key('ArrowRight'), s[0]!)).toBe(s[1])
-    expect(segKey(key('ArrowRight'), s[1]!)).toBe(more)
-    expect(segKey(key('ArrowRight'), more)).toBe(s[0])
-    expect(segKey(key('ArrowLeft'), s[0]!)).toBe(more)
-    expect(segKey(key('Home'), more)).toBe(s[0])
-    expect(segKey(key('End'), s[0]!)).toBe(more)
-    expect(segKey(key('Enter'), s[0]!)).toBeUndefined()
-    // a key on a segment: the next one is chosen and focused
-    s[0]!.focus()
-    press(s[0]!, 'ArrowRight')
-    expect(code(b.root)).toContain('"i": 1')
-    expect(document.activeElement?.getAttribute('data-i')).toBe('1')
-    b.destroy()
-  })
-
-  it('"+N more": Enter opens its list in the layer, ↓ / ↑ move, Enter chooses; Escape closes back to the button', () => {
+  it('Enter, Space or ↓ open its list in the layer, ↓ / ↑ / End move, Enter chooses; Escape closes back to the button', () => {
     const b = mount({ items: many(5) })
-    const sw = () => b.root.querySelector<HTMLElement>('.lb-xpick')!
-    const hide = () => {
-      const s = [...sw().querySelectorAll<HTMLElement>(':scope > .lb-swi')]
-      for (const x of s.slice(2)) x.hidden = true
-      sw().querySelector<HTMLElement>('.lb-swmore')!.hidden = false
-      sw()
-        .querySelectorAll<HTMLElement>('.lb-swpop .lb-swo')
-        .forEach((o) => {
-          o.hidden = Number(o.dataset.i) < 2
-        })
-    }
-    hide()
-    const more = sw().querySelector<HTMLElement>('.lb-swmore')!
-    more.focus()
-    press(more, 'Enter')
-    const layer = document.getElementById('lb-layer')!
-    const opts = () => [...layer.querySelectorAll<HTMLElement>('.lb-swo:not([hidden])')]
-    expect(opts().map((o) => o.dataset.i)).toEqual(['2', '3', '4'])
-    expect(more.getAttribute('aria-expanded')).toBe('true')
+    btn(b.root).focus()
+    press(btn(b.root), 'Enter')
+    expect(btn(b.root).getAttribute('aria-expanded')).toBe('true')
     expect(document.activeElement).toBe(opts()[0])
     press(document.activeElement!, 'ArrowDown')
     expect(document.activeElement).toBe(opts()[1])
     press(document.activeElement!, 'ArrowUp')
     press(document.activeElement!, 'ArrowUp')
-    expect(document.activeElement).toBe(opts()[2])
+    expect(document.activeElement).toBe(opts()[4])
     press(document.activeElement!, 'Escape')
-    expect(layer.querySelector('.lb-swpop')).toBeNull()
-    expect(document.activeElement).toBe(more)
-    press(more, 'ArrowDown')
+    expect(layer().querySelector('.lb-swpop')).toBeNull()
+    expect(document.activeElement).toBe(btn(b.root))
+    press(btn(b.root), 'ArrowDown')
     press(document.activeElement!, 'End')
     press(document.activeElement!, 'Enter')
-    expect(layer.querySelector('.lb-swpop')).toBeNull()
+    expect(layer().querySelector('.lb-swpop')).toBeNull()
     expect(code(b.root)).toContain('"i": 4')
-    // the chosen one is the selected segment, focused
-    expect(document.activeElement?.getAttribute('data-i')).toBe('4')
+    // the dropdown names the one chosen, focused
+    expect(document.activeElement).toBe(btn(b.root))
+    expect(btn(b.root).textContent).toContain('a-rather-long-example-name-4')
+    press(btn(b.root), ' ')
+    expect(layer().querySelector('.lb-swpop')).toBeTruthy()
+    press(document.activeElement!, 'Escape')
     b.destroy()
   })
 
@@ -233,32 +208,36 @@ describe('the named examples picker', () => {
         after: [item('Request', { a: 2 }, 'one'), item('Request', { b: 1 }, 'two'), item('Request', { c: 1 }, 'new')],
       },
     })
-    const segs = [...b.root.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')]
-    expect(segs.map((s) => s.textContent)).toEqual(['one', 'two', 'old → new'])
-    expect(segs.map((s) => !!s.querySelector('.lb-xdot'))).toEqual([true, false, false])
+    const os = [...b.root.querySelectorAll<HTMLElement>('.lb-xpick .lb-swo')]
+    expect(os.map((s) => s.querySelector('.lb-label')!.textContent)).toEqual(['one', 'two', 'old → new'])
+    expect(os.map((s) => !!s.querySelector('.lb-xdot'))).toEqual([true, false, false])
+    // the one shown (the first that changed) has its dot on the button; the others: none changed
+    expect(btn(b.root).querySelector('.lb-label')!.textContent).toBe('one')
+    expect(btn(b.root).querySelector('.lb-xdot')).toBeTruthy()
+    expect(btn(b.root).querySelector('.lb-xmk')).toBeNull()
+    // Before | After | Diff on the right of the same row
+    expect(b.root.querySelector('.lb-xs-c > .lb-xseg')).toBeTruthy()
     b.destroy()
   })
 })
 
-describe('fitting a picker: the segments that do not fit go behind "+N more"', () => {
-  /** a header 400 px wide: a title 100 px, the picker, a JSON | YAML toggle 80 px after a gap; segments `widths` px */
+describe('fitting a switch: the segments that do not fit go behind "+N more"', () => {
+  /** a line 400 px wide: a title 100 px, the switch, a control 80 px after it; segments `widths` px */
   function header(widths: number[], on = 0, changed: number[] = []) {
     const cell = document.createElement('div')
     const title = document.createElement('span')
     const sw = document.createElement('span')
-    sw.className = 'lb-tk-sw lb-swseg lb-xpick'
+    sw.className = 'lb-tk-sw lb-swseg'
     sw.innerHTML =
       widths
         .map(
           (w, i) =>
-            `<span role="tab" class="lb-swi${i === on ? ' lb-on' : ''}" data-i="${i}" data-w="${w}"><span class="lb-label">n${i}</span>${changed.includes(i) ? '<span class="lb-xdot lb-xdot-chg"></span>' : ''}</span>`,
+            `<span role="tab" class="lb-swi${i === on ? ' lb-on' : ''}" data-i="${i}" data-w="${w}"><span class="lb-label">n${i}</span><span class="lb-mk">${changed.includes(i) ? '●' : ''}</span></span>`,
         )
         .join('') +
       `<span class="lb-swmore" data-w="70" hidden><span class="lb-label"></span><span class="lb-mk"></span></span><div class="lb-swpop" hidden>${widths.map((_, i) => `<div class="lb-swo" data-i="${i}"></div>`).join('')}</div>`
-    const gap = document.createElement('span')
-    gap.className = 'lb-xgap'
     const fmt = document.createElement('span')
-    cell.append(title, sw, gap, fmt)
+    cell.append(title, sw, fmt)
     document.body.append(cell)
     const box =
       (left: number, width: number, top = 0) =>
@@ -266,7 +245,6 @@ describe('fitting a picker: the segments that do not fit go behind "+N more"', (
         ({ left, right: left + width, width, top, bottom: top + 20, height: 20 }) as DOMRect
     cell.getBoundingClientRect = box(0, 400)
     title.getBoundingClientRect = box(0, 100)
-    gap.getBoundingClientRect = box(0, 120)
     fmt.getBoundingClientRect = box(0, 80)
     sw.getBoundingClientRect = box(0, 0)
     // the picker's width: its shown segments' and "+N more"'s
@@ -282,7 +260,7 @@ describe('fitting a picker: the segments that do not fit go behind "+N more"', (
   const more = (sw: HTMLElement) => sw.querySelector<HTMLElement>('.lb-swmore')!
 
   it('everything fits: nothing hidden', () => {
-    // room: 400 - (100 + 7) - (80 + 7) = 206; the gap stretches to nothing
+    // room: 400 - (100 + 7) - (80 + 7) = 206
     const sw = header([60, 60, 60])
     fitSegments(sw)
     expect(shown(sw)).toEqual(['0', '1', '2'])
@@ -313,9 +291,8 @@ describe('fitting a picker: the segments that do not fit go behind "+N more"', (
     expect(shown(sw)).toEqual(['0', '4'])
     expect(more(sw).hidden).toBe(false)
     expect(more(sw).querySelector('.lb-label')!.textContent).toBe('+3 more')
-    // one hidden example changed: a dot and its count
-    expect(more(sw).querySelector('.lb-mk .lb-xdot-chg')).toBeTruthy()
-    expect(more(sw).querySelector('.lb-mk')!.textContent).toBe('1')
+    // one hidden option changed: its count
+    expect(more(sw).querySelector('.lb-mk')!.textContent).toBe('● 1')
     expect([...sw.querySelectorAll<HTMLElement>('.lb-swpop .lb-swo')].filter((o) => !o.hidden).map((o) => o.dataset.i)).toEqual([
       '1',
       '2',
@@ -361,11 +338,14 @@ const settle = async () => {
 describe('sizes kept page-wide in the style', () => {
   it('the style reads and writes them within their bounds; unset is the default', () => {
     expect(readStyle().examplesColumn).toBeUndefined()
-    writeStyle({ examplesColumn: 0.9, examplesHeight: 50, examplesSidebar: 5000 })
-    expect(readStyle()).toMatchObject({ examplesColumn: 0.6, examplesHeight: 120, examplesSidebar: 720 })
-    writeStyle({ examplesHeight: undefined })
-    expect(readStyle().examplesHeight).toBeUndefined()
-    expect(JSON.parse(localStorage.getItem('avViewerStyle')!)).not.toHaveProperty('examplesHeight')
+    writeStyle({ examplesColumn: 0.9, examplesSidebar: 5000 })
+    expect(readStyle()).toMatchObject({ examplesColumn: 0.6, examplesSidebar: 720 })
+    writeStyle({ examplesSidebar: undefined })
+    expect(readStyle().examplesSidebar).toBeUndefined()
+    expect(JSON.parse(localStorage.getItem('avViewerStyle')!)).not.toHaveProperty('examplesSidebar')
+    // the block's height is no size any more: a stored one is dropped
+    localStorage.setItem('avViewerStyle', JSON.stringify({ examplesHeight: 300 }))
+    expect(readStyle()).not.toHaveProperty('examplesHeight')
     localStorage.setItem('avViewerStyle', JSON.stringify({ examplesColumn: 'wide', examplesSidebar: -3 }))
     expect(readStyle().examplesColumn).toBeUndefined()
     expect(readStyle().examplesSidebar).toBeUndefined()
@@ -430,72 +410,49 @@ describe('sizes kept page-wide in the style', () => {
     v.destroy()
   })
 
-  it("a block's height: ↓ / ↑ on its handle, a double click back to auto; the prefix sums and revealLine follow", async () => {
+  it('a block is part of the document: its whole height in the prefix sums (no height handle, no inner scroll); revealLine follows', async () => {
+    // happy-dom has no layout: the block's row is given its height
+    lineHeights.set('L3:ex', 300)
     const { h, v } = view({ view: 'side-by-side', examples: 'block' })
     await settle()
     const p = proj(v)
     const k = p.posOf(p.itemOf('L3'))
-    // the block measures one line until its height changes (happy-dom has no layout: the row's height is given)
-    expect(p.sums[k + 1]! - p.sums[k]!).toBe(2 * LINE)
-    const rz = () => h.querySelector<HTMLElement>('[data-k="L3:ex"] .lb-xrz')!
-    expect(rz().getAttribute('aria-valuetext')).toBe('auto')
-    const total = p.sums[p.count]!
-    lineHeights.set('L3:ex', 300)
-    press(rz(), 'ArrowDown')
-    expect(readStyle().examplesHeight).toBe(EX_HEIGHT.auto + 16)
-    expect(h.querySelector<HTMLElement>('.lb-root')!.style.getPropertyValue('--lb-xbh')).toBe(`${EX_HEIGHT.auto + 16}px`)
-    // the line that holds the block is measured again: everything under it moved by as much
     expect(p.sums[k + 1]! - p.sums[k]!).toBe(LINE + 300)
-    expect(p.sums[p.count]!).toBe(total + 300 - LINE)
-    await frames(2)
-    expect(rz().getAttribute('aria-valuenow')).toBe(String(EX_HEIGHT.auto + 16))
+    expect(h.querySelector('.lb-xrz')).toBeNull()
+    expect(h.querySelector<HTMLElement>('.lb-root')!.style.getPropertyValue('--lb-xbh')).toBe('')
     // a line under the block: revealed where the sums say
     expect(await v.revealLine('L8')).toBe(true)
     const at = p.posOf(p.itemOf('L8'))
     const top = (v as unknown as { lineTop(k: number): number }).lineTop(at)
-    // in the middle of the view: its top within the viewport (600 px), below the block
     expect(top).toBeGreaterThan(v.scrollTop)
     expect(top).toBeLessThan(v.scrollTop + 600)
     expect(top).toBeGreaterThan(p.sums[k + 1]!)
-    // Shift: four steps; a double click: auto
-    press(rz(), 'ArrowUp', { shift: true })
-    expect(readStyle().examplesHeight).toBe(EX_HEIGHT.auto + 16 - 64)
-    rz().dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true }))
-    expect(readStyle().examplesHeight).toBeUndefined()
-    expect(h.querySelector<HTMLElement>('.lb-root')!.style.getPropertyValue('--lb-xbh')).toBe('')
     v.destroy()
   })
 
-  it('a wheel over a block whose code can scroll scrolls the code, not the lines; at its edge the lines', async () => {
-    const { h, v } = view({ view: 'side-by-side', examples: 'block' })
+  it("the preview draws a block's rows: the line that holds it, then its rows, its height shared between them", async () => {
+    lineHeights.set('L3:ex', 300)
+    const { v } = view({ view: 'side-by-side', examples: 'block' })
     await settle()
-    const body = h.querySelector<HTMLElement>('.lb-xb .lb-xbody')!
-    Object.defineProperty(body, 'scrollHeight', { configurable: true, value: 900 })
-    Object.defineProperty(body, 'clientHeight', { configurable: true, value: 300 })
-    let st = 0
-    Object.defineProperty(body, 'scrollTop', {
-      configurable: true,
-      get: () => st,
-      set: (x: number) => {
-        st = Math.max(0, Math.min(600, x))
-      },
-    })
-    const w = (dy: number, t: number) => {
-      const e = new WheelEvent('wheel', { deltaY: dy, bubbles: true, cancelable: true })
-      Object.defineProperty(e, 'timeStamp', { value: t })
-      body.dispatchEvent(e)
-      return e
-    }
-    expect(w(100, 1000).defaultPrevented).toBe(true)
-    expect(st).toBe(100)
-    // the gesture stays with the code until it ends
-    w(1000, 1050)
-    expect(st).toBe(600)
-    // a new gesture at its bottom: the lines' (not taken here)
-    st = 600
-    const e = w(100, 2000)
-    expect(st).toBe(600)
-    expect(e.defaultPrevented).toBe(v.scrollTop > 0 || e.defaultPrevented)
+    const p = proj(v)
+    const rows = v.previewRows()!
+    const k = p.posOf(p.itemOf('L3'))
+    // the line's row, then the block's (the Examples heading, the title, the value's rows: `{`, name, status…)
+    const next = rows.at(rows.top(0) + p.sums[k + 1]!)
+    const extra = next - k - 1
+    expect(extra).toBeGreaterThan(4)
+    // the rows of the line and its block span the line's height; the next line's row starts where the line ends
+    expect(rows.top(k)).toBe(rows.top(0) + p.sums[k]!)
+    expect(rows.top(next)).toBe(rows.top(0) + p.sums[k + 1]!)
+    expect(rows.count).toBeGreaterThan(p.count + extra)
+    // a row of the block: in the block's part of the line, drawn as code
+    const mid = rows.top(k) + LINE + 150
+    const r = rows.at(mid)
+    expect(r).toBeGreaterThan(k)
+    expect(r).toBeLessThanOrEqual(k + extra)
+    const out = previewLine()
+    rows.line(r, out, true)
+    expect(out.n).toBeGreaterThan(0)
     v.destroy()
   })
 

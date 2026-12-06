@@ -1,6 +1,5 @@
 // Resize regression check of the examples' handles in Chrome, over the built Storybook (as test/ui): the example
-// column's divider (examples 'block' beside inline lines), an example block's bottom edge (a block after its section)
-// and the examples sidebar's inner edge, dragged with real pointer input over several sizes (and the divider moved with
+// column's divider (examples 'block' beside inline lines) and the examples sidebar's inner edge, dragged with real pointer input over several sizes (and the divider moved with
 // ← / →). Checked after every frame that was painted:
 //   - every example column in view is fully drawn: it has its example, and the example (where its sticky placement
 //     puts it) is inside its column, never cut at its section's lines (the spacer that grows the section is there in
@@ -162,7 +161,6 @@ const SCEN = [
   { name: 'column divider, tall document scrolled to its response', story: 'column-tall', handle: '.lb-xdiv', axis: 'x', scroll: 'end' },
   { name: 'column divider, ← / →', story: 'column-tall', handle: '.lb-xdiv', keys: true, scroll: 260 },
   { name: 'column divider, a long example', story: 'block-long', handle: '.lb-xdiv', axis: 'x' },
-  { name: 'block height handle', story: 'block-height', handle: '.lb-xrz', axis: 'y' },
   { name: 'sidebar width handle', story: 'sidebar-width', handle: '.lb-exs-rz', axis: 'x' },
 ]
 

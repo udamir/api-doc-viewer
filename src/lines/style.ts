@@ -48,11 +48,6 @@ export interface ViewerStyle {
   exampleFormatPick?: 'json' | 'yaml'
   /** the examples column's share of the lines' width (examples 'block' beside a section), 0.25–0.6; unset: 0.4 */
   examplesColumn?: number
-  /**
-   * the most an example block after a section and an Example tab's panel show (px, at least 120) before their code
-   * scrolls inside them; unset ('auto'): as tall as their content, up to 480
-   */
-  examplesHeight?: number
   /** the examples sidebar's width (px, 260–720); unset: 380 */
   examplesSidebar?: number
 }
@@ -139,7 +134,6 @@ export function readStyle(): ViewerStyle {
         ? { exampleFormatPick: pickOf(g.exampleFormatPick) ?? pickOf(g.exampleFormat) }
         : {}),
       ...(shareOf(g.examplesColumn) !== undefined ? { examplesColumn: shareOf(g.examplesColumn) } : {}),
-      ...(blockHeightOf(g.examplesHeight) !== undefined ? { examplesHeight: blockHeightOf(g.examplesHeight) } : {}),
       ...(sidebarWidthOf(g.examplesSidebar) !== undefined ? { examplesSidebar: sidebarWidthOf(g.examplesSidebar) } : {}),
     }
   } catch {
@@ -157,17 +151,12 @@ const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinit
 
 /** the examples column: least, default and most share of the lines' width */
 export const EX_SHARE = { min: 0.25, dflt: 0.4, max: 0.6 }
-/** an example block's height (px): least, the cap of 'auto', most */
-export const EX_HEIGHT = { min: 120, auto: 480, max: 2000 }
 /** the examples sidebar's width (px): least, default, most */
 export const EX_SIDEBAR = { min: 260, dflt: 380, max: 720 }
 
 /** the examples column's share, within its bounds (undefined: not a number) */
 export const shareOf = (v: unknown): number | undefined =>
   num(v) ? Math.min(EX_SHARE.max, Math.max(EX_SHARE.min, Math.round(v * 1000) / 1000)) : undefined
-/** an example block's height in px, within its bounds (undefined: not a number, 'auto') */
-export const blockHeightOf = (v: unknown): number | undefined =>
-  num(v) && v > 0 ? Math.min(EX_HEIGHT.max, Math.max(EX_HEIGHT.min, Math.round(v))) : undefined
 /** the examples sidebar's width in px, within its bounds (undefined: not a number) */
 export const sidebarWidthOf = (v: unknown): number | undefined =>
   num(v) && v > 0 ? Math.min(EX_SIDEBAR.max, Math.max(EX_SIDEBAR.min, Math.round(v))) : undefined
@@ -186,13 +175,10 @@ export function writeStyle(patch: Partial<ViewerStyle>) {
   const width = widthOf(next.scrollWidth)
   if (width === undefined) delete next.scrollWidth
   else next.scrollWidth = width
-  // the examples' sizes: unset (undefined) is their default ('auto' for the block's height)
+  // the examples' sizes: unset (undefined) is their default
   const share = shareOf(next.examplesColumn)
   if (share === undefined) delete next.examplesColumn
   else next.examplesColumn = share
-  const bh = blockHeightOf(next.examplesHeight)
-  if (bh === undefined) delete next.examplesHeight
-  else next.examplesHeight = bh
   const sw = sidebarWidthOf(next.examplesSidebar)
   if (sw === undefined) delete next.examplesSidebar
   else next.examplesSidebar = sw

@@ -1,5 +1,5 @@
 /**
- * Segmented controls with an overflow (the lines' response / options switch, an example section's named examples):
+ * Segmented controls with an overflow (the lines' response / options switch):
  * markup `.lb-swseg` holding `.lb-swi` segments (`data-i`), a `.lb-swmore` "+N more" button and a `.lb-swpop` list of
  * `.lb-swo` options (`data-i`). Fitted after render: the segments that do not fit on their line (after what precedes
  * the control, before what follows it) hide behind "+N more", whose list shows only them; the chosen segment always
@@ -29,36 +29,23 @@ function space(sw: HTMLElement) {
     }
   }
   let after = 0
-  // an example's picker: a sibling wrapped to the next line (the sidebar's controls) is not on its line
-  const pick = sw.classList.contains('lb-xpick')
-  const own = sw.getBoundingClientRect()
   // what follows the control on its line; the lines' hover line to required / optional stretches (it counts at its
-  // minimum), an example header's gap stretches to nothing
+  // minimum)
   for (let n = sw.nextElementSibling; n; n = n.nextElementSibling) {
     if (n.classList.contains('lb-brk')) break
     if (n.classList.contains('lb-lead')) {
       after += 16 + gap
       continue
     }
-    if (n.classList.contains('lb-xgap')) continue
-    const nb = n.getBoundingClientRect()
-    if (pick && nb.height && own.height && nb.top >= own.bottom - 2) break
-    const w = nb.width
+    const w = n.getBoundingClientRect().width
     if (w) after += w + gap
   }
   const avail = right - left - after
   const prev = sw.previousElementSibling
   const wrapped = () => !!prev && sw.getBoundingClientRect().top > prev.getBoundingClientRect().bottom - 4
-  // a line that does not wrap (an example's title line): the control never takes a line of its own
-  const wraps = !sw.classList.contains('lb-xpick') && (cs.flexWrap !== 'nowrap' || cs.display !== 'flex')
-  // a picker that grows into the room left is as wide as that room: what it holds is what is measured
-  const width = () => {
-    if (!pick) return sw.scrollWidth
-    const kids = [...sw.children].filter((c) => !(c as HTMLElement).hidden && !c.classList.contains('lb-swpop')) as HTMLElement[]
-    const sum = kids.reduce((w, k) => w + k.offsetWidth, 0)
-    return sum ? Math.min(sw.scrollWidth, sum + 2 * kids.length + 4) : sw.scrollWidth
-  }
-  return { full: right - start - 2, wraps, fits: () => width() + 4 <= avail && !wrapped() }
+  // a line that does not wrap: the control never takes a line of its own
+  const wraps = cs.flexWrap !== 'nowrap' || cs.display !== 'flex'
+  return { full: right - start - 2, wraps, fits: () => sw.scrollWidth + 4 <= avail && !wrapped() }
 }
 
 /** whether a control fits its line as drawn; undefined when it is not laid out (fitted before: measured again) */
@@ -70,22 +57,11 @@ export function segFits(sw: HTMLElement): boolean | undefined {
   return m ? m.fits() : undefined
 }
 
-/** a segment that says it changed: a change mark with text (the lines), or a change dot (examples) */
-const changedSeg = (s: HTMLElement) => !!s.querySelector('.lb-mk')?.textContent?.trim() || !!s.querySelector('.lb-xdot')
+/** a segment that says it changed: its change mark has text */
+const changedSeg = (s: HTMLElement) => !!s.querySelector('.lb-mk')?.textContent?.trim()
 
-/** the change dot's colour of segments: one kind, or a change */
-const dotKind = (segs: readonly HTMLElement[]): 'add' | 'rem' | 'chg' => {
-  const ks = new Set(segs.map((s) => (s.querySelector('.lb-xdot-add') ? 'add' : s.querySelector('.lb-xdot-rem') ? 'rem' : 'chg')))
-  return ks.size === 1 ? ([...ks][0] as 'add' | 'rem' | 'chg') : 'chg'
-}
-
-/** "+N more"'s mark: the hidden segments that changed (the lines: `● n` in the worst severity; examples: a dot and n) */
-function markMore(sw: HTMLElement, mk: HTMLElement, changed: readonly HTMLElement[], n: number) {
-  if (sw.classList.contains('lb-xpick')) {
-    mk.className = 'lb-mk lb-xmk'
-    mk.innerHTML = changed.length ? `<span class="lb-xdot lb-xdot-${dotKind(changed)}" aria-hidden="true"></span>${n}` : ''
-    return
-  }
+/** "+N more"'s mark: the hidden segments that changed, `● n` in the worst severity */
+function markMore(mk: HTMLElement, changed: readonly HTMLElement[], n: number) {
   mk.textContent = changed.length ? '● ' + n : ''
   const worst = changed
     .map((s) =>
@@ -115,8 +91,7 @@ export function fitSegments(sw: HTMLElement): void {
   // measured with the widest label "+N more" will have (and its change mark), so filling it in later cannot push it over
   const mk = more.querySelector<HTMLElement>('.lb-mk')!
   more.querySelector('.lb-label')!.textContent = '+' + segs.length + ' more'
-  if (sw.classList.contains('lb-xpick')) markMore(sw, mk, segs.filter(changedSeg), segs.length)
-  else mk.textContent = segs.some(changedSeg) ? '● ' + segs.length : ''
+  mk.textContent = segs.some(changedSeg) ? '● ' + segs.length : ''
   let hidden = 0
   for (const s of order) {
     if (m.fits()) break
@@ -149,7 +124,7 @@ export function fitSegments(sw: HTMLElement): void {
   const changed = segs.filter((s) => s.hidden && changedSeg(s))
   more.classList.toggle('lb-swdrop', !!pick)
   more.querySelector('.lb-label')!.textContent = pick ? (pick.querySelector('.lb-label')?.textContent ?? '') : '+' + hid.size + ' more'
-  markMore(sw, mk, changed, changed.length)
+  markMore(mk, changed, changed.length)
   showOptions(sw, hid)
 }
 

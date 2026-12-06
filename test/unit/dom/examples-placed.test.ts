@@ -386,7 +386,7 @@ R+_ 201 Created
   })
 })
 
-describe('named examples: one item per place, the picker on its title line', () => {
+describe('named examples: one item per place, a dropdown under its title', () => {
   const LONG = [
     'a-very-long-example-name-number-one',
     'another-quite-long-example-name',
@@ -414,30 +414,31 @@ ${named(['one', 'two'], 1, (i) => ({ id: i }))}`
     const view = new LinesView(h, parseLines(NAMED), { view: 'docs', examples } as LinesViewOptions)
     return { h, view }
   }
-  const segs = (el: Element) => [...el.querySelectorAll<HTMLElement>('.lb-xpick > .lb-swi')].map((s) => s.textContent)
+  /** the names a dropdown lists, and the one it shows */
+  const names = (el: Element) => [...el.querySelectorAll<HTMLElement>('.lb-xpick .lb-swo .lb-label')].map((s) => s.textContent)
+  const shownName = (el: Element) => el.querySelector('.lb-xpick > .lb-swdd-b > .lb-label')!.textContent
 
-  it('documentation, sidebar: "Request" and "200 OK" are one item each, their names on the title line', async () => {
+  it('documentation, sidebar: "Request" and "200 OK" are one item each, a dropdown of their names under the title', async () => {
     const { h } = docs('sidebar')
     await settle()
     const items = [...h.querySelectorAll<HTMLElement>('.lb-xs-i')]
     expect(items.map((i) => i.querySelector('.lb-xs-t')!.textContent)).toEqual(['Request', '200 OK'])
-    // no picker row of its own: the segments are in the title line
-    expect(items.every((i) => i.querySelector(':scope > .lb-xs-h > .lb-xpick'))).toBe(true)
-    expect(segs(items[0]!)).toEqual(['cat', 'dog', 'parrot'])
-    // the response's six long names: every one a segment, "+N more" ready for the ones that do not fit
-    expect(segs(items[1]!)).toEqual(LONG)
-    expect(items[1]!.querySelector('.lb-xpick > .lb-swmore')).toBeTruthy()
-    expect(items[1]!.querySelectorAll('.lb-xpick .lb-swpop .lb-swo').length).toBe(6)
+    // the title row holds the title; the dropdown is on the control row under it
+    expect(items.every((i) => i.querySelector(':scope > .lb-xs-c > .lb-xpick.lb-swdd'))).toBe(true)
+    expect(items.every((i) => !i.querySelector(':scope > .lb-xs-h .lb-xpick'))).toBe(true)
+    expect(names(items[0]!)).toEqual(['cat', 'dog', 'parrot'])
+    expect(shownName(items[0]!)).toBe('cat')
+    expect(names(items[1]!)).toEqual(LONG)
     // one code block per item
     expect(items.map((i) => i.querySelectorAll('.lb-xcode').length)).toEqual([1, 1])
   })
 
-  it("documentation, block: one block per section, the segments on the title's line beside its section's title", async () => {
+  it('documentation, block: one block per section, its dropdown on a row under its title', async () => {
     const { h } = docs('block')
     await settle()
     const heads = [...h.querySelectorAll<HTMLElement>('.lb-xh')]
     expect(heads.length).toBeGreaterThanOrEqual(1)
-    expect(heads.every((x) => x.querySelector(':scope > .lb-xs-t + .lb-xpick'))).toBe(true)
+    expect(heads.every((x) => x.nextElementSibling?.matches('.lb-xs-c') && x.nextElementSibling.querySelector('.lb-xpick'))).toBe(true)
     // JSON | YAML once, on the Examples heading: not on the title line
     expect(heads.every((x) => !x.querySelector('.lb-xfmt'))).toBe(true)
   })
@@ -446,14 +447,14 @@ ${named(['one', 'two'], 1, (i) => ({ id: i }))}`
     const { h, view } = docs('sidebar')
     await settle()
     const item = () => [...h.querySelectorAll<HTMLElement>('.lb-xs-i')][1]!
-    item().querySelector<HTMLElement>('.lb-xpick > .lb-swi[data-i="3"]')!.click()
+    item().querySelector<HTMLElement>('.lb-xpick .lb-swo[data-i="3"]')!.click()
     await settle()
-    expect(item().querySelector('.lb-xpick > .lb-swi.lb-on')!.textContent).toBe(LONG[3])
+    expect(shownName(item())).toBe(LONG[3])
     view.pickResponse('201')
     await settle()
-    expect(segs(item())).toEqual(['one', 'two'])
+    expect(names(item())).toEqual(['one', 'two'])
     view.pickResponse('200')
     await settle()
-    expect(item().querySelector('.lb-xpick > .lb-swi.lb-on')!.textContent).toBe(LONG[3])
+    expect(shownName(item())).toBe(LONG[3])
   })
 })

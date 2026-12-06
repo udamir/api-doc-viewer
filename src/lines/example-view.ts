@@ -275,43 +275,61 @@ export function inlineBody(rows: readonly JsonDiffRow[], lang: Lang, exId: strin
   return h + '</div>'
 }
 
+/** rows pretty-printed, no marks */
+const prettyRowsHtml = (rows: readonly JsonDiffRow[], lang: Lang): string =>
+  `<div class="lb-xd lb-xd-u lb-xd-pre">${rows.map((r) => `<div class="lb-xd-l"><span class="lb-xd-code">${code(r, 1, lang)}</span></div>`).join('')}</div>`
+
 /** one version pretty-printed, no marks (documentation; the sidebar's Before / After) */
 export function prettyBody(text: string, format?: ExFormat): string {
   const { rows, lang } = valueRows(text, 'both', undefined, format)
-  return `<div class="lb-xd lb-xd-u lb-xd-pre">${rows.map((r) => `<div class="lb-xd-l"><span class="lb-xd-code">${code(r, 1, lang)}</span></div>`).join('')}</div>`
+  return prettyRowsHtml(rows, lang)
 }
 
-/** one part of an example as the body shows it */
-function partBody(x: ExView, p: ExPart, i: number, d: ExDraw): string {
+/** the rows of one part of an example as the body shows them: one version pretty (`pretty`), or a comparison's rows */
+function partRows(
+  x: ExView,
+  p: ExPart,
+  i: number,
+  d: ExDraw,
+): { id: string; rows: readonly JsonDiffRow[]; lang: Lang; pretty: boolean } | undefined {
   // YAML: its folds have ids of their own (the rows are others)
   const fmt = d.format === 'yaml' && formatsOf(x) ? 'yaml' : undefined
   const id = `${x.id}:${i}${fmt ? ':y' : ''}`
   if (d.docs || d.body === 'after' || d.body === 'before') {
     const t = d.body === 'before' ? p.before : (p.after ?? p.before)
-    return t === undefined ? '' : prettyBody(t, fmt)
+    return t === undefined ? undefined : { id, ...valueRows(t, 'both', undefined, fmt), pretty: true }
   }
-  const draw = (r: { rows: readonly JsonDiffRow[]; lang: Lang }) =>
-    d.body === 'sbs' ? sbsBody(r.rows, r.lang, id, d) : inlineBody(r.rows, r.lang, id, d)
-  if (p.after === undefined && p.before !== undefined) return draw(valueRows(p.before, 'before', 'remove', fmt))
-  if (p.before === undefined && p.after !== undefined) return draw(valueRows(p.after, 'after', 'add', fmt))
+  const of = (r: { rows: readonly JsonDiffRow[]; lang: Lang }) => ({ id, ...r, pretty: false })
+  if (p.after === undefined && p.before !== undefined) return of(valueRows(p.before, 'before', 'remove', fmt))
+  if (p.before === undefined && p.after !== undefined) return of(valueRows(p.after, 'after', 'add', fmt))
   const diff = comparable(p) ? d.diffOf(p) : undefined
   if (diff && diff !== 'pending' && diff.kind === 'diff')
-    return draw(diff.format === 'json' ? inFormat(diff.rows, fmt) : { rows: diff.rows, lang: 'text' })
+    return of(diff.format === 'json' ? inFormat(diff.rows, fmt) : { rows: diff.rows, lang: 'text' })
   if (diff && diff !== 'pending' && diff.kind === 'skip') {
     // not compared (too large): the two values whole
     const b = valueRows(p.before!, 'before', 'remove', fmt)
     const a = valueRows(p.after!, 'after', 'add', fmt)
-    return draw({ rows: [...b.rows, ...a.rows], lang: b.lang === a.lang ? b.lang : 'text' })
+    return of({ rows: [...b.rows, ...a.rows], lang: b.lang === a.lang ? b.lang : 'text' })
   }
   // the same, formatting only, or being compared: the after value
-  return draw(valueRows(p.after!, 'both', undefined, fmt))
+  return of(valueRows(p.after!, 'both', undefined, fmt))
 }
+
+/** one part of an example as the body shows it */
+function partBody(x: ExView, p: ExPart, i: number, d: ExDraw): string {
+  const r = partRows(x, p, i, d)
+  if (!r) return ''
+  if (r.pretty) return prettyRowsHtml(r.rows, r.lang)
+  return d.body === 'sbs' ? sbsBody(r.rows, r.lang, r.id, d) : inlineBody(r.rows, r.lang, r.id, d)
+}
+
+/** the parts an example's body shows */
+const shownParts = (x: ExView, d: ExDraw): ExPart[] =>
+  x.parts.filter((p) => (d.docs || d.body === 'after' ? p.after !== undefined : d.body === 'before' ? p.before !== undefined : true))
 
 /** the body of an example: each part (with its label when there are several) */
 export function exampleBody(x: ExView, d: ExDraw): string {
-  const parts = x.parts.filter((p) =>
-    d.docs || d.body === 'after' ? p.after !== undefined : d.body === 'before' ? p.before !== undefined : true,
-  )
+  const parts = shownParts(x, d)
   // one value: no label (a named example's `Value` is its value)
   if (parts.length === 1) return partBody(x, parts[0]!, x.parts.indexOf(parts[0]!), d)
   return parts
@@ -320,6 +338,68 @@ export function exampleBody(x: ExView, d: ExDraw): string {
         `<div class="lb-xpart">${p.label ? `<div class="lb-xpart-l">${esc(p.label)}</div>` : ''}${partBody(x, p, x.parts.indexOf(p), d)}</div>`,
     )
     .join('')
+}
+
+/** a row of an example's body as a preview draws it: depth, the key's and the value's length (chars), mark and side */
+export interface MiniRow {
+  depth: number
+  key: number
+  text: number
+  mark?: 'add' | 'remove' | 'replace'
+  side: 'both' | 'before' | 'after'
+}
+
+/**
+ * The rows an example's body shows, for a preview (src/lines/preview.ts): a part's label, each row (a fold: one row),
+ * side by side a removed run beside the added run that follows it (one row each pair), as the bodies draw them
+ */
+export function miniRows(x: ExView, d: ExDraw): MiniRow[] {
+  const out: MiniRow[] = []
+  const parts = shownParts(x, d)
+  const mini = (r: JsonDiffRow): MiniRow => ({
+    depth: r.depth,
+    key: (r.lead?.length ?? 0) + (r.key?.length ?? 0),
+    text: r.text.length,
+    ...(r.mark ? { mark: r.mark } : {}),
+    side: r.side,
+  })
+  for (const p of parts) {
+    if (parts.length > 1 && p.label) out.push({ depth: 0, key: 0, text: p.label.length, side: 'both' })
+    const r = partRows(x, p, x.parts.indexOf(p), d)
+    if (!r) continue
+    if (r.pretty) {
+      for (const row of r.rows) out.push(mini(row))
+      continue
+    }
+    const list = foldRows(r.rows, CONTEXT, (id) => d.open.has(r.id + ':' + id), d.showUnchanged)
+    for (let k = 0; k < list.length; k++) {
+      const it = list[k]!
+      if ('fold' in it) {
+        out.push({ depth: 0, key: 0, text: 18, side: 'both' })
+        continue
+      }
+      if (d.body !== 'sbs' || it.row.side !== 'before') {
+        out.push(mini(it.row))
+        continue
+      }
+      // side by side: a run of removed rows beside the added run after it
+      let b = 0
+      let a = 0
+      while (k < list.length && !('fold' in list[k]!) && (list[k] as { row: JsonDiffRow }).row.side === 'before') {
+        out.push(mini((list[k++] as { row: JsonDiffRow }).row))
+        b++
+      }
+      const at = out.length - b
+      while (k < list.length && !('fold' in list[k]!) && (list[k] as { row: JsonDiffRow }).row.side === 'after') {
+        const m = mini((list[k++] as { row: JsonDiffRow }).row)
+        if (a < b) out[at + a] = { ...out[at + a]!, side: 'both', mark: 'replace' }
+        else out.push(m)
+        a++
+      }
+      k--
+    }
+  }
+  return out
 }
 
 // ---- state words -----------------------------------------------------------------------------------------------------
@@ -412,16 +492,21 @@ export function exampleGutter(x: ExView | undefined, keeps: (s: Severity) => boo
 /** a change dot (add / remove / change colour) */
 export const dot = (k: 'add' | 'rem' | 'chg') => `<span class="lb-xdot lb-xdot-${k}" aria-hidden="true"></span>`
 
-/** what the code cannot say, in quiet words: generated, renamed, formatting only (no media type: the reader does not need it) */
+/**
+ * What the code cannot say: made from the schema (a badge), renamed, formatting only in quiet words (no media type:
+ * the reader does not need it)
+ */
 export function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs?: boolean } = {}): string {
   const n: string[] = []
-  const w = (t: string, title = '') => `<span class="lb-xw"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>`
-  if (o.docs) return x.generated ? w('generated', 'Made from the schema: the document has no example') : ''
-  if (x.generated === 'both') n.push(w('generated', "Both sides are made from the schema: the change follows the schema's"))
+  const w = (t: string, title = '', cls = '') => `<span class="lb-xw${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>`
+  // made from the schema: a badge
+  const g = (t: string, title: string) => w(t, title, ' lb-xgen')
+  if (o.docs) return x.generated ? g('generated', 'Made from the schema: the document has no example') : ''
+  if (x.generated === 'both') n.push(g('generated', "Made from the schema on both sides: not a change of its own, it follows the schema's"))
   if (x.generated === 'now-generated')
-    n.push(w('now generated', 'The document no longer has an example: the after side is made from the schema'))
+    n.push(g('now generated', 'The document no longer has an example: the after side is made from the schema'))
   if (x.generated === 'now-written')
-    n.push(w('now documented', 'The before side was made from the schema; the document now has an example'))
+    n.push(g('now documented', 'The before side was made from the schema; the document now has an example'))
   if (o.rename !== false && x.renamedFrom !== undefined) n.push(w(`renamed from ${x.renamedFrom || 'unnamed'}`))
   for (const p of x.parts) {
     const d = comparable(p) ? diffOf(p) : undefined
@@ -494,24 +579,31 @@ export function nameOf(x: ExView, docs: boolean): string | undefined {
 }
 
 /**
- * The named examples of a section: a segmented control (the lines' switch: its look, "+N more" with a list when the
- * names do not fit, fitted by src/lines/seg-fit.ts), ARIA tabs with a roving tabindex. A comparison dots the changed
- * ones; a renamed one reads `old → new`.
+ * The named examples of a section: a dropdown (the lines' dropdown switch: the name shown, "N more", a list of every
+ * name opened in the layer above the page; Enter, Space or ↓ opens it, ↑ / ↓ / Enter / Escape in it). A comparison
+ * dots the changed ones (the shown one's dot on the button, the others' count beside it); a renamed one reads
+ * `old → new`.
  */
 export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d: Pick<ExDraw, 'docs' | 'diffOf'>): string {
   if (xs.length < 2) return ''
-  let segs = ''
   let opts = ''
+  const others: ('add' | 'rem' | 'chg')[] = []
   xs.forEach((x, i) => {
     const k = d.docs ? undefined : changeKind(x, d.diffOf)
     const name = esc(nameOf(x, d.docs) ?? `Example ${i + 1}`)
     const on = x === cur
+    if (k && !on) others.push(k)
     const tip = d.docs ? name : `${name} · ${esc(k ? changeTitle(x, d.diffOf) : x.status)}`
-    const attrs = `data-i="${i}" data-act="ex-pick" data-key="${esc(where)}" data-ex="${esc(x.id)}"`
-    segs += `<span role="tab" class="lb-swi${on ? ' lb-on' : ''}" aria-selected="${on}" tabindex="${on ? 0 : -1}" title="${tip}" ${attrs}><span class="lb-label">${name}</span>${k ? dot(k) : ''}</span>`
-    opts += `<div role="option" tabindex="-1" class="lb-swo${on ? ' lb-on' : ''}" aria-selected="${on}" ${attrs}><span class="lb-ck">${on ? '✓' : ''}</span><span class="lb-label">${name}</span>${k ? dot(k) : ''}</div>`
+    opts += `<div role="option" tabindex="-1" class="lb-swo${on ? ' lb-on' : ''}" aria-selected="${on}" title="${tip}" data-i="${i}" data-act="ex-pick" data-key="${esc(where)}" data-ex="${esc(x.id)}"><span class="lb-ck">${on ? '✓' : ''}</span><span class="lb-label">${name}</span>${k ? dot(k) : ''}</div>`
   })
-  return `<span class="lb-tk-sw lb-swseg lb-xpick" role="tablist" aria-label="Examples">${segs}<span class="lb-swmore" role="button" tabindex="-1" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span><div class="lb-swpop" role="listbox" aria-label="More examples" hidden>${opts}</div></span>`
+  const i = xs.indexOf(cur)
+  const name = esc(nameOf(cur, d.docs) ?? `Example ${i + 1}`)
+  const k = d.docs ? undefined : changeKind(cur, d.diffOf)
+  const kinds = new Set(others)
+  const mk = others.length
+    ? `<span class="lb-mk lb-xmk" title="${others.length} other${others.length === 1 ? '' : 's'} changed">${dot(kinds.size === 1 ? others[0]! : 'chg')}${others.length}</span>`
+    : ''
+  return `<span class="lb-tk-sw lb-swdd lb-xpick" data-key="${esc(where)}"><span class="lb-swdd-b" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-label="Example: ${name} (${xs.length} examples)" data-act="pop"><span class="lb-label">${name}</span>${k ? dot(k) : ''}<span class="lb-swn">${xs.length - 1} more</span>${mk}<span class="lb-cv" aria-hidden="true"></span></span><div class="lb-swpop" role="listbox" aria-label="Examples" hidden>${opts}</div></span>`
 }
 
 /**
@@ -537,10 +629,10 @@ export function headFormatHtml(xs: readonly ExView[], format: ExFormat | undefin
 
 /**
  * A section's example on the block surface (the block after a section, the column beside it, the Example tab's
- * panel), in the sidebar's look: the `Examples` heading with the one JSON | YAML (`heading`; the tab panel has none,
- * its tab says it: JSON | YAML ends its title line), then the example as the sidebar draws an item: its title line
- * (`place`, the section's title, and the name of its only example; the named examples' picker; its state and notes)
- * and its code. No response switch: the block follows the lines' response.
+ * panel), laid out as a sidebar item: the `Examples` heading with the one JSON | YAML (`heading`; the tab panel has
+ * none, its tab says it: JSON | YAML ends its title row), the title row (`place`, the section's title, with the name of
+ * its only example; the `generated` badge, its state and notes), the named examples' dropdown on a row of its own,
+ * then the code. No response switch: the block follows the lines' response.
  */
 export function sectionCardHtml(
   xs: readonly ExView[],
@@ -553,17 +645,18 @@ export function sectionCardHtml(
   const fmt = cur ? formatHtml(cur, d.format, d.toggle) : ''
   const hd = heading ? `<div class="lb-xs-hd lb-xhd"><span>Examples</span>${fmt}</div>` : ''
   if (!cur) return `${hd}<div class="lb-xnone">No example${d.docs ? '' : ' in either version'}.</div>`
-  // one example: its name in the title (a rename `old → new`); several: the picker names them
+  // one example: its name in the title (a rename `old → new`); several: the dropdown names them
   const name = xs.length > 1 ? undefined : nameOf(cur, d.docs)
   const named = xs.length > 1 || name !== undefined
   const words = d.docs
     ? notesHtml(cur, d.diffOf, { docs: true })
-    : (heading || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '') +
-      notesHtml(cur, d.diffOf, { rename: !named })
+    : notesHtml(cur, d.diffOf, { rename: !named }) +
+      (heading || cur.status === 'added' || cur.status === 'removed' ? stateHtml(cur, d.diffOf) : '')
   const tail = !heading && fmt ? `<span class="lb-xgap"></span>${fmt}` : ''
   const title = `<span class="lb-xs-t">${esc(place + (name ? ` · ${name}` : ''))}</span>`
-  const row = `<div class="lb-xs-h lb-xh">${title}${pickerHtml(xs, cur, where, d)}${words}${tail}</div>`
-  return `${hd}${row}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
+  const pick = pickerHtml(xs, cur, where, d)
+  const ctl = pick ? `<div class="lb-xs-c lb-xc">${pick}</div>` : ''
+  return `${hd}<div class="lb-xs-h lb-xh">${title}${words}${tail}</div>${ctl}${codeHtml(cur, exampleBody(cur, d), d.docs ? 'after' : copySide(cur, d.body), d.format)}`
 }
 
 // ---- the sidebar's items ---------------------------------------------------------------------------------------------
@@ -581,9 +674,10 @@ export function sideTabOf(x: ExView, picked: SideTab | undefined): SideTab {
 }
 
 /**
- * One example in the sidebar: one header row (its title, the named examples' picker, JSON | YAML; a comparison: a
- * Before | After | Diff control with a change dot when it changed, a word when it is on one side only) and its code. Diff is always the inline body (the sidebar
- * is narrow). `title`: the place and name (`Request`, `200 OK · cat`); `uid`: the prefix of its ids.
+ * One example in the sidebar: its title row (`title`: the place and the name of its only example, `Request`,
+ * `200 OK · cat`; the `generated` badge, its notes, its state word when it is on one side only), its control row when
+ * it has one (the named examples' dropdown on the left; a comparison's Before | After | Diff on the right, Diff with a
+ * change dot), then its code. Diff is always the inline body (the sidebar is narrow). `uid`: the prefix of its ids.
  */
 export function sidebarItemHtml(
   x: ExView,
@@ -595,47 +689,43 @@ export function sidebarItemHtml(
     cls?: string
     attrs?: string
     go?: boolean
-    /** the section's named examples, `x` the one shown: a picker on the title line */
+    /** the section's named examples, `x` the one shown: a dropdown on the control row */
     picker?: { xs: readonly ExView[]; where: string }
   } = {},
 ): string {
   const fmt = formatHtml(x, d.format, d.toggle)
-  // the named examples' picker on the title line, right after the title (its segments give way first: "+N more")
   const pick = o.picker ? pickerHtml(o.picker.xs, x, o.picker.where, d) : ''
-  const head =
-    (o.go
-      ? `<button type="button" class="lb-xs-t lb-ex-go" data-act="go-ex" title="Show in the lines">${esc(title)}</button>`
-      : `<span class="lb-xs-t">${esc(title)}</span>`) + pick
-  const item = (h: string, body: string) =>
-    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${h}</div>${body}</div>`
+  const t = o.go
+    ? `<button type="button" class="lb-xs-t lb-ex-go" data-act="go-ex" title="Show in the lines">${esc(title)}</button>`
+    : `<span class="lb-xs-t">${esc(title)}</span>`
   const tail = fmt ? `<span class="lb-xgap"></span>${fmt}` : ''
+  const item = (words: string, tabs: string, body: string) =>
+    `<div class="lb-xs-i${o.cls ?? ''}" data-ex="${esc(x.id)}"${o.attrs ?? ''}><div class="lb-xs-h">${t}${words}${tail}</div>${
+      pick || tabs ? `<div class="lb-xs-c">${pick}<span class="lb-xgap"></span>${tabs}</div>` : ''
+    }${body}</div>`
   if (d.docs)
-    return item(
-      head + notesHtml(x, d.diffOf, { docs: true }) + tail,
-      codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format),
-    )
+    return item(notesHtml(x, d.diffOf, { docs: true }), '', codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format))
   if (x.status === 'added' || x.status === 'removed') {
     const body: ExBody = x.status === 'added' ? 'after' : 'before'
     return item(
-      head + stateHtml(x, d.diffOf) + notesHtml(x, d.diffOf, { rename: false }) + tail,
+      notesHtml(x, d.diffOf, { rename: false }) + stateHtml(x, d.diffOf),
+      '',
       codeHtml(x, exampleBody(x, { ...d, body }), body, d.format),
     )
   }
   if (!hasDiff(x))
-    return item(
-      head + notesHtml(x, d.diffOf, { rename: false }) + tail,
-      codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format),
-    )
+    return item(notesHtml(x, d.diffOf, { rename: false }), '', codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format))
   const on = sideTabOf(x, tab)
-  const id = (t: SideTab) => `${uid}-${x.id.replace(/[^\w-]/g, '_')}-${t}`
+  const id = (s: SideTab) => `${uid}-${x.id.replace(/[^\w-]/g, '_')}-${s}`
   const k = changeKind(x, d.diffOf)
-  const tip = esc(changeTitle(x, d.diffOf))
-  const seg = (t: SideTab, text: string) =>
-    `<button type="button" role="tab" class="lb-xsg" id="${id(t)}" aria-selected="${on === t}" aria-controls="${id(on)}-p" tabindex="${on === t ? 0 : -1}" data-act="ex-side" data-ex="${esc(x.id)}" data-tab="${t}"${t === 'diff' ? ` title="${tip}"` : ''}>${text}${t === 'diff' && k ? dot(k) : ''}</button>`
+  const tip = esc(k ? changeTitle(x, d.diffOf) : 'What differs')
+  const seg = (s: SideTab, text: string) =>
+    `<button type="button" role="tab" class="lb-xsg" id="${id(s)}" aria-selected="${on === s}" aria-controls="${id(on)}-p" tabindex="${on === s ? 0 : -1}" data-act="ex-side" data-ex="${esc(x.id)}" data-tab="${s}"${s === 'diff' ? ` title="${tip}"` : ''}>${text}${s === 'diff' && k ? dot(k) : ''}</button>`
   const tabs = `<div class="lb-xseg" role="tablist" aria-label="${esc(title)}: before, after or diff">${seg('before', 'Before')}${seg('after', 'After')}${seg('diff', 'Diff')}</div>`
   const body: ExBody = on === 'diff' ? 'inline' : on
   return item(
-    `${head}${notesHtml(x, d.diffOf, { rename: false })}<span class="lb-xs-ctl">${fmt}${tabs}</span>`,
+    notesHtml(x, d.diffOf, { rename: false }),
+    tabs,
     `<div role="tabpanel" id="${id(on)}-p" aria-labelledby="${id(on)}">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after', d.format)}</div>`,
   )
 }
