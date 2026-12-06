@@ -18,8 +18,10 @@ export interface Seg {
 /** one row of an example value: pretty JSON (a member, an item, an opener or a closer) or a line of text */
 export interface JsonDiffRow {
   depth: number
-  /** `"name": ` of an object member */
+  /** `"name": ` of an object member (YAML rows: `name: `, an opener's `name:`) */
   key?: string
+  /** YAML rows (./value-yaml.ts): the item dashes the row starts with (`- `, `- - `; a dash alone: `-`) */
+  lead?: string
   /** the value on the after side (a removed row: the before side): a scalar, `{`, `}`, `[`, `]`, `{}`, `[]`, a text line */
   text: string
   /** replace: the before value's text */
@@ -402,7 +404,7 @@ export function rowsText(rows: readonly JsonDiffRow[]): string {
       const m = r.mark === 'add' ? '+' : r.mark === 'remove' ? '-' : r.mark === 'replace' ? '~' : '='
       const v = r.mark === 'replace' ? `${r.was} → ${r.text}` : r.text
       const c = r.comma[0] && r.comma[1] ? ',' : r.comma[1] ? '|,' : r.comma[0] ? ',|' : ''
-      return `${m}${r.depth} ${r.key ?? ''}${v}${c}${r.moved !== undefined ? ` ↕${r.moved}` : ''}`
+      return `${m}${r.depth} ${r.lead ?? ''}${r.key ?? ''}${v}${c}${r.moved !== undefined ? ` ↕${r.moved}` : ''}`
     })
     .join('\n')
 }
