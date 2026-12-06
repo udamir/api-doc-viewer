@@ -100,11 +100,9 @@
            <div.lb-sc.lb-sc-hover.lb-sc-static>
             <div.lb-vp tabindex=0 aria-label=Examples>
              <div.lb-ly>
-              <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
               <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
                <div.lb-xs>
-                <div.lb-ex-h.lb-xs-hd>Examples</>
-                <div.lb-ex-rs.lb-xs-rs role=tablist aria-label=Response><button.lb-ex-rb role=tab title="201 Created" type=button aria-selected=false data-act=ex-resp data-status=201>201</><button.lb-ex-rb.lb-on role=tab title="202 Accepted" type=button aria-selected=true data-act=ex-resp data-status=202>202</></>
+                <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h>
                   <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</>
@@ -116,7 +114,6 @@
                     <div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-ck>✓</><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                     <div.lb-swo role=option tabindex=-1 aria-selected=false data-act=ex-pick data-ex=e1 data-i=1 data-key="Request body · application/json · required�"><.lb-ck></><.lb-label>cash → refund — A refund</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                   <.lb-xs-ctl>
-                   <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
                    <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 2 changed" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
                  <div role=tabpanel aria-labelledby=lbx1-e0-diff>
                   <div.lb-xcode>
@@ -129,7 +126,7 @@
                      <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"method": </><.lb-xj-s>"card"</></></></>
                      <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
                 <div.lb-ex-added.lb-ex-i.lb-xs-i data-ex=e3 data-i=3>
-                 <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>202 Accepted</><.lb-xw.lb-xw-add>added</><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e3 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e3 data-fmt=yaml>YAML</></></>
+                 <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>202 Accepted</><.lb-xw.lb-xw-add>added</></>
                  <div.lb-xcode>
                   <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e3 data-side=after><svg aria-hidden=true><rect></><path></></></>
                   <div.lb-xbody>
@@ -151,15 +148,13 @@
            <div.lb-sc.lb-sc-hover.lb-sc-static>
             <div.lb-vp tabindex=0 aria-label=Examples>
              <div.lb-ly>
-              <div.av-stk-exh><.av-stk-exl>Examples</><.av-stk-exs>Request</></>
               <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
                <div.lb-xs>
-                <div.lb-ex-h.lb-xs-hd>Examples</>
+                <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h>
                   <button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</>
                   <.lb-xs-ctl>
-                   <.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></>
                    <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 1 added" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-add aria-hidden=true></></></>
                  <div role=tabpanel aria-labelledby=lbx2-e0-diff>
                   <div.lb-xcode>
