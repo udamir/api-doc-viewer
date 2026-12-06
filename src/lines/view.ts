@@ -101,7 +101,8 @@ export interface LinesViewOptions {
   /**
    * Examples of bodies, responses and messages (documentation and comparisons alike), never in the lines:
    * - 'style' (default): as the page-wide viewer style says, else 'block';
-   * - 'block': beside each section, in a column with a draggable width and sticky while the section scrolls by
+   * - 'block': beside each section, in a column with a draggable width and sticky while the section scrolls by (taller
+   *   than the view: it scrolls with the lines until its end is in view)
    *   (documentation, inline changes; under 900 px: a block after the section), or a block after the section's last
    *   line, its before | after halves under the lines' columns (side by side);
    * - 'tab': a Schema | Example tab on each section's Body / Payload line; Example shows the same block in place of
@@ -267,8 +268,8 @@ export class LinesView {
   private exSpacer = new Map<string, number>()
   /** the px of the example block each line holds as last measured (by item), for the preview's rows */
   private exPx = new Map<number, number>()
-  /** the columns drawn (by anchor key) and their HTML */
-  private exCols = new Map<string, { el: HTMLElement; html: string; div: HTMLElement }>()
+  /** the columns drawn (by anchor key): their HTML and where their example sits (px down) */
+  private exCols = new Map<string, { el: HTMLElement; html: string; div: HTMLElement; y?: number }>()
   private exLayer: HTMLElement | undefined
   /** the column's divider is being dragged (its share is the reader's until the gesture ends) */
   private exDragging = false
@@ -337,8 +338,15 @@ export class LinesView {
         const nw = Math.round(e[0]!.contentRect.width)
         if (nw !== this.width) {
           const first = !this.width
+          const fold = this.exBlock()
           this.width = nw
           fitSwitches(this.root)
+          // the examples' columns fold into blocks after their sections (or back): drawn again, the line at the top kept
+          if (!first && this.proj && this.exBlock() !== fold) {
+            this.captureAnchor()
+            this.render()
+            return
+          }
           // lines rewrap at another width. A view that scrolls itself: the lines drawn measured again in this frame
           // (a ResizeObserver runs before the paint), the others keep their heights until they are drawn. A stack's
           // entry: its heights are estimates again (its stack lays its entries out again)
@@ -1038,7 +1046,7 @@ export class LinesView {
       this.skip = this.win && p.count ? p.sums[this.win.from]! : 0
       // the columns beside their sections, placed in this frame; a section that grew to its example moves the lines
       // under it, the line at the top of the view stays where it was
-      if (this.exBlock() !== 'column' || !this.placeColumns(top)) break
+      if (this.exBlock() !== 'column' || !this.placeColumns(top, view)) break
       if (anchor >= 0 && anchor < p.count) top = this.chromeTop + p.sums[anchor]! - off
     }
     this.drawnTop = top
@@ -1755,10 +1763,11 @@ export class LinesView {
   /**
    * The columns beside their sections (examples 'block', documentation and inline changes), in this frame: each over
    * its section from the Body line to its last line, its example sticky (at the view's top while the section passes
-   * under it, pushed up by its end); a section shorter than its example grows by a spacer after its last line (a
+   * under it, pushed up by its end; one taller than the view moves with the lines until its far end is in view, see
+   * stickTo); a section shorter than its example grows by a spacer after its last line (a
    * measured row). Returns whether a spacer changed (the heights after it moved).
    */
-  private placeColumns(top: number): boolean {
+  private placeColumns(top: number, view: number): boolean {
     const p = this.proj
     const w = this.win
     const ex = this.ex
@@ -1772,7 +1781,8 @@ export class LinesView {
       this.exLayer = layer
       this.exCols.clear()
     }
-    const paneTop = pane.getBoundingClientRect().top - this.block.getBoundingClientRect().top
+    // the layer's top: the pane's padding box (inside its border)
+    const paneTop = pane.getBoundingClientRect().top + pane.clientTop - this.block.getBoundingClientRect().top
     const base = this.chromeTop - this.skip - paneTop
     const viewTop = top - this.skip - paneTop
     const seen = new Set<string>()
@@ -1829,7 +1839,9 @@ export class LinesView {
       const h = p.sums[g.b + 1]! - p.sums[g.a]!
       c.el.style.top = c.div.style.top = `${gTop}px`
       c.el.style.height = c.div.style.height = `${h}px`
-      inner.style.transform = `translateY(${stickTo(viewTop, gTop, h, colH)}px)`
+      // a column taller than the view keeps its place while it covers the view (where it was is the start)
+      c.y = stickTo(viewTop, gTop, h, colH, view, c.y)
+      inner.style.transform = `translateY(${c.y}px)`
     }
     for (const [k, c] of this.exCols)
       if (!seen.has(k)) {

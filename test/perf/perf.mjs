@@ -1,6 +1,6 @@
 // Rendering performance of the live viewer (the docs portal's demo page): load, open, scroll, toggle, expand/collapse, single and stacked.
 // usage: node test/perf/perf.mjs [throttle=1] [only=<example id,...>] [q=<query, e.g. store=1>] [single=1] [stacked=1]
-//                                [dir=docs/.vitepress/dist] [out=<file>]
+//                                [dir=docs/.vitepress/dist] [out=<file>] [layout=inline|side-by-side] [mode=diff|before|after]
 // The demo page: BASE=<url> a running one (pnpm dev: http://localhost:5173/api-doc-viewer/demo, or an older
 // checkout's demo with the same hooks); else the built portal (pnpm docs:build, or dir=<a built portal>) served here.
 // Playwright: PLAYWRIGHT=<path to playwright-core/index.mjs> when it is not installed here
@@ -12,7 +12,7 @@ const THROTTLE = Number(arg.throttle ?? 1)
 const demo = await demoPage({ url: process.env.BASE, dir: arg.dir })
 const BASE = demo.url
 // a query for the demo (worker=0: everything on the page, time-sliced; examples=sidebar: examples per stacked entry), for
-// both displays; single=1 skips the stacked display, stacked=1 the single one
+// both displays; single=1 skips the stacked display, stacked=1 the single one; layout= and mode= the single display's
 const Q = arg.q ? '?' + arg.q : ''
 const SCEN = [
   { ex: 'openapi', name: 'Pet store (OpenAPI, 14 entries)', entry: 'List pets' },
@@ -114,7 +114,8 @@ for (const sc of SCEN) {
     }, { text: sc.entry, nth: sc.nth })
     if (!target) { console.log('  no entry found'); await page.close(); continue }
     const open = await measure('open entry (lines drawn)', async () => {
-      await page.evaluate((id) => window.viewer.navigate({ entry: id }), target)
+      if (arg.layout) await page.evaluate((l) => window.viewer.setLayout(l), arg.layout)
+      await page.evaluate(([entry, mode]) => window.viewer.navigate(mode ? { entry, mode } : { entry }), [target, arg.mode])
       await page.waitForFunction(() => document.querySelector('.av-lines [role="tree"] > [data-k]') || document.querySelector('.av-row'), null, { timeout: 300000 })
       await idle(page)
       const st = await page.evaluate(() => window.viewer.stats())

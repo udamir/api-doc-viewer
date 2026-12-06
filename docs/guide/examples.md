@@ -28,7 +28,8 @@ The embed of `GET /pets/{petId}` in the pet store with examples, inline changes:
 Beside documentation and inline changes, each section with examples (a request body, the response the lines show, an
 AsyncAPI message's payload) gets a column on the right that starts at its Body line and is as tall as the section. A
 section shorter than its example grows; a longer one keeps the example at the top of the view while the section passes
-under it (it is pushed up by the section's end). Drag the column's left edge to make it wider or narrower (25–60 % of
+under it (it is pushed up by the section's end). An example taller than the view scrolls with the lines until its
+end comes into view, then stays there (scrolling back up, until its top does), so all of it can be read. Drag the column's left edge to make it wider or narrower (25–60 % of
 the lines, 40 % by default; focus it and use ← / →). The width is kept page-wide, in the viewer style's
 `examplesColumn`, so every view on the page and the next visit open at it; a view's own `examplesColumn` option comes
 first. Below 900 px of lines the column folds into a block after the section.
