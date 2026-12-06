@@ -18,6 +18,11 @@ for (const name of [
   'createEmbed',
   'createSidebar',
   'createExamples',
+  'createController',
+  'createChangesBar',
+  'createEntryView',
+  'pairExamples',
+  'diffExampleValues',
   'defineApiViewer',
   'ApiViewerElement',
   'generateExample',
@@ -48,4 +53,8 @@ assert.ok(info.summary.entries.size > 0, 'the comparison has entries')
 assert.ok(info.summary.totals.reduce((a, b) => a + b, 0) > 0, 'the comparison has changes')
 assert.ok(s.entry('GET /pets'), 'the operation is an entry')
 s.destroy()
+// the example value diff runs on the page without a worker
+const vd = await m.diffExampleValues({ before: '{"id":1,"name":"a"}', after: '{"id":1,"name":"b"}' })
+assert.equal(vd.kind, 'diff')
+assert.equal(vd.counts.replace, 1)
 console.log(`node import ok: ${Object.keys(m).length} exports; compare ${info.format} totals [${info.summary.totals.join(',')}]`)
