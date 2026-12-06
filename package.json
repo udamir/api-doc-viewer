@@ -72,7 +72,7 @@
     "test:package": "node test/package/node-import.mjs",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm verify && pnpm build:lib && pnpm test:package",
     "perf": "node test/perf/perf.mjs",
-    "test:scroll": "node test/perf/scroll-check.mjs",
+    "test:scroll": "node test/perf/scroll-check.mjs && node test/perf/resize-check.mjs",
     "lint": "vp check",
     "format": "vp fmt",
     "docs:build": "vitepress build docs",

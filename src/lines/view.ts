@@ -33,7 +33,7 @@ import { isSource, type LinesSource, type LinesStream, localSource, type Variant
 import { LINE_KIND_IX } from './store/columns'
 import { ALL_TYPES, EST, Projection } from './store/projection'
 import { bindEdgeResize, clampTo } from './edge-resize'
-import { DEFAULT_STYLE, EX_HEIGHT, EX_SIDEBAR, onStyle, readStyle, styleClasses, type ViewerStyle, writeStyle } from './style'
+import { DEFAULT_STYLE, EX_HEIGHT, EX_SIDEBAR, onStyle, readStyle, shareOf, styleClasses, type ViewerStyle, writeStyle } from './style'
 import { pageDiffer, type ValueDiffer } from './value-diffs'
 
 export interface LinesViewOptions {
@@ -310,6 +310,8 @@ export class LinesView {
     this.root.addEventListener('wheel', this.onExWheel, { passive: false, capture: true })
     // the page-wide style changed: the lines (and a scrollbar that follows the style) follow it
     this.offStyle = onStyle(() => {
+      // an example size this view just kept page-wide: already laid out (a full draw would replace its handle)
+      if (this.exWriting) return
       this.applyScroll()
       this.render()
     })
@@ -320,8 +322,12 @@ export class LinesView {
           const first = !this.width
           this.width = nw
           fitSwitches(this.root)
-          // lines rewrap at another width: heights measured at the old one are estimates again
-          if (!first && this.proj) {
+          // lines rewrap at another width. A view that scrolls itself: the lines drawn measured again in this frame
+          // (a ResizeObserver runs before the paint), the others keep their heights until they are drawn. A stack's
+          // entry: its heights are estimates again (its stack lays its entries out again)
+          if (first || !this.proj) return
+          if (this.mode === 'own') this.rewrap()
+          else {
             this.captureAnchor()
             this.proj.hgt.fill(0)
             this.proj.resum()
@@ -330,7 +336,8 @@ export class LinesView {
           }
         }
       })
-      this.ro.observe(this.root)
+      // the lines' own width: a sidebar beside them takes its width from them (its handle resizes the lines)
+      this.ro.observe(this.main ?? this.root)
     }
     // a dropdown's list is placed under its switch: it closes when the lines move
     this.root.addEventListener('wheel', this.onWheelPop, { passive: true })
@@ -480,13 +487,9 @@ export class LinesView {
       const share = clampShare(this.opts.examplesColumn ?? ctx.style.examplesColumn ?? SHARE.dflt)
       if (share !== this.ex.share && !this.exDragging) {
         this.ex.share = share
-        // the lines rewrap at the column's new width: their heights are estimates again
-        if (this.exBlock() === 'column' && this.proj) {
-          this.captureAnchor()
-          this.proj.hgt.fill(0)
-          this.proj.resum()
-          this.exSpacer.clear()
-        }
+        // the lines rewrap at the column's new width: the line at the top stays; the lines drawn are measured again
+        // by this render's draw, the others keep their heights (and their sections' spacers) until they are drawn
+        if (this.exBlock() === 'column' && this.proj) this.captureAnchor()
       }
       this.ex.format = this.opts.exampleFormat ?? ctx.style.exampleFormat ?? 'json'
       this.setBlockHeight(ctx.style.examplesHeight)
@@ -560,7 +563,9 @@ export class LinesView {
           fitSwitches(col)
         },
         commit: (w) => {
-          writeStyle({ examplesSidebar: w })
+          if (w === undefined) this.root.style.removeProperty('--lb-exs-w')
+          this.keepStyle({ examplesSidebar: w })
+          fitSwitches(col)
         },
       })
     }
@@ -1430,6 +1435,7 @@ export class LinesView {
   }
 
   destroy() {
+    this.unDrag?.()
     this.unflash()
     this.respListeners.clear()
     this.destroyed = true
@@ -1680,10 +1686,17 @@ export class LinesView {
           size: () => Math.round(body?.getBoundingClientRect().height ?? 0) || this.exH || EX_HEIGHT.auto,
           min: EX_HEIGHT.min,
           max: () => EX_HEIGHT.max,
-          apply: (px) => this.setBlockHeight(px),
+          // drawn in the frame of the drag (the line at the top kept in place)
+          apply: (px) => {
+            this.setBlockHeight(px)
+            this.redraw(true)
+          },
           commit: (px) => {
-            if (px === undefined) this.setBlockHeight(undefined)
-            writeStyle({ examplesHeight: px })
+            if (px === undefined) {
+              this.setBlockHeight(undefined)
+              this.redraw(true)
+            }
+            this.keepStyle({ examplesHeight: px })
           },
         })
       }
@@ -1803,16 +1816,29 @@ export class LinesView {
       .map((g) => g.a)
   }
 
-  /** the column's width changed: the lines rewrap (their heights are estimates again), the line at the top stays */
+  /** the column's width changed (its divider, ← / →): the lines and the columns laid out again in this frame */
   private exRelayout() {
-    const p = this.proj
-    if (!p || !this.ex) return
+    if (!this.proj || !this.ex) return
     this.root.style.setProperty('--lb-xshare', String(this.ex.share))
+    this.rewrap()
+  }
+
+  /**
+   * The lines' width changed (the page, a sidebar's handle, the column's divider): in this frame the lines drawn are
+   * measured at the new width (their rows rewrap), the columns placed and their spacers grown or shrunk to their
+   * examples, the line at the top of the view kept where it is. The rows stay (a full draw would replace a handle
+   * being dragged); the lines not drawn keep their heights and their sections' spacers until they are drawn: closer
+   * than estimates, so the scrollbar's size and the minimap's marks do not jump.
+   */
+  private rewrap() {
+    const p = this.proj
+    if (!p || !this.win) return
     this.captureAnchor()
-    p.hgt.fill(0)
-    p.resum()
-    this.exSpacer.clear()
-    this.full = true
+    const els: Element[] = []
+    for (const list of this.drawnEls.values()) els.push(...list)
+    this.measure(els)
+    this.measureChrome()
+    this.marksV++
     this.redraw(true)
     // the columns' pickers fit their new width
     if (this.exLayer) for (const c of this.exCols.values()) fitSwitches(c.el)
@@ -1822,8 +1848,22 @@ export class LinesView {
   private commitShare() {
     if (!this.ex) return
     if (this.opts.examplesColumn !== undefined) this.opts = { ...this.opts, examplesColumn: this.ex.share }
-    writeStyle({ examplesColumn: this.ex.share })
+    this.keepStyle({ examplesColumn: this.ex.share })
   }
+
+  /**
+   * An example size this view already laid out, kept page-wide: the other views follow it, this one is not drawn
+   * again (a full draw would replace the handle in use, and with it the focus of a handle moved with the keys)
+   */
+  private keepStyle(patch: Parameters<typeof writeStyle>[0]) {
+    this.exWriting = true
+    try {
+      writeStyle(patch)
+    } finally {
+      this.exWriting = false
+    }
+  }
+  private exWriting = false
 
   /** an example's action: a fold, a named example, a tab, the sidebar's tab, Copy; true when handled */
   private exAct(el: HTMLElement, act: string, key: string): boolean {
@@ -1919,36 +1959,59 @@ export class LinesView {
     this.act(to)
   }
 
-  /** the column's divider dragged: its share of the lines' width follows the pointer */
+  /**
+   * The column's divider dragged: its share of the lines' width follows the pointer, laid out once per frame. The
+   * pointer is followed on the window (a divider can be drawn again under it while it moves).
+   */
   private onDivider = (e: PointerEvent) => {
     const d = (e.target as HTMLElement).closest?.<HTMLElement>('.lb-xdiv')
     const pane = d?.closest<HTMLElement>('.lb-pane')
-    if (!d || !pane || !this.ex) return
+    if (!d || !pane || !this.ex || e.button !== 0) return
     e.preventDefault()
     e.stopPropagation()
-    d.setPointerCapture?.(e.pointerId)
+    const id = e.pointerId
     d.classList.add('lb-drag')
+    this.root.classList.add('lb-xdrag')
+    document.documentElement.classList.add('lb-resizing-x')
     this.exDragging = true
     const r = pane.getBoundingClientRect()
     let raf = 0
-    const move = (ev: PointerEvent) => {
-      if (!this.ex || !r.width) return
-      this.ex.share = clampShare((r.right - ev.clientX) / r.width)
-      cancelAnimationFrame(raf)
-      raf = requestAnimationFrame(() => this.exRelayout())
+    let next = this.ex.share
+    const apply = () => {
+      raf = 0
+      if (!this.ex || next === this.ex.share) return
+      this.ex.share = next
+      this.exRelayout()
     }
-    const up = () => {
-      d.classList.remove('lb-drag')
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== id || !r.width) return
+      ev.preventDefault()
+      next = clampShare((r.right - ev.clientX) / r.width)
+      if (!raf) raf = requestAnimationFrame(apply)
+    }
+    const up = (ev: PointerEvent) => {
+      if (ev.pointerId !== id) return
+      cancelAnimationFrame(raf)
+      apply()
+      for (const el of this.root.querySelectorAll('.lb-xdiv.lb-drag')) el.classList.remove('lb-drag')
+      this.root.classList.remove('lb-xdrag')
+      document.documentElement.classList.remove('lb-resizing-x')
       this.exDragging = false
       this.commitShare()
-      d.removeEventListener('pointermove', move)
-      d.removeEventListener('pointerup', up)
-      d.removeEventListener('pointercancel', up)
+      this.sc?.minimap?.paint()
+      removeEventListener('pointermove', move, true)
+      removeEventListener('pointerup', up, true)
+      removeEventListener('pointercancel', up, true)
+      this.unDrag = undefined
     }
-    d.addEventListener('pointermove', move)
-    d.addEventListener('pointerup', up)
-    d.addEventListener('pointercancel', up)
+    this.unDrag?.()
+    this.unDrag = () => up({ pointerId: id } as PointerEvent)
+    addEventListener('pointermove', move, true)
+    addEventListener('pointerup', up, true)
+    addEventListener('pointercancel', up, true)
   }
+  /** ends a divider's drag (the view destroyed while it is dragged) */
+  private unDrag: (() => void) | undefined
 
   // ---- behaviour ------------------------------------------------------------------------------------------------------
   private onClick = (e: MouseEvent) => {
@@ -2096,8 +2159,8 @@ export class LinesView {
   }
 }
 
-/** the column's share of the lines' width, within its bounds */
-const clampShare = (f: number) => Math.min(SHARE.max, Math.max(SHARE.min, Number.isFinite(f) ? f : SHARE.dflt))
+/** a share within its bounds, to 0.1 % (as the style keeps it: the view laid out at the share it keeps) */
+const clampShare = (f: number) => shareOf(f) ?? SHARE.dflt
 
 /** a selector that finds a focused control again after its markup was drawn again */
 function focusKey(el: HTMLElement): string | undefined {

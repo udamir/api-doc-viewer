@@ -85,6 +85,24 @@ R=_ 400 Bad request
 ${Array.from({ length: 30 }, (_, i) => `=_1 n:field${i} | t:string`).join('\n')}
 =_1 z:example | h:Example | c:${j({ code: 400 })}`
 
+const blurb = (i: number, w: string) =>
+  `Pet ${i}: a friendly, house-trained companion who loves long walks ${w} and meeting new people; vaccinated, chipped and ready for a new home.`
+const pets = (w: string) => Array.from({ length: 6 }, (_, i) => ({ id: i + 1, name: `Pet ${i + 1}`, about: blurb(i + 1, i === 2 ? w : 'on the beach') }))
+
+/**
+ * A tall document for the column's divider: a request whose example wraps (its spacer follows the column's width), a
+ * response of 40 fields with an added one near its end (a change marker under the spacer), in a short view that scrolls
+ */
+const TALL = `=_0 m:PUT | n:/pets
+S_0 Request body :: application/json
+=_0 n:pets | t:array
+=_0 n:next | t:string
+~a0 z:example | h:Example | -c:${j({ pets: pets('on the beach'), next: null })} | +c:${j({ pets: pets('in the park'), next: null })}
+R~a 200 OK
+=_0 z:▾ | t:Body | c:application/json
+${Array.from({ length: 40 }, (_, i) => (i === 34 ? '+n1 n:adoptedAt | t:string <date>' : `=_1 n:field${i} | t:string`)).join('\n')}
+=_1 z:example | h:Example | c:${j({ field0: 'a' })}`
+
 const order = (n: number, o: Record<string, unknown> = {}) => ({
   id: `ord-${n}`,
   items: [
@@ -147,6 +165,8 @@ interface Args {
   /** a fixed style (block height, sidebar width) */
   style?: LinesViewOptions['style']
   height?: number
+  /** the scrollbar (default 'standard') */
+  scroll?: 'standard' | 'preview'
 }
 
 function render(a: Args, globals: Record<string, string>): HTMLElement {
@@ -158,7 +178,7 @@ function render(a: Args, globals: Record<string, string>): HTMLElement {
     labels: ['v1.4.0', 'v2.0.0'],
     theme: dark ? 'dark' : 'light',
     examples: a.examples,
-    scroll: 'standard',
+    scroll: a.scroll ?? 'standard',
     // a story is the same whatever the reader chose page-wide
     exampleFormat: a.format ?? 'json',
     ...(a.column !== undefined ? { examplesColumn: a.column } : {}),
@@ -209,4 +229,12 @@ export const SidebarWidth = story('Resize · the sidebar at 520 px', {
   view: 'side-by-side',
   examples: 'sidebar',
   style: { examplesSidebar: 520 },
+})
+export const ColumnTall = story('Resize · the column of a tall document, preview scrollbar', {
+  view: 'inline',
+  examples: 'block',
+  dark: true,
+  dsl: TALL,
+  height: 520,
+  scroll: 'preview',
 })

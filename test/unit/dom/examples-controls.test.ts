@@ -334,6 +334,42 @@ describe('sizes kept page-wide in the style', () => {
     own.v.destroy()
   })
 
+  it("the column's divider dragged: every move laid out on the same rows (the divider and the focus stay), kept once at the end", async () => {
+    const { h, v } = view({ examples: 'block' })
+    await settle()
+    const root = h.querySelector<HTMLElement>('.lb-root')!
+    const pane = h.querySelector<HTMLElement>('.lb-pane')!
+    // happy-dom has no layout: the pane is 1000 px wide from 0
+    pane.getBoundingClientRect = () =>
+      ({ left: 0, right: 1000, width: 1000, top: 0, bottom: 600, height: 600, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect
+    const div = h.querySelector<HTMLElement>('.lb-xdiv')!
+    const row = h.querySelector('.lb-pane > [data-k]')!
+    const ev = (type: string, x: number) => new PointerEvent(type, { button: 0, clientX: x, pointerId: 7, bubbles: true, cancelable: true })
+    div.dispatchEvent(ev('pointerdown', 600))
+    const shares: string[] = []
+    for (const x of [550, 500, 450, 600, 650]) {
+      // the moves come to the window (the divider may be drawn again under the pointer)
+      window.dispatchEvent(ev('pointermove', x))
+      await frames(1)
+      shares.push(root.style.getPropertyValue('--lb-xshare'))
+    }
+    expect(shares).toEqual(['0.45', '0.5', '0.55', '0.4', '0.35'])
+    // laid out in place: the same divider and rows, nothing kept page-wide until the end
+    expect(div.isConnected).toBe(true)
+    expect(row.isConnected).toBe(true)
+    expect(readStyle().examplesColumn).toBeUndefined()
+    window.dispatchEvent(ev('pointerup', 650))
+    expect(readStyle().examplesColumn).toBe(0.35)
+    expect(div.isConnected).toBe(true)
+    // ← / → keep the focus on the divider (the view is not drawn again for the share it kept)
+    div.focus()
+    press(div, 'ArrowLeft')
+    press(div, 'ArrowLeft')
+    expect(readStyle().examplesColumn).toBe(0.39)
+    expect(document.activeElement).toBe(div)
+    v.destroy()
+  })
+
   it("a block's height: ↓ / ↑ on its handle, a double click back to auto; the prefix sums and revealLine follow", async () => {
     const { h, v } = view({ view: 'side-by-side', examples: 'block' })
     await settle()
