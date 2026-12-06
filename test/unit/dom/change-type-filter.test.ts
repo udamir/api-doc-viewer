@@ -54,8 +54,16 @@ const doc = (v2: boolean) => ({
   },
 })
 
-async function open() {
-  const s: Session = createSession({ before: { document: doc(false) }, after: { document: doc(true) } }, { worker: false })
+/** `id` breaking; `meta` unchanged, its only field added (non-breaking) */
+const metaDoc = (v2: boolean) => {
+  const d = doc(v2)
+  const props = d.paths['/pets'].get.responses['200'].content['application/json'].schema.properties as Record<string, unknown>
+  props.meta = { type: 'object', properties: { ...(v2 ? { extra: { type: 'string' } } : {}) } }
+  return d
+}
+
+async function open(of: (v2: boolean) => object = doc) {
+  const s: Session = createSession({ before: { document: of(false) }, after: { document: of(true) } }, { worker: false })
   cleanups.push(() => s.destroy())
   await s.whenReady()
   const el = host()
@@ -106,5 +114,17 @@ describe('the change-type filters filter the lines', () => {
     v.setFilters(['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'])
     await until(() => names(el).includes('id') && names(el).includes('last'))
     expect(pos(el)).toBe(`– / ${all}`)
+  })
+
+  it('an unchanged container whose lines were all filtered out leaves with them', async () => {
+    const { el, v } = await open(metaDoc)
+    expect(names(el)).toEqual(expect.arrayContaining(['meta', 'extra']))
+    v.setFilters(['breaking'])
+    await until(() => !names(el).includes('extra'))
+    expect(names(el)).not.toContain('meta')
+    // unchanged lines with nothing filtered under them stay
+    expect(names(el)).toEqual(expect.arrayContaining(['id', 'name']))
+    v.setFilters(['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'])
+    await until(() => names(el).includes('meta') && names(el).includes('extra'))
   })
 })

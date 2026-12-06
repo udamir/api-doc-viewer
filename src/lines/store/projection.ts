@@ -426,6 +426,9 @@ export class Projection {
       const p = this.parent[i]!
       if (kept[i] && p >= 0) kept[p] = 1
     }
+    // the lines shown under each row before the filter
+    const before = new Int32Array(n)
+    for (let i = 0; i < n; i++) if (this.shown[i] && this.parent[i]! >= 0) before[this.parent[i]!]! += 1
     let hid = false
     for (let i = 0; i < n; i++) {
       if (!this.shown[i]) continue
@@ -441,7 +444,18 @@ export class Projection {
       hid = true
       i = end - 1
     }
-    return hid
+    if (!hid) return false
+    // an unchanged row (not a section, not a bar) whose lines were all filtered out leaves too: children first, so a
+    // row emptied by its emptied children follows them
+    const after = new Int32Array(n)
+    for (let i = 0; i < n; i++) if (this.shown[i] && this.parent[i]! >= 0) after[this.parent[i]!]! += 1
+    for (let i = n - 1; i >= 0; i--) {
+      if (!this.shown[i] || !before[i] || after[i] || this.ownCode(i) || s.role[i] === R.section || isBarRole(s.role[i]!)) continue
+      this.shown[i] = 0
+      const p = this.parent[i]!
+      if (p >= 0) after[p]! -= 1
+    }
+    return true
   }
 
   /** per-item arrays for n items (grown by doubling, their contents kept: a chunk that appends goes on from them) */
