@@ -53,6 +53,10 @@ Look
 - Sidebar scrollbars appear only while the pointer is over them.
 - New theme tokens for the new surfaces, among them `--ex-block-bg`, `--ex-block-head`, `--av-chrome-bg`, `--lb-band-bg` and `--lb-code-bg`.
 
+Types
+
+- TypeScript types for the new options and components are exported, among them `Controller`, `ChangesBar`, `EntryView`, `ExampleFormat`, `ExampleTab`, `ExampleKind`, `ScrollHeight`, `Zoom` and `ValueDiff`.
+
 ### Fixes
 
 - In side-by-side changes, the tree connector of a field followed by siblings is drawn on both sides.
