@@ -33,7 +33,8 @@ Changes bar
 
 - `createChangesBar` adds the bar on its own; the viewer shows it by default (`changesBar`, `setChangesBar()`, the element's `changes-bar` attribute).
 - Click a counter to show only that change type, click again to show all, Shift + click to add or remove a type.
-- It also has the side-by-side / inline switch, previous / next change with the position (`3 / 13`), and the entry's change list, which you can expand and resize.
+- It also has the side-by-side / inline switch, previous / next change with the position (`3 / 13`), and the entry's change list, which you can resize.
+- The change list starts closed: click the status badge (`CHANGED 4 ▸`) to open it. Pass `expanded: true` to `createChangesBar` to start it open.
 
 Examples
 

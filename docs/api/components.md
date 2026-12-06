@@ -125,11 +125,11 @@ An entry's changes at a glance, the bar the viewer draws above an open entry's l
 - **Status and counters.** The entry's status, and a counter per change type with changes (each change once, as the list has it). A counter is a quick filter: a click keeps that type only, the same click again every type; Shift / Ctrl / ⌘ + click adds or removes one type. A type not kept is drawn dimmed.
 - **Layout.** The side-by-side / inline switch (with `layout` in the data).
 - **Navigation.** Previous / next change and where the reader is, `k / N` (with `position` in the data; `–` before the first step).
-- **The change list.** Opened and closed by the status badge, which also shows how many changes are listed (`CHANGED 9 ▾`; open at the start with 12 changes or fewer). A row: the change's severity dot, its description and `×N` when it is seen at several usages; a click or Enter asks for its line, the next usage on each click (`· 2/3`). Where a shared definition declares the change is in the row's tooltip, not in the row. Open, the list's height is set with the handle under it: drag it, or focus it and use ↑ ↓ (Shift: more), Home and End; a double click resets it; 2 to 24 rows, kept page-wide (localStorage, as the sidebar's width).
+- **The change list.** Opened and closed by the status badge, which also shows how many changes are listed (`CHANGED 9 ▸`; closed at the start). A row: the change's severity dot, its description and `×N` when it is seen at several usages; a click or Enter asks for its line, the next usage on each click (`· 2/3`). Where a shared definition declares the change is in the row's tooltip, not in the row. Open, the list's height is set with the handle under it: drag it, or focus it and use ↑ ↓ (Shift: more), Home and End; a double click resets it; 2 to 24 rows, kept page-wide (localStorage, as the sidebar's width).
 
 | Option | Meaning |
 | --- | --- |
-| `expanded` | the list open at the start (default: open with 12 changes or fewer) |
+| `expanded` | the list open at the start (default: closed; the status badge opens it) |
 | `listHeight` | the list's height in px at the start (default: the reader's, else 8 rows) |
 | `remember` | keep the reader's height page-wide (default `true`) |
 | `controller` | a [controller](/api/controller) to work with: the bar is drawn from its open entry (hidden when it has no changes to show) and its counters, switch, previous / next and list act on it; no `update` needed |

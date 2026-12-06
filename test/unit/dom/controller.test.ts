@@ -144,7 +144,9 @@ describe('a custom shell on a controller', () => {
     // the bar: the entry's status, its counters and change list (with the lines)
     expect(s.bar.root.hidden).toBe(false)
     await until(() => /\/ [1-9]/.test(pos(s.barEl) ?? ''))
-    expect(s.barEl.querySelectorAll('.av-group').length).toBeGreaterThan(0)
+    // the list starts closed: its badge opens it
+    click(s.barEl.querySelector('.av-cb-exp')!)
+    await until(() => s.barEl.querySelectorAll('.av-group').length > 0)
     // another entry, from the controller: the sidebar's selection moves, the lines are the other entry's
     ctl.navigate({ entry: 'GET /stores' })
     await until(() => names(s.linesEl).includes('zip'))

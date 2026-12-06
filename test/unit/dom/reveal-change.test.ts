@@ -106,6 +106,9 @@ describe('revealChange', () => {
   it("the entry head's change list: a click shows the change's line", async () => {
     const { el, v } = await viewer()
     v.navigate({ entry: 'POST /orders' })
+    // the list starts closed: its badge opens it
+    await until(() => !!el.querySelector('.av-entry-head .av-cb-exp'))
+    el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
     await until(() => el.querySelectorAll('.av-entry-head .av-group').length > 0)
     v.collapseAll()
     const row = [...el.querySelectorAll<HTMLElement>('.av-entry-head .av-group')].find((x) => /lon/.test(x.textContent ?? ''))!

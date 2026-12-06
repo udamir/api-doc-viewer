@@ -40,7 +40,7 @@ const GROUPS = [
 const click = (el: Element, o: MouseEventInit = {}) => el.dispatchEvent(new MouseEvent('click', { bubbles: true, ...o }))
 const key = (el: Element, k: string) => el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }))
 
-function make(o: Parameters<typeof createChangesBar>[1] = {}) {
+function make(o: Parameters<typeof createChangesBar>[1] = { expanded: true }) {
   const h = host()
   const bar = createChangesBar(h, o)
   const ev: { [K in keyof ChangesBarEvents]?: ChangesBarEvents[K][] } = {}
@@ -70,7 +70,7 @@ describe('the changes bar', () => {
       'Inline:false',
     ])
     expect(h.querySelector('.av-cb-pos')!.textContent).toBe('– / 5')
-    // four changes: the list starts open (12 or fewer)
+    // opened by the option (closed by default)
     expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-expanded')).toBe('true')
     // the status and the number of changes are one badge that opens and closes the list
     expect(h.querySelector('.av-cb-exp')!.textContent).toBe('changed4▾')
@@ -176,7 +176,7 @@ describe('the changes bar', () => {
     expect(own.listHeight).toBe(LIST_MIN_ROWS * CHANGE_ROW)
     expect(readListHeight()).toBe(10 * CHANGE_ROW)
     const h = host()
-    const bar = createChangesBar(h, { remember: false })
+    const bar = createChangesBar(h, { remember: false, expanded: true })
     expect(bar.listHeight).toBe(LIST_ROWS * CHANGE_ROW)
     bar.update({ groups: GROUPS })
     key(h.querySelector('.av-cb-grip')!, 'ArrowDown')
@@ -184,11 +184,18 @@ describe('the changes bar', () => {
     expect(readListHeight()).toBe(10 * CHANGE_ROW)
   })
 
-  it('more than 12 changes: the list starts closed; nothing to show: the bar is hidden', () => {
+  it('the list starts closed, whatever the number of changes; the badge opens it; nothing to show: the bar is hidden', () => {
     const h = host()
     const bar = createChangesBar(h)
-    bar.update({ groups: Array.from({ length: 20 }, (_, i) => g(i, 'risky')), counts: [0, 20, 0, 0, 0, 0] })
+    bar.update({ groups: GROUPS, counts: [2, 0, 1, 0, 1, 0] })
     expect(bar.expanded).toBe(false)
+    expect(h.querySelector('.av-cb-list')).toBeNull()
+    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('4▸')
+    click(h.querySelector('.av-cb-exp')!)
+    expect(bar.expanded).toBe(true)
+    expect(h.querySelector('.av-cb-list')).not.toBeNull()
+    bar.update({ groups: Array.from({ length: 20 }, (_, i) => g(i, 'risky')), counts: [0, 20, 0, 0, 0, 0] })
+    expect(bar.expanded).toBe(true)
     bar.update({ groups: [] })
     expect(bar.root.hidden).toBe(true)
     bar.destroy()

@@ -68,7 +68,7 @@ export interface ChangesBarData {
 }
 
 export interface ChangesBarOptions {
-  /** the list open at the start (default: open when it has 12 changes or fewer) */
+  /** the list open at the start (default: closed; the status badge opens it) */
   expanded?: boolean
   /** the list's height in px at the start (default: the reader's, kept page-wide; else 8 rows) */
   listHeight?: number
@@ -121,7 +121,7 @@ class ChangesBarPart implements ChangesBar {
   private list: VirtualList | undefined
   /** the usage each change was last shown at */
   private usage = new Map<string, number>()
-  private open: boolean | undefined
+  private open: boolean
   private h: number
   private listeners = new Map<string, Set<(e: any) => void>>()
   private readonly id = `av-cb-${++uid}`
@@ -138,7 +138,7 @@ class ChangesBarPart implements ChangesBar {
     this.root.setAttribute('role', 'region')
     this.root.setAttribute('aria-label', 'Changes')
     host.appendChild(this.root)
-    this.open = o.expanded
+    this.open = o.expanded ?? false
     this.h = clampListHeight(o.listHeight ?? (o.remember !== false ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
@@ -191,7 +191,7 @@ class ChangesBarPart implements ChangesBar {
   }
 
   get expanded(): boolean {
-    return this.open ?? this.groups.length <= 12
+    return this.open
   }
 
   get listHeight(): number {
@@ -222,7 +222,7 @@ class ChangesBarPart implements ChangesBar {
   }
 
   setExpanded(on: boolean): void {
-    if (on === this.expanded && this.open !== undefined) return
+    if (on === this.open) return
     this.open = on
     this.render()
   }

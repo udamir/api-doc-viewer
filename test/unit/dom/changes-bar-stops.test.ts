@@ -60,6 +60,8 @@ async function open(withResponse: boolean) {
   v.navigate({ entry: 'POST /pets', mode: 'diff' })
   // every line arrived: the position counts the stops
   await until(() => /\/ [1-9]/.test(el.querySelector('.av-entry-head .av-cb-pos')?.textContent ?? ''))
+  // the list starts closed: its badge opens it
+  el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
   await until(() => el.querySelectorAll('.av-entry-head .av-group').length > 0)
   const bar = el.querySelector<HTMLElement>('.av-entry-head')!
   const stops = Number(/\/ (\d+)/.exec(bar.querySelector('.av-cb-pos')!.textContent!)![1])

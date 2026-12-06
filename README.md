@@ -7,7 +7,7 @@ It shows the documentation of one version, or the changes between two — side b
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/changes-dark.webp">
-  <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its change list and its changed words marked, its examples in a column" src="docs/public/screenshots/changes-light.webp">
+  <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its changes bar and its changed words marked, its examples in a column" src="docs/public/screenshots/changes-light.webp">
 </picture>
 
 **[Documentation](https://udamir.github.io/api-doc-viewer/)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)**

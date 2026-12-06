@@ -214,6 +214,9 @@ describe('the overview table', () => {
     expect(changes.some((r) => /\bvia\b|×/.test(text(r)))).toBe(false)
     // the entry head: its counts match its list
     v.navigate({ entry: id })
+    // the list starts closed: its badge opens it
+    await until(() => !!el.querySelector('.av-entry-head .av-cb-exp'))
+    el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
     await until(() => el.querySelectorAll('.av-entry-head .av-group').length > 0)
     const head = el.querySelector('.av-entry-head')!
     const headCounted = [...head.querySelectorAll('.av-cb-counts .av-cnt')].reduce((n, c) => n + Number(text(c)), 0)

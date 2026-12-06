@@ -11,7 +11,7 @@ const meta: Meta = {
 }
 export default meta
 
-// its list open (12 changes or fewer), closed (more), and at a height of its own
-export const ChangesBar: StoryObj = { name: 'List open', render: (_a, { globals }) => changesBarStory({ groups: 9 }, globals) }
+// its list open (option `expanded`), closed (the default), and at a height of its own
+export const ChangesBar: StoryObj = { name: 'List open', render: (_a, { globals }) => changesBarStory({ groups: 9, expanded: true }, globals) }
 export const ChangesBarClosed: StoryObj = { name: 'List closed', render: (_a, { globals }) => changesBarStory({ groups: 30 }, globals) }
 export const ChangesBarResized: StoryObj = { name: 'List at its own height', render: (_a, { globals }) => changesBarStory({ groups: 30, expanded: true, listHeight: 130 }, globals) }
