@@ -48,8 +48,8 @@ const BAR = `
 const LEAD = `
   <select id="example" aria-label="Example"></select>
   <span class="dtb-files" hidden>
-    <label title="The earlier version (leave empty to show one document)">Before <input id="before-file" type="file" multiple accept="${FILES}" /></label>
-    <label title="The later version, or the only document">After <input id="after-file" type="file" multiple accept="${FILES}" /></label>
+    <label class="dtb-btn dtb-file" title="The earlier version (leave empty to show one document)"><input id="before-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">Before</span><span class="dtb-file-n">choose a file</span></label>
+    <label class="dtb-btn dtb-file" title="The later version, or the only document"><input id="after-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">After</span><span class="dtb-file-n">choose a file</span></label>
   </span>`
 
 /** the demo's settings in the Style popup's Viewer section */
@@ -230,8 +230,23 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       await viewer.setCompare(await filesInput(beforeFile.files), after, [beforeFile.files[0]!.name, afterFile.files[0]!.name])
     else await viewer.setSource(after)
   }
-  beforeFile.addEventListener('change', () => void loadFiles())
-  afterFile.addEventListener('change', () => void loadFiles())
+  // a file button shows the files chosen
+  const named = (input: HTMLInputElement) => {
+    const files = [...(input.files ?? [])]
+    input.parentElement!.querySelector('.dtb-file-n')!.textContent = files.length
+      ? files.length > 1
+        ? `${files[0]!.name} +${files.length - 1}`
+        : files[0]!.name
+      : 'choose a file'
+  }
+  beforeFile.addEventListener('change', () => {
+    named(beforeFile)
+    void loadFiles()
+  })
+  afterFile.addEventListener('change', () => {
+    named(afterFile)
+    void loadFiles()
+  })
   const reload = () => (source === 'files' ? loadFiles() : load(select.value))
 
   const initial = new URLSearchParams(location.hash.slice(1)).get('example')

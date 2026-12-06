@@ -1,5 +1,5 @@
 // The demo's one bar over a viewer, built on the package's public API only: what the host puts first (the demo's
-// example picker and files), the document's title and version, the mode switch (Changes and the two versions), expand /
+// example picker and files), the mode switch (Changes and the two versions), expand /
 // collapse all, the Style popup and the theme. Every setting is in the Style popup: the viewer's own (single / stacked,
 // the sidebar, hide unchanged, and what the host adds there) and the page-wide viewer style (stylebar.ts). Side by
 // side / inline and the change-type filters are on the viewer's changes bar. The library has no toolbar: this is what
@@ -29,7 +29,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   root.className = 'dtb'
   root.innerHTML = `
       <span class="dtb-lead"></span>
-      <div class="dtb-title"><span class="dtb-title-main">API viewer</span><span class="dtb-title-sub"></span></div>
       <div class="dtb-seg dtb-modes" role="tablist"></div>
       <button type="button" class="dtb-btn dtb-expand" title="Expand all (e)">Expand all</button>
       <button type="button" class="dtb-btn dtb-collapse" title="Collapse all (E)">Collapse</button>
@@ -48,8 +47,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   if (opts.lead) $('.dtb-lead').appendChild(opts.lead)
   const viewerEl = $('.dtb-viewer')
   if (opts.settings) viewerEl.appendChild(opts.settings)
-  const titleMain = $('.dtb-title-main')
-  const titleSub = $('.dtb-title-sub')
   const modesEl = $('.dtb-modes')
   const sidebarEl = $('.dtb-sidebar')
   const hideEl = $('.dtb-hide')
@@ -77,9 +74,6 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
     const info = viewer.info()
     root.dataset.theme = s.appliedTheme
     stylePop.querySelectorAll('.avsb').forEach((el) => el.setAttribute('data-theme', s.appliedTheme))
-    titleMain.textContent = info?.title ?? 'API viewer'
-    // the version labels the demo gave the comparison (the document's own version is not a label)
-    titleSub.textContent = info ? [info.diff && `${info.labels[0]} → ${info.labels[1]}`, info.specVersion].filter(Boolean).join(' · ') : ''
     const diff = !!info?.diff
     modesEl.innerHTML = diff
       ? info!.modes

@@ -39,9 +39,6 @@
 }
 .dtb *, .dtb *::before, .dtb *::after { box-sizing: border-box; }
 .dtb button, .dtb input { font: inherit; color: inherit; }
-.dtb-title { display: flex; flex-direction: column; min-width: 0; margin-right: 6px; }
-.dtb-title-main { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
-.dtb-title-sub { font-size: 11px; color: var(--dtb-text-faint); white-space: nowrap; }
 .dtb-seg { display: inline-flex; border: 1px solid var(--dtb-border); border-radius: 7px; padding: 2px; gap: 2px; }
 .dtb-seg button { border: 0; background: none; padding: 3px 9px; border-radius: 5px; cursor: pointer; color: var(--dtb-text-muted); white-space: nowrap; }
 .dtb-seg button.dtb-on { background: var(--dtb-accent-soft); color: var(--dtb-accent); font-weight: 600; }
@@ -61,7 +58,11 @@
 .dtb-lead select { max-width: 240px; }
 .dtb-files { display: inline-flex; align-items: center; gap: 8px; color: var(--dtb-text-muted); font-size: 12px; }
 .dtb-files[hidden] { display: none; }
-.dtb-files input { max-width: 180px; font-size: 12px; }
+.dtb-file { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
+.dtb-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dtb-file:focus-within { outline: 2px solid var(--dtb-accent); outline-offset: 1px; }
+.dtb-file-k { color: var(--dtb-text); font-weight: 600; }
+.dtb-file-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* the host's settings in the popup's Viewer section */
 .dtb-viewer input[type='text'] { font: 12px var(--dtb-font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 6px; width: 220px; }
 .dsb-load { color: var(--dtb-text-faint); }
