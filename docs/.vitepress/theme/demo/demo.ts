@@ -1,6 +1,6 @@
 // The portal's demo page (docs/demo.md, ViewerDemo.vue): any example, or your own files (one document, or two versions
-// to compare), in a full-size viewer between the demo's bars (toolbar.ts, statusbar.ts), with an embedded shell on the
-// same session. One bar: the example picker (or your files, before and after) and the layout first, then the viewer's
+// to compare), in a full-size viewer between the demo's bars (toolbar.ts, statusbar.ts).
+// One bar: the example picker (or your files, before and after) and the layout first, then the viewer's
 // toolbar; the other settings are in its Style popup. Built on the package's public API only.
 //
 // URL parameters (the perf and scroll harnesses in test/perf/ use them): ?layout=stacked|embedded (the bar's Layout:
@@ -10,31 +10,21 @@
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?hideSchemas=1 lists only what a
 // client calls; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
-// the stacks within a width (px or a CSS length); ?embed=<pointer> opens the embedded shell under the viewer. The hash
+// the stacks within a width (px or a CSS length). The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
 // Hooks for the harnesses: `window.viewer` (the viewer), `#status` ("… loaded in N ms" once a document is ready, in
 // the status bar).
 // the viewer's stylesheet, imported as a host does (`import 'api-doc-viewer/style.css'`)
 import '../../../../src/dom/styles.css'
 import '../../../../src/lines/lines.css'
-import {
-  createEmbed,
-  createSession,
-  createViewer,
-  type Embed,
-  type ExamplesAt,
-  type Group,
-  type Mode,
-  type Theme,
-  type Viewer,
-} from '../../../../src'
+import { createSession, createViewer, type ExamplesAt, type Group, type Mode, type Theme, type Viewer } from '../../../../src'
 import type { ApiInput } from '../../../../src/core/types'
 import { examples, type PortalExample } from '../examples'
 import { mountStatusBar } from './statusbar'
 import { mountToolbar } from './toolbar'
 
 export interface DemoOptions {
-  /** the viewer's and the embed's theme (the portal's appearance); default the system setting */
+  /** the viewer's theme (the portal's appearance); default the system setting */
   theme?: Theme
 }
 
@@ -54,7 +44,7 @@ const BAR = `
   <div id="toolbar"></div>
   <div id="viewer" class="viewer-demo-host"></div>
   <div id="statusbar"></div>
-  <div id="embed" class="viewer-demo-embed" hidden></div>`
+`
 
 /** the demo's layouts: the outline beside one entry, every entry stacked, or one entry picked in the bar */
 type DemoLayout = 'sidebar' | 'stacked' | 'embedded'
@@ -84,8 +74,7 @@ const LEAD = `
 
 /** the demo's settings in the Style popup's Viewer section */
 const SETTINGS = `
-  <button type="button" id="hide-schemas" class="avsb-tg" title="List only what a client calls: no entries for schemas and types"><span class="kn" aria-hidden="true"></span>Hide schemas</button>
-  <span class="avsb-f" title="The embedded shell on the same session: a JSON pointer (#/paths/~1pets/get, #/components/schemas/Pet, # for the whole document)"><span class="avsb-n">Embed</span><input id="pointer" type="text" placeholder="#/components/schemas/Pet" aria-label="Embed a JSON pointer" /></span>`
+  <button type="button" id="hide-schemas" class="avsb-tg" title="List only what a client calls: no entries for schemas and types"><span class="kn" aria-hidden="true"></span>Hide schemas</button>`
 
 /** mount the demo into `root` (the page's element); it reads and keeps its settings in the URL */
 export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Promise<Demo> {
@@ -107,9 +96,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const beforeFile = lead.querySelector<HTMLInputElement>('#before-file')!
   const afterFile = lead.querySelector<HTMLInputElement>('#after-file')!
   const hideSchemasEl = settings.querySelector<HTMLButtonElement>('#hide-schemas')!
-  const pointerEl = settings.querySelector<HTMLInputElement>('#pointer')!
   const host = $('#viewer')
-  const embedHost = $('#embed')
   let theme: Theme = opts.theme ?? 'system'
 
   const list: PortalExample[] = await examples()
@@ -132,7 +119,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     else u.searchParams.set(k, v)
     history.replaceState(history.state, '', u)
   }
-  // one session for the viewer and the embed: one worker, the document parsed once
+  // one session for the viewer: one worker, the document parsed once
   const session = createSession(undefined, { worker: q.get('worker') !== '0' })
   const examplesAt = (v: string | null): ExamplesAt =>
     v === 'panel' ? 'sidebar' : v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
@@ -257,7 +244,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   entryEl.addEventListener('change', () => viewer.navigate({ entry: entryEl.value || undefined }))
   showLayout()
 
-  // ---- hide schemas and the embed, from the popup's Viewer section
+  // ---- hide schemas, from the popup's Viewer section
   hideSchemasEl.addEventListener('click', () => {
     hideSchemas = !hideSchemas
     hideSchemasEl.setAttribute('aria-pressed', String(hideSchemas))
@@ -265,28 +252,6 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     mount()
     void reload()
   })
-  let embed: Embed | undefined
-  function showEmbed(pointer: string | null): void {
-    embed?.destroy()
-    embed = undefined
-    embedHost.hidden = pointer === null
-    setQuery('embed', pointer ?? undefined)
-    if (pointer === null) return
-    embed = createEmbed(embedHost, { session, pointer, theme })
-    // a type name in the embed is a link: the demo follows it
-    embed.on('link', (e) => {
-      pointerEl.value = e.pointer
-      void embed?.setPointer(e.pointer)
-      setQuery('embed', e.pointer)
-    })
-  }
-  pointerEl.value = q.get('embed') ?? ''
-  // an empty pointer closes the embed
-  pointerEl.addEventListener('change', () => {
-    const v = pointerEl.value.trim()
-    showEmbed(v ? v : null)
-  })
-  showEmbed(q.has('embed') ? (q.get('embed') ?? '') : null)
 
   // ---- an example, or the files given
   /** what is loaded now: an example by id, or the files */
@@ -359,11 +324,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     setTheme(t) {
       theme = t
       viewer.setTheme(t)
-      embed?.setTheme(t)
     },
     destroy() {
       for (const b of bars.splice(0)) b.destroy()
-      embed?.destroy()
       viewer.destroy()
       session.destroy()
       if ((window as unknown as { viewer?: Viewer }).viewer === viewer) delete (window as unknown as { viewer?: Viewer }).viewer

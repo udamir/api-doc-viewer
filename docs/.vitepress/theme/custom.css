@@ -81,12 +81,3 @@
   flex: 1;
   min-height: 0;
 }
-/* the embedded shell under the viewer (the Embed pointer) */
-.viewer-demo-embed {
-  flex: 0 0 38%;
-  min-height: 0;
-  border-top: 2px solid var(--vp-c-divider);
-}
-.viewer-demo-embed[hidden] {
-  display: none;
-}

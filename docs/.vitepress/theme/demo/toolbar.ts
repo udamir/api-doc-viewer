@@ -36,6 +36,9 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
       <details class="dtb-style"><summary class="dtb-btn" title="Viewer settings and style">Style</summary><div class="dtb-style-pop">
         <div class="lb-theme avsb dtb-viewer" role="group" aria-label="Viewer">
           <span class="avsb-lab" aria-hidden="true">Viewer</span>
+          <button type="button" class="avsb-tg dtb-sidebar" title="The outline beside the entries"><span class="kn" aria-hidden="true"></span>Sidebar</button>
+          <button type="button" class="avsb-tg dtb-cbar" title="The changes bar above an entry's lines (in the changes)"><span class="kn" aria-hidden="true"></span>Changes bar</button>
+          <button type="button" class="avsb-tg dtb-exbar" title="The examples in a sidebar beside the lines (off: with each section)"><span class="kn" aria-hidden="true"></span>Examples sidebar</button>
           <button type="button" class="avsb-tg dtb-hide" title="Unchanged fields start folded (in the changes)"><span class="kn" aria-hidden="true"></span>Hide unchanged</button>
         </div>
       </div></details>
@@ -47,6 +50,14 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   if (opts.settings) viewerEl.appendChild(opts.settings)
   const modesEl = $('.dtb-modes')
   const hideEl = $('.dtb-hide')
+  const sidebarEl = $('.dtb-sidebar')
+  const cbarEl = $('.dtb-cbar')
+  const exbarEl = $('.dtb-exbar')
+  /** where examples are now: the viewer's own placement, else the page-wide style's (the viewer's default: a sidebar) */
+  const examplesNow = () => {
+    const own = viewer.state().examples
+    return own === 'style' ? (readStyle().examples ?? 'sidebar') : own === 'panel' ? 'sidebar' : own
+  }
   const themeEl = root.querySelector<HTMLElement>('.dtb-theme')
   const stylePop = $('.dtb-style-pop')
   // the Examples segment: the placement in effect (the viewer's own, set by the host, wins over the style's; the
@@ -54,10 +65,7 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   const styleBar = mountStyleBar(stylePop, {
     label: 'Style',
     examples: {
-      current: () => {
-        const own = viewer.state().examples
-        return own === 'style' ? (readStyle().examples ?? 'sidebar') : own === 'panel' ? 'sidebar' : own
-      },
+      current: examplesNow,
       clear: () => {
         if (viewer.state().examples !== 'style') viewer.setExamples('style')
       },
@@ -70,6 +78,10 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
     if (m) viewer.navigate({ mode: m as Mode })
   })
   hideEl.addEventListener('click', () => viewer.setHideUnchanged(!viewer.state().hideUnchanged))
+  sidebarEl.addEventListener('click', () => viewer.setSidebar(!viewer.state().sidebar))
+  cbarEl.addEventListener('click', () => viewer.setChangesBar(!viewer.state().changesBar))
+  // the examples sidebar on or off: off puts the examples with each section (a block)
+  exbarEl.addEventListener('click', () => viewer.setExamples(examplesNow() === 'sidebar' ? 'block' : 'sidebar'))
   $('.dtb-expand').addEventListener('click', () => viewer.expandAll())
   $('.dtb-collapse').addEventListener('click', () => viewer.collapseAll())
   themeEl?.addEventListener('click', () => viewer.setTheme(NEXT_THEME[viewer.state().theme]))
@@ -88,6 +100,9 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
       : ''
     modesEl.style.display = diff ? '' : 'none'
     hideEl.setAttribute('aria-pressed', String(s.hideUnchanged))
+    sidebarEl.setAttribute('aria-pressed', String(s.sidebar))
+    cbarEl.setAttribute('aria-pressed', String(s.changesBar))
+    exbarEl.setAttribute('aria-pressed', String(examplesNow() === 'sidebar'))
     if (themeEl) themeEl.textContent = THEME_GLYPH[s.theme]
   }
   const offState = viewer.on('state', render)
