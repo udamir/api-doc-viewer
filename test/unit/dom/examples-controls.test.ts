@@ -60,7 +60,7 @@ describe('JSON | YAML', () => {
     expect(code(b.root)).toBe(['name: Rex', 'tags:', '  - a'].join('\n'))
     expect(b.root.querySelector('[data-fmt="yaml"]')!.getAttribute('aria-checked')).toBe('true')
     b.root.querySelector<HTMLElement>('[data-act="ex-copy"]')!.click()
-    expect(writeText).toHaveBeenLastCalledWith('name: Rex\ntags:\n  - a')
+    expect(writeText).toHaveBeenLastCalledWith('name: Rex\ntags:\n  - a\n')
     // another component on the page follows the style
     const c = mount({ items: [item('Request', { k: 1 })] })
     expect(code(c.root)).toBe('k: 1')
@@ -98,7 +98,7 @@ describe('JSON | YAML', () => {
 
   it('copyText: YAML of each part, JSON pretty, a text value as written', () => {
     const v = docsView(item('Request', { a: { b: [1, { c: 'x y' }] } }), 'x')
-    expect(copyText(v, 'after', 'yaml')).toBe(['a:', '  b:', '    - 1', '    - c: x y'].join('\n'))
+    expect(copyText(v, 'after', 'yaml')).toBe(['a:', '  b:', '    - 1', '    - c: x y', ''].join('\n'))
     expect(copyText(v, 'after', 'json')).toBe(JSON.stringify({ a: { b: [1, { c: 'x y' }] } }, null, 2))
     expect(copyText(docsView(item('Request', 'just text'), 'x'), 'after', 'yaml')).toBe('just text')
   })

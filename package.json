@@ -81,6 +81,7 @@
   "dependencies": {
     "api-smart-diff": "2.0.2",
     "gqlapi": "0.6.0",
+    "js-yaml": "4.3.2",
     "protoapi": "0.1.0",
     "yaml": "2.9.1"
   },
@@ -94,6 +95,7 @@
   },
   "devDependencies": {
     "@storybook/html-vite": "11.0.1",
+    "@types/js-yaml": "4.0.9",
     "@types/node": "26.6.11",
     "graphql": "17.1.0",
     "happy-dom": "21.0.4",
