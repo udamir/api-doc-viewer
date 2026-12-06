@@ -1023,6 +1023,9 @@ export class LinesView {
       this.win = { from, to }
       fresh = this.collect(fresh)
       if (fresh.length) fitSwitches(fresh)
+      // the line that was drawn last now has its next line after it: measured again (a line's height can follow the
+      // line after it, e.g. a field's padding above its details), else it keeps the height it had at the window's end
+      if (to > old.to && old.to > from) for (const el of this.drawnEls.get(old.to - 1) ?? []) fresh.push(el)
     }
     // where the window does not reach the first or the last line, the pane says so: rules for the entry's first and
     // last line (no border under the last, no gap above a stacked entry's first section) keep to those lines
