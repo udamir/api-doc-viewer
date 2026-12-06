@@ -143,6 +143,49 @@ describe('arrays', () => {
     })
   })
 
+  it('an item whose identity changed (value or type) is one changed item, not removed and added', () => {
+    // the pet store's generated GET /pets example: `id` 0 → a uuid string, the rest equal
+    const pet = (id: unknown, tag: unknown) => ({
+      id,
+      category: { id, name: 'string' },
+      name: 'doggie',
+      photoUrls: ['string'],
+      tags: [{ id: tag, name: 'string' }],
+      status: 'available',
+    })
+    const uuid = '3fa85f64-5717-4562-b3fc-2c963f66afa6'
+    const d = diff([pet(0, 0)], [pet(uuid, uuid)])
+    expect(d.counts).toEqual({ add: 0, remove: 0, replace: 3, move: 0 })
+    expect(d.changes.map((c) => c.label)).toEqual(['[0].id: number → string', '[0].category.id: number → string', '[0].tags[0].id: number → string'])
+    // no whole item on one side
+    expect(d.rows.filter((r) => r.side !== 'both')).toEqual([])
+    expect(matchArray([{ id: 1, name: 'a' }], [{ id: '1', name: 'a' }])).toEqual({ mapped: { 0: 0 }, added: [], removed: [] })
+  })
+
+  it('a reordered list is still matched by identity; items unlike any other stay removed and added', () => {
+    const d = diff(
+      [
+        { id: 1, name: 'cat' },
+        { id: 2, name: 'dog' },
+        { id: 3, name: 'fish' },
+      ],
+      [
+        { id: 3, name: 'fish' },
+        { id: 1, name: 'cat' },
+        { id: 4, name: 'bird' },
+        { id: 5, name: 'dog' },
+      ],
+    )
+    // 2 → 5 alike (`name` equal): one changed item; 4 is like no item: added; 3 moved
+    expect(d.counts).toEqual({ add: 1, remove: 0, replace: 1, move: 1 })
+    expect(matchArray([{ id: 1, v: 'a' }, { id: 2, v: 'b' }], [{ id: 1, v: 'a' }, { id: 3, v: 'c' }])).toEqual({
+      mapped: { 0: 0 },
+      added: [1],
+      removed: [1],
+    })
+    expect(matchArray([{ id: 1 }, { id: 2, v: 'b' }], [{ id: 1 }])).toEqual({ mapped: { 0: 0 }, added: [], removed: [1] })
+  })
+
   it('items matched by name: an item moved and edited is one move and one replace in the rows', () => {
     const d = diff(
       [

@@ -4,7 +4,9 @@
  *
  * api-smart-diff's generic engine (`compare`) with no classification rule (every diff `unclassified`), a Symbol meta key
  * (example data may hold a `$diff` key) and a custom array mapping: identity key (`id`, `key`, `name`, `code`, `uuid`)
- * → LCS on deep equality → the items left between two matches paired by position. The rows of both sides are laid out
+ * (the items it leaves, an identity that changed, paired when their other fields are mostly equal) → LCS on deep
+ * equality → the items left between two matches paired by position. api-smart-diff's own `arrayMappingResolver` pairs
+ * by position only, so the mapping is the viewer's, given to the engine as its `mapping` rule. The rows of both sides are laid out
  * by a walk of both values with the mappings the engine used, so marks and rows agree; on top of what the engine gives:
  * moves (an item kept by identity but reordered), word marks inside long strings, and a line diff for text (XML, YAML,
  * plain) examples and for a media type change. Budgets keep one comparison short (see ValueDiffOptions).
@@ -97,8 +99,53 @@ function countNodes(v: unknown, max: number): number {
 }
 
 /**
+ * The items an identity key left unmatched (their identity changed: its value, or its type): a removed item and an
+ * added one whose fields (all but the identity key) are mostly equal (more equal fields than differing, added or
+ * removed ones) are one changed item, compared field by field, not a removal and an addition. The pairs with the most
+ * equal fields first, then the closest positions; an item unlike every other stays removed or added. Over the budget (removed × added cells): unpaired.
+ */
+function pairLeftovers(
+  b: readonly unknown[],
+  a: readonly unknown[],
+  idKey: string,
+  r: { mapped: Record<number, number>; added: number[]; removed: number[] },
+  budget: number,
+  stable: Stable,
+): { mapped: Record<number, number>; added: number[]; removed: number[] } {
+  if (!r.added.length || !r.removed.length || r.added.length * r.removed.length > budget) return r
+  const cand: [score: number, dist: number, i: number, j: number][] = []
+  for (const i of r.removed) {
+    const x = b[i] as Record<string, unknown>
+    for (const j of r.added) {
+      const y = a[j] as Record<string, unknown>
+      let score = 0
+      let other = 0
+      for (const k in x) {
+        if (k === idKey) continue
+        if (Object.hasOwn(y, k) && stable.equal(x[k], y[k])) score++
+        else other++
+      }
+      for (const k in y) if (k !== idKey && !Object.hasOwn(x, k)) other++
+      if (score > other) cand.push([score, Math.abs(i - j), i, j])
+    }
+  }
+  if (!cand.length) return r
+  cand.sort((p, q) => q[0] - p[0] || p[1] - q[1] || p[2] - q[2] || p[3] - q[3])
+  const usedB = new Set<number>()
+  const usedA = new Set<number>()
+  for (const [, , i, j] of cand) {
+    if (usedB.has(i) || usedA.has(j)) continue
+    usedB.add(i)
+    usedA.add(j)
+    r.mapped[i] = j
+  }
+  return { mapped: r.mapped, added: r.added.filter((j) => !usedA.has(j)), removed: r.removed.filter((i) => !usedB.has(i)) }
+}
+
+/**
  * Array matching (the engine's mapping rule): by an identity key when every item of both sides is an object with that
- * key's scalar value unique per side; else LCS on deep equality (over the budget: the common head and tail) with the
+ * key's scalar value unique per side (the items it leaves unmatched paired by their equal fields, see pairLeftovers);
+ * else LCS on deep equality (over the budget: the common head and tail) with the
  * items left between two matches paired by position. `approximate`: the LCS was over its budget.
  */
 export function matchArray(
@@ -136,7 +183,7 @@ export function matchArray(
       a.forEach((_, j) => {
         if (!used.has(j)) added.push(j)
       })
-      return { mapped, added, removed }
+      return pairLeftovers(b, a, k, { mapped, added, removed }, o.maxLcsCells, stable)
     }
   }
   const kb = b.map((x) => stable.of(x))
