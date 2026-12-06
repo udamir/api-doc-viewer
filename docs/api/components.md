@@ -48,7 +48,7 @@ and of a document, grouped Flat:
 
 Methods: `select(entry)` (undefined: the overview; opens the entry's folders), `setMode(mode)`, `setGrouping(grouping)`, `setFilter({ changedOnly?, statuses?, severities? })` (the ones not given stay; the defaults are `{ changedOnly: true, statuses: [], severities: [] }`), `setHideSchemas(hide)`, `setTheme(theme)`, `focusSearch()`, `refresh()`, `destroy()`; `grouping` and `filter` read what is in use.
 
-Events (`on`): `select` `{ entry, ref }` when an entry is picked (click, Enter, Space) — `entry` is `undefined` for the overview row, and `ref` is then the document's own entry where the format has one (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`); `filter` `{ query, grouping, changedOnly, statuses, severities }` when the reader changes the search, the grouping or the filters (not on `setFilter`).
+Events (`on`): `select` `{ entry, ref, file? }` when an entry is picked (click, Enter, Space) — `entry` is `undefined` for the overview row, and `ref` is then the document's own entry where the format has one (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`); in a workspace of several files `entry` is an entry key and a file's row picks the file's own entry (its overview); `filter` `{ query, grouping, changedOnly, statuses, severities }` when the reader changes the search, the grouping or the filters (not on `setFilter`).
 
 ```ts
 type SidebarStatus = 'added' | 'removed' | 'changed' | 'unchanged'

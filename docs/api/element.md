@@ -17,8 +17,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 
 | Attribute | Applies to | Meaning |
 | --- | --- | --- |
-| `src` | both | URL of the document to show |
-| `before`, `after`, `before-label`, `after-label` | both | two versions to compare and their names |
+| `src` | both | URL of the document to show; several whitespace-separated URLs: several files, one workspace ([Several files](/guide/files)) |
+| `before`, `after`, `before-label`, `after-label` | both | two versions to compare and their names; several URLs each: two sets of files, paired by name |
 | `pointer` | embed | the JSON pointer shown |
 | `mode` | both | `diff`, `before` or `after` |
 | `layout` | both | `side-by-side` or `inline` |

@@ -8,9 +8,9 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
-| `pointer` | `string` | — | `''` or `#`: the whole document, stacked; an entry's pointer; any node's pointer |
+| `pointer` | `string` | — | `''` or `#`: the whole document, stacked; an entry's pointer; any node's pointer. A workspace of several files: an address (`petstore#/paths/~1pets/get`; `petstore#` that file stacked; `#` every file stacked, each after a band with its name) |
 | `session` | [`Session`](/api/session) | — | a shared session (else its own, from `source` / `compare`, destroyed with the embed) |
-| `source`, `compare`, `worker` | | | as [`createViewer`](/api/) |
+| `source`, `files`, `compare`, `worker` | | | as [`createViewer`](/api/) |
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
@@ -29,7 +29,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `setPointer(pointer): Promise<Resolution>` | show another pointer |
 | `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
 | `expandAll()`, `collapseAll()` | |
-| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ pointer, entry, text }`, `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
+| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ pointer, entry, text, file? }` (a workspace: `pointer` an address, `entry` an entry key; a definition of another file, drawn as `common.Pet`, links to that file), `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
 | `destroy()` | |
 
 The embed scrolls itself: by default it is as tall as its lines up to `maxHeight` and scrolls past it; with `height: 'fill'` its host gives it a height. Either way the lines are drawn as they come into view (see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)). DOM: the host gets `av-root av-embed` (`av-embed-auto` with `height: 'auto'`, `av-diff`, `av-inline`); the lines are in `.av-embed-in`; a message (nothing at the pointer, an error) is `.av-embed-msg`. A type name that is an entry of the document (a schema, a GraphQL type, a message) gets `av-link` on hover and emits `link` on click.

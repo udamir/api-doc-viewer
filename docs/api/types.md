@@ -13,6 +13,70 @@ type ApiInput =
 
 `files` holds files the document references by relative path (`.proto` schemas, `.md` descriptions). See [Inputs and formats](/guide/formats).
 
+## ApiFile
+
+A document of a workspace of several files ([Several files](/guide/files)).
+
+```ts
+interface ApiFile {
+  id?: string        // letters, digits, '.', '_', '-'; default: the path without directory and extension
+  title?: string     // the name shown; default: the path's last segment
+  path?: string      // where it sits: $refs between files resolve against it; default: url, else source.name
+  source?: ApiInput  // the content, as one document is given
+  url?: string       // shorthand for source: { url }
+  format?: FormatId  // a file no format detects (shared definitions only, without `openapi:`)
+}
+```
+
+## FilePairing
+
+```ts
+type FilePairing =
+  | 'auto'                                       // by id, then path, then base name (the default)
+  | [before: string, after: string][]            // these pairs (file ids) first, the rest 'auto'
+  | ((before: ApiFile[], after: ApiFile[]) => [string | undefined, string | undefined][])
+```
+
+How the files of two sets are paired. A file without a pair was added or removed as a whole; a pair whose id, path or title differ was renamed.
+
+## FileInfo
+
+A file of a workspace as the session has it (`session.info.files`, `session.file(id)`, `viewer.info().files`).
+
+```ts
+interface FileInfo {
+  id: string                       // a comparison: the pair's id (the after file's, else the before file's)
+  title: string
+  path?: string
+  role: 'api' | 'library'          // library: shared definitions only, read with the format of a file that uses it
+  state: 'ready' | 'error'
+  error?: { kind: string; message: string }
+  format?: FormatId
+  specVersion?: string
+  version?: string | { before?: string; after?: string }   // the document's own info.version
+  apiTitle?: string
+  refs: string[]                   // ids of the files it references with $ref
+  usedBy: string[]                 // ids of the files that reference it
+  diff?: {                         // a comparison
+    before?: { id: string; title: string; path?: string }
+    after?: { id: string; title: string; path?: string }
+    status: 'added' | 'removed' | 'renamed' | 'changed' | 'unchanged'
+    summary?: DiffSummary          // the pair's own summary (entries by entry key)
+  }
+  convertMs?: number
+}
+```
+
+## Entry keys and addresses
+
+```ts
+entryKey(file: string, entry: string): string                  // 'petstore:GET /pets'
+parseEntryKey(key: string): { file?: string; entry: string }   // split at the first ':'
+parseAddress(address: string, files?): { file?: string; pointer: string }  // 'petstore#/paths/~1pets/get'
+```
+
+In a workspace an entry is named by its file and its id (file ids hold no `:`), a pointer by its file and the pointer as a `$ref` writes it; a file's path or its last segment works where its id is expected (`common.yaml#/components/schemas/Pet`).
+
 ## DiffType
 
 ```ts
@@ -47,6 +111,7 @@ interface EntryRef {
   pointer: string      // where the entry is in the document
   shape?: SchemaShape  // a schema entry: 'object', 'array', 'enum', 'string', 'integer', 'oneOf', 'ref', …
   channel?: string     // an AsyncAPI operation: its channel's address (2.x: the channel's name)
+  file?: string        // a workspace: the entry's file (its id is then an entry key, 'petstore:GET /pets')
 }
 
 type SchemaShape = 'object' | 'array' | 'enum' | 'string' | 'integer' | 'number' | 'boolean' | 'null'

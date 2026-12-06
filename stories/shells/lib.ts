@@ -53,8 +53,16 @@ function readyWhen(host: HTMLElement, sel: string) {
   current.push({ destroy: () => mo.disconnect() })
 }
 
-/** a session of a demo example: its comparison, or its after document */
+/** a session of a demo example: its comparison, or its after document ('multi': the workspace of several files) */
 async function sessionOf(id: string, diff: boolean): Promise<Session> {
+  if (id === 'multi') {
+    const s = createSession()
+    current.push(s)
+    const m = await import('../../docs/.vitepress/examples/multi-example')
+    const input = diff ? { before: m.MULTI_BEFORE(), after: m.MULTI_AFTER(), pairs: m.MULTI_PAIRS, labels: ['v1', 'v2'] as [string, string] } : { files: m.MULTI_AFTER() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
   const ex = LIVE_EXAMPLES.find((e) => e.id === id)
   if (!ex) throw new Error(`no example ${id}`)
   const s = createSession()

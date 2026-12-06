@@ -1,0 +1,62 @@
+# Several files
+
+A viewer can show several documents at once — several OpenAPI files, an AsyncAPI one beside them, a Protobuf package, a GraphQL schema — as one **workspace**: each file is a group in the sidebar, in the stacked pane and in the overview, and `$ref`s from one file to another resolve. Two sets of files compare file by file.
+
+```ts
+import { createViewer } from 'api-doc-viewer'
+
+createViewer(el, {
+  files: [
+    { url: '/specs/petstore.yaml' },
+    { url: '/specs/events.yaml' },
+    { url: '/specs/common.yaml' },
+    { path: 'shop.proto', source: { proto: { 'shop.proto': protoText } } },
+  ],
+})
+```
+
+<LiveViewer example="multi" height="600px" />
+
+## Files
+
+Each file is an [`ApiFile`](/api/types#apifile): its content (`source`, any [input](/guide/formats) one document takes, or `url`), and optionally its `id`, the `title` shown and the `path` other files reference it by. The id defaults to the path without directory and extension (`specs/petstore.yaml` → `petstore`), the title to the path's last segment. Formats can be mixed freely; a Protobuf package with several `.proto` files is one file (`source: { proto: { … } }`).
+
+A file that cannot be fetched, parsed or compared is shown with its message (a mark on its row in the sidebar, a row in the overview's files table); the other files work. With one file in the list the viewer looks exactly as it does for one document.
+
+## References between files
+
+A `$ref` to another file of the list (`common.yaml#/components/schemas/Pet`, resolved against the referencing file's `path`) is read in place: what an operation uses of a shared file is drawn in its lines as any schema of its own file is (named `common.Pet` there), and a change in the shared file shows in every entry that uses it. The shared definitions are listed once, in their own file. A file that holds only definitions (`components:` without `openapi:`) is a **library**: it is read with the format of a file that uses it, listed after the API files, and its row says `LIB`; `format` on its `ApiFile` sets the format when nothing references it.
+
+## Comparing two sets of files
+
+```ts
+createViewer(el, {
+  compare: {
+    before: [{ url: '/v1/petstore.yaml' }, { url: '/v1/notify.yaml' }, { url: '/v1/common.yaml' }],
+    after: [{ url: '/v2/petstore.yaml' }, { url: '/v2/events.yaml' }, { url: '/v2/common.yaml' }],
+    labels: ['v1', 'v2'],
+    pairs: [['notify', 'events']],
+  },
+})
+```
+
+Files are paired by id, then by path, then by base name; `pairs` names pairs the names cannot tell (a renamed file), or is a function that pairs them itself. A file without a pair was **added** or **removed** as a whole: its entries are added or removed entries, classified as such (a removed operation is breaking). A pair whose names differ is **renamed** (its row shows the earlier name). Each file row and band shows its status, the most severe change of its entries and how many entries changed; Changed only hides the files with no changes.
+
+The overview's totals count each change once: a change of a shared file counts in the row of every file that uses it, and once in the totals.
+
+<LiveViewer example="multi" mode="changes" height="640px" />
+
+## Navigating
+
+In a workspace an entry is named by an **entry key**, its file's id and its own id: `petstore:GET /pets`. `viewer.navigate({ entry: 'petstore:GET /pets' })` or `navigate({ file: 'petstore', entry: 'GET /pets' })` open it; `navigate({ file: 'petstore' })` opens the file's own overview (its Info and its entries), as a click on the file's row in the sidebar does (the chevron only opens and closes the row). `state().file` says which file is open, and the address bar keeps it: `#file=petstore&entry=GET%20%2Fpets`.
+
+A pointer names its file as a `$ref` does: `petstore#/paths/~1pets/get`. The [embed](/api/embed) takes such addresses (`petstore#` draws one file, `#` every file, each after a band with its name), and so does `session.resolve`.
+
+## The custom element
+
+```html
+<api-viewer src="/specs/petstore.yaml /specs/events.yaml /specs/common.yaml"></api-viewer>
+<api-viewer before="/v1/petstore.yaml /v1/common.yaml" after="/v2/petstore.yaml /v2/common.yaml"></api-viewer>
+```
+
+Several whitespace-separated URLs are several files.

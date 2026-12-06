@@ -12,7 +12,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | --- | --- | --- | --- |
 | `session` | [`Session`](/api/session) | — | a session to draw, shared with other shells |
 | `source` | [`ApiInput`](/api/types#apiinput) | — | the document to show (own session) |
-| `compare` | `{ before: ApiInput; after: ApiInput; labels?: [string, string] }` | — | two versions to compare; `labels` name them in the UI (commit ids, branch names…; default `before` and `after`): the modes, the sidebar, the overview's head, the side-by-side columns, the stack's title. The documents' own `info.version` is never used as a label |
+| `files` | [`ApiFile`](/api/types#apifile)`[]` | — | several documents, one workspace (formats may be mixed): each file a group in the sidebar, the stack and the overview ([Several files](/guide/files)) |
+| `compare` | `{ before: ApiInput; after: ApiInput; labels?: [string, string] }` or `{ before: ApiFile[]; after: ApiFile[]; labels?; pairs?: FilePairing }` | — | two versions to compare, or two sets of files (paired by id, then path, then base name; [`pairs`](/api/types#filepairing) to say otherwise); `labels` name them in the UI (commit ids, branch names…; default `before` and `after`): the modes, the sidebar, the overview's head, the side-by-side columns, the stack's title. The documents' own `info.version` is never used as a label |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | all | severities counted and listed |
 | `hideUnchanged` | `boolean` | `true` | unchanged fields start folded in changes |
@@ -39,9 +40,9 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `controller` | the viewer's [controller](/api/controller): its open entry, mode, layout, filters, previous / next and the response shown. Components connected to it (`createExamples(el, { controller: viewer.controller })`, …) work with the viewer |
 | `state(): ViewerState` | the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme (a copy; also the `state` event) |
 | `info(): ViewerInfo \| undefined` | the document shown: title, version, format, its modes with their labels, change counts per type; `undefined` before a load |
-| `setSource(input): Promise<void>` | show one document (in a shared session: every shell on it reloads) |
-| `setCompare(before, after, labels?): Promise<void>` | compare two versions |
-| `navigate({ entry?, mode? })` | open an entry (its id; `undefined` for the overview) and/or switch `'diff' \| 'before' \| 'after'` |
+| `setSource(input): Promise<void>` | show one document, or several (`ApiFile[]`: one workspace); in a shared session every shell on it reloads |
+| `setCompare(before, after, labels?, { pairs? }?): Promise<void>` | compare two versions, or two sets of files (`ApiFile[]`) |
+| `navigate({ entry?, mode?, file? })` | open an entry (its id; `undefined` for the overview) and/or switch `'diff' \| 'before' \| 'after'`. A workspace: `entry` an entry key (`petstore:GET /pets`), or `file` with the entry's id in it; `file` alone opens that file's own overview (its document entry) |
 | `setPane('single' \| 'stacked')` | one entry at a time, or every entry stacked |
 | `setSidebar(on)` | show or hide the outline |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
@@ -67,7 +68,7 @@ A failed load or draw does not throw: the viewer shows the message and emits `er
 | Event | Payload | When |
 | --- | --- | --- |
 | `ready` | `{ format: FormatId }` | a document or comparison finished loading |
-| `navigate` | `{ entry?: string; mode: Mode }` | an entry or mode was opened (from the UI, the hash or `navigate`) |
+| `navigate` | `{ entry?: string; mode: Mode; file?: string }` | an entry or mode was opened (from the UI, the hash or `navigate`); a workspace: `file` the entry's file |
 | `state` | `ViewerState` | the state changed: navigation, a load, any setter, the system theme (with `theme: 'system'`) |
 | `error` | `{ kind: string; message: string }` | loading, comparing or drawing failed (`kind`: `parse`, `unsupported`, `compare`, `worker`, `slice`, `lines`, `load`) |
 | `stats` | `ViewerStats` | the stats changed (an entry opened, its lines arrived, `n` / `p`) |
@@ -97,7 +98,8 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `mode` | `'diff' \| 'before' \| 'after'` | the changes, or the documentation of one version (`'after'` for one document) |
-| `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview |
+| `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview. A workspace: an entry key |
+| `file?` | `string` | a workspace: the open entry's file |
 | `pane`, `layout`, `sidebar`, `examples` | | the layout axes (`examples` as set: `'style'` included) and the layout of changes |
 | `scroll` | `'preview' \| 'standard' \| 'none'` | the panes' scrollbar as drawn (the option, else the style's, else `'preview'`) |
 | `sidebarWidth` | `number` | the sidebar's width, px |
@@ -116,7 +118,8 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | `diff` | `boolean` | a comparison |
 | `labels` | `[string, string]` | the versions' labels: `compare.labels` as given, else `['before', 'after']` |
 | `modes` | `{ mode, label }[]` | `diff` ("Changes"), `before` and `after` (their labels) for a comparison; `after` alone for one document |
-| `counts?` | `Record<DiffType, number>` | a comparison: changes per type over the whole document, each change once (a change in a shared or recursive type reported at many usages counts once; in [`DIFF_TYPES`](/api/types#difftype) order; the same in every mode) |
+| `counts?` | `Record<DiffType, number>` | a comparison: changes per type over the whole document, each change once (a change in a shared or recursive type reported at many usages counts once; in [`DIFF_TYPES`](/api/types#difftype) order; the same in every mode). A workspace: over every file, a change of a file other files use counted once |
+| `files?` | [`FileInfo`](/api/types#fileinfo)`[]` | a workspace: its files (a comparison: its pairs); `title` then says how many, `format` is the first file's |
 
 ## Build your own bar
 

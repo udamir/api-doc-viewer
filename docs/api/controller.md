@@ -40,7 +40,8 @@ leaves the session as it is; the components connected stop following it.
 ```ts
 interface ControllerState {
   mode: 'diff' | 'before' | 'after'
-  entry: string | undefined
+  entry: string | undefined                      // a workspace of several files: an entry key ('petstore:GET /pets')
+  file?: string                                  // a workspace: the open entry's file
   layout: 'side-by-side' | 'inline'
   view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
   filters: DiffType[]                            // in severity order
