@@ -1547,8 +1547,8 @@ export class LinesView {
       const a = p.posOf(g.anchor)
       if (a < 0) continue
       const replaced = p.isReplaced(g.anchor)
-      // a closed part hides its example with its lines
-      if (!replaced && g.part && p.expandable(g.anchor) && !p.openOf(g.anchor)) continue
+      // a closed part hides its example with its lines (a tab: its line keeps the Schema | Example tabs, see exExtra)
+      if (this.exPlace !== 'tab' && !replaced && g.part && p.expandable(g.anchor) && !p.openOf(g.anchor)) continue
       const b = Math.max(a, p.lowerBound(g.end) - 1)
       groups.push({ s, anchor: g.anchor, key: p.keyOf(g.anchor), a, b, lastKey: p.keyOf(p.visible[b]!), replaced })
     }
@@ -1613,7 +1613,9 @@ export class LinesView {
     const unch = !!this.opts.showUnchanged
     const mode = this.exBlock()
     if (this.exPlace === 'tab') {
-      if (!g.replaced || k !== g.a) return ''
+      // the Example tab's panel, while its part is open (closed: hidden as its schema lines are)
+      const p = this.proj!
+      if (!g.replaced || k !== g.a || (p.expandable(g.anchor) && !p.openOf(g.anchor))) return ''
       const id = `${this.uid}-xt${hashKey(g.s.where)}`
       return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}${this.heightHandle()}</div></div>`
     }

@@ -43,7 +43,7 @@ const settle = async () => {
 }
 
 describe('the projection: parts replaced by their example', () => {
-  it('a replaced part keeps its line, hides its lines, has a spacer chevron and does not open or close', () => {
+  it('a replaced part keeps its line and hides its lines; it still opens and closes (its chevron)', () => {
     const { view } = make({ examples: 'inline' })
     const p = proj(view)
     const body = p.itemOf('L6')
@@ -54,8 +54,14 @@ describe('the projection: parts replaced by their example', () => {
     expect(p.posOf(p.itemOf('L7'))).toBe(-1)
     expect(p.count).toBeLessThan(before)
     const v = p.viewAt(p.posOf(body))
-    expect(v.expandable).toBe(false)
-    expect(v.cells[0]!.chevron).toBe('space')
+    expect(v.expandable).toBe(true)
+    expect(v.cells[0]!.chevron).toBe('open')
+    // closed and opened again: its lines stay hidden while it is replaced
+    p.toggle(body, false)
+    expect(p.viewAt(p.posOf(body)).cells[0]!.chevron).toBe('closed')
+    expect(p.posOf(p.itemOf('L7'))).toBe(-1)
+    p.toggle(body, true)
+    expect(p.posOf(p.itemOf('L7'))).toBe(-1)
     p.setReplaced(new Set())
     expect(p.count).toBe(before)
   })
@@ -187,6 +193,57 @@ describe("examples 'tab'", () => {
     await frames(2)
     expect(resp().querySelector('[data-tab="example"]')!.getAttribute('aria-selected')).toBe('true')
     expect(keys(h)).not.toContain('L12')
+  })
+
+  it('the Body line collapses and expands its section whichever tab is shown; the tab is kept; Expand / Collapse all and revealLine', async () => {
+    const { h, view } = make({ examples: 'tab' })
+    await settle()
+    const line = () => h.querySelector<HTMLElement>('.lb-pane > [data-k="L6"]')!
+    const panel = () => h.querySelector('.lb-pane > [data-k="L6:ex"] .lb-xtp')
+    const tab = (t: string) => line().querySelector<HTMLElement>(`[data-tab="${t}"]`)!
+    const p = proj(view)
+    const height = () => p.sums[p.count]!
+    // Example tab: the panel shows; the line closes it (its tabs stay, Example still picked)
+    expect(panel()).toBeTruthy()
+    expect(line().getAttribute('aria-expanded')).toBe('true')
+    const open = height()
+    line().click()
+    await frames(2)
+    expect(panel()).toBeNull()
+    expect(line().getAttribute('aria-expanded')).toBe('false')
+    expect(tab('example').getAttribute('aria-selected')).toBe('true')
+    expect(height()).toBeLessThan(open)
+    line().click()
+    await frames(2)
+    expect(panel()).toBeTruthy()
+    // Schema tab: the line closes its schema lines; Example again while closed shows nothing until it opens
+    tab('schema').click()
+    await frames(2)
+    expect(keys(h)).toContain('L7')
+    line().click()
+    await frames(2)
+    expect(keys(h)).not.toContain('L7')
+    expect(tab('schema').getAttribute('aria-selected')).toBe('true')
+    tab('example').click()
+    await frames(2)
+    expect(panel()).toBeNull()
+    line().click()
+    await frames(2)
+    expect(panel()).toBeTruthy()
+    // Collapse all / Expand all
+    view.collapseAll()
+    await frames(2)
+    expect(panel()).toBeNull()
+    view.expandAll()
+    await frames(2)
+    expect(panel()).toBeTruthy()
+    // a schema line of a closed section under the Example tab: opened, on Schema
+    view.collapseAll()
+    await frames(2)
+    expect(await view.revealLine('L7')).toBe(true)
+    await frames(2)
+    expect(keys(h)).toContain('L7')
+    expect(tab('schema').getAttribute('aria-selected')).toBe('true')
   })
 
   it("'examplesTab: schema' opens on the schema", () => {

@@ -91,6 +91,17 @@ export const SCENARIOS = [
   // line components
   { id: 'components-blocks--s-01', steps: [T(1), T(1), T(0)] },
   { id: 'components-switch--s-01', steps: [PICK, T(0)] },
+  // examples 'tab': the Body line's chevron closes and opens its section whichever tab is shown (the tab is kept)
+  {
+    id: 'components-examples-placed--tab-inline',
+    name: 'collapse with either tab',
+    steps: [
+      { name: 'close the Body line (Example tab)', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+      { name: 'open it again', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+      { name: 'Schema tab', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) [data-tab="schema"]' },
+      { name: 'close the Body line (Schema tab)', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+    ],
+  },
   { id: 'components-switch--s-02', steps: [{ name: 'open +N more', click: '.lb-pane .lb-swmore' }, POPPICK] },
   { id: 'components-switch--s-02', name: 'dropdown', globals: 'options:dropdown', steps: [POP, POPPICK] },
   { id: 'components-description--s-02', steps: [MORE, MORE] },

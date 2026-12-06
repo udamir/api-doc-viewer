@@ -1010,17 +1010,16 @@ export class Projection {
     const isParent = this.isParent(i)
     const cyc = this.isCycle(i) ? s.cycleOf(i) : undefined
     const fold = r === R.fold && this.has(i, F.foldable)
-    const replaced = this.replaced.has(i)
-    const expandable = !replaced && this.expandable(i)
+    // a part whose lines an example replaces still opens and closes (closed, its example is hidden too)
+    const expandable = this.expandable(i)
     // a visible fold never shows the unchanged lines (they replace it when it opens)
     const expanded = fold ? false : !cyc && expandable && this.openOf(i)
     const p = this.parent[i]!
     const capOfField = r === R.caption && p >= 0 && s.role[p] === R.field
     const bar = r === R.heading || r === R.part || (r === R.caption && !capOfField) || r === R.operation
     const barHas = this.barHas(i)
-    const chevron: ChevronState = replaced
-      ? 'space'
-      : bar && !(r === R.part && expandable) && !barHas
+    const chevron: ChevronState =
+      bar && !(r === R.part && expandable) && !barHas
         ? 'none'
         : r === R.fold
           ? 'space'
