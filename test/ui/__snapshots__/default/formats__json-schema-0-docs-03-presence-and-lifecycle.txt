@@ -3,12 +3,13 @@
  <div.sb-head><b>Required, optional, nullable</><>Optional is the default and has no label. Null is part of the type phrase, never a separate pill.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>nickname</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>middleName</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -19,12 +20,13 @@
  <div.sb-head><b>Response only, request only</><>readOnly and writeOnly say who sends the value.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>password</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Request only</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 12 chars</></></>
@@ -34,11 +36,12 @@
  <div.sb-head><b>Deprecated</><>The name is struck through; the reason (x-deprecated-reason or the description) follows.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Use labels instead. Removed after January 2027.</></></></>

@@ -14,12 +14,13 @@
          <div.lb-r.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</></>
          <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No more items</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>point</><.lb-tk-t>array[2]</></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</></>
@@ -40,12 +41,13 @@
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>home</><.lb-tk-l>Address</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>home</><.lb-tk-l>Address</></></>
          <div.lb-r.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>home</><.lb-tk-l>Address</></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged</></>

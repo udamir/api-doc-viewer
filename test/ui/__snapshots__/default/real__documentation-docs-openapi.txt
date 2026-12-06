@@ -1,5 +1,5 @@
 ### real-documents-documentation-pet-store-docs-only--documentation
-<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -10,7 +10,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -79,3 +79,13 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>

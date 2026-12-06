@@ -1,6 +1,6 @@
 ### e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -19,12 +19,13 @@
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Payment</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>method</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Card aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-label>Card</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="Bank transfer" aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title=Cheque aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-ck></><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-ck>✓</><.lb-label>Card</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-ck></><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -36,7 +37,7 @@
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
 ## step 1: open a fold
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -56,12 +57,13 @@
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Payment</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>method</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Card aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-label>Card</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="Bank transfer" aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title=Cheque aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-ck></><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-ck>✓</><.lb-label>Card</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-ck></><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -70,10 +72,10 @@
          <div.lb-r.lb-r-add.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Then also</><.lb-vals><.lb-tk-x>billingAddress becomes required</></></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L8><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L8>show</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
-#hash lines 72-72 302b3b58e3b2b2d6
+#hash lines 74-74 302b3b58e3b2b2d6
 ## step 2: pick another option
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -93,12 +95,13 @@
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-f.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>giftMessage</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Payment</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>method</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Card aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-label>Card</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="Bank transfer" aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title=Cheque aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-ck></><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-ck>✓</><.lb-label>Card</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-ck></><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -107,10 +110,10 @@
          <div.lb-r.lb-r-add.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Then also</><.lb-vals><.lb-tk-x>billingAddress becomes required</></></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L8><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L8>show</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>When</><.lb-tk-n.lb-tk-par>giftCode</><.lb-tk-o>is present</></></>
-#hash lines 109-110 1a0ab70997d53b18
+#hash lines 112-113 1a0ab70997d53b18
 ## step 3: toggle a line
 <div.sb-case.wide>
- <div.sb-head><b>DEF Payment</><>changed · 3 breaking, 1 non-breaking</></>
+ <div.sb-head><b>DEF Payment</><>changed · 3 breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -122,12 +125,13 @@
          <div.lb-cols><></><>Before</><>After</></>
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=false aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-l>Payment</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc aria-hidden=true></><.lb-tk-l>Payment</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Payment</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>method</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Card aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-label>Card</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="Bank transfer" aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title=Cheque aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L2><.lb-ck></><.lb-label>Cheque</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L2><.lb-ck>✓</><.lb-label>Card</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L2><.lb-ck></><.lb-label>Bank transfer</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>

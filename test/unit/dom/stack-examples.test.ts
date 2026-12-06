@@ -112,7 +112,7 @@ describe('examples columns in a stack', () => {
     expect(col(h, 'op1')).toBeNull()
     expect(h.querySelector('.av-stk-w[data-i="1"]')!.classList.contains('av-stk-x')).toBe(false)
     // documentation: the examples are out of the lines
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('{"in":0}')
+    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).not.toContain('"in": 0')
     stack.close('op0')
     await frames()
     expect(col(h, 'op0')).toBeNull()
@@ -154,6 +154,23 @@ describe('examples columns in a stack', () => {
     stack.destroy()
   })
 
+  it('stickyExamples false (the embed): the column stays at the top of its entry and scrolls away with it', async () => {
+    COL = 2000
+    const { h, stack } = make({ stickyExamples: false })
+    await frames(6)
+    const sc = stack.scroller
+    const H = viewOf(stack, 'op0').contentHeight
+    for (const y of [0, 300, 700, 1100]) {
+      sc.scrollTo(y)
+      sc.flush()
+      expect(colTop(stack, h, 'op0', baseOf(stack, 0))).toBeCloseTo(baseOf(stack, 0) + STICK, 3)
+    }
+    // as tall as its content up to the entry's height (not the view's): taller content scrolls inside it
+    expect(parseFloat(col(h, 'op0')!.style.height)).toBeGreaterThan(VIEWPORT)
+    expect(parseFloat(col(h, 'op0')!.style.height)).toBeLessThanOrEqual(Math.min(COL, H - 2 * STICK) + 0.5)
+    stack.destroy()
+  })
+
   it('a column taller than the view is capped (it scrolls itself); the wheel scrolls it first, then the stack', async () => {
     COL = 2000
     const { h, stack } = make()
@@ -178,37 +195,41 @@ describe('examples columns in a stack', () => {
   it('shows every example of the entry by section, the section at the reading line marked, short titles', async () => {
     const { h, stack } = make()
     await frames(6)
-    const where = (id: string) => col(h, id)!.querySelector('.av-stk-exs')!.textContent
-    const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-ex-w')].map((e) => e.textContent)
-    const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-ex-w')].map((e) => e.textContent)
-    // the request's and the response's examples both, in the order of the sections; titles without "required" or "body"
-    expect(where('op0')).toBe('Request · application/json')
-    expect(titles('op0')).toEqual(['Request · application/json', '201 Created'])
-    expect(marked('op0')).toEqual(['Request · application/json'])
+    const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-xs-t')].map((e) => e.textContent)
+    const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-xs-t')].map((e) => e.textContent)
+    // the section at the reading line: its example marked (the column's heading is the sidebar's, `Examples`)
+    const where = (id: string) => marked(id)[0]
+    // the request's and the response's examples both, in the order of the sections; titles without the media type
+    // (one per body), "required" or "body"
+    expect(col(h, 'op0')!.querySelector('.lb-xs-hd > span')!.textContent).toBe('Examples')
+    expect(where('op0')).toBe('Request')
+    expect(titles('op0')).toEqual(['Request', '201 Created'])
+    expect(marked('op0')).toEqual(['Request'])
     const block = col(h, 'op0')!.querySelector('.lb-ex')!
     // the reading line (120 px below the top) past the second section's line: the same examples, the mark moves
     stack.scroller.scrollTo((N + 6) * LINE)
     stack.scroller.flush()
     expect(where('op0')).toBe('201 Created')
-    expect(titles('op0')).toEqual(['Request · application/json', '201 Created'])
+    expect(titles('op0')).toEqual(['Request', '201 Created'])
     expect(marked('op0')).toEqual(['201 Created'])
-    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('{"out":0}')
+    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on .lb-xbody')!.textContent).toContain('"out": 0')
     // not drawn again: the same block
     expect(col(h, 'op0')!.querySelector('.lb-ex')).toBe(block)
     // the next entry, below the reading line: its first section
     stack.scroller.scrollTo(viewOf(stack, 'op0').contentHeight - 200)
     await frames(4)
     expect(where('op0')).toBe('201 Created')
-    expect(where('op1')).toBe('Request · application/json')
-    expect(titles('op1')).toEqual(['Request · application/json', '201 Created'])
+    expect(where('op1')).toBe('Request')
+    expect(titles('op1')).toEqual(['Request', '201 Created'])
     stack.destroy()
   })
 
-  it('a place as a title: the section and its media type only', () => {
-    expect(shortPlace('Request body · application/json · required')).toBe('Request · application/json')
-    expect(shortPlace('Request body · application/xml · optional')).toBe('Request · application/xml')
-    expect(shortPlace('201 Created · application/json')).toBe('201 Created · application/json')
-    expect(shortPlace('Message · UserSignedUp · application/json')).toBe('Message · UserSignedUp · application/json')
+  it('a place as a title: the section only (no media type, no required)', () => {
+    expect(shortPlace('Request body · application/json · required')).toBe('Request')
+    expect(shortPlace('Request body · application/xml · optional')).toBe('Request')
+    expect(shortPlace('Request body · required')).toBe('Request')
+    expect(shortPlace('201 Created · application/json')).toBe('201 Created')
+    expect(shortPlace('Message · UserSignedUp · application/json')).toBe('Message · UserSignedUp')
     expect(shortPlace('')).toBe('')
   })
 
@@ -229,36 +250,27 @@ describe('examples columns in a stack', () => {
     stack.destroy()
   })
 
-  it('a comparison has no column: its examples stay in the lines, one block per section, side by side', async () => {
+  it('a comparison: the column too (its examples paired); none in the lines', async () => {
     for (const view of ['side-by-side', 'inline'] as const) {
-      const { h, stack } = make({ lines: () => ({ view, examples: 'panel' }) })
+      const { h, stack } = make({ lines: () => ({ view, examples: 'sidebar' }) })
       await frames(6)
-      expect(h.querySelector('.av-stk-ex')).toBeNull()
-      expect(h.querySelector('.av-stk-x')).toBeNull()
-      // the example lines are in the entry's lines, drawn as an example block
-      expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex).length).toBe(2)
+      expect(col(h, 'op0')).toBeTruthy()
+      expect(
+        viewOf(stack, 'op0').lineViews.some((v) => v.cells.some((c) => c.tokens.some((t) => String(t.text ?? '').includes('"in"')))),
+      ).toBe(false)
       stack.destroy()
     }
   })
 
-  it('documentation to a comparison and back: the columns go and come back', async () => {
-    let view: 'docs' | 'side-by-side' = 'docs'
-    const { h, stack } = make({ lines: () => ({ view, examples: 'panel' }) })
-    await frames(6)
-    expect(col(h, 'op0')).toBeTruthy()
-    view = 'side-by-side'
-    stack.update({ view })
+  it("a comparison with examples 'block': no column, a block after each section", async () => {
+    const { h, stack } = make({ lines: () => ({ view: 'side-by-side', examples: 'block' }) })
     await frames(6)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
-    expect(viewOf(stack, 'op0').lineViews.some((v) => v.ex)).toBe(true)
-    view = 'docs'
-    stack.update({ view })
-    await frames(6)
-    expect(col(h, 'op0')).toBeTruthy()
+    expect((viewOf(stack, 'op0') as unknown as { exPlace?: string }).exPlace).toBe('block')
     stack.destroy()
   })
 
-  it('narrower than the minimum: the examples go back into the lines', async () => {
+  it("narrower than the minimum: the examples are the lines' blocks", async () => {
     const { h, stack } = make()
     await frames(6)
     expect(col(h, 'op0')).toBeTruthy()
@@ -266,15 +278,15 @@ describe('examples columns in a stack', () => {
     await frames(4)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
     expect(h.querySelector('.av-stk-x')).toBeNull()
-    expect(h.querySelector('.av-stk-b .lb-pane')!.textContent).toContain('{"in":0}')
+    expect((viewOf(stack, 'op0') as unknown as { exPlace?: string }).exPlace).toBe('block')
     ;(stack as unknown as { resized(w: number): void }).resized(1000)
     await frames(4)
     expect(col(h, 'op0')).toBeTruthy()
     stack.destroy()
   })
 
-  it('examples inline or as the default style: no column', async () => {
-    const { h, stack } = make({ lines: () => ({ view: 'docs', examples: 'inline' }) })
+  it("examples 'block' (or an earlier 'inline'): no column", async () => {
+    const { h, stack } = make({ lines: () => ({ view: 'docs', examples: 'inline' as never }) })
     await frames(6)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
     stack.destroy()

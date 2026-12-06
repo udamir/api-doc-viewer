@@ -1,14 +1,15 @@
 /**
- * The examples column of an open entry in a stack: beside the entry's lines, every
- * example of the entry in the order of its sections (a request body's, then each response's), the section at the
- * reading line named in the head, its examples marked and scrolled into view; a click on an example reveals its line. The
+ * The examples column of an open entry in a stack, in the examples sidebar's look (its Examples heading with JSON |
+ * YAML, an item per section, titled): beside the entry's lines, every example of the entry in the order of its sections
+ * (a request body's, then one response's: the one at the reading line, or the one the lines show on their switch),
+ * those of the section at the reading line marked and scrolled into view; a click on an example reveals its line. The
  * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
  * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
  */
-import type { ExampleItem } from '../lines/examples'
+import { type ExampleItem, exampleSides, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
+import type { ExampleFormat } from '../lines/style'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
-import { esc } from './html'
 
 /** px between a column and the top of the view, and between a column and its entry's top and bottom */
 export const STICK = 8
@@ -35,13 +36,11 @@ export function placeFor(places: readonly string[], at: number, has: ReadonlySet
 }
 
 /**
- * A place as an example's title: the section and its media type, without what the lines already say
- * (`Request body · application/json · required` → `Request · application/json`; `201 Created · application/json` stays)
+ * A place as examples are titled: the section's title, without what the lines already say (`Request body ·
+ * application/json · required` → `Request`; `201 Created · application/json` → `201 Created`)
  */
 export function shortPlace(where: string): string {
-  const parts = where.split(' · ').filter((p) => !/^(required|optional)$/i.test(p))
-  if (/^request body$/i.test(parts[0] ?? '')) parts[0] = 'Request'
-  return parts.join(' · ')
+  return where ? placeOf({ where, generated: false, parts: [] }).label : ''
 }
 
 /** nothing shown yet */
@@ -50,7 +49,6 @@ const NONE = '\0'
 export class EntryColumn {
   readonly el: HTMLElement
   private sc: StaticScroller
-  private head: HTMLElement
   private block: ExamplesBlock
   /** the examples in the entry's lines last seen (the stream's array) */
   src: ExampleItem[] | undefined
@@ -61,17 +59,22 @@ export class EntryColumn {
   private ty = Number.NaN
   private h = -1
 
-  constructor(host: HTMLElement, id: string, theme: Theme, go: (where: string, index: number) => void, resized: () => void) {
+  constructor(
+    host: HTMLElement,
+    id: string,
+    theme: Theme,
+    go: (where: string, index: number) => void,
+    resized: () => void,
+    exampleFormat?: ExampleFormat,
+  ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
     this.el.dataset.id = id
     this.el.setAttribute('aria-label', 'Examples')
     host.appendChild(this.el)
-    this.sc = new StaticScroller(this.el, { label: 'Examples' })
-    this.head = document.createElement('div')
-    this.head.className = 'av-stk-exh'
-    this.sc.el.append(this.head)
-    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, placeLabel: shortPlace })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
+    // one response's examples: the one at the reading line, or the lines' chosen one
+    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, ...(exampleFormat ? { exampleFormat } : {}) })
     this.block.on('go', (g) => go(g.where, g.index))
     this.sc.onHeight = resized
   }
@@ -92,11 +95,21 @@ export class EntryColumn {
    */
   show(where: string | undefined): void {
     this.where = where
-    this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${where ? `<span class="av-stk-exs">${esc(shortPlace(where))}</span>` : ''}`
     const d = this.src ?? []
+    const item =
+      where !== undefined ? (d.find((x) => x.where === where && x.side !== 'before') ?? d.find((x) => x.where === where)) : undefined
+    // the reading line in a response: its examples shown
+    const status = item ? placeOf(item).status : undefined
+    if (status !== undefined) this.followed = status
+    const was = this.block.response
     if (d !== this.drawn) {
+      // a comparison's examples: both sides, paired (Before | After | Diff)
+      const sides = exampleSides(d)
+      this.block.setItems(sides.diff ? { before: sides.before, after: sides.after } : sides.after)
+    }
+    if (status !== undefined) this.block.setResponse(status)
+    if (d !== this.drawn || this.block.response !== was) {
       this.drawn = d
-      this.block.setItems(d)
       // its height read once per change of content (never in a frame that only moves it)
       this.sc.changed()
     }
@@ -106,6 +119,17 @@ export class EntryColumn {
       const top = el.getBoundingClientRect().top - this.sc.el.getBoundingClientRect().top
       this.sc.sc.reveal(Math.max(0, top - STICK), top + el.offsetHeight, 'start')
     } else this.sc.sc.scrollTo(0)
+  }
+
+  /** the response last followed (the lines' chosen one, or the one at the reading line) */
+  private followed: string | undefined
+
+  /** the lines' chosen response (a switch): the column shows its examples */
+  follow(status: string | undefined): void {
+    if (status === undefined || status === this.followed) return
+    this.followed = status
+    this.block.setResponse(status)
+    this.sc.changed()
   }
 
   /** shown again at the next placement (new examples) */

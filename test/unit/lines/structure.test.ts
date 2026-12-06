@@ -6,7 +6,7 @@ import type { LayoutOptions } from '../../../src/lines/layout'
 import { fixtureCases, fixtureFiles } from '../../helpers/fixtures'
 import { dumpStore, project, storeOf, streamed, variantOf } from '../../helpers/store-views'
 
-const OPTION_SETS: LayoutOptions[] = [{}, { annotations: false }, { optionsList: true }, { examples: false }]
+const OPTION_SETS: LayoutOptions[] = [{}, { annotations: false }, { optionsList: true }]
 
 let compared = 0
 afterAll(() => console.log(`structure chunk equivalence: ${compared} chunked stores equal the one-shot store`))

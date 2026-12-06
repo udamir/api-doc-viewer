@@ -1,20 +1,26 @@
 /* Line components (docs/architecture/05). Colour tokens live on the viewer root (.av), light by default, dark by the system setting or data-theme. */
 .lb-theme{--bg:#ffffff;--subtle:#f6f7f9;--sunken:#eceef3;--panel:#ffffff;--border:#dfe3ea;--border2:#c9ced8;--text:#1b2230;--muted:#525c6e;--faint:#646e82;--accent:#2f6fe0;--accent-soft:#e6eefc;--guide:#e4e7ee;--hatch:#eceef3;--sev-b:#c22f3c;--sev-r:#b35612;--sev-n:#1d7a46;--sev-d:#806400;--sev-a:#8645b5;--sev-u:#2c6cb5;--add-bg:#e6f5ec;--add-fg:#17703f;--rem-bg:#fcebed;--rem-fg:#ad2a36;--chg-bg:#fff4d4;--m-get:#2560c4;--m-post:#17703f;--m-put:#975706;--m-patch:#7044bd;--m-delete:#b92c39;--m-rpc:#0a6f82;--m-query:#2560c4;--m-mutation:#975706;--m-subscription:#7044bd;--m-send:#17703f;--m-receive:#2560c4;}
-@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#211d12;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
-.lb-theme[data-theme="dark"]{--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#211d12;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
-.lb-pane{border:1px solid var(--border);border-radius:9px;overflow:hidden;background:var(--bg);min-width:0}
-.lb-cols{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);background:var(--subtle);border-bottom:1px solid var(--border)}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
+.lb-theme[data-theme="dark"]{--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
+/* the borderless look: no frame around the lines or the examples, no rules on the section bands; a host brings an edge
+   back by setting its token (e.g. --lb-pane-border:var(--border); --lb-pane-radius:9px) */
+.lb-theme{--lb-pane-border:transparent;--lb-pane-radius:0;--lb-band-radius:var(--av-band-radius,6px);--lb-band-bg:color-mix(in srgb,var(--text) 3.5%,var(--bg));--lb-rule:transparent;--lb-col-divider:color-mix(in srgb,var(--border) 75%,transparent);--lb-chrome-bg:var(--av-chrome-bg,color-mix(in srgb,var(--text) 3%,var(--bg)));--lb-ex-border:transparent;--lb-mm-edge:transparent;--lb-code-bg:var(--bg);--lb-btn-bg:color-mix(in srgb,var(--text) 6%,transparent);--lb-btn-hover-bg:var(--lb-btn-bg);--lb-seg-on:var(--bg);--lb-seg-on-shadow:0 1px 2px rgb(0 0 0 / .08)}
+/* dark: lifted code blocks and raised pressed segments (a lighter fill, not a hole) */
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--lb-code-bg:color-mix(in srgb,var(--text) 5%,var(--bg));--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}}
+.lb-theme[data-theme="dark"]{--lb-code-bg:color-mix(in srgb,var(--text) 5%,var(--bg));--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}
+.lb-pane{border:1px solid var(--lb-pane-border);border-radius:var(--lb-pane-radius);overflow:hidden;background:var(--bg);min-width:0}
+.lb-cols{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--lb-rule)}
 .lb-cols1{grid-template-columns:22px minmax(0,1fr)}
 .lb-cols span{padding:3px 10px}
-.lb-cols span+span+span{border-left:1px solid var(--border)}
-.lb-sec{display:flex;align-items:baseline;gap:8px;padding:6px 12px 5px 32px;background:var(--subtle);border-bottom:1px solid var(--border);font-weight:650;font-size:12.5px}
+.lb-cols span+span+span{border-left:1px solid var(--lb-col-divider)}
+.lb-sec{display:flex;align-items:baseline;gap:8px;padding:6px 12px 5px 32px;background:var(--lb-band-bg);border-bottom:1px solid var(--lb-rule);font-weight:650;font-size:12.5px}
 .lb-sec small{font-weight:400;color:var(--faint)}
 .lb-r{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);min-height:28px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent)}
 .lb-r:last-child:not(.lb-win-more>*){border-bottom:0}
 .lb-r1{grid-template-columns:22px minmax(0,1fr)}
 .lb-c{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;min-width:0;padding:4px 10px;box-sizing:border-box}
 .lb-c::before{content:"";position:absolute;top:0;bottom:0;left:12px;width:calc(var(--d,0) * 18px);background:repeating-linear-gradient(to right,var(--guide) 0 1px,transparent 1px 18px);pointer-events:none}
-.lb-r .lb-c+.lb-c{border-left:1px solid var(--border)}
+.lb-r .lb-c+.lb-c{border-left:1px solid var(--lb-col-divider)}
 .lb-r-add .lb-ca,.lb-r1.lb-r-add .lb-c{background:var(--add-bg)}
 .lb-r-rem .lb-cb,.lb-r1.lb-r-rem .lb-c{background:var(--rem-bg)}
 .lb-r-chg .lb-c{background:var(--chg-bg)}
@@ -34,10 +40,10 @@
 .lb-tk-q{color:var(--muted);font-size:12.5px;line-height:1.45;flex:1 1 220px;min-width:0;white-space:pre-line;overflow-wrap:anywhere}
 .lb-tk-h{font-size:10.5px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.05em;min-width:70px}
 .lb-tk-c{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--sunken);padding:0 5px;border-radius:4px;color:var(--text)}
-.lb-tk-e{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 6px;border-radius:4px;border:1px solid var(--border);color:var(--text)}
-.lb-tk-v{font-size:12.5px;padding:1px 9px;border-radius:6px;border:1px solid var(--border);color:var(--muted)}
+.lb-tk-e{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:0 6px;border-radius:4px;border:1px solid transparent;background:var(--sunken);color:var(--text)}
+.lb-tk-v{font-size:12.5px;padding:1px 9px;border-radius:6px;border:1px solid transparent;background:var(--sunken);color:var(--muted)}
 .lb-tk-on{border-color:var(--accent);color:var(--accent);background:var(--accent-soft);font-weight:600}
-.lb-tk-m{font:600 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 6px;border-radius:5px;color:var(--b,var(--muted));background:color-mix(in srgb,var(--b,var(--muted)) 12%,transparent);border:1px solid color-mix(in srgb,var(--b,var(--muted)) 34%,transparent)}
+.lb-tk-m{font:600 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 6px;border-radius:5px;color:var(--b,var(--muted));background:color-mix(in srgb,var(--b,var(--muted)) 12%,transparent);border:1px solid transparent}
 .lb-tk-m-get{--b:var(--m-get)}.lb-tk-m-post{--b:var(--m-post)}.lb-tk-m-put{--b:var(--m-put)}.lb-tk-m-patch{--b:var(--m-patch)}.lb-tk-m-delete{--b:var(--m-delete)}.lb-tk-m-rpc{--b:var(--m-rpc)}.lb-tk-m-query{--b:var(--m-query)}.lb-tk-m-mutation{--b:var(--m-mutation)}.lb-tk-m-subscription{--b:var(--m-subscription)}.lb-tk-m-send{--b:var(--m-send)}.lb-tk-m-receive{--b:var(--m-receive)}
 .lb-tk-s{font:600 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 6px;border-radius:5px;color:var(--b);background:color-mix(in srgb,var(--b) 12%,transparent)}
 .lb-tk-s2{--b:var(--sev-n)}.lb-tk-s3{--b:var(--sev-u)}.lb-tk-s4{--b:var(--sev-r)}.lb-tk-s5{--b:var(--sev-b)}.lb-tk-sd{--b:var(--muted)}
@@ -77,10 +83,10 @@
 .lb-tk-star{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--rem-fg);margin-left:-6px}
 .lb-tk-right{margin-left:auto}
 /* severity as a hint on the left gutter instead of a pill on the row */
-.lb-r .lb-g{position:relative}
-.lb-r .lb-g[data-hint]:not([data-hint=""]){cursor:help}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover{background:color-mix(in srgb,var(--s) 16%,transparent)}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after{content:attr(data-hint);position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);z-index:60;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--text);color:var(--bg);font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+.lb-r .lb-g,.lb-xr>.lb-g,.lb-xcg>.lb-g{position:relative}
+.lb-r .lb-g[data-hint]:not([data-hint=""]),.lb-xr>.lb-g[data-hint]:not([data-hint=""]),.lb-xcg>.lb-g[data-hint]:not([data-hint=""]){cursor:help}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover{background:color-mix(in srgb,var(--s) 16%,transparent)}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{content:attr(data-hint);position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);z-index:60;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--text);color:var(--bg);font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
 /* row-synced Show more / Show less */
 /* hanging indent for labelled detail rows: the label is a column, wrapped values line up after it */
 .lb-nb .lb-nbc.lb-hang{display:none}
@@ -89,18 +95,24 @@
 .lb-r.lb-r-inh2 .lb-g{color:transparent}
 /* the gutter hint sits above the row's cells, including hatched placeholders */
 .lb-r .lb-g{z-index:3}
-.lb-r:hover .lb-g{z-index:70}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after{z-index:71}
+.lb-xr>.lb-g{z-index:3}
+.lb-r:hover .lb-g,.lb-xr:hover>.lb-g{z-index:70}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{z-index:71}
+/* a line revealed or stepped to: an outline and a tint over the line, above the cells and their added / removed / changed backgrounds (and the gutter), fading out */
+.lb-flash{position:relative}
+.lb-flash::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);animation:lb-flash 1.2s ease-out var(--lb-flash-delay,0ms) both}
+@keyframes lb-flash{0%{opacity:1}45%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.lb-flash::after{animation:none}}
 /* required as inline text */
 .lb-tk-reqi{font-size:12px;font-weight:500;color:var(--rem-fg);white-space:nowrap}
 /* labels take their own width; wrapped values hang under the first value */
 /* wrapped lines keep the standard gap; a shorter side does not spread its lines to fill the row */
 .lb-c{align-content:flex-start}
 /* segments on a line (choices, responses) */
-.lb-tk-sw{display:inline-flex;flex-wrap:wrap;border:1px solid var(--border2);border-radius:8px;overflow:hidden;background:var(--bg);font:500 12px system-ui,-apple-system,"Segoe UI",sans-serif;vertical-align:middle}
-.lb-tk-sw .lb-swi{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;color:var(--muted);border-right:1px solid var(--border);cursor:pointer;white-space:nowrap}
+.lb-tk-sw{display:inline-flex;flex-wrap:wrap;gap:2px;padding:2px;border:1px solid transparent;border-radius:8px;overflow:hidden;background:var(--sunken);font:500 12px system-ui,-apple-system,"Segoe UI",sans-serif;vertical-align:middle}
+.lb-tk-sw .lb-swi{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:6px;color:var(--muted);border-right:0;cursor:pointer;white-space:nowrap}
 .lb-tk-sw .lb-swi:last-child{border-right:0}
-.lb-tk-sw .lb-swi.lb-on{background:var(--accent-soft);color:var(--accent);font-weight:650}
+.lb-tk-sw .lb-swi.lb-on{background:var(--lb-seg-on);box-shadow:var(--lb-seg-on-shadow);color:var(--accent);font-weight:650}
 .lb-tk-sw .lb-swi.lb-add{background:var(--add-bg)}
 .lb-tk-sw .lb-swi.lb-rem{background:var(--rem-bg)}
 .lb-tk-sw .lb-swi.lb-rem .lb-label{text-decoration:line-through}
@@ -109,12 +121,15 @@
 .lb-tk-sw .lb-mk-add{color:var(--add-fg)}
 .lb-tk-sw .lb-mk-rem{color:var(--rem-fg)}
 .lb-tk-rh{font-weight:650;font-size:12.5px;color:var(--text)}
-.lb-r.lb-rhline{margin-top:12px;background:var(--subtle);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+/* a section band: a soft tint, no rules (--lb-rule draws them); the columns' divider is a gap in the band */
+.lb-r.lb-rhline{margin-top:16px;border-radius:var(--lb-band-radius);background:var(--lb-band-bg);box-shadow:inset 0 1px var(--lb-rule),inset 0 -1px var(--lb-rule)}
 .lb-r.lb-rhline .lb-c{background:transparent}
+.lb-r.lb-rhline .lb-c+.lb-c{border-left-color:var(--bg)}
 /* global viewer style bar */
-.lb-r.lb-rpart{border-top:1px solid var(--border)}
+.lb-r.lb-rpart{box-shadow:inset 0 1px var(--lb-rule)}
+.lb-r.lb-rpart .lb-c{padding-top:10px}
 .lb-r.lb-rpart .lb-tk-rh{font-size:12px;color:var(--muted)}
-.lb-r.lb-rhline + .lb-r.lb-rpart{border-top:0}
+.lb-r.lb-rhline + .lb-r.lb-rpart{box-shadow:none}
 .lb-view{max-height:1720px;overflow:auto}
 .lb-view .lb-pane{border-radius:9px}
 .lb-r.lb-tg{cursor:pointer}
@@ -187,7 +202,7 @@
 .lb-swseg .lb-swi{min-width:0;flex-shrink:1}
 .lb-swseg .lb-swi .lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
 .lb-swseg .lb-swi.lb-on{flex-shrink:0;max-width:100%}
-.lb-swseg > :not([hidden]) ~ .lb-swi:not([hidden]),.lb-swseg > :not([hidden]) ~ .lb-swmore:not([hidden]){border-left:1px solid var(--border)}
+.lb-swseg > :not([hidden]) ~ .lb-swi:not([hidden]),.lb-swseg > :not([hidden]) ~ .lb-swmore:not([hidden]){border-left:0}
 .lb-swmore{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;color:var(--accent);cursor:pointer;white-space:nowrap;font-weight:600}
 .lb-swmore[hidden]{display:none}
 .lb-tk-sw .lb-swmore .lb-mk{color:var(--s,var(--muted))}
@@ -251,9 +266,11 @@
 /* fields in every block style (the reference field-list look): a small triangle, the name as a tinted pill, the type
    muted, required / optional on the right; a field and its own details form a tight group, groups are 38px apart; the
    block line runs at the name's text with a 9px elbow to each child (tree) */
-.lb-theme{--fl-name:#2f6fe0;--fl-name-bg:color-mix(in srgb,#2f6fe0 11%,transparent);--fl-type:#6b7280;--fl-desc:#5f6673;--fl-req:#d9730d;--fl-opt:#8b919c;--fl-chip:#eef0f3;--fl-chip-fg:#5f6673;--fl-line:#d3d7de}
-@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:#353a45}}
-.lb-theme[data-theme="dark"]{--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:#353a45}
+.lb-theme{--fl-name:#2f6fe0;--fl-name-bg:color-mix(in srgb,#2f6fe0 11%,transparent);--fl-type:#6b7280;--fl-desc:#5f6673;--fl-req:#d9730d;--fl-opt:#8b919c;--fl-chip:#eef0f3;--fl-chip-fg:#5f6673;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}}
+.lb-theme[data-theme="dark"]{--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}
+/* tree guides at half strength; full while the pointer or the keyboard is in the lines */
+.lb-theme:is(:hover,:focus-within){--fl-line:color-mix(in srgb,var(--border2) 85%,transparent)}
 .lb-tk-opt{display:none}
 .lb-nb .lb-r{border-bottom:0;min-height:0}
 .lb-nb .lb-c::before{display:none}
@@ -310,7 +327,7 @@
 .lb-nb.lb-nb-tree.lb-nb-color .lb-nbx.lb-lv2{border-left-color:var(--lv2)!important}
 .lb-nb.lb-nb-tree.lb-nb-color .lb-nbx.lb-lv3{border-left-color:var(--lv3)!important}
 .lb-nb.lb-nb-tree.lb-nb-color .lb-nbx.lb-lv4{border-left-color:var(--lv4)!important}
-.lb-nb .lb-tk-e{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.lb-nb .lb-tk-e{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--sunken)}
 /* the operation line is the endpoint's title: method and path large; its summary is an attribute line under it; a long
    path or channel address wraps instead of running past the edge */
 .lb-nb .lb-r.lb-rop .lb-tk-n{white-space:normal;overflow-wrap:anywhere;min-width:0}
@@ -337,7 +354,7 @@
 .lb-nb .lb-rfield .lb-c>.lb-nbc.lb-space+.lb-tk-o:not(.lb-tk-pos){margin-left:7px}
 /* a part bar (Body, Headers, a request section): its name as large as a field's */
 .lb-nb .lb-r.lb-rpart .lb-tk-rh{font:650 14px/20px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
-.lb-nb .lb-r.lb-rpart .lb-c{padding-top:7px;padding-bottom:7px}
+.lb-nb .lb-r.lb-rpart .lb-c{padding-top:10px;padding-bottom:7px}
 /* tree: a block's line ends at its last child, coloured levels too */
 .lb-nb.lb-nb-tree.lb-nb-color .lb-nbx.lb-af{border-left-color:transparent!important}
 .lb-nb.lb-nb-tree.lb-nb-color .lb-nbx.lb-lv1::after{border-top-color:var(--lv1)}
@@ -402,22 +419,18 @@
 /* a JSON value (example, default): indented on its own block under the label's row */
 .lb-tk-c.lb-tk-json{display:block;white-space:pre;overflow-x:auto;max-width:100%;padding:6px 8px;line-height:1.5;box-sizing:border-box}
 .lb-nb .lb-rdet .lb-vals>.lb-jc{flex:1 1 0;min-width:0}
-.lb-nb .lb-rdet .lb-vals>.lb-jc.lb-open{flex:1 1 100%}
+.lb-nb .lb-rdet .lb-vals>.lb-jc.lb-open,.lb-nb .lb-rdet .lb-vals>.lb-jx{flex:1 1 100%}
 .lb-jc>.lb-tk-c.lb-tk-json1{display:block;-webkit-line-clamp:unset;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 /* a pretty example scrolls inside its box: one line of the viewer never grows taller than a screen */
 .lb-jc>.lb-tk-c.lb-tk-json{display:block;-webkit-line-clamp:unset;white-space:pre;max-height:min(32em,60vh);overflow:auto}
-/* an example's value: collapsed, one line cut to its room beside Show pretty; open, the pretty value under Collapse */
-.lb-jx{display:flex;align-items:baseline;gap:8px;flex:1 1 220px;min-width:0;max-width:100%}
-.lb-jx>.lb-jx-v{flex:0 1 auto;min-width:0}
-.lb-jx.lb-open{flex-direction:column;align-items:flex-start;gap:2px;flex-basis:100%}
-.lb-jx.lb-open>.lb-jx-v{align-self:stretch}
-.lb-jx.lb-open>.lb-jbtn{order:-1}
+/* a parameter's or a schema's example, whole (no one-line state): pretty, under its JSON | YAML toggle (YAML: the
+   example renderer's rows); a text value as written */
+.lb-jx{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 100%;min-width:0;max-width:100%}
+.lb-jx>.lb-jx-v{align-self:stretch;min-width:0}
+.lb-jx>.lb-jhd{display:flex;align-items:center;gap:10px}
+.lb-jx>.lb-jx-y{display:block;padding:2px 0}
+.lb-jx>.lb-jx-y .lb-xd-pre .lb-xd-l>.lb-xd-code:first-child{padding-left:0}
 .lb-jx.lb-jx-txt>.lb-tk-c.lb-tk-json{white-space:pre-wrap;overflow-wrap:anywhere}
-.lb-jbtn{all:unset;flex:none;box-sizing:border-box;font:600 12px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);cursor:pointer;border-radius:4px;padding:0 2px;white-space:nowrap}
-.lb-jbtn:hover{text-decoration:underline;text-underline-offset:2px}
-.lb-jbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-/* an inline comparison's example: one action for both sides, on the after value */
-.lb-exside-b:has(~.lb-exside-a .lb-jbtn) .lb-jbtn{display:none}
 /* pretty JSON: keys, strings, numbers, true / false / null */
 .lb-j-k{color:var(--accent)}
 .lb-j-s{color:var(--sev-n)}
@@ -438,13 +451,13 @@
 .lb-nb .lb-r.lb-rdet .lb-c>.lb-tk-s{font:600 12.5px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 7px}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c>.lb-tk-rn{font-size:14px}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c>.lb-tk-o{color:var(--fl-desc,var(--muted));font-size:14px}
-.lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s){margin-top:6px;border-top:1px solid var(--border)}
+.lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s){margin-top:12px;box-shadow:inset 0 1px var(--lb-rule)}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c{padding-top:8px;padding-bottom:4px}
 /* a default, an example: the same chip as an allowed value (code, patterns and URLs stay monospace) */
 .lb-nb .lb-vv>.lb-tk-c{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:13px}
 /* inline list of responses: one rule between responses, none above their Headers / Body or under the Responses bar */
-.lb-sw-list .lb-r.lb-rpart{border-top:0}
-.lb-sw-list .lb-r.lb-rhline+.lb-r.lb-rdet:has(>.lb-c>.lb-tk-s){border-top:0;margin-top:0}
+.lb-sw-list .lb-r.lb-rpart{box-shadow:none}
+.lb-sw-list .lb-r.lb-rhline+.lb-r.lb-rdet:has(>.lb-c>.lb-tk-s){box-shadow:none;margin-top:0}
 /* the chevron and round looks need room: a wider gap or box before the name (leaves keep the same, so names align);
    the layout's nesting step follows the look, so the connector ends where the child's chevron starts */
 .lb-nb.lb-nbc-chevron .lb-nbc{margin-right:-1px}
@@ -463,61 +476,11 @@
 .lb-nb.lb-nb-tree.lb-nb-tround.lb-nb-color .lb-nbx.lb-lv4.lb-en.lb-e::after{border-left-color:var(--lv4);border-bottom-color:var(--lv4)}
 /* examples in a panel beside the lines (style: examples panel, documentation only); it stacks under them when narrow */
 .lb-main{flex:1 1 520px;min-width:0}
-.lb-ex{flex:1 1 280px;max-width:440px;min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;background:var(--subtle);font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.lb-ex{flex:1 1 280px;max-width:440px;min-width:0;position:sticky;top:0;max-height:100vh;overflow:auto;display:flex;flex-direction:column;gap:12px;padding:4px 2px 12px;border:1px solid var(--lb-ex-border);border-radius:0;background:none;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .lb-ex-h{font-weight:700;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .lb-ex-none{margin:0;color:var(--faint)}
-.lb-ex-i{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--border)}
+.lb-ex-i{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--lb-ex-border)}
 .lb-ex-i:first-of-type{border-top:0;padding-top:0}
-.lb-ex-w{font-weight:600}
-.lb-ex-t{display:flex;align-items:center;gap:8px;color:var(--muted)}
-.lb-ex-g{font-size:11px;padding:1px 7px;border-radius:999px;background:var(--sunken);color:var(--muted)}
-.lb-ex-d{margin:0;color:var(--muted)}
-.lb-ex-p{position:relative;display:flex;flex-direction:column;gap:4px}
-.lb-ex-l{font-size:12px;color:var(--muted)}
-/* a part's head: its label, then Show pretty / Collapse and Copy at the right */
-.lb-ex-ph{display:flex;align-items:center;gap:4px;min-height:20px}
-.lb-ex-ph>.lb-ex-l{margin-right:auto}
-.lb-ex-ph>button:first-child{margin-left:auto}
-.lb-ex-cp,.lb-ex-tg{flex:none;font:12px/1 system-ui,-apple-system,sans-serif;padding:3px 8px;border-radius:5px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
-.lb-ex-cp:hover,.lb-ex-tg:hover{color:var(--text)}
-.lb-ex-cp:focus-visible,.lb-ex-tg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.lb-ex-pick{display:flex;flex-wrap:wrap;gap:4px}
-.lb-ex-pick button{font:12px/1.2 system-ui,-apple-system,sans-serif;padding:3px 9px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--muted);cursor:pointer}
-.lb-ex-pick button.av-on{background:var(--accent-soft);color:var(--accent);border-color:transparent;font-weight:600}
-.lb-ex-st{font-size:11px;padding:1px 7px;border-radius:999px}
-.lb-ex-st-added{background:var(--add-bg);color:var(--add-fg)}
-.lb-ex-st-removed{background:var(--rem-bg);color:var(--rem-fg)}
-.lb-ex-st-changed{background:var(--chg-bg);color:var(--text)}
-.lb-ex-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
-.lb-ex-side{display:flex;flex-direction:column;gap:4px;min-width:0}
-.lb-ex-sl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
-.lb-ex-added .lb-ex-v,.lb-ex-side[data-side="after"] .lb-ex-v{background:var(--add-bg)}
-.lb-ex-removed .lb-ex-v,.lb-ex-side[data-side="before"] .lb-ex-v{background:var(--rem-bg)}
-.lb-ex-removed .lb-ex-v{text-decoration:line-through;text-decoration-color:var(--rem-fg)}
-.lb-ex-v{margin:0;padding:10px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--border);overflow:auto;max-height:420px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre}
-/* a collapsed value: one line, cut with an ellipsis */
-.lb-ex-v.lb-ex-v1{padding:5px 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-/* examples in a comparison: a section's example lines are one block, each side in its column (side by side) or the
-   before value above the after value (inline); each example's status as a whole, no severity (examples are data) */
-.lb-theme{--ex-bg:var(--subtle);--ex-edge:var(--border2);--ex-border:var(--border)}
-.lb-rex .lb-c:not(.lb-hatch){box-shadow:inset 3px 0 var(--ex-edge),var(--ex-t,0 0 transparent),var(--ex-b,0 0 transparent)}
-.lb-rex-f .lb-c{--ex-t:inset 0 1px var(--ex-border)}
-.lb-rex-l .lb-c{--ex-b:inset 0 -1px var(--ex-border)}
-.lb-rex-unchanged .lb-c:not(.lb-hatch){background-color:var(--ex-bg)}
-.lb-rex-added .lb-cb:not(.lb-hatch),.lb-rex-removed .lb-ca:not(.lb-hatch){background-color:var(--ex-bg)}
-.lb-rex-h .lb-c{padding-top:6px}
-.lb-rex-l .lb-c{padding-bottom:6px}
-.lb-exst{margin-left:auto;align-self:flex-start;font:600 10.5px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:0 7px;border-radius:999px;box-shadow:inset 0 0 0 1px currentColor;white-space:nowrap}
-.lb-exst-added{color:var(--add-fg)}
-.lb-exst-removed{color:var(--rem-fg)}
-.lb-exst-changed{color:var(--muted)}
-.lb-exsw{display:flex;flex-direction:column;gap:4px;flex:1 1 auto;min-width:0}
-/* an inline comparison's example sides (lb-exside, not lb-exs: that is the examples panel's column) */
-.lb-exside{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;min-width:0}
-.lb-exside-l{font:600 10px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:0 6px;border-radius:4px}
-.lb-exside-b .lb-exside-l{background:var(--rem-bg);color:var(--rem-fg)}
-.lb-exside-a .lb-exside-l{background:var(--add-bg);color:var(--add-fg)}
-.lb-c.lb-exstk{flex-wrap:nowrap;align-items:flex-start}
 /* a bar folds its content: the whole bar is the toggle */
 .lb-sec.lb-tg{cursor:pointer;user-select:none}
 .lb-sec.lb-tg:hover{background:var(--sunken)}
@@ -533,12 +496,13 @@
 .lb-mm-c{position:absolute;top:0;right:0;width:100%;height:100%;display:block;pointer-events:none}
 .lb-mm-th{position:absolute;top:0;left:0;right:0}
 .lb-mm:focus-visible{box-shadow:inset 0 0 0 2px var(--accent,#2f6fe0)}
-.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:.45}
+.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
 .lb-mm-standard{width:10px;background:transparent}
 .lb-mm-standard:hover,.lb-mm-standard.lb-mm-drag{background:var(--sb-track,rgb(127 127 127 / .1))}
-.lb-mm-standard .lb-mm-th{left:3px;right:3px;min-height:18px;border-radius:4px;background:var(--sb-thumb,rgb(127 127 127 / .42));transition:left .12s,right .12s,background-color .12s}
+.lb-mm-standard .lb-mm-th{left:3px;right:3px;min-height:18px;border-radius:4px;background:var(--sb-thumb,rgb(127 127 127 / .42));transition:opacity .15s,left .12s,right .12s,background-color .12s}
+.lb-sc:not(:hover)>.lb-mm-standard:not(.lb-mm-drag,:focus-visible) .lb-mm-th{opacity:0}
 .lb-mm-standard:hover .lb-mm-th,.lb-mm-standard.lb-mm-drag .lb-mm-th{left:1px;right:1px;background:var(--sb-thumb-active,rgb(127 127 127 / .62))}
-.lb-mm-preview{width:80px;background:var(--mm-bg,var(--subtle,#f6f7f9));border-left:1px solid var(--border,#dfe3ea)}
+.lb-mm-preview{width:80px;background:var(--mm-bg,transparent);border-left:1px solid var(--lb-mm-edge,transparent)}
 .lb-mm-pv{position:absolute;top:0;bottom:0;left:0;right:0;overflow:hidden;pointer-events:none}
 .lb-mm-ps{position:absolute;top:0;left:0;right:0}
 .lb-mm-pc{position:absolute;left:0;display:block}
@@ -557,6 +521,12 @@
 .lb-mm-zl{flex:1 1 auto;min-width:0;text-align:center;font-weight:500;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lb-sc-auto{flex:none;height:auto}
 .lb-sc-static>.lb-mm,.lb-sc-list>.lb-mm{width:8px}
+/* a sidebar's scrollbar has no track (no line along its edge on hover): its thumb only */
+.lb-sc-hover>.lb-mm-standard,.lb-sc-hover>.lb-mm-standard:hover,.lb-sc-hover>.lb-mm-standard.lb-mm-drag{background:transparent}
+/* a sidebar's scrollbar (navigation, examples): shown only while the pointer is over the sidebar, or the bar is dragged or focused by keyboard */
+.lb-sc-hover>.lb-mm-standard .lb-mm-th{opacity:0;transition:opacity .15s,left .12s,right .12s,background-color .12s}
+.lb-sc-hover:hover>.lb-mm-standard .lb-mm-th,.lb-sc-hover>.lb-mm-standard.lb-mm-drag .lb-mm-th,.lb-sc-hover>.lb-mm-standard:focus-visible .lb-mm-th{opacity:1}
+.lb-sc>.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
 @media (prefers-reduced-motion:reduce){.lb-mm-standard .lb-mm-th,.lb-mm-preview .lb-mm-th{transition:none}}
 @media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}.lb-mm-zc{background:Canvas;border-color:CanvasText;color:CanvasText}.lb-mm-zb{color:ButtonText;background:ButtonFace}.lb-mm-zb.lb-mm-zon{color:HighlightText;background:Highlight}}
 /* a view that fills its host ('fill') or is as tall as its lines up to a maximum ('auto'): the lines' scroller, and
@@ -564,11 +534,169 @@
 .lb-fill{display:flex;height:100%;min-height:0;min-width:0}
 .lb-auto{display:flex;min-width:0}
 .lb-fill>.lb-main,.lb-auto>.lb-main{flex:1 1 auto;min-width:0;min-height:0;display:flex;flex-direction:column}
-.lb-fill>.lb-exs,.lb-auto>.lb-exs{flex:0 1 400px;min-width:0;min-height:0;display:flex;flex-direction:column;margin-left:12px}
-.lb-exs .lb-ex{position:static;max-width:none;max-height:none}
+.lb-fill>.lb-exs,.lb-auto>.lb-exs{flex:0 1 400px;min-width:0;min-height:0;display:flex;flex-direction:column;margin-left:12px;background:var(--lb-chrome-bg)}
+.lb-exs .lb-ex{position:static;max-width:none;max-height:none;padding:12px}
 /* an examples column that follows a stack: the place label leads to the example's line; the section read is marked */
 .lb-ex-go{all:unset;box-sizing:border-box;font-weight:600;cursor:pointer;align-self:flex-start;border-radius:4px}
 .lb-ex-go:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .lb-ex-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .lb-ex-i[data-i]{cursor:pointer}
-.lb-ex-i.lb-ex-on{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px;margin-left:-12px;padding-right:2px}
+.lb-ex-i.lb-ex-on{box-shadow:inset 3px 0 0 var(--accent);padding-left:12px;margin-left:-12px}
+/* ---- examples in their own place (LinesView examples 'block' | 'tab' | 'sidebar', createExamples): the example on
+   its own surface, --ex-block-bg (a calm cool tint, distinct from the lines and from the section bands), borderless,
+   rounded as the section bands (--lb-band-radius); --ex-block-head a part's label (Headers, Payload). Inside, every
+   row starts at --lb-xin (the code's own inset): the heading, the title line, a part's label, the code. The value diff
+   marks only add / remove / change, never a severity. */
+.lb-theme{--lb-xin:18px;--ex-block-bg:#eef2f8;--ex-block-head:#5a6479;--lb-xd-mono:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--lb-xd-add-tok:color-mix(in srgb,var(--add-fg) 24%,transparent);--lb-xd-rem-tok:color-mix(in srgb,var(--rem-fg) 20%,transparent);--lb-xd-chg-row:color-mix(in srgb,var(--chg-bg) 70%,transparent);--lb-xd-hatch:color-mix(in srgb,var(--text) 8%,transparent);--lb-xdot-chg:color-mix(in srgb,var(--chg-bg) 25%,#c98a12)}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--ex-block-bg:#1b2230;--ex-block-head:#a3adbf}}
+.lb-theme[data-theme="dark"]{--ex-block-bg:#1b2230;--ex-block-head:#a3adbf}
+/* the bodies: side by side (before | after, a row per row), inline (one column), pretty (one version) */
+.lb-xd{font:var(--lb-xd-mono);color:var(--text);text-align:left}
+.lb-xd-sbs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.lb-xd-c,.lb-xd-l{display:flex;min-width:0;min-height:1.55em}
+.lb-xd-sbs .lb-xd-cr{padding-left:4px}
+.lb-xd-sbs .lb-xd-cr{box-shadow:inset 1px 0 color-mix(in srgb,var(--text) 9%,transparent)}
+.lb-xd-s{flex:0 0 18px;text-align:center;color:var(--faint);user-select:none;font-weight:700}
+.lb-xd-code{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px}
+.lb-xd-pre .lb-xd-l>.lb-xd-code:first-child{padding-left:var(--lb-xin)}
+.lb-xd-hatch{background:repeating-linear-gradient(-45deg,var(--lb-xd-hatch) 0 6px,transparent 6px 12px)}
+.lb-xd-add{background:var(--add-bg)}.lb-xd-add>.lb-xd-s{color:var(--add-fg)}
+.lb-xd-rem{background:var(--rem-bg)}.lb-xd-rem>.lb-xd-s{color:var(--rem-fg)}
+.lb-xd-chg{background:var(--lb-xd-chg-row)}.lb-xd-chg>.lb-xd-s{color:var(--muted)}
+.lb-xd-was{color:var(--rem-fg);background:var(--lb-xd-rem-tok);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--rem-fg) 60%,transparent);border-radius:3px;padding:0 1px}
+.lb-xd-now{color:var(--add-fg);background:var(--lb-xd-add-tok);border-radius:3px;padding:0 1px}
+.lb-xd-was.lb-xd-soft,.lb-xd-now.lb-xd-soft{background:none;color:inherit;text-decoration:none}
+.lb-xd-wr{color:var(--rem-fg);background:var(--lb-xd-rem-tok);text-decoration:line-through;border-radius:2px}
+.lb-xd-wa{color:var(--add-fg);background:var(--lb-xd-add-tok);border-radius:2px}
+.lb-xd-rem .lb-xd-t{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--rem-fg) 55%,transparent)}
+.lb-xd-arr{color:var(--faint)}
+.lb-xd-wasline{font-size:11.5px}
+.lb-xd-wasl{font:600 10px system-ui,-apple-system,"Segoe UI",sans-serif;text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.lb-xd-mv{margin-left:10px;font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);background:var(--accent-soft);padding:0 6px;border-radius:999px;white-space:nowrap}
+.lb-xd-fold{all:unset;box-sizing:border-box;display:block;width:100%;padding:1px 0 1px 18px;cursor:pointer;color:var(--faint);font:11.5px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;background:color-mix(in srgb,var(--text) 3%,transparent)}
+.lb-xd-fold:hover{color:var(--accent);background:var(--accent-soft)}
+.lb-xd-fold:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lb-xd-fold-i{letter-spacing:.1em}
+.lb-xd-fold-at{margin-left:10px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint);opacity:.85}
+.lb-xd-fold-at::before{content:"next: ";font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.lb-xj-k{color:var(--fl-name)}
+.lb-xj-s{color:color-mix(in srgb,var(--text) 82%,var(--add-fg))}
+.lb-xj-n,.lb-xj-l{color:var(--m-put)}
+.lb-xj-p{color:var(--faint)}
+.lb-xd-add .lb-xj-s,.lb-xd-rem .lb-xj-s{color:inherit}
+.lb-xpart+.lb-xpart{margin-top:6px}
+.lb-xpart-l{padding:2px var(--lb-xin);font:600 10.5px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ex-block-head)}
+/* a section's example on the block surface, the sidebar's look (its heading, its item's title line): the Examples
+   heading with JSON | YAML (lb-xhd), the title line (lb-xh: the place, the named examples' picker, the state and the
+   notes), the code; the sidebar's rhythm (14px from the heading to the title, 8px from the title to the code) */
+.lb-xhd,.lb-xh{padding:0 12px 0 var(--lb-xin);box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.lb-xs-hd.lb-xhd{margin:0 0 6px}
+.lb-xh{margin-bottom:6px;color:var(--muted)}
+.lb-xh>.lb-xs-t{color:var(--text)}
+.lb-xnone{padding:2px var(--lb-xin) 0;color:var(--faint);font:12px system-ui,-apple-system,"Segoe UI",sans-serif}
+/* the named examples' dropdown (the lines' dropdown switch, lb-tk-sw lb-swdd): the name shown ellipsizes */
+.lb-xpick{flex:0 1 auto;min-width:0;max-width:100%}
+.lb-xpick>.lb-swdd-b{max-width:100%;box-sizing:border-box;min-width:0}
+.lb-xpick>.lb-swdd-b>.lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.lb-xpick>.lb-swdd-b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xpick .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
+.lb-xmk{display:inline-flex;align-items:center;gap:4px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
+.lb-xmk .lb-xdot{margin-left:0}
+/* JSON | YAML: small and quiet, the header's last control */
+.lb-xfmt{display:inline-flex;flex:none;gap:1px;padding:1px;border-radius:6px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.lb-xfm{all:unset;box-sizing:border-box;padding:0 6px;border-radius:5px;font:600 10px/17px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;color:var(--faint);cursor:pointer;white-space:nowrap}
+.lb-xfm:hover{color:var(--text)}
+.lb-xfm[aria-checked="true"]{background:var(--bg);color:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+.lb-xfm:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xdot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;vertical-align:1px;background:var(--lb-xdot-chg)}
+.lb-xdot-add{background:var(--add-fg)}.lb-xdot-rem{background:var(--rem-fg)}
+.lb-xdotw{display:inline-flex;align-items:center}
+.lb-xdotw .lb-xdot{margin-left:0}
+.lb-xw{font:11.5px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--faint);font-weight:400;text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lb-xw-add{color:var(--add-fg)}.lb-xw-rem{color:var(--rem-fg)}
+/* made from the schema: a badge */
+.lb-xw.lb-xgen{flex:none;padding:0 7px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--muted);font-size:11px;line-height:18px}
+.lb-xgap{flex:1}
+/* the code and its hover / focus Copy in the top-right corner */
+.lb-xcode{position:relative}
+.lb-xcp{all:unset;box-sizing:border-box;position:absolute;top:6px;right:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent);cursor:pointer;opacity:0;transition:opacity .12s}
+.lb-xcode:hover>.lb-xcp,.lb-xcode:focus-within>.lb-xcp,.lb-xcp:focus-visible,.lb-xcp[data-done]{opacity:1}
+.lb-xcp:hover{color:var(--text)}
+.lb-xcp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xcp[data-done]{color:var(--add-fg)}
+.lb-xcp[data-done] svg{display:none}
+.lb-xcp[data-done]::after{content:"✓";font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (hover:none){.lb-xcp{opacity:1}}
+/* block: a row of its own after a section's last line, the surface spanning both columns (its middle on the lines'
+   divider: symmetric margins); a tab's panel in place of a section's lines; a column's spacer */
+.lb-xr{display:grid;grid-template-columns:22px minmax(0,1fr)}
+.lb-docs .lb-xr{grid-template-columns:0 minmax(0,1fr)}
+.lb-xb{position:relative;grid-column:2/-1;min-width:0;margin:10px 10px 16px;padding:12px 0 10px;border-radius:var(--lb-band-radius);background:var(--ex-block-bg);color:var(--text);cursor:auto}
+.lb-resizing-y,.lb-resizing-y *{cursor:ns-resize!important;user-select:none!important}
+.lb-resizing-x,.lb-resizing-x *{cursor:col-resize!important;user-select:none!important}
+.lb-xb.lb-xtp{margin:4px 10px 14px;padding-top:6px}
+.lb-xb>.lb-xcode>.lb-xbody,.lb-xcol .lb-xcode>.lb-xbody{padding-top:2px}
+.lb-xsp{display:block;pointer-events:none}
+/* the column beside a section (block, inline lines and documentation): the section's rows leave its room; placed in
+   the pane by the view in each frame, sticky while its section scrolls by */
+.lb-xcols .lb-pane{position:relative;--lb-xcw:clamp(300px,calc(var(--lb-xshare,.4) * 100%),60%)}
+.lb-xcols .lb-pane>.lb-r.lb-rexc{margin-right:calc(var(--lb-xcw) + 12px)}
+.lb-xcl{position:absolute;inset:0;pointer-events:none;z-index:4}
+.lb-xcol{position:absolute;right:0;width:var(--lb-xcw);pointer-events:auto;border-radius:var(--lb-band-radius);background:var(--ex-block-bg);color:var(--text);overflow:hidden}
+.lb-xcol[hidden]{display:none}
+.lb-xcin{padding:12px 0 10px}
+/* an example's change: the lines' gutter (strip in the change type's colour, sign, hint) on the left of the block, the
+   tab panel and the column, its sign beside the example's first line (the heading; the tab panel: the title line) */
+.lb-xcin.lb-xcg{display:grid;grid-template-columns:22px minmax(0,1fr)}
+.lb-xcc{min-width:0}
+.lb-xr>.lb-g,.lb-xcg>.lb-g{align-items:flex-start;padding-top:25px;box-sizing:border-box}
+.lb-xr>.lb-g:has(+.lb-xtp){padding-top:15px}
+.lb-xcg>.lb-g{padding-top:3px}
+.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after{top:33px}
+.lb-xr>.lb-g:has(+.lb-xtp)[data-hint]:not([data-hint=""]):hover::after{top:23px}
+.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{top:11px}
+.lb-xdiv{position:absolute;right:calc(var(--lb-xcw) + 1px);width:11px;pointer-events:auto;cursor:col-resize;touch-action:none;outline:none}
+.lb-xdiv::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}
+.lb-xdiv:hover::after,.lb-xdiv.lb-drag::after,.lb-xdrag .lb-xdiv::after,.lb-xdiv:focus-visible::after{background:color-mix(in srgb,var(--accent) 70%,transparent);width:2px;left:4.5px}
+/* tab: a Schema | Example strip on a section's Body / Payload line, borderless like the lines' switch */
+.lb-xtabs{margin-left:auto;display:inline-flex;align-items:stretch;gap:14px;font:12px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.lb-xtab{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 1px 3px;cursor:pointer;color:var(--muted);box-shadow:inset 0 -2px transparent;white-space:nowrap}
+.lb-xtab:hover{color:var(--text)}
+.lb-xtab[aria-selected="true"]{color:var(--text);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
+.lb-xtab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.lb-xtab .lb-xdot{margin-left:5px}
+/* sidebar: one small heading, then per example one header row (title, Before | After | Diff) and its code */
+.lb-xs{display:flex;flex-direction:column;gap:22px;padding:14px 16px 24px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
+.lb-xs-hd{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:-8px}
+.lb-xs-hd{display:flex;align-items:center;gap:8px;min-height:22px}.lb-xs-hd>.lb-xfmt{margin-left:auto;font-weight:400}
+.lb-xs-none{color:var(--faint);font-size:12px}
+.lb-xs-i{display:flex;flex-direction:column;gap:8px}
+.lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px;min-width:0}
+/* the control row: the named examples' dropdown on the left, Before | After | Diff on the right */
+.lb-xs-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
+.lb-xs-c>.lb-xseg{margin-left:auto}
+.lb-xc{padding:0 12px 0 var(--lb-xin);margin-bottom:6px}
+.lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* a title that leads to its line (a button): the title's font, not the shell's button font (.av-root button) */
+.lb-xs-h>button.lb-xs-t{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.lb-xs-i .lb-xbody{border-radius:var(--lb-band-radius);background:var(--ex-block-bg);padding:8px 0}
+.lb-xseg{display:inline-flex;gap:1px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent);flex:none}
+.lb-xsg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;font:11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.lb-xsg:hover{color:var(--text)}
+.lb-xsg[aria-selected="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+.lb-xsg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xsg .lb-xdot{margin-left:5px}
+.lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:var(--lb-exs-w,380px);position:relative}
+/* the examples sidebar's width: a handle on its inner edge (the reader's width, page-wide) */
+.lb-exs-rz{position:absolute;z-index:6;top:0;bottom:0;left:-9px;width:8px;cursor:col-resize;touch-action:none;outline:none}
+.lb-exs-rz::after{content:"";position:absolute;top:0;bottom:0;left:3px;width:2px;background:transparent;transition:background-color .12s}
+.lb-exs-rz:hover::after,.lb-exs-rz:focus-visible::after,.lb-exs-rz.lb-drag::after{background:var(--accent)}
+.lb-ex>.lb-xs{padding:2px 4px 12px}
+/* a sidebar (the viewer's, the view's own): the examples fill its height, the last one's code down to its bottom */
+.av-expane .lb-ex>.lb-xs{flex:1 0 auto;padding-bottom:0}
+.lb-exs .lb-ly{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
+.lb-exs .lb-xs{flex:1 0 auto;padding-bottom:0}
+.av-expane .lb-xs-i:last-child,.lb-exs .lb-xs-i:last-child{flex:1 0 auto}
+.av-expane .lb-xs-i:last-child .lb-xcode,.lb-exs .lb-xs-i:last-child .lb-xcode,.av-expane .lb-xs-i:last-child>[role=tabpanel],.lb-exs .lb-xs-i:last-child>[role=tabpanel]{flex:1 0 auto;display:flex;flex-direction:column}
+.av-expane .lb-xs-i:last-child .lb-xbody,.lb-exs .lb-xs-i:last-child .lb-xbody{flex:1 0 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
+.lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}

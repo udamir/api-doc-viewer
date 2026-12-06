@@ -1,5 +1,5 @@
 ### real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -10,10 +10,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:defs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Definitions <.av-sb-cnt>(8)</></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=2 aria-selected=false data-i=2 data-key="e:g:defs:$defs:Card" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=3 data-key="e:g:defs:$defs:Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -56,7 +56,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key="e:g:defs:$defs:Error" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Error: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Error" href=# data-entry="$defs:Error">Error</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key="e:g:defs:$defs:Kind" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Kind: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Kind" href=# data-entry="$defs:Kind">Kind</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (enum)">ENUM</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key="e:g:defs:$defs:NewPet" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open NewPet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open NewPet" href=# data-entry="$defs:NewPet">NewPet</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=8 data-i=7 data-key="e:g:defs:$defs:Order" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Order: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Order" href=# data-entry="$defs:Order">Order</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell title="An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.">An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does…</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>5</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>8</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=8 data-i=7 data-key="e:g:defs:$defs:Order" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Order: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Order" href=# data-entry="$defs:Order">Order</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell title="An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does not.">An order of the pet shop. Written for the line stories: it uses the validation keywords the pet store does…</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>5</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=9 data-i=8 data-key="e:g:defs:$defs:Owner" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Owner: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Owner" href=# data-entry="$defs:Owner">Owner</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:defs:$defs:Pet" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Pet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Pet" href=# data-entry="$defs:Pet">Pet</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>4</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=11 data-i=10 data-key="e:g:defs:$defs:Wallet" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Wallet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Wallet" href=# data-entry="$defs:Wallet">Wallet</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
@@ -67,9 +67,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Comparing in a worker…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### real-documents-changes-pet-shop-schemas-json-schema-2020-12--documentation
-<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -80,7 +90,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -140,3 +150,13 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>

@@ -70,9 +70,9 @@
  "changes": [
   {
    "title": "ROOT Order",
-   "note": "changed · 8 breaking, 4 non-breaking, 1 annotation",
+   "note": "changed · 8 breaking, 3 non-breaking, 1 annotation",
    "dsl": "=_0 l:Order\n=_1 n:id | t:string | P:Required\n~b1 n:apiVersion | t:string | +P:Required\n~b2 h:Always | -c:2025-06 | +c:2026-01\n=_1 n:lines | t:array[OrderLine]\n=_2 n:sku | t:string | P:Required\n~a3 h:Examples | c:ABC-1042 | +c:XYZ-7\n=_2 n:quantity | t:integer\n~b3 h:Range | e:≥ 1 | +e:≤ 999\n=_3 h:Default | c:1\n=_2 n:price | t:number\n~b3 h:Range | -e:> 0 | +e:> 1\n=_2 n:discount | t:number\n~b3 h:Range | e:≥ 0 | -e:≤ 1 | +e:< 1\n=_2 n:currency | t:string\n~b3 h:Always | -c:EUR | +c:USD\n=_2 n:status | t:string\n~n3 h:Allowed | e:open | e:paid | +e:refunded\n+n3 h:Default | c:open\n~b2 n:metadata | -t:any value | +t:object\n~b2 n:legacy | -t:string | +t:nothing allowed",
-   "source": "breaking · [Added] required status to `apiVersion`\nbreaking · [Replaced] constant value of `apiVersion` from `2025-06` to `2026-01`\nannotation · [Added] annotation (example) to `lines[].sku`\nbreaking · [Added] maximum validator with value `999` to `lines[].quantity`\nbreaking · [Replaced] exclusiveMinimum validator of `lines[].price` from `0` to `1`\nnon-breaking · [Removed] maximum validator with value `1` from `lines[].discount`\nbreaking · [Added] exclusiveMaximum validator with value `1` to `lines[].discount`\nbreaking · [Replaced] constant value of `lines[].currency` from `EUR` to `USD`\nnon-breaking · [Added] possible value `refunded` to `lines[].status`\nnon-breaking · [Added] default value `open` to `lines[].status`\nbreaking · [Replaced] property `metadata` `true` (any value was valid) with a schema of type `object` of `lines[]`\nbreaking · [Replaced] property `legacy` with `false` (no value is valid) of `lines[]`\nnon-breaking · [Removed] definition `Cheque`"
+   "source": "breaking · [Added] required status to `apiVersion`\nbreaking · [Replaced] constant value of `apiVersion` from `2025-06` to `2026-01`\nannotation · [Added] annotation (example) to `lines[].sku`\nbreaking · [Added] maximum validator with value `999` to `lines[].quantity`\nbreaking · [Replaced] exclusiveMinimum validator of `lines[].price` from `0` to `1`\nnon-breaking · [Removed] maximum validator with value `1` from `lines[].discount`\nbreaking · [Added] exclusiveMaximum validator with value `1` to `lines[].discount`\nbreaking · [Replaced] constant value of `lines[].currency` from `EUR` to `USD`\nnon-breaking · [Added] possible value `refunded` to `lines[].status`\nnon-breaking · [Added] default value `open` to `lines[].status`\nbreaking · [Replaced] property `metadata` `true` (any value was valid) with a schema of type `object` of `lines[]`\nbreaking · [Replaced] property `legacy` with `false` (no value is valid) of `lines[]`"
   },
   {
    "title": "DEF OrderLine",
@@ -88,9 +88,9 @@
   },
   {
    "title": "DEF Payment",
-   "note": "changed · 3 breaking, 1 non-breaking",
+   "note": "changed · 3 breaking",
    "dsl": "=_0 l:Payment\n=_1 n:method | t:one of\nT=2 *Card | Bank transfer | -Cheque\n[ 0\n=_2 n:number | t:string\n]\n[ 1\n=_2 n:iban | t:string\n]\n[ 2\n-_2 n:chequeNumber | t:string\n]\n=_1 n:creditCard | t:string\n+b2 h:Then also | x:billingAddress becomes required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:giftCode | t:string\n=_1 o:When | n:giftCode | o:is present\n~b2 n:giftMessage | t:string | +P:Required",
-   "source": "breaking · [Removed] oneOf schema from `method`\nbreaking · [Added] required status to `giftMessage`\nbreaking · [Added] creditCard validator\nnon-breaking · [Removed] definition `Cheque`"
+   "source": "breaking · [Removed] oneOf schema from `method`\nbreaking · [Added] required status to `giftMessage`\nbreaking · [Added] creditCard validator"
   },
   {
    "title": "DEF Card",

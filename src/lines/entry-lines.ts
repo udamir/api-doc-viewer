@@ -372,6 +372,21 @@ async function prepareEntry(
     if (!current()) return undefined
     names = { before: b && rowNames(b), after: a && rowNames(a), afterValues: a && rowValues(a) }
   }
+  // a comparison's examples made from a schema: from each version's own slice (read once, when one is made)
+  let sideDocs: RowsInput['sideDocs']
+  if (o.key === 'merged') {
+    const has = (k: 'before' | 'after') => (src.has ? src.has(k, entry.id) : src.outlines[k]?.entries.has(entry.id))
+    const docs = new Map<'before' | 'after', unknown>()
+    if (!src.sliceSync) {
+      // no synchronous slices: both read now
+      for (const k of ['before', 'after'] as const) docs.set(k, has(k) ? (await src.slice(k, entry.id)).doc : undefined)
+      if (!current()) return undefined
+    }
+    sideDocs = (k) => {
+      if (!docs.has(k)) docs.set(k, has(k) ? src.sliceSync!(k, entry.id).doc : undefined)
+      return docs.get(k)
+    }
+  }
   // a Protobuf payload is parsed while its lines are built: load the parser first (once, only when one is there)
   const protos = src.format === 'asyncapi' || src.format === 'openapi' ? protoTexts(m.document) : []
   if (protos.length) {
@@ -389,6 +404,7 @@ async function prepareEntry(
     problems: sl.problems,
     status,
     names,
+    ...(sideDocs ? { sideDocs } : {}),
     maxLines: o.maxLines ?? Infinity,
   }
   return { input, slice: sl, view }

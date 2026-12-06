@@ -29,7 +29,7 @@ import { documentTitle as titleOfParts, problemCounts, type ProblemCounts, secti
 import { AUTO_MAX, type ScrollHeight, Scroller } from '../lines/scroller'
 import { isSource, type LinesSource } from '../lines/source'
 import { LinesView, type LinesFrame, type LinesViewOptions } from '../lines/view'
-import { DEFAULT_STYLE, onStyle, readStyle } from '../lines/style'
+import { DEFAULT_STYLE, examplesPlaceOf, onStyle, readStyle } from '../lines/style'
 import { EntryColumn, EX_MIN_WIDTH, placeFor, STICK, stickTop } from './stack-examples'
 
 export { problemCounts, type ProblemCounts } from '../lines/parts'
@@ -117,6 +117,12 @@ export interface StackOptions {
    * stack: px or a CSS length ('960px', '70rem', '90%'); default: the stack's whole width
    */
   maxWidth?: number | string
+  /**
+   * an open entry's examples column (examples 'panel'): true (default) follows the reading line, kept at the top of
+   * the view while the entry spans it; false stays at the top of the entry, beside its first lines, and scrolls away
+   * with it (the embed's)
+   */
+  stickyExamples?: boolean
   /** an entry that could not be drawn in the stack offers to open on its own */
   openElsewhere?: (e: EntryRef) => void
   /** an entry's lines failed to load or build: the bar says so, and this hears why */
@@ -187,9 +193,11 @@ export class EntryStack {
   private guard: ClickGuard
   /** where the examples go: a column in each open entry, and the lines views' option */
   private ex: { column: boolean; lines: LinesViewOptions['examples'] } = { column: false, lines: undefined }
-  /** narrower than EX_MIN_WIDTH: the examples stay in the lines */
+  /** narrower than EX_MIN_WIDTH: no examples column (the lines' blocks show them) */
   private narrow = false
   private ro: ResizeObserver | undefined
+  /** the list's width as last observed (0: hidden, or not observed yet) */
+  private width = -1
 
   constructor(
     host: HTMLElement,
@@ -353,7 +361,10 @@ export class EntryStack {
           if (k === as && inLines) aLocal = local
         }
         if (this.dirty.has(k) || (v && !g) || (!v && g)) {
-          this.dirty.delete(k)
+          // a slot drawn while the stack is out of the page has no size yet: it stays dirty and is measured by the
+          // first draw that can (otherwise it would keep BAR, and a taller bar, one with a group heading, would be
+          // overlapped by the next)
+          if (this.measurable(el)) this.dirty.delete(k)
           changed = this.measureSlot(k, el, v) || changed
           if (v && !g) {
             const g2 = this.geom.get(k)
@@ -413,9 +424,14 @@ export class EntryStack {
     this.drawn = [a, b]
   }
 
+  /** whether an element can be measured: in the page (a hidden stack is measured again when it shows: `resized`) */
+  private measurable(el: HTMLElement): boolean {
+    return el.isConnected
+  }
+
   /** a slot's height measured: its element's, or an open entry's bar and frame around its lines (true: it changed) */
   private measureSlot(k: number, el: HTMLElement, v: LinesView | undefined): boolean {
-    if (!el.isConnected || (v && !v.root.isConnected)) return false
+    if (!this.measurable(el) || (v && !v.root.isConnected)) return false
     const r = el.getBoundingClientRect()
     if (v) {
       const vr = v.root.getBoundingClientRect()
@@ -450,6 +466,14 @@ export class EntryStack {
 
   /** the stack's width changed: below the minimum the examples go back into the lines */
   private resized(w: number) {
+    // shown after being hidden (no box: its slots were measured 0 high): every slot drawn is measured again
+    if (w > 0 && this.width === 0) {
+      const [a, b] = this.drawn
+      for (let k = a; k < b; k++) this.dirty.add(k)
+      this.geom.clear()
+      this.shifted()
+    }
+    this.width = w
     const n = this.isNarrow(w)
     if (n === this.narrow) return
     this.narrow = n
@@ -457,25 +481,24 @@ export class EntryStack {
   }
 
   /**
-   * Where the examples go: the lines' option, or the style's with 'style'. 'panel': a column in each open entry and
-   * the lines without them, in documentation only: a comparison draws them in the lines, one block per section with
-   * each side in its column. In the lines below the minimum width or with annotations off.
+   * Where the examples go: the lines' option, or the style's with 'style'. 'sidebar' ('panel'): a column in each open
+   * entry and the lines without them (a comparison: Before | After | Diff per example); below the minimum width or
+   * with annotations off, the lines' 'block'. 'block' and 'tab' are the lines' own.
    */
   private exState(): { column: boolean; lines: LinesViewOptions['examples'] } {
     const o = this.opts.lines()
     const st = { ...DEFAULT_STYLE, ...readStyle(), ...o.style }
-    const at = o.examples && o.examples !== 'style' ? o.examples : st.examples
-    if (at !== 'panel') return { column: false, lines: o.examples }
-    if (o.view !== 'docs') return { column: false, lines: 'inline' }
-    if (this.narrow || !st.annotations) return { column: false, lines: 'inline' }
+    const at = o.examples && o.examples !== 'style' ? examplesPlaceOf(o.examples) : st.examples
+    if (at !== 'sidebar') return { column: false, lines: o.examples }
+    if (this.narrow || !st.annotations) return { column: false, lines: 'block' }
     return { column: true, lines: 'external' }
   }
 
   /** the options of an entry's lines view: the stack's, with the examples where the stack puts them */
   private linesOptions(lead = false): Omit<LinesViewOptions, 'frame' | 'height' | 'maxHeight'> {
     const o = this.opts.lines()
-    // the lead lines (a Protobuf file's own) have no column: their examples stay in them
-    const ex = lead && this.ex.column ? 'inline' : this.ex.lines
+    // the lead lines (a Protobuf file's own) have no column: their examples are the lines' blocks
+    const ex = lead && this.ex.column ? 'block' : this.ex.lines
     return ex === o.examples ? o : { ...o, examples: ex }
   }
 
@@ -508,7 +531,7 @@ export class EntryStack {
       const g = this.geom.get(k)
       if (!it || !v || !g) continue
       const id = it.e.id
-      const src = v.examples()
+      const src = v.collectedExamples
       let c = this.cols.get(id)
       if (!src.length) {
         // no examples (or none known yet): no column, the lines take the width
@@ -523,8 +546,9 @@ export class EntryStack {
           body,
           id,
           this.opts.lines().theme ?? 'system',
-          (where, nth) => void this.revealExample(id, where, nth),
+          (where) => void this.revealExample(id, where),
           () => this.scroller.invalidate(),
+          this.opts.lines().exampleFormat,
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')
@@ -536,10 +560,15 @@ export class EntryStack {
       const h0 = v.contentHeight
       const base = this.topOf(k) + g.head
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
+      // the responses a switch shows one at a time: the column shows the chosen one's examples
+      const rs = v.responses()
       const where = placeFor(v.sectionPlaces(), at, c.places())
       if (where !== c.where) c.show(where)
-      const h = Math.min(c.contentHeight, Math.max(0, Math.min(view, h0) - 2 * STICK))
-      const y = stickTop(top + STICK, base + STICK, base + h0 - STICK, h)
+      if (rs && !rs.list) c.follow(rs.selected)
+      // sticky: within the view (at its top while the entry spans it); fixed: at the entry's top, as tall as the entry
+      const sticky = this.opts.stickyExamples !== false
+      const h = Math.min(c.contentHeight, Math.max(0, (sticky ? Math.min(view, h0) : h0) - 2 * STICK))
+      const y = sticky ? stickTop(top + STICK, base + STICK, base + h0 - STICK, h) : base + STICK
       // the body's top is the lines view's: the slot's element is placed `skipped` px down
       c.place(y - (base + v.skipped), h)
     }
@@ -842,15 +871,15 @@ export class EntryStack {
   }
 
   /**
-   * Scroll to the line an example leads to (`where`: its place, `nth`: which example of that place): the entry opens
-   * when it is closed; its lines are waited for (up to 3 s), else the entry's bar is shown.
+   * Scroll to the line an example leads to (`where`: its place, the section's line): the entry opens when it is
+   * closed; its lines are waited for (up to 3 s), else the entry's bar is shown.
    */
-  async revealExample(id: string, where: string, nth = 0): Promise<void> {
+  async revealExample(id: string, where: string): Promise<void> {
     const s = this.indexOf(id) + this.off
     if (s < this.off) return
     const find = () => {
       const v = this.viewAt(s)
-      const key = v && this.geom.has(s) ? v.exampleKey(where, nth) : undefined
+      const key = v && this.geom.has(s) ? v.exampleKey(where) : undefined
       return v && key ? { v, key } : undefined
     }
     let hit = find()
@@ -1038,7 +1067,7 @@ export class EntryStack {
     for (const v of this.views.values()) v.update(rest)
     this.lead?.update(rest)
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
-    // another mode: documentation has the columns, a comparison its examples in the lines
+    // another mode, the examples or the style: the examples follow
     if ('examples' in patch || 'style' in patch || patch.view !== undefined) this.syncExamples()
     // another theme: the columns follow it
     if (patch.theme !== undefined) for (const c of this.cols.values()) c.setTheme(patch.theme)

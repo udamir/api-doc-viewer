@@ -100,7 +100,7 @@ for (let r = 0; r < repeat; r++) {
   const [, paneMs] = time(() => Pane(vs.slice(0, 80), { view: view0, style: DEFAULT_STYLE, more: new Set() }, ['before', 'after']))
   add('render 80 lines', paneMs)
   // what the viewer runs instead of layout(): the structure step (in the worker), its store and projection (page)
-  const variant = { docs: view0 === 'docs', annotations: true, examples: true, optionsList: false }
+  const variant = { docs: view0 === 'docs', annotations: true, optionsList: false }
   const [chunk, structMs] = time(() => new StructureBuilder(variant).push(lines, true))
   add('structure (StructureBuilder, all lines)', structMs)
   const store = new EntryStore()

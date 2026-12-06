@@ -30,6 +30,7 @@ import {
   type LinesSession,
 } from './lines'
 import { isNodeId, nodeEntry, resolvePointer } from './nodes'
+import { handleValueDiff } from './value-diffs'
 
 /** the documents of a load or comparison, which never cross to the main thread whole */
 interface HandlerSession {
@@ -146,6 +147,7 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
         return { id: req.id, type: 'error', kind: 'lines', message: 'cancelled' }
       }
       if (req.type === 'resolve') return resolve(req)
+      if (req.type === 'valueDiff') return await handleValueDiff(req, o)
       if (req.type === 'lines' || req.type === 'entryInfo' || req.type === 'examples' || req.type === 'locate') {
         const ls = linesSession()
         if (!ls) return { id: req.id, type: 'error', kind: 'parse', message: 'nothing loaded' }
@@ -224,7 +226,8 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
                 req.type === 'resolve' ||
                 req.type === 'locate' ||
                 req.type === 'changes' ||
-                req.type === 'facts'
+                req.type === 'facts' ||
+                req.type === 'valueDiff'
               ? 'lines'
               : 'compare'
       return { id: req.id, type: 'error', kind, message: String(e?.message ?? e) }

@@ -3,12 +3,13 @@
  <div.sb-head><b>Every other method</><>HEAD, OPTIONS and TRACE (3.0), QUERY (3.2) and a method from additionalOperations (3.2) read like any operation: the method as a badge, then the path and the summary.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-head>HEAD</><.lb-tk-n>/health</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Health check without a body</></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-options>OPTIONS</><.lb-tk-n>/health</></></>
@@ -27,12 +28,13 @@
  <div.sb-head><b>Every kind of sign-in</><>Each scheme reads as words with its one detail as code: where an API key goes, the HTTP scheme and token format, the OpenID Connect scopes. An empty requirement in the list means signing in is optional.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/invoices/{invoiceId}</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get an invoice</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Access</><.lb-vals><.lb-tk-x>API key in query</><.lb-tk-c>api_key</><.lb-tk-o>or</><.lb-tk-x>API key in cookie</><.lb-tk-c>SESSION</></></></>
@@ -48,12 +50,13 @@
  <div.sb-head><b>Cookie style</><>style: cookie (3.2) joins name=value pairs with "; " and does not percent-encode; like the query styles, the parameter shows the value it produces.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Cookies</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>prefs</><.lb-tk-t>object</><.lb-tk-o>lang=en; theme=dark</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>lang</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -66,12 +69,13 @@
  <div.sb-head><b>Streaming item schema</><>itemSchema (3.2) describes each item of a sequential media type, so the body reads "a stream of" like the streams in Edge cases. An event field that carries JSON says so and is expanded in place.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="200 OK" aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L0><.lb-ck></><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>text/event-stream</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-t>a stream of</><.lb-tk-l>LiveEvent</></></>
@@ -89,12 +93,13 @@
  <div.sb-head><b>Media type from components</><>A Media Type Object can come from components.mediaTypes (3.2). Like every reference it is expanded in place: the body reads as if it were written inline.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>The article</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Article</></></>
@@ -107,12 +112,13 @@
  <div.sb-head><b>XML node types</><>nodeType element and attribute (3.2) read like xml.name and attribute: true in Edge cases: the element name on the body, attribute on the field.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L0><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L0:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</><.lb-tk-o>application/xml</></></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-l>Article</><.lb-tk-o>element <article></></></>

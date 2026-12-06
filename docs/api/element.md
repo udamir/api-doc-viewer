@@ -11,7 +11,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 ```html
 <api-viewer src="/specs/petstore.yaml"></api-viewer>
 <api-viewer before="/v1.yaml" after="/v2.yaml" before-label="v1" after-label="v2" layout="inline" filters="breaking,risky"></api-viewer>
-<api-viewer src="/specs/petstore.yaml" pane="stacked" sidebar="false" examples="panel"></api-viewer>
+<api-viewer src="/specs/petstore.yaml" pane="stacked" sidebar="false" examples="sidebar"></api-viewer>
 <api-viewer src="/specs/petstore.yaml" pointer="#/components/schemas/Pet"></api-viewer>
 ```
 
@@ -23,7 +23,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `mode` | both | `diff`, `before` or `after` |
 | `layout` | both | `side-by-side` or `inline` |
 | `theme` | both | `light`, `dark` or `system` |
-| `examples` | both | `style`, `inline` or `panel` |
+| `examples` | both | `style`, `inline`, `block`, `tab` or `sidebar` ([Examples](/guide/examples); `panel`, the earlier name of `sidebar`, still works) |
+| `example-format` | both | `json`, `yaml`, `json-yaml` or `yaml-json`: how examples show a JSON value ([JSON or YAML](/guide/examples#json-or-yaml)); unset or another value: the style's, else `json-yaml` |
 | `filters` | viewer | comma-separated severities |
 | `pane` | viewer | `single` or `stacked` |
 | `sidebar` | viewer | `false` hides the outline |
@@ -33,6 +34,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `hide-schemas` | both | present: list only what a client calls |
 | `hide-unchanged` | both | `false`: unchanged lines shown |
 | `keys` | viewer | `false`: the viewer's keys off |
+| `changes-bar` | viewer | `false`: no changes bar above an entry's lines (a comparison); changed in place |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
 | `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
@@ -42,7 +44,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page |
 
-Every attribute is observed. `layout`, `theme`, `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width` (the viewer's), `examples`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `keys`, `height`, `max-height` and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `height`, `max-height`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

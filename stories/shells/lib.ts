@@ -1,8 +1,25 @@
 // The shells and components on a live session in a story: the layout axes of the main shell, the embed by pointer,
 // the standalone sidebar and examples block. One session at a time (a story switch destroys the one before, its
 // worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
-import { createEmbed, createExamples, createSession, createSidebar, createViewer, type ScrollOption, type Session, type SidebarFilter } from '../../src'
+import {
+  type ChangeGroup,
+  createChangesBar,
+  createController,
+  createEmbed,
+  createEntryView,
+  createExamples,
+  createSession,
+  createSidebar,
+  createViewer,
+  type DiffType,
+  type EntryViewExamples,
+  type ExamplesAt,
+  type ScrollOption,
+  type Session,
+  type SidebarFilter,
+} from '../../src'
 import type { Mode } from '../../src/session/session'
+import type { ExampleFormat } from '../../src/lines/style'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
 
@@ -56,7 +73,11 @@ export interface LayoutStory {
   diff: boolean
   sidebar: boolean
   pane: 'single' | 'stacked'
-  examples: 'style' | 'inline' | 'panel'
+  examples: ExamplesAt
+  /** how examples show a JSON value (default: the style's, else a JSON | YAML toggle that starts on JSON) */
+  exampleFormat?: ExampleFormat
+  /** the change types shown (default: every type): the lines, the changes bar and the sidebar follow */
+  filters?: DiffType[]
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
   /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
@@ -68,9 +89,11 @@ export interface LayoutStory {
   width?: string
   /** the sidebar's width (px) */
   sidebarWidth?: number
+  /** the changes bar above the open entry's lines (default: the viewer's, shown) */
+  changesBar?: boolean
   /** a stack's largest content width, centred */
   stackMaxWidth?: number | string
-  /** the examples of the revealed entry's column that must be drawn (stacked, examples 'panel'; default 1) */
+  /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'sidebar'; default 1) */
   examplesDrawn?: number
 }
 
@@ -92,6 +115,9 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.scroll ? { scroll: o.scroll } : {}),
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
+      ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
+      ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
+      ...(o.filters ? { filters: o.filters } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -106,11 +132,15 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
           ? '.av-lines .lb-pane > [data-k]'
           : '.av-ovt[data-facts="1"] .av-ov h1',
     ]
-    // examples 'panel': the column beside the entry, or in the stacked pane the revealed entry's own column (none
-    // below the minimum width, and none in a comparison: the examples are in the lines)
-    if (o.examples === 'panel' && o.pane === 'single' && !o.diff) sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
-    if (o.examples === 'panel' && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
+    // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
+    // below the minimum width)
+    const side = o.examples === 'sidebar'
+    if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
+    // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
+    if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
       sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+    // a block or a tab: the entry's first example placed
+    if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')
@@ -134,7 +164,7 @@ export interface EmbedStory {
   diff: boolean
   pointer: string
   mode?: Mode
-  examples?: 'style' | 'inline' | 'panel'
+  examples?: ExamplesAt
   /** 'auto' (the embed's default): in the page's flow, as tall as its lines up to `maxHeight`; 'fill': a 640 px host */
   height?: 'auto' | 'fill'
   maxHeight?: number | string
@@ -222,6 +252,57 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
     readyAll(host, ['.sb-pagescroll-viewer .av-lines .lb-pane > [data-k]', '.sb-pagescroll-viewer .lb-mm', '.av-embed-in .lb-pane > [data-k]', '.av-embed-in .lb-mm'])
   })()
   return host
+}
+
+/**
+ * The changes bar on its own, fed with data: an entry's status, counters, the layout switch, previous / next and its
+ * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
+ */
+export function changesBarStory(o: { groups: number; expanded?: boolean; listHeight?: number }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  host.style.height = 'auto'
+  host.style.maxWidth = '880px'
+  host.classList.add('av-root')
+  host.dataset.theme = themeOf(g)
+  const TYPES: DiffType[] = ['breaking', 'non-breaking', 'non-breaking', 'annotation', 'risky', 'deprecated']
+  const groups: ChangeGroup[] = Array.from({ length: o.groups }, (_, i) => ({
+    key: 'c' + i,
+    type: TYPES[i % TYPES.length]!,
+    action: 'replace',
+    description: `Change ${i + 1}: the \`field${i + 1}\` type changed`,
+    scope: '',
+    count: i % 4 === 1 ? 3 : 1,
+    pointers: i % 4 === 1 ? ['/a', '/b', '/c'] : ['/p/' + i],
+    ...(i === 1 ? { origin: '/components/schemas/Pet' } : {}),
+  }))
+  const counts = [0, 0, 0, 0, 0, 0]
+  for (const x of groups) counts[['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'].indexOf(x.type)]!++
+  let filters: DiffType[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
+  let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
+  let position = 0
+  const bar = createChangesBar(host, {
+    remember: false,
+    ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
+    ...(o.listHeight !== undefined ? { listHeight: o.listHeight } : {}),
+  })
+  current.push(bar)
+  const draw = () => bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 } })
+  bar.on('filters', (f) => {
+    filters = f.types
+    draw()
+  })
+  bar.on('layout', (l) => {
+    layout = l.layout
+    draw()
+  })
+  bar.on('step', (s) => {
+    position = ((position - 1 + s.dir + o.groups + 2) % (o.groups + 2)) + 1
+    bar.setPosition({ position, total: o.groups + 2 })
+  })
+  draw()
+  requestAnimationFrame(() => (host.dataset.uiReady = '1'))
+  return component(host, 'ChangesBar')
 }
 
 /** the examples block on its own, of one entry */
@@ -320,4 +401,46 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')
+}
+
+/**
+ * A custom shell built from the public API only: one controller, and the sidebar (left), the changes bar (top), the
+ * entry view (middle) and the examples block (right), each placed by the host in a CSS grid
+ */
+export function customShellStory(
+  o: { example: string; diff: boolean; entry: string; filters?: DiffType[]; examples?: EntryViewExamples },
+  g: Record<string, string>,
+): HTMLElement {
+  reset()
+  const host = hostOf()
+  host.classList.add('sb-cshell')
+  host.innerHTML = `<aside class="sb-cs-side"></aside><header class="sb-cs-bar"></header><main class="sb-cs-lines"></main><aside class="sb-cs-ex"></aside>`
+  const $ = (sel: string) => host.querySelector<HTMLElement>(sel)!
+  void (async () => {
+    const session = await sessionOf(o.example, o.diff)
+    const controller = createController(session, {
+      entry: o.entry,
+      theme: themeOf(g),
+      layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+      ...(o.filters ? { filters: o.filters } : {}),
+    })
+    // the examples leave the lines for the block on the right ('external', the default here), or stay in the entry view
+    // (its own placement: no block on the right)
+    const external = (o.examples ?? 'external') === 'external'
+    if (!external) host.classList.add('sb-cshell-noex')
+    const parts = [
+      createSidebar($('.sb-cs-side'), { controller }),
+      createChangesBar($('.sb-cs-bar'), { controller }),
+      createEntryView($('.sb-cs-lines'), { controller, examples: o.examples ?? 'external' }),
+      ...(external ? [createExamples($('.sb-cs-ex'), { controller })] : []),
+    ]
+    current.push(controller, ...parts)
+    readyAll(host, [
+      '.sb-cs-side .av-o-sel',
+      '.sb-cs-lines .lb-pane > [data-k]',
+      ...(external ? ['.sb-cs-ex .lb-ex-i, .sb-cs-ex .lb-ex-none'] : []),
+      ...(o.diff ? ['.sb-cs-bar .av-cb-pos'] : []),
+    ])
+  })()
+  return component(host, 'Custom shell')
 }

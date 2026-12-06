@@ -5,12 +5,14 @@ import type { Viewer, ViewerStats } from '../../../../src'
 import './toolbar.css'
 
 /** mount the status bar into `host` (the element under the viewer's host) */
-export function mountStatusBar(host: HTMLElement, viewer: Viewer): { destroy(): void } {
+export function mountStatusBar(host: HTMLElement, viewer: Viewer, opts: { extra?: HTMLElement } = {}): { destroy(): void } {
   const root = document.createElement('div')
   root.className = 'dsb'
   root.innerHTML = '<span class="dsb-stats"></span><span class="dsb-keys">n/p next change · e/E expand/collapse all · / search</span>'
   host.appendChild(root)
   const statsEl = root.querySelector<HTMLElement>('.dsb-stats')!
+  // the host's own note after the stats (the demo's load time; kept by the host)
+  if (opts.extra) statsEl.after(opts.extra)
 
   function render(s: ViewerStats): void {
     // nothing measured yet (the stacked pane reports no lines)

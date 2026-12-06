@@ -83,7 +83,7 @@ export interface Line {
   opts?: [number, number][]
   /** a named thing that is not a field (a server, a security scheme): no required / optional badge */
   entity?: boolean
-  /** an example (a body's, a response's, a message's): shown inline or moved to the examples panel */
+  /** an example (a body's, a response's, a message's): never drawn in the lines; its place (block, tab, sidebar) shows it */
   example?: boolean
 }
 
@@ -125,6 +125,23 @@ export type ViewToken =
   | { kind: 'errorCount' | 'warningCount'; text: string; mark?: undefined }
   /** alternative types (`string or integer or null`) as fixed segments: shown, not selectable */
   | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark }[]; mark?: undefined }
+  /** a section's Schema | Example tabs, on its Body / Payload line (examples 'tab') */
+  | { kind: 'exampleTabs'; text: ''; tabs: ExampleTabsModel; mark?: undefined }
+
+/** the Schema | Example tabs of a section */
+export interface ExampleTabsModel {
+  /** the section kind the choice is kept for (request, response, message) */
+  kind: string
+  /** what the tabs name (`Request body`, `200 OK`) */
+  label: string
+  on: 'schema' | 'example'
+  /** a comparison: the colour of the change in the section's examples */
+  dot?: 'add' | 'rem' | 'chg'
+  /** the dot in words: its tooltip and label (`Example changed: 3 changes`) */
+  dotTitle?: string
+  /** the ids of the tabs and of the Example panel */
+  id: string
+}
 
 export interface Frame {
   /** px from the cell's left edge (before the indent offset of the operation block) */
@@ -155,30 +172,13 @@ export interface Cell {
   missing: boolean
 }
 
-/** an example as a whole in a comparison: only after, only before, different, the same */
-export type ExampleStatus = 'added' | 'removed' | 'changed' | 'unchanged'
-
-/** a visible example line's place in its example block, in a comparison (src/lines/example-block.ts) */
-export interface ExampleRow {
-  /** the block's first line (the run of example lines starts here) */
-  first: boolean
-  /** the block's last line */
-  last: boolean
-  /** the first line of one example (its status is drawn on it) */
-  head: boolean
-  /** the example this line belongs to, as a whole */
-  status: ExampleStatus
-}
-
 export interface LineView {
   /** a cycle line whose fields can be shown on demand: the engine row id */
   cycle?: string
   /** the entry's own root line (an API, a schema, a type): not a field, so not optional */
   root?: boolean
-  /** an example line (its JSON starts indented) */
-  example?: boolean
-  /** a comparison: the example line's place in its example block (drawn as one block, each side in its column) */
-  ex?: ExampleRow
+  /** in a section whose example is in a column beside it (examples 'block'): the line leaves the column's room */
+  exCol?: boolean
   key: string
   role: LineRole
   depth: number

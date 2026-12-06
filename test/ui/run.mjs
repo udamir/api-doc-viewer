@@ -186,6 +186,28 @@ async function render(page, c) {
     if (SHOT) await shot(page, c, 0)
     for (const [i, st] of (c.steps ?? []).entries()) {
       out.push(`## step ${i + 1}: ${st.name}`)
+      // a scroll: a pane moved through its scroller by `scroll` px (as a wheel moves it), then a snapshot
+      if (st.scroll) {
+        const ok = await page.evaluate(
+          ([sel, dy]) => {
+            const sc = document.querySelector(sel)?.__scroller
+            if (!sc) return false
+            sc.scrollTo(sc.y + dy)
+            sc.flush()
+            return true
+          },
+          [st.pane, st.scroll],
+        )
+        if (!ok) out.push(`! no scroller ${st.pane}`)
+        await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
+        out.push(...(await page.evaluate(() => window.__ui.snap())))
+        continue
+      }
+      // a check: what an in-page function reports (geometry the DOM snapshot leaves out), no action
+      if (st.check) {
+        out.push(...(await page.evaluate((n) => window.__ui[n](), st.check)))
+        continue
+      }
       const loc = page
         .locator(st.click ?? st.focus)
         .filter({ visible: true })

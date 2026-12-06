@@ -11,12 +11,6 @@
   --dtb-text-faint: #8a93a5;
   --dtb-accent: #4f6bed;
   --dtb-accent-soft: #e8ecfd;
-  --dtb-breaking: #d93a49;
-  --dtb-risky: #e07a2f;
-  --dtb-non-breaking: #2f9e5b;
-  --dtb-deprecated: #c9a000;
-  --dtb-annotation: #9a5bc6;
-  --dtb-unclassified: #4c8fd6;
   --dtb-font-mono: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas, monospace;
   color-scheme: light;
 }
@@ -41,37 +35,48 @@
   --dtb-text-faint: #6f7889;
   --dtb-accent: #7d93ff;
   --dtb-accent-soft: #263055;
-  --dtb-breaking: #f06473;
-  --dtb-risky: #f0995a;
-  --dtb-non-breaking: #4cc27f;
-  --dtb-deprecated: #e2c440;
-  --dtb-annotation: #c08ae8;
-  --dtb-unclassified: #6fb0f2;
   color-scheme: dark;
 }
 .dtb *, .dtb *::before, .dtb *::after { box-sizing: border-box; }
 .dtb button, .dtb input { font: inherit; color: inherit; }
-.dtb-title { display: flex; flex-direction: column; min-width: 0; margin-right: 6px; }
-.dtb-title-main { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 280px; }
-.dtb-title-sub { font-size: 11px; color: var(--dtb-text-faint); white-space: nowrap; }
 .dtb-seg { display: inline-flex; border: 1px solid var(--dtb-border); border-radius: 7px; padding: 2px; gap: 2px; }
 .dtb-seg button { border: 0; background: none; padding: 3px 9px; border-radius: 5px; cursor: pointer; color: var(--dtb-text-muted); white-space: nowrap; }
 .dtb-seg button.dtb-on { background: var(--dtb-accent-soft); color: var(--dtb-accent); font-weight: 600; }
 .dtb-btn { border: 1px solid var(--dtb-border); background: var(--dtb-panel); border-radius: 6px; padding: 3px 9px; cursor: pointer; color: var(--dtb-text-muted); }
 .dtb-btn:hover, .dtb-seg button:hover { color: var(--dtb-text); }
 .dtb-check { display: inline-flex; align-items: center; gap: 4px; color: var(--dtb-text-muted); white-space: nowrap; cursor: pointer; font-size: 12px; }
-.dtb-filters { display: inline-flex; gap: 3px; }
-.dtb-chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--dtb-border); border-radius: 999px; padding: 1px 8px 1px 6px; background: none; cursor: pointer; font-size: 12px; color: var(--dtb-text-faint); opacity: 0.55; }
-.dtb-chip.dtb-on { opacity: 1; color: var(--dtb-text); }
-.dtb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sev, var(--dtb-text-faint)); flex-shrink: 0; }
-.dtb-t-breaking { --sev: var(--dtb-breaking); } .dtb-t-risky { --sev: var(--dtb-risky); } .dtb-t-non-breaking { --sev: var(--dtb-non-breaking); }
-.dtb-t-deprecated { --sev: var(--dtb-deprecated); } .dtb-t-annotation { --sev: var(--dtb-annotation); } .dtb-t-unclassified { --sev: var(--dtb-unclassified); }
 .dtb-spacer { flex: 1; }
 .dtb-style { position: relative; }
 .dtb-style > summary { list-style: none; }
 .dtb-style > summary::-webkit-details-marker { display: none; }
 .dtb-style-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: max-content; max-width: min(720px, 90vw); }
 .dtb-style:not([open]) .dtb-style-pop { display: none; }
+.dtb-style[open] .dtb-style-pop { display: flex; flex-direction: column; gap: 6px; }
+/* the host's controls at the start of the bar: the example picker, and its files */
+.dtb-lead { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dtb-lead select, .dtb-lead input[type='text'] { font: inherit; color: inherit; background: var(--dtb-panel); border: 1px solid var(--dtb-border); border-radius: 6px; padding: 3px 6px; }
+.dtb-lead select { max-width: 240px; }
+/* a drop-down chevron on the bar's selects (the portal resets the browser's own arrow) */
+.dtb-lead select {
+  appearance: none;
+  padding-right: 24px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dtb-text-muted) 50%), linear-gradient(135deg, var(--dtb-text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 52%, calc(100% - 9px) 52%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.dtb-lead select:hover { border-color: var(--dtb-text-faint); }
+.dtb-files { display: inline-flex; align-items: center; gap: 8px; color: var(--dtb-text-muted); font-size: 12px; }
+.dtb-files[hidden] { display: none; }
+.dtb-file { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
+.dtb-file input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.dtb-file:focus-within { outline: 2px solid var(--dtb-accent); outline-offset: 1px; }
+.dtb-file-k { color: var(--dtb-text); font-weight: 600; }
+.dtb-file-n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* the host's settings in the popup's Viewer section */
+.dtb-viewer input[type='text'] { font: 12px var(--dtb-font-mono); color: var(--text); background: var(--bg); border: 1px solid var(--border2); border-radius: 6px; padding: 3px 6px; width: 220px; }
+.dsb-load { color: var(--dtb-text-faint); }
 /* the status bar: stats on the left, the viewer's keys on the right */
 .dsb { display: flex; gap: 16px; align-items: center; height: 22px; padding: 0 10px; border-top: 1px solid var(--dtb-border); background: var(--dtb-panel); font: 11px var(--dtb-font-mono); color: var(--dtb-text-faint); white-space: nowrap; overflow: hidden; box-sizing: border-box; }
 .dsb-keys { margin-left: auto; }
@@ -99,3 +104,6 @@
 .avsb button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .avsb-seg button:focus-visible{outline-offset:-2px;border-radius:6px}
 @media (prefers-reduced-motion: reduce){.avsb-tg .kn,.avsb-tg .kn::after{transition:none}}
+/* the demo's entry picker of the embedded layout */
+.dtb-lead select.dtb-entry { max-width: 300px; }
+.dtb-lead select.dtb-entry[hidden] { display: none; }

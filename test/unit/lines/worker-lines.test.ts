@@ -42,8 +42,8 @@ async function stream(req: Omit<Extract<Request, { type: 'lines' }>, 'id'>, onCh
 }
 
 const variants = (docs: boolean): Variant[] => [
-  { docs, annotations: true, examples: true, optionsList: false },
-  { docs, annotations: false, examples: true, optionsList: true },
+  { docs, annotations: true, optionsList: false },
+  { docs, annotations: false, optionsList: true },
 ]
 
 describe('worker lines request', () => {

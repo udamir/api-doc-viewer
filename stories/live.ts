@@ -13,7 +13,7 @@ export interface LiveArgs {
   /** layout axis: the outline beside the entries */
   sidebar: boolean
   /** layout axis: examples as the viewer style says, in the lines, or in a column */
-  examples: 'style' | 'inline' | 'panel'
+  examples: 'style' | 'block' | 'tab' | 'sidebar'
   /** schemas and types out of the outline and the stack */
   hideSchemas: boolean
 }
@@ -21,7 +21,7 @@ export interface LiveArgs {
 export const liveArgTypes = {
   pane: { control: 'inline-radio' as const, options: ['single', 'stacked'] },
   sidebar: { control: 'boolean' as const },
-  examples: { control: 'inline-radio' as const, options: ['style', 'inline', 'panel'] },
+  examples: { control: 'inline-radio' as const, options: ['style', 'block', 'tab', 'sidebar'] },
   hideSchemas: { control: 'boolean' as const },
 }
 export const liveArgs: LiveArgs = { pane: 'single', sidebar: true, examples: 'style', hideSchemas: false }

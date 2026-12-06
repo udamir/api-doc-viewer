@@ -11,7 +11,7 @@ const arg = Object.fromEntries(process.argv.slice(2).map((a) => [a.slice(0, a.in
 const THROTTLE = Number(arg.throttle ?? 1)
 const demo = await demoPage({ url: process.env.BASE, dir: arg.dir })
 const BASE = demo.url
-// a query for the demo (worker=0: everything on the page, time-sliced; examples=panel: examples per stacked entry), for
+// a query for the demo (worker=0: everything on the page, time-sliced; examples=sidebar: examples per stacked entry), for
 // both displays; single=1 skips the stacked display, stacked=1 the single one
 const Q = arg.q ? '?' + arg.q : ''
 const SCEN = [
@@ -104,10 +104,12 @@ for (const sc of SCEN) {
       return { status: await page.$eval('#status', (e) => e.textContent) }
     })
     res.single.push(load); console.log(' ', JSON.stringify(load))
-    // the entry: by text in the outline, or the first operation listed
+    // the entry: by text in the overview, or the first operation listed. The overview is a table: an entry's link
+    // (`[data-entry]`) holds its title only, its row the method and the path too, so rows are matched by their text
     const target = await page.evaluate(({ text, nth }) => {
-      const items = [...document.querySelectorAll('.av-ov-item[data-entry], [data-entry]')]
-      const hit = text ? items.filter((e) => e.textContent.includes(text))[nth ?? 0] : items.find((e) => /GET|PUT|POST|DEL|PATCH/.test(e.textContent))
+      const items = [...document.querySelectorAll('[data-entry]')]
+      const row = (e) => e.closest('[role="row"]')?.textContent ?? e.textContent
+      const hit = text ? items.filter((e) => row(e).includes(text))[nth ?? 0] : items.find((e) => /GET|PUT|POST|DEL|PATCH/.test(row(e)))
       return hit?.dataset.entry
     }, { text: sc.entry, nth: sc.nth })
     if (!target) { console.log('  no entry found'); await page.close(); continue }

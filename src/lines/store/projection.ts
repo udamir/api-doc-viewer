@@ -18,7 +18,6 @@ import { BASE, DETAIL_ALIGN, METRICS, afterName, glyphOf, headingTokens, hintOf,
 import type { Cell, Change, ChevronState, Frame, LineRole, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from '../model'
 import { ACTIONS, ROLES, SEVERITIES, SWITCH_KIND, TOKEN_KIND_IX, TOKEN_KINDS, TYPES_KIND } from './columns'
 import { bucket, type MinimapMarks } from '../minimap'
-import { type ExampleLines, exampleRow } from '../example-block'
 import { BG, C, K, type PreviewLine, pushToken, resetLine } from '../preview'
 import type { EntryStore } from './store'
 import { F, type RunDesc, type StripDesc } from './structure'
@@ -39,6 +38,9 @@ const B_BARCONTENT = 4
 /** estimated height of a line not measured yet, px */
 export const EST = 34
 
+/** every change type kept: bits 1 (breaking) … 6 (unclassified), the severity codes of the store */
+export const ALL_TYPES = 0b1111110
+
 export interface ProjectionOptions {
   view: ViewMode
   chevron?: 'triangle' | 'chevron' | 'round'
@@ -48,6 +50,12 @@ export interface ProjectionOptions {
   unchanged?: boolean
   /** the entry's error and warning counts on its title line (default true) */
   problemSummary?: boolean
+  /**
+   * changes: the change types shown, as bits of the severity codes (1 breaking … 6 unclassified; default every type).
+   * A changed line of a type not kept is hidden with its lines, unless one of them has a change of a type kept: then
+   * it stays (its other lines are filtered one by one). Unchanged lines are not filtered on their own.
+   */
+  types?: number
 }
 
 /** the preview's colour code of each token kind (0: not drawn) */
@@ -94,6 +102,11 @@ export class Projection {
   newOpen = 0
   /** measured heights per item (0: not measured) */
   hgt: Float32Array = new Float32Array(0)
+  /**
+   * parts whose lines an example takes the place of (a section's Example tab): the part stays, its lines are not
+   * visible, and it neither opens nor closes
+   */
+  private replaced = new Set<number>()
 
   // ---- 1-2: shown and blocks ----
   shown: Uint8Array = new Uint8Array(0)
@@ -127,7 +140,7 @@ export class Projection {
 
   constructor(s: EntryStore, o: ProjectionOptions) {
     this.s = s
-    this.o = { chevron: 'triangle', cycles: false, unchanged: false, problemSummary: true, ...o }
+    this.o = { chevron: 'triangle', cycles: false, unchanged: false, problemSummary: true, types: ALL_TYPES, ...o }
     const M = METRICS[this.o.chevron]
     this.step = M.step
     this.frameOff = M.frame
@@ -161,9 +174,6 @@ export class Projection {
     const v = this.open[i]!
     return v === 0 ? !this.has(i, F.closed) : v === 1
   }
-  isExample(i: number) {
-    return this.has(i, F.example)
-  }
   isFold(i: number) {
     return this.s.role[i] === R.fold
   }
@@ -171,10 +181,27 @@ export class Projection {
     return this.o.cycles && this.s.cycleOf(i) !== undefined && !this.isParent(i)
   }
 
+  /** the parts whose lines are replaced (by item); projected again when they changed; returns whether they did */
+  setReplaced(items: ReadonlySet<number>): boolean {
+    if (items.size === this.replaced.size && [...items].every((i) => this.replaced.has(i))) return false
+    this.replaced = new Set(items)
+    this.project()
+    return true
+  }
+
+  /** whether a part's lines are replaced (by an example) */
+  isReplaced(i: number): boolean {
+    return this.replaced.has(i)
+  }
+
   /** options that change the projection; returns whether anything changed */
   setOptions(o: Partial<ProjectionOptions>): void {
     const next = { ...this.o, ...o }
-    const structural = next.unchanged !== this.o.unchanged || next.view !== this.o.view || next.problemSummary !== this.o.problemSummary
+    const structural =
+      next.unchanged !== this.o.unchanged ||
+      next.view !== this.o.view ||
+      next.problemSummary !== this.o.problemSummary ||
+      next.types !== this.o.types
     this.o = next
     const M = METRICS[next.chevron]
     this.step = M.step
@@ -291,6 +318,35 @@ export class Projection {
     }
   }
 
+  /**
+   * The entry's first run of responses: its switch key, whether every response is listed (options list), each
+   * response's status and title, and the chosen one's index (-1 when listed). Undefined: the entry has no responses.
+   */
+  responseRun(): { key: string; list: boolean; groups: { status: string; title: string }[]; selected: number } | undefined {
+    const id = this.runIds[0]
+    if (id === undefined) return undefined
+    const d = this.s.desc(id) as RunDesc
+    const m = this.runOf(id)
+    return {
+      key: d.key,
+      list: d.list,
+      groups: d.groups.map((g) => ({ status: g.label, title: g.title })),
+      selected: d.list ? -1 : m.sel,
+    }
+  }
+
+  /**
+   * The response an item belongs to, in a run of responses (its title and subtitle as its section line has them: the
+   * place examples name); undefined outside a run
+   */
+  responseOf(i: number): { title: string; subtitle: string } | undefined {
+    const rs = this.s.rs[i]!
+    if (rs < 0) return undefined
+    const id = this.runIds[(rs >> 16) - 1]
+    const g = id !== undefined ? (this.s.desc(id) as RunDesc).groups[rs & 0xffff] : undefined
+    return g ? { title: g.title, subtitle: g.subtitle } : undefined
+  }
+
   /** run ids of the store are the order of their descriptors: run k is the k-th run descriptor */
   private runIds: number[] = []
 
@@ -327,8 +383,75 @@ export class Projection {
     // shown
     for (let i = 0; i < n; i++) this.shown[i] = this.isShown(i) ? 1 : 0
     this.blocks()
+    // the change types filtered out: their lines leave what is shown, and the blocks are made again without them
+    if (this.filtering && this.filterTypes()) this.blocks()
     this.problemCounts()
     this.project()
+  }
+
+  /** some change types are filtered out (changes only) */
+  private get filtering(): boolean {
+    return this.o.view !== 'docs' && (this.o.types & ALL_TYPES) !== ALL_TYPES
+  }
+
+  /** the change type code (1 … 6) of a changed line that has its own (0: unchanged, a section, inherited) */
+  private ownCode(i: number): number {
+    const s = this.s
+    if (s.action[i] === A_SAME || s.role[i] === R.section || this.has(i, F.inherited)) return 0
+    return s.severity[i] || 6
+  }
+
+  /** whether a change type code is kept by the filters */
+  private keeps(code: number): boolean {
+    return (this.o.types & (1 << code)) !== 0
+  }
+
+  /**
+   * Hide the changed lines of a type filtered out, with their lines (a block; a bar: up to the next bar), unless
+   * something inside them has a change of a type kept. Over the blocks of what is shown; returns whether any hid.
+   */
+  private filterTypes(): boolean {
+    const s = this.s
+    const n = s.n
+    // a change kept at or below each line (rows: along the parents; bars hold no parents, they are scanned)
+    const kept = new Uint8Array(n)
+    for (let i = n - 1; i >= 0; i--) {
+      if (!this.shown[i]) continue
+      const c = this.ownCode(i)
+      if (c && this.keeps(c)) kept[i] = 1
+      const p = this.parent[i]!
+      if (kept[i] && p >= 0) kept[p] = 1
+    }
+    // the lines shown under each row before the filter
+    const before = new Int32Array(n)
+    for (let i = 0; i < n; i++) if (this.shown[i] && this.parent[i]! >= 0) before[this.parent[i]!]! += 1
+    let hid = false
+    for (let i = 0; i < n; i++) {
+      if (!this.shown[i]) continue
+      const c = this.ownCode(i)
+      if (!c || this.keeps(c)) continue
+      const end = Math.max(i + 1, this.end[i]!)
+      let keep = false
+      if (isBarRole(s.role[i]!)) {
+        for (let j = i + 1; j < end && !keep; j++) if (this.shown[j] && kept[j]) keep = true
+      } else keep = kept[i] === 1
+      if (keep) continue
+      for (let j = i; j < end; j++) this.shown[j] = 0
+      hid = true
+      i = end - 1
+    }
+    if (!hid) return false
+    // an unchanged row (not a section, not a bar) whose lines were all filtered out leaves too: children first, so a
+    // row emptied by its emptied children follows them
+    const after = new Int32Array(n)
+    for (let i = 0; i < n; i++) if (this.shown[i] && this.parent[i]! >= 0) after[this.parent[i]!]! += 1
+    for (let i = n - 1; i >= 0; i--) {
+      if (!this.shown[i] || !before[i] || after[i] || this.ownCode(i) || s.role[i] === R.section || isBarRole(s.role[i]!)) continue
+      this.shown[i] = 0
+      const p = this.parent[i]!
+      if (p >= 0) after[p]! -= 1
+    }
+    return true
   }
 
   /** per-item arrays for n items (grown by doubling, their contents kept: a chunk that appends goes on from them) */
@@ -378,6 +501,8 @@ export class Projection {
       for (let id = 1; id < this.s.side.length; id++) if ((this.s.side[id] as { t?: string } | null)?.t === 'run') this.runIds.push(id)
       if (this.runIds.length !== runs || this.s.side.length !== this.sideSeen) this.switches()
     }
+    // the filters read whole blocks: lines that join a block filtered out go with it
+    if (this.filtering) return this.refresh()
     this.extend(n0)
   }
 
@@ -528,7 +653,7 @@ export class Projection {
 
   // ---- 3: visibility --------------------------------------------------------------------------------------------
   private closedParent(p: number) {
-    return this.isParent(p) && !this.openOf(p)
+    return (this.isParent(p) && !this.openOf(p)) || this.replaced.has(p)
   }
 
   /** whether item i is visible, given its ancestors' `a` and the bar state */
@@ -537,7 +662,7 @@ export class Projection {
     const p = this.parent[i]!
     this.a[i] = this.closedParent(i) || (p >= 0 && this.a[p] === 1) ? 1 : 0
     if (p >= 0) {
-      if (this.closedParent(p) && s.role[i] !== R.detail) return false
+      if (this.closedParent(p) && (s.role[i] !== R.detail || this.replaced.has(p))) return false
       const pp = this.parent[p]!
       if (pp >= 0 && this.a[pp]) return false
     }
@@ -895,6 +1020,7 @@ export class Projection {
     const isParent = this.isParent(i)
     const cyc = this.isCycle(i) ? s.cycleOf(i) : undefined
     const fold = r === R.fold && this.has(i, F.foldable)
+    // a part whose lines an example replaces still opens and closes (closed, its example is hidden too)
     const expandable = this.expandable(i)
     // a visible fold never shows the unchanged lines (they replace it when it opens)
     const expanded = fold ? false : !cyc && expandable && this.openOf(i)
@@ -948,40 +1074,28 @@ export class Projection {
       parent: isParent,
     }
     if (cyc) v.cycle = cyc
-    if (this.has(i, F.example)) {
-      v.example = true
-      // a comparison draws a section's examples as one block, each example with its status as a whole
-      if (view !== 'docs') v.ex = exampleRow(this.exampleLines, k)
-    }
     if ((k === 0 && depth === 0 && r === R.field && isParent) || this.has(i, F.entity)) v.root = true
     return v
   }
 
-  /** the visible lines as example blocks read them */
-  private get exampleLines(): ExampleLines {
-    return {
-      count: this.count,
-      isExample: (k) => this.isExample(this.visible[k]!),
-      isHead: (k) => {
-        const t = this.s.tokens(this.visible[k]!)[0]
-        return t?.kind === 'detailLabel' && t.text === 'Example'
-      },
-      depth: (k) => this.s.depth[this.visible[k]!]!,
-      action: (k) => ACTIONS[this.s.action[this.visible[k]!]!]!,
-    }
-  }
-
-  /** visible positions of the lines that start a change */
+  /** visible positions of the lines that start a change (of a type the filters keep) */
   changeStops(): number[] {
     const out: number[] = []
     if (this.o.view === 'docs') return out
     const s = this.s
+    const filtering = this.filtering
+    let last = 0
     for (let k = 0; k < this.count; k++) {
       const i = this.visible[k]!
       const act = s.action[i]!
       if (act === A_SAME || s.role[i] === R.section) continue
+      // the line's type; inherited: its parent's (as the minimap marks it)
+      const code = s.severity[i]! || (this.has(i, F.inherited) && last ? last : 6)
+      last = code
       const prev = k > 0 ? this.visible[k - 1]! : -1
       if (this.has(i, F.inherited) && prev >= 0 && s.action[prev] === act && (act === A_ADD || act === A_REMOVE)) continue
+      // a line kept for a change below it: its own change filtered out is no stop
+      if (filtering && !this.keeps(code)) continue
       out.push(k)
     }
     return out

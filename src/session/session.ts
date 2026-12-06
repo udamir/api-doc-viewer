@@ -7,6 +7,7 @@
 import { hydrateSummary } from '../core/diff-index'
 import type { ApiInput, ChangeGroup, DiffSummary, EntryRef, FormatId, Outline } from '../core/types'
 import { WorkerLinesSource, type LinesSourceHooks } from '../dom/lines-source'
+import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
 import { type ExampleItem, type ExamplePair, pairExamples } from '../lines/examples'
 import type { LinesSource } from '../lines/source'
 import { WorkerClient } from '../worker/client'
@@ -103,6 +104,11 @@ export interface Session {
   entryInfo(entry: string, mode?: Mode): Promise<EntryInfo>
   /** an entry's examples; in diff mode both sides' documentation examples and their pairs */
   examples(entry: string, mode?: Mode, opened?: Set<string>): Promise<EntryExamples>
+  /**
+   * Example values compared, in the worker (display detail of a comparison, never counted): the two texts of each pair
+   * as the lines and the panels hold them (one-line JSON, or text) and their media types. Needs no loaded document.
+   */
+  valueDiffs(pairs: ValueDiffPair[], options?: ValueDiffOptions): Promise<ValueDiff[]>
   /** what a JSON pointer into the normalized document addresses */
   resolve(pointer: string, mode?: Mode): Promise<Resolution>
   /**
@@ -281,6 +287,12 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       if (m !== 'diff' || !i.diff) return { entry, mode: m, items: await side(docKey(m)) }
       const [before, after] = await Promise.all([side('before'), side('after')])
       return { entry, mode: m, items: after, before, pairs: pairExamples(before, after) }
+    },
+    async valueDiffs(pairs, options) {
+      if (!pairs.length) return []
+      const res = await client.request({ type: 'valueDiff', pairs, ...(options ? { options } : {}) })
+      if (res.type === 'error') throw new SessionError(res.kind, res.message)
+      return res.diffs
     },
     async resolve(pointer, mode) {
       ready()

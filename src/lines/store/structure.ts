@@ -51,14 +51,11 @@ export interface Variant {
   docs: boolean
   /** descriptions, examples, docs links, extensions (false: only rules) */
   annotations: boolean
-  /** example lines in the lines (false: a panel shows them) */
-  examples: boolean
   /** every option listed under its caption (true) or one at a time behind a switch */
   optionsList: boolean
 }
 
-export const variantKey = (v: Variant): string =>
-  (v.docs ? 'd' : 'c') + (v.annotations ? 'a' : '-') + (v.examples ? 'e' : '-') + (v.optionsList ? 'l' : '-')
+export const variantKey = (v: Variant): string => (v.docs ? 'd' : 'c') + (v.annotations ? 'a' : '-') + (v.optionsList ? 'l' : '-')
 
 /** facts of the whole entry known before its lines exist (from its rows): they spare a later correction */
 export interface StructureFacts {
@@ -100,7 +97,6 @@ export const F = {
   inherited: 1,
   inheritedFalse: 2,
   closed: 4,
-  example: 8,
   entity: 16,
   /** a fold with unchanged lines after it (it opens) */
   foldable: 32,
@@ -345,8 +341,8 @@ export class StructureBuilder {
   // ---- items: the view's filter, folds, then the passes that read only what came before -------------------------
   private add(lines: { line: Line; key: number }[]) {
     const v = this.variant
-    const keep = (l: Line) =>
-      !(v.annotations === false ? l.example || (l.kind === 'line' && P.isAnnotation(l)) : v.examples === false && l.example)
+    // example lines (bodies, responses, messages) are never drawn in the lines: their own place shows them
+    const keep = (l: Line) => !(l.example || (v.annotations === false && l.kind === 'line' && P.isAnnotation(l)))
     const shown = lines.filter((x) => keep(x.line))
     for (let i = 0; i < shown.length; i++) {
       const { line, key } = shown[i]!
@@ -984,7 +980,6 @@ export class StructureBuilder {
     return (
       (inh ? F.inherited : inh === false ? F.inheritedFalse : 0) |
       (x.line.closed ? F.closed : 0) |
-      (x.line.example ? F.example : 0) |
       (x.line.entity ? F.entity : 0) |
       (x.foldable ? F.foldable : 0) |
       (x.fold >= 0 ? F.docOnly : 0) |

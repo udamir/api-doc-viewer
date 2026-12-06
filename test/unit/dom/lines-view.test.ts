@@ -3,7 +3,8 @@
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { parseLines } from '../../helpers/dsl'
 import type { Projection } from '../../../src/lines/store/projection'
-import { LinesView } from '../../../src/lines/view'
+import { readStyle, writeStyle } from '../../../src/lines/style'
+import { LinesView, type LinesViewOptions } from '../../../src/lines/view'
 import { frames, host, LINE, lineHeights } from '../../helpers/geometry'
 
 /** an object of n fields, each with a nested field */
@@ -209,20 +210,34 @@ describe('LinesView examples option', () => {
   const lines = () => parseLines(['S Request | body', '=_0 n:id | t:string', '=_0 z:example | h:Example | c:{"id":"x"}'].join('\n'))
   const exampleRows = (host: HTMLElement) => host.querySelectorAll('.lb-pane .lb-tk-c').length
   it.each([
-    ['inline', 1, false],
-    ['panel', 0, true],
-    ['external', 0, false],
-  ] as const)('%s: example lines in the lines %i, own panel %s', (examples, rows, panel) => {
+    ['sidebar', true],
+    // the earlier name of 'sidebar'
+    ['panel', true],
+    ['block', false],
+    ['tab', false],
+    ['external', false],
+    // an earlier 'inline' (no longer offered) is read as 'block'
+    ['inline', false],
+  ] as const)('%s: no example lines in the lines, own sidebar %s', (examples, panel) => {
     const host = document.createElement('div')
     document.body.append(host)
-    new LinesView(host, lines(), { view: 'docs', examples, style: { examples: 'inline' } })
-    expect(exampleRows(host)).toBe(rows)
-    expect(!!host.querySelector('.lb-ex')).toBe(panel)
+    new LinesView(host, lines(), { view: 'docs', examples: examples as LinesViewOptions['examples'], style: { examples: 'tab' } })
+    expect(exampleRows(host)).toBe(0)
+    expect(!!host.querySelector('.lb-xs')).toBe(panel)
   })
-  it('changes keep example lines whatever the option', () => {
-    const host = document.createElement('div')
-    document.body.append(host)
-    new LinesView(host, lines(), { view: 'side-by-side', examples: 'external' })
-    expect(exampleRows(host)).toBeGreaterThan(0)
+  it("changes: never in the lines; the default without a style is 'block', an earlier stored 'inline' too", () => {
+    const at = (examples?: 'sidebar' | 'external') => {
+      const host = document.createElement('div')
+      document.body.append(host)
+      const v = new LinesView(host, lines(), { view: 'side-by-side', ...(examples ? { examples } : {}) })
+      return { rows: exampleRows(host), block: !!host.querySelector('[data-k$=":ex"]'), v }
+    }
+    expect(at()).toMatchObject({ rows: 0, block: true })
+    expect(at('sidebar').rows).toBe(0)
+    expect(at('external')).toMatchObject({ rows: 0, block: false })
+    writeStyle({ examples: 'inline' as never })
+    expect(readStyle().examples).toBe('block')
+    expect(at()).toMatchObject({ rows: 0, block: true })
+    writeStyle({ examples: undefined })
   })
 })

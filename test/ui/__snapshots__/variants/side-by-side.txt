@@ -35,12 +35,13 @@
  <div.sb-head><b>Right-hand order</><>Response only, Deprecated, required.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>legacyId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-reqi>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>nickname</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-info.lb-tk-p>Request only</><.lb-tk-reqi>required</></></>
@@ -60,15 +61,72 @@
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
          <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed.lb-rex-f.lb-rex-h role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Example changed" data-hint="Example changed" style="--s:var(--ex-chg-fg,var(--faint))">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>card</></><.lb-exst.lb-exst-changed>changed</></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>card — A card payment</></><.lb-exst.lb-exst-changed>changed</></></>
-         <div.lb-r.lb-r-chg.lb-rdet.lb-rex.lb-rex-changed role=treeitem aria-level=3 data-k=L3><.lb-g aria-label="" data-hint="" style="--s:var(--ex-chg-fg,var(--faint))"></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-1","amount":12.5,"method":"card"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L3:j>Show pretty</></></></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"5f0e9a2c-0000-4000-8000-000000000001","amount":1250,"method":"card"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L3:j>Show pretty</></></></></>
-         <div.lb-r.lb-r-add.lb-rdet.lb-rex.lb-rex-added.lb-rex-h role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="Example added" data-hint="Example added" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:19px;--d:1"></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>refund — A refund</></><.lb-exst.lb-exst-added>added</></></>
-         <div.lb-r.lb-r-add.lb-rdet.lb-rex.lb-rex-added role=treeitem aria-level=3 data-k=L5><.lb-g aria-label="" data-hint="" style="--s:var(--add-fg)"></><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-9","amount":-500,"method":"card","refund":true}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L5:j>Show pretty</></></></></>
-         <div.lb-r.lb-r-rem.lb-rdet.lb-rex.lb-rex-h.lb-rex-removed role=treeitem aria-level=2 data-k=L6><.lb-g aria-label="Example removed" data-hint="Example removed" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-x>cash</></><.lb-exst.lb-exst-removed>removed</></><.lb-c.lb-ca.lb-hatch style="padding-left:19px;--d:1"></></>
-         <div.lb-r.lb-r-rem.lb-rdet.lb-rex.lb-rex-l.lb-rex-removed role=treeitem aria-level=3 data-k=L7><.lb-g aria-label="" data-hint="" style="--s:var(--rem-fg)"></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Value</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"paymentId":"p-2","amount":7,"method":"cash"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L7:j>Show pretty</></></></><.lb-c.lb-ca.lb-hatch style="padding-left:64px;--d:2"></></>
+         <div.lb-xr data-k=L1:ex><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><div.lb-xb role=group aria-label="Example · Request"><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Request</><.lb-xdotw role=img title="Changed: 2 changed" aria-label="Changed: 2 changed"><.lb-xdot.lb-xdot-chg aria-hidden=true></></></><div.lb-xc.lb-xs-c><.lb-swdd.lb-tk-sw.lb-xpick data-key="Request body · application/json · required"><.lb-swdd-b role=button tabindex=0 aria-expanded=false aria-haspopup=listbox aria-label="Example: card → card — A card payment (2 examples)" data-act=pop><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></><.lb-swn>1 more</><.lb-mk.lb-xmk title="1 other changed"><.lb-xdot.lb-xdot-chg aria-hidden=true></>1</><.lb-cv aria-hidden=true></></><div.lb-swpop role=listbox hidden aria-label=Examples><div.lb-on.lb-swo role=option tabindex=-1 title="card → card — A card payment · Changed: 2 changed" aria-selected=true data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json · required"><.lb-ck>✓</><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></><div.lb-swo role=option tabindex=-1 title="cash → refund — A refund · Changed: 3 changed, 1 added" aria-selected=false data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json · required"><.lb-ck></><.lb-label>cash → refund — A refund</><.lb-xdot.lb-xdot-chg aria-hidden=true></></></></></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-sbs role=table aria-label="Before and after"><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c.lb-xd-chg><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"paymentId": </><.lb-xd-was><.lb-xj-s>"p-1"</></><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-chg.lb-xd-cr><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"paymentId": </><.lb-xd-now><.lb-xj-s>"5f0e9a2c-0000-4000-8000-000000000001"</></><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-chg><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"amount": </><.lb-xd-was><.lb-xj-n>12.5</></><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-chg.lb-xd-cr><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"amount": </><.lb-xd-now><.lb-xj-n>1250</></><.lb-xj-p>,</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"method": </><.lb-xj-s>"card"</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"method": </><.lb-xj-s>"card"</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></>
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title="201 Created" aria-selected=false data-act=pick data-i=0 data-key=rs:L8><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=rs:L8><.lb-ck></><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-swi role=tab title="201 Created" aria-selected=false data-act=pick data-i=0 data-key=rs:L8><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-add.lb-on.lb-swi role=tab title="202 Accepted" aria-selected=true data-act=pick data-i=1 data-key=rs:L8><.lb-label>202</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Added</><div.lb-add.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=1 data-key=rs:L8><.lb-ck>✓</><.lb-label>202 Accepted</><.lb-mk.lb-mk-add>+</></><div.lb-swg>No changes</><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=0 data-key=rs:L8><.lb-ck></><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L8:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>Accepted</><.lb-tk-o>Payment queued</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>Accepted</><.lb-tk-o>Payment queued</></></>
-#hash lines 23-25 8dfcc36e4ed1fc85
+#hash lines 18-20 edd80b2112b627bb
+
+### components-examples-placed--block-long-side-by-side
+<div>
+ <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+  <div.lb-main>
+   <div.lb-sc>
+    <div.lb-vp tabindex=0 aria-label=Lines>
+     <div.lb-ly>
+      <div.lb-pane role=tree>
+       <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
+       <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/users</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/users</></></>
+       <div.lb-r.lb-r-chg.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L1><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="400 Bad request" aria-selected=false data-act=pick data-i=1 data-key=rs:L1><.lb-label>400</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L1><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L1><.lb-ck></><.lb-label>400 Bad request</><.lb-mk.lb-sev-u></></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L1><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title="400 Bad request" aria-selected=false data-act=pick data-i=1 data-key=rs:L1><.lb-label>400</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L1><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=rs:L1><.lb-ck></><.lb-label>400 Bad request</><.lb-mk.lb-sev-u></></></></></></>
+       <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L1:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+       <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
+       <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>next</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>next</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+#hash lines 15-16 ae11eaacaa7024c9
+
+### components-examples-placed--many-named-sidebar
+<div>
+ <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-withex.lb-xside data-theme=light>
+  <div.lb-main>
+   <div.lb-sc>
+    <div.lb-vp tabindex=0 aria-label=Lines>
+     <div.lb-ly>
+      <div.lb-inl.lb-pane role=tree>
+       <div.lb-cols.lb-cols1><></><>Inline changes</></>
+       <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/orders</></></>
+       <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
+       <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>items</><.lb-tk-t>array</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>shipping</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+       <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L20 data-key=L20><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L20><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L20><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
+       <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L20:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
+       <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
+       <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L22><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.lb-exs>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <div.lb-xs role=region aria-label=Examples>
+       <div.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></></>
+       <div.lb-xs-i data-ex=x1>
+        <div.lb-xs-h><.lb-xs-t>Request</></>
+        <div.lb-xs-c>
+         <.lb-swdd.lb-tk-sw.lb-xpick data-key="Request body · application/json">
+          <.lb-swdd-b role=button tabindex=0 aria-expanded=false aria-haspopup=listbox aria-label="Example: international-order-with-customs-declaration (6 examples)" data-act=pop><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></><.lb-swn>5 more</><.lb-mk.lb-xmk title="1 other changed"><.lb-xdot.lb-xdot-chg aria-hidden=true></>1</><.lb-cv aria-hidden=true></></>
+          <div.lb-swpop role=listbox hidden aria-label=Examples>
+           <div.lb-swo role=option tabindex=-1 title="standard-domestic-order · unchanged" aria-selected=false data-act=ex-pick data-ex=x0 data-i=0 data-key="Request body · application/json"><.lb-ck></><.lb-label>standard-domestic-order</></>
+           <div.lb-on.lb-swo role=option tabindex=-1 title="international-order-with-customs-declaration · Changed: 6 changed, 1 added" aria-selected=true data-act=ex-pick data-ex=x1 data-i=1 data-key="Request body · application/json"><.lb-ck>✓</><.lb-label>international-order-with-customs-declaration</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+           <div.lb-swo role=option tabindex=-1 title="gift-wrapped → gift-order-with-a-personal-message · unchanged" aria-selected=false data-act=ex-pick data-ex=x2 data-i=2 data-key="Request body · application/json"><.lb-ck></><.lb-label>gift-wrapped → gift-order-with-a-personal-message</></>
+           <div.lb-swo role=option tabindex=-1 title="subscription-renewal-every-month · unchanged" aria-selected=false data-act=ex-pick data-ex=x3 data-i=3 data-key="Request body · application/json"><.lb-ck></><.lb-label>subscription-renewal-every-month</></>
+           <div.lb-swo role=option tabindex=-1 title="bulk-order-for-a-shelter · unchanged" aria-selected=false data-act=ex-pick data-ex=x4 data-i=4 data-key="Request body · application/json"><.lb-ck></><.lb-label>bulk-order-for-a-shelter</></>
+           <div.lb-swo role=option tabindex=-1 title="cash-on-delivery → pickup-at-the-store-with-no-shipping · Changed: 2 changed, 1 added, 1 removed" aria-selected=false data-act=ex-pick data-ex=x5 data-i=5 data-key="Request body · application/json"><.lb-ck></><.lb-label>cash-on-delivery → pickup-at-the-store-with-no-shipping</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
+         <.lb-xgap></>
+         <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 6 changed, 1 added" type=button aria-selected=true data-act=ex-side data-ex=x1 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
+        <div role=tabpanel aria-labelledby=lb1-x1-diff>
+         <div.lb-xcode>
+#hash lines 43-80 4ed0153ae78d053f
 
 ### components-switch--s-04
 <div.sb-case.wide>
@@ -133,12 +191,12 @@
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Messages</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=OrderCreated aria-selected=true data-act=pick data-i=0 data-key=ch:L5><.lb-label>OrderCreated</><.lb-mk.lb-sev-b>● 4</></><.lb-swi role=tab title=#2 aria-selected=false data-act=pick data-i=1 data-key=ch:L5><.lb-label>#2</><.lb-mk.lb-sev-b>● 4</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L5><.lb-ck>✓</><.lb-label>OrderCreated</><.lb-mk.lb-sev-b>● 4</></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L5><.lb-ck></><.lb-label>#2</><.lb-mk.lb-sev-b>● 4</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Messages</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=OrderCreated aria-selected=true data-act=pick data-i=0 data-key=ch:L5><.lb-label>OrderCreated</><.lb-mk.lb-sev-b>● 4</></><.lb-swi role=tab title=#2 aria-selected=false data-act=pick data-i=1 data-key=ch:L5><.lb-label>#2</><.lb-mk.lb-sev-b>● 4</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L5><.lb-ck>✓</><.lb-label>OrderCreated</><.lb-mk.lb-sev-b>● 4</></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L5><.lb-ck></><.lb-label>#2</><.lb-mk.lb-sev-b>● 4</></></></></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=1 data-k=L6><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Message</><.lb-del.lb-tk-c>application/json</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Message</><.lb-ins.lb-tk-c>application/cloudevents+json</></></>
          <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L7><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Matched by</><.lb-vals><.lb-del.lb-tk-c>headers.correlationId</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Matched by</><.lb-vals><.lb-ins.lb-tk-c>headers.requestId</></></></>
-         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-l>Order</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-l>Order</></></>
-         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r-chg.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L10 data-key=L10><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-del.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-ins.lb-tk-l>Money</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L11><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 24-32 513b4991c5521a8f
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-l>Order</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r-chg.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L13 data-key=L13><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-del.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-ins.lb-tk-l>Money</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L14><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L15><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+#hash lines 24-32 b52ece04410e92fe
 
 ### e2e-asyncapi-2-0-changes-changes--entry-14
 <div.sb-case.wide>
@@ -169,24 +227,24 @@
  <div.sb-head><b>MSG OrderAvro</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · OrderAvro"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · OrderAvro</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"total": </><.lb-xj-n>0</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"note": </><.lb-xj-l>null</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>OrderAvro</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"orderId":"string","total":0,"note":null}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L2:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Avro 1.9.0</><.lb-tk-l>Order</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>total</><.lb-tk-star>*</><.lb-tk-t>number <double precision></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>null</></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Avro 1.9.0</><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>total</><.lb-tk-star>*</><.lb-tk-t>number <double precision></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>null</></></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L7:ex></>
 
 ### e2e-asyncapi-3-0-changes-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 2 breaking, 1 non-breaking</></>
+ <div.sb-head><b>SEND shipping.requests</><>Ship an order · changed · 1 non-breaking</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -202,35 +260,36 @@
          <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>shipRequests</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>shipRequests</></></></>
          <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Servers</><.lb-vals><.lb-tk-e>production</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Servers</><.lb-vals><.lb-tk-e>production</></></></>
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ShipOrder</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ShipOrder</></></>
-         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L6 data-key=L6><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></></>
-         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r-add.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label=Added data-hint=Added style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Reply</><.lb-tk-o>sent to the address in headers.replyTo</></></>
-         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=1 data-k=L9><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Reply</><.lb-tk-x>sent to the address in</><.lb-tk-c>headers.replyTo</></></>
-         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Message</><.lb-tk-l>ShipmentConfirmed</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Message</><.lb-tk-l>ShipmentConfirmed</></></>
-         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>trackingId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>trackingId</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-xr data-k=L9:ex><div.lb-xb role=group aria-label="Example · Message · ShipOrder"><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · ShipOrder</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-sbs role=table aria-label="Before and after"><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></>
+         <div.lb-r.lb-r-add.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g aria-label=Added data-hint=Added style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Reply</><.lb-tk-o>sent to the address in headers.replyTo</></></>
+         <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=1 data-k=L11><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Reply</><.lb-tk-x>sent to the address in</><.lb-tk-c>headers.replyTo</></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L12 data-key=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Message</><.lb-tk-l>ShipmentConfirmed</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Message</><.lb-tk-l>ShipmentConfirmed</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
+#hash lines 25-25 e14ef947ff40109c
 
 ### e2e-asyncapi-3-0-changes-documentation--entry-04
 <div.sb-case>
  <div.sb-head><b>SEND shipping.requests</><>Ship an order</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · ShipOrder"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · ShipOrder</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>shipping.requests</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Ship an order</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>shipOrder</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Channel</><.lb-vals><.lb-tk-c>shipRequests</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Servers</><.lb-vals><.lb-tk-e>production</></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ShipOrder</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"orderId":"string"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L7:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L9:ex></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Reply</><.lb-tk-o>sent to the address in headers.replyTo</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Message</><.lb-tk-l>ShipmentConfirmed</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -241,12 +300,13 @@
  <div.sb-head><b>RECEIVE orders/{region}/refunded</><>Order refunded</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · OrderAvro"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · OrderAvro</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"total": </><.lb-xj-n>0</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"note": </><.lb-xj-l>null</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/refunded</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order refunded</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>onOrderRefunded</></></></>
@@ -256,13 +316,12 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>region</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>eu</><.lb-tk-e>us</><.lb-tk-e>latam</></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>OrderAvro</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"orderId":"string","total":0,"note":null}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L10:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Avro 1.9.0</><.lb-tk-l>Order</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>total</><.lb-tk-star>*</><.lb-tk-t>number <double precision></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>null</></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Avro 1.9.0</><.lb-tk-l>Order</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>total</><.lb-tk-star>*</><.lb-tk-t>number <double precision></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw.lb-tk-tys><.lb-fx.lb-swi><.lb-label>string</></><.lb-fx.lb-swi><.lb-label>null</></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-tk-c>null</></></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L15:ex></>
 
 ### e2e-asyncapi-3-0-protobuf-payload-changes--entry-04
 <div.sb-case.wide>
@@ -277,9 +336,10 @@
         <div.lb-pane role=tree>
          <div.lb-cols><></><>Before</><>After</></>
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
-         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
-         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
-         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-ins.lb-tk-t>number <double precision></></></>
+         <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-del.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-ins.lb-tk-t>number <double precision></></></>
+         <div.lb-xr data-k=L5:ex><div.lb-xb role=group aria-label="Example · Message · ReadingProto"><div.lb-xhd.lb-xs-hd><>Examples</></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · ReadingProto</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-sbs role=table aria-label="Before and after"><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"celsius": </><.lb-xj-n>0</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"celsius": </><.lb-xj-n>0</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></>
 
 ### e2e-json-schema-2020-12-shipment-v1-to-v2-changes--entry-06
 <div.sb-case.wide>
@@ -331,12 +391,13 @@
  <div.sb-head><b>RPC GetItem</><>(GetItemRequest) → Item</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Inventory.GetItem</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>GetItemRequest</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sku</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-o>on the wire</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -611,7 +672,7 @@
         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L11><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-del.lb-tk-c>20</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-ins.lb-tk-c>50</></></></>
         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Sent as</><.lb-vals><.lb-del.lb-tk-c>?status=open,paid</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Sent as</><.lb-vals><.lb-ins.lb-tk-c>?status=open&status=paid</></></></>
-#hash lines 26-50 92b5df23426d5120
+#hash lines 26-51 6a300c2f75bd4d40
 
 ### protobuf-changes-calls-and-messages--case-01
 <div.sb-case.wide>
@@ -647,7 +708,7 @@
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-o>3</><.lb-tk-e>SHIPPED</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-ins.lb-tk-o>4</><.lb-tk-e>SHIPPED</></></>
 
 ### real-documents-changes-account-events-asyncapi-3-0--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -658,10 +719,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=false data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -697,10 +758,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:operations:op:onUserSignedUp style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open A user signed up: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open A user signed up" href=# data-entry=op:onUserSignedUp>A user signed up</></>< role=gridcell><.av-sb-m.av-tok-receive title="receive operation">RECV</></><.av-ovt-path role=gridcell title=user/signed-up>user/signed-up</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:operations:op:sendUserDeleted style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open sendUserDeleted: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open sendUserDeleted" href=# data-entry=op:sendUserDeleted>sendUserDeleted</></>< role=gridcell><.av-sb-m.av-tok-send title="send operation">SEND</></><.av-ovt-path role=gridcell title=user/deleted>user/deleted</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=6 data-i=5 data-key=g:messages style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Messages</><.av-ovt-n>2</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 51-59 756ee874ac08cf6f
+#hash lines 51-69 a37965b02a2277d8
 
 ### real-documents-changes-library-graphql-sdl--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -711,10 +772,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema main → feature (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>main → feature</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:queries style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Queries <.av-sb-cnt>(4)</></></>
        <div.av-o-entry role=treeitem title="QUERY [Book!]!\nbooks" aria-level=2 aria-selected=false data-i=2 data-key=e:g:queries:queries:books style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>books</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="QUERY Book\nbook" aria-level=2 aria-selected=false data-i=3 data-key=e:g:queries:queries:book style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -725,7 +786,7 @@
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
        <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
@@ -754,10 +815,10 @@
           <div.av-ov-meta>10 diffs · 10 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 55-73 b54655baa850be77
+#hash lines 55-83 441a6295fbd2fe1a
 
 ### real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -768,10 +829,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:defs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Definitions <.av-sb-cnt>(8)</></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=2 aria-selected=false data-i=2 data-key="e:g:defs:$defs:Card" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=3 data-key="e:g:defs:$defs:Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -811,10 +872,10 @@
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:defs style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Definitions</><.av-ovt-n>8</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key="e:g:defs:$defs:Card" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Card: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Card" href=# data-entry="$defs:Card">Card</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
-#hash lines 55-68 27518b4ec686c764
+#hash lines 55-78 195c719ad2dd55ce
 
 ### real-documents-changes-pet-store-openapi-3-1--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -825,10 +886,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
        <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
@@ -871,10 +932,10 @@
            <div.av-ov-stat><b><.av-dot.av-t-annotation></>3</><>Annotation</></>
            <div.av-ov-stat title="3 with repeated usages"><b><.av-dot.av-t-unclassified></>1</><>Unclassified</></>
           <div.av-ov-meta>52 diffs · 52 marks in the merged document · compare # ms · index # ms · convert # ms</>
-#hash lines 58-81 3915ef4cf1fadadb
+#hash lines 58-91 c2b503783698e79a
 
 ### real-documents-changes-shop-protocol-buffers--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -885,10 +946,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 v1 → v1-next (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v1-next</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Shop\nThe shop service." aria-expanded=true aria-level=1 data-i=1 data-key=f:g:svc:shop.v1.Shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Shop <.av-sb-cnt>(3)</></></>
        <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
        <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=2 aria-selected=false data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -926,43 +987,89 @@
           <div.av-ov-meta>8 diffs · 8 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-group.av-ovt-row role=row title="shop.v1.Shop\nThe shop service." aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:svc:shop.v1.Shop style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Shop</><.av-ovt-n>3</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 53-69 49463850b94c53cb
+#hash lines 53-79 3a38131dd0f06562
 
 ### shells-components--examples
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-  <section.lb-ex-i>
-   <div.lb-ex-w>201 Created</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"category": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 
 ### shells-components--examples-changes
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i.lb-ex-unchanged>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-  <section.lb-ex-added.lb-ex-i>
-   <div.lb-ex-w>201 Created<.lb-ex-st.lb-ex-st-added>added</></>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-added.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</><.lb-xw.lb-xw-add>added</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"category": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 
 ### whole-operation--side-by-side
 <div.sb-case.wide>

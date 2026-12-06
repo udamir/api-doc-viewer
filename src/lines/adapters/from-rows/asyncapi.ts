@@ -9,7 +9,7 @@ import { capital, isScalarExample, labelled } from './details'
 import { embeddedProto } from './embed'
 import { descriptionLine, sectionInh, sectionLine, sectionOf, tagsOf } from './entries'
 import { chainSeverity, ownAct } from './fields'
-import { containerMark, docsLine, examples, generatedSample, runtimeWords } from './openapi'
+import { containerMark, docsLine, exampleOption, examples, generatedLine, generatedSample, namedExamples, runtimeWords } from './openapi'
 import { lineOf, push } from './tokens'
 import { at, gone, sevAt, sevUnder } from './values'
 import { impossible, plainWords, valueText } from './words'
@@ -852,7 +852,7 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
     }
   }
   // examples: a scalar one on one line; one with object headers or payload as an Example line, then Headers / Payload
-  // as JSON (one line, Show pretty indents it)
+  // as one-line JSON (their place pretty-prints them)
   const exAt = out.length
   const ex = (sd: Side) => (Array.isArray(m(sd).examples) ? m(sd).examples : []) as any[]
   const nEx = Math.max(ex('before').length, ex('after').length)
@@ -886,37 +886,45 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
         },
       ),
     )
-  for (let i = 0; i < nEx; i++) {
+  // several examples: one `Example` line, a switch of their names (the lines' option strip), then the chosen one's
+  // lines; one: its title line, then its headers and payload
+  const objAt = (i: number, sd: Side) => {
+    const e = ex(sd)[i]
+    return isObject(e) &&
+      ((e.payload !== undefined && !isScalarExample(e.payload)) || (e.headers !== undefined && !isScalarExample(e.headers)))
+      ? e
+      : undefined
+  }
+  const shown = [...Array(nEx).keys()].filter((i) => objAt(i, 'before') || objAt(i, 'after'))
+  const several = shown.length > 1
+  const perEx: Line[][] = []
+  const choices: ChoiceOption[] = []
+  for (const i of shown) {
     const ep = join(join(mp, 'examples'), i)
-    const obj = (sd: Side) => {
-      const e = ex(sd)[i]
-      return isObject(e) &&
-        ((e.payload !== undefined && !isScalarExample(e.payload)) || (e.headers !== undefined && !isScalarExample(e.headers)))
-        ? e
-        : undefined
-    }
-    if (!obj('before') && !obj('after')) continue
+    const obj = (sd: Side) => objAt(i, sd)
     const mk = c.marks.get(ep)
     const own = mk && mk.action !== 'replace' ? mk : undefined
-    push(
-      out,
-      lineOf(
-        0,
-        (sd) => {
-          const e = obj(sd)
-          if (!e) return []
-          const name = [e.name, e.summary].filter(Boolean).join(' — ')
-          return name ? labelled('Example', [tok('text', name)]) : [tok('detailLabel', nEx > 1 ? `Example ${i + 1}` : 'Example')]
-        },
-        { inh, sev: sevUnder(c, ep), own },
-      ),
-    )
+    const lines: Line[] = []
+    if (!several)
+      push(
+        lines,
+        lineOf(
+          0,
+          (sd) => {
+            const e = obj(sd)
+            if (!e) return []
+            const name = [e.name, e.summary].filter(Boolean).join(' — ')
+            return name ? labelled('Example', [tok('text', name)]) : [tok('detailLabel', 'Example')]
+          },
+          { inh, sev: sevUnder(c, ep), own },
+        ),
+      )
     for (const [part, word] of [
       ['headers', 'Headers'],
       ['payload', 'Payload'],
     ] as const)
       push(
-        out,
+        lines,
         lineOf(
           1,
           (sd) => {
@@ -926,21 +934,40 @@ export function messageSection(c: Ctx, s: TSection, title: string, noBar = false
           { inh: inh ?? (own?.action === 'add' || own?.action === 'remove' ? own.action : undefined), sev: sevUnder(c, join(ep, part)) },
         ),
       )
+    perEx.push(lines)
+    const e = obj('after') ?? obj('before')
+    choices.push(exampleOption(c, String(e?.name ?? e?.summary ?? `Example ${i + 1}`), own, lines, inh))
   }
-  // no example: one made from the payload and headers schemas (documentation only)
-  if (out.length === exAt && !c.diff) {
+  namedExamples(out, 0, inh, choices, perEx)
+  // no example: one made from the payload and headers schemas (a comparison: from each side's)
+  if (out.length === exAt) {
     const part = (w: string) => s.nodes.find((n) => n.row.label === w && roleOf(n.row) !== 'opaque')
     const pay = part('payload')
     const hdr = part('headers')
-    const pv = pay ? generatedSample(c, pay) : undefined
-    const hv = hdr ? generatedSample(c, hdr) : undefined
-    if (pv !== undefined || hv !== undefined) {
-      out.push({ kind: 'line', depth: 0, change: { action: 'same' }, tokens: [tok('detailLabel', 'Example'), tok('note', 'generated')] })
-      if (hv !== undefined)
-        out.push({ kind: 'line', depth: 1, change: { action: 'same' }, tokens: [...labelled('Headers', [tok('code', valueText(hv))])] })
-      if (pv !== undefined)
-        out.push({ kind: 'line', depth: 1, change: { action: 'same' }, tokens: [...labelled('Payload', [tok('code', valueText(pv))])] })
+    // each side's value made once (the heading line and the part's line both read it)
+    const once = (n: TNode | undefined) => {
+      const m = new Map<Side, unknown>()
+      return (sd: Side) => {
+        if (!m.has(sd)) m.set(sd, n ? generatedSample(c, n, undefined, sd) : undefined)
+        return m.get(sd)
+      }
     }
+    const pv = once(pay)
+    const hv = once(hdr)
+    const ls = [
+      generatedLine(c, 0, inh, (sd) =>
+        pv(sd) !== undefined || hv(sd) !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated')] : [],
+      ),
+      generatedLine(c, 1, inh, (sd) => {
+        const v = hv(sd)
+        return v !== undefined ? labelled('Headers', [tok('code', valueText(v))]) : []
+      }),
+      generatedLine(c, 1, inh, (sd) => {
+        const v = pv(sd)
+        return v !== undefined ? labelled('Payload', [tok('code', valueText(v))]) : []
+      }),
+    ]
+    for (const l of ls) if (l) out.push(l)
   }
   examples(out.slice(exAt))
   push(out, docsLine(c, join(mp, 'externalDocs'), 0))

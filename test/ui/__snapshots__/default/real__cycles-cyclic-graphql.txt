@@ -1,5 +1,5 @@
 ### real-documents-cycles-30-mutually-recursive-graphql-types--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -10,10 +10,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:queries style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Queries <.av-sb-cnt>(10)</></></>
        <div.av-o-entry role=treeitem title="QUERY Entity\nentity" aria-level=2 aria-selected=false data-i=2 data-key=e:g:queries:queries:entity style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>entity</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
        <div.av-o-entry role=treeitem title="QUERY User\nuser" aria-level=2 aria-selected=false data-i=3 data-key=e:g:queries:queries:user style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>user</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -90,10 +90,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=13 data-i=12 data-key=e:g:queries:queries:asset style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open asset: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open asset" href=# data-entry=queries:asset>asset</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Asset>Asset</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=14 data-i=13 data-key=g:types style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Types</><.av-ovt-n>30</><.av-dot.av-t-non-breaking title="Most severe change: non-breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=15 data-i=14 data-key=e:types:type:objects/Account style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Account: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Account" href=# data-entry=type:objects/Account>Account</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</></></>
-#hash lines 92-116 07af440c351b22f7
+#hash lines 92-126 f4ec6ab2f5d93a66
 
 ### real-documents-cycles-30-mutually-recursive-graphql-types--documentation
-<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -104,7 +104,7 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -197,4 +197,4 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=25 data-i=24 data-key=e:types:type:objects/Folder style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Folder" href=# data-entry=type:objects/Folder>Folder</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=26 data-i=25 data-key=e:types:type:objects/Invoice style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Invoice" href=# data-entry=type:objects/Invoice>Invoice</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=27 data-i=26 data-key=e:types:type:objects/Org style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Org" href=# data-entry=type:objects/Org>Org</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
-#hash lines 105-118 24f0b7754a8626f6
+#hash lines 105-126 be444f9c8ce3e495

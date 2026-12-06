@@ -47,13 +47,21 @@ export function variantStories(stories) {
 const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', nth })
 const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
 const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
-// an example starts on one line: Show pretty draws it indented (the same action again collapses it)
-const PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-pane .lb-jbtn', nth })
-const EX_PRETTY = (nth = 0) => ({ name: 'show pretty', click: '.lb-ex [data-act="pretty-ex"]', nth })
 const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
 const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
 const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
 const STK = (nth = 0) => ({ name: 'open a stacked entry', click: '.av-stk-h[aria-expanded="false"]', nth })
+// the stacked bars' placement (page.js overlaps()): each bar where the one before it ends
+const BARS = { name: 'bars in place', check: 'overlaps' }
+// where each stacked entry's examples column is (page.js exColumns()): fixed at its entry's top, or following the view
+const EXCOL = { name: 'examples columns', check: 'exColumns' }
+// the examples panels' sections, response selector and titles, and the lines' responses switch (page.js exState())
+const EXST = { name: 'examples and responses', check: 'exState' }
+const STK_DOWN = { name: 'scroll the stack 600 px', pane: '.av-stk .lb-vp', scroll: 600 }
+// a response picked in an examples panel or column (the lines follow when they show one response at a time)
+const EX_RESP = (sel = '', nth = 1) => ({ name: 'pick a response in the examples', click: `${sel} [data-act="ex-resp"]`.trim(), nth })
+// a response picked in the lines' switch (the examples follow)
+const RESP_PICK = { name: 'pick a response in the lines', click: '.lb-pane [data-act="pick"][data-key^="rs:"][aria-selected="false"]' }
 const ENTRY = (nth = 0) => ({ name: 'open an entry', click: '.av-o-entry', nth })
 // the sidebar's folders start closed in documentation (open in a comparison)
 const FOLDER = (nth = 0) => ({ name: 'open a folder', click: '.av-o-group[aria-expanded="false"]', nth })
@@ -80,6 +88,17 @@ export const SCENARIOS = [
   // line components
   { id: 'components-blocks--s-01', steps: [T(1), T(1), T(0)] },
   { id: 'components-switch--s-01', steps: [PICK, T(0)] },
+  // examples 'tab': the Body line's chevron closes and opens its section whichever tab is shown (the tab is kept)
+  {
+    id: 'components-examples-placed--tab-inline',
+    name: 'collapse with either tab',
+    steps: [
+      { name: 'close the Body line (Example tab)', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+      { name: 'open it again', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+      { name: 'Schema tab', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) [data-tab="schema"]' },
+      { name: 'close the Body line (Schema tab)', click: '.lb-pane > .lb-rpart:has(.lb-xtabs) .lb-nbc' },
+    ],
+  },
   { id: 'components-switch--s-02', steps: [{ name: 'open +N more', click: '.lb-pane .lb-swmore' }, POPPICK] },
   { id: 'components-switch--s-02', name: 'dropdown', globals: 'options:dropdown', steps: [POP, POPPICK] },
   { id: 'components-description--s-02', steps: [MORE, MORE] },
@@ -102,7 +121,7 @@ export const SCENARIOS = [
   { id: 'json-schema-schema-values-documentation-text-examples-and-the-rest--case-02', steps: [T(0), MORE] },
   { id: 'json-schema-schema-structure-changes-combinations--case-04', steps: [PICK, T(0)] },
   { id: 'openapi-documentation-design-decisions--case-09', steps: [PICK, PICK] },
-  { id: 'openapi-documentation-design-decisions--case-12', steps: [T(0), T(1)] },
+  { id: 'openapi-documentation-design-decisions--case-12', steps: [T(0), T(0)] },
   { id: 'openapi-changes-request-body--case-03', steps: [PICK, T(0)] },
   { id: 'asyncapi-documentation-coverage-additions--case-09', steps: [T(0), T(0)] },
   { id: 'asyncapi-changes-design-decisions--case-16', steps: [T(0), MORE] },
@@ -111,29 +130,19 @@ export const SCENARIOS = [
   { id: 'protobuf-documentation-messages-and-fields--case-03', steps: [PICK, T(0)] },
   { id: 'protobuf-changes-coverage-additions--case-05', steps: [PICK, T(0)] },
   { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
-  { id: 'edge-cases-changes-content-edge-cases--case-09', steps: [T(0), PRETTY()] },
   // e2e entries (the engine's own output): changes with folds, documents as one stack
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
-  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PRETTY(), PICK] },
+  { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PICK] },
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-documentation--entry-14', steps: [STK(0), STK(1), T(0)] },
+  // bars with a group heading are as tall as measured: none overlaps the next (the stack is built before it is in the
+  // page); again after a bar opens and closes
+  {
+    id: 'e2e-openapi-3-2-newsroom-kitchen-sink-documentation--entry-14',
+    name: 'bars in place',
+    steps: [BARS, STK(1), BARS, { name: 'close it', click: '.av-stk-h[aria-expanded="true"]', nth: 1 }, BARS],
+  },
   { id: 'e2e-graphql-2021-10-before-and-after-changes--entry-04', steps: [FOLD, T(0), PICK] },
-  { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, PRETTY(), T(0)] },
-  // examples: collapsed by default, Show pretty and Collapse (documentation, both comparison layouts), pretty by the
-  // viewer style (examplesExpanded)
-  { id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02', name: 'show pretty', steps: [PRETTY(), PRETTY()] },
-  {
-    id: 'e2e-openapi-3-0-pet-clinic-kitchen-sink-documentation--entry-02',
-    name: 'examples pretty',
-    globals: 'exampleView:pretty',
-    steps: [PRETTY()],
-  },
-  {
-    id: 'asyncapi-changes-design-decisions--case-08',
-    name: 'show pretty side by side',
-    globals: 'layout:side-by-side',
-    steps: [PRETTY(1), PRETTY(1)],
-  },
-  { id: 'asyncapi-changes-design-decisions--case-08', name: 'show pretty inline', globals: 'layout:inline', steps: [PRETTY(1)] },
+  { id: 'e2e-asyncapi-3-0-kitchen-sink-documentation--entry-05', steps: [PICK, T(0)] },
   { id: 'e2e-asyncapi-3-0-changes-documentation--entry-06', steps: [STK(0), STK(0)] },
   { id: 'e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04', steps: [FOLD, PICK, T(0)] },
   { id: 'e2e-protobuf-proto3-changes-of-every-kind-changes--entry-01', steps: [FOLD, PICK, T(1)] },
@@ -190,7 +199,15 @@ export const SCENARIOS = [
   },
   {
     id: 'shells-layouts--single-with-examples-column',
-    steps: [ENTRY_T('List pets'), { name: 'pick a place', click: '.av-expane .lb-ex-pick button', nth: 1 }],
+    steps: [ENTRY_T('List pets'), EXST, EX_RESP('.av-expane'), EXST, RESP_PICK, EXST],
+  },
+  // the examples column: Request and Responses; listed responses (options list): the column's own selector, the lines
+  // stay as they are
+  {
+    id: 'shells-layouts--single-with-examples-column',
+    name: 'listed responses',
+    globals: 'options:list',
+    steps: [ENTRY_T('List pets'), EXST, EX_RESP('.av-expane'), EXST],
   },
   // examples 'panel' in the stacked pane: each open entry's own column; a click on an example goes to its line
   {
@@ -198,6 +215,15 @@ export const SCENARIOS = [
     steps: [{ name: 'go to an example', click: '.av-stk-ex .lb-ex-go' }, STK(0)],
   },
   { id: 'shells-embed--open-api-whole-document-with-examples', steps: [STK(1), STK(1)] },
+  // the embed's examples columns are fixed at the top of their entries (they scroll away with them); a response picked
+  // in a column is shown in the entry's lines
+  {
+    id: 'shells-embed--open-api-whole-document-with-examples',
+    name: 'fixed columns',
+    steps: [STK(1), EXCOL, EXST, EX_RESP('.av-stk-ex'), EXST, STK_DOWN, EXCOL],
+  },
+  // the viewer's stacked pane keeps its columns at the top of the view while their entry spans it
+  { id: 'shells-layouts--stacked-with-examples-per-entry', name: 'sticky columns', steps: [EXCOL, STK_DOWN, EXCOL] },
   { id: 'shells-embed--open-api-operation-changes', steps: [T(0), PICK] },
   { id: 'shells-embed--open-api-whole-document', steps: [STK(0), STK(1)] },
   { id: 'shells-components--sidebar', steps: [CLOSE_FOLDER(1)] },
@@ -225,8 +251,32 @@ export const SCENARIOS = [
     steps: [SB_FILTER, SB_PICK('removed'), SB_PICK('breaking'), { name: 'reset', click: '.av-sb-reset' }],
   },
   { id: 'shells-sidebar--open-api-changes-paths', steps: [FOLDER(0), { name: 'overview', click: '.av-o-ovw' }] },
-  { id: 'shells-components--examples', steps: [{ name: 'pick a place', click: '.lb-ex-pick button', nth: 1 }] },
-  { id: 'shells-components--examples-changes', name: 'show pretty', steps: [EX_PRETTY(0), EX_PRETTY(0)] },
+  { id: 'shells-components--examples', steps: [EXST] },
+  // the changes bar: a counter filters (again: every type), the list closes and opens, its handle resizes it (keys),
+  // next change
+  {
+    id: 'shells-entry-head--changes-bar',
+    steps: [
+      { name: 'only breaking', click: '.av-cb-cnt[data-type="breaking"]' },
+      { name: 'every type again', click: '.av-cb-cnt[data-type="breaking"]' },
+      { name: 'close the list', click: '.av-cb-exp' },
+      { name: 'open the list', click: '.av-cb-exp' },
+      { name: 'taller list', focus: '.av-cb-grip', key: 'ArrowDown' },
+      { name: 'next change', click: '.av-cb-step[data-dir="1"]' },
+      { name: 'inline', click: '.av-cb-lay[data-layout="inline"]' },
+    ],
+  },
+  // the viewer's changes bar: a counter filters the change list and the sidebar, next change, the layout switch
+  {
+    id: 'shells-layouts--single-without-sidebar',
+    name: 'changes bar',
+    steps: [
+      { name: 'only one type', click: '.av-entry-head .av-cb-cnt' },
+      { name: 'next change', click: '.av-entry-head .av-cb-step[data-dir="1"]' },
+      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
+    ],
+  },
+  { id: 'shells-components--examples-async-api', steps: [EXST] },
   // the overview's table: an entry opened to its changes, a change shown at its line; an entry opened by its name
   {
     id: 'shells-overview--open-api-changes',

@@ -644,8 +644,10 @@ export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
 /** example, named examples (3.2 dataValue / serializedValue, externalValue) of a media type or a parameter */
 /**
  * The examples of a body: the single `example`, then every named example (its title, description, value and how it is
- * sent); objects as one-line JSON that Show pretty indents. A body that documents none gets one generated from its
- * schema (documentation only, never in changes). Every line is an example line, so the viewer can move them out.
+ * sent); objects as one-line JSON (their place pretty-prints them). A body that documents none gets one generated from its
+ * schema (in a comparison, from each side's schema: see `generatedLine`), unless `generate` is false: a body with several media types where
+ * another one has an example of the document (that one is the body's example; no generated one beside it). Every
+ * line is an example line: the viewer reads them out of the lines into their own place.
  */
 export function exampleLines(
   c: Ctx,
@@ -654,6 +656,7 @@ export function exampleLines(
   inh: Whole | undefined,
   schema?: TNode,
   direction?: 'request' | 'response',
+  generate = true,
 ): Line[] {
   const out: Line[] = []
   push(
@@ -674,18 +677,24 @@ export function exampleLines(
   const resolve = (v: any, s: Side): any =>
     isObject(v) && typeof v.$ref === 'string' && refToPointer(v.$ref) ? (at(c, refToPointer(v.$ref)!, s) ?? v) : v
   const keys = [...new Set([...keysOf(named('before')), ...keysOf(named('after'))])]
+  // several named examples: one `Example` line, a switch of their names (the lines' option strip: "+N more" when they
+  // do not fit), then the chosen one's lines; one named example: its title, then its value one step in
+  const several = keys.length > 1
+  const perKey: Line[][] = []
+  const choices: ChoiceOption[] = []
   for (const k of keys) {
     const ep = join(join(base, 'examples'), k)
     const one = (s: Side) => resolve(named(s)?.[k], s)
     const mk = c.marks.get(ep)
     const own = mk && mk.action !== 'replace' ? mk : undefined
-    // a titled example: its title, then the value one step in; a lone untitled one: the value on the Example line
-    const titled = keys.length > 1 || [one('before'), one('after')].some((e) => isObject(e) && e.summary)
+    // a lone untitled one: the value on the Example line
+    const titled = several || [one('before'), one('after')].some((e) => isObject(e) && e.summary)
     const d = titled ? depth + 1 : depth
     const kInh = inh ?? (own?.action === 'add' || own?.action === 'remove' ? own.action : undefined)
-    if (titled)
+    const lines: Line[] = []
+    if (titled && !several)
       push(
-        out,
+        lines,
         lineOf(
           depth,
           (s) => {
@@ -696,7 +705,7 @@ export function exampleLines(
         ),
       )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -707,7 +716,7 @@ export function exampleLines(
       ),
     )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -726,7 +735,7 @@ export function exampleLines(
       ),
     )
     push(
-      out,
+      lines,
       lineOf(
         d,
         (s) => {
@@ -736,35 +745,124 @@ export function exampleLines(
         { inh: kInh, sev: sevAt(c, join(ep, 'serializedValue')) },
       ),
     )
+    perKey.push(lines)
+    choices.push(exampleOption(c, k, own, lines, inh))
   }
-  if (!out.length && !c.diff && schema) {
-    const v = generatedSample(c, schema, direction)
-    if (v !== undefined)
-      out.push({
-        kind: 'line',
-        depth,
-        change: { action: 'same' },
-        tokens: [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))],
-      })
+  namedExamples(out, depth, inh, choices, perKey)
+  if (!out.length && schema && generate) {
+    const l = generatedLine(c, depth, inh, (s) => {
+      const v = generatedSample(c, schema, direction, s)
+      return v !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))] : []
+    })
+    if (l) out.push(l)
   }
   return examples(out)
 }
 
-/** mark lines as example lines (the viewer can show them inline or in a side panel) */
+/**
+ * A line of an example generated from the schema: documentation, the after side's tokens; a comparison, each side's
+ * (made from that side's schema, so the examples show in changes as in documentation). Its value changes with the
+ * schema, whose change is already counted there: a line on both sides is never a change of its own (its value diff
+ * still shows what differs); one on one side only follows its section (added or removed).
+ */
+export function generatedLine(c: Ctx, depth: number, inh: Whole | undefined, f: (s: Side) => Token[]): Line | undefined {
+  if (!c.diff) {
+    const t = f('after')
+    return t.length ? { kind: 'line', depth, change: { action: 'same' }, tokens: t } : undefined
+  }
+  // it stands for no pointer of the document: the reads waiting for the next line stay theirs
+  const reads = shared.reads
+  if (reads) shared.reads = []
+  const l = lineOf(depth, f, inh ? { inh } : {})
+  shared.reads = reads
+  if (l && !l.change.inherited && l.change.action === 'change') l.change = { action: 'same' }
+  return l
+}
+
+/** a named example's option on the switch of names: added or removed as a whole, else how many of its lines changed */
+export function exampleOption(
+  c: Ctx,
+  label: string,
+  own: MarkMeta | undefined,
+  lines: readonly Line[],
+  inh: Whole | undefined,
+): ChoiceOption {
+  const o: ChoiceOption = { label }
+  if (!c.diff || inh) return o
+  if (own?.action === 'add' || own?.action === 'remove') o.mark = own.action
+  else {
+    const changed = lines.filter((l) => l.change.action !== 'same' && !l.change.inherited)
+    if (changed.length) {
+      o.changes = changed.length
+      const sev = changed.reduce<ChoiceOption['severity']>((w, l) => worst(w, l.change.severity), undefined)
+      if (sev) o.severity = sev
+    }
+  }
+  return o
+}
+
+/**
+ * A place's named examples into `out`: several are one `Example` line, a switch of their names (the lines' option
+ * strip, "+N more" when they do not fit; the first changed one chosen) and every example's lines under its option;
+ * one is its lines as they are
+ */
+export function namedExamples(out: Line[], depth: number, inh: Whole | undefined, choices: ChoiceOption[], perExample: Line[][]): void {
+  if (perExample.length < 2) {
+    for (const lines of perExample) append(out, lines)
+    return
+  }
+  const first = choices.findIndex((o) => o.mark === 'add' || o.changes)
+  choices[
+    first >= 0
+      ? first
+      : Math.max(
+          0,
+          choices.findIndex((o) => o.mark !== 'remove'),
+        )
+  ]!.selected = true
+  const change: Line['change'] = inh ? { action: inh } : { action: 'same' }
+  push(out, { kind: 'line', depth, change, tokens: [tok('detailLabel', 'Example')] })
+  append(out, withOptions({ kind: 'choices', depth: depth + 1, change, tokens: [], choices }, perExample))
+}
+
+/** whether a media type (or a parameter) has an example of the document: `example`, or at least one of `examples` */
+export function documentsExample(c: Ctx, base: Pointer, side: Side = 'after'): boolean {
+  if (at(c, join(base, 'example'), side) !== undefined) return true
+  const named = at(c, join(base, 'examples'), side)
+  return isObject(named) && keysOf(named).length > 0
+}
+
+/** mark lines as example lines (read out of the lines: the viewer shows them in their own place) */
 export function examples(lines: Line[]): Line[] {
   for (const l of lines) l.example = true
   return lines
 }
 
-/** an example made from a node's schema, references resolved in the document */
-export function generatedSample(c: Ctx, n: TNode, direction?: 'request' | 'response'): unknown {
+/** an example made from a node's schema on one side (default the after side), references resolved in the document */
+export function generatedSample(c: Ctx, n: TNode, direction?: 'request' | 'response', side: Side = 'after'): unknown {
   if (roleOf(n.row) === 'proto' || n.row.prefix === 'proto') {
-    const t = protoSource(c, n.row.dataPtr ?? n.row.ptr, 'after')?.text
+    const t = protoSource(c, n.row.dataPtr ?? n.row.ptr, side)?.text
     const pd = t !== undefined ? protoDocOf(t) : undefined
     const mp = protoMessageOf(pd)
     return mp ? protoSampleOf(pd, mp) : undefined
   }
-  const raw = (c.byId.get(n.row.id)?.value as unknown) ?? at(c, n.row.dataPtr ?? n.row.ptr, 'after')
+  const ptr = n.row.dataPtr ?? n.row.ptr
+  if (c.diff) {
+    // a comparison: made from that side's own document, as its documentation makes it (the merged one inlines changed
+    // references and holds both sides)
+    const doc = c.in.sideDocs?.(side)
+    if (doc === undefined) return undefined
+    const raw = get(doc, side === 'before' ? (remapped(ptr) ?? ptr) : ptr)
+    if (raw === undefined) return undefined
+    const resolve = (v: unknown): unknown => {
+      for (let i = 0; i < 8 && isObject(v) && typeof v.$ref === 'string' && refToPointer(v.$ref) !== undefined; i++)
+        v = get(doc, refToPointer(v.$ref)!)
+      return v
+    }
+    const v = schemaSample(raw, { resolve, direction })
+    return v === '<binary>' ? undefined : v
+  }
+  const raw = (c.byId.get(n.row.id)?.value as unknown) ?? at(c, ptr, 'after')
   if (raw === undefined) return undefined
   const v = schemaSample(raw, { resolve: (v) => derefAt(c, v, 'after'), direction })
   // a file body has nothing to show
@@ -872,9 +970,11 @@ export function mediaChoice(c: Ctx, media: TNode[], depth: number, inh: Whole | 
           choices.findIndex((o) => o.mark !== 'remove'),
         )
   choices[sel]!.selected = true
+  // the body has an example of the document (in one of its media types): none is generated for the others
+  const generate = !media.some((m) => documentsExample(c, mediaBase(m)))
   const lines = media.map((m, i) => {
     const mInh = inh ?? sectionInh(m.row) ?? (choices[i]!.mark as Whole | undefined)
-    return [...exampleLines(c, mediaBase(m), depth, mInh, m), ...bodyLines(c, m, depth, mInh)]
+    return [...exampleLines(c, mediaBase(m), depth, mInh, m, undefined, generate), ...bodyLines(c, m, depth, mInh)]
   })
   return withOptions({ kind: 'choices', depth, change: inh ? { action: inh } : { action: 'same' }, tokens: [], choices }, lines)
 }

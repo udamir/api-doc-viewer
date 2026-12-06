@@ -9,6 +9,7 @@ import { DEFAULT_STYLE } from '../../../src/lines/style'
 import { fitSwitches, LinesView } from '../../../src/lines/view'
 import { fixtureCases } from '../../helpers/fixtures'
 import { host as geometryHost } from '../../helpers/geometry'
+import { keyMap, mapState, mapViews } from '../../helpers/store-views'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -24,10 +25,21 @@ const same = (a: string | undefined, b: string, what: string) => {
   }
   expect(a, what).toBe(b)
 }
+/**
+ * layout()'s lines drawn by the line components, with the view's keys: layout() numbers the lines it draws (the
+ * example lines left out), the view's store every line (keyMap); `state` has the view's keys
+ */
 const reference = (lines: Parameters<typeof layout>[0], view: ViewMode, state = emptyState()) => {
   const ctx: RenderContext = { view, style, more: new Set() }
+  const opts = { annotations: true, chevron: style.chevron }
+  const toStore = keyMap(lines, opts)
+  const n = lines.length
+  const back = new Map<string, string>()
+  for (let i = 0; i < n; i++) back.set(toStore('L' + i), 'L' + i)
+  const toLayout = (k: string) =>
+    k.replace(/^((?:ch|rs):)?(L\d+)/, (_m, pre: string | undefined, l: string) => (pre ?? '') + (back.get(l) ?? l))
   const t = document.createElement('div')
-  t.innerHTML = Pane(layout(lines, view, state, { annotations: true, chevron: style.chevron, examples: true }), ctx)
+  t.innerHTML = Pane(mapViews(layout(lines, view, mapState(state, toLayout), opts), toStore), ctx)
   document.body.append(t)
   fitSwitches(t)
   t.remove()
@@ -40,7 +52,8 @@ describe('LinesView over a source', () => {
   it.each(pick.map((c, i) => [i, c] as const))('draws what layout() gives, after toggles, picks and folds (case %i)', (_i, c) => {
     const view: ViewMode = 'side-by-side'
     const host = geometryHost()
-    const lv = new LinesView(host, c.lines, { view, style, height: 'auto', maxHeight: 'none' })
+    // the lines alone: their examples placed elsewhere ('external'; layout() draws none)
+    const lv = new LinesView(host, c.lines, { view, style, height: 'auto', maxHeight: 'none', examples: 'external' })
     const state = emptyState()
     same(paneOf(host), reference(c.lines, view, state), 'default')
     const toggle = host.querySelector<HTMLElement>('[data-act="toggle"][aria-expanded="true"]:not(.lb-fact)')

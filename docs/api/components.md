@@ -8,7 +8,7 @@ function createSidebar(host: HTMLElement, options: SidebarOptions): Sidebar
 
 The navigation of a session's document on its own, as a folder tree. It follows the session's loads.
 
-- **The overview is the tree's first row**: an overview icon, "Overview" (the document's title in its tooltip), the version label (in a comparison `before → after`, in a version's documentation that version's label; the document's own version is not shown) and, in a comparison, the document's own change mark. Clicking it (or Enter / Space on it; it is where the keyboard starts when the overview is shown) selects the overview; it is selected and scrolled into view while the overview is shown, and hidden while a search is typed. There is no title header.
+- **The overview is the tree's first row**: an overview icon, "Overview" (the document's title in its tooltip) and, in a comparison, the document's own change mark. The sidebar shows no version: the version labels are in the overview's head, on the document's bar in a stack and in the host's own bar (`viewer.info().labels`). Clicking it (or Enter / Space on it; it is where the keyboard starts when the overview is shown) selects the overview; it is selected and scrolled into view while the overview is shown, and hidden while a search is typed. There is no title header.
 - **The search line**: the search field, then, as separate icon buttons as tall as the field, in a comparison the **filter button** and the `⋯` **view options** button: `[search] [filter] [⋯]`.
 - **View options**: the `⋯` button opens a menu (the menu button pattern: `aria-haspopup="menu"`, ↓ / ↑ / Enter / Space open it on the checked or last item, ↑ ↓ Home End move, Enter / Space choose, Esc closes back to the button) with the grouping as radio items: Tags / Paths / Flat for OpenAPI, Kinds / Channels / Flat for AsyncAPI, Kinds / Flat for GraphQL, Services / Flat for Protocol Buffers. JSON Schema has one section of definitions and no button.
 - **Search** (`Search 35 endpoints`, the noun per format): every word must be in the entry (method or kind, title, path or signature, id) or in the name of one of its folders, so `lps symbol` finds everything under LPs › Symbols; folders with matches open. In a comparison the **filter button** beside the field opens the change filters (a dialog): Changed only, the statuses (added, removed, changed) and the change types, each with its count over the whole document, and Reset, which returns to the defaults (Changed only on, every status and change type); the button is highlighted while the filters differ from those defaults.
@@ -37,7 +37,8 @@ and of a document, grouped Flat:
 
 | Option | Meaning |
 | --- | --- |
-| `session` | the session listed |
+| `session` | the session listed (not needed with `controller`) |
+| `controller` | a [controller](/api/controller) to work with: the mode is its mode, the open entry is selected, a pick opens it, the severity filter is its change-type filters |
 | `mode` | `'diff' \| 'before' \| 'after'` (default: the session's default mode) |
 | `grouping` | `'tag'` (default), `'path'` or `'flat'` for OpenAPI; `'kind'` (default), `'channel'` or `'flat'` for AsyncAPI; `'kind'` (default) or `'flat'` for GraphQL; `'service'` (default) or `'flat'` for Protocol Buffers. Kept until the next document (a load starts again from this option) |
 | `filter` | the change filters at the start: `{ changedOnly?, statuses?, severities? }` (default: changed only, every status and change type) |
@@ -57,6 +58,8 @@ interface SidebarFilter {
   severities: DiffType[]                         // none: every change type
 }
 ```
+
+A sidebar, a changes bar, an entry's lines and an examples block that work together connect to one [controller](/api/controller) ([Custom shells](/guide/custom-shell)); without one, the host wires the events itself:
 
 ```ts
 const sidebar = createSidebar(nav, { session })
@@ -81,30 +84,83 @@ DOM: `aside.av-outline` (as in the main viewer): `.av-sb-head` (`.av-sb-bar`: `.
 function createExamples(host: HTMLElement, options?: ExamplesOptions): ExamplesBlock
 ```
 
-An entry's examples — request and response bodies, message payloads and headers, generated from the schema where the document has none — with a picker over the places they belong to (`All`, `Request`, `200 OK · application/json`, …). In a comparison it shows both sides paired: added, removed, changed (before and after side by side) or unchanged.
+An entry's examples — request and response bodies, message payloads and headers, generated from the schema where the document has none (a body with an example of the document in any of its media types gets none generated) — as a sidebar: one **Examples** heading, then the request's examples and those of one response (and AsyncAPI's messages; other places last). Each example is one header row and its code on a tinted surface (`--ex-block-bg`), Copy a hover icon in the code's corner.
+
+- **Documentation:** the title and the value pretty-printed.
+- **A comparison:** both sides paired ([pairExamples](#generating-examples)). A changed example has a small **Before | After | Diff** control (ARIA tabs, ← / → / Home / End) with a change dot on Diff in the add / remove / change colour; it opens on Diff. Before and After show that version pretty-printed; Diff shows the value diff in the inline body (one column: `old → new` on a row, − / + rows, word marks in long strings, `↕ moved from [i]`, unchanged runs folded to "… N unchanged lines"). An unchanged example shows its code with no control, an added or removed one the word *added* / *removed*, a renamed one `old → new` in its title, a generated one *generated* (*now generated*, *now documented* when one side is written). The value diff is display detail: never counted.
+
+The responses: no selector. On its own the block shows every response's examples, each item titled by its response; with `picker: false` (and whenever it follows lines) it shows one response's: the one `setResponse` names (the lines' chosen one), else the first. Each example is titled with its section's title — `Request`, `200 OK`, `Message · Light measured`, then ` · ` and its name — no media type and no "required", except when the body has several media types: then each example names its own (`200 OK · application/xml`).
 
 | Option | Meaning |
 | --- | --- |
-| `session` | with it, `show(entry, mode?)` asks the session |
-| `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` |
-| `picker` | the places picker (default `true`, shown for two places or more) |
-| `go` | each example leads to its line: its place label is a button, a click on the example emits `go` (the examples column of a stacked entry) |
-| `expanded` | values start pretty-printed (`true`) or on one line (`false`); default: the page-wide style's `examplesExpanded` (`false`), followed when it changes. Each value that can collapse has its own Show pretty / Collapse; both sides of a changed example open together |
+| `session` | with it, `show(entry, mode?)` asks the session (a comparison: both versions' examples, generated ones included, paired; their value diffs in its worker) |
+| `controller` | a [controller](/api/controller) to work with: the block shows its open entry and follows the response its lines show |
+| `items` / `diff` | or the examples as data: `ExampleItem[]`, or `{ before, after }` (items given as data without `kind` / `label` / `status` are read from their `where`) |
+| `picker` | every response's examples (default `true`); `false`: one response's, the one `setResponse` names, else the first (a block on a `controller` or linked to lines: always `false`) |
+| `go` | each example leads to its line: its title is a button, a click on the example emits `go` (the examples column of a stacked entry) |
+| `placeLabel` | `(where) => string`: an example's title instead of its section's |
+| `valueDiff` | a comparison's value diffs: a `ValueDiffer` (default: the session's, else compared on the page), or `false` (Diff shows the after value) |
+| `exampleFormat` | `'json'` / `'yaml'` (always, no toggle) or `'json-yaml'` / `'yaml-json'` (a JSON \| YAML toggle that starts on JSON / on YAML): how a JSON value shows (default: the page-wide style's `exampleFormat`, else `'json-yaml'`); the reader's pick on a toggle is kept in the style's `exampleFormatPick` |
+| `showUnchanged` | a Diff shows every unchanged row (no folds) |
 | `theme`, `title` | |
 
-Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part }` (the copied text is always the pretty value, collapsed or not), `pick` `{ where }`, `go` `{ item, where, index }` (option `go`; a click on Show pretty, Collapse or Copy is not one).
+Each item is laid out in rows: its title row (the title, the *generated* badge, *added* / *removed*), its control row when it has one (the named examples' dropdown on the left, Before | After | Diff on the right), its code. Several named examples of one place (an `examples` map) are one item: the one shown (the reader's pick; in a comparison the first that changed) with a dropdown of their names (Enter, Space or ↓ opens its list, ↑ / ↓ / Home / End / Enter / Escape in it), a change dot on the changed ones and `old → new` on a renamed one. When an example shown has a JSON object or array as its value, the Examples heading has one **JSON | YAML** toggle for all of them, on its right (a radio group, ← / →); Copy copies the format shown ([JSON or YAML](/guide/examples#json-or-yaml)).
 
-DOM: `aside.lb-ex.av-examples`, `.lb-ex-pick > button[data-where]`, `section.lb-ex-i` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison; `.lb-ex-sides > .lb-ex-side[data-side]` for a changed one), each value `.lb-ex-p` with its head `.lb-ex-ph` (`button.lb-ex-tg[data-act="pretty-ex"][aria-expanded][aria-controls]`, `button.lb-ex-cp`) and `pre.lb-ex-v` (`lb-ex-v1` while collapsed).
+Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `setResponse(status)` (the response shown — a host's lines' chosen one; one without examples is named, none shown; `undefined`: the first), `response` (the status shown while one response shows), `setPicker(on)` (every response, or one), `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part, side }` (the copied text is the example's value pretty-printed; `side` `'before'` for the Before tab or a removed example), `go` `{ item, where, index }` (option `go`; a click on Copy or on the control is not one).
+
+**Beside lines.** The viewer's examples column (single pane), each open entry's column in a stack and the embed's panel show the response the lines show on their switch (segments or a dropdown); with the options list (every response listed), the one last chosen there, else the first. The same holds in a comparison.
+
+`ExampleItem`: `where` (the place as the section's line reads it: the key of its place), `kind` (`'request'`, `'response'`, `'message'`, `'other'`), `label` (its section's title), `status` (a response's: `200`, `4XX`, `default`), `media` (when its body has several media types), `title`, `description`, `generated`, `parts`; collected from a comparison's lines, `side` (`'before'` / `'after'`) and `pair` (the same number on both sides of one example).
+
+DOM: `aside.lb-ex.av-examples > .lb-xs` with its heading `.lb-xs-hd` (JSON \| YAML `.lb-xfmt[role=radiogroup] > button.lb-xfm[role=radio][data-fmt]` on its right), and per example `div.lb-xs-i.lb-ex-i[data-i]` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison): its title row `.lb-xs-h` (the title `.lb-xs-t`, the *generated* badge `.lb-xw.lb-xgen`, quiet words `.lb-xw`), its control row `.lb-xs-c` (the named examples' dropdown `.lb-xpick.lb-swdd`: its button `.lb-swdd-b[data-act="pop"][aria-haspopup=listbox]`, the list `.lb-swpop > .lb-swo[role=option][data-act="ex-pick"]`; the control `.lb-xseg[role=tablist] > button.lb-xsg[role=tab][data-tab]` with its dot `.lb-xdot`) and its code `.lb-xcode` (`button.lb-xcp` Copy, `.lb-xbody` the [value body](/guide/examples#the-value-diff)).
+
+## Changes bar
+
+```ts
+function createChangesBar(host: HTMLElement, options?: ChangesBarOptions): ChangesBar
+```
+
+An entry's changes at a glance, the bar the viewer draws above an open entry's lines in a comparison (`changesBar: false` leaves it out). Data in, events out: the host decides what a click does.
+
+- **Status and counters.** The entry's status, and a counter per change type with changes (each change once, as the list has it). A counter is a quick filter: a click keeps that type only, the same click again every type; Shift / Ctrl / ⌘ + click adds or removes one type. A type not kept is drawn dimmed.
+- **Layout.** The side-by-side / inline switch (with `layout` in the data).
+- **Navigation.** Previous / next change and where the reader is, `k / N` (with `position` in the data; `–` before the first step).
+- **The change list.** Opened and closed by the status badge, which also shows how many changes are listed (`CHANGED 9 ▸`; closed at the start). A row: the change's severity dot, its description and `×N` when it is seen at several usages; a click or Enter asks for its line, the next usage on each click (`· 2/3`). Where a shared definition declares the change is in the row's tooltip, not in the row. Open, the list's height is set with the handle under it: drag it, or focus it and use ↑ ↓ (Shift: more), Home and End; a double click resets it; 2 to 24 rows, kept page-wide (localStorage, as the sidebar's width).
+
+| Option | Meaning |
+| --- | --- |
+| `expanded` | the list open at the start (default: closed; the status badge opens it) |
+| `listHeight` | the list's height in px at the start (default: the reader's, else 8 rows) |
+| `remember` | keep the reader's height page-wide (default `true`) |
+| `controller` | a [controller](/api/controller) to work with: the bar is drawn from its open entry (hidden when it has no changes to show) and its counters, switch, previous / next and list act on it; no `update` needed |
+
+`update(data)` draws an entry's changes: `{ status?, counts?, groups, filters?, layout?, position? }` — `counts` per change type in `DIFF_TYPES` order, `groups` the entry's change list (`ChangeGroup[]`, every type: the bar lists those `filters` keeps), `position` `{ position, total }`. Methods: `setPosition(p)`, `setExpanded(on)`, `expanded`, `setListHeight(px)`, `listHeight`, `on(event, cb)`, `destroy()`. Events: `filters` `{ types }`, `layout` `{ layout }`, `step` `{ dir }`, `reveal` `{ group, usage }`, `expand` `{ expanded }`, `resize` `{ height }`.
+
+```ts
+const bar = createChangesBar(el)
+bar.update({ status: 'changed', counts: summary.distinct, groups, filters: [...types], layout: 'side-by-side', position: { position: 0, total: 12 } })
+bar.on('filters', ({ types }) => viewer.setFilters(types))
+bar.on('reveal', ({ group, usage }) => viewer.revealChange(entryId, group, { usage }))
+```
+
+DOM: `div.av-cb[role=region]` with its row `.av-cb-row` (`button.av-cb-exp.av-status[aria-expanded]`: the status `.av-cb-st`, the number of changes listed `.av-cb-n` and a chevron, one badge that opens and closes the list (a plain `span.av-status` when nothing is listed); `.av-cb-counts > button.av-cb-cnt[data-type][aria-pressed]`, `.av-cb-seg > button.av-cb-lay[data-layout][aria-pressed]`, `.av-cb-nav` with `button.av-cb-step[data-dir]` and `.av-cb-pos`), and the open list `.av-cb-list` (`.av-glist` of `.av-group` rows, `.av-cb-grip[role=separator]` with `aria-valuenow` in px and `aria-valuetext` in rows).
 
 ## Generating examples
 
 ```ts
 function generateExample(schema: unknown, options?: { document?: unknown; direction?: 'request' | 'response'; maxDepth?: number; maxValues?: number }): unknown
 function generateProtoExample(document: unknown, messagePointer: string, options?: { maxDepth?: number; maxValues?: number }): unknown
-function pairExamples(before: ExampleItem[], after: ExampleItem[]): ExamplePair[]
+function pairExamples(before: readonly ExampleItem[], after: readonly ExampleItem[]): ExamplePair[]
 ```
 
-`generateExample` makes the value the lines show as a "generated" example: what the schema gives (`example`, `examples`, `default`, `const`, the first `enum` value), else a value from its type and format; local `$ref`s are resolved in `document`; `direction: 'request'` leaves read-only properties out, `'response'` write-only ones; cycles and `maxDepth` (6) stop the descent, `maxValues` (200) caps its size. `generateProtoExample` gives a Protobuf message's JSON mapping from a normalized (protoapi) document. `pairExamples` pairs two sides' examples by place and title.
+`generateExample` makes the value the lines show as a "generated" example: what the schema gives (`example`, `examples`, `default`, `const`, the first `enum` value), else a value from its type and format; local `$ref`s are resolved in `document`; `direction: 'request'` leaves read-only properties out, `'response'` write-only ones; cycles and `maxDepth` (6) stop the descent, `maxValues` (200) caps its size. `generateProtoExample` gives a Protobuf message's JSON mapping from a normalized (protoapi) document. `pairExamples` pairs two sides' examples: the sides of one example of a comparison's lines first, then by place (the section's kind, a response's status, the media type), name and position, then — among what is left in a place — equal values (a renamed example: `renamedFrom`) and, when one is left on each side, those two (renamed and edited, `example` moved to `examples`); a generated example pairs like a written one (`documented: 'added' | 'removed'` when one side is written, `generated: true` when both are made from the schema).
+
+```ts
+function diffExampleValues(pair: ValueDiffPair, options?: ValueDiffOptions): Promise<ValueDiff>
+interface ValueDiffPair { before: string; after: string; media?: [before: string | undefined, after: string | undefined] }
+```
+
+`diffExampleValues` compares two example values on the page (one-line JSON or text): api-smart-diff's generic engine with no classification rule and a Symbol meta key, arrays matched by an identity key (`id`, `key`, `name`, `code`, `uuid`), else LCS on deep equality, else by position; moves, word marks in long strings, and a line diff for text, YAML or XML values or a media type change. A `ValueDiff` is `{ kind: 'diff', format, rows, changes, counts, note?, approximate? }`, `{ kind: 'same', formatting }` (equal values; `formatting` when only key order or whitespace differ) or `{ kind: 'skip', reason }` (over a budget: 256 KB of text, 20,000 values per side, 30,000 rows; an LCS over 250,000 cells falls back to matching by position, `approximate`). A session's `valueDiffs(pairs, options?)` does the same in its worker. Never counted: no severity, no `Counts`.
 
 ```ts
 generateExample({ $ref: '#/components/schemas/Pet' }, { document: openapi, direction: 'request' })

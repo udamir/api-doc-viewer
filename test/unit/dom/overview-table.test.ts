@@ -214,11 +214,14 @@ describe('the overview table', () => {
     expect(changes.some((r) => /\bvia\b|×/.test(text(r)))).toBe(false)
     // the entry head: its counts match its list
     v.navigate({ entry: id })
+    // the list starts closed: its badge opens it
+    await until(() => !!el.querySelector('.av-entry-head .av-cb-exp'))
+    el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
     await until(() => el.querySelectorAll('.av-entry-head .av-group').length > 0)
     const head = el.querySelector('.av-entry-head')!
-    const headCounted = [...head.querySelectorAll('.av-eh-row .av-cnt')].reduce((n, c) => n + Number(text(c)), 0)
+    const headCounted = [...head.querySelectorAll('.av-cb-counts .av-cnt')].reduce((n, c) => n + Number(text(c)), 0)
     expect(headCounted).toBe(list.length)
-    expect(text(head.querySelector('summary')!)).toBe(`${list.length} changes in this entry`)
+    expect(text(head.querySelector('.av-cb-n')!)).toBe(String(list.length))
     // the overview head and the viewer's info count each change once too
     expect(Object.values(v.info()!.counts!)).toEqual([...s.info!.summary!.totalsDeduped])
   })

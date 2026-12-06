@@ -1,85 +1,73 @@
 ### shells-components--examples
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-  <section.lb-ex-i>
-   <div.lb-ex-w>201 Created</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
-## step 1: pick a place
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
+    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"category": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+## step 1: examples and responses
+-- examples block: sections none; responses (no selector); shown none
+
+### shells-components--examples-async-api
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button role=tab type=button aria-selected=false>All</><button.av-on role=tab type=button aria-selected=true data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-
-### shells-components--examples-changes [show pretty]
-<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
- <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i.lb-ex-unchanged>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-  <section.lb-ex-added.lb-ex-i>
-   <div.lb-ex-w>201 Created<.lb-ex-st.lb-ex-st-added>added</></>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
-## step 1: show pretty
-<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
- <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i.lb-ex-unchanged>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=true data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Collapse</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v><code>{\n  <.lb-j-k>"name"</>: <.lb-j-s>"string"</>,\n  <.lb-j-k>"kind"</>: <.lb-j-s>"dog"</>,\n  <.lb-j-k>"tag"</>: <.lb-j-s>"string"</>\n}</></>
-  <section.lb-ex-added.lb-ex-i>
-   <div.lb-ex-w>201 Created<.lb-ex-st.lb-ex-st-added>added</></>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
--- focus <button.lb-ex-tg type=button aria-expanded=true data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>
-## step 2: show pretty
-<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
- <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-ex-h>Examples</>
-  <div.lb-ex-pick role=tablist><button.av-on role=tab type=button aria-selected=true>All</><button role=tab type=button aria-selected=false data-where="Request body · application/json · required">Request body · application/json · required</><button role=tab type=button aria-selected=false data-where="201 Created">201 Created</></>
-  <section.lb-ex-i.lb-ex-unchanged>
-   <div.lb-ex-w>Request body · application/json · required</>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=0 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"name":"string","kind":"dog","tag":"string"}</></>
-  <section.lb-ex-added.lb-ex-i>
-   <div.lb-ex-w>201 Created<.lb-ex-st.lb-ex-st-added>added</></>
-   <div.lb-ex-t><.lb-ex-g>generated</></>
-   <div.lb-ex-p>
-    <div.lb-ex-ph><button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=1 data-key="201 Created||0|0" data-p=0 data-side=after>Show pretty</><button.lb-ex-cp type=button data-act=copy-ex data-i=1 data-p=0 data-side=after>Copy</></>
-    <pre.lb-ex-v.lb-ex-v1><code>{"id":"3fa85f64-5717-4562-b3fc-2c963f66afa6","name":"string","kind":"dog","category":{"name":"string","children":[]},"owner":{"id":0,"email":"user@example.com","contact":{"phone":"string"}},"vaccinated":false,"birthDate":"2024-01-15"}</></>
--- focus <button.lb-ex-tg type=button aria-expanded=false data-act=pretty-ex data-i=0 data-key="Request body · application/json · required||0|0" data-p=0 data-side=after>
+  <div.lb-xs>
+   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+    <div.lb-xs-h><.lb-xs-t>Message · UserSignedUp</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xpart>
+       <div.lb-xpart-l>Headers</>
+       <div.lb-xd.lb-xd-pre.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"correlationId": </><.lb-xj-s>"string"</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+      <div.lb-xpart>
+       <div.lb-xpart-l>Payload</>
+       <div.lb-xd.lb-xd-pre.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"displayName": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"locale": </><.lb-xj-s>"en"</></></></>
+        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+## step 1: examples and responses
+-- examples block: sections none; responses (no selector); shown none
 
 ### shells-components--sidebar
 <div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
@@ -92,7 +80,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -124,7 +112,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-6 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>

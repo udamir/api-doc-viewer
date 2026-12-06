@@ -204,7 +204,7 @@ describe('Minimap', () => {
         '=_1 n:z | t:string',
       ].join('\n'),
     )
-    const st = localSource(lines).stream({ docs: false, annotations: true, examples: true, optionsList: false })
+    const st = localSource(lines).stream({ docs: false, annotations: true, optionsList: false })
     const p = new Projection(st.store, {
       view: 'side-by-side',
       chevron: 'triangle',

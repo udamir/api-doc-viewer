@@ -3,12 +3,13 @@
  <div.sb-head><b>SEND sensors/{sensorId}/readings</><>Publish a sensor reading</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · ReadingProto"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · ReadingProto</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"celsius": </><.lb-xj-n>0</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/readings</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Publish a sensor reading</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendReading</></></></>
@@ -17,23 +18,23 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L7 data-key=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"sensorId":"string","celsius":0}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L9:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-tk-t>number <double precision></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-tk-t>number <double precision></></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L12:ex></>
 
 ### e2e-asyncapi-3-0-protobuf-payload-documentation--entry-02
 <div.sb-case>
  <div.sb-head><b>SEND sensors/{sensorId}/alerts</><>Raise an alert</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · AlertProto"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · AlertProto</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"level": </><.lb-xj-s>"LEVEL_UNSPECIFIED"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"text": </><.lb-xj-s>"string"</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>sensors/{sensorId}/alerts</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Raise an alert</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>sendAlert</></></></>
@@ -43,13 +44,12 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>sensorId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Sensor serial number.</></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L9><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"sensorId":"string","level":"LEVEL_UNSPECIFIED","text":"string"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L10:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L14><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-tk-e>CRITICAL</></></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L14><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L15:ex></>
 
 ### e2e-asyncapi-3-0-protobuf-payload-documentation--entry-03
 <div.sb-case>
@@ -85,35 +85,35 @@
  <div.sb-head><b>MSG ReadingProto</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · ReadingProto"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · ReadingProto</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"celsius": </><.lb-xj-n>0</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>ReadingProto</><.lb-tk-o>application/protobuf</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"sensorId":"string","celsius":0}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L2:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-tk-t>number <double precision></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Reading</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>celsius</><.lb-tk-t>number <double precision></></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L5:ex></>
 
 ### e2e-asyncapi-3-0-protobuf-payload-documentation--entry-05
 <div.sb-case>
  <div.sb-head><b>MSG AlertProto</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl><div.lb-xdiv role=separator tabindex=0 title="Drag to resize the example column" aria-label="Width of the example column" aria-orientation=vertical aria-valuemin=25></><div.lb-xcol role=group aria-label="Example · Message · AlertProto"><div.lb-xcin><div.lb-xhd.lb-xs-hd><>Examples</></><div.lb-xh.lb-xs-h><.lb-xs-t>Message · AlertProto</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-pre.lb-xd-u><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sensorId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"level": </><.lb-xj-s>"LEVEL_UNSPECIFIED"</><.lb-xj-p>,</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"text": </><.lb-xj-s>"string"</></></></><div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>AlertProto</><.lb-tk-o>application/protobuf</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-tk-o>generated</></></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Payload</><.lb-vals><.lb-jc.lb-jx><.lb-jx-v.lb-tk-c.lb-tk-json1>{"sensorId":"string","level":"LEVEL_UNSPECIFIED","text":"string"}</><button.lb-jbtn type=button aria-expanded=false data-act=pretty data-key=L2:j>Show pretty</></></></></>
-         <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-tk-e>CRITICAL</></></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>Protobuf 3</><.lb-tk-l>Alert</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sensor_id</><.lb-tk-t>string</></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>level</><.lb-tk-l>Level</></></>
+         <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>LEVEL_UNSPECIFIED</><.lb-tk-e>WARNING</><.lb-tk-e>CRITICAL</></></></>
+         <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>text</><.lb-tk-t>string</></></>
+         <div.lb-xr.lb-xsp aria-hidden=true data-k=L7:ex></>

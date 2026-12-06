@@ -7,11 +7,13 @@
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
+import type { ExampleFormat } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Resolution, type Session } from '../session/session'
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
-import type { ExamplesAt, Layout, Theme } from './viewer/context'
+import { examplesWidth, linkResponses } from './viewer/examples-pane'
+import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
 import { LinesView } from '../lines/view'
@@ -33,8 +35,17 @@ export interface EmbedOptions {
   theme?: Theme
   /** changes: unchanged lines behind folds (default true) */
   hideUnchanged?: boolean
-  /** examples as the viewer style says (default), in the lines, or in a panel beside them */
+  /**
+   * examples: as the viewer style says (default; unset there: 'block'), beside or after each section ('block'),
+   * behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar'; 'panel' is its
+   * earlier name)
+   */
   examples?: ExamplesAt
+  /**
+   * how examples show a JSON value: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML
+   * toggle that starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'.
+   */
+  exampleFormat?: ExampleFormat
   /** the whole document's stack: entries open at the start */
   expand?: 'none' | 'all' | 'first'
   /** only what a client calls in the whole document's stack */
@@ -94,6 +105,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let theme: Theme = options.theme ?? 'system'
   const hideUnchanged = options.hideUnchanged ?? true
   const examples: ExamplesAt = options.examples ?? 'style'
+  /** where examples go: the option, else the page-wide style's, else a block beside or after each section */
+  const exAt = () => resolveExamples(examples, 'block')
   let resolution: Resolution | undefined
   let seq = 0
   const size = { height: options.height ?? 'auto', maxHeight: options.maxHeight ?? AUTO_MAX } as const
@@ -125,7 +138,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     labels: session.info?.labels ?? ['before', 'after'],
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
-    ...(examples === 'panel' ? { examples: 'external' as const } : examples === 'inline' ? { examples: 'inline' as const } : {}),
+    examples: exAt() === 'sidebar' ? 'external' : exAt(),
+    ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
+    // example value diffs in the session's worker
+    valueDiff: (pairs) => session.valueDiffs(pairs),
     scroll,
     // the embed's own default when neither its option nor the page-wide style sets one
     scrollDefault: 'standard',
@@ -143,6 +159,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     hideSchemas: options.hideSchemas,
     size,
     grouping: () => '',
+    // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's
+    stackExtras: () => ({ stickyExamples: false }),
     onError: (message) => emit('error', { kind: 'lines', message }),
   }
   const pane = new EntryPane(paneHost, inner)
@@ -151,8 +169,17 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let exBlock: ExamplesBlock | undefined
   let exEl: HTMLElement | undefined
   let exSc: StaticScroller | undefined
+  let exWidth: (() => void) | undefined
+
+  let unlinkEx: (() => void) | undefined
+  /** the examples panel follows the response the lines show (a switch), and a response picked in it shows in them */
+  function linkEx(view: LinesView | undefined): void {
+    unlinkEx?.()
+    unlinkEx = exBlock && view ? linkResponses(exBlock, view) : undefined
+  }
 
   function clear(): void {
+    linkEx(undefined)
     pane.close()
     stack?.destroy()
     stack = undefined
@@ -167,12 +194,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
 
   function examplesFor(entry: string | undefined): void {
-    if (examples !== 'panel') return
-    // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it. A
-    // comparison has none: its examples are in the lines, each side in its column
-    if (stack || currentMode() === 'diff') {
+    // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it (a
+    // comparison: Before | After | Diff per example)
+    if (exAt() !== 'sidebar' || stack) {
+      exWidth?.()
+      exWidth = undefined
       exSc?.destroy()
       exEl?.remove()
+      linkEx(undefined)
       exBlock?.destroy()
       exBlock = exSc = exEl = undefined
       host.classList.remove('av-ex-panel')
@@ -182,10 +211,16 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exEl = document.createElement('aside')
       exEl.className = 'av-expane'
       body.appendChild(exEl)
-      exSc = new StaticScroller(exEl, { label: 'Examples' })
+      exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
+      exWidth = examplesWidth(exEl, body)
       host.classList.add('av-ex-panel')
-      exBlock = createExamples(exSc.el, { session, theme: themeOf() })
+      exBlock = createExamples(exSc.el, {
+        session,
+        theme: themeOf(),
+        ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
+      })
     }
+    exBlock.setResponse(undefined)
     void exBlock.show(entry, currentMode())
   }
 
@@ -220,8 +255,12 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (r.kind === 'document') {
       const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode())), options.expand)
       if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
-      // examples 'panel': the stack's column in each open entry (the lines of one entry keep the column beside them)
-      if (examples === 'panel') so.lines = () => ({ ...lineOptions(), examples: 'panel' })
+      // examples 'sidebar': the stack's column in each open entry (the lines of one entry keep the column beside them),
+      // fixed at the top of its entry: an embed scrolls with its page, the column does not follow the reading line
+      if (exAt() === 'sidebar') {
+        so.lines = () => ({ ...lineOptions(), examples: 'sidebar' })
+        so.stickyExamples = false
+      }
       stack = new EntryStack(inner, so)
       examplesFor(undefined)
       return r
@@ -230,6 +269,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       const e: EntryRef = { id: r.entry, kind: 'node', title: r.title, pointer: r.pointer }
       nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size })
       examplesFor(r.entry)
+      linkEx(nodeView)
       return r
     }
     const e = session.entry(r.entry, currentMode())
@@ -240,6 +280,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     examplesFor(e.id)
     try {
       await pane.open(e, current)
+      if (current()) linkEx(pane.view)
     } catch (err) {
       if (current()) {
         message(String((err as Error)?.message ?? err))
@@ -354,6 +395,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       inner.removeEventListener('click', onClick)
       media.removeEventListener('change', applyTheme)
       clear()
+      exWidth?.()
       exBlock?.destroy()
       exSc?.destroy()
       if (own) session.destroy()

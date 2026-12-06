@@ -572,6 +572,73 @@ enum Status {
 }
 `
 
+// ---- the pet store with examples: the same two versions, with a request example, response examples and named
+// examples that change between them (a value edited, a property added, an item moved, a named example renamed)
+const GET_PET = `      summary: Info for a specific pet
+      operationId: showPetById
+      responses:
+        '200':
+          description: Expected response to a valid request
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }`
+const POST_PET = `            schema: { $ref: '#/components/schemas/NewPet' }`
+const LIST_PETS = `              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Pet' }
+        default:`
+const withExamples = (text: string, add: [string, string][]) => add.reduce((t, [at, more]) => t.replace(at, at + more), text)
+const petsExBefore = withExamples(petsBefore, [
+  [POST_PET, `\n            example: { name: Rex, kind: dog, tag: good boy }`],
+  [
+    GET_PET,
+    `
+              examples:
+                dog:
+                  summary: A dog
+                  value: { id: 10, name: Rex, kind: dog, tag: good boy, vaccinated: false, owner: { id: 7, email: ann@example.com } }
+                bird:
+                  value: { id: 11, name: Tweety, kind: bird, vaccinated: true }`,
+  ],
+  [
+    LIST_PETS.replace('\n        default:', ''),
+    `
+              example:
+                - { id: 10, name: Rex, kind: dog }
+                - { id: 11, name: Tweety, kind: bird }
+                - { id: 12, name: Tom, kind: cat }`,
+  ],
+])
+const petsExAfter = withExamples(petsAfter, [
+  [POST_PET, `\n            example: { name: Rex, kind: dog }`],
+  [
+    `        '201':
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Pet' }`,
+    `\n              example: { id: 3fa85f64-5717-4562-b3fc-2c963f66afa6, name: Rex, kind: dog, vaccinated: false }`,
+  ],
+  [
+    GET_PET,
+    `
+              examples:
+                dog:
+                  summary: A dog
+                  value: { id: 3fa85f64-5717-4562-b3fc-2c963f66afa6, name: Rex, kind: dog, vaccinated: true, owner: { id: 7, email: ann@example.org }, birthDate: '2021-04-01' }
+                parrot:
+                  value: { id: 11, name: Tweety, kind: bird, vaccinated: true }`,
+  ],
+  [
+    LIST_PETS.replace('\n        default:', ''),
+    `
+              example:
+                - { id: 12, name: Tom, kind: cat }
+                - { id: 10, name: Rex, kind: dog, vaccinated: true }
+                - { id: 13, name: Nemo, kind: fish }`,
+  ],
+])
+
 export const EXAMPLES: Example[] = [
   {
     id: 'openapi',
@@ -579,6 +646,14 @@ export const EXAMPLES: Example[] = [
     group: 'Changes',
     before: () => ({ text: petsBefore, name: 'pets-v1.yaml' }),
     after: () => ({ text: petsAfter, name: 'pets-v2.yaml' }),
+    labels: ['v1.4.0', 'v2.0.0'],
+  },
+  {
+    id: 'openapi-examples',
+    label: 'Pet store with examples (OpenAPI 3.1)',
+    group: 'Changes',
+    before: () => ({ text: petsExBefore, name: 'pets-v1.yaml' }),
+    after: () => ({ text: petsExAfter, name: 'pets-v2.yaml' }),
     labels: ['v1.4.0', 'v2.0.0'],
   },
   {

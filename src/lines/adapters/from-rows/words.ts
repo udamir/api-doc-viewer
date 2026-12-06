@@ -242,7 +242,7 @@ export function patternSample(pattern: string): string | undefined {
       if (body.startsWith('^')) return () => 'x'
       const chars: string[] = []
       for (let i = 0; i < body.length; i++) {
-        let c = body[i]!
+        const c = body[i]!
         if (c === '\\') {
           const e = body[++i]!
           append(chars, e === 'd' ? ['1', '0', '4', '2'] : e === 'w' ? ['a'] : e === 's' ? [' '] : [e])

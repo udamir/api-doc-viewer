@@ -1,0 +1,462 @@
+/**
+ * The controller: the state the parts of a viewer share, without any DOM. The open entry and the mode, the comparison's
+ * layout, the change-type filters, hide unchanged, the theme, previous / next change and where it stopped, a change
+ * revealed at its line, the response the lines show. Components connect to it (`createSidebar`, `createChangesBar`,
+ * `createExamples`, `createEntryView` with `{ controller }`) and work together on one document or comparison, in a shell
+ * a host lays out itself; the built-in viewer runs on one too (`viewer.controller`).
+ */
+import { DIFF_TYPES } from '../core/diff-types'
+import type { ChangeGroup, DiffType } from '../core/types'
+import type { ViewMode } from '../lines/model'
+import type { LinesView, ResponsesState } from '../lines/view'
+import type { Mode, Session, SessionInfo } from '../session/session'
+
+/** the layout of a comparison's lines */
+export type Layout = 'side-by-side' | 'inline'
+export type Theme = 'light' | 'dark' | 'system'
+
+export type { ResponsesState }
+
+export interface ControllerOptions {
+  /** the comparison's layout (default 'side-by-side') */
+  layout?: Layout
+  /** the change types kept (default every type) */
+  filters?: DiffType[]
+  /** unchanged fields folded (default true) */
+  hideUnchanged?: boolean
+  theme?: Theme
+  /** the entry open at the first load (default none: no entry) */
+  entry?: string
+  /** the mode of the first load (default: 'diff' for a comparison, else 'after') */
+  mode?: Mode
+  /**
+   * where each load starts: its mode and open entry (default: the options' `mode` and `entry` at the first load, then
+   * the mode and entry open before when the new document has them). An entry the document does not have is none.
+   */
+  start?(info: SessionInfo): { mode?: Mode; entry?: string }
+}
+
+/** the reader's state (a copy) */
+export interface ControllerState {
+  /** 'diff' (the changes), 'before' or 'after' (the documentation of one version); 'after' for one document */
+  mode: Mode
+  /** the open entry; undefined: none */
+  entry: string | undefined
+  layout: Layout
+  /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
+  view: ViewMode
+  /** the change types kept, in severity order */
+  filters: DiffType[]
+  hideUnchanged: boolean
+  theme: Theme
+  /** the theme drawn: `theme`, with 'system' resolved */
+  appliedTheme: 'light' | 'dark'
+  /** where previous / next stopped in the open entry: `position` (1-based, 0: none yet) of `total`; undefined: no lines */
+  change: { position: number; total: number } | undefined
+  /** the open entry's responses as its lines show them (listed or a switch, the chosen one); undefined: none */
+  responses: ResponsesState | undefined
+}
+
+export interface ControllerEvents {
+  /** a document (or a comparison) was loaded: the state starts again (`start`) */
+  load: SessionInfo
+  /** the session was destroyed: nothing to show */
+  unload: Record<string, never>
+  /** an entry was opened and / or the mode switched (`previous`: before it) */
+  navigate: { entry: string | undefined; mode: Mode; previous: { entry: string | undefined; mode: Mode } }
+  filters: { types: DiffType[] }
+  layout: { layout: Layout }
+  hideUnchanged: { on: boolean }
+  /** the theme set, or the system's changed under 'system' (`system`: true) */
+  theme: { theme: Theme; applied: 'light' | 'dark'; system: boolean }
+  /** the open entry's change list (in a comparison it comes with the entry's lines) */
+  changes: { entry: string; groups: readonly ChangeGroup[] }
+  /** where previous / next stopped (or how many stops there are, once the lines are in) */
+  position: { position: number; total: number } | undefined
+  /** the open entry's lines were drawn (or closed: undefined) */
+  lines: { view: LinesView | undefined }
+  /** the responses the lines show changed (another one chosen, responses arrived) */
+  response: ResponsesState | undefined
+  /** after any of the above */
+  state: ControllerState
+}
+
+export interface Controller {
+  readonly session: Session
+  /** the load drawn (undefined before the first, after the session was destroyed) */
+  readonly info: SessionInfo | undefined
+  state(): ControllerState
+  /** open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays */
+  navigate(target: { entry?: string; mode?: Mode }): void
+  setLayout(layout: Layout): void
+  /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
+  setFilters(types: DiffType[]): void
+  setHideUnchanged(on: boolean): void
+  setTheme(theme: Theme): void
+  /** move to the next (1) or previous (-1) change of the open entry's lines; returns where it stopped */
+  nextChange(dir?: 1 | -1): { position: number; total: number } | undefined
+  /**
+   * A comparison: open an entry at one of its changes (a change of its list, `usage`: which of its usages, or a merged
+   * document pointer); its line is scrolled into view and highlighted, what hides it opens first. Needs an entry view
+   * on the controller. Resolves whether a line was shown.
+   */
+  revealChange(entry: string, change: ChangeGroup | string, o?: { usage?: number }): Promise<boolean>
+  /** show a response in the open entry's lines (a switch: its option picked); false when they have none of that status */
+  pickResponse(status: string): boolean
+  /** the open entry's lines view (an entry view on the controller draws it), undefined when none */
+  readonly lines: LinesView | undefined
+  on<E extends keyof ControllerEvents>(event: E, cb: (e: ControllerEvents[E]) => void): () => void
+  /** stop following the session; the components connected stop following it */
+  destroy(): void
+}
+
+/**
+ * @internal what shows an entry's lines for the controller: an entry view, or the main shell's stack. `current()`:
+ * false once the reader moved on.
+ */
+export interface LinesTarget {
+  readonly view: LinesView | undefined
+  openPart(entry: string, rowId: string, current: () => boolean): Promise<boolean>
+  revealLine(entry: string, key: string, part: number | undefined, current: () => boolean): Promise<boolean>
+}
+
+/** wait (a few frames, up to 3 s) until `ok()` */
+export async function until(ok: () => boolean, ms = 3000): Promise<boolean> {
+  for (const t0 = performance.now(); !ok();) {
+    if (performance.now() - t0 > ms) return false
+    await new Promise((r) => requestAnimationFrame(r))
+  }
+  return true
+}
+
+/** @internal the controller; its fields are what the components connected read */
+export class ControllerImpl implements Controller {
+  loaded: SessionInfo | undefined
+  mode: Mode
+  entry: string | undefined
+  layout: Layout
+  filters: Set<DiffType>
+  hideUnchanged: boolean
+  theme: Theme
+  /** where previous / next stopped (undefined: not stepped since the lines or the filters changed) */
+  stopped: { position: number; total: number } | undefined
+  /** the change list of `groupsFor` */
+  groups: readonly ChangeGroup[] = []
+  groupsFor: string | undefined
+  /** the lines whose responses are followed (an entry view's, once drawn) */
+  followed: LinesView | undefined
+  responses: ResponsesState | undefined
+  /** what shows the open entry's lines (an entry view connected, or a shell's own) */
+  targetOf: () => LinesTarget | undefined = () => this.targets[0]
+  readonly targets: LinesTarget[] = []
+  /** the last navigation asked for */
+  lastNav: { entry?: string; mode?: Mode } = {}
+  /** bumped by every navigation and every entry opened: work for an older one stops */
+  seq = 0
+  private first = true
+  private cycle = new Map<string, Set<string>>()
+  private listeners = new Map<string, Set<(e: any) => void>>()
+  private off: (() => void)[] = []
+  private offResponses: (() => void) | undefined
+  private media: MediaQueryList | undefined
+
+  constructor(
+    readonly session: Session,
+    private o: ControllerOptions = {},
+  ) {
+    this.mode = o.mode ?? 'after'
+    this.entry = undefined
+    this.layout = o.layout ?? 'side-by-side'
+    this.filters = new Set(o.filters ?? DIFF_TYPES)
+    this.hideUnchanged = o.hideUnchanged ?? true
+    this.theme = o.theme ?? 'system'
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+      this.media = window.matchMedia('(prefers-color-scheme: dark)')
+      this.media.addEventListener('change', this.onMedia)
+    }
+    this.off.push(
+      session.on('ready', (i) => this.load(i)),
+      session.on('destroy', () => {
+        this.loaded = undefined
+        this.follow(undefined)
+        this.emit('unload', {})
+        this.changed()
+      }),
+    )
+    // a session already loaded: drawn from the start (no event: nothing listens yet)
+    if (session.state === 'ready' && session.info) this.adopt(session.info)
+  }
+
+  // ------------------------------------------------------------------------------------------------ events
+
+  emit<E extends keyof ControllerEvents>(e: E, v: ControllerEvents[E]): void {
+    for (const cb of [...(this.listeners.get(e) ?? [])]) cb(v)
+  }
+
+  on<E extends keyof ControllerEvents>(event: E, cb: (e: ControllerEvents[E]) => void): () => void {
+    if (!this.listeners.has(event)) this.listeners.set(event, new Set())
+    this.listeners.get(event)!.add(cb)
+    return () => this.listeners.get(event)?.delete(cb)
+  }
+
+  private changed(): void {
+    if (this.listeners.get('state')?.size) this.emit('state', this.state())
+  }
+
+  // ------------------------------------------------------------------------------------------------ state
+
+  get info(): SessionInfo | undefined {
+    return this.loaded
+  }
+
+  /** the lines' view: the layout of a comparison in diff mode, else documentation */
+  get view(): ViewMode {
+    return this.mode === 'diff' && this.loaded?.summary ? this.layout : 'docs'
+  }
+
+  get appliedTheme(): 'light' | 'dark' {
+    return this.theme === 'system' ? (this.media?.matches ? 'dark' : 'light') : this.theme
+  }
+
+  get lines(): LinesView | undefined {
+    return this.targetOf()?.view
+  }
+
+  /** the change types kept, in severity order */
+  get types(): DiffType[] {
+    return DIFF_TYPES.filter((t) => this.filters.has(t))
+  }
+
+  /** where previous / next stopped, else the stops of the lines drawn (undefined: no lines) */
+  get change(): { position: number; total: number } | undefined {
+    if (this.stopped) return this.stopped
+    const v = this.lines
+    return v ? { position: 0, total: v.changeStops.length } : undefined
+  }
+
+  /** the change list of an entry, once known (else none) */
+  groupsOf(entry: string | undefined): readonly ChangeGroup[] {
+    return entry !== undefined && entry === this.groupsFor ? this.groups : []
+  }
+
+  state(): ControllerState {
+    return {
+      mode: this.mode,
+      entry: this.entry,
+      layout: this.layout,
+      view: this.view,
+      filters: this.types,
+      hideUnchanged: this.hideUnchanged,
+      theme: this.theme,
+      appliedTheme: this.appliedTheme,
+      change: this.change,
+      responses: this.responses,
+    }
+  }
+
+  /** @internal the rows opened on demand of an entry in the mode shown (kept per entry and mode while the document is loaded) */
+  opened(id: string): Set<string> {
+    const k = `${this.mode}|${id}`
+    let s = this.cycle.get(k)
+    if (!s) this.cycle.set(k, (s = new Set()))
+    return s
+  }
+
+  // ------------------------------------------------------------------------------------------------ loading
+
+  /** a load: where it starts (the `start` option, else the options at first, then what was open) */
+  private adopt(info: SessionInfo): void {
+    this.loaded = info
+    this.cycle.clear()
+    this.stopped = undefined
+    this.groups = []
+    this.groupsFor = undefined
+    const s = this.o.start
+      ? this.o.start(info)
+      : this.first
+        ? { mode: this.o.mode, entry: this.o.entry }
+        : { mode: this.mode, entry: this.entry }
+    this.first = false
+    this.mode = info.summary ? (s.mode ?? 'diff') : 'after'
+    this.entry = s.entry !== undefined && this.session.outline(this.mode)?.entries.has(s.entry) ? s.entry : undefined
+    this.seq++
+  }
+
+  private load(info: SessionInfo): void {
+    this.adopt(info)
+    this.emit('load', info)
+    this.changed()
+  }
+
+  // ------------------------------------------------------------------------------------------------ navigation
+
+  navigate(t: { entry?: string; mode?: Mode }): void {
+    const l = this.loaded
+    if (!l) return
+    const previous = { entry: this.entry, mode: this.mode }
+    if (t.mode && (t.mode === 'after' || l.summary)) this.mode = t.mode
+    if ('entry' in t) this.entry = t.entry
+    this.lastNav = t
+    this.seq++
+    this.stopped = undefined
+    this.emit('navigate', { entry: this.entry, mode: this.mode, previous })
+    this.changed()
+    this.fetchChanges()
+  }
+
+  /** no lines connected: the change list of the open entry from the session (with lines, it comes with them) */
+  private fetchChanges(): void {
+    const id = this.entry
+    const l = this.loaded
+    if (this.targetOf() || this.mode !== 'diff' || !id || !l?.summary?.entries.has(id) || this.groupsFor === id) return
+    void this.session.changes([id]).then(
+      (m) => {
+        if (this.loaded === l && this.entry === id && this.mode === 'diff' && this.groupsFor !== id) this.setGroups(id, m.get(id) ?? [])
+      },
+      () => undefined,
+    )
+  }
+
+  /** @internal the open entry's change list arrived */
+  setGroups(entry: string, groups: readonly ChangeGroup[]): void {
+    this.groups = groups
+    this.groupsFor = entry
+    this.emit('changes', { entry, groups })
+  }
+
+  /** @internal the lines of the open entry are being drawn again: no change list, no position yet */
+  opening(): number {
+    this.groups = []
+    this.groupsFor = undefined
+    this.stopped = undefined
+    return ++this.seq
+  }
+
+  /** the stops of previous / next changed (other change types kept): it starts again */
+  private restops(): void {
+    this.stopped = undefined
+    this.emit('position', this.change)
+    this.changed()
+  }
+
+  setLayout(layout: Layout): void {
+    this.layout = layout
+    this.emit('layout', { layout })
+    this.changed()
+  }
+
+  setFilters(types: DiffType[]): void {
+    this.filters = new Set(types)
+    this.stopped = undefined
+    this.emit('filters', { types: this.types })
+    this.restops()
+  }
+
+  setHideUnchanged(on: boolean): void {
+    if (on === this.hideUnchanged) return
+    this.hideUnchanged = on
+    this.emit('hideUnchanged', { on })
+    this.changed()
+  }
+
+  setTheme(theme: Theme): void {
+    this.theme = theme
+    this.emit('theme', { theme, applied: this.appliedTheme, system: false })
+    this.changed()
+  }
+
+  private onMedia = () => {
+    if (this.theme !== 'system') return
+    this.emit('theme', { theme: this.theme, applied: this.appliedTheme, system: true })
+    this.changed()
+  }
+
+  nextChange(dir: 1 | -1 = 1): { position: number; total: number } | undefined {
+    const v = this.lines
+    if (!v) return undefined
+    const r = v.nextChange(dir)
+    this.stopped = { position: r.total ? r.pos + 1 : 0, total: r.total }
+    this.emit('position', this.stopped)
+    this.changed()
+    return this.stopped
+  }
+
+  async revealChange(entry: string, change: ChangeGroup | string, o: { usage?: number } = {}): Promise<boolean> {
+    const l = this.loaded
+    if (!l?.summary || !this.session.outline('diff')?.entries.has(entry)) return false
+    let pointers = typeof change === 'string' ? [change] : [...change.pointers]
+    // the usage asked for first, the others after it (one of them may draw nothing)
+    const u = o.usage ?? 0
+    if (u > 0 && u < pointers.length) pointers = [...pointers.slice(u), ...pointers.slice(0, u)]
+    if (!pointers.length) return false
+    if (this.entry !== entry || this.mode !== 'diff') this.navigate({ entry, mode: 'diff' })
+    const seq = this.seq
+    const current = () => seq === this.seq && this.entry === entry && this.mode === 'diff' && this.loaded === l
+    const opened = this.opened(entry)
+    for (let tries = 0; tries < 8; tries++) {
+      const r = await this.session.locate(entry, pointers, { mode: 'diff', opened })
+      if (!current() || !r.key) return false
+      const t = this.targetOf()
+      if (!t) return false
+      if (r.open) {
+        // a part not laid out holds it: open it (the lines come again with it), then ask again
+        if (!(await t.openPart(entry, r.open, current))) return false
+        if (!current()) return false
+        continue
+      }
+      return t.revealLine(entry, r.key, r.part, current)
+    }
+    return false
+  }
+
+  // ------------------------------------------------------------------------------------------------ responses
+
+  /** @internal follow the responses of the lines drawn (undefined: none) */
+  follow(view: LinesView | undefined): void {
+    if (view === this.followed) return
+    this.offResponses?.()
+    this.offResponses = undefined
+    this.followed = view
+    if (view) this.offResponses = view.onResponses((r) => this.respond(r))
+    this.emit('lines', { view })
+    if (view) this.respond(view.responses())
+  }
+
+  private respond(r: ResponsesState | undefined): void {
+    this.responses = r
+    this.emit('response', r)
+    this.changed()
+  }
+
+  pickResponse(status: string): boolean {
+    const v = this.followed ?? this.lines
+    const r = v?.responses()
+    if (!v || !r) return false
+    if (r.list) return r.responses.some((x) => x.status === status)
+    return v.pickResponse(status)
+  }
+
+  destroy(): void {
+    // work in flight (a reveal, an entry opening) stops
+    this.seq++
+    for (const f of this.off) f()
+    this.off = []
+    this.offResponses?.()
+    this.offResponses = undefined
+    this.media?.removeEventListener('change', this.onMedia)
+    this.listeners.clear()
+    this.targets.length = 0
+  }
+}
+
+/**
+ * A controller of a session: the state the components connected share (`{ controller }` on `createSidebar`,
+ * `createChangesBar`, `createExamples`, `createEntryView`). It follows the session's loads; destroying it leaves the
+ * session as it is.
+ */
+export function createController(session: Session, options: ControllerOptions = {}): Controller {
+  return new ControllerImpl(session, options)
+}
+
+/** @internal the implementation behind a controller a host passes */
+export const implOf = (c: Controller): ControllerImpl => c as ControllerImpl

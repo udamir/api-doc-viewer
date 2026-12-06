@@ -16,9 +16,13 @@ export const OpenApiOperation = story({ example: 'docs-openapi', diff: false, po
 export const OpenApiSchema = story({ example: 'docs-openapi', diff: false, pointer: '#/components/schemas/Pet' })
 export const OpenApiProperty = story({ example: 'docs-openapi', diff: false, pointer: '#/components/schemas/Pet/properties/category' })
 export const OpenApiWholeDocument = story({ example: 'docs-openapi', diff: false, pointer: '#' })
-export const OpenApiWithExamplesPanel = story({ example: 'docs-openapi', diff: false, pointer: '#/paths/~1pets/post', examples: 'panel' })
-// the whole document with examples 'panel': a column in each open entry (the stack's)
-export const OpenApiWholeDocumentWithExamples = story({ example: 'docs-openapi', diff: false, pointer: '#', examples: 'panel', height: 'fill' })
+// examples 'sidebar' (the export keeps its earlier name, 'panel', so the story id and its UI baselines stay)
+export const OpenApiWithExamplesPanel: StoryObj = {
+  ...story({ example: 'docs-openapi', diff: false, pointer: '#/paths/~1pets/post', examples: 'sidebar' }),
+  name: 'Open API with examples sidebar',
+}
+// the whole document with examples 'sidebar': a column in each open entry (the stack's)
+export const OpenApiWholeDocumentWithExamples = story({ example: 'docs-openapi', diff: false, pointer: '#', examples: 'sidebar', height: 'fill' })
 export const AsyncApiMessageChanges = story({ example: 'asyncapi', diff: true, pointer: '#/components/messages/UserSignedUp' })
 export const AsyncApiPayload = story({ example: 'asyncapi', diff: false, pointer: '#/components/messages/UserSignedUp/payload' })
 export const GraphQlType = story({ example: 'docs-graphql', diff: false, pointer: '#/components/objects/Book' })

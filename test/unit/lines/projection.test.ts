@@ -12,7 +12,6 @@ const OPTION_SETS: LayoutOptions[] = [
   {},
   { annotations: false },
   { optionsList: true },
-  { examples: false },
   { cycles: true },
   { unchanged: true, chevron: 'round' },
   { chevron: 'chevron', problemSummary: false },

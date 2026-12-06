@@ -430,6 +430,8 @@ export class Scroller {
     const r = el.getBoundingClientRect()
     const v = this.viewport.getBoundingClientRect()
     if (r.top >= v.top && r.bottom <= v.bottom) return
+    // an element taller than the view already across it (a column's divider, as tall as its section) stays
+    if (r.height > v.height - 16 && r.top < v.bottom - 8 && r.bottom > v.top + 8) return
     const top = this.y + (r.top - v.top)
     this.reveal(top - 8, top + Math.min(r.height, this.view - 16) + 8)
     this.flush()

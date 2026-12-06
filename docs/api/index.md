@@ -22,7 +22,9 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |
 | `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |
 | `stackMaxWidth` | `number \| string` | the whole width | the widest a stack's content is — its title, bars, open entries and their examples columns — centred in the pane: px or a CSS length (`'960px'`, `'70rem'`, `'90%'`); the stacked pane and a document's stack in the single pane |
-| `examples` | `'style' \| 'inline' \| 'panel'` | `'style'` | layout axis: examples as the [viewer style](/guide/styling) says, in the lines, or in a column beside the entry; in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: in the lines). Documentation only: a comparison has no column, its examples are in the lines, one block per section with the before example beside the after one ([Examples in a comparison](/guide/styling#examples-in-a-comparison)) |
+| `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value, in blocks, tabs, the examples column and the stacked entries' columns: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |
+| `examples` | `'style' \| 'block' \| 'tab' \| 'sidebar'` | `'style'` | layout axis, the same in documentation and in a comparison ([Examples](/guide/examples)): `'style'` as the [viewer style](/guide/styling#viewer-style) says (unset there: `'sidebar'`); `'block'` beside or after each section; `'tab'` a Schema \| Example tab on each section; `'sidebar'` a column beside the entry — in the stacked pane a column in each open entry, sticky within it, with every example of the entry by section, the section being read marked (below 720 px: a block after each section). The column's Responses section shows one response: the one the lines show when they show one at a time (a pick in either goes to the other), else its own selector. In a comparison each changed example has Before \| After \| Diff ([The value diff](/guide/examples#the-value-diff)). `'panel'` is the deprecated earlier name of `'sidebar'`; an earlier `'inline'` is read as `'block'` |
+| `changesBar` | `boolean` | `true` | a comparison: the [changes bar](/api/components#changes-bar) above the open entry's lines — its status, a counter per change type that filters (as `setFilters`), the side-by-side / inline switch, previous / next change with the position, and the change list (closed at the start, opened by the status badge; resizable). `false`: no bar, the lines start right under the entry's title; `setChangesBar` |
 | `routing` | `'hash' \| 'none'` | `'hash'` | keep the open entry and mode in `location.hash` |
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
 | `hideSchemas` | `boolean` | `false` | list only what a client calls (operations, rpcs, root fields) plus the document and files |
@@ -34,6 +36,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | Member | Meaning |
 | --- | --- |
 | `session` | the session drawn |
+| `controller` | the viewer's [controller](/api/controller): its open entry, mode, layout, filters, previous / next and the response shown. Components connected to it (`createExamples(el, { controller: viewer.controller })`, …) work with the viewer |
 | `state(): ViewerState` | the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme (a copy; also the `state` event) |
 | `info(): ViewerInfo \| undefined` | the document shown: title, version, format, its modes with their labels, change counts per type; `undefined` before a load |
 | `setSource(input): Promise<void>` | show one document (in a shared session: every shell on it reloads) |
@@ -43,9 +46,10 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setSidebar(on)` | show or hide the outline |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
-| `setExamples('style' \| 'inline' \| 'panel')` | where examples go |
+| `setExamples(examples)` | where examples go: `'style'`, `'block'`, `'tab'` or `'sidebar'` (`state().examples`) |
 | `setLayout('side-by-side' \| 'inline')` | switch the layout of changes |
-| `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked) |
+| `setFilters(types)` | severities counted and listed; the same setting as the severities of the sidebar's filter dialog (all types: none checked); the changes bar's counters set it too |
+| `setChangesBar(on)` | the changes bar above an entry's lines in a comparison: shown, or left out of the layout (`state().changesBar`) |
 | `setHideUnchanged(on)` | unchanged fields folded (`true`) or shown |
 | `setTheme(theme)` | `'light'`, `'dark'` or `'system'` |
 | `setScroll(scroll)` | the panes' scrollbar: `'preview'`, `'standard'`, `'none'` (or an object with its width, and the preview's `zoom` and `zoomControls`), `'style'` to follow the viewer style again; the position stays (`state().scroll`: the mode drawn, also after a style change) |
@@ -94,8 +98,10 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | --- | --- | --- |
 | `mode` | `'diff' \| 'before' \| 'after'` | the changes, or the documentation of one version (`'after'` for one document) |
 | `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview |
-| `pane`, `layout`, `sidebar`, `examples` | | the layout axes and the layout of changes |
+| `pane`, `layout`, `sidebar`, `examples` | | the layout axes (`examples` as set: `'style'` included) and the layout of changes |
+| `scroll` | `'preview' \| 'standard' \| 'none'` | the panes' scrollbar as drawn (the option, else the style's, else `'preview'`) |
 | `sidebarWidth` | `number` | the sidebar's width, px |
+| `changesBar` | `boolean` | the changes bar shown above an entry's lines in a comparison |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | the change types listed, in severity order |
 | `hideUnchanged` | `boolean` | unchanged fields folded |
 | `theme` | `'light' \| 'dark' \| 'system'` | as set |
@@ -114,7 +120,7 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 
 ## Build your own bar
 
-Everything a toolbar shows comes from `info()` and `state()`, and follows the `state` event; every control is one call. The portal's [demo](/demo) has one, written this way: `docs/.vitepress/theme/demo/toolbar.ts` (title, modes, Single / Stacked, Side by side / Inline changes, the change-type chips, hide unchanged, Expand all / Collapse, the style bar, the theme) and `docs/.vitepress/theme/demo/statusbar.ts` (the stats line and the keys).
+Everything a toolbar shows comes from `info()` and `state()`, and follows the `state` event; every control is one call. The portal's [demo](/demo) has one, written this way: `docs/.vitepress/theme/demo/toolbar.ts` (the modes, Expand all / Collapse, the Style popup with hide unchanged and the style bar, the theme), with the demo's own example picker and layout (Sidebar, Stacked, Embedded with an entry picker on `session.outline()`) in `docs/.vitepress/theme/demo/demo.ts` and `docs/.vitepress/theme/demo/statusbar.ts` (the stats line and the keys).
 
 ```ts
 import { createViewer, DIFF_LABEL, DIFF_TYPES } from 'api-doc-viewer'

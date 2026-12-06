@@ -4,10 +4,34 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
-import { type ExampleItem, type ExamplePair, type ExamplePart, ExamplePartView, pairExamples, type PartsState } from '../lines/examples'
-import { setExampleOpen } from '../lines/render'
-import { onStyle, readStyle } from '../lines/style'
+import {
+  copied,
+  copyText,
+  docsView,
+  type ExFormat,
+  type ExView,
+  headFormatHtml,
+  nameOf,
+  pairView,
+  type SideTab,
+  sidebarItemHtml,
+  tabKey,
+} from '../lines/example-view'
+import {
+  type ExampleItem,
+  type ExamplePair,
+  type ExamplePart,
+  exampleTitle,
+  pairExamples,
+  placeOf,
+  responseChoices,
+  shownResponse,
+} from '../lines/examples'
+import { SegPop } from '../lines/seg-fit'
+import { type ExampleFormat, exampleShown, onStyle, readStyle, writeStyle } from '../lines/style'
+import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { Mode, Session } from '../session/session'
+import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 
 export type Theme = 'light' | 'dark' | 'system'
@@ -15,12 +39,21 @@ export type Theme = 'light' | 'dark' | 'system'
 export interface ExamplesOptions {
   /** with it, `show(entry, mode)` asks the session for the entry's examples */
   session?: Session
+  /**
+   * a controller the block works with (`createController`): it shows the open entry's examples in the mode shown, and
+   * the examples of the response the entry's lines show (the one chosen on their switch; lines that list every
+   * response: the one last chosen, else the first)
+   */
+  controller?: Controller
   /** documentation examples to show at once */
   items?: ExampleItem[]
   /** both sides of a comparison to show at once */
   diff?: { before: ExampleItem[]; after: ExampleItem[] }
   theme?: Theme
-  /** a picker over the places examples belong to (Request, 200 OK · application/json, …) when there are two or more (default true) */
+  /**
+   * every response's examples, each item titled by its response (default true); false: the examples of one response,
+   * the one `setResponse` names, else the first (a block that follows lines: theirs)
+   */
   picker?: boolean
   /** the heading (default "Examples") */
   title?: string
@@ -29,20 +62,29 @@ export interface ExamplesOptions {
    * selection) emits `go` (the examples column beside a stack)
    */
   go?: boolean
-  /** the text of an example's place label (default: the place as it is, `Request body · application/json · required`) */
+  /**
+   * the text of an example's title (default: its place's title, `Request`, `200 OK`, with the media type when its body
+   * has several: `200 OK · application/xml`)
+   */
   placeLabel?: (where: string) => string
   /**
-   * values start pretty-printed (true) or on one line (false); each has its own Show pretty / Collapse. Default: the
-   * page-wide viewer style's `examplesExpanded` (false), followed when it changes
+   * a comparison's value diffs (the Diff of each changed example): a differ, or false (none: Diff shows the after
+   * value). Default: the session's (in its worker), else compared on the page
    */
-  expanded?: boolean
+  valueDiff?: ValueDiffer | false
+  /** a comparison: unchanged rows of a Diff shown in full (no folds) */
+  showUnchanged?: boolean
+  /**
+   * how a JSON value shows: 'json' or 'yaml' always (no toggle), 'json-yaml' / 'yaml-json' a JSON | YAML toggle that
+   * starts on JSON / on YAML. Default: the page-wide viewer style's `exampleFormat`, else 'json-yaml'. The reader's
+   * pick on a toggle is kept page-wide (the style's `exampleFormatPick`) and wins over the starting value.
+   */
+  exampleFormat?: ExampleFormat
 }
 
 export interface ExamplesEvents {
-  /** a value was copied */
-  copy: { item: ExampleItem; part: ExamplePart }
-  /** the picker changed (undefined: all places) */
-  pick: { where: string | undefined }
+  /** a value was copied: the example (its side's item), its first part, and which side (a comparison's Before or a removed example: 'before') */
+  copy: { item: ExampleItem; part: ExamplePart; side: 'before' | 'after' }
   /** an example was clicked (option `go`): its place, and which example of that place it is */
   go: { item: ExampleItem; where: string; index: number }
 }
@@ -53,60 +95,61 @@ export interface ExamplesBlock {
   show(entry: string | undefined, mode?: Mode): Promise<void>
   setItems(items: ExampleItem[] | { before: ExampleItem[]; after: ExampleItem[] }): void
   setTheme(theme: Theme): void
+  /**
+   * the response whose examples show while the block shows one response (`picker` false: its status, `200`, `4XX`;
+   * a host's lines' chosen response); one without examples is named with none shown; undefined: the first that has
+   * examples
+   */
+  setResponse(status: string | undefined): void
+  /** every response's examples (true), or one response's (false: the one `setResponse` names); default: the `picker` option */
+  setPicker(on: boolean): void
+  /** the response shown (its status) while one response shows, undefined when no response has examples */
+  readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
   mark(where: string | undefined): HTMLElement | undefined
   on<E extends keyof ExamplesEvents>(event: E, cb: (e: ExamplesEvents[E]) => void): () => void
   destroy(): void
 }
 
-type Row = { pair?: ExamplePair; item: ExampleItem }
-
-const STATUS_WORD: Record<ExamplePair['status'], string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
-
-function partsHtml(parts: ExamplePart[], i: number, side: string, row: string, st: PartsState): string {
-  // both sides of a changed example share one state per part: Show pretty opens the before and the after value together
-  return parts
-    .map((p, k) => ExamplePartView(p, `${row}|${k}`, ` data-i="${i}" data-p="${k}" data-side="${side}"`, st, side === 'before' ? 'b' : 'a'))
-    .join('')
-}
-
-/** a row's key for its Show pretty state: its place, title and which of that place and title it is (kept across setItems) */
-function rowKeys(rows: readonly Row[]): string[] {
-  const n = new Map<string, number>()
-  return rows.map((r) => {
-    const base = `${r.item.where}|${r.item.title ?? ''}`
-    const k = n.get(base) ?? 0
-    n.set(base, k + 1)
-    return `${base}|${k}`
-  })
-}
+type Row = { pair?: ExamplePair; item: ExampleItem; view: ExView }
 
 let blockUid = 0
-
-function headHtml(x: ExampleItem, go = false, i = 0, label?: (where: string) => string): string {
-  const w = esc((x.where && label ? label(x.where) : x.where) || 'Example')
-  return `${go ? `<button type="button" class="lb-ex-w lb-ex-go" data-act="go-ex" data-i="${i}" title="Show in the lines">${w}</button>` : `<div class="lb-ex-w">${w}</div>`}${x.title || x.generated ? `<div class="lb-ex-t">${x.title ? esc(x.title) : ''}${x.generated ? '<span class="lb-ex-g">generated</span>' : ''}</div>` : ''}${x.description ? `<p class="lb-ex-d">${esc(x.description)}</p>` : ''}`
-}
 
 class ExamplesPart implements ExamplesBlock {
   readonly root: HTMLElement
   private rows: Row[] = []
-  private where: string | undefined
+  /** the response asked for (a host's, or the reader's pick) */
+  private wanted: string | undefined
   private seq = 0
   private listeners = new Map<string, Set<(e: any) => void>>()
   private standalone: HTMLElement | undefined
   private diff = false
   private empty = 'No examples.'
   private marked: string | undefined
-  /** the reader's Show pretty / Collapse per value (see exampleOpen) */
-  private more = new Set<string>()
   private readonly uid = 'lbx' + (++blockUid).toString(36)
-  private offStyle: (() => void) | undefined
+  /** the reader's tab per example (Before | After | Diff), the folds opened in a Diff */
+  private sideTabs = new Map<string, SideTab>()
+  private open = new Set<string>()
+  private picker: boolean
+  private cache: ValueDiffCache
+  /** the named example picked per place (its where: the row's view id) */
+  private picked = new Map<string, string>()
+  private pop = new SegPop({ theme: () => this.root, pick: (o) => this.pick(o) })
+  private offStyle: () => void
 
   constructor(
     host: HTMLElement,
     private o: ExamplesOptions = {},
   ) {
+    this.picker = o.picker !== false
+    const ctl0 = o.controller ? implOf(o.controller) : undefined
+    const session = o.session ?? ctl0?.session
+    this.cache = new ValueDiffCache(
+      o.valueDiff === false
+        ? async (pairs) => pairs.map(() => ({ kind: 'same' as const, formatting: false }))
+        : (o.valueDiff ?? (session ? (pairs) => session.valueDiffs(pairs) : pageDiffer)),
+      () => this.render(),
+    )
     this.root = document.createElement('aside')
     this.root.className = 'lb-ex av-examples'
     this.root.setAttribute('aria-label', 'Examples')
@@ -116,20 +159,43 @@ class ExamplesPart implements ExamplesBlock {
     }
     host.appendChild(this.root)
     this.root.addEventListener('click', this.onClick)
-    // the page-wide style says whether values start pretty (unless the option does)
-    if (o.expanded === undefined && typeof window !== 'undefined') {
-      let was = readStyle().examplesExpanded
-      this.offStyle = onStyle(() => {
-        const now = readStyle().examplesExpanded
-        if (now === was) return
-        was = now
-        this.render()
-      })
-    }
-    this.setTheme(o.theme ?? 'system')
+    this.root.addEventListener('keydown', this.onKey)
+    // the page-wide style (JSON | YAML) changed: drawn again
+    const key = () => `${this.shown.format}|${this.shown.toggle}`
+    let fmt = key()
+    this.offStyle = onStyle(() => {
+      if (key() === fmt) return
+      fmt = key()
+      this.render()
+    })
+    const ctl = o.controller ? implOf(o.controller) : undefined
+    if (ctl && !o.session) this.o = { ...o, session: ctl.session }
+    // the controller's lines say which response shows
+    if (ctl) this.picker = false
+    this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
     if (o.diff) this.setItems(o.diff)
     else this.setItems(o.items ?? [])
+    if (ctl) {
+      // connected: the open entry's examples, the response the lines show
+      const link = (this.link = new ExamplesLink(this, ctl))
+      const show = () => link.show()
+      this.offCtl.push(
+        ctl.on('load', () => {
+          link.reset()
+          show()
+        }),
+        ctl.on('unload', show),
+        ctl.on('navigate', show),
+        ctl.on('theme', (t) => {
+          if (o.theme === undefined) this.setTheme(t.applied)
+        }),
+      )
+      if (ctl.loaded) show()
+    }
   }
+
+  private link: ExamplesLink | undefined
+  private offCtl: (() => void)[] = []
 
   private emit<E extends keyof ExamplesEvents>(e: E, v: ExamplesEvents[E]) {
     for (const cb of [...(this.listeners.get(e) ?? [])]) cb(v)
@@ -168,86 +234,192 @@ class ExamplesPart implements ExamplesBlock {
   setItems(items: ExampleItem[] | { before: ExampleItem[]; after: ExampleItem[] }): void {
     if (Array.isArray(items)) {
       this.diff = false
-      this.rows = items.map((item) => ({ item }))
+      this.rows = items.map((item, i) => ({ item, view: docsView(item, `e${i}`) }))
     } else {
       this.diff = true
-      this.rows = pairExamples(items.before, items.after).map((pair) => ({ pair, item: (pair.after ?? pair.before)! }))
+      this.rows = pairExamples(items.before, items.after).map((pair, i) => ({
+        pair,
+        item: (pair.after ?? pair.before)!,
+        view: pairView(pair, `e${i}`),
+      }))
     }
-    if (this.where !== undefined && !this.rows.some((r) => r.item.where === this.where)) this.where = undefined
+    this.sideTabs.clear()
+    this.open.clear()
+    this.picked.clear()
     this.render()
   }
 
+  /** how a JSON value shows: the option, else the page-wide style */
+  private get format(): ExFormat {
+    return this.shown.format
+  }
+
+  /** the format shown and whether the toggle shows: the option, else the style's mode; the reader's pick */
+  private get shown(): { format: ExFormat; toggle: boolean } {
+    const s = readStyle()
+    return exampleShown(this.o.exampleFormat ?? s.exampleFormat, s.exampleFormatPick)
+  }
+
+  /** the example a place shows: the reader's pick, else (a comparison) the first that changed, else the first */
+  private current(rows: readonly Row[], where: string): Row {
+    const id = this.picked.get(where)
+    return rows.find((r) => r.view.id === id) ?? (this.diff ? rows.find((r) => r.view.status !== 'unchanged') : undefined) ?? rows[0]!
+  }
+
+  get response(): string | undefined {
+    return shownResponse(responseChoices(this.rows.map((r) => r.item)), this.wanted)
+  }
+
+  setResponse(status: string | undefined): void {
+    if (status === this.wanted) return
+    this.wanted = status
+    this.render()
+  }
+
+  setPicker(on: boolean): void {
+    if (on === this.picker) return
+    this.picker = on
+    this.render()
+  }
+
+  private readonly diffOf = (p: { before?: string; after?: string; media?: [string | undefined, string | undefined] }) =>
+    !this.diff || p.before === undefined || p.after === undefined || p.before === p.after
+      ? undefined
+      : this.cache.get({ before: p.before, after: p.after, ...(p.media && (p.media[0] || p.media[1]) ? { media: p.media } : {}) })
+
   private render() {
-    const title = `<div class="lb-ex-h">${esc(this.o.title ?? 'Examples')}</div>`
+    const title = (fmt = '') => `<div class="lb-ex-h lb-xs-hd"><span>${esc(this.o.title ?? 'Examples')}</span>${fmt}</div>`
+    this.pop.close()
     if (!this.rows.length) {
-      this.root.innerHTML = `${title}<p class="lb-ex-none">${esc(this.empty)}</p>`
+      this.root.innerHTML = `<div class="lb-xs">${title()}<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p></div>`
       return
     }
-    const places = [...new Set(this.rows.map((r) => r.item.where))]
-    const picker =
-      this.o.picker !== false && places.length > 1
-        ? `<div class="lb-ex-pick" role="tablist">${[undefined, ...places]
-            .map(
-              (w) =>
-                `<button type="button" role="tab" class="${w === this.where ? 'av-on' : ''}" aria-selected="${w === this.where}"${w === undefined ? '' : ` data-where="${esc(w)}"`}>${esc(w === undefined ? 'All' : w || 'Example')}</button>`,
-            )
-            .join('')}</div>`
-        : ''
-    const ps: PartsState = {
-      more: this.more,
-      expanded: this.o.expanded ?? readStyle().examplesExpanded,
-      uid: this.uid,
-      act: 'pretty-ex',
+    // one response (the lines' or the host's), or every response's (picker)
+    const shown = this.picker ? undefined : shownResponse(responseChoices(this.rows.map((r) => r.item)), this.wanted)
+    const lb = this.o.placeLabel
+    // JSON | YAML once, on the heading: not on each item
+    const d = {
+      docs: !this.diff,
+      showUnchanged: !!this.o.showUnchanged,
+      open: this.open,
+      diffOf: this.diffOf,
+      ...this.shown,
+      toggle: false,
     }
-    const keys = rowKeys(this.rows)
-    const body = this.rows
-      .map((r, i) => {
-        if (this.where !== undefined && r.item.where !== this.where) return ''
-        const go = !!this.o.go
-        const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
-        const at = go ? ` data-i="${i}"` : ''
-        const lb = this.o.placeLabel
-        if (!r.pair)
-          return `<section class="lb-ex-i${on}"${at}>${headHtml(r.item, go, i, lb)}${partsHtml(r.item.parts, i, 'after', keys[i]!, ps)}</section>`
-        const p = r.pair
-        const st = STATUS_WORD[p.status] ? `<span class="lb-ex-st lb-ex-st-${p.status}">${STATUS_WORD[p.status]}</span>` : ''
-        const head = headHtml(r.item, go, i, lb).replace(go ? '</button>' : '</div>', `${go ? '</button>' : ''}${st}${go ? '' : '</div>'}`)
-        const content =
-          p.status === 'changed'
-            ? `<div class="lb-ex-sides"><div class="lb-ex-side" data-side="before"><span class="lb-ex-sl">before</span>${partsHtml(p.before!.parts, i, 'before', keys[i]!, ps)}</div><div class="lb-ex-side" data-side="after"><span class="lb-ex-sl">after</span>${partsHtml(p.after!.parts, i, 'after', keys[i]!, ps)}</div></div>`
-            : partsHtml(r.item.parts, i, p.after ? 'after' : 'before', keys[i]!, ps)
-        return `<section class="lb-ex-i lb-ex-${p.status}${on}"${at}>${head}${content}</section>`
+    const views: ExView[] = []
+    const none =
+      !this.picker && this.wanted !== undefined && this.wanted !== shown
+        ? `<p class="lb-ex-none lb-xs-none">${esc(this.wanted)}: no examples.</p>`
+        : ''
+    let items = ''
+    // one item per place: several named examples share it, the one picked shown, a dropdown under its title
+    const places = new Map<string, Row[]>()
+    for (const r of this.rows) {
+      const k = `${r.item.where}\u0000${r.item.media ?? ''}`
+      const list = places.get(k)
+      if (list) list.push(r)
+      else places.set(k, [r])
+    }
+    for (const [where, rows] of places) {
+      const place = placeOf(rows[0]!.item)
+      if (!this.picker && place.kind === 'response' && place.status !== shown) continue
+      const r = this.current(rows, where)
+      const i = this.rows.indexOf(r)
+      views.push(r.view)
+      const name = rows.length > 1 ? undefined : nameOf(r.view, !this.diff)
+      const t = (lb && r.item.where ? lb(r.item.where) : exampleTitle(r.item)) + (name ? ` · ${name}` : '')
+      const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
+      items += sidebarItemHtml(r.view, t, this.sideTabs.get(r.view.id), d, this.uid, {
+        cls: ` lb-ex-i${r.pair ? ` lb-ex-${r.pair.status}` : ''}${on}`,
+        attrs: ` data-i="${i}"`,
+        go: !!this.o.go,
+        ...(rows.length > 1 ? { picker: { xs: rows.map((x) => x.view), where } } : {}),
       })
-      .join('')
+    }
     this.root.classList.toggle('lb-ex-diff', this.diff)
-    this.root.innerHTML = `${title}${picker}${body}`
+    this.root.innerHTML = `<div class="lb-xs">${title(headFormatHtml(views, this.shown.format, this.shown.toggle))}${none}${items}</div>`
+  }
+
+  /** a named example picked in its dropdown's list: shown, the focus back on the dropdown */
+  private pick(el: HTMLElement) {
+    if (el.dataset.act !== 'ex-pick') return
+    const key = el.dataset.key ?? ''
+    this.picked.set(key, el.dataset.ex ?? '')
+    this.render()
+    // (a place's key holds a NUL: matched by its value, not by a selector)
+    ;[...this.root.querySelectorAll<HTMLElement>('.lb-xpick')]
+      .find((x) => x.dataset.key === key)
+      ?.querySelector<HTMLElement>(':scope > [data-act="pop"]')
+      ?.focus({ preventScroll: true })
+  }
+
+  /** JSON | YAML: this block's option follows the reader (it comes first), every component on the page through the style */
+  private setFormat(f: ExFormat, from: HTMLElement) {
+    if (f === this.format) return
+    const focused = document.activeElement === from
+    writeStyle({ exampleFormatPick: f })
+    this.render()
+    if (focused)
+      this.root
+        .querySelector<HTMLElement>(`[data-act="ex-fmt"][data-ex="${CSS.escape(from.dataset.ex ?? '')}"][data-fmt="${f}"]`)
+        ?.focus({ preventScroll: true })
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    const t = e.target as HTMLElement
+    // the named examples' dropdown: Enter, Space or ↓ open its list, Escape closes it
+    if (t.dataset?.act === 'pop' && t.closest('.lb-xpick')) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+        e.preventDefault()
+        this.pop.toggle(t)
+      } else if (e.key === 'Escape') this.pop.close(true)
+      return
+    }
+    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
+    if (!radio && (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xseg'))) return
+    const to = tabKey(e, t)
+    if (!to) return
+    e.preventDefault()
+    e.stopPropagation()
+    to.focus({ preventScroll: true })
+    to.click()
   }
 
   private onClick = (ev: MouseEvent) => {
     const t = ev.target as HTMLElement
-    const pick = t.closest<HTMLElement>('.lb-ex-pick button')
-    if (pick) {
-      this.where = pick.dataset.where
-      this.render()
-      this.emit('pick', { where: this.where })
+    const seg = t.closest<HTMLElement>('[data-act="ex-pick"], [data-act="pop"], [data-act="ex-fmt"]')
+    if (seg && this.root.contains(seg)) {
+      if (seg.dataset.act === 'pop') this.pop.toggle(seg)
+      else if (seg.dataset.act === 'ex-fmt') this.setFormat(seg.dataset.fmt === 'yaml' ? 'yaml' : 'json', seg)
+      else this.pick(seg)
       return
     }
-    const tg = t.closest<HTMLElement>('[data-act="pretty-ex"]')
-    if (tg && this.root.contains(tg)) {
-      // Show pretty / Collapse: the reader's choice for this value, kept across draws and new items
-      const focused = document.activeElement === tg
-      const controls = tg.getAttribute('aria-controls') ?? ''
-      setExampleOpen(this.more, tg.dataset.key ?? '', tg.getAttribute('aria-expanded') !== 'true')
+    const side = t.closest<HTMLElement>('[data-act="ex-side"], [data-act="ex-fold"]')
+    if (side && this.root.contains(side)) {
+      if (side.dataset.act === 'ex-fold') {
+        const k = side.dataset.key ?? ''
+        if (this.open.has(k)) this.open.delete(k)
+        else this.open.add(k)
+        this.render()
+        return
+      }
+      const tab = (side.dataset.tab as SideTab) ?? 'diff'
+      this.sideTabs.set(side.dataset.ex ?? '', tab)
+      const focused = document.activeElement === side
       this.render()
-      if (focused) this.root.querySelector<HTMLElement>(`[data-act="pretty-ex"][aria-controls="${CSS.escape(controls)}"]`)?.focus()
+      if (focused)
+        this.root
+          .querySelector<HTMLElement>(`[data-act="ex-side"][data-ex="${CSS.escape(side.dataset.ex ?? '')}"][data-tab="${tab}"]`)
+          ?.focus()
       return
     }
-    const cp = t.closest<HTMLElement>('[data-act="copy-ex"]')
+    const cp = t.closest<HTMLElement>('[data-act="ex-copy"]')
     if (!cp) {
       // an example leads to its line: its place label, or the example itself when no text is being selected
       const sec = this.o.go ? t.closest<HTMLElement>('.lb-ex-i[data-i]') : null
       const sel = typeof getSelection === 'function' ? getSelection() : null
-      if (!sec || (!t.closest('[data-act="go-ex"]') && sel && !sel.isCollapsed)) return
+      // a control inside the example (its tabs, a fold) is not a way to its line
+      if (!sec || (!t.closest('[data-act="go-ex"]') && ((sel && !sel.isCollapsed) || t.closest('button:not([data-act="go-ex"])')))) return
       const i = Number(sec.dataset.i)
       const r = this.rows[i]
       if (!r) return
@@ -257,20 +429,16 @@ class ExamplesPart implements ExamplesBlock {
       this.emit('go', { item: r.item, where, index })
       return
     }
-    const r = this.rows[Number(cp.dataset.i)]
+    const r = this.rows.find((x) => x.view.id === cp.dataset.ex)
     if (!r) return
-    const item = (cp.dataset.side === 'before' ? r.pair?.before : (r.pair?.after ?? r.item)) ?? r.item
-    const part = item.parts[Number(cp.dataset.p)]
+    const sideOf: 'before' | 'after' = cp.dataset.side === 'before' ? 'before' : 'after'
+    const item = (sideOf === 'before' ? r.pair?.before : (r.pair?.after ?? r.item)) ?? r.item
+    const part = item.parts[0]
     if (!part) return
-    this.emit('copy', { item, part })
+    this.emit('copy', { item, part, side: sideOf })
     try {
-      void navigator.clipboard?.writeText(part.pretty ?? part.value).then(
-        () => {
-          cp.textContent = 'Copied'
-          setTimeout(() => {
-            cp.textContent = 'Copy'
-          }, 1200)
-        },
+      void navigator.clipboard?.writeText(copyText(r.view, sideOf, this.format)).then(
+        () => copied(cp),
         () => undefined,
       )
     } catch {
@@ -300,8 +468,14 @@ class ExamplesPart implements ExamplesBlock {
 
   destroy(): void {
     this.seq++
-    this.offStyle?.()
+    this.offStyle()
+    this.pop.destroy()
+    for (const f of this.offCtl) f()
+    this.offCtl = []
+    this.link?.destroy()
     this.root.removeEventListener('click', this.onClick)
+    this.root.removeEventListener('keydown', this.onKey)
+    this.cache.destroy()
     this.root.remove()
     this.listeners.clear()
     if (this.standalone) {
@@ -311,7 +485,52 @@ class ExamplesPart implements ExamplesBlock {
   }
 }
 
-/** an examples block: an entry's examples from a session, or examples given as data */
+/**
+ * @internal an examples block and a controller: the block shows the open entry's examples (`show`, deduplicated) and
+ * the examples of one response: the one the controller's lines show on their switch (lines that list every response:
+ * the one last chosen there, else the first)
+ */
+export class ExamplesLink {
+  private shown: { entry?: string; mode?: Mode } = {}
+  private offs: (() => void)[]
+
+  constructor(
+    readonly block: ExamplesBlock,
+    private ctl: ControllerImpl,
+  ) {
+    const apply = (r: ControllerImpl['responses']) => {
+      if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
+    }
+    block.setPicker(false)
+    this.offs = [ctl.on('response', apply)]
+    if (ctl.followed) apply(ctl.responses)
+  }
+
+  /** show the open entry's examples (again when the document was reloaded: `force`); `entry`: another one */
+  show(force = false, entry: string | undefined = this.ctl.loaded ? this.ctl.entry : undefined): void {
+    const mode = this.ctl.mode
+    if (!force && this.shown.entry === entry && this.shown.mode === mode) return
+    // another entry: its first response, until the lines say which one they show
+    if (entry !== this.shown.entry) this.block.setResponse(undefined)
+    this.shown = { entry, mode }
+    void this.block.show(entry, mode)
+  }
+
+  /** a new document: the next show asks again */
+  reset(): void {
+    this.shown = {}
+  }
+
+  destroy(): void {
+    for (const f of this.offs) f()
+    this.offs = []
+  }
+}
+
+/**
+ * An examples block: an entry's examples from a session, or examples given as data. With a controller it shows the
+ * controller's open entry and follows the response its lines show.
+ */
 export function createExamples(host: HTMLElement, options: ExamplesOptions = {}): ExamplesBlock {
   return new ExamplesPart(host, options)
 }

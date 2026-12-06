@@ -78,6 +78,7 @@ export function insertAfterWords(tokens: ViewToken[], ...tok: ViewToken[]): View
       t.kind === 'deprecatedName' ||
       t.kind === 'type' ||
       t.kind === 'label' ||
+      t.kind === 'detailLabel' ||
       t.kind === 'note' ||
       t.kind === 'star' ||
       t.kind === 'argument'

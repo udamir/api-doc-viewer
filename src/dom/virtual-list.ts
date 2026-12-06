@@ -17,6 +17,8 @@ export interface VirtualListOptions {
   onWindow?: (first: number, last: number) => void
   overscanPx?: number
   className?: string
+  /** the scrollbar shows only while the pointer is over the list (a sidebar) */
+  barOnHover?: boolean
   /** aria-label of the list's viewport */
   label?: string
   /** the scrollbar (default: a thin 'standard' bar without ticks) */
@@ -44,7 +46,12 @@ export class VirtualList {
     this.sc = new Scroller(
       o.host,
       { height: () => o.heights().total, draw: (top, view) => this.draw(top, view) },
-      { scroll: o.scroll ?? { mode: 'standard', markers: false }, label: o.label, className: 'lb-sc-list', keys: o.keys },
+      {
+        scroll: o.scroll ?? { mode: 'standard', markers: false },
+        label: o.label,
+        className: o.barOnHover ? 'lb-sc-list lb-sc-hover' : 'lb-sc-list',
+        keys: o.keys,
+      },
     )
     this.stack = this.sc.layer
     this.stack.classList.add('av-stack')

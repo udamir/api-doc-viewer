@@ -18,7 +18,7 @@
    */
   const THROUGH = '.sb-canvas, .sb-comp'
   /** style properties that depend on measured or estimated heights and on scroll positions (spacers, virtual lists) */
-  const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width'])
+  const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width', '--lb-flash-delay'])
   /** the one line per element: a line row of a pane, a section bar, a column header, a row of the overview's table */
   const ROW = '.lb-pane > *, .av-stk-h, .av-o-entry, .av-o-group, .av-ovt-row'
   const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected']
@@ -123,7 +123,8 @@
    * differ between machines and as lines get measured), so they are left out; the minimap is written as what it is.
    */
   const VOLATILE_ATTR = new Set(['data-top', 'data-end', 'aria-valuenow', 'aria-valuemax', 'aria-controls'])
-  const VOLATILE_CLASS = new Set(['lb-mm-none', 'lb-mm-drag', 'lb-win-mid', 'lb-win-more'])
+  // lb-flash: a revealed line's highlight for a moment (whether a snapshot sees it is a matter of timing)
+  const VOLATILE_CLASS = new Set(['lb-mm-none', 'lb-mm-drag', 'lb-win-mid', 'lb-win-more', 'lb-flash'])
   /**
    * The scrollbar is written as what it is, on one line: its mode ('standard', 'preview') and role. Its inside (a canvas of
    * ticks, a thumb or box, the preview's chunk canvases attached as the miniature scrolls) is drawn after the frames and
@@ -287,5 +288,77 @@
     return [...rows.values()]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames }
+  /**
+   * The stacked bars as placed: each one must start at or below the end of the one before it (a bar placed at a height
+   * that was never measured, one with a group heading, overlaps the next). Positions differ between machines: only the
+   * verdict and the overlapping bars are written.
+   */
+  function overlaps() {
+    const ws = [...document.querySelectorAll('.av-stk-w')].sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i))
+    const bad = []
+    for (let i = 1; i < ws.length; i++) {
+      const a = ws[i - 1].getBoundingClientRect()
+      const b = ws[i].getBoundingClientRect()
+      const name = (w) => w.querySelector('.av-stk-h')?.textContent.trim().slice(0, 60)
+      if (b.top < a.bottom - 0.5) bad.push(`! bar ${q(name(ws[i]))} overlaps ${q(name(ws[i - 1]))}`)
+      else if (b.top > a.bottom + 0.5) bad.push(`! gap above bar ${q(name(ws[i]))}`)
+    }
+    return [`-- stacked bars: ${ws.length}, ${bad.length ? bad.length + ' misplaced' : 'each where the one before it ends'}`, ...bad]
+  }
+
+  /**
+   * Each stacked entry's examples column: at the top of its entry (fixed: the embed's) or further down (sticky: it
+   * follows the view). Positions differ between machines: only where it is, in words.
+   */
+  function exColumns() {
+    const out = []
+    for (const c of document.querySelectorAll('.av-stk-ex')) {
+      const body = c.closest('.av-stk-b')
+      if (!body) continue
+      // the entry's top: its body's, less the lines not drawn above the view (the body is placed that far down)
+      const view = c.closest('.av-stk')?.__stack?.views?.get(c.dataset.id)
+      const d = c.getBoundingClientRect().top - body.getBoundingClientRect().top + (view?.skipped ?? 0)
+      out.push(
+        `-- examples column of ${q(c.dataset.id ?? '')}: ${Math.abs(d - 8) <= 2 ? 'at the top of its entry' : d > 10 ? 'below the top of its entry (follows the view)' : 'above its entry'}`,
+      )
+    }
+    return out.length ? out : ['-- no examples column']
+  }
+
+  /**
+   * The examples panels and columns in words: their sections, the response selector (selected marked *) and the titles
+   * shown; then the responses switch of each lines pane. What a pick in one changes in the other, in a few lines (the
+   * DOM snapshot keeps a panel's content past its budget as hashes).
+   */
+  function exState() {
+    const out = []
+    for (const p of document.querySelectorAll('.lb-ex')) {
+      const col = p.closest('.av-stk-ex')
+      const where = col
+        ? `column ${q(col.dataset.id ?? '')}`
+        : p.closest('.av-expane')
+          ? 'column'
+          : p.closest('.lb-exs')
+            ? 'panel'
+            : 'block'
+      const secs = [...p.querySelectorAll('.lb-ex-sn')].map((x) => x.textContent).join(', ')
+      const sel = [...p.querySelectorAll('[data-act="ex-resp"]')].map(
+        (b) => b.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : ''),
+      )
+      const shown = [...p.querySelectorAll('.lb-ex-i .lb-ex-w')].map((x) => x.textContent.trim())
+      out.push(
+        `-- examples ${where}: sections ${secs || 'none'}; responses ${sel.join(' ') || '(no selector)'}; shown ${shown.join(' | ') || 'none'}`,
+      )
+    }
+    for (const pane of document.querySelectorAll('.lb-pane')) {
+      const picks = [...pane.querySelectorAll('[data-act="pick"][data-key^="rs:"]')]
+      if (picks.length)
+        out.push(
+          `-- lines' responses: ${picks.map((b) => b.querySelector('.lb-label')?.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' ')}`,
+        )
+    }
+    return out.length ? out : ['-- no examples']
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, exColumns, exState }
 })()

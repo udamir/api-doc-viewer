@@ -2,7 +2,7 @@
  * The navigation sidebar: a document's outline as a folder tree. On top a search field and, beside it, in a comparison a
  * filter button that opens the change filters and a "⋯" button that opens the view options menu (the grouping: Tags,
  * Paths or Flat; AsyncAPI Kinds, Channels or Flat; the other formats their own grouping or Flat); then the tree as a virtual list on the component's own scroller: its first row
- * the overview (the version label of the mode, `before → after` in a comparison, and the document's own change), then
+ * the overview (in a comparison with the document's own change), then
  * the folders and entries. Fed by a session; mountable on its own (`createSidebar`) or as the main shell's outline (same DOM:
  * `aside.av-outline`).
  */
@@ -10,7 +10,8 @@ import { ClickGuard } from '../lines/click-guard'
 import { HeightIndex } from '../core/heights'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import type { DiffType, EntryRef, Outline } from '../core/types'
-import { type Mode, type Session, versionLabel } from '../session/session'
+import { type Mode, type Session } from '../session/session'
+import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import {
   buildTree,
@@ -36,7 +37,13 @@ export type Theme = 'light' | 'dark' | 'system'
 export type { SidebarFilter, SidebarStatus }
 
 export interface SidebarOptions {
-  session: Session
+  /** the session listed (not needed with a controller: its session) */
+  session?: Session
+  /**
+   * a controller the sidebar works with (`createController`): its mode is the controller's, its selection the open
+   * entry, a pick opens it, and its severity filter is the controller's change-type filters (none checked: every type)
+   */
+  controller?: Controller
   /** the document listed (default: the session's default mode, again on every reload) */
   mode?: Mode
   /**
@@ -175,7 +182,10 @@ export class SidebarPart implements Sidebar {
   private uid = `av-sb-${++uid}`
 
   constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
-    this.session = o.session
+    const ctl = o.controller ? implOf(o.controller) : undefined
+    const session = o.session ?? ctl?.session
+    if (!session) throw new Error('createSidebar: a session or a controller is needed')
+    this.session = session
     this.mode = o.mode
     this.fixedMode = !!o.mode
     this.hideSchemas = !!o.hideSchemas
@@ -212,6 +222,7 @@ export class SidebarPart implements Sidebar {
     this.list = new VirtualList({
       host: scroller,
       label: 'Entries',
+      barOnHover: true,
       keys: false,
       heights: () => this.heights,
       count: () => this.rows.length,
@@ -222,7 +233,27 @@ export class SidebarPart implements Sidebar {
     this.vp = this.list.sc.viewport
     this.vp.setAttribute('role', 'tree')
     this.wire()
-    if (!managed) {
+    if (!managed && ctl) {
+      // connected: the controller's state, the reader's picks and filters go to it
+      const sync = () => {
+        syncSidebar(this, ctl)
+        this.refresh()
+      }
+      this.off.push(
+        wireSidebar(this, ctl),
+        ctl.on('load', () => {
+          this.reset()
+          this.group = o.grouping ?? ''
+          sync()
+        }),
+        ctl.on('navigate', sync),
+        ctl.on('filters', sync),
+        ctl.on('unload', () => this.refresh()),
+        this.session.on('loading', () => this.refresh()),
+      )
+      if (ctl.loaded) syncSidebar(this, ctl)
+      this.refresh()
+    } else if (!managed) {
       this.off.push(
         this.session.on('ready', () => {
           if (!this.fixedMode) this.mode = undefined
@@ -783,22 +814,20 @@ export class SidebarPart implements Sidebar {
   }
 
   /**
-   * The overview row: its icon, "Overview", the version label of the mode (`before → after`, a side's label) and in a
-   * comparison the document's own change mark; the document's title in its tooltip
+   * The overview row: its icon, "Overview" and in a comparison the document's own change mark; the document's title in
+   * its tooltip (no version: the sidebar shows none)
    */
   private renderOverviewRow(el: HTMLElement, cur: boolean): void {
     const tree = this.tree
     const o = this.outline()
     const sel = this.overviewSelected()
-    // the version label as the host gave it (the document's own version is not a label)
-    const version = versionLabel(this.session.info, this.currentMode)
     const mark = this.diffUi() && tree?.overview ? markHtml(tree.overview, this.flt.severities) : ''
     el.className = `av-o-ovw${sel ? ' av-o-sel' : ''}${cur ? ' av-sb-cur' : ''}`
     el.removeAttribute('aria-expanded')
     el.setAttribute('aria-selected', String(sel))
     el.style.paddingLeft = '10px'
-    el.title = `${o?.title ?? ''}${version ? ` ${version}` : ''} (overview)`.trim()
-    el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
+    el.title = `${o?.title ?? ''} (overview)`.trim()
+    el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${mark}`
   }
 
   /** a new document: the grouping is chosen again, folders start as the mode says */
@@ -933,7 +962,43 @@ function toggled<T>(list: readonly T[], v: T, on: boolean, order: readonly T[]):
   return order.filter((x) => s.has(x))
 }
 
-/** a sidebar on its own, fed by a session: it follows the session's loads, and says what the reader picks */
+/** the change types of a severity filter: the ones checked, every type when none is */
+export const typesOfSeverities = (severities: readonly DiffType[]): readonly DiffType[] => (severities.length ? severities : DIFF_TYPES)
+
+/** the severity filter of change types: every type kept is none checked */
+export const severitiesOf = (types: ReadonlySet<DiffType>): DiffType[] =>
+  DIFF_TYPES.every((t) => types.has(t)) ? [] : DIFF_TYPES.filter((t) => types.has(t))
+
+const sameTypes = (a: readonly DiffType[], b: ReadonlySet<DiffType>) => a.length === b.size && a.every((t) => b.has(t))
+
+/**
+ * @internal the sidebar as the controller says: its mode, the open entry selected, its severity filter the change
+ * types kept (left as it is when it already keeps them). Drawn by the caller (`renderHead`, `build`).
+ */
+export function syncSidebar(part: SidebarPart, ctl: ControllerImpl): void {
+  part.select(ctl.entry)
+  part.useMode(ctl.mode)
+  if (!sameTypes(typesOfSeverities(part.filter.severities), ctl.filters)) part.setFilter({ severities: severitiesOf(ctl.filters) })
+}
+
+/** @internal what the reader does in the sidebar goes to the controller: a pick opens the entry, the severity filter filters */
+export function wireSidebar(part: SidebarPart, ctl: ControllerImpl): () => void {
+  const offs = [
+    part.on('select', (e) => ctl.navigate({ entry: e.entry })),
+    part.on('filter', (f) => {
+      const types = typesOfSeverities(f.severities)
+      if (!sameTypes(types, ctl.filters)) ctl.setFilters([...types])
+    }),
+  ]
+  return () => {
+    for (const f of offs) f()
+  }
+}
+
+/**
+ * A sidebar on its own, fed by a session: it follows the session's loads, and says what the reader picks. With a
+ * controller it follows the controller instead, and what the reader picks or filters goes to it.
+ */
 export function createSidebar(host: HTMLElement, options: SidebarOptions): Sidebar {
   return new SidebarPart(host, options).api
 }

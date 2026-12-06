@@ -102,13 +102,13 @@
   {
    "title": "SEND sensors/{sensorId}/readings",
    "note": "Publish a sensor reading · changed · 1 unclassified",
-   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · ReadingProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/readings\n=_1 h:Summary | x:Publish a sensor reading\n=_1 h:Operation | c:sendReading\n=_1 h:Channel | c:readings\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
    "source": "unclassified · [Replaced] `schema` of payload in message `ReadingProto` of channel `readings` from `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  int32 celsius = 2;\n}\n` to `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  double celsius = 2;\n}\n`"
   },
   {
    "title": "SEND sensors/{sensorId}/alerts",
    "note": "Raise an alert · changed · 1 unclassified",
-   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/alerts\n=_1 h:Summary | x:Raise an alert\n=_1 h:Operation | c:sendAlert\n=_1 h:Channel | c:alerts\n=_2 q:Alerts a sensor raises when a reading is out of range.\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · AlertProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
+   "dsl": "=_0 m:SEND | n:sensors/{sensorId}/alerts\n=_1 h:Summary | x:Raise an alert\n=_1 h:Operation | c:sendAlert\n=_1 h:Channel | c:alerts\n=_2 q:Alerts a sensor raises when a reading is out of range.\nS_0 Channel parameters :: 1 parameter\n=_0 n:sensorId | t:string | P:Required\n=_1 q:Sensor serial number.\nS_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | -c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\"} | +c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
    "source": "unclassified · [Replaced] `schema` of payload in message `AlertProto` of channel `alerts` from `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; }\n  string sensor_id = 1;\n  Level level = 2;\n}\n` to `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; CRITICAL = 2; }\n  string sensor_id = 1;\n  Level level = 2;\n  string text = 3;\n}\n`"
   },
   {
@@ -120,13 +120,13 @@
   {
    "title": "MSG ReadingProto",
    "note": "changed · 1 unclassified",
-   "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
+   "dsl": "S_0 Message · ReadingProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | c:{\"sensorId\":\"string\",\"celsius\":0}\n=_0 t:Payload | c:Protobuf 3 | l:Reading\n=_1 o:#1 | n:sensor_id | t:string\n~u1 o:#2 | n:celsius | -t:integer <32-bit> | +t:number <double precision>",
    "source": "unclassified · [Replaced] `schema` of payload in message component `ReadingProto` from `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  int32 celsius = 2;\n}\n` to `syntax = \"proto3\";\nmessage Reading {\n  string sensor_id = 1;\n  double celsius = 2;\n}\n`"
   },
   {
    "title": "MSG AlertProto",
    "note": "changed · 1 unclassified",
-   "dsl": "S_0 Message · AlertProto :: application/protobuf\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
+   "dsl": "S_0 Message · AlertProto :: application/protobuf\n=_0 z:example | h:Example | o:generated\n=_1 z:example | h:Payload | -c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\"} | +c:{\"sensorId\":\"string\",\"level\":\"LEVEL_UNSPECIFIED\",\"text\":\"string\"}\n=_0 t:Payload | c:Protobuf 3 | l:Alert\n=_1 o:#1 | n:sensor_id | t:string\n=_1 o:#2 | n:level | l:Level\n~u2 h:Allowed | e:LEVEL_UNSPECIFIED | e:WARNING | +e:CRITICAL\n+u1 o:#3 | n:text | t:string",
    "source": "unclassified · [Replaced] `schema` of payload in message component `AlertProto` from `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; }\n  string sensor_id = 1;\n  Level level = 2;\n}\n` to `syntax = \"proto3\";\n\nmessage Alert {\n  enum Level { LEVEL_UNSPECIFIED = 0; WARNING = 1; CRITICAL = 2; }\n  string sensor_id = 1;\n  Level level = 2;\n  string text = 3;\n}\n`"
   }
  ],

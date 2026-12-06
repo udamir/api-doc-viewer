@@ -62,9 +62,10 @@ describe('main shell: layout axes', () => {
     expect(el.classList.contains('av-stacked')).toBe(pane === 'stacked')
     expect(el.classList.contains('av-sidebar-off')).toBe(pane === 'single' && !sidebar)
     expect(el.classList.contains('av-sidebar-on')).toBe(pane === 'stacked' && sidebar)
-    // the column beside the entry: single pane only (stacked: a column in each open entry, the stack's)
-    expect(el.classList.contains('av-ex-panel')).toBe(examples === 'panel' && pane === 'single')
-    expect(!!el.querySelector('.av-expane')).toBe(examples === 'panel' && pane === 'single')
+    // the column beside the entry: single pane only (stacked: a column in each open entry, the stack's); a sidebar is
+    // the viewer's default where the style says nothing
+    expect(el.classList.contains('av-ex-panel')).toBe(pane === 'single')
+    expect(!!el.querySelector('.av-expane')).toBe(pane === 'single')
     // the outline is always in the DOM (hidden by the axis), once
     expect(el.querySelectorAll('aside.av-outline').length).toBe(1)
     if (pane === 'stacked') await until(() => !!el.querySelector('.av-stack-list .av-stk-h'))
@@ -85,11 +86,14 @@ describe('main shell: layout axes', () => {
     v.setPane('single')
     v.navigate({ entry: 'POST /pets' })
     await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
-    v.setExamples('inline')
+    v.setExamples('block')
+    expect(el.querySelector('.av-expane')).toBeNull()
+    // an earlier 'inline' is read as 'block'
+    v.setExamples('inline' as never)
     expect(el.querySelector('.av-expane')).toBeNull()
   })
 
-  it('the examples column in documentation; a comparison has none, its examples are in the lines', async () => {
+  it('the examples column in documentation and in a comparison (both sides paired); block and tab are in the lines', async () => {
     const e = ex('openapi')
     const s = await page({ before: await e.before!(), after: await e.after() })
     const el = host()
@@ -97,14 +101,18 @@ describe('main shell: layout axes', () => {
     await until(() => !!v.stats().format)
     v.navigate({ entry: 'POST /pets' })
     await until(() => !!el.querySelector('.av-lines .lb-pane > [data-k]'))
-    expect(el.querySelector('.av-expane')).toBeNull()
-    expect(el.classList.contains('av-ex-panel')).toBe(false)
+    // a comparison: the column, its examples paired; none in the lines
+    await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
+    expect(el.classList.contains('av-ex-panel')).toBe(true)
+    expect(el.querySelector('.av-lines .lb-pane .lb-rex')).toBeNull()
     // the after version's documentation: the column beside the entry
     v.navigate({ mode: 'after' })
     await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
     expect(el.classList.contains('av-ex-panel')).toBe(true)
-    v.navigate({ mode: 'diff' })
-    await until(() => !el.querySelector('.av-expane'))
+    // a block beside each section: no column
+    v.setExamples('block')
+    expect(el.querySelector('.av-expane')).toBeNull()
+    await until(() => !!el.querySelector('.av-lines .lb-xcol, .av-lines .lb-xb'))
   })
 
   it('the stacked pane: a column in each open entry with examples, none beside the stack (axis or style)', async () => {
@@ -119,16 +127,40 @@ describe('main shell: layout axes', () => {
     // documentation: the examples are in the entry's column, not in its lines
     await until(() => !!el.querySelector('[data-id="POST /pets"] .av-stk-ex .lb-ex-i'), 3000)
     expect(el.querySelector('.av-stk-b .lb-pane .lb-ex, .av-stk-b .lb-pane [data-k].rex')).toBeNull()
-    expect(el.querySelector('[data-id="POST /pets"] .av-stk-exs')!.textContent).toMatch(/^Request · /)
+    // the sidebar's look: its Examples heading, the section at the reading line marked
+    expect(el.querySelector('[data-id="POST /pets"] .av-stk-ex .lb-xs-hd > span')!.textContent).toBe('Examples')
+    expect(el.querySelector('[data-id="POST /pets"] .lb-ex-i.lb-ex-on .lb-xs-t')!.textContent).toBe('Request')
     expect(el.querySelector('.av-stk-w:has([data-id="POST /pets"])')!.classList.contains('av-stk-x')).toBe(true)
     // the style's examples panel with the axis 'style': the same columns in the stacked pane
     const { writeStyle } = await import('../../../src/lines/style')
+    // the axis 'style': the style's examples, a sidebar where it says nothing (the viewer's default)
+    writeStyle({ examples: 'block' })
     v.setExamples('style')
     expect(el.querySelector('.av-stk-ex')).toBeNull()
-    writeStyle({ examples: 'panel' })
+    writeStyle({ examples: 'panel' as never })
     await until(() => !!el.querySelector('.av-stk-ex .lb-ex-i'), 3000)
-    writeStyle({ examples: 'inline' })
+    writeStyle({ examples: 'tab' })
     expect(el.querySelector('.av-stk-ex')).toBeNull()
+    writeStyle({ examples: undefined })
+    await until(() => !!el.querySelector('.av-stk-ex .lb-ex-i'), 3000)
+  })
+
+  it("the stacked pane's column: the lines show one response at a time, the column follows them (no switch of its own)", async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    const v = viewerOn(el, { session: s, pane: 'stacked', examples: 'panel' })
+    await v.ready
+    v.navigate({ entry: 'GET /pets' })
+    const entry = () => el.querySelector('.av-stk-w:has([data-id="GET /pets"])')
+    await until(() => !!entry()?.querySelector('.av-stk-ex .lb-ex-i'), 3000)
+    // two responses with examples, the lines' switch (200 | Any other status): the column has none
+    const stack = (
+      el.querySelector('.av-stk') as unknown as { __stack: { views: Map<string, { responses(): { list: boolean } | undefined }> } }
+    ).__stack
+    expect(stack.views.get('GET /pets')!.responses()!.list).toBe(false)
+    expect(entry()!.querySelector('.av-stk-ex [data-act="ex-resp"]')).toBeNull()
+    expect(entry()!.querySelector('.av-stk-ex .lb-xs-hd > span')!.textContent).toBe('Examples')
+    v.destroy()
   })
 
   it('two viewers share one session; a shared session outlives them', async () => {
@@ -168,6 +200,43 @@ describe("main shell: state for a host's bars", () => {
     const e = ex('openapi')
     return page({ before: await e.before!(), after: await e.after(), labels: ['v1', 'v2'] })
   }
+
+  it('the changes bar above an open entry: counters filter, the layout switch, previous / next; hidden with changesBar false', async () => {
+    const el = host()
+    const v = viewerOn(el, { session: await diffSession() })
+    await v.ready
+    v.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-entry-head .av-cb .av-cb-cnt') && !!el.querySelector('.av-lines .lb-pane > [data-k]'))
+    const bar = el.querySelector<HTMLElement>('.av-entry-head .av-cb')!
+    // a counter: that type only (the viewer's filters), again: every type
+    const first = bar.querySelector<HTMLElement>('.av-cb-cnt')!
+    const type = first.dataset.type!
+    first.click()
+    expect(v.state().filters).toEqual([type])
+    bar.querySelector<HTMLElement>(`.av-cb-cnt[data-type="${type}"]`)!.click()
+    expect(v.state().filters.length).toBe(6)
+    // the layout switch
+    bar.querySelector<HTMLElement>('.av-cb-lay[data-layout="inline"]')!.click()
+    expect(v.state().layout).toBe('inline')
+    expect(el.querySelector('.av-cb-lay[data-layout="inline"]')!.getAttribute('aria-pressed')).toBe('true')
+    // next change: the position
+    await until(() => (el.querySelector('.av-cb-pos')?.textContent ?? '').startsWith('– / '))
+    el.querySelector<HTMLElement>('.av-cb-step[data-dir="1"]')!.click()
+    expect(v.stats().change?.position).toBe(1)
+    expect(el.querySelector('.av-cb-pos')!.textContent).toBe(`1 / ${v.stats().change!.total}`)
+    // hidden: no bar, the lines start under the title; shown again
+    expect(v.state().changesBar).toBe(true)
+    v.setChangesBar(false)
+    expect(v.state().changesBar).toBe(false)
+    expect(el.querySelector('.av-entry-head')!.innerHTML).toBe('')
+    v.setChangesBar(true)
+    expect(el.querySelector('.av-entry-head .av-cb-cnt')).not.toBeNull()
+    const off = viewerOn(host(), { session: v.session, changesBar: false })
+    await off.ready
+    off.navigate({ entry: 'POST /pets', mode: 'diff' })
+    await until(() => !!off.session && off.state().entry === 'POST /pets')
+    expect(document.querySelectorAll('.av-entry-head .av-cb').length).toBe(1)
+  })
 
   it('draws no toolbar and no status bar', async () => {
     const el = host()
@@ -215,11 +284,11 @@ describe("main shell: state for a host's bars", () => {
     expect(v.info()!.modes.map((m) => m.label)).toEqual(['Changes', 'before', 'after'])
     await until(() => head(el) !== '')
     expect(head(el)).toBe('before → after')
-    expect(side(el)).toContain('before → after')
+    expect(side(el)).toBe('Overview') // the sidebar shows no version
     for (const t of [side(el), text(el.querySelector('.av-ovt-head h1'))]) expect(t).not.toMatch(/1\.4\.0|2\.0\.0/)
     v.navigate({ mode: 'before' })
     await until(() => head(el) === 'before')
-    expect(side(el)).toContain('before')
+    expect(side(el)).toBe('Overview')
     // labels given by the host (a commit, a branch)
     const el2 = host()
     const v2 = viewerOn(el2, { session: await page({ before: await e.before!(), after: await e.after(), labels: ['abc1234', 'main'] }) })
@@ -227,7 +296,7 @@ describe("main shell: state for a host's bars", () => {
     expect(v2.info()!.modes.map((m) => m.label)).toEqual(['Changes', 'abc1234', 'main'])
     await until(() => head(el2) !== '')
     expect(head(el2)).toBe('abc1234 → main')
-    expect(side(el2)).toContain('abc1234 → main')
+    expect(side(el2)).not.toMatch(/abc1234|main/)
     // the document entry's stack: its title with the label
     v2.navigate({ entry: 'document' })
     await until(() => !!el2.querySelector('.av-stk-title'))
@@ -371,6 +440,31 @@ describe('embed by pointer', () => {
     await until(() => !!el.querySelector('.lb-pane > [data-k]'))
   })
 
+  it('examples panel: the whole document’s columns fixed in their entries; one operation’s panel follows its response switch', async () => {
+    const s = await page(await ex('docs-openapi').after())
+    const el = host()
+    embedOn(el, { session: s, pointer: '#', examples: 'panel', expand: 'all' })
+    await until(() => !!el.querySelector('.av-stk-h'))
+    const stack = (el.querySelector('.av-stk') as unknown as { __stack: { opts: { stickyExamples?: boolean } } }).__stack
+    expect(stack.opts.stickyExamples).toBe(false)
+    // the viewer's stacked pane keeps its sticky columns
+    const vh = host()
+    const v = viewerOn(vh, { session: s, pane: 'stacked', examples: 'panel' })
+    await v.ready
+    await until(() => !!vh.querySelector('.av-stk'))
+    expect(
+      (vh.querySelector('.av-stk') as unknown as { __stack: { opts: { stickyExamples?: boolean } } }).__stack.opts.stickyExamples,
+    ).toBeUndefined()
+    // one operation: the panel beside it shows the response its lines show
+    const oh = host()
+    embedOn(oh, { session: s, pointer: '#/paths/~1pets/post', examples: 'panel' })
+    await until(() => !!oh.querySelector('.av-expane .lb-ex-i') && !!oh.querySelector('.lb-pane [data-act="pick"]'))
+    const picks = [...oh.querySelectorAll<HTMLElement>('.lb-pane [data-act="pick"]')]
+    const shown = () => oh.querySelector('.av-expane [data-act="ex-resp"][aria-selected="true"]')?.textContent
+    const sel = picks.find((b) => b.getAttribute('aria-selected') === 'true')!
+    expect(shown() ?? sel.textContent).toBe(sel.textContent)
+  })
+
   it("the scrollbar: the page-wide style, else each shell's default (viewer preview, embed standard); an option wins", async () => {
     const s = await page(await ex('openapi').after())
     const vh = host()
@@ -486,19 +580,35 @@ describe('standalone components', () => {
   })
 
   const item = (where: string, value: string): ExampleItem => ({ where, generated: false, parts: [{ label: '', value }] })
-  it('an examples block: a picker over places, diff statuses', () => {
+  it('an examples block: every response, or one (`picker` false: the one a host names); diff statuses', () => {
     const el = host()
-    const b = createExamples(el, { items: [item('Request', '{"a":1}'), item('200 OK', '{"b":2}')] })
+    const b = createExamples(el, { items: [item('Request', '{"a":1}'), item('200 OK', '{"b":2}'), item('404 Not Found', '{"e":1}')] })
     cleanups.push(() => b.destroy())
-    expect(el.querySelectorAll('.lb-ex-i').length).toBe(2)
-    const buttons = el.querySelectorAll<HTMLElement>('.lb-ex-pick button')
-    expect([...buttons].map((x) => x.textContent)).toEqual(['All', 'Request', '200 OK'])
-    buttons[2]!.click()
+    const titles = () => [...el.querySelectorAll('.lb-ex-i .lb-xs-t')].map((x) => x.textContent)
+    // no selector of responses: every response's examples, each titled by its response
+    expect(titles()).toEqual(['Request', '200 OK', '404 Not Found'])
+    expect(el.querySelector('[data-act="ex-resp"]')).toBeNull()
+    // one response at a time: the first, else the host's (the lines' chosen one); one without examples is named
+    b.setPicker(false)
+    expect(titles()).toEqual(['Request', '200 OK'])
+    b.setResponse('404')
+    expect(titles()).toEqual(['Request', '404 Not Found'])
+    expect(b.response).toBe('404')
+    b.setResponse('500')
+    expect(el.querySelector('.lb-ex-none')!.textContent).toBe('500: no examples.')
     expect(el.querySelectorAll('.lb-ex-i').length).toBe(1)
+    b.setResponse(undefined)
     b.setItems({ before: [item('Request', '{"a":1}'), item('404', '{}')], after: [item('Request', '{"a":2}'), item('201', '{}')] })
-    const st = [...el.querySelectorAll('.lb-ex-i')].map((x) => x.className.replace('lb-ex-i ', ''))
-    expect(st).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
-    expect(el.querySelectorAll('.lb-ex-changed .lb-ex-side').length).toBe(2)
+    const st = () =>
+      [...el.querySelectorAll('.lb-ex-i')].map((x) => [...x.classList].find((c) => /^lb-ex-(changed|added|removed|unchanged)$/.test(c)))
+    // in the order of the pairs: the removed 404 first
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed'])
+    b.setResponse('201')
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-added'])
+    b.setPicker(true)
+    expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
+    // the changed example: Before | After | Diff
+    expect(el.querySelectorAll('.lb-ex-changed .lb-xseg [role="tab"]').length).toBe(3)
   })
 
   it('an examples block fed by a session', async () => {
@@ -548,8 +658,42 @@ describe('<api-viewer>', () => {
       'max-height',
       'sidebar-width',
       'stack-max-width',
+      'changes-bar',
+      'example-format',
     ])
       expect(ApiViewerElement.observedAttributes).toContain(a)
+  })
+
+  it('example-format: the mode of the JSON | YAML toggle (an unknown value is ignored), changed in place', async () => {
+    const s = await page(await ex('openapi-examples').after())
+    const el = make({ pointer: '#/paths/~1pets/post', 'example-format': 'yaml' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    const body = () => el.querySelector('.av-embed-in .lb-xd')?.textContent ?? ''
+    await until(() => body().includes('name: Rex'))
+    expect(el.querySelector('.lb-xfmt')).toBeNull()
+    el.setAttribute('example-format', 'json-yaml')
+    await until(() => !!el.querySelector('.av-embed-in .lb-xfmt') && body().includes('"name": "Rex"'))
+    el.setAttribute('example-format', 'yaml')
+    await until(() => body().includes('name: Rex'))
+    el.setAttribute('example-format', 'toml')
+    await until(() => !!el.querySelector('.av-embed-in .lb-xfmt') && body().includes('"name": "Rex"'))
+  })
+
+  it('changes-bar: the main shell with or without its changes bar, changed in place', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = make({ 'changes-bar': 'false' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => !!el.viewer)
+    expect(el.viewer!.state().changesBar).toBe(false)
+    const v = el.viewer
+    el.setAttribute('changes-bar', 'true')
+    await until(() => el.viewer!.state().changesBar)
+    // in place: the same viewer
+    expect(el.viewer).toBe(v)
   })
 
   it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {

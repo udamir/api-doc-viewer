@@ -14,8 +14,9 @@ export type {
   ViewMode,
 } from './model'
 export { LinesView, mountLines, type LinesInput, type LinesViewOptions, type ScrollTarget } from './view'
-export { Scroller, type ScrollContent, type ScrollerOptions } from './scroller'
+export { Scroller, type ScrollContent, type ScrollerOptions, type ScrollHeight } from './scroller'
 export type { MarkType, ScrollMode, ScrollOption, ScrollOptions, Zoom } from './minimap'
 export { localSource, type LinesSource, type LinesStream, type LinesStreamEvent, type Variant } from './source'
-export { DEFAULT_STYLE, onStyle, readStyle, writeStyle, type ViewerStyle } from './style'
-export type { ExampleItem, ExamplePart } from './examples'
+export { DEFAULT_STYLE, onStyle, readStyle, writeStyle, type ExampleFormat, type ViewerStyle } from './style'
+export type { ExampleItem, ExampleKind, ExamplePart } from './examples'
+export type { ExampleTab } from './example-host'

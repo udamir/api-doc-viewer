@@ -2,8 +2,9 @@
  * Line components (docs/architecture/05 §5.4): one renderer for every format. Each component is a function from view
  * data to HTML; behaviour is one delegated listener on the root (see view.ts).
  */
-import type { Cell, ExampleRow, ExampleStatus, Frame, LineAction, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
-import { glyphOf, sideTokens } from './passes'
+import type { Cell, Change, ExampleTabsModel, Frame, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
+import { type ExView, formatHtml, formatsOf, prettyBody } from './example-view'
+import { glyphOf, hintOf } from './passes'
 import type { ViewerStyle } from './style'
 import { markdownToHtml } from '../core/markdown'
 
@@ -15,12 +16,8 @@ export interface RenderContext {
   style: ViewerStyle
   /** Show more / Show less state, per line key (shared by both sides) */
   more: ReadonlySet<string>
-  /** keys of example lines (a body's, a response's, a message's, a parameter's or a schema's example) */
-  examples?: ReadonlySet<string>
-  /** a prefix that makes the ids of this view's example values unique on the page (aria-controls) */
-  uid?: string
-  /** the side a cell draws (side by side, an inline example's before / after): part of its example values' ids */
-  side?: 'b' | 'a'
+  /** how an example's JSON value shows (JSON or YAML) and whether its JSON | YAML toggle shows */
+  exFormat?: { format: 'json' | 'yaml'; toggle: boolean }
 }
 
 const SEV_CLASS: Record<string, string> = {
@@ -87,9 +84,11 @@ export function Token(
   i: number,
   ctx: RenderContext,
   parent: boolean,
-  example = !!ctx.examples?.has(lineKey),
+  /** a value of an Example detail (a parameter's or a schema's example) */
+  example = false,
 ): string {
   if (t.kind === 'switch') return Switch(t.switch, ctx)
+  if (t.kind === 'exampleTabs') return ExampleTabs(t.tabs)
   // alternative types: fixed segments, nothing to select
   if (t.kind === 'types' && t.parts.length === 1)
     return `<span class="lb-tk-t${ctx.view !== 'docs' && t.parts[0]!.mark ? (t.parts[0]!.mark === 'add' ? ' lb-ins' : ' lb-del') : ''}">${esc(t.parts[0]!.text)}</span>`
@@ -106,21 +105,21 @@ export function Token(
   if (t.kind === 'note' && i === 0 && /^#\d+$/.test(String(t.text))) c += ' lb-tk-pos'
   if (ctx.view !== 'docs' && t.mark) c += t.mark === 'add' ? ' lb-ins' : ' lb-del'
   const text = String(t.text)
-  // one open state per line for its old and new values (one Show more / Show pretty in the inline view)
+  // one open state per line for its old and new values (one Show more in the inline view)
   if (t.kind === 'description') return Markdown(c, text, lineKey + ':q', ctx)
-  // an example's value (a body, a message, a parameter's): one line, Show pretty draws it indented and coloured
+  // a parameter's or a schema's example: pretty, JSON indented and coloured (or as YAML, by the same JSON | YAML rule
+  // and rows as the examples' own places), a long or multi-line text whole
   if (t.kind === 'code' && example) {
     const json = prettyJson(text, true)
     if (json || text.includes('\n') || text.length > LONG_CODE) {
-      const key = lineKey + ':j'
+      const f = ctx.exFormat ?? { format: 'json', toggle: true }
+      const xv = json ? detailExView(lineKey + ':j', text) : undefined
       return ExampleValue({
         cls: c,
         text,
         pretty: json,
-        open: exampleOpen(ctx.more, key, ctx.style.examplesExpanded),
-        key,
-        id: `${ctx.uid ?? 'lb'}-x${hashKey(key)}${ctx.side ?? ''}${i}`,
-        act: 'pretty',
+        ...(xv && f.format === 'yaml' && formatsOf(xv) ? { yaml: prettyBody(text, 'yaml') } : {}),
+        ...(xv ? { fmt: formatHtml(xv, f.format, f.toggle) } : {}),
       })
     }
   }
@@ -156,21 +155,6 @@ export function hashKey(s: string): string {
   return (h >>> 0).toString(36)
 }
 
-/**
- * Whether an example value is drawn pretty: the reader's choice for it (`key` in the set: shown pretty, `key + '-'`:
- * collapsed), else the default (the style's `examplesExpanded`). The choice is kept whatever the default becomes.
- */
-export function exampleOpen(more: ReadonlySet<string>, key: string, dflt: boolean): boolean {
-  return more.has(key) ? true : more.has(key + '-') ? false : dflt
-}
-
-/** the reader's choice for an example value, in the set of open / more state (see exampleOpen) */
-export function setExampleOpen(more: Set<string>, key: string, open: boolean): void {
-  more.delete(key)
-  more.delete(key + '-')
-  more.add(open ? key : key + '-')
-}
-
 const JSON_TOKEN = /("(?:\\.|[^"\\])*")(\s*:)?|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)|\b(true|false|null)\b/g
 
 /** indented JSON as HTML, coloured: keys, strings, numbers, true / false / null (`lb-j-k`, `lb-j-s`, `lb-j-n`, `lb-j-l`) */
@@ -192,30 +176,34 @@ export function jsonHtml(pretty: string): string {
 export interface ExampleValueProps {
   /** the value's token classes */
   cls: string
-  /** the value as written (one-line JSON for an object or a list) */
+  /** the value as written */
   text: string
-  /** the value indented, when it is JSON (else Show pretty shows the text as written, on as many lines as it has) */
+  /** the value indented, when it is JSON (else the text as written, on as many lines as it has) */
   pretty?: string
-  open: boolean
-  /** the state's key (data-key of the action) */
-  key: string
-  /** the value's element id (the action's aria-controls) */
-  id: string
-  /** the action's data-act */
-  act: string
-  /** more attributes for the action (data-i, data-p, data-side of a panel's part) */
-  attrs?: string
+  /** the value as YAML rows (the example renderer's), drawn instead of the indented JSON */
+  yaml?: string
+  /** the JSON | YAML toggle, above the value */
+  fmt?: string
 }
 
+/** a detail's example value as the example renderer reads it (its JSON | YAML rule) */
+const detailExView = (key: string, text: string): ExView => ({
+  id: key,
+  where: '',
+  status: 'unchanged',
+  parts: [{ label: '', before: text, after: text }],
+})
+
 /**
- * An example's value: collapsed, one line cut with an ellipsis to the room it has; open, indented and coloured (JSON)
- * or as written, scrolled inside a box past a screen's height. A button switches the two (Show pretty / Collapse).
+ * A parameter's or a schema's example value, whole (no one-line state): JSON indented and coloured (or YAML rows) or
+ * the text as written, scrolled inside a box past a screen's height; the JSON | YAML toggle (when there is one) above it.
  */
 export function ExampleValue(x: ExampleValueProps): string {
-  const body = x.open
-    ? `<span class="${x.cls} lb-tk-json lb-jx-v" id="${esc(x.id)}">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
-    : `<span class="${x.cls} lb-tk-json1 lb-jx-v" id="${esc(x.id)}">${esc(x.text.trim())}</span>`
-  return `<span class="lb-jc lb-jx${x.open ? ' lb-open' : ''}${x.pretty ? '' : ' lb-jx-txt'}">${body}<button type="button" class="lb-jbtn" data-act="${esc(x.act)}" data-key="${esc(x.key)}"${x.attrs ?? ''} aria-expanded="${x.open}" aria-controls="${esc(x.id)}">${x.open ? 'Collapse' : 'Show pretty'}</button></span>`
+  const body = x.yaml
+    ? `<span class="${x.cls} lb-tk-json lb-jx-v lb-jx-y">${x.yaml}</span>`
+    : `<span class="${x.cls} lb-tk-json lb-jx-v">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
+  const head = x.fmt ? `<span class="lb-jhd">${x.fmt}</span>` : ''
+  return `<span class="lb-jc lb-jx${x.pretty ? '' : ' lb-jx-txt'}">${head}${body}</span>`
 }
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
@@ -278,6 +266,18 @@ export function Switch(sw: SwitchModel, ctx: RenderContext): string {
   return `<span class="lb-tk-sw lb-swseg" role="tablist">${sw.options.map(seg).join('')}<span class="lb-swmore" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span>${list}</span>`
 }
 
+/**
+ * A section's Schema | Example tabs (examples 'tab'): ARIA tabs on its Body / Payload line (roving tabindex; the view
+ * moves between them with ← / → / Home / End); the Example tab controls the panel in place of the section's lines and
+ * carries a dot in the colour of its examples' change (a comparison; no count: its tooltip and label say it in words).
+ */
+export function ExampleTabs(t: ExampleTabsModel): string {
+  const dotTitle = t.dotTitle ?? 'Example changed'
+  const tab = (v: 'schema' | 'example', label: string) =>
+    `<button type="button" role="tab" class="lb-xtab" id="${esc(t.id)}-${v[0]}" aria-selected="${t.on === v}" tabindex="${t.on === v ? 0 : -1}"${v === 'example' && t.on === 'example' ? ` aria-controls="${esc(t.id)}-p"` : ''} data-act="ex-tab" data-key="${esc(t.kind)}" data-tab="${v}"${v === 'example' && t.dot ? ` title="${esc(dotTitle)}"` : ''}>${label}${v === 'example' && t.dot ? `<span class="lb-xdot lb-xdot-${t.dot}" role="img" aria-label="${esc(dotTitle)}"></span>` : ''}</button>`
+  return `<span class="lb-xtabs" role="tablist" aria-label="${esc(t.label)}: schema or example">${tab('schema', 'Schema')}${tab('example', 'Example')}</span>`
+}
+
 // ---- cells and lines ------------------------------------------------------------------------------------------------
 /** BlockFrame: one frame (or gutter line) of an open block */
 export const BlockFrame = (f: Frame) =>
@@ -295,8 +295,7 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
   const firstRight = toks.findIndex((t) => RIGHT_KINDS.has(t.kind))
   // a field's line to its required / optional word, drawn on hover (CSS)
   const lead = line.role === 'field' ? '<span class="lb-lead" aria-hidden="true"></span>' : ''
-  const example =
-    !!ctx.examples?.has(line.key) || (line.role === 'detail' && toks[0]?.kind === 'detailLabel' && EXAMPLE_LABELS.has(String(toks[0].text)))
+  const example = line.role === 'detail' && toks[0]?.kind === 'detailLabel' && EXAMPLE_LABELS.has(String(toks[0].text))
   const tok = (t: ViewToken, i: number) => {
     const html = Token(t, line.key, i, ctx, line.parent, example)
     return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
@@ -331,56 +330,14 @@ export function CellView(cls: string, cell: Cell, line: LineView, ctx: RenderCon
   return `<span class="${cls}${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(line.depth)}">${cell.frames.map(BlockFrame).join('')}${cell.missing ? '' : Chevron(cell.chevron)}${body}</span>`
 }
 
-// ---- examples in a comparison ----------------------------------------------------------------------------------------
-const EX_ACTION: Record<ExampleStatus, LineAction> = { added: 'add', removed: 'remove', changed: 'change', unchanged: 'same' }
-const EX_STRIP: Record<ExampleStatus, string> = {
-  added: 'var(--add-fg)',
-  removed: 'var(--rem-fg)',
-  changed: 'var(--ex-chg-fg,var(--faint))',
-  unchanged: 'transparent',
-}
-/** a token as data: no added / removed mark of its own (the example's status says what changed) */
-const unmarked = (t: ViewToken): ViewToken => (t.mark ? ({ ...t, mark: undefined } as ViewToken) : t)
-
-/**
- * An example line of a comparison: one row of its section's example block. The row takes the status of its example
- * as a whole (added, removed, changed; no severity: examples are data), its tokens no marks of their own; side by side
- * each column shows its side's example, inline a line that differs shows the before value above the after value. The
- * first line of each example carries its status.
- */
-function ExampleLine(l: LineView, ex: ExampleRow, ctx: RenderContext): string {
-  const two = ctx.view === 'side-by-side'
-  const action = EX_ACTION[ex.status]
-  const word = ex.status === 'unchanged' ? '' : ex.status
-  const cls =
-    'lb-r' +
-    (two ? '' : ' lb-r1') +
-    (ROLE_CLASS[l.role] ?? '') +
-    changeClass({ ...l, change: { action } }) +
-    ` lb-rex lb-rex-${esc(ex.status)}` +
-    (ex.first ? ' lb-rex-f' : '') +
-    (ex.last ? ' lb-rex-l' : '') +
-    (ex.head ? ' lb-rex-h' : '') +
-    (l.expandable ? ' lb-tg' : '')
-  const act = l.expandable ? ` data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''
-  const hint = ex.head && word ? `Example ${word}` : ''
-  const gutter = `<span class="lb-g" style="--s: ${EX_STRIP[ex.status] ?? 'transparent'}" data-hint="${esc(hint)}" aria-label="${esc(hint)}">${ex.head ? esc(glyphOf({ action })) : ''}</span>`
-  const badge = ex.head && word ? `<span class="lb-exst lb-exst-${esc(ex.status)}">${esc(word)}</span>` : ''
-  const cell = (c: Cell, k: string, sctx: RenderContext = ctx) => {
-    if (c.missing) return CellView(k, c, l, sctx, '')
-    const marked = !two && c.tokens.some((t) => t.mark)
-    if (!marked) return CellView(k, c, l, sctx, cellBody(c.tokens.map(unmarked), l, sctx) + badge)
-    // inline: the before value above the after value
-    const side = (s: 'before' | 'after') =>
-      `<span class="lb-exside lb-exside-${s === 'before' ? 'b' : 'a'}"><span class="lb-exside-l">${s}</span>${cellBody(sideTokens(c.tokens, s).map(unmarked), l, { ...ctx, side: s === 'before' ? 'b' : 'a' })}</span>`
-    return CellView(k + ' lb-exstk', c, l, ctx, `<span class="lb-exsw">${side('before')}${side('after')}</span>` + badge)
-  }
-  const cells = two ? cell(l.cells[0]!, 'lb-c lb-cb', { ...ctx, side: 'b' }) + cell(l.cells[1]!, 'lb-c lb-ca') : cell(l.cells[0]!, 'lb-c')
-  return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${gutter}${cells}</div>`
+/** a line's switch (a run of responses on its heading): the first switch token of its cells */
+function switchOf(l: LineView): SwitchModel | undefined {
+  for (const c of l.cells) for (const t of c.tokens) if (t.kind === 'switch') return t.switch
+  return undefined
 }
 
 /** Gutter: change glyph, severity strip, hint */
-export function Gutter(line: LineView): string {
+export function Gutter(line: Pick<LineView, 'change' | 'glyph' | 'hint'>): string {
   const sev = line.change.severity
     ? `var(--sev-${SEV_CLASS[line.change.severity]!.slice(7)})`
     : line.change.action === 'add'
@@ -413,13 +370,17 @@ const changeClass = (l: LineView) =>
 
 /** Line: one row of the viewer in the current view */
 export function Line(l: LineView, ctx: RenderContext): string {
-  // a comparison draws a section's examples as one block, each example with its status as a whole
-  if (l.ex && ctx.view !== 'docs' && l.role !== 'section' && l.role !== 'fold') return ExampleLine(l, l.ex, ctx)
   // a bar folds its content (up to the next bar): the whole bar is the toggle
   if (l.role === 'section')
     return `<div class="lb-sec${l.expandable ? ' lb-tg' : ''}" style="padding-left: ${ctx.view === 'docs' ? 12 : 34}px"${l.expandable ? ` role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''}>${l.expandable ? Chevron(l.expanded ? 'open' : 'closed') : ''}${esc(l.title)}<small>${esc(l.subtitle ?? '')}</small></div>`
   const two = ctx.view === 'side-by-side'
-  const cls = 'lb-r' + (two ? '' : ' lb-r1') + (ROLE_CLASS[l.role] ?? '') + changeClass(l) + (l.expandable ? ' lb-tg' : '')
+  const cls =
+    'lb-r' +
+    (two ? '' : ' lb-r1') +
+    (ROLE_CLASS[l.role] ?? '') +
+    changeClass(l) +
+    (l.expandable ? ' lb-tg' : '') +
+    (l.exCol ? ' lb-rexc' : '')
   const act = l.cycle
     ? ` data-act="cycle" data-key="${esc(l.key)}" data-cycle="${esc(l.cycle)}" aria-expanded="false" title="Show the fields of this type here"`
     : l.expandable
@@ -442,11 +403,20 @@ export function Line(l: LineView, ctx: RenderContext): string {
       })),
     })
     const tail = part('tail')
+    // the tail is the chosen response's name ("OK"), an attribute of the response beside its Body, not the band: it
+    // never takes the band's change (rolled up from the response's lines, an example's among them), only the
+    // response's own: the band's change when it is the response added or removed as a whole, else unchanged
+    const chosen = ctx.view === 'docs' ? undefined : switchOf(l)?.options.find((o) => o.selected)
+    const whole = chosen?.action === 'add' || chosen?.action === 'remove' ? chosen.action : undefined
+    const change: Change = whole && l.change.action === whole ? l.change : { action: 'same' }
     return (
       Line(part('head'), ctx) +
       Line(
         {
           ...tail,
+          change,
+          glyph: glyphOf(change),
+          hint: hintOf(change),
           cells: tail.cells.map((c) => ({ ...c, chevron: 'none' as const })),
           role: 'detail',
           key: l.key + ':sub',
@@ -457,7 +427,7 @@ export function Line(l: LineView, ctx: RenderContext): string {
     )
   }
   const cells = two
-    ? CellView('lb-c lb-cb', l.cells[0]!, l, l.example ? { ...ctx, side: 'b' } : ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
+    ? CellView('lb-c lb-cb', l.cells[0]!, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
     : CellView('lb-c', l.cells[0]!, l, ctx)
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${ctx.view === 'docs' ? '<span class="lb-g"></span>' : Gutter(l)}${cells}</div>`
 }
@@ -466,15 +436,19 @@ export function Line(l: LineView, ctx: RenderContext): string {
  * Pane: column headers and the lines (all of them, or the window a scrolling view draws). A comparison labels its
  * columns (Before, After; Inline changes); documentation has one column and no label.
  */
-export function Pane(lines: LineView[], ctx: RenderContext, labels: [string, string] = ['Before', 'After']): string {
-  if (!ctx.examples) ctx = { ...ctx, examples: new Set(lines.filter((l) => l.example).map((l) => l.key)) }
+export function Pane(
+  lines: LineView[],
+  ctx: RenderContext,
+  labels: [string, string] = ['Before', 'After'],
+  extra?: (l: LineView, k: number) => string,
+): string {
   const ph =
     ctx.view === 'side-by-side'
       ? `<div class="lb-cols"><span></span><span>${esc(labels[0])}</span><span>${esc(labels[1])}</span></div>`
       : ctx.view === 'inline'
         ? `<div class="lb-cols lb-cols1"><span></span><span>Inline changes</span></div>`
         : ''
-  const body = lines.map((l) => Line(l, ctx)).join('')
+  const body = lines.map((l, k) => Line(l, ctx) + (extra?.(l, k) ?? '')).join('')
   return `<div class="lb-pane${ctx.view === 'side-by-side' ? '' : ' lb-inl'}${ctx.view === 'docs' ? ' lb-docs' : ''}" role="tree">${ph}${body}</div>`
 }
 

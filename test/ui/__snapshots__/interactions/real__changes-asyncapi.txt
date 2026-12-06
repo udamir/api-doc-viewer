@@ -1,5 +1,5 @@
 ### real-documents-changes-account-events-asyncapi-3-0--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -10,10 +10,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=false data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -58,8 +58,18 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Comparing in a worker…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 ## step 1: open an entry
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -70,10 +80,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-2 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw role=treeitem title="Account service (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry.av-o-sel.av-sb-cur role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=true data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -85,18 +95,13 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></>
-    <details.av-changes open>
-     <summary>4 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="replace /channels/userSignedUp/address"><.av-dot.av-t-breaking></><.av-cdesc>[Replaced] `address` of channel `userSignedUp` from `user/signedup` to `user/signed-up`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/messages/UserSignedUp/payload/required/1"><.av-dot.av-t-breaking></><.av-cdesc>[Added] required status to `email` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/required/1">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/messages/UserSignedUp/payload/properties/id/format"><.av-dot.av-t-breaking></><.av-cdesc>[Added] value format `uuid` to `id` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/id/format">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/UserSignedUp/payload/properties/locale"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] property `locale` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/locale">via /components/messages/UserSignedUp</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▸</></>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>3</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</></>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -134,7 +139,8 @@
           <div.lb-pane role=tree>
            <div.lb-cols><></><>1.0.0</><>1.1.0</></>
            <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
-#hash lines 136-151 56bcce9da6d11c44
+           <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>
+#hash lines 142-189 e8294a4dfbbc29c6
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>
@@ -150,7 +156,7 @@
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Headers</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Headers</></></>
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>correlationId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>correlationId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 ## step 2: next change (n)
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -161,10 +167,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw role=treeitem title="Account service (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry.av-o-sel role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=true data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -176,18 +182,13 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></>
-    <details.av-changes open>
-     <summary>4 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="replace /channels/userSignedUp/address"><.av-dot.av-t-breaking></><.av-cdesc>[Replaced] `address` of channel `userSignedUp` from `user/signedup` to `user/signed-up`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/messages/UserSignedUp/payload/required/1"><.av-dot.av-t-breaking></><.av-cdesc>[Added] required status to `email` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/required/1">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/messages/UserSignedUp/payload/properties/id/format"><.av-dot.av-t-breaking></><.av-cdesc>[Added] value format `uuid` to `id` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/id/format">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/UserSignedUp/payload/properties/locale"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] property `locale` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/locale">via /components/messages/UserSignedUp</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▸</></>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>3</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</></>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -225,7 +226,9 @@
           <div.lb-pane role=tree>
            <div.lb-cols><></><>1.0.0</><>1.1.0</></>
            <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
-#hash lines 242-257 3f97487b85674536
+           <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>
+           <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>onUserSignedUp</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>onUserSignedUp</></></></>
+#hash lines 277-323 ff47f94035c607d1
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>
@@ -241,7 +244,7 @@
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Headers</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Headers</></></>
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>correlationId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>correlationId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 ## step 3: expand all
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -252,10 +255,10 @@
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
     <div.av-sb-menu role=menu hidden aria-label="View options"></>
    <div.av-outline-scroll>
-    <div.lb-sc.lb-sc-list>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-ovw role=treeitem title="Account service (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
        <div.av-o-entry.av-o-sel role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=true data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -267,18 +270,13 @@
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
   <main.av-main>
    <div.av-entry-head>
-    <div.av-eh-row><.av-s-changed.av-status>changed</><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></>
-    <details.av-changes open>
-     <summary>4 changes in this entry</>
-     <div.av-glist>
-      <div.lb-sc.lb-sc-list>
-       <div.lb-vp tabindex=0 aria-label=Changes>
-        <div.av-stack.lb-ly>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=0 data-key="replace /channels/userSignedUp/address"><.av-dot.av-t-breaking></><.av-cdesc>[Replaced] `address` of channel `userSignedUp` from `user/signedup` to `user/signed-up`</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=1 data-key="add /components/messages/UserSignedUp/payload/required/1"><.av-dot.av-t-breaking></><.av-cdesc>[Added] required status to `email` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/required/1">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=2 data-key="add /components/messages/UserSignedUp/payload/properties/id/format"><.av-dot.av-t-breaking></><.av-cdesc>[Added] value format `uuid` to `id` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/id/format">via /components/messages/UserSignedUp</></>
-         <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /components/messages/UserSignedUp/payload/properties/locale"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] property `locale` in message payload of channel `userSignedUp`</><.av-corigin title="declared at /components/messages/UserSignedUp/payload/properties/locale">via /components/messages/UserSignedUp</></>
-       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▸</></>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="3 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>3</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</></>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -316,7 +314,9 @@
           <div.lb-pane role=tree>
            <div.lb-cols><></><>1.0.0</><>1.1.0</></>
            <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
-#hash lines 348-363 3f97487b85674536
+           <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>
+           <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>onUserSignedUp</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-tk-c>onUserSignedUp</></></></>
+#hash lines 411-457 ff47f94035c607d1
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>user/signedup</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-n>user/signed-up</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>A user signed up</></></>

@@ -9,10 +9,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:ch:/deleted style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>deleted <.av-sb-cnt>(1)</></></>
       <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=2 data-key=e:ch:/deleted:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=3 data-key=f:ch:/signed-up style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>signed-up <.av-sb-cnt>(1)</></></>
@@ -34,10 +34,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
       <div.av-o-entry role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=false data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -58,10 +58,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Account service 1.0.0 → 1.1.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>1.0.0 → 1.1.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Account service (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:operations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
       <div.av-o-entry role=treeitem title="RECEIVE OPERATION user/signed-up\nA user signed up" aria-level=2 aria-selected=false data-i=2 data-key=e:operations:op:onUserSignedUp style=padding-left:24px><.av-sb-m.av-tok-receive>RECV</><.av-o-title>A user signed up</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="SEND OPERATION user/deleted\nsendUserDeleted" aria-level=2 aria-selected=false data-i=3 data-key=e:operations:op:sendUserDeleted style=padding-left:24px><.av-sb-m.av-tok-send>SEND</><.av-o-title>sendUserDeleted</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -82,10 +82,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema main → feature (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>main → feature</></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:queries style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Queries <.av-sb-cnt>(4)</></></>
       <div.av-o-entry role=treeitem title="QUERY [Book!]!\nbooks" aria-level=2 aria-selected=false data-i=2 data-key=e:g:queries:queries:books style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>books</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="QUERY Book\nbook" aria-level=2 aria-selected=false data-i=3 data-key=e:g:queries:queries:book style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -96,7 +96,7 @@
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-      <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+      <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
@@ -113,7 +113,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -144,10 +144,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema main → feature (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>main → feature</></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="GraphQL schema (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:fields style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Fields <.av-sb-cnt>(5)</></></>
       <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=2 data-key=e:fields:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="QUERY Author\nauthor" aria-level=2 aria-selected=false data-i=3 data-key=e:fields:queries:author style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -157,7 +157,7 @@
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=7 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=8 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-      <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+      <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
@@ -174,10 +174,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop v1 → v2 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v2</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:defs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Definitions <.av-sb-cnt>(8)</></></>
       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=2 aria-selected=false data-i=2 data-key="e:g:defs:$defs:Card" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=3 data-key="e:g:defs:$defs:Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
@@ -201,7 +201,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -233,10 +233,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
       <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
@@ -267,10 +267,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
       <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=2 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -297,10 +297,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:endpoints style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Endpoints <.av-sb-cnt>(7)</></></>
       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=2 data-key="e:endpoints:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=3 data-key="e:endpoints:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</><.av-sb-added.av-sb-st>Added</></>
@@ -329,10 +329,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:p:/owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=2 data-key="e:p:/owners:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=3 data-key="e:p:/owners:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</><.av-sb-added.av-sb-st>Added</></>
@@ -362,10 +362,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store v1.4.0 → v2.0.0 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1.4.0 → v2.0.0</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
       <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
@@ -396,7 +396,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -429,7 +429,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -461,7 +461,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -494,7 +494,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -527,7 +527,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -560,10 +560,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 v1 → v1-next (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v1-next</></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
       <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Shop\nThe shop service." aria-expanded=true aria-level=1 data-i=1 data-key=f:g:svc:shop.v1.Shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Shop <.av-sb-cnt>(3)</></></>
       <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
       <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=2 aria-selected=false data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -589,7 +589,7 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
       <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
@@ -621,10 +621,10 @@
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
-   <div.lb-sc.lb-sc-list>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 v1 → v1-next (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-sb-ver>v1 → v1-next</></>
+      <div.av-o-ovw.av-o-sel role=treeitem title="shop.v1 (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:rpcs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>RPCs <.av-sb-cnt>(3)</></></>
       <div.av-o-entry role=treeitem title="RPC (CancelOrderRequest) → Order\nCancelOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:rpcs:rpc:shop.v1.Shop/CancelOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CancelOrder</><.av-sb-added.av-sb-st>Added</></>
       <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=3 data-key=e:rpcs:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
