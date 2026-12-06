@@ -40,12 +40,13 @@
          <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L29><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>Depth</><.lb-tk-t>number</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L30><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/books</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Search books</></></>
@@ -65,8 +66,7 @@
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L14 data-key=L14><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L14><.lb-label>200</><.lb-mk.lb-sev-b>● 7</></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L14><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 7</></></></></></>
          <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L14:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Matching books</></></></>
-         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L16 data-key=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Book]</></></>
-#hash lines 68-77 8c4c4e0d231a57eb
+#hash lines 68-78 8a7ce6a96bcd4674
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02
 <div.sb-case.wide>
@@ -105,12 +105,13 @@
          <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L24><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>Depth</><.lb-tk-t>number</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L25><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/books/{isbn}</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get a book</></></>
@@ -135,7 +136,7 @@
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L20 data-key=L20><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>dimensions</><.lb-del.lb-tk-t>array[2]</><.lb-ins.lb-tk-t>array[3]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L21><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L21>show</></></>
          <div.lb-r.lb-r-add.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L24><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>Depth</><.lb-tk-t>number</></></>
-         <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L25><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
+#hash lines 68-68 84e2cc52f01a883c
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-03
 <div.sb-case.wide>
@@ -164,12 +165,13 @@
          <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L10><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Withdrawn</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Withdrawn</></></></>
          <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-delete>DELETE</><.lb-tk-n>/books/{isbn}</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Withdraw a book</></></>
@@ -215,12 +217,13 @@
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>copies</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 0</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/books/{isbn}/stock</></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Stock of a book</></></>
@@ -284,8 +287,8 @@
          <div.lb-r.lb-rfield role=treeitem aria-level=3 data-k=L41><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>method</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>method</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-rdet role=treeitem aria-level=4 data-k=L42><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Always</><.lb-vals.lb-vv><.lb-tk-c>gift</></></><.lb-c.lb-ca style="padding-left:71px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Always</><.lb-vals.lb-vv><.lb-tk-c>gift</></></></>
          <div.lb-r.lb-rfield role=treeitem aria-level=3 data-k=L43><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 45-94 c2f9e9c4cbb94c36
-#hash lines 95-95 dde7e772628e7afc
+#hash lines 45-94 9c72568bbb59d168
+#hash lines 95-96 f24a5403b588968f
 
 ### e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-06
 <div.sb-case.wide>
@@ -317,12 +320,13 @@
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca.lb-hatch style="padding-left:38px;--d:1"></></>
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-rdet role=treeitem aria-level=3 data-k=L14><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>EUR</><.lb-tk-e>USD</></></><.lb-c.lb-ca.lb-hatch style="padding-left:45px;--d:2"></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-rem.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Removed · breaking" data-hint="Removed · breaking" style="--s:var(--sev-b)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/books/{isbn}/price</></></>
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Price of a book</></></>
@@ -367,12 +371,13 @@
          <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Acknowledged</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Acknowledged</></></></>
          <div.lb-r.lb-rfield role=treeitem aria-level=1 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Webhook</><.lb-tk-rn>stockLow</><.lb-tk-o>we call the URL you registered</></></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>stockLow</><.lb-tk-o>webhook</></></>
@@ -412,12 +417,13 @@
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=1 data-k=L8><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Received</></></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=1 data-k=L9><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label=Added data-hint=Added style="--s:var(--add-fg)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Webhook</><.lb-tk-rn>orderCancelled</><.lb-tk-o>we call the URL you registered</></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>orderCancelled</><.lb-tk-o>webhook</></></>
@@ -458,12 +464,13 @@
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-rdet role=treeitem aria-level=1 data-k=L9><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Acknowledged</></></><.lb-c.lb-ca.lb-hatch style="padding-left:12px;--d:0"></></>
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-rfield role=treeitem aria-level=1 data-k=L10><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>No body</></><.lb-c.lb-ca.lb-hatch style="padding-left:12px;--d:0"></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-rem.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label=Removed data-hint=Removed style="--s:var(--rem-fg)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Webhook</><.lb-tk-rn>priceChanged</><.lb-tk-o>we call the URL you registered</></></>
          <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>priceChanged</><.lb-tk-o>webhook</></></>
@@ -503,12 +510,13 @@
          <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>Depth</><.lb-tk-t>number</></></>
          <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tags</><.lb-tk-t>array[string]</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Book</></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L1>show</></></>
@@ -540,12 +548,13 @@
          <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>EUR</><.lb-tk-e>USD</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>EUR</><.lb-tk-e>USD</><.lb-ins.lb-tk-e>GBP</></></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Price</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>number</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -578,12 +587,13 @@
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L19><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vatId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-rem.lb-rfield role=treeitem aria-level=2 data-k=L20><.lb-g aria-label="Removed · risky" data-hint="Removed · risky" style="--s:var(--sev-r)">−</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>coupon</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca.lb-hatch style="padding-left:38px;--d:1"></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Order</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>string</><.lb-ins.lb-tk-t><UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-opt>optional</></></>
@@ -613,12 +623,13 @@
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>CardPayment</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>CardPayment</></></>
          <div.lb-r.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L1>show</></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L1>show</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>CardPayment</></></>
          <div.lb-r.lb-r1.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L1>show</></></>
@@ -641,12 +652,13 @@
          <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-add.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 16 chars</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>GiftCard</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>method</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -671,12 +683,13 @@
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Always</><.lb-vals.lb-vv><.lb-tk-c>invoice</></></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vatId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Invoice</></></>
          <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>method</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -712,12 +725,13 @@
          <div.lb-r.lb-rfield role=treeitem aria-level=4 data-k=L14><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:90px;--d:3"><.lb-e.lb-en.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>orders:write</><.lb-tk-x>Order</></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-e.lb-en.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>orders:write</><.lb-tk-x>Order</></></>
          <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=1 data-k=L15><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>mtls</><.lb-tk-x>client certificate</></></>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Info</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>Bookshop</><.lb-del.lb-tk-e>4.2.0</><.lb-ins.lb-tk-e>5.0.0</></></>

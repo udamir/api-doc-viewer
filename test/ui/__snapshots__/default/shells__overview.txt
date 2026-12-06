@@ -1,5 +1,5 @@
 ### shells-overview--async-api
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -58,9 +58,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--async-api-channels
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -121,10 +131,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options">
 
 ### shells-overview--generated-by-path
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -215,10 +235,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=8 data-i=7 data-key="e:g:tag:projects-0:GET /v1/projects-0/r1" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List Tlert4" href=# data-entry="GET /v1/projects-0/r1">List Tlert4</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/v1/projects-0/r1>/v1/projects-0/r1</><.av-ovt-qs role=gridcell title="limit, cursor"><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=9 data-i=8 data-key="e:g:tag:projects-0:POST /v1/projects-0/r1" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create Tlert4" href=# data-entry="POST /v1/projects-0/r1">Create Tlert4</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/v1/projects-0/r1>/v1/projects-0/r1</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:tag:projects-0:GET /v1/projects-0/r1/{id}" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Get Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get Tlert4" href=# data-entry="GET /v1/projects-0/r1/{id}">Get Tlert4</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/v1/projects-0/r1/{id}">/v1/projects-0/r1/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
-#hash lines 92-121 ac4ded20971f8a8a
+#hash lines 92-129 88e6c4c92844ddfc
 
 ### shells-overview--graph-ql
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -291,9 +311,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--graph-ql-docs
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -365,9 +395,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--json-schema
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -435,9 +475,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-changes
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -518,9 +568,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-changes-all
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -616,10 +676,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-filter.av-sb-on title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes">
 
 ### shells-overview--open-api-changes-breaking
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -711,10 +781,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-filter.av-sb-on title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes">
 
 ### shells-overview--open-api-changes-by-severity
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -795,9 +875,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-changes-dark
-<div.av-diff.av-root.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -881,10 +971,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=26 data-i=25 data-key="e:schemas:schema Kind" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Kind: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Kind" href=# data-entry="schema Kind">Kind</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (enum)">ENUM</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=27 data-i=26 data-key="e:schemas:schema NewPet" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open NewPet: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open NewPet" href=# data-entry="schema NewPet">NewPet</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=28 data-i=27 data-key="e:schemas:schema Owner" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Owner: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Owner" href=# data-entry="schema Owner">Owner</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
-#hash lines 85-92 65e38aaf56f7b1ae
+#hash lines 85-102 030d325a3a66def3
 
 ### shells-overview--open-api-changes-expanded
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -969,10 +1059,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=27 data-i=26 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List an owner's pets: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List an owner's pets" href=# data-entry="GET /owners/{ownerId}/pets">List an owner's pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}/pets">/owners/<.av-ovt-param>{ownerId}</>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=28 data-i=27 data-key=g:schemas style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Schemas</><.av-ovt-n>5</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=29 data-i=28 data-key="e:schemas:schema Error" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Error: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Error" href=# data-entry="schema Error">Error</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
-#hash lines 86-96 12ff60739c117269
+#hash lines 86-106 1687f0929566d2b6
 
 ### shells-overview--open-api-changes-flat
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1049,10 +1139,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options">
 
 ### shells-overview--open-api-docs
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1132,9 +1232,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-docs-by-name-desc
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1214,9 +1324,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-docs-dark
-<div.av-root.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1296,9 +1416,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=dark>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--open-api-docs-flat
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1375,10 +1505,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options">
 
 ### shells-overview--open-api-docs-paths
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1457,10 +1597,20 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- focus <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options">
 
 ### shells-overview--protobuf
-<div.av-diff.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1529,9 +1679,19 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 
 ### shells-overview--protobuf-docs
-<div.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -1605,3 +1765,13 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>

@@ -1,5 +1,5 @@
 ### real-documents-documentation-generated-openapi-6-000-operations-docs-only--documentation
-<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -98,4 +98,4 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=18 data-i=17 data-key="e:g:tag:devices-0:GET /v1/devices-0/r3/{id}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get Aroduct186" href=# data-entry="GET /v1/devices-0/r3/{id}">Get Aroduct186</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/v1/devices-0/r3/{id}">/v1/devices-0/r3/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=19 data-i=18 data-key="e:g:tag:devices-0:DELETE /v1/devices-0/r3/{id}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Delete Aroduct186" href=# data-entry="DELETE /v1/devices-0/r3/{id}">Delete Aroduct186</></>< role=gridcell><.av-sb-m.av-tok-delete title=DELETE>DEL</></><.av-ovt-path role=gridcell title="/v1/devices-0/r3/{id}">/v1/devices-0/r3/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=20 data-i=19 data-key="e:g:tag:devices-0:GET /v1/devices-0/r4" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List Refund257" href=# data-entry="GET /v1/devices-0/r4">List Refund257</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/v1/devices-0/r4>/v1/devices-0/r4</><.av-ovt-qs role=gridcell title="limit, cursor"><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></></>
-#hash lines 100-119 7b10f650ad06e733
+#hash lines 100-127 a0305125dc9c5779

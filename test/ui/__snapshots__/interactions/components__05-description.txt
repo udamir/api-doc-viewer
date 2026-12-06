@@ -3,12 +3,13 @@
  <div.sb-head><b>Long</><>Clamped, Show more opens it.</></>
  <div.sb-panes>
   <div>
-   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+   <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
      <div.lb-sc.lb-sc-auto>
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
+         <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L1:q><div.lb-md.lb-tk-q><p>Free text from the shop. It can hold several paragraphs: delivery instructions, the reason for a return, or anything the customer wrote when the order was placed. The viewer keeps the first two lines and offers Show more, so a long note does not push the next fields out of view. In a diff the state is shared by both sides.</></><.lb-more>Show more</></></></>
 ## step 1: show more

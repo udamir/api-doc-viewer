@@ -35,22 +35,11 @@
  <header.av-changes-root.av-root.sb-cs-bar data-theme=light>
   <div.av-cb role=region aria-label=Changes>
    <div.av-cb-row>
-    <button.av-cb-exp.av-s-changed.av-status title="Hide the change list" type=button aria-expanded=true aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▾</></>
+    <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 4 changes"><.av-cb-st>changed</><.av-cb-n>4</><.av-cb-chev aria-hidden=true>▸</></>
     <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
     <.av-cb-tools>
      <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
      <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
-   <div.av-cb-list>
-    <div.av-glist>
-     <div.lb-sc.lb-sc-list>
-      <div.lb-vp tabindex=0 aria-label=Changes>
-       <div.av-stack.lb-ly>
-        <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/NewPet/required/1" data-i=0 data-key="add /components/schemas/NewPet/required/1"><.av-dot.av-t-breaking></><.av-cdesc>[Added] required status to `kind` in Request Body content (application/json)</></>
-        <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Kind/enum/2" data-i=1 data-key="replace /components/schemas/Kind/enum/2"><.av-dot.av-t-breaking></><.av-cdesc>[Replaced] possible value of `kind` from `bird` to `fish` in Request Body content (application/json)</></>
-        <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/NewPet/properties/tag/deprecated" data-i=2 data-key="add /components/schemas/NewPet/properties/tag/deprecated"><.av-dot.av-t-deprecated></><.av-cdesc>[Added] deprecated status to `tag` in Request Body content (application/json)</></>
-        <div.av-group role=button tabindex=0 title="Show this change" data-i=3 data-key="add /paths/~1pets/post/responses/201/content"><.av-dot.av-t-non-breaking></><.av-cdesc>[Added] media type `application/json` to Response 201</></>
-      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
-    <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
  <main.av-entry-root.av-root.sb-cs-lines data-theme=light>
   <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
    <div.lb-main>
@@ -85,7 +74,9 @@
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L23 data-key=L23><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L24><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
         <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L25><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>email</><.lb-tk-t>string <email address></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 87-132 c19161986bf411fd
+        <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=3 data-act=toggle data-k=L26 data-key=L26><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>contact</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Phone aria-selected=true data-act=pick data-i=0 data-key=ch:L27><.lb-label>Phone</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Address hidden aria-selected=false data-act=pick data-i=1 data-key=ch:L27><.lb-label>Address</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label>+1 more</><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 hidden aria-selected=true data-act=pick data-i=0 data-key=ch:L27><.lb-ck>✓</><.lb-label>Phone</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L27><.lb-ck></><.lb-label>Address</><.lb-mk.lb-sev-u></></></></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+        <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=4 data-k=L28><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:90px;--d:3"></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>phone</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+#hash lines 78-121 464379ac0aa65091
 
 ### shells-custom-shell--changes-breaking-only
 <div.sb-cshell.sb-live data-ui-ready=1>
@@ -120,20 +111,11 @@
  <header.av-changes-root.av-root.sb-cs-bar data-theme=light>
   <div.av-cb role=region aria-label=Changes>
    <div.av-cb-row>
-    <button.av-cb-exp.av-s-changed.av-status title="Hide the change list" type=button aria-expanded=true aria-label="changed: 2 changes"><.av-cb-st>changed</><.av-cb-n>2</><.av-cb-chev aria-hidden=true>▾</></>
+    <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false aria-label="changed: 2 changes"><.av-cb-st>changed</><.av-cb-n>2</><.av-cb-chev aria-hidden=true>▸</></>
     <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show every type" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt.av-off title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=false data-type=non-breaking><.av-dot.av-t-non-breaking></>1</><button.av-cb-cnt.av-cnt.av-off title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=false data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
     <.av-cb-tools>
      <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
      <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 2</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
-   <div.av-cb-list>
-    <div.av-glist>
-     <div.lb-sc.lb-sc-list>
-      <div.lb-vp tabindex=0 aria-label=Changes>
-       <div.av-stack.lb-ly>
-        <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/NewPet/required/1" data-i=0 data-key="add /components/schemas/NewPet/required/1"><.av-dot.av-t-breaking></><.av-cdesc>[Added] required status to `kind` in Request Body content (application/json)</></>
-        <div.av-group role=button tabindex=0 title="Show this change · declared at /components/schemas/Kind/enum/2" data-i=1 data-key="replace /components/schemas/Kind/enum/2"><.av-dot.av-t-breaking></><.av-cdesc>[Replaced] possible value of `kind` from `bird` to `fish` in Request Body content (application/json)</></>
-      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
-    <div.av-cb-grip role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the change list" aria-orientation=horizontal aria-valuemin=52 aria-valuetext="8 rows"></>
  <main.av-entry-root.av-root.sb-cs-lines data-theme=light>
   <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
    <div.lb-main>

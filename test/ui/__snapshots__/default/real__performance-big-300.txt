@@ -1,5 +1,5 @@
 ### real-documents-performance-generated-openapi-300-operations--changes
-<div.av-diff.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -90,10 +90,10 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=8 data-i=7 data-key="e:g:tag:projects-0:GET /v1/projects-0/r1" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open List Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List Tlert4" href=# data-entry="GET /v1/projects-0/r1">List Tlert4</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/v1/projects-0/r1>/v1/projects-0/r1</><.av-ovt-qs role=gridcell title="limit, cursor"><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=9 data-i=8 data-key="e:g:tag:projects-0:POST /v1/projects-0/r1" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Create Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Create Tlert4" href=# data-entry="POST /v1/projects-0/r1">Create Tlert4</></>< role=gridcell><.av-sb-m.av-tok-post title=POST>POST</></><.av-ovt-path role=gridcell title=/v1/projects-0/r1>/v1/projects-0/r1</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>1</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:tag:projects-0:GET /v1/projects-0/r1/{id}" style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Get Tlert4: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get Tlert4" href=# data-entry="GET /v1/projects-0/r1/{id}">Get Tlert4</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/v1/projects-0/r1/{id}">/v1/projects-0/r1/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>2</></></>
-#hash lines 92-121 ce4e963d656e7451
+#hash lines 92-129 d5cd63b321aa32ae
 
 ### real-documents-performance-generated-openapi-300-operations--documentation
-<div.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
+<div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -192,4 +192,4 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=18 data-i=17 data-key="e:g:tag:projects-0:GET /v1/projects-0/r3/{id}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get Tustomer5" href=# data-entry="GET /v1/projects-0/r3/{id}">Get Tustomer5</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/v1/projects-0/r3/{id}">/v1/projects-0/r3/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=19 data-i=18 data-key="e:g:tag:projects-0:DELETE /v1/projects-0/r3/{id}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Delete Tustomer5" href=# data-entry="DELETE /v1/projects-0/r3/{id}">Delete Tustomer5</></>< role=gridcell><.av-sb-m.av-tok-delete title=DELETE>DEL</></><.av-ovt-path role=gridcell title="/v1/projects-0/r3/{id}">/v1/projects-0/r3/<.av-ovt-param>{id}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=20 data-i=19 data-key="e:g:tag:projects-0:GET /v1/projects-0/r4" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List Rlert19" href=# data-entry="GET /v1/projects-0/r4">List Rlert19</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/v1/projects-0/r4>/v1/projects-0/r4</><.av-ovt-qs role=gridcell title="limit, cursor"><.av-ovt-q>limit</><.av-ovt-q>cursor</></><.av-ovt-d role=gridcell></></>
-#hash lines 100-119 dac767ac4e26c0ab
+#hash lines 100-127 36eb4c7e3972e661
