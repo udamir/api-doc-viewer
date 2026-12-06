@@ -6,6 +6,7 @@ import type { DiffType, FormatId, Outline } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import type { ViewMode } from '../../lines/model'
 import type { Mode, Session, SessionInfo } from '../../session/session'
+import { readStyle } from '../../lines/style'
 import type { SidebarPart } from '../sidebar'
 
 import type { Layout, Theme } from '../controller'
@@ -13,8 +14,19 @@ import type { Layout, Theme } from '../controller'
 export type { Layout, Theme }
 /** one entry beside the outline, or every entry stacked */
 export type Pane = 'single' | 'stacked'
-/** where examples go: as the viewer style says, in the lines, or in a column beside them */
-export type ExamplesAt = 'style' | 'inline' | 'panel'
+/**
+ * where examples go: as the viewer style says (else the component's default), in the lines, beside or after each
+ * section ('block'), behind a Schema | Example tab on each section ('tab'), in a column beside the lines ('sidebar';
+ * 'panel' is its earlier name)
+ */
+export type ExamplesAt = 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel'
+/** where examples are: an axis value resolved (the style's when 'style', else `dflt`; 'panel' is 'sidebar') */
+export type ExamplesPlaceAt = 'inline' | 'block' | 'tab' | 'sidebar'
+
+export function resolveExamples(at: ExamplesAt | undefined, dflt: ExamplesPlaceAt): ExamplesPlaceAt {
+  const v = !at || at === 'style' ? (readStyle().examples ?? dflt) : at
+  return v === 'panel' ? 'sidebar' : v
+}
 
 export interface ViewerStats {
   format?: FormatId
@@ -128,22 +140,21 @@ export const linesMode = (c: ViewerCtx): ViewMode => (c.state.mode === 'diff' &&
 
 export const themeOf = (c: ViewerCtx): 'light' | 'dark' => (c.host.dataset.theme === 'dark' ? 'dark' : 'light')
 
-/**
- * Whether the shell shows its examples column beside the entry: the axis 'panel' in the single pane, in documentation.
- * In the stacked pane the examples are a column in each open entry, drawn by the stack.
- * A comparison has no column: its examples are in the lines, one block per section
- * with each side in its column (src/lines/example-block.ts).
- */
-export const examplesColumn = (c: ViewerCtx): boolean =>
-  c.state.examples === 'panel' && c.state.pane === 'single' && linesMode(c) === 'docs'
+/** where the viewer's examples are: the axis, else the page-wide style's, else a sidebar */
+export const examplesPlace = (c: ViewerCtx): ExamplesPlaceAt => resolveExamples(c.state.examples, 'sidebar')
 
 /**
- * The lines views' examples option: out of the lines when the shell's column shows them (single pane), 'panel' in
- * the stacked pane (the stack's column in each open entry), in the lines, or as the viewer style says
+ * Whether the shell shows its examples column beside the entry: examples in a sidebar, in the single pane (in
+ * documentation and in a comparison: Before | After | Diff per example). In the stacked pane the examples are a column
+ * in each open entry, drawn by the stack.
  */
-export const examplesOption = (c: ViewerCtx): Pick<LinesViewOptions, 'examples'> =>
-  c.state.examples === 'panel'
-    ? { examples: c.state.pane === 'stacked' ? 'panel' : 'external' }
-    : c.state.examples === 'inline'
-      ? { examples: 'inline' }
-      : {}
+export const examplesColumn = (c: ViewerCtx): boolean => examplesPlace(c) === 'sidebar' && c.state.pane === 'single'
+
+/**
+ * The lines views' examples option: out of the lines when the shell's column shows them (single pane), 'sidebar' in
+ * the stacked pane (the stack's column in each open entry), else where they go (in the lines, block, tab)
+ */
+export const examplesOption = (c: ViewerCtx): Pick<LinesViewOptions, 'examples'> => {
+  const at = examplesPlace(c)
+  return at === 'sidebar' ? { examples: c.state.pane === 'stacked' ? 'sidebar' : 'external' } : { examples: at }
+}

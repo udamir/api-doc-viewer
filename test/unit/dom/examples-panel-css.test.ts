@@ -22,7 +22,7 @@ describe('the examples panel column', () => {
     const rules = rulesOf('lb-exs')
     expect(rules.length).toBeGreaterThan(0)
     for (const r of rules)
-      for (const s of r.sel.split(',')) expect(s.trim(), r.sel).toMatch(/^\.lb-(fill|auto)>\.lb-exs$|^\.lb-exs \.lb-ex$/)
+      for (const s of r.sel.split(',')) expect(s.trim(), r.sel).toMatch(/^\.lb-(fill|auto)(\.lb-xside)?>\.lb-exs$|^\.lb-exs \.lb-ex$/)
     expect(rules.some((r) => /flex-wrap|align-items:baseline/.test(r.body))).toBe(false)
   })
 

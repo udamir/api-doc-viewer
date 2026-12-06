@@ -2,7 +2,19 @@
  * Line components (docs/architecture/05 §5.4): one renderer for every format. Each component is a function from view
  * data to HTML; behaviour is one delegated listener on the root (see view.ts).
  */
-import type { Cell, ExampleRow, ExampleStatus, Frame, LineAction, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
+import type {
+  Cell,
+  ExampleRow,
+  ExampleStatus,
+  ExampleTabsModel,
+  Frame,
+  LineAction,
+  LineView,
+  SwitchModel,
+  SwitchOption,
+  ViewMode,
+  ViewToken,
+} from './model'
 import { glyphOf, sideTokens } from './passes'
 import type { ViewerStyle } from './style'
 import { markdownToHtml } from '../core/markdown'
@@ -90,6 +102,7 @@ export function Token(
   example = !!ctx.examples?.has(lineKey),
 ): string {
   if (t.kind === 'switch') return Switch(t.switch, ctx)
+  if (t.kind === 'exampleTabs') return ExampleTabs(t.tabs)
   // alternative types: fixed segments, nothing to select
   if (t.kind === 'types' && t.parts.length === 1)
     return `<span class="lb-tk-t${ctx.view !== 'docs' && t.parts[0]!.mark ? (t.parts[0]!.mark === 'add' ? ' lb-ins' : ' lb-del') : ''}">${esc(t.parts[0]!.text)}</span>`
@@ -278,6 +291,17 @@ export function Switch(sw: SwitchModel, ctx: RenderContext): string {
   return `<span class="lb-tk-sw lb-swseg" role="tablist">${sw.options.map(seg).join('')}<span class="lb-swmore" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span>${list}</span>`
 }
 
+/**
+ * A section's Schema | Example tabs (examples 'tab'): ARIA tabs on its Body / Payload line (roving tabindex; the view
+ * moves between them with ← / → / Home / End); the Example tab controls the panel in place of the section's lines and
+ * carries a dot in the colour of its examples' change (a comparison).
+ */
+export function ExampleTabs(t: ExampleTabsModel): string {
+  const tab = (v: 'schema' | 'example', label: string) =>
+    `<button type="button" role="tab" class="lb-xtab" id="${esc(t.id)}-${v[0]}" aria-selected="${t.on === v}" tabindex="${t.on === v ? 0 : -1}"${v === 'example' && t.on === 'example' ? ` aria-controls="${esc(t.id)}-p"` : ''} data-act="ex-tab" data-key="${esc(t.kind)}" data-tab="${v}">${label}${v === 'example' && t.dot ? `<span class="lb-xdot lb-xdot-${t.dot}" role="img" aria-label="changed"></span>` : ''}</button>`
+  return `<span class="lb-xtabs" role="tablist" aria-label="${esc(t.label)}: schema or example">${tab('schema', 'Schema')}${tab('example', 'Example')}</span>`
+}
+
 // ---- cells and lines ------------------------------------------------------------------------------------------------
 /** BlockFrame: one frame (or gutter line) of an open block */
 export const BlockFrame = (f: Frame) =>
@@ -419,7 +443,13 @@ export function Line(l: LineView, ctx: RenderContext): string {
   if (l.role === 'section')
     return `<div class="lb-sec${l.expandable ? ' lb-tg' : ''}" style="padding-left: ${ctx.view === 'docs' ? 12 : 34}px"${l.expandable ? ` role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''}>${l.expandable ? Chevron(l.expanded ? 'open' : 'closed') : ''}${esc(l.title)}<small>${esc(l.subtitle ?? '')}</small></div>`
   const two = ctx.view === 'side-by-side'
-  const cls = 'lb-r' + (two ? '' : ' lb-r1') + (ROLE_CLASS[l.role] ?? '') + changeClass(l) + (l.expandable ? ' lb-tg' : '')
+  const cls =
+    'lb-r' +
+    (two ? '' : ' lb-r1') +
+    (ROLE_CLASS[l.role] ?? '') +
+    changeClass(l) +
+    (l.expandable ? ' lb-tg' : '') +
+    (l.exCol ? ' lb-rexc' : '')
   const act = l.cycle
     ? ` data-act="cycle" data-key="${esc(l.key)}" data-cycle="${esc(l.cycle)}" aria-expanded="false" title="Show the fields of this type here"`
     : l.expandable
@@ -466,7 +496,12 @@ export function Line(l: LineView, ctx: RenderContext): string {
  * Pane: column headers and the lines (all of them, or the window a scrolling view draws). A comparison labels its
  * columns (Before, After; Inline changes); documentation has one column and no label.
  */
-export function Pane(lines: LineView[], ctx: RenderContext, labels: [string, string] = ['Before', 'After']): string {
+export function Pane(
+  lines: LineView[],
+  ctx: RenderContext,
+  labels: [string, string] = ['Before', 'After'],
+  extra?: (l: LineView, k: number) => string,
+): string {
   if (!ctx.examples) ctx = { ...ctx, examples: new Set(lines.filter((l) => l.example).map((l) => l.key)) }
   const ph =
     ctx.view === 'side-by-side'
@@ -474,7 +509,7 @@ export function Pane(lines: LineView[], ctx: RenderContext, labels: [string, str
       : ctx.view === 'inline'
         ? `<div class="lb-cols lb-cols1"><span></span><span>Inline changes</span></div>`
         : ''
-  const body = lines.map((l) => Line(l, ctx)).join('')
+  const body = lines.map((l, k) => Line(l, ctx) + (extra?.(l, k) ?? '')).join('')
   return `<div class="lb-pane${ctx.view === 'side-by-side' ? '' : ' lb-inl'}${ctx.view === 'docs' ? ' lb-docs' : ''}" role="tree">${ph}${body}</div>`
 }
 

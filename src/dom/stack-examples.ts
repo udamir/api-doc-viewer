@@ -5,7 +5,7 @@
  * stack places it each frame (a transform: at the top of the view while the entry spans it, within the entry's lines)
  * and sizes it (its content's height, capped by the view and the entry); taller content scrolls inside it.
  */
-import { type ExampleItem, exampleTitle, placeOf } from '../lines/examples'
+import { type ExampleItem, exampleSides, exampleTitle, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
 import { esc } from './html'
@@ -103,13 +103,18 @@ export class EntryColumn {
   show(where: string | undefined): void {
     this.where = where
     const d = this.src ?? []
-    const item = where !== undefined ? d.find((x) => x.where === where) : undefined
+    const item =
+      where !== undefined ? (d.find((x) => x.where === where && x.side !== 'before') ?? d.find((x) => x.where === where)) : undefined
     this.head.innerHTML = `<span class="av-stk-exl">Examples</span>${item ? `<span class="av-stk-exs">${esc(exampleTitle({ ...item, media: undefined }))}</span>` : ''}`
     // the reading line in a response: its examples shown
     const status = item ? placeOf(item).status : undefined
     if (status !== undefined) this.followed = status
     const was = this.block.response
-    if (d !== this.drawn) this.block.setItems(d)
+    if (d !== this.drawn) {
+      // a comparison's examples: both sides, paired (Before | After | Diff)
+      const sides = exampleSides(d)
+      this.block.setItems(sides.diff ? { before: sides.before, after: sides.after } : sides.after)
+    }
     if (status !== undefined) this.block.setResponse(status)
     if (d !== this.drawn || this.block.response !== was) {
       this.drawn = d

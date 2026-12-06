@@ -481,16 +481,15 @@ export class EntryStack {
   }
 
   /**
-   * Where the examples go: the lines' option, or the style's with 'style'. 'panel': a column in each open entry and
-   * the lines without them, in documentation only: a comparison draws them in the lines, one block per section with
-   * each side in its column. In the lines below the minimum width or with annotations off.
+   * Where the examples go: the lines' option, or the style's with 'style'. 'sidebar' ('panel'): a column in each open
+   * entry and the lines without them (a comparison: Before | After | Diff per example). In the lines below the minimum
+   * width or with annotations off; 'block' and 'tab' are the lines' own.
    */
   private exState(): { column: boolean; lines: LinesViewOptions['examples'] } {
     const o = this.opts.lines()
     const st = { ...DEFAULT_STYLE, ...readStyle(), ...o.style }
     const at = o.examples && o.examples !== 'style' ? o.examples : st.examples
-    if (at !== 'panel') return { column: false, lines: o.examples }
-    if (o.view !== 'docs') return { column: false, lines: 'inline' }
+    if (at !== 'panel' && at !== 'sidebar') return { column: false, lines: o.examples }
     if (this.narrow || !st.annotations) return { column: false, lines: 'inline' }
     return { column: true, lines: 'external' }
   }
@@ -532,7 +531,7 @@ export class EntryStack {
       const g = this.geom.get(k)
       if (!it || !v || !g) continue
       const id = it.e.id
-      const src = v.examples()
+      const src = v.collectedExamples
       let c = this.cols.get(id)
       if (!src.length) {
         // no examples (or none known yet): no column, the lines take the width

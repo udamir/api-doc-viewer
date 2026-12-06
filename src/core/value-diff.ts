@@ -24,10 +24,11 @@ import {
   ptr,
   textDiffRows,
   type ValueDiff,
+  type ValueDiffPair,
   wordDiff,
 } from './value-rows'
 
-export type { DataAction, DataChange, DataCounts, JsonDiffRow, Seg, ValueDiff } from './value-rows'
+export type { DataAction, DataChange, DataCounts, JsonDiffRow, Seg, ValueDiff, ValueDiffPair } from './value-rows'
 
 export interface ValueDiffOptions {
   /** array items are matched by the first of these keys every item of both sides has, with a unique scalar value */
@@ -42,14 +43,6 @@ export interface ValueDiffOptions {
   maxRows?: number
   /** a string longer than this (chars, either side) gets word marks when replaced (default 40) */
   wordsFrom?: number
-}
-
-/** one pair of example values as the lines and the panels hold them: one-line JSON or text, and their media types */
-export interface ValueDiffPair {
-  before: string
-  after: string
-  /** the media type of each side, when known: a change compares the two as text, line by line */
-  media?: [before: string | undefined, after: string | undefined]
 }
 
 const DEFAULTS: Required<ValueDiffOptions> = {

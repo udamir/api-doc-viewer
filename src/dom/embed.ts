@@ -12,7 +12,7 @@ import { createSession, type Mode, type Resolution, type Session } from '../sess
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { linkResponses } from './viewer/examples-pane'
-import type { ExamplesAt, Layout, Theme } from './viewer/context'
+import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
 import { LinesView } from '../lines/view'
@@ -34,7 +34,11 @@ export interface EmbedOptions {
   theme?: Theme
   /** changes: unchanged lines behind folds (default true) */
   hideUnchanged?: boolean
-  /** examples as the viewer style says (default), in the lines, or in a panel beside them */
+  /**
+   * examples: as the viewer style says (default; unset there: 'block'), in the lines ('inline'), beside or after each
+   * section ('block'), behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar';
+   * 'panel' is its earlier name)
+   */
   examples?: ExamplesAt
   /** the whole document's stack: entries open at the start */
   expand?: 'none' | 'all' | 'first'
@@ -95,6 +99,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let theme: Theme = options.theme ?? 'system'
   const hideUnchanged = options.hideUnchanged ?? true
   const examples: ExamplesAt = options.examples ?? 'style'
+  /** where examples go: the option, else the page-wide style's, else a block beside or after each section */
+  const exAt = () => resolveExamples(examples, 'block')
   let resolution: Resolution | undefined
   let seq = 0
   const size = { height: options.height ?? 'auto', maxHeight: options.maxHeight ?? AUTO_MAX } as const
@@ -126,7 +132,9 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     labels: session.info?.labels ?? ['before', 'after'],
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
-    ...(examples === 'panel' ? { examples: 'external' as const } : examples === 'inline' ? { examples: 'inline' as const } : {}),
+    examples: exAt() === 'sidebar' ? 'external' : exAt(),
+    // example value diffs in the session's worker
+    valueDiff: (pairs) => session.valueDiffs(pairs),
     scroll,
     // the embed's own default when neither its option nor the page-wide style sets one
     scrollDefault: 'standard',
@@ -178,10 +186,9 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
 
   function examplesFor(entry: string | undefined): void {
-    if (examples !== 'panel') return
-    // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it. A
-    // comparison has none: its examples are in the lines, each side in its column
-    if (stack || currentMode() === 'diff') {
+    // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it (a
+    // comparison: Before | After | Diff per example)
+    if (exAt() !== 'sidebar' || stack) {
       exSc?.destroy()
       exEl?.remove()
       linkEx(undefined)
@@ -233,10 +240,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (r.kind === 'document') {
       const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode())), options.expand)
       if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
-      // examples 'panel': the stack's column in each open entry (the lines of one entry keep the column beside them),
+      // examples 'sidebar': the stack's column in each open entry (the lines of one entry keep the column beside them),
       // fixed at the top of its entry: an embed scrolls with its page, the column does not follow the reading line
-      if (examples === 'panel') {
-        so.lines = () => ({ ...lineOptions(), examples: 'panel' })
+      if (exAt() === 'sidebar') {
+        so.lines = () => ({ ...lineOptions(), examples: 'sidebar' })
         so.stickyExamples = false
       }
       stack = new EntryStack(inner, so)

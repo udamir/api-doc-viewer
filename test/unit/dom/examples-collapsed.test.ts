@@ -260,22 +260,22 @@ describe('examples in a comparison', () => {
   })
 })
 
-describe("a view's examples panel", () => {
+describe("a view's examples sidebar", () => {
   it('values are always pretty-printed, even with examplesExpanded off; no Show pretty; Copy copies the pretty value', () => {
     const writeText = vi.fn(() => Promise.resolve())
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } })
     const h = host()
     const view = new LinesView(h, DOC(), { view: 'docs', examples: 'panel', style: { examples: 'inline', examplesExpanded: false } })
     const pretty = JSON.stringify({ id: 'x-1', tags: ['a', 'b'], ok: true, n: 12 }, null, 2)
-    const v = h.querySelector<HTMLElement>('.lb-ex .lb-ex-v')!
-    expect(v.textContent).toBe(pretty)
-    expect(v.classList.contains('lb-ex-v1')).toBe(false)
-    expect(v.querySelector('.lb-j-k')).toBeTruthy()
-    expect(h.querySelector('.lb-ex [data-act="pretty-ex"], .lb-ex .lb-ex-tg')).toBeNull()
-    click(h.querySelector('.lb-ex [data-act="copy-ex"]')!)
+    const rows = () =>
+      [...h.querySelectorAll<HTMLElement>('.lb-xs .lb-xbody')[0]!.querySelectorAll('.lb-xd-l')].map((r) => r.textContent).join('\n')
+    expect(rows()).toBe(pretty)
+    expect(h.querySelector('.lb-xs .lb-xj-k')).toBeTruthy()
+    expect(h.querySelector('.lb-xs [data-act="pretty"]')).toBeNull()
+    click(h.querySelector('.lb-xs [data-act="ex-copy"]')!)
     expect(writeText).toHaveBeenLastCalledWith(pretty)
     view.update({ style: { examples: 'inline', examplesExpanded: true, blocks: 'frame' } })
-    expect(h.querySelector('.lb-ex .lb-ex-v')!.textContent).toBe(pretty)
+    expect(rows()).toBe(pretty)
     view.destroy()
   })
 })
@@ -290,7 +290,15 @@ describe('the examples block (createExamples)', () => {
       parts: [{ label: '', value: v, pretty: JSON.stringify(value, null, 2) }],
     }
   }
-  const values = (b: { root: HTMLElement }) => [...b.root.querySelectorAll<HTMLElement>('.lb-ex-v')]
+  /** each example's code as text, one row per line */
+  const values = (b: { root: HTMLElement }) =>
+    [...b.root.querySelectorAll<HTMLElement>('.lb-xbody')].map((v) =>
+      [...v.querySelectorAll('.lb-xd-l, .lb-xd-c')].map((r) => r.textContent).join('\n'),
+    )
+  const heads = (b: { root: HTMLElement }) => [...b.root.querySelectorAll<HTMLElement>('.lb-xs-h')].map((h) => h.textContent!.trim())
+  const until = async (ok: () => boolean) => {
+    for (let i = 0; i < 50 && !ok(); i++) await new Promise((r) => setTimeout(r, 10))
+  }
 
   it('values are pretty-printed, with no Show pretty; Copy copies the pretty value', () => {
     const writeText = vi.fn(() => Promise.resolve())
@@ -298,14 +306,10 @@ describe('the examples block (createExamples)', () => {
     const el = document.createElement('div')
     document.body.append(el)
     const block = createExamples(el, { items: [item('Request', { a: 1, b: [1, 2] }), item('200 OK', { ok: true })] })
-    expect(values(block).map((v) => v.textContent)).toEqual([
-      JSON.stringify({ a: 1, b: [1, 2] }, null, 2),
-      JSON.stringify({ ok: true }, null, 2),
-    ])
-    expect(values(block).some((v) => v.classList.contains('lb-ex-v1'))).toBe(false)
-    expect(values(block)[1]!.querySelector('.lb-j-l')!.textContent).toBe('true')
-    expect(block.root.querySelector('[data-act="pretty-ex"], .lb-ex-tg')).toBeNull()
-    click(block.root.querySelector('[data-act="copy-ex"]')!)
+    expect(values(block)).toEqual([JSON.stringify({ a: 1, b: [1, 2] }, null, 2), JSON.stringify({ ok: true }, null, 2)])
+    expect(block.root.querySelectorAll('.lb-xbody')[1]!.querySelector('.lb-xj-l')!.textContent).toBe('true')
+    expect(block.root.querySelector('[data-act="pretty"], .lb-xseg')).toBeNull()
+    click(block.root.querySelector('[data-act="ex-copy"]')!)
     expect(writeText).toHaveBeenLastCalledWith(JSON.stringify({ a: 1, b: [1, 2] }, null, 2))
     block.destroy()
   })
@@ -315,22 +319,70 @@ describe('the examples block (createExamples)', () => {
     document.body.append(el)
     const yaml = 'name: Rex\ntags:\n  - a\n  - b'
     const block = createExamples(el, {
-      items: [{ where: 'Request', generated: false, parts: [{ label: 'application/yaml', value: yaml }] }],
+      items: [{ where: 'Request', generated: false, parts: [{ label: '', value: yaml }] }],
     })
-    expect(values(block)[0]!.textContent).toBe(yaml)
+    expect(values(block)[0]).toBe(yaml)
     block.destroy()
   })
 
-  it('a changed example of a comparison: before and after, both pretty', () => {
+  it('a comparison: Before | After | Diff on a changed example (Diff by default, a change dot, the inline body)', async () => {
+    const copies: string[] = []
     const el = document.createElement('div')
     document.body.append(el)
-    const block = createExamples(el, { diff: { before: [item('Request', { a: 1 }, 'card')], after: [item('Request', { a: 2 }, 'card')] } })
-    expect(block.root.querySelector('.lb-ex-changed .lb-ex-st-changed')).toBeTruthy()
-    const [b, a] = values(block)
-    expect(b!.closest('[data-side="before"]')).toBeTruthy()
-    expect(b!.textContent).toBe(JSON.stringify({ a: 1 }, null, 2))
-    expect(a!.textContent).toBe(JSON.stringify({ a: 2 }, null, 2))
-    expect(new Set([b!.id, a!.id]).size).toBe(2)
+    const block = createExamples(el, {
+      diff: {
+        before: [item('Request', { a: 1, b: 'x' }, 'card'), item('200 OK', { id: 1 }), item('404 Not found', { code: 404 })],
+        after: [item('Request', { a: 2, b: 'x' }, 'card'), item('200 OK', { id: 1 }), item('201 Created', { id: 2 })],
+      },
+    })
+    block.on('copy', (c) => copies.push(c.side))
+    // the request (changed): its control, Diff selected and dotted
+    const tabs = [...block.root.querySelectorAll<HTMLElement>('.lb-xs-i')[0]!.querySelectorAll<HTMLElement>('[role="tab"]')]
+    expect(tabs.map((t) => `${t.textContent}${t.getAttribute('aria-selected') === 'true' ? '*' : ''}`)).toEqual([
+      'Before',
+      'After',
+      'Diff*',
+    ])
+    expect(tabs[2]!.querySelector('.lb-xdot')).toBeTruthy()
+    await until(() => !!block.root.querySelector('.lb-xd-chg'))
+    expect(block.root.querySelector('.lb-xd-chg')!.textContent).toContain('"a": 1 → 2')
+    // Before: that version pretty; ← moves back to After
+    click(block.root.querySelector<HTMLElement>('[data-tab="before"]')!)
+    expect(values(block)[0]).toBe(JSON.stringify({ a: 1, b: 'x' }, null, 2))
+    const before = block.root.querySelector<HTMLElement>('[data-tab="before"]')!
+    before.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
+    expect(block.root.querySelector('[data-tab="after"]')!.getAttribute('aria-selected')).toBe('true')
+    click(block.root.querySelector('[data-act="ex-copy"]')!)
+    expect(copies).toEqual(['after'])
+    // the unchanged response: no control
+    expect(block.root.querySelectorAll('.lb-xs-i')[1]!.querySelector('.lb-xseg')).toBeNull()
+    expect(heads(block)).toEqual(['Request · cardBeforeAfterDiff', '200 OK'])
+    block.destroy()
+  })
+
+  it('a comparison: an added or removed example says so (no control); a rename reads old → new', () => {
+    const el = document.createElement('div')
+    document.body.append(el)
+    const block = createExamples(el, {
+      picker: false,
+      diff: {
+        before: [item('Request', { a: 1 }, 'bird'), item('Request', { b: 1 }, 'cat'), item('Request', { b: 2 }, 'gone')],
+        after: [
+          item('Request', { a: 1 }, 'parrot'),
+          item('Request', { b: 1 }, 'cat'),
+          item('Request', { c: 1 }, 'new'),
+          item('Request', { c: 2 }, 'newer'),
+        ],
+      },
+    })
+    expect(heads(block)).toEqual([
+      'Request · bird → parrot',
+      'Request · cat',
+      'Request · goneremoved',
+      'Request · newadded',
+      'Request · neweradded',
+    ])
+    expect(block.root.querySelector('.lb-xseg')).toBeNull()
     block.destroy()
   })
 })

@@ -13,17 +13,20 @@ import { type Controller, type ControllerImpl, implOf, type LinesTarget, until }
 import type { StackOptions } from './stack'
 import { EntryPane, type EntryPaneHooks, type EntryPaneHost } from './viewer/entry-pane'
 
-/** where an entry view puts examples: as the viewer style says, in the lines, in its own panel, or out of the lines */
-export type EntryViewExamples = 'style' | 'inline' | 'panel' | 'external'
+/**
+ * where an entry view puts examples: as the viewer style says, in the lines, beside or after each section ('block'),
+ * behind a tab on each section ('tab'), in its own panel ('sidebar'; 'panel' is its earlier name), or out of the lines
+ */
+export type EntryViewExamples = 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel' | 'external'
 
 export interface EntryViewOptions {
   controller: Controller
   /** the scrollbar beside the lines (as `LinesViewOptions.scroll`; default: the viewer style's, else 'preview') */
   scroll?: ScrollOption
   /**
-   * examples in documentation: 'style' (default) as the page-wide viewer style says, 'inline' in the lines, 'panel' in
-   * the view's own panel beside them, 'external' out of the lines with no panel (a host's examples block shows them:
-   * `createExamples(host, { controller })`)
+   * examples: 'style' (default) as the page-wide viewer style says, 'inline' in the lines, 'block' beside or after
+   * each section, 'tab' behind a Schema | Example tab on each section, 'sidebar' in the view's own panel beside them,
+   * 'external' out of the lines with no panel (a host's examples block shows them: `createExamples(host, { controller })`)
    */
   examples?: EntryViewExamples
   /** 'fill' (default): the view fills its host, which gives it a height; 'auto': as tall as its lines up to `maxHeight` */
@@ -147,6 +150,8 @@ export class EntryViewPart implements LinesTarget {
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
       ...(this.examples !== undefined ? { examples: this.examples } : {}),
+      // example value diffs in the session's worker
+      valueDiff: (pairs) => c.session.valueDiffs(pairs),
       ...this.minimap(),
     }
   }

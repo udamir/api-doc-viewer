@@ -4,19 +4,18 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
+import { copied, copyText, docsView, type ExView, nameOf, pairView, type SideTab, sidebarItemHtml, tabKey } from '../lines/example-view'
 import {
   type ExampleItem,
-  exampleHeadHtml,
   type ExamplePair,
   type ExamplePart,
-  ExamplePartView,
-  exampleSections,
+  exampleTitle,
   pairExamples,
   placeOf,
   responseChoices,
-  responsesHead,
   shownResponse,
 } from '../lines/examples'
+import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { Mode, Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
@@ -55,11 +54,18 @@ export interface ExamplesOptions {
    * has several: `200 OK · application/xml`)
    */
   placeLabel?: (where: string) => string
+  /**
+   * a comparison's value diffs (the Diff of each changed example): a differ, or false (none: Diff shows the after
+   * value). Default: the session's (in its worker), else compared on the page
+   */
+  valueDiff?: ValueDiffer | false
+  /** a comparison: unchanged rows of a Diff shown in full (no folds) */
+  showUnchanged?: boolean
 }
 
 export interface ExamplesEvents {
-  /** a value was copied */
-  copy: { item: ExampleItem; part: ExamplePart }
+  /** a value was copied: the example (its side's item), its first part, and which side (a comparison's Before or a removed example: 'before') */
+  copy: { item: ExampleItem; part: ExamplePart; side: 'before' | 'after' }
   /** a response picked in the Responses section's selector: its status and its place */
   pick: { where: string | undefined; status: string }
   /** an example was clicked (option `go`): its place, and which example of that place it is */
@@ -77,6 +83,11 @@ export interface ExamplesBlock {
    * response); one without examples is named with none shown; undefined: the first that has examples
    */
   setResponse(status: string | undefined): void
+  /**
+   * whether the Responses selector shows (a host whose lines show one response at a time drives the block from them:
+   * no selector of its own); default: the `picker` option
+   */
+  setPicker(on: boolean): void
   /** the response shown (its status), undefined when no response has examples */
   readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
@@ -85,35 +96,9 @@ export interface ExamplesBlock {
   destroy(): void
 }
 
-type Row = { pair?: ExamplePair; item: ExampleItem }
-
-const STATUS_WORD: Record<ExamplePair['status'], string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
-
-function partsHtml(parts: ExamplePart[], i: number, side: string, row: string, uid: string): string {
-  return parts
-    .map((p, k) =>
-      ExamplePartView(p, `${row}|${k}`, ` data-i="${i}" data-p="${k}" data-side="${side}"`, uid, side === 'before' ? 'b' : 'a'),
-    )
-    .join('')
-}
-
-/** a row's key (its values' ids): its place, title and which of that place and title it is */
-function rowKeys(rows: readonly Row[]): string[] {
-  const n = new Map<string, number>()
-  return rows.map((r) => {
-    const base = `${r.item.where}|${r.item.title ?? ''}`
-    const k = n.get(base) ?? 0
-    n.set(base, k + 1)
-    return `${base}|${k}`
-  })
-}
+type Row = { pair?: ExamplePair; item: ExampleItem; view: ExView }
 
 let blockUid = 0
-
-function headHtml(x: ExampleItem, go = false, i = 0, label?: (where: string) => string, status = ''): string {
-  const item = label && x.where ? { ...x, kind: placeOf(x).kind, label: label(x.where), media: undefined } : x
-  return exampleHeadHtml(item, { go, i, status })
-}
 
 class ExamplesPart implements ExamplesBlock {
   readonly root: HTMLElement
@@ -127,11 +112,25 @@ class ExamplesPart implements ExamplesBlock {
   private empty = 'No examples.'
   private marked: string | undefined
   private readonly uid = 'lbx' + (++blockUid).toString(36)
+  /** the reader's tab per example (Before | After | Diff), the folds opened in a Diff */
+  private sideTabs = new Map<string, SideTab>()
+  private open = new Set<string>()
+  private picker: boolean
+  private cache: ValueDiffCache
 
   constructor(
     host: HTMLElement,
     private o: ExamplesOptions = {},
   ) {
+    this.picker = o.picker !== false
+    const ctl0 = o.controller ? implOf(o.controller) : undefined
+    const session = o.session ?? ctl0?.session
+    this.cache = new ValueDiffCache(
+      o.valueDiff === false
+        ? async (pairs) => pairs.map(() => ({ kind: 'same' as const, formatting: false }))
+        : (o.valueDiff ?? (session ? (pairs) => session.valueDiffs(pairs) : pageDiffer)),
+      () => this.render(),
+    )
     this.root = document.createElement('aside')
     this.root.className = 'lb-ex av-examples'
     this.root.setAttribute('aria-label', 'Examples')
@@ -141,6 +140,7 @@ class ExamplesPart implements ExamplesBlock {
     }
     host.appendChild(this.root)
     this.root.addEventListener('click', this.onClick)
+    this.root.addEventListener('keydown', this.onKey)
     const ctl = o.controller ? implOf(o.controller) : undefined
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
     this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
@@ -205,11 +205,17 @@ class ExamplesPart implements ExamplesBlock {
   setItems(items: ExampleItem[] | { before: ExampleItem[]; after: ExampleItem[] }): void {
     if (Array.isArray(items)) {
       this.diff = false
-      this.rows = items.map((item) => ({ item }))
+      this.rows = items.map((item, i) => ({ item, view: docsView(item, `e${i}`) }))
     } else {
       this.diff = true
-      this.rows = pairExamples(items.before, items.after).map((pair) => ({ pair, item: (pair.after ?? pair.before)! }))
+      this.rows = pairExamples(items.before, items.after).map((pair, i) => ({
+        pair,
+        item: (pair.after ?? pair.before)!,
+        view: pairView(pair, `e${i}`),
+      }))
     }
+    this.sideTabs.clear()
+    this.open.clear()
     this.render()
   }
 
@@ -223,48 +229,63 @@ class ExamplesPart implements ExamplesBlock {
     this.render()
   }
 
+  setPicker(on: boolean): void {
+    if (on === this.picker) return
+    this.picker = on
+    this.render()
+  }
+
+  private readonly diffOf = (p: { before?: string; after?: string; media?: [string | undefined, string | undefined] }) =>
+    !this.diff || p.before === undefined || p.after === undefined || p.before === p.after
+      ? undefined
+      : this.cache.get({ before: p.before, after: p.after, ...(p.media && (p.media[0] || p.media[1]) ? { media: p.media } : {}) })
+
   private render() {
-    const title = `<div class="lb-ex-h">${esc(this.o.title ?? 'Examples')}</div>`
+    const title = `<div class="lb-ex-h lb-xs-hd">${esc(this.o.title ?? 'Examples')}</div>`
     if (!this.rows.length) {
-      this.root.innerHTML = `${title}<p class="lb-ex-none">${esc(this.empty)}</p>`
+      this.root.innerHTML = `<div class="lb-xs">${title}<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p></div>`
       return
     }
-    const ps = this.uid
-    const keys = rowKeys(this.rows)
     const choices = responseChoices(this.rows.map((r) => r.item))
     const shown = shownResponse(choices, this.wanted)
-    const go = !!this.o.go
     const lb = this.o.placeLabel
-    const row = (r: Row, i: number) => {
+    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf }
+    const sel =
+      this.picker && choices.length > 1
+        ? `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${choices
+            .map(
+              (c) =>
+                `<button type="button" role="tab" class="lb-ex-rb${c.status === shown ? ' lb-on' : ''}" data-act="ex-resp" data-status="${esc(c.status)}" aria-selected="${c.status === shown}" title="${esc(c.label)}">${esc(c.status)}</button>`,
+            )
+            .join('')}</div>`
+        : ''
+    const none =
+      this.wanted !== undefined && this.wanted !== shown ? `<p class="lb-ex-none lb-xs-none">${esc(this.wanted)}: no examples.</p>` : ''
+    let items = ''
+    this.rows.forEach((r, i) => {
+      const place = placeOf(r.item)
+      if (place.kind === 'response' && place.status !== shown) return
+      const name = nameOf(r.view, !this.diff)
+      const t = (lb && r.item.where ? lb(r.item.where) : exampleTitle(r.item)) + (name ? ` · ${name}` : '')
       const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
-      const at = go ? ` data-i="${i}"` : ''
-      if (!r.pair)
-        return `<section class="lb-ex-i${on}"${at}>${headHtml(r.item, go, i, lb)}${partsHtml(r.item.parts, i, 'after', keys[i]!, ps)}</section>`
-      const p = r.pair
-      const st = STATUS_WORD[p.status] ? `<span class="lb-ex-st lb-ex-st-${p.status}">${STATUS_WORD[p.status]}</span>` : ''
-      const content =
-        p.status === 'changed'
-          ? `<div class="lb-ex-sides"><div class="lb-ex-side" data-side="before"><span class="lb-ex-sl">before</span>${partsHtml(p.before!.parts, i, 'before', keys[i]!, ps)}</div><div class="lb-ex-side" data-side="after"><span class="lb-ex-sl">after</span>${partsHtml(p.after!.parts, i, 'after', keys[i]!, ps)}</div></div>`
-          : partsHtml(r.item.parts, i, p.after ? 'after' : 'before', keys[i]!, ps)
-      return `<section class="lb-ex-i lb-ex-${p.status}${on}"${at}>${headHtml(r.item, go, i, lb, st)}${content}</section>`
-    }
-    const body = exampleSections(this.rows, (r) => r.item)
-      .map((sec) => {
-        const head =
-          sec.kind === 'response'
-            ? responsesHead(choices, shown, this.wanted, this.o.picker !== false)
-            : sec.heading
-              ? `<div class="lb-ex-sh"><span class="lb-ex-sn">${esc(sec.heading)}</span></div>`
-              : ''
-        const rows = sec.rows
-          .filter(({ row: r }) => sec.kind !== 'response' || placeOf(r.item).status === shown)
-          .map(({ row: r, i }) => row(r, i))
-          .join('')
-        return `<div class="lb-ex-sec" data-sec="${sec.kind}">${head}${rows}</div>`
+      items += sidebarItemHtml(r.view, t, this.sideTabs.get(r.view.id), d, this.uid, {
+        cls: ` lb-ex-i${r.pair ? ` lb-ex-${r.pair.status}` : ''}${on}`,
+        attrs: ` data-i="${i}"`,
+        go: !!this.o.go,
       })
-      .join('')
+    })
     this.root.classList.toggle('lb-ex-diff', this.diff)
-    this.root.innerHTML = `${title}${body}`
+    this.root.innerHTML = `<div class="lb-xs">${title}${sel}${none}${items}</div>`
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    const t = e.target as HTMLElement
+    if (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xseg')) return
+    const to = tabKey(e, t)
+    if (!to) return
+    e.preventDefault()
+    e.stopPropagation()
+    to.click()
   }
 
   private onClick = (ev: MouseEvent) => {
@@ -280,12 +301,32 @@ class ExamplesPart implements ExamplesBlock {
       this.emit('pick', { where, status })
       return
     }
-    const cp = t.closest<HTMLElement>('[data-act="copy-ex"]')
+    const side = t.closest<HTMLElement>('[data-act="ex-side"], [data-act="ex-fold"]')
+    if (side && this.root.contains(side)) {
+      if (side.dataset.act === 'ex-fold') {
+        const k = side.dataset.key ?? ''
+        if (this.open.has(k)) this.open.delete(k)
+        else this.open.add(k)
+        this.render()
+        return
+      }
+      const tab = (side.dataset.tab as SideTab) ?? 'diff'
+      this.sideTabs.set(side.dataset.ex ?? '', tab)
+      const focused = document.activeElement === side
+      this.render()
+      if (focused)
+        this.root
+          .querySelector<HTMLElement>(`[data-act="ex-side"][data-ex="${CSS.escape(side.dataset.ex ?? '')}"][data-tab="${tab}"]`)
+          ?.focus()
+      return
+    }
+    const cp = t.closest<HTMLElement>('[data-act="ex-copy"]')
     if (!cp) {
       // an example leads to its line: its place label, or the example itself when no text is being selected
       const sec = this.o.go ? t.closest<HTMLElement>('.lb-ex-i[data-i]') : null
       const sel = typeof getSelection === 'function' ? getSelection() : null
-      if (!sec || (!t.closest('[data-act="go-ex"]') && sel && !sel.isCollapsed)) return
+      // a control inside the example (its tabs, a fold) is not a way to its line
+      if (!sec || (!t.closest('[data-act="go-ex"]') && ((sel && !sel.isCollapsed) || t.closest('button:not([data-act="go-ex"])')))) return
       const i = Number(sec.dataset.i)
       const r = this.rows[i]
       if (!r) return
@@ -295,20 +336,16 @@ class ExamplesPart implements ExamplesBlock {
       this.emit('go', { item: r.item, where, index })
       return
     }
-    const r = this.rows[Number(cp.dataset.i)]
+    const r = this.rows.find((x) => x.view.id === cp.dataset.ex)
     if (!r) return
-    const item = (cp.dataset.side === 'before' ? r.pair?.before : (r.pair?.after ?? r.item)) ?? r.item
-    const part = item.parts[Number(cp.dataset.p)]
+    const sideOf: 'before' | 'after' = cp.dataset.side === 'before' ? 'before' : 'after'
+    const item = (sideOf === 'before' ? r.pair?.before : (r.pair?.after ?? r.item)) ?? r.item
+    const part = item.parts[0]
     if (!part) return
-    this.emit('copy', { item, part })
+    this.emit('copy', { item, part, side: sideOf })
     try {
-      void navigator.clipboard?.writeText(part.pretty ?? part.value).then(
-        () => {
-          cp.textContent = 'Copied'
-          setTimeout(() => {
-            cp.textContent = 'Copy'
-          }, 1200)
-        },
+      void navigator.clipboard?.writeText(copyText(r.view, sideOf)).then(
+        () => copied(cp),
         () => undefined,
       )
     } catch {
@@ -342,6 +379,8 @@ class ExamplesPart implements ExamplesBlock {
     this.offCtl = []
     this.link?.destroy()
     this.root.removeEventListener('click', this.onClick)
+    this.root.removeEventListener('keydown', this.onKey)
+    this.cache.destroy()
     this.root.remove()
     this.listeners.clear()
     if (this.standalone) {
@@ -365,6 +404,8 @@ export class ExamplesLink {
     private ctl: ControllerImpl,
   ) {
     const apply = (r: ControllerImpl['responses']) => {
+      // the lines show one response at a time: they drive the block (no selector of its own), and back
+      block.setPicker(!r || r.list)
       if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
     }
     this.offs = [ctl.on('response', apply), block.on('pick', (p) => void ctl.pickResponse(p.status))]

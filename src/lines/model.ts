@@ -125,6 +125,21 @@ export type ViewToken =
   | { kind: 'errorCount' | 'warningCount'; text: string; mark?: undefined }
   /** alternative types (`string or integer or null`) as fixed segments: shown, not selectable */
   | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark }[]; mark?: undefined }
+  /** a section's Schema | Example tabs, on its Body / Payload line (examples 'tab') */
+  | { kind: 'exampleTabs'; text: ''; tabs: ExampleTabsModel; mark?: undefined }
+
+/** the Schema | Example tabs of a section */
+export interface ExampleTabsModel {
+  /** the section kind the choice is kept for (request, response, message) */
+  kind: string
+  /** what the tabs name (`Request body`, `200 OK`) */
+  label: string
+  on: 'schema' | 'example'
+  /** a comparison: the colour of the change in the section's examples */
+  dot?: 'add' | 'rem' | 'chg'
+  /** the ids of the tabs and of the Example panel */
+  id: string
+}
 
 export interface Frame {
   /** px from the cell's left edge (before the indent offset of the operation block) */
@@ -179,6 +194,8 @@ export interface LineView {
   example?: boolean
   /** a comparison: the example line's place in its example block (drawn as one block, each side in its column) */
   ex?: ExampleRow
+  /** in a section whose example is in a column beside it (examples 'block'): the line leaves the column's room */
+  exCol?: boolean
   key: string
   role: LineRole
   depth: number

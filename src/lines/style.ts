@@ -14,8 +14,13 @@ export interface ViewerStyle {
   options: 'segments' | 'dropdown' | 'list'
   /** show descriptions, examples, docs and extensions; rules always show */
   annotations: boolean
-  /** examples of bodies, responses and messages: in the lines, or in a panel beside them (documentation only) */
-  examples: 'inline' | 'panel'
+  /**
+   * examples of bodies, responses and messages, in documentation and comparisons: in the lines ('inline'), beside or
+   * after each section ('block'), behind a Schema | Example tab on each section ('tab'), or in a sidebar beside the
+   * lines ('sidebar'; 'panel', its earlier name, is read as it). Unset (the default): each component's own default
+   * (the viewer 'sidebar', the embed 'block', a lines view and a stack 'inline').
+   */
+  examples?: 'inline' | 'block' | 'tab' | 'sidebar'
   /**
    * examples drawn in the lines (bodies, responses, messages, parameter and schema examples; `examples: 'inline'` and a
    * comparison's examples) start pretty-printed instead of on one line; each still has its own Show pretty / Collapse
@@ -45,7 +50,6 @@ export const DEFAULT_STYLE: ViewerStyle = {
   chevron: 'triangle',
   options: 'segments',
   annotations: true,
-  examples: 'inline',
   examplesExpanded: false,
 }
 const KEY = 'avViewerStyle'
@@ -68,7 +72,11 @@ export function readStyle(): ViewerStyle {
             ? 'dropdown'
             : 'segments',
       annotations: typeof g.annotations === 'boolean' ? g.annotations : DEFAULT_STYLE.annotations,
-      examples: g.examples === 'panel' || g.examples === 'inline' ? g.examples : DEFAULT_STYLE.examples,
+      ...(g.examples === 'inline' || g.examples === 'block' || g.examples === 'tab' || g.examples === 'sidebar'
+        ? { examples: g.examples }
+        : g.examples === 'panel'
+          ? { examples: 'sidebar' as const }
+          : {}),
       examplesExpanded: typeof g.examplesExpanded === 'boolean' ? g.examplesExpanded : DEFAULT_STYLE.examplesExpanded,
       ...(g.scroll === 'preview' || g.scroll === 'standard' ? { scroll: g.scroll } : {}),
       ...(zoomOf(g.scrollZoom) !== undefined ? { scrollZoom: zoomOf(g.scrollZoom) } : {}),
@@ -90,6 +98,7 @@ const widthOf = (v: unknown): number | undefined =>
 export function writeStyle(patch: Partial<ViewerStyle>) {
   const next = { ...readStyle(), ...patch }
   if (next.scroll !== 'preview' && next.scroll !== 'standard') delete next.scroll
+  if (next.examples === undefined) delete next.examples
   const zoom = zoomOf(next.scrollZoom)
   if (zoom === undefined || zoom === 'auto') delete next.scrollZoom
   else next.scrollZoom = zoom

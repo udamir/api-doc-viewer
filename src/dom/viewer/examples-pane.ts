@@ -12,6 +12,8 @@ import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
  */
 export function linkResponses(block: ExamplesBlock, view: LinesView): () => void {
   const apply = (r: ResponsesState | undefined) => {
+    // the lines show one response at a time: they drive the block (no selector of its own), and back
+    block.setPicker(!r || r.list)
     if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
   }
   const off = view.onResponses(apply)

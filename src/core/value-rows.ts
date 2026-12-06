@@ -79,6 +79,14 @@ export type ValueDiff =
   | { kind: 'same'; formatting: boolean }
   | { kind: 'skip'; reason: 'too-large' | 'error'; message?: string }
 
+/** one pair of example values as the lines and the panels hold them: one-line JSON or text, and their media types */
+export interface ValueDiffPair {
+  before: string
+  after: string
+  /** the media type of each side, when known: a change compares the two as text, line by line */
+  media?: [before: string | undefined, after: string | undefined]
+}
+
 // ---- JSON helpers ---------------------------------------------------------------------------------------------------
 
 export const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)

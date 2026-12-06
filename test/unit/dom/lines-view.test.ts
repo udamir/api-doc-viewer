@@ -210,19 +210,29 @@ describe('LinesView examples option', () => {
   const exampleRows = (host: HTMLElement) => host.querySelectorAll('.lb-pane .lb-tk-c').length
   it.each([
     ['inline', 1, false],
+    ['sidebar', 0, true],
+    // the earlier name of 'sidebar'
     ['panel', 0, true],
+    ['block', 0, false],
+    ['tab', 0, false],
     ['external', 0, false],
-  ] as const)('%s: example lines in the lines %i, own panel %s', (examples, rows, panel) => {
+  ] as const)('%s: example lines in the lines %i, own sidebar %s', (examples, rows, panel) => {
     const host = document.createElement('div')
     document.body.append(host)
     new LinesView(host, lines(), { view: 'docs', examples, style: { examples: 'inline' } })
     expect(exampleRows(host)).toBe(rows)
-    expect(!!host.querySelector('.lb-ex')).toBe(panel)
+    expect(!!host.querySelector('.lb-xs')).toBe(panel)
   })
-  it('changes keep example lines whatever the option', () => {
-    const host = document.createElement('div')
-    document.body.append(host)
-    new LinesView(host, lines(), { view: 'side-by-side', examples: 'external' })
-    expect(exampleRows(host)).toBeGreaterThan(0)
+  it('changes: example lines stay in the lines only with inline (the default without a style)', () => {
+    const at = (examples?: 'inline' | 'sidebar' | 'external') => {
+      const host = document.createElement('div')
+      document.body.append(host)
+      new LinesView(host, lines(), { view: 'side-by-side', ...(examples ? { examples } : {}) })
+      return exampleRows(host)
+    }
+    expect(at()).toBeGreaterThan(0)
+    expect(at('inline')).toBeGreaterThan(0)
+    expect(at('sidebar')).toBe(0)
+    expect(at('external')).toBe(0)
   })
 })

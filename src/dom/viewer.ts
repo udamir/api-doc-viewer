@@ -20,6 +20,7 @@ import {
   type ExamplesAt,
   examplesColumn,
   examplesOption,
+  examplesPlace,
   type Layout,
   linesMode,
   outlineOf,
@@ -370,6 +371,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       examplesPane = undefined
     }
   }
+  /** where examples go changed (the axis, or the style it follows): the column, the stack and the entry's lines follow */
+  function applyExamples(): void {
+    applyAxes()
+    stackPane.update({ examples: examplesOption(c).examples ?? 'style' })
+    entryView.setExamples(examplesOption(c).examples)
+    if (st.pane === 'single') showExamples(st.entryId, true)
+  }
   function showExamples(entry: string | undefined, force = false): void {
     examplesPane?.show(c.loaded ? entry : undefined, force)
   }
@@ -465,7 +473,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const changed = () => emit('state', stateOf())
   // the page-wide style's scrollbar changed: the panes follow it themselves; the state says the mode they draw
   let styleScroll = stateOf().scroll
+  let styleExamples = examplesPlace(c)
   const offStyle = onStyle(() => {
+    // examples as the style says: where they go follows it
+    const ex = examplesPlace(c)
+    if (ex !== styleExamples) {
+      styleExamples = ex
+      applyExamples()
+    }
     const now = stateOf().scroll
     if (now === styleScroll) return
     styleScroll = now
@@ -770,10 +785,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     setExamples(x) {
       if (x === st.examples) return
       st.examples = x
-      applyAxes()
-      stackPane.update({ examples: examplesOption(c).examples ?? 'style' })
-      entryView.setExamples(examplesOption(c).examples)
-      if (st.pane === 'single') showExamples(st.entryId, true)
+      styleExamples = examplesPlace(c)
+      applyExamples()
       changed()
     },
     setLayout,

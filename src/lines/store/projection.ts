@@ -103,6 +103,11 @@ export class Projection {
   newOpen = 0
   /** measured heights per item (0: not measured) */
   hgt: Float32Array = new Float32Array(0)
+  /**
+   * parts whose lines an example takes the place of (a section's Example tab): the part stays, its lines are not
+   * visible, and it neither opens nor closes
+   */
+  private replaced = new Set<number>()
 
   // ---- 1-2: shown and blocks ----
   shown: Uint8Array = new Uint8Array(0)
@@ -178,6 +183,19 @@ export class Projection {
   }
   isCycle(i: number) {
     return this.o.cycles && this.s.cycleOf(i) !== undefined && !this.isParent(i)
+  }
+
+  /** the parts whose lines are replaced (by item); projected again when they changed; returns whether they did */
+  setReplaced(items: ReadonlySet<number>): boolean {
+    if (items.size === this.replaced.size && [...items].every((i) => this.replaced.has(i))) return false
+    this.replaced = new Set(items)
+    this.project()
+    return true
+  }
+
+  /** whether a part's lines are replaced (by an example) */
+  isReplaced(i: number): boolean {
+    return this.replaced.has(i)
   }
 
   /** options that change the projection; returns whether anything changed */
@@ -613,7 +631,7 @@ export class Projection {
 
   // ---- 3: visibility --------------------------------------------------------------------------------------------
   private closedParent(p: number) {
-    return this.isParent(p) && !this.openOf(p)
+    return (this.isParent(p) && !this.openOf(p)) || this.replaced.has(p)
   }
 
   /** whether item i is visible, given its ancestors' `a` and the bar state */
@@ -622,7 +640,7 @@ export class Projection {
     const p = this.parent[i]!
     this.a[i] = this.closedParent(i) || (p >= 0 && this.a[p] === 1) ? 1 : 0
     if (p >= 0) {
-      if (this.closedParent(p) && s.role[i] !== R.detail) return false
+      if (this.closedParent(p) && (s.role[i] !== R.detail || this.replaced.has(p))) return false
       const pp = this.parent[p]!
       if (pp >= 0 && this.a[pp]) return false
     }
@@ -980,15 +998,17 @@ export class Projection {
     const isParent = this.isParent(i)
     const cyc = this.isCycle(i) ? s.cycleOf(i) : undefined
     const fold = r === R.fold && this.has(i, F.foldable)
-    const expandable = this.expandable(i)
+    const replaced = this.replaced.has(i)
+    const expandable = !replaced && this.expandable(i)
     // a visible fold never shows the unchanged lines (they replace it when it opens)
     const expanded = fold ? false : !cyc && expandable && this.openOf(i)
     const p = this.parent[i]!
     const capOfField = r === R.caption && p >= 0 && s.role[p] === R.field
     const bar = r === R.heading || r === R.part || (r === R.caption && !capOfField) || r === R.operation
     const barHas = this.barHas(i)
-    const chevron: ChevronState =
-      bar && !(r === R.part && expandable) && !barHas
+    const chevron: ChevronState = replaced
+      ? 'space'
+      : bar && !(r === R.part && expandable) && !barHas
         ? 'none'
         : r === R.fold
           ? 'space'

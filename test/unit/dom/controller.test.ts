@@ -215,15 +215,18 @@ describe('a custom shell on a controller', () => {
     cleanups.push(() => ctl.destroy())
     const s = shell(ctl, { examples: true })
     expect(ctl.state().view).toBe('docs')
-    await until(() => !!ctl.state().responses && !!s.exEl.querySelector('[data-act="ex-resp"][data-status="404"]'))
+    await until(() => !!ctl.state().responses && !!s.exEl.querySelector('.lb-ex-i'))
     expect(ctl.state().responses).toMatchObject({ list: false, selected: '200' })
     expect(s.examples.response).toBe('200')
+    // the lines show one response at a time: the block has no selector of its own
+    expect(s.exEl.querySelector('[data-act="ex-resp"]')).toBeNull()
     // the lines' switch: 404
     click(s.linesEl.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
     await frames()
     expect(ctl.state().responses!.selected).toBe('404')
     expect(s.examples.response).toBe('404')
-    // the examples' selector: 200 again, picked in the lines
+    // a selector shown anyway (a host's choice): 200 again, picked in the lines
+    s.examples.setPicker(true)
     click(s.exEl.querySelector('[data-act="ex-resp"][data-status="200"]')!)
     await frames()
     expect(s.lines.lines!.responses()!.selected).toBe('200')

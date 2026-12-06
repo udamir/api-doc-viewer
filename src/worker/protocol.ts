@@ -1,4 +1,5 @@
 import type { ApiInput, ChangeGroup, DiffSummaryData, EntryDiffData, FormatId, Outline, Problem } from '../core/types'
+import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
 import type { ExampleItem } from '../lines/examples'
 import type { EntryFacts } from './facts'
 import type { StoreChunk, Variant } from '../lines/store/structure'
@@ -46,6 +47,8 @@ export type Request =
   | { id: number; type: 'changes'; entries: string[] }
   /** what the overview table shows of each entry: a short description, the query parameters */
   | { id: number; type: 'facts'; doc: DocKey }
+  /** example values compared (display detail, never counted); needs no loaded document */
+  | { id: number; type: 'valueDiff'; pairs: ValueDiffPair[]; options?: ValueDiffOptions }
 
 /**
  * Documents stay in the worker: the main thread receives outlines and the diff index once, then the structure of the
@@ -67,6 +70,7 @@ export type Response =
   | LinesDone
   | EntryInfoResponse
   | ExamplesResponse
+  | ValueDiffResponse
   | { id: number; type: 'resolved'; resolution: Resolution }
   | LocatedResponse
   | { id: number; type: 'changes'; groups: [string, ChangeGroup[]][] }
@@ -102,6 +106,13 @@ export type Resolution =
   | { kind: 'entry'; pointer: string; entry: string; side?: 'before' | 'after' }
   | { kind: 'node'; pointer: string; entry: string; within?: string; title: string; side?: 'before' | 'after' }
   | { kind: 'missing'; pointer: string }
+
+/** the comparisons of a `valueDiff` request, in the order of its pairs */
+export interface ValueDiffResponse {
+  id: number
+  type: 'valueDiff'
+  diffs: ValueDiff[]
+}
 
 export interface ExamplesResponse {
   id: number
@@ -169,6 +180,7 @@ export interface ResponseOf {
   cancel: ErrorResponse
   resolve: Extract<Response, { type: 'resolved' }>
   examples: ExamplesResponse
+  valueDiff: ValueDiffResponse
   locate: LocatedResponse
   changes: Extract<Response, { type: 'changes' }>
   facts: Extract<Response, { type: 'facts' }>

@@ -37,13 +37,6 @@ const DOC = () =>
     ].join('\n'),
   )
 
-const panel = (h: HTMLElement) => h.querySelector<HTMLElement>('.lb-exs')!
-const titles = (el: ParentNode) => [...el.querySelectorAll('.lb-ex-i .lb-ex-w')].map((x) => x.textContent)
-const selector = (el: ParentNode) =>
-  [...el.querySelectorAll<HTMLElement>('[data-act="ex-resp"]')].map(
-    (x) => x.textContent + (x.getAttribute('aria-selected') === 'true' ? '*' : ''),
-  )
-
 describe('example titles', () => {
   it('the section only: no media type of a single body, no "required"; a generated badge after the title', () => {
     const items = examplesOf(DOC())
@@ -57,8 +50,9 @@ describe('example titles', () => {
     expect(h.querySelector('[data-act="ex-resp"][data-status="404"]')).not.toBeNull()
     click(h.querySelector('[data-act="ex-resp"][data-status="404"]')!)
     // the badge on the title's line, after it
-    expect(h.querySelector('[data-sec="response"] .lb-ex-w')!.innerHTML).toBe('404 Not Found <span class="lb-ex-g">generated</span>')
-    expect(h.querySelector('.lb-ex-t')).toBeNull()
+    const head = [...h.querySelectorAll<HTMLElement>('.lb-xs-h')].pop()!
+    expect(head.querySelector('.lb-xs-t')!.textContent).toBe('404 Not Found')
+    expect(head.querySelector('.lb-xw')!.textContent).toBe('generated')
   })
 
   it('several media types: each example names its media type', () => {
@@ -90,60 +84,50 @@ describe('example titles', () => {
   })
 })
 
-describe("a view's examples panel", () => {
-  it('a switch: the panel shows the response the lines show, and a pick in the panel picks it in the lines', async () => {
+describe("a view's examples sidebar", () => {
+  const sideTitles = (h: HTMLElement) => [...h.querySelectorAll<HTMLElement>('.lb-xs .lb-xs-h')].map((x) => x.textContent!.trim())
+  const sideSelector = (h: HTMLElement) =>
+    [...h.querySelectorAll<HTMLElement>('.lb-xs [data-act="ex-resp"]')].map(
+      (b) => b.textContent! + (b.getAttribute('aria-selected') === 'true' ? '*' : ''),
+    )
+
+  it('a switch: the sidebar shows the response the lines show, with no selector of its own', async () => {
     const h = host()
-    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'panel', style: { examples: 'inline', options: 'segments' } })
+    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { examples: 'inline', options: 'segments' } })
     await frames()
-    expect([...panel(h).querySelectorAll('.lb-ex-sn')].map((x) => x.textContent)).toEqual(['Request', 'Responses'])
-    expect(titles(panel(h))).toEqual(['Request', '200 OK'])
-    expect(selector(panel(h))).toEqual(['200*', '404'])
-    expect(view.responses()).toEqual({
-      list: false,
-      responses: [
-        { status: '200', title: '200 OK' },
-        { status: '404', title: '404 Not Found' },
-        { status: '500', title: '500 Internal Server Error' },
-      ],
-      selected: '200',
-    })
+    expect(sideTitles(h)).toEqual(['Request', '200 OK'])
+    expect(sideSelector(h)).toEqual([])
+    expect(view.responses()!.selected).toBe('200')
     // the lines' switch: 404
     click(h.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
     await frames()
     expect(view.responses()!.selected).toBe('404')
-    expect(titles(panel(h))).toEqual(['Request', '404 Not Found generated'])
-    // the panel's selector: 200, shown in the lines
-    click(panel(h).querySelector('[data-act="ex-resp"][data-status="200"]')!)
-    await frames()
-    expect(view.responses()!.selected).toBe('200')
-    expect(h.querySelector('.lb-pane [data-act="pick"][aria-selected="true"]')!.textContent).toBe('200')
+    expect(sideTitles(h)).toEqual(['Request', '404 Not Foundgenerated'])
     // a response without examples: named, none shown
     click(h.querySelector('.lb-pane [data-act="pick"][data-i="2"]')!)
     await frames()
-    expect(panel(h).querySelector('[data-sec="response"] .lb-ex-none')!.textContent).toBe('500: no examples.')
-    expect(selector(panel(h))).toEqual(['200', '404'])
+    expect(h.querySelector('.lb-xs .lb-xs-none')!.textContent).toBe('500: no examples.')
     view.destroy()
   })
 
-  it('listed responses: the panel has its own selector; the lines do not change', async () => {
+  it('listed responses: the sidebar has its own selector; the lines do not change', async () => {
     const h = host()
-    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'panel', style: { examples: 'inline', options: 'list' } })
+    const view = new LinesView(h, DOC(), { view: 'docs', examples: 'sidebar', style: { examples: 'inline', options: 'list' } })
     await frames()
     expect(view.responses()!.list).toBe(true)
-    expect(view.responses()!.selected).toBeUndefined()
-    expect(selector(panel(h))).toEqual(['200*', '404'])
+    expect(sideSelector(h)).toEqual(['200*', '404'])
     const lines = h.querySelector('.lb-pane')!.innerHTML
-    click(panel(h).querySelector('[data-act="ex-resp"][data-status="404"]')!)
+    click(h.querySelector('.lb-xs [data-act="ex-resp"][data-status="404"]')!)
     await frames()
-    expect(selector(panel(h))).toEqual(['200', '404*'])
-    expect(titles(panel(h))).toEqual(['Request', '404 Not Found generated'])
+    expect(sideSelector(h)).toEqual(['200', '404*'])
+    expect(sideTitles(h)).toEqual(['Request', '404 Not Foundgenerated'])
     expect(h.querySelector('.lb-pane')!.innerHTML).toBe(lines)
     view.destroy()
   })
 })
 
 describe('an examples block linked to lines (the viewer column, the embed panel)', () => {
-  it('follows the lines’ switch both ways; listed responses keep its own selector', async () => {
+  it('follows the lines’ switch (no selector of its own meanwhile); listed responses keep its own selector, picked in both', async () => {
     const h = host()
     const view = new LinesView(h, DOC(), { view: 'docs', examples: 'external', style: { options: 'segments' } })
     await frames()
@@ -151,9 +135,12 @@ describe('an examples block linked to lines (the viewer column, the embed panel)
     const block = createExamples(side, { items: examplesOf(DOC()) })
     const unlink = linkResponses(block, view)
     expect(block.response).toBe('200')
+    expect(side.querySelector('[data-act="ex-resp"]')).toBeNull()
     click(h.querySelector('.lb-pane [data-act="pick"][data-i="1"]')!)
     await frames()
     expect(block.response).toBe('404')
+    // the block's pick shows in the lines (as a host's selector would)
+    block.setPicker(true)
     click(side.querySelector('[data-act="ex-resp"][data-status="200"]')!)
     await frames()
     expect(view.responses()!.selected).toBe('200')

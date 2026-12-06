@@ -1,0 +1,197 @@
+/**
+ * A lines view's examples out of its lines (`examples: 'block' | 'tab' | 'sidebar'`): each section's examples (both
+ * sides paired in a comparison), the reader's choices (the named example picked per section, the tab per section
+ * kind, the sidebar's tab per example, the folds opened, the column's width) and their value diffs (asked for when
+ * drawn). The view places them (src/lines/view.ts); the HTML is the example renderer's (src/lines/example-view.ts).
+ */
+import type { ValueDiffPair } from '../core/value-rows'
+import { type ExampleItem, exampleSides, type ExampleKind, pairExamples, placeOf } from './examples'
+import {
+  changeKind,
+  comparable,
+  copyText,
+  type DiffOf,
+  docsView,
+  type ExBody,
+  type ExDraw,
+  type ExView,
+  nameOf,
+  pairView,
+  sectionCardHtml,
+  type SideTab,
+  sidebarItemHtml,
+} from './example-view'
+import { esc } from './render'
+import { ValueDiffCache, type ValueDiffer } from './value-diffs'
+
+/** where a view's examples go when they are out of its lines */
+export type ExamplesPlace = 'block' | 'tab' | 'sidebar'
+/** a section's tab: its schema lines, or its example in their place */
+export type ExampleTab = 'schema' | 'example'
+
+/** the column's share of the lines' width: default, least and most */
+export const SHARE = { dflt: 0.4, min: 0.25, max: 0.6 }
+
+/** a section's examples */
+export interface ExampleSection {
+  where: string
+  kind: ExampleKind
+  /** a response's status */
+  status?: string
+  /** the section's title as examples are titled (`Request`, `200 OK`) */
+  label: string
+  views: ExView[]
+}
+
+export class ExampleHost {
+  private bySection = new Map<string, ExampleSection>()
+  private byId = new Map<string, ExView>()
+  private src: ExampleItem[] | undefined
+  docs = true
+  /** folds opened (`<example id>:<part>:<fold id>`) */
+  readonly open = new Set<string>()
+  /** the named example picked per section (its where) */
+  readonly picked = new Map<string, string>()
+  /** the tab per section kind, picked by the reader */
+  readonly tabs = new Map<ExampleKind, ExampleTab>()
+  /** the sidebar's tab per example */
+  readonly sideTabs = new Map<string, SideTab>()
+  share = SHARE.dflt
+  private cache: ValueDiffCache
+
+  constructor(differ: ValueDiffer, ready: () => void) {
+    this.cache = new ValueDiffCache(differ, ready)
+  }
+
+  setDiffer(differ: ValueDiffer): void {
+    this.cache.reset(differ)
+  }
+
+  /** the examples of the entry (a comparison's: both sides, tagged); kept when they are the same items */
+  setItems(items: ExampleItem[], docs: boolean): boolean {
+    if (items === this.src && docs === this.docs) return false
+    const another = !this.src || this.src.length === 0 || docs !== this.docs
+    this.src = items
+    this.docs = docs
+    this.bySection.clear()
+    this.byId.clear()
+    const { before, after, diff } = exampleSides(items)
+    const views: ExView[] = []
+    if (docs || !diff) {
+      after.forEach((x, i) => views.push(docsView(x, `x${i}`)))
+      if (!docs) for (const v of views) v.status = 'unchanged'
+    } else pairExamples(before, after).forEach((p, i) => views.push(pairView(p, `x${i}`)))
+    for (const v of views) {
+      // a section with examples on one side only (an added or removed response) is that side's place
+      const x = (docs ? after : [...after, ...before]).find((y) => y.where === v.where)
+      const place = x ? placeOf(x) : placeOf({ where: v.where, generated: false, parts: [] })
+      let s = this.bySection.get(v.where)
+      if (!s) {
+        s = {
+          where: v.where,
+          kind: place.kind,
+          label: place.label,
+          views: [],
+          ...(place.status !== undefined ? { status: place.status } : {}),
+        }
+        this.bySection.set(v.where, s)
+      }
+      s.views.push(v)
+      this.byId.set(v.id, v)
+    }
+    if (another) {
+      this.picked.clear()
+      this.sideTabs.clear()
+      this.open.clear()
+    }
+    return true
+  }
+
+  get sections(): ReadonlyMap<string, ExampleSection> {
+    return this.bySection
+  }
+
+  view(id: string): ExView | undefined {
+    return this.byId.get(id)
+  }
+
+  /** a part's value diff: asked for when drawn, pending until it arrives */
+  readonly diffOf: DiffOf = (p) => {
+    if (this.docs || !comparable(p)) return undefined
+    const pair: ValueDiffPair = { before: p.before, after: p.after, ...(p.media && (p.media[0] || p.media[1]) ? { media: p.media } : {}) }
+    return this.cache.get(pair)
+  }
+
+  /** the example a section shows: the reader's pick, else (a comparison) the first that changed, else the first */
+  current(s: ExampleSection): ExView | undefined {
+    const id = this.picked.get(s.where)
+    const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
+    return xs.find((x) => x.id === id) ?? (this.docs ? undefined : xs.find((x) => x.status !== 'unchanged')) ?? xs[0]
+  }
+
+  /** a section's tab: the reader's for its kind, else the default */
+  tabOf(kind: ExampleKind, dflt: ExampleTab): ExampleTab {
+    return this.tabs.get(kind) ?? dflt
+  }
+
+  /** a section changed (a comparison): its examples' change colour, for the Example tab's dot */
+  sectionChange(s: ExampleSection): 'add' | 'rem' | 'chg' | undefined {
+    if (this.docs) return undefined
+    const ks = s.views.map((v) => changeKind(v, this.diffOf)).filter((k): k is 'add' | 'rem' | 'chg' => !!k)
+    if (!ks.length) return undefined
+    return ks.every((k) => k === 'add') ? 'add' : ks.every((k) => k === 'rem') ? 'rem' : 'chg'
+  }
+
+  private draw(body: ExBody, showUnchanged: boolean): ExDraw {
+    return { docs: this.docs, body, showUnchanged, open: this.open, diffOf: this.diffOf }
+  }
+
+  /** a section's example on the block surface (block, column, tab panel): its HTML */
+  cardHtml(s: ExampleSection, body: 'inline' | 'sbs', showUnchanged: boolean, label: boolean): string {
+    const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
+    return sectionCardHtml(xs, this.current(s), s.where, this.draw(body, showUnchanged), label)
+  }
+
+  /**
+   * The sidebar: one "Examples" heading, then the examples of every section but the responses' and of the response
+   * shown (`response`: its status; undefined with `listed`: the first that has examples). `listed`: the lines list
+   * their responses (no switch): the sidebar has its own selector.
+   */
+  sidebarHtml(response: string | undefined, listed: boolean, showUnchanged: boolean, uid: string): string {
+    const secs = [...this.bySection.values()]
+    const resp = secs.filter((s) => s.kind === 'response')
+    const statuses = [...new Set(resp.map((s) => s.status ?? s.label))]
+    const shown =
+      response !== undefined && statuses.includes(response) ? response : listed || response === undefined ? statuses[0] : undefined
+    let sel = ''
+    if (listed && statuses.length > 1)
+      sel = `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${statuses
+        .map(
+          (st) =>
+            `<button type="button" role="tab" class="lb-ex-rb${st === shown ? ' lb-on' : ''}" data-act="ex-resp" data-status="${esc(st)}" aria-selected="${st === shown}">${esc(st)}</button>`,
+        )
+        .join('')}</div>`
+    let h = ''
+    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf }
+    for (const s of secs) {
+      if (s.kind === 'response' && (s.status ?? s.label) !== shown) continue
+      for (const v of s.views) {
+        if (this.docs && !v.parts.some((p) => p.after !== undefined)) continue
+        const name = nameOf(v, this.docs)
+        h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
+      }
+    }
+    const none = response !== undefined && shown === undefined ? `<div class="lb-xs-none">${esc(response)}: no examples.</div>` : ''
+    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd">Examples</div>${sel}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
+  }
+
+  /** what Copy copies of an example */
+  copyText(id: string, side: 'before' | 'after'): string | undefined {
+    const v = this.byId.get(id)
+    return v ? copyText(v, side) : undefined
+  }
+
+  destroy(): void {
+    this.cache.destroy()
+  }
+}

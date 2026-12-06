@@ -196,13 +196,12 @@ describe('examples columns in a stack', () => {
     const { h, stack } = make()
     await frames(6)
     const where = (id: string) => col(h, id)!.querySelector('.av-stk-exs')!.textContent
-    const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-ex-w')].map((e) => e.textContent)
-    const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-ex-w')].map((e) => e.textContent)
+    const titles = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i .lb-xs-t')].map((e) => e.textContent)
+    const marked = (id: string) => [...col(h, id)!.querySelectorAll('.lb-ex-i.lb-ex-on .lb-xs-t')].map((e) => e.textContent)
     // the request's and the response's examples both, in the order of the sections; titles without the media type
     // (one per body), "required" or "body"
     expect(where('op0')).toBe('Request')
     expect(titles('op0')).toEqual(['Request', '201 Created'])
-    expect([...col(h, 'op0')!.querySelectorAll('.lb-ex-sn')].map((e) => e.textContent)).toEqual(['Request', 'Responses'])
     expect(marked('op0')).toEqual(['Request'])
     const block = col(h, 'op0')!.querySelector('.lb-ex')!
     // the reading line (120 px below the top) past the second section's line: the same examples, the mark moves
@@ -211,7 +210,7 @@ describe('examples columns in a stack', () => {
     expect(where('op0')).toBe('201 Created')
     expect(titles('op0')).toEqual(['Request', '201 Created'])
     expect(marked('op0')).toEqual(['201 Created'])
-    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on code')!.textContent).toContain('"out": 0')
+    expect(col(h, 'op0')!.querySelector('.lb-ex-i.lb-ex-on .lb-xbody')!.textContent).toContain('"out": 0')
     // not drawn again: the same block
     expect(col(h, 'op0')!.querySelector('.lb-ex')).toBe(block)
     // the next entry, below the reading line: its first section
@@ -249,32 +248,21 @@ describe('examples columns in a stack', () => {
     stack.destroy()
   })
 
-  it('a comparison has no column: its examples stay in the lines, one block per section, side by side', async () => {
+  it('a comparison: the column too (its examples paired); none in the lines', async () => {
     for (const view of ['side-by-side', 'inline'] as const) {
-      const { h, stack } = make({ lines: () => ({ view, examples: 'panel' }) })
+      const { h, stack } = make({ lines: () => ({ view, examples: 'sidebar' }) })
       await frames(6)
-      expect(h.querySelector('.av-stk-ex')).toBeNull()
-      expect(h.querySelector('.av-stk-x')).toBeNull()
-      // the example lines are in the entry's lines, drawn as an example block
-      expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex).length).toBe(2)
+      expect(col(h, 'op0')).toBeTruthy()
+      expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex || v.example).length).toBe(0)
       stack.destroy()
     }
   })
 
-  it('documentation to a comparison and back: the columns go and come back', async () => {
-    let view: 'docs' | 'side-by-side' = 'docs'
-    const { h, stack } = make({ lines: () => ({ view, examples: 'panel' }) })
-    await frames(6)
-    expect(col(h, 'op0')).toBeTruthy()
-    view = 'side-by-side'
-    stack.update({ view })
+  it('a comparison with examples in the lines (inline): no column, one block per section', async () => {
+    const { h, stack } = make({ lines: () => ({ view: 'side-by-side', examples: 'inline' }) })
     await frames(6)
     expect(h.querySelector('.av-stk-ex')).toBeNull()
-    expect(viewOf(stack, 'op0').lineViews.some((v) => v.ex)).toBe(true)
-    view = 'docs'
-    stack.update({ view })
-    await frames(6)
-    expect(col(h, 'op0')).toBeTruthy()
+    expect(viewOf(stack, 'op0').lineViews.filter((v) => v.ex).length).toBe(2)
     stack.destroy()
   })
 
