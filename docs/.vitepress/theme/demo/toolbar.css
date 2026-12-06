@@ -56,6 +56,17 @@
 .dtb-lead { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dtb-lead select, .dtb-lead input[type='text'] { font: inherit; color: inherit; background: var(--dtb-panel); border: 1px solid var(--dtb-border); border-radius: 6px; padding: 3px 6px; }
 .dtb-lead select { max-width: 240px; }
+/* a drop-down chevron on the bar's selects (the portal resets the browser's own arrow) */
+.dtb-lead select {
+  appearance: none;
+  padding-right: 24px;
+  cursor: pointer;
+  background-image: linear-gradient(45deg, transparent 50%, var(--dtb-text-muted) 50%), linear-gradient(135deg, var(--dtb-text-muted) 50%, transparent 50%);
+  background-position: calc(100% - 13px) 52%, calc(100% - 9px) 52%;
+  background-size: 4px 4px;
+  background-repeat: no-repeat;
+}
+.dtb-lead select:hover { border-color: var(--dtb-text-faint); }
 .dtb-files { display: inline-flex; align-items: center; gap: 8px; color: var(--dtb-text-muted); font-size: 12px; }
 .dtb-files[hidden] { display: none; }
 .dtb-file { position: relative; display: inline-flex; align-items: center; gap: 6px; max-width: 220px; }
