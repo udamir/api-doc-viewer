@@ -127,10 +127,15 @@ export interface StyleBarOptions {
   label?: string
   /** colour theme of the bar; default: the system setting */
   theme?: 'light' | 'dark' | 'system'
+  /**
+   * a viewer with an examples placement of its own (it wins over the style's): the Examples segment shows the one in
+   * effect (`current`), and a click on it clears the viewer's own (`clear`) so the style written applies
+   */
+  examples?: { current(): string; clear(): void }
 }
 
 /** mount a style bar into an element; it writes the page-wide style and follows changes made elsewhere */
-export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { destroy(): void } {
+export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { sync(): void; destroy(): void } {
   const tmp = document.createElement('div')
   tmp.innerHTML = StyleBar(readStyle(), opts.label)
   const root = tmp.firstElementChild as HTMLElement
@@ -142,7 +147,8 @@ export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { 
     const s = readStyle()
     root.querySelectorAll<HTMLButtonElement>('button[data-k]').forEach((b) => {
       const k = b.dataset.k as keyof ViewerStyle
-      b.setAttribute('aria-pressed', String(b.dataset.v === undefined ? s[k] === true : valueOf(s, k) === b.dataset.v))
+      const v = k === 'examples' && opts.examples ? opts.examples.current() : valueOf(s, k)
+      b.setAttribute('aria-pressed', String(b.dataset.v === undefined ? s[k] === true : v === b.dataset.v))
       const dis = off(k, s)
       b.disabled = dis
       if (dis) b.title = offNote(k)
@@ -153,9 +159,11 @@ export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { 
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-k]')
     if (!b || b.disabled || !root.contains(b)) return
     const k = b.dataset.k as keyof ViewerStyle
+    if (k === 'examples') opts.examples?.clear()
     writeStyle(b.dataset.v === undefined ? { [k]: !readStyle()[k] } : { [k]: styleValue(k, b.dataset.v) })
   }
   root.addEventListener('click', onClick)
+  sync()
 
   // a bar removed from the page without destroy (a story re-render) stops listening on the next change
   let seen = false
@@ -179,5 +187,5 @@ export function mountStyleBar(host: HTMLElement, opts: StyleBarOptions = {}): { 
     root.removeEventListener('click', onClick)
     root.remove()
   }
-  return { destroy }
+  return { sync, destroy }
 }

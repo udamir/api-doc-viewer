@@ -5,7 +5,7 @@
 //
 // URL parameters (the perf and scroll harnesses in test/perf/ use them): ?pane=stacked draws every entry stacked;
 // ?sidebar=0 hides the outline; ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a
-// column ('panel', the earlier name of 'sidebar', is read as it); ?hideSchemas=1 lists
+// column ('panel', the earlier name of 'sidebar', is read as it), until the Style popup's Examples picks another; ?hideSchemas=1 lists
 // only what a client calls; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced);
 // ?scroll=standard|preview the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar);
 // ?stackMaxWidth=960 centres the stacks within a width (px or a CSS length); ?embed=<pointer> opens the embedded shell
@@ -145,6 +145,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     viewer.on('state', (st) => {
       if (st.pane !== pane) setQuery('pane', (pane = st.pane) === 'stacked' ? 'stacked' : undefined)
       if (st.sidebar !== sidebar) setQuery('sidebar', (sidebar = st.sidebar) ? undefined : '0')
+      // the Style popup's Examples handed the placement back to the style: ?examples no longer applies
+      if (st.examples === 'style' && new URL(location.href).searchParams.has('examples')) setQuery('examples', undefined)
     })
     viewer.on('error', (e) => (status.textContent = `${e.kind}: ${e.message}`))
     viewer.on(

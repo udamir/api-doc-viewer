@@ -4,7 +4,7 @@
 // the sidebar, hide unchanged, and what the host adds there) and the page-wide viewer style (stylebar.ts). Side by
 // side / inline and the change-type filters are on the viewer's changes bar. The library has no toolbar: this is what
 // a host writes. It follows the viewer with its `state` event; every control calls a viewer method.
-import type { Mode, Pane, Theme, Viewer } from '../../../../src'
+import { type Mode, type Pane, readStyle, type Theme, type Viewer } from '../../../../src'
 import { mountStyleBar } from './stylebar'
 import './toolbar.css'
 
@@ -52,7 +52,20 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   const hideEl = $('.dtb-hide')
   const themeEl = root.querySelector<HTMLElement>('.dtb-theme')
   const stylePop = $('.dtb-style-pop')
-  const styleBar = mountStyleBar(stylePop, { label: 'Style' })
+  // the Examples segment: the placement in effect (the viewer's own, set by the host, wins over the style's; the
+  // viewer's default is a sidebar); a click there hands the placement back to the style
+  const styleBar = mountStyleBar(stylePop, {
+    label: 'Style',
+    examples: {
+      current: () => {
+        const own = viewer.state().examples
+        return own === 'style' ? (readStyle().examples ?? 'sidebar') : own === 'panel' ? 'sidebar' : own
+      },
+      clear: () => {
+        if (viewer.state().examples !== 'style') viewer.setExamples('style')
+      },
+    },
+  })
 
   const pick = (e: Event, attr: string) => ((e.target as HTMLElement).closest(`[data-${attr}]`) as HTMLElement | null)?.dataset[attr]
   modesEl.addEventListener('click', (e) => {
@@ -72,6 +85,7 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   function render(): void {
     const s = viewer.state()
     const info = viewer.info()
+    styleBar.sync()
     root.dataset.theme = s.appliedTheme
     stylePop.querySelectorAll('.avsb').forEach((el) => el.setAttribute('data-theme', s.appliedTheme))
     const diff = !!info?.diff
