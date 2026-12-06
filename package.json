@@ -79,6 +79,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
+    "api-ref-bundler": "1.1.0",
     "api-smart-diff": "2.0.2",
     "gqlapi": "0.6.0",
     "protoapi": "0.1.0",

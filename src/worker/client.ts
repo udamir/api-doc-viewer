@@ -78,7 +78,7 @@ export class WorkerClient {
     if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
     if (this.mode === 'page') {
       const { handle } = await this.pageHandler()
-      if (req.type !== 'load' && req.type !== 'compare')
+      if (req.type !== 'load' && req.type !== 'compare' && req.type !== 'workspace')
         return (await handle(req, undefined, { page: true })) as ResponseOf[B['type']] | ErrorResponse
       const run = this.loads.then(() => handle(req, undefined, { page: true }))
       this.loads = run.catch(() => undefined)

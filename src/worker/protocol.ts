@@ -1,4 +1,4 @@
-import type { ApiInput, ChangeGroup, DiffSummaryData, EntryDiffData, FormatId, Outline, Problem } from '../core/types'
+import type { ApiInput, ChangeGroup, Counts, DiffSummaryData, EntryDiffData, FormatId, Outline, Problem } from '../core/types'
 import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
 import type { ExampleItem } from '../lines/examples'
 import type { EntryFacts } from './facts'
@@ -7,19 +7,67 @@ import type { StoreChunk, Variant } from '../lines/store/structure'
 /** which document of the session: the merged diff, or one side's documentation */
 export type DocKey = 'merged' | 'before' | 'after'
 
+/** a file of a workspace as the worker reads it */
+export interface WorkerFile {
+  id: string
+  title: string
+  /** where it sits: `$ref`s between files resolve against it */
+  path: string
+  input: ApiInput
+  format?: FormatId
+}
+
+/**
+ * Several documents (a workspace): `files` each loaded; a comparison: `before` and `after` files, compared as `pairs`
+ * say (a pair with one side only: a file added or removed as a whole). Every other request then names its `file`
+ * (the pair's id in a comparison).
+ */
+export interface WorkspaceRequest {
+  id: number
+  type: 'workspace'
+  files?: WorkerFile[]
+  before?: WorkerFile[]
+  after?: WorkerFile[]
+  pairs?: { id: string; before?: string; after?: string }[]
+}
+
+/** one file of a workspace loaded (a comparison: one pair compared), or why it could not be */
+export type WorkspaceFileResult =
+  | {
+      id: string
+      ok: true
+      format: FormatId
+      role: 'api' | 'library'
+      specVersion?: string
+      version?: string | { before?: string; after?: string }
+      apiTitle?: string
+      outlines: Partial<Record<DocKey, Outline>>
+      summary?: DiffSummaryData
+      /** a comparison: the pair's status (renamed: paired files with another id, path or title) */
+      status?: 'added' | 'removed' | 'renamed' | 'changed' | 'unchanged'
+      /** ids of the files it references with `$ref` */
+      refs: string[]
+      convertMs: number
+    }
+  | { id: string; ok: false; kind: string; message: string }
+
+/** a file of the workspace (the pair's id in a comparison); none: the one document or comparison loaded */
+type InFile = { file?: string }
+
 export type Request =
   | { id: number; type: 'load'; input: ApiInput }
   | { id: number; type: 'compare'; before: ApiInput; after: ApiInput }
   /** `full`: the whole entry at once, no stubs (scripts and tests read entries this way) */
-  | { id: number; type: 'slice'; doc: DocKey; entry: string; full?: boolean }
-  | { id: number; type: 'subtree'; doc: DocKey; pointers: string[] }
+  | WorkspaceRequest
+  | ({ id: number; type: 'slice'; doc: DocKey; entry: string; full?: boolean } & InFile)
+  | ({ id: number; type: 'subtree'; doc: DocKey; pointers: string[] } & InFile)
   /**
    * An entry's structure for a variant: its lines are built here in document
    * order, each chunk's structure is sent as columns (`linesChunk`, buffers transferred), then `linesDone`.
    * `opened`: rows opened on demand; `part`: the k-th part of a document entry (its stack); `first` / `chunk`: lines of
    * the first and of the next chunks (default 400 and 2,000).
    */
-  | {
+  | ({
       id: number
       type: 'lines'
       doc: DocKey
@@ -29,24 +77,24 @@ export type Request =
       part?: number
       first?: number
       chunk?: number
-    }
+    } & InFile)
   /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
-  | { id: number; type: 'entryInfo'; doc: DocKey; entry: string }
+  | ({ id: number; type: 'entryInfo'; doc: DocKey; entry: string } & InFile)
   /** stop a stream between chunks (read as soon as it arrives, not queued) */
   | { id: number; type: 'cancel'; target: number }
   /** a JSON pointer into the normalized document: the whole document, an entry, a node (src/session/resolve.ts) */
-  | { id: number; type: 'resolve'; doc: DocKey; pointer: string }
+  | ({ id: number; type: 'resolve'; doc: DocKey; pointer: string } & InFile)
   /** an entry's examples (its production pulled to the end) */
-  | { id: number; type: 'examples'; doc: DocKey; entry: string; opened: string[] }
+  | ({ id: number; type: 'examples'; doc: DocKey; entry: string; opened: string[] } & InFile)
   /**
    * The line of a document pointer in an entry's lines (a change's merged pointer): the pointers are tried in order,
    * the first that lands on a line deeper than the entry's own line wins. `opened` as the lines request's.
    */
-  | { id: number; type: 'locate'; doc: DocKey; entry: string; opened: string[]; pointers: string[] }
+  | ({ id: number; type: 'locate'; doc: DocKey; entry: string; opened: string[]; pointers: string[] } & InFile)
   /** a comparison: the change lists of these entries (the entry head's, without building their lines) */
-  | { id: number; type: 'changes'; entries: string[] }
+  | ({ id: number; type: 'changes'; entries: string[] } & InFile)
   /** what the overview table shows of each entry: a short description, the query parameters */
-  | { id: number; type: 'facts'; doc: DocKey }
+  | ({ id: number; type: 'facts'; doc: DocKey } & InFile)
   /** example values compared (display detail, never counted); needs no loaded document */
   | { id: number; type: 'valueDiff'; pairs: ValueDiffPair[]; options?: ValueDiffOptions }
 
@@ -65,6 +113,7 @@ export type Response =
       convertMs: number
       ms: number
     }
+  | WorkspaceResponse
   | { id: number; type: 'slice'; doc: unknown; diff?: EntryDiffData; stubs: number; roots: string[]; problems?: Problem[]; ms: number }
   | LinesChunk
   | LinesDone
@@ -76,6 +125,19 @@ export type Response =
   | { id: number; type: 'changes'; groups: [string, ChangeGroup[]][] }
   | { id: number; type: 'facts'; facts: [string, EntryFacts][] }
   | ErrorResponse
+
+/**
+ * A workspace loaded: each file (each pair) ready or failed, in the order asked; a comparison's totals over every
+ * pair (`totalsDeduped`: a change of a file other files use, seen through them too, counted once)
+ */
+export interface WorkspaceResponse {
+  id: number
+  type: 'workspace'
+  files: WorkspaceFileResult[]
+  totals?: Counts
+  totalsDeduped?: Counts
+  ms: number
+}
 
 /**
  * Where a pointer is in an entry's lines: `key` the line (`L12`; a document entry: in its part `part`), `exact` when the
@@ -100,11 +162,14 @@ export interface LocatedResponse {
   pointer?: string
 }
 
-/** what a pointer addresses */
+/**
+ * what a pointer addresses; a workspace: `file` the file it is in (an entry by entry key; a document with a file:
+ * that file's whole document, without: the whole workspace)
+ */
 export type Resolution =
-  | { kind: 'document'; pointer: '' }
-  | { kind: 'entry'; pointer: string; entry: string; side?: 'before' | 'after' }
-  | { kind: 'node'; pointer: string; entry: string; within?: string; title: string; side?: 'before' | 'after' }
+  | { kind: 'document'; pointer: ''; file?: string }
+  | { kind: 'entry'; pointer: string; entry: string; side?: 'before' | 'after'; file?: string }
+  | { kind: 'node'; pointer: string; entry: string; within?: string; title: string; side?: 'before' | 'after'; file?: string }
   | { kind: 'missing'; pointer: string }
 
 /** the comparisons of a `valueDiff` request, in the order of its pairs */
@@ -173,6 +238,7 @@ export interface ErrorResponse {
 export interface ResponseOf {
   load: Extract<Response, { type: 'loaded' }>
   compare: Extract<Response, { type: 'compared' }>
+  workspace: WorkspaceResponse
   slice: Extract<Response, { type: 'slice' }>
   subtree: Extract<Response, { type: 'slice' }>
   lines: LinesDone

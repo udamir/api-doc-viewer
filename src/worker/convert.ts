@@ -9,6 +9,8 @@ const WARNING = new Set(['unknown-option'])
 /** problems found while converting a document, by document */
 const problems = new WeakMap<object, Problem[]>()
 export const problemsOf = (doc: unknown): Problem[] => (typeof doc === 'object' && doc !== null ? (problems.get(doc) ?? []) : [])
+/** the problems of a document made from others (a workspace file bundled, a fragment read with a format) */
+export const setProblems = (doc: object, list: Problem[]): void => void problems.set(doc, list)
 
 /** an import of a file the core bundle does not carry (well-known types, googleapis, protovalidate) */
 const NEEDS_FULL = /^\s*import\s+(public\s+|weak\s+)?"(google|buf|validate)\//m

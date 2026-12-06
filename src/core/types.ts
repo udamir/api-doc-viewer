@@ -47,6 +47,8 @@ export interface EntryRef {
   shape?: SchemaShape
   /** an AsyncAPI operation: the address of its channel (the name in 2.x), what the sidebar's Channels grouping splits */
   channel?: string
+  /** a workspace of several files: the entry's file (its `id` is then an entry key, `file:entry`) */
+  file?: string
 }
 
 /** what a schema entry is at its top level: its type, an enum, a combination or a reference */

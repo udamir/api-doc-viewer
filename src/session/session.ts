@@ -5,6 +5,7 @@
  * a host can drive the renderers with it directly.
  */
 import { hydrateSummary } from '../core/diff-index'
+import { entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
 import type { ApiInput, ChangeGroup, DiffSummary, EntryRef, FormatId, Outline } from '../core/types'
 import { WorkerLinesSource, type LinesSourceHooks } from '../dom/lines-source'
 import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
@@ -12,11 +13,23 @@ import { type ExampleItem, type ExamplePair, pairExamples } from '../lines/examp
 import type { LinesSource } from '../lines/source'
 import { WorkerClient } from '../worker/client'
 import type { EntryFacts } from '../worker/facts'
-import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution } from '../worker/protocol'
+import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution, WorkerFile } from '../worker/protocol'
+import {
+  buildWorkspace,
+  combineSummaries,
+  type FilesCompareInput,
+  type FilesInput,
+  formatsOf,
+  isFilesCompare,
+  isFilesInput,
+  routeKey,
+  type Workspace,
+} from './workspace'
 
 export type { LinesSourceHooks } from '../dom/lines-source'
 export type { Resolution } from '../worker/protocol'
 export type { EntryFacts } from '../worker/facts'
+export type { FilesCompareInput, FilesInput } from './workspace'
 
 /**
  * Where a document pointer is in an entry's lines (`session.locate`): `key` its line (a document entry: in the stack
@@ -30,7 +43,11 @@ export type Located = Omit<LocatedResponse, 'id' | 'type'>
 /** what an entry pane shows: the merged diff, or the documentation of one side */
 export type Mode = 'diff' | 'before' | 'after'
 
-export type SessionInput = ApiInput | { before: ApiInput; after: ApiInput; labels?: [string, string] }
+/**
+ * What a session loads: one document; two versions of one (a comparison); several documents (a workspace of files,
+ * formats mixed); or two sets of documents compared file by file
+ */
+export type SessionInput = ApiInput | { before: ApiInput; after: ApiInput; labels?: [string, string] } | FilesInput | FilesCompareInput
 
 export type SessionState = 'empty' | 'loading' | 'ready' | 'error' | 'destroyed'
 
@@ -40,6 +57,7 @@ export interface SessionOptions {
 }
 
 export interface SessionInfo {
+  /** the format (a workspace: its first file's) */
   format: FormatId
   /** a comparison (before and after) */
   diff: boolean
@@ -50,6 +68,10 @@ export interface SessionInfo {
   hydrateMs?: number
   /** bumped on every load: what was built for an older generation is stale */
   generation: number
+  /** a workspace of several files (`files`, or two lists compared): its files in order (a comparison: its pairs) */
+  files?: FileInfo[]
+  /** a workspace: the formats of its files, each once */
+  formats?: FormatId[]
 }
 
 export interface SessionEvents {
@@ -95,9 +117,15 @@ export interface Session {
   whenReady(): Promise<SessionInfo>
   /** the mode a fresh view starts in: 'diff' for a comparison, else 'after' */
   defaultMode(): Mode
-  /** the outline of a mode's document (diff: the merged document) */
-  outline(mode?: Mode): Outline | undefined
+  /**
+   * the outline of a mode's document (diff: the merged document); a workspace: every file's entries by entry key
+   * (`file:entry`), each file a group at the top (one file: its own outline), or `file`'s alone
+   */
+  outline(mode?: Mode, file?: string): Outline | undefined
+  /** an entry (a workspace: by entry key) */
   entry(id: string, mode?: Mode): EntryRef | undefined
+  /** a workspace's file (a comparison: a pair, by its id) */
+  file(id: string): FileInfo | undefined
   /** an entry's lines streamed from the worker; `opened`: rows opened on demand (the caller's state, kept by it) */
   lines(entry: string, o?: { mode?: Mode; part?: number; opened?: Set<string>; hooks?: LinesSourceHooks }): LinesSource
   /** what a stack needs before an entry's lines */
@@ -150,6 +178,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   let state: SessionState = 'empty'
   let info: SessionInfo | undefined
   let outlines: Partial<Record<DocKey, Outline>> = {}
+  /** a workspace of several files (undefined: one document or one comparison) */
+  let ws: Workspace | undefined
   let generation = 0
   let current: Promise<SessionInfo> | undefined
   /** the sources given out for the current generation (closed on a reload or destroy) */
@@ -163,10 +193,11 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     sources.clear()
   }
 
-  type Loaded = { info: SessionInfo; outlines: Partial<Record<DocKey, Outline>> }
+  type Loaded = { info: SessionInfo; outlines: Partial<Record<DocKey, Outline>>; ws?: Workspace }
   async function run(inp: SessionInput, gen: number): Promise<Loaded> {
     const stale = () => gen !== generation || state === 'destroyed'
     const superseded = () => new SessionError(state === 'destroyed' ? 'destroyed' : 'superseded', 'a newer load replaced this one')
+    if (isFilesInput(inp) || isFilesCompare(inp)) return runFiles(inp, gen, stale, superseded)
     if (isCompare(inp)) {
       const res = await client.request({ type: 'compare', before: inp.before, after: inp.after })
       if (stale()) throw superseded()
@@ -196,6 +227,87 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     }
   }
 
+  /** a workspace: its files named, read and (a comparison) paired in the worker */
+  async function runFiles(
+    inp: FilesInput | FilesCompareInput,
+    gen: number,
+    stale: () => boolean,
+    superseded: () => SessionError,
+  ): Promise<Loaded> {
+    const named = (list: Parameters<typeof nameFiles>[0]): NamedFile[] => {
+      try {
+        return nameFiles(list)
+      } catch (e) {
+        throw new SessionError('input', String((e as Error).message))
+      }
+    }
+    const worker = (f: NamedFile): WorkerFile => {
+      try {
+        return { id: f.id, title: f.title, path: f.path, input: inputOf(f), ...(f.format ? { format: f.format } : {}) }
+      } catch (e) {
+        throw new SessionError('input', String((e as Error).message))
+      }
+    }
+    const meta = new Map<string, { title: string; path?: string; before?: NamedFile; after?: NamedFile }>()
+    let all: NamedFile[]
+    let res
+    if (isFilesInput(inp)) {
+      if (!inp.files.length) throw new SessionError('input', 'no files')
+      all = named(inp.files)
+      for (const f of all) meta.set(f.id, { title: f.title, path: f.path })
+      res = await client.request({ type: 'workspace', files: all.map(worker) })
+    } else {
+      if (!inp.before.length && !inp.after.length) throw new SessionError('input', 'no files')
+      const b = named(inp.before)
+      const a = named(inp.after)
+      all = [...a, ...b]
+      const pairs = pairFiles(b, a, inp.pairs)
+      for (const p of pairs) {
+        const fb = b.find((f) => f.id === p.before)
+        const fa = a.find((f) => f.id === p.after)
+        const shown = (fa ?? fb)!
+        meta.set(p.id, { title: shown.title, path: shown.path, ...(fb ? { before: fb } : {}), ...(fa ? { after: fa } : {}) })
+      }
+      res = await client.request({ type: 'workspace', before: b.map(worker), after: a.map(worker), pairs })
+    }
+    if (stale()) throw superseded()
+    if (res.type === 'error') throw new SessionError(res.kind, res.message)
+    const diff = !isFilesInput(inp)
+    const h0 = performance.now()
+    const w = buildWorkspace(res, all, meta, diff)
+    // every file failed: the load failed (one file: as one document's failure)
+    if (!w.files.some((f) => f.state === 'ready')) {
+      const e = w.files[0]?.error
+      throw new SessionError(
+        e?.kind ?? 'parse',
+        w.files.length === 1 ? (e?.message ?? 'could not be read') : w.files.map((f) => `${f.title}: ${f.error?.message}`).join('; '),
+      )
+    }
+    const summary = diff ? combineSummaries(w.files, res) : undefined
+    const hydrateMs = performance.now() - h0
+    const formats = formatsOf(w.files)
+    return {
+      outlines: w.combined,
+      ws: w,
+      info: {
+        format: formats[0]!,
+        formats,
+        diff,
+        labels: (!isFilesInput(inp) && inp.labels) || ['before', 'after'],
+        ...(summary ? { summary } : {}),
+        convertMs: w.files.reduce((n, f) => n + (f.convertMs ?? 0), 0),
+        ...(diff ? { hydrateMs } : {}),
+        generation: gen,
+        files: w.files,
+      },
+    }
+  }
+
+  /** a request's file and local entry (a workspace: the entry key's) */
+  const at = (key: string): { file?: string; entry: string } => routeKey(ws, key)
+  /** a workspace answer's entry id as an entry key */
+  const keyed = (file: string | undefined, id: string) => (file !== undefined ? entryKey(file, id) : id)
+
   const ready = (): SessionInfo => {
     if (!info) throw new SessionError('empty', 'nothing loaded')
     return info
@@ -222,6 +334,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           factsCache = new Map()
           const i = r.info
           outlines = r.outlines
+          ws = r.ws
           info = i
           state = 'ready'
           emit('ready', i)
@@ -247,13 +360,24 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       return current ?? Promise.reject(new SessionError('empty', 'nothing loaded'))
     },
     defaultMode: () => (info?.diff ? 'diff' : 'after'),
-    outline: (mode) => outlines[docKey(mode ?? session.defaultMode())],
+    outline: (mode, file) =>
+      file !== undefined && ws
+        ? ws.outlines.get(file)?.[docKey(mode ?? session.defaultMode())]
+        : outlines[docKey(mode ?? session.defaultMode())],
     entry: (id, mode) => session.outline(mode)?.entries.get(id),
-    lines(entry, o = {}) {
+    file: (id) => ws?.byId.get(id),
+    lines(key, o = {}) {
       const mode = o.mode ?? session.defaultMode()
+      const { file, entry } = at(key)
       const src = new WorkerLinesSource(
         client,
-        { doc: docKey(mode), entry, opened: o.opened ?? new Set(), ...(o.part !== undefined ? { part: o.part } : {}) },
+        {
+          doc: docKey(mode),
+          entry,
+          opened: o.opened ?? new Set(),
+          ...(o.part !== undefined ? { part: o.part } : {}),
+          ...(file !== undefined ? { file } : {}),
+        },
         o.hooks,
       )
       if (state === 'destroyed' || !info) {
@@ -264,19 +388,34 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       src.onClose = () => sources.delete(src)
       return src
     },
-    async entryInfo(entry, mode) {
+    async entryInfo(key, mode) {
       ready()
-      const res = await client.request({ type: 'entryInfo', doc: docKey(mode ?? session.defaultMode()), entry })
+      const { file, entry } = at(key)
+      const res = await client.request({
+        type: 'entryInfo',
+        doc: docKey(mode ?? session.defaultMode()),
+        entry,
+        ...(file !== undefined ? { file } : {}),
+      })
       if (res.type === 'error') throw new SessionError(res.kind, res.message)
       const { id: _i, type: _t, ...rest } = res
+      // a workspace: the declarations by entry key
+      if (file !== undefined && rest.declarations) rest.declarations = rest.declarations.map((d) => ({ ...d, id: keyed(file, d.id) }))
       return rest
     },
-    async examples(entry, mode, opened) {
+    async examples(key, mode, opened) {
       const i = ready()
       const m = mode ?? session.defaultMode()
+      const { file, entry } = at(key)
       const side = async (k: DocKey): Promise<ExampleItem[]> => {
-        if (!outlines[k]?.entries.has(entry) && !entry.startsWith('node:')) return []
-        const res = await client.request({ type: 'examples', doc: k, entry, opened: [...(opened ?? [])] })
+        if (!outlines[k]?.entries.has(key) && !entry.startsWith('node:')) return []
+        const res = await client.request({
+          type: 'examples',
+          doc: k,
+          entry,
+          opened: [...(opened ?? [])],
+          ...(file !== undefined ? { file } : {}),
+        })
         if (res.type === 'error') {
           // a node only one side has: no examples on the other
           if (entry.startsWith('node:')) return []
@@ -284,9 +423,9 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
         }
         return res.items
       }
-      if (m !== 'diff' || !i.diff) return { entry, mode: m, items: await side(docKey(m)) }
+      if (m !== 'diff' || !i.diff) return { entry: key, mode: m, items: await side(docKey(m)) }
       const [before, after] = await Promise.all([side('before'), side('after')])
-      return { entry, mode: m, items: after, before, pairs: pairExamples(before, after) }
+      return { entry: key, mode: m, items: after, before, pairs: pairExamples(before, after) }
     },
     async valueDiffs(pairs, options) {
       if (!pairs.length) return []
@@ -294,20 +433,40 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       if (res.type === 'error') throw new SessionError(res.kind, res.message)
       return res.diffs
     },
-    async resolve(pointer, mode) {
+    async resolve(address, mode) {
       ready()
-      const res = await client.request({ type: 'resolve', doc: docKey(mode ?? session.defaultMode()), pointer })
-      if (res.type === 'error') throw new SessionError(res.kind, res.message)
-      return res.resolution
+      const doc = docKey(mode ?? session.defaultMode())
+      if (!ws) {
+        const res = await client.request({ type: 'resolve', doc, pointer: address })
+        if (res.type === 'error') throw new SessionError(res.kind, res.message)
+        return res.resolution
+      }
+      // a workspace: `file#/pointer` in that file; a pointer without a file in the first file that has a value there
+      const a = parseAddress(address, ws.named)
+      const ids = a.file !== undefined ? [a.file] : ws.files.filter((f) => f.state === 'ready').map((f) => f.id)
+      const one = ws.files.length === 1 && a.file === undefined
+      if (!one && a.file === undefined && (a.pointer === '' || a.pointer === '/')) return { kind: 'document', pointer: '' }
+      for (const file of ids) {
+        if (!ws.byId.has(file)) break
+        const res = await client.request({ type: 'resolve', doc, pointer: a.pointer, file })
+        if (res.type === 'error') throw new SessionError(res.kind, res.message)
+        const r = res.resolution
+        if (r.kind === 'missing') continue
+        if (r.kind === 'document') return a.file !== undefined && !one ? { kind: 'document', pointer: '', file } : r
+        return { ...r, entry: keyed(file, r.entry), file }
+      }
+      return { kind: 'missing', pointer: a.pointer }
     },
-    async locate(entry, pointers, o = {}) {
+    async locate(key, pointers, o = {}) {
       ready()
+      const { file, entry } = at(key)
       const res = await client.request({
         type: 'locate',
         doc: docKey(o.mode ?? session.defaultMode()),
         entry,
         opened: [...(o.opened ?? [])],
         pointers: typeof pointers === 'string' ? [pointers] : pointers,
+        ...(file !== undefined ? { file } : {}),
       })
       if (res.type === 'error') throw new SessionError(res.kind, res.message)
       const { id: _i, type: _t, ...rest } = res
@@ -320,9 +479,19 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       const missing = entries.filter((id) => !changeCache.has(id))
       if (missing.length) {
         const cache = changeCache
-        const res = await client.request({ type: 'changes', entries: missing })
-        if (res.type === 'error') throw new SessionError(res.kind, res.message)
-        for (const [id, g] of res.groups) cache.set(id, g)
+        // a workspace: one request per file
+        const byFile = new Map<string | undefined, string[]>()
+        for (const k of missing) {
+          const r = at(k)
+          byFile.set(r.file, [...(byFile.get(r.file) ?? []), r.entry])
+        }
+        await Promise.all(
+          [...byFile].map(async ([file, ids]) => {
+            const res = await client.request({ type: 'changes', entries: ids, ...(file !== undefined ? { file } : {}) })
+            if (res.type === 'error') throw new SessionError(res.kind, res.message)
+            for (const [id, g] of res.groups) cache.set(keyed(file, id), g)
+          }),
+        )
       }
       for (const id of entries) out.set(id, changeCache.get(id) ?? [])
       return out
@@ -332,10 +501,22 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       const m = mode ?? session.defaultMode()
       let p = factsCache.get(m)
       if (!p) {
-        p = client.request({ type: 'facts', doc: docKey(m) }).then((res) => {
-          if (res.type === 'error') throw new SessionError(res.kind, res.message)
-          return new Map(res.facts)
-        })
+        const w = ws
+        p = w
+          ? Promise.all(
+              w.files
+                .filter((f) => f.state === 'ready' && w.outlines.get(f.id)?.[docKey(m)])
+                .map((f) =>
+                  client.request({ type: 'facts', doc: docKey(m), file: f.id }).then((res) => {
+                    if (res.type === 'error') throw new SessionError(res.kind, res.message)
+                    return res.facts.map(([id, x]) => [entryKey(f.id, id), x] as [string, EntryFacts])
+                  }),
+                ),
+            ).then((lists) => new Map(lists.flat()))
+          : client.request({ type: 'facts', doc: docKey(m) }).then((res) => {
+              if (res.type === 'error') throw new SessionError(res.kind, res.message)
+              return new Map(res.facts)
+            })
         const cache = factsCache
         p.catch(() => cache.delete(m))
         cache.set(m, p)
@@ -355,6 +536,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       state = 'destroyed'
       info = undefined
       outlines = {}
+      ws = undefined
       emit('destroy', {})
       listeners.clear()
     },

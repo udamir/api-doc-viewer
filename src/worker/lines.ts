@@ -41,6 +41,8 @@ export interface LinesSession {
   summary?: DiffSummary
   /** a new load or comparison: what was kept of the previous one is dropped */
   gen: number
+  /** a workspace: the file read (its productions are kept beside the other files') */
+  file?: string
   /** the whole slice of an entry, in process */
   slice(doc: DocKey, entry: string): Response
   /** an entry of a document's outline, or a node entry (`node:<pointer>`, a value drawn as a type) */
@@ -170,7 +172,8 @@ async function production(
     cache.drop()
   }
   const opened = req.type === 'lines' || req.type === 'examples' || req.type === 'locate' ? [...req.opened].sort() : []
-  const base = [req.doc, req.entry].join('|')
+  // a workspace's files share the cache: their productions are told apart by file
+  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|')
   const ck = base + '|' + opened.join('\n')
   const hit = productions.get(ck)
   if (hit) {

@@ -198,6 +198,9 @@ importers:
 
   .:
     dependencies:
+      api-ref-bundler:
+        specifier: 1.1.0
+        version: 1.1.0
       api-smart-diff:
         specifier: 2.0.2
         version: 2.0.2
@@ -1944,6 +1947,10 @@ packages:
   ansi-styles@5.2.0:
     resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
     engines: {node: '>=10'}
+
+  api-ref-bundler@1.1.0:
+    resolution: {integrity: sha512-jNWO4ZTX6u4NMcfa/MzqGhK0Zt36h0hcXZO3p+kj4YdH5JKLkcvrTaFHsWmSkyYcLqrS6YO2YBIIWJrZJmSFxQ==}
+    engines: {node: '>=20.19.0'}
 
   api-smart-diff@2.0.2:
     resolution: {integrity: sha512-WHW3AHklu7pGM4YREXxafZhlXptviw8xKo8UrRU///UqWARzZxggaSvPdPbsbuBUVYp/ma3eiFTGRrJg09UUJg==}
@@ -3744,6 +3751,10 @@ snapshots:
   ansi-regex@5.0.1: {}
 
   ansi-styles@5.2.0: {}
+
+  api-ref-bundler@1.1.0:
+    dependencies:
+      json-crawl: 1.2.0
 
   api-smart-diff@2.0.2:
     dependencies:
