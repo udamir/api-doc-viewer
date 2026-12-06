@@ -340,3 +340,46 @@ describe('revealing a line the Example tab hides', () => {
     expect(h.querySelector('.lb-xtabs [data-tab="schema"]')!.getAttribute('aria-selected')).toBe('true')
   })
 })
+
+describe("the chosen response's name under the Responses band", () => {
+  // the name ("OK") is an attribute of the response beside its Body: it never takes the band's change
+  const sub = (h: HTMLElement) => h.querySelector<HTMLElement>('.lb-pane > .lb-rhsub')!
+  const band = (h: HTMLElement) => sub(h).previousElementSibling as HTMLElement
+
+  it('only the example changed (out of the lines): the band keeps its mark, "OK" has none', async () => {
+    for (const examples of ['sidebar', 'block', 'tab', 'inline'] as const) {
+      const { h } = make({ view: 'side-by-side', examples })
+      await settle()
+      expect(sub(h).textContent).toContain('OK')
+      const g = sub(h).querySelector<HTMLElement>('.lb-g')!
+      expect(g.textContent).toBe('')
+      expect(g.dataset.hint).toBe('')
+      expect(sub(h).classList.contains('lb-r-chg')).toBe(false)
+      expect(band(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('Changed · annotation')
+      document.body.innerHTML = ''
+    }
+  })
+
+  it('a field of the response changed: the band is marked, "OK" is not; an added response: its name follows the band', async () => {
+    const dsl = `=_0 m:GET | n:/pets/{id}
+R~b 200 OK
+=_0 z:▾ | t:Body | c:application/json
+~b1 n:id | -t:integer | +t:string
+R+_ 201 Created
++_0 z:▾ | t:Body | c:application/json
++_1 n:id | t:integer`
+    const h = host()
+    const view = new LinesView(h, parseLines(dsl), { view: 'inline', examples: 'inline' } as LinesViewOptions)
+    await settle()
+    expect(sub(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('')
+    expect(band(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('Changed · breaking')
+    view.pickResponse('201')
+    await settle()
+    expect(sub(h).textContent).toContain('Created')
+    // added as a whole: the band says so, and so does the name (the response's own change)
+    if (band(h).querySelector<HTMLElement>('.lb-g')!.textContent === '+') {
+      expect(sub(h).querySelector<HTMLElement>('.lb-g')!.textContent).toBe('+')
+      expect(sub(h).classList.contains('lb-r-add')).toBe(true)
+    } else expect(sub(h).querySelector<HTMLElement>('.lb-g')!.dataset.hint).toBe('')
+  })
+})

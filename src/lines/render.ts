@@ -4,6 +4,7 @@
  */
 import type {
   Cell,
+  Change,
   ExampleRow,
   ExampleStatus,
   ExampleTabsModel,
@@ -15,7 +16,7 @@ import type {
   ViewMode,
   ViewToken,
 } from './model'
-import { glyphOf, sideTokens } from './passes'
+import { glyphOf, hintOf, sideTokens } from './passes'
 import type { ViewerStyle } from './style'
 import { markdownToHtml } from '../core/markdown'
 
@@ -404,6 +405,12 @@ function ExampleLine(l: LineView, ex: ExampleRow, ctx: RenderContext): string {
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${gutter}${cells}</div>`
 }
 
+/** a line's switch (a run of responses on its heading): the first switch token of its cells */
+function switchOf(l: LineView): SwitchModel | undefined {
+  for (const c of l.cells) for (const t of c.tokens) if (t.kind === 'switch') return t.switch
+  return undefined
+}
+
 /** Gutter: change glyph, severity strip, hint */
 export function Gutter(line: Pick<LineView, 'change' | 'glyph' | 'hint'>): string {
   const sev = line.change.severity
@@ -473,11 +480,20 @@ export function Line(l: LineView, ctx: RenderContext): string {
       })),
     })
     const tail = part('tail')
+    // the tail is the chosen response's name ("OK"), an attribute of the response beside its Body, not the band: it
+    // never takes the band's change (rolled up from the response's lines, an example's among them), only the
+    // response's own: the band's change when it is the response added or removed as a whole, else unchanged
+    const chosen = ctx.view === 'docs' ? undefined : switchOf(l)?.options.find((o) => o.selected)
+    const whole = chosen?.action === 'add' || chosen?.action === 'remove' ? chosen.action : undefined
+    const change: Change = whole && l.change.action === whole ? l.change : { action: 'same' }
     return (
       Line(part('head'), ctx) +
       Line(
         {
           ...tail,
+          change,
+          glyph: glyphOf(change),
+          hint: hintOf(change),
           cells: tail.cells.map((c) => ({ ...c, chevron: 'none' as const })),
           role: 'detail',
           key: l.key + ':sub',
