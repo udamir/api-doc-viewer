@@ -45,10 +45,15 @@ export const SHARE = EX_SHARE
 /**
  * Where an example sits in its column (px down from the column's top): at the view's top while its section passes
  * under it, pushed up by the section's end, never above the section's top (`viewTop`, `top`: the view's and the
- * section's top; `height`: the section's; `inner`: the example's)
+ * section's top; `height`: the section's; `inner`: the example's). An example taller than the view (`view`: its
+ * height) moves with the lines until its far end comes into view, then stays with that end at the view's edge, so all
+ * of it is read on the way down and on the way up: it keeps where it was (`was`, px down; undefined: a column just
+ * drawn, at the view's top) as long as it covers the view.
  */
-export function stickTo(viewTop: number, top: number, height: number, inner: number): number {
-  return Math.max(0, Math.min(viewTop - top, height - inner))
+export function stickTo(viewTop: number, top: number, height: number, inner: number, view = Infinity, was?: number): number {
+  const at = viewTop - top
+  const y = inner <= view || was === undefined ? at : Math.min(at, Math.max(at + view - inner, was))
+  return Math.max(0, Math.min(y, height - inner))
 }
 
 /** a section's examples */

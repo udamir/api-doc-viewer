@@ -150,6 +150,25 @@ describe("examples 'block'", () => {
     expect(stickTo(5000, 200, 1000, 300)).toBe(700)
     // an example taller than its section (the section grew to it): it never moves
     expect(stickTo(500, 200, 300, 300)).toBe(0)
+    // the same in a view taller than the example
+    expect(stickTo(500, 200, 1000, 300, 400, 120)).toBe(300)
+  })
+
+  it('an example taller than the view moves with the lines until its far end is in view', () => {
+    // a section 3000 px tall from 0, an example 1000 px tall, a view of 400 px
+    const at = (viewTop: number, was?: number) => stickTo(viewTop, 0, 3000, 1000, 400, was)
+    // just drawn: at the view's top
+    expect(at(100)).toBe(100)
+    // scrolling down from the top: it stays until its end reaches the view's bottom, then follows it
+    expect(at(300, 0)).toBe(0)
+    expect(at(600, 0)).toBe(0)
+    expect(at(800, 0)).toBe(200)
+    // scrolling back up: it stays until its top reaches the view's top, then follows it
+    expect(at(500, 200)).toBe(200)
+    expect(at(150, 200)).toBe(150)
+    // never above its section's top, pushed up by its end
+    expect(at(-50, 150)).toBe(0)
+    expect(at(2900, 1500)).toBe(2000)
   })
 })
 
