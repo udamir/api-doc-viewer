@@ -520,6 +520,15 @@ export function formatHtml(x: ExView, format: ExFormat | undefined, toggle = tru
 }
 
 /**
+ * A sidebar's one JSON | YAML, on its Examples heading (the format is one setting for every example): nothing when the
+ * toggle is off or no example shown has a JSON value
+ */
+export function headFormatHtml(xs: readonly ExView[], format: ExFormat | undefined, toggle = true): string {
+  const x = toggle ? xs.find(formatsOf) : undefined
+  return x ? formatHtml(x, format) : ''
+}
+
+/**
  * A section's example on the block surface: a header (`EXAMPLE` unless a tab says it, the state, the notes, the
  * named examples' picker, JSON | YAML), the code. `label`: the header's label; false: no header label (the tab panel).
  */

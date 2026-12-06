@@ -738,6 +738,7 @@
 /* sidebar: one small heading, then per example one header row (title, Before | After | Diff) and its code */
 .lb-xs{display:flex;flex-direction:column;gap:22px;padding:14px 16px 24px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
 .lb-xs-hd{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:-8px}
+.lb-xs-hd{display:flex;align-items:center;gap:8px;min-height:22px}.lb-xs-hd>.lb-xfmt{margin-left:auto;font-weight:400}
 .lb-xs-none{color:var(--faint);font-size:12px}
 .lb-xs-i{display:flex;flex-direction:column;gap:8px}
 .lb-xs-h{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:26px;min-width:0}

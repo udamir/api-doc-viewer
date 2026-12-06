@@ -51,8 +51,8 @@ response switch shows the examples of the response shown.
 ## JSON or YAML
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
-(in the sidebar, before Before | After | Diff; an example drawn in the lines, `examples: 'inline'`, has it beside its
-Collapse once its value is open). YAML shows the same value as YAML: `key: value`, `- ` items (an item
+(an example drawn in the lines, `examples: 'inline'`, has it beside its Collapse once its value is open). The examples
+sidebar and `createExamples` have one toggle for all their examples, on the right of the Examples heading. YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
 JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else

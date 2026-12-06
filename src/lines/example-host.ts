@@ -19,6 +19,7 @@ import {
   type ExDraw,
   type ExFormat,
   type ExView,
+  headFormatHtml,
   nameOf,
   pairView,
   sectionCardHtml,
@@ -219,12 +220,15 @@ export class ExampleHost {
         )
         .join('')}</div>`
     let h = ''
-    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: this.toggle }
+    // JSON | YAML once, on the heading: not on each item
+    const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: false }
+    const views: ExView[] = []
     for (const s of secs) {
       if (s.kind === 'response' && (s.status ?? s.label) !== shown) continue
       const xs = this.docs ? s.views.filter((v) => v.parts.some((p) => p.after !== undefined)) : s.views
       const v = this.current(s)
       if (!v || !xs.length) continue
+      views.push(v)
       // several named examples: one item, the one picked shown, a picker under its title
       if (xs.length > 1) {
         h += sidebarItemHtml(v, s.label, this.sideTabs.get(v.id), d, uid, { picker: { xs, where: s.where } })
@@ -234,7 +238,7 @@ export class ExampleHost {
       h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
     }
     const none = response !== undefined && shown === undefined ? `<div class="lb-xs-none">${esc(response)}: no examples.</div>` : ''
-    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd">Examples</div>${sel}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
+    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd"><span>Examples</span>${headFormatHtml(views, this.format, this.toggle)}</div>${sel}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
   }
 
   /** what Copy copies of an example */

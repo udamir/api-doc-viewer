@@ -10,6 +10,7 @@ import {
   docsView,
   type ExFormat,
   type ExView,
+  headFormatHtml,
   nameOf,
   pairView,
   type SideTab,
@@ -302,15 +303,24 @@ class ExamplesPart implements ExamplesBlock {
       : this.cache.get({ before: p.before, after: p.after, ...(p.media && (p.media[0] || p.media[1]) ? { media: p.media } : {}) })
 
   private render() {
-    const title = `<div class="lb-ex-h lb-xs-hd">${esc(this.o.title ?? 'Examples')}</div>`
+    const title = (fmt = '') => `<div class="lb-ex-h lb-xs-hd"><span>${esc(this.o.title ?? 'Examples')}</span>${fmt}</div>`
     if (!this.rows.length) {
-      this.root.innerHTML = `<div class="lb-xs">${title}<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p></div>`
+      this.root.innerHTML = `<div class="lb-xs">${title()}<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p></div>`
       return
     }
     const choices = responseChoices(this.rows.map((r) => r.item))
     const shown = shownResponse(choices, this.wanted)
     const lb = this.o.placeLabel
-    const d = { docs: !this.diff, showUnchanged: !!this.o.showUnchanged, open: this.open, diffOf: this.diffOf, ...this.shown }
+    // JSON | YAML once, on the heading: not on each item
+    const d = {
+      docs: !this.diff,
+      showUnchanged: !!this.o.showUnchanged,
+      open: this.open,
+      diffOf: this.diffOf,
+      ...this.shown,
+      toggle: false,
+    }
+    const views: ExView[] = []
     const sel =
       this.picker && choices.length > 1
         ? `<div class="lb-xs-rs lb-ex-rs" role="tablist" aria-label="Response">${choices
@@ -336,6 +346,7 @@ class ExamplesPart implements ExamplesBlock {
       if (place.kind === 'response' && place.status !== shown) continue
       const r = this.current(rows, where)
       const i = this.rows.indexOf(r)
+      views.push(r.view)
       const name = rows.length > 1 ? undefined : nameOf(r.view, !this.diff)
       const t = (lb && r.item.where ? lb(r.item.where) : exampleTitle(r.item)) + (name ? ` · ${name}` : '')
       const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
@@ -348,7 +359,7 @@ class ExamplesPart implements ExamplesBlock {
     }
     this.root.classList.toggle('lb-ex-diff', this.diff)
     this.pop.close()
-    this.root.innerHTML = `<div class="lb-xs">${title}${sel}${none}${items}</div>`
+    this.root.innerHTML = `<div class="lb-xs">${title(headFormatHtml(views, this.shown.format, this.shown.toggle))}${sel}${none}${items}</div>`
     fitAll([this.root])
   }
 
