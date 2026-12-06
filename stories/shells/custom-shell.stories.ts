@@ -15,3 +15,14 @@ export default meta
 
 export const Docs: StoryObj = { render: (_a, { globals }) => customShellStory({ example: 'docs-openapi', diff: false, entry: 'POST /pets' }, globals) }
 export const Changes: StoryObj = { render: (_a, { globals }) => customShellStory({ example: 'openapi', diff: true, entry: 'POST /pets' }, globals) }
+// the change-type filters on the controller (`filters`, or `setFilters` / the changes bar's counters): the lines of the
+// types filtered out are hidden, the changes bar lists and counts only the changes shown, the sidebar marks follow
+export const ChangesBreakingOnly: StoryObj = {
+  name: 'Changes, breaking only (change-type filters)',
+  render: (_a, { globals }) => customShellStory({ example: 'openapi', diff: true, entry: 'POST /pets', filters: ['breaking'] }, globals),
+}
+// the entry view with examples of its own placement ('block'): no examples block beside it
+export const ChangesExamplesBlock: StoryObj = {
+  name: "Changes, the entry view's examples as blocks",
+  render: (_a, { globals }) => customShellStory({ example: 'openapi-examples', diff: true, entry: 'GET /pets/{petId}', examples: 'block' }, globals),
+}

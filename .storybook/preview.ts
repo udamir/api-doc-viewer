@@ -6,7 +6,9 @@ import { writeStyle } from '../src/lines/style'
 import { storyCanvas } from '../stories/frame'
 
 // the toolbar is the viewer style bar: every story is drawn with the page-wide viewer style; Bounds shows or hides the
-// component frames (every story is drawn on a story canvas, each component it renders in a frame: stories/frame.ts)
+// component frames (every story is drawn on a story canvas, each component it renders in a frame: stories/frame.ts),
+// hidden by default so a story shows the components' real look. Examples 'panel' is not in the menu: it is the
+// deprecated name of 'sidebar', still read here because the UI cases (test/ui/cases.mjs) set it in the URL.
 const preview: Preview = {
   globalTypes: {
     layout: { description: 'Changes layout', toolbar: { title: 'Changes', icon: 'sidebaralt', items: [{ value: 'both', title: 'Side by side and inline changes' }, { value: 'side-by-side', title: 'Side by side' }, { value: 'inline', title: 'Inline changes' }], dynamicTitle: true } },
@@ -22,10 +24,10 @@ const preview: Preview = {
     scroll: { description: 'Scrollbar (page-wide viewer style): each component\'s default, a preview of the lines, or a thin bar with ticks', toolbar: { title: 'Scrollbar', icon: 'sidebar', items: [{ value: 'default', title: 'Scrollbar: component default' }, { value: 'preview', title: 'Scrollbar: preview' }, { value: 'standard', title: 'Scrollbar: standard (ticks)' }], dynamicTitle: true } },
     scrollZoom: { description: 'Preview scrollbar zoom (page-wide viewer style scrollZoom): auto (short entries zoomed in, long ones fitted), the whole entry, or px per line', toolbar: { title: 'Zoom', icon: 'zoom', items: [{ value: 'auto', title: 'Preview zoom: auto' }, { value: 'fit', title: 'Preview zoom: fit' }, { value: '2', title: 'Preview zoom: 2 px per line' }, { value: '4', title: 'Preview zoom: 4 px per line' }], dynamicTitle: true } },
     scrollWidth: { description: 'Preview scrollbar width (page-wide viewer style scrollWidth)', toolbar: { title: 'Preview width', icon: 'ruler', items: [{ value: 'default', title: 'Preview width: 80 px (default)' }, { value: '64', title: 'Preview width: 64 px' }, { value: '120', title: 'Preview width: 120 px' }], dynamicTitle: true } },
-    bounds: { description: 'Show component bounds: a dashed frame and a label around each component a story renders (the story canvas around it stays)', toolbar: { title: 'Bounds', icon: 'outline', items: [{ value: 'on', title: 'Component bounds: shown' }, { value: 'off', title: 'Component bounds: hidden' }], dynamicTitle: true } },
+    bounds: { description: 'Show component bounds: a dashed frame and a label around each component a story renders (the story canvas around it stays)', toolbar: { title: 'Bounds', icon: 'outline', items: [{ value: 'off', title: 'Component bounds: hidden' }, { value: 'on', title: 'Component bounds: shown' }], dynamicTitle: true } },
     options: { description: 'Options of a choice', toolbar: { title: 'Options', icon: 'listunordered', items: [{ value: 'segments', title: 'Options: segments' }, { value: 'dropdown', title: 'Options: dropdown' }, { value: 'list', title: 'Options: inline list' }], dynamicTitle: true } },
   },
-  initialGlobals: { layout: 'both', theme: 'light', blocks: 'tree', colored: 'off', darken: 'on', rounded: 'on', chevron: 'triangle', options: 'segments', annotations: 'on', examples: 'inline', exampleView: 'compact', scroll: 'default', scrollZoom: 'auto', scrollWidth: 'default', bounds: 'on' },
+  initialGlobals: { layout: 'both', theme: 'light', blocks: 'tree', colored: 'off', darken: 'on', rounded: 'on', chevron: 'triangle', options: 'segments', annotations: 'on', examples: 'inline', exampleView: 'compact', scroll: 'default', scrollZoom: 'auto', scrollWidth: 'default', bounds: 'off' },
   decorators: [
     (story, ctx) => {
       const g = ctx.globals

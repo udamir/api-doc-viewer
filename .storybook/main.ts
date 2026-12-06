@@ -12,6 +12,6 @@ const config: StorybookConfig = {
   stories: ['../stories/**/*.stories.ts', ...(PRIVATE ? ['../private/*/stories/*.stories.ts'] : [])],
   framework: { name: '@storybook/html-vite', options: {} },
   core: { disableTelemetry: true },
-  storySorts: [{ order: ['Overview', 'Components', 'JSON Schema', 'OpenAPI', 'AsyncAPI', 'GraphQL', 'Protobuf', 'Edge cases', 'Whole operation', 'Real documents', 'E2E'] }],
+  storySorts: [{ order: ['Overview', 'Components', 'Shells', 'JSON Schema', 'OpenAPI', 'AsyncAPI', 'GraphQL', 'Protobuf', 'Edge cases', 'Whole operation', 'Real documents', 'E2E'] }],
 }
 export default config

@@ -56,3 +56,7 @@ body:has(> #storybook-root > .sb-canvas),body:has(> #storybook-root > .sb-canvas
 .sb-cshell .sb-cs-bar{grid-column:2/4;padding:0 12px}
 .sb-cshell .sb-cs-lines{min-height:0;min-width:0}
 .sb-cshell .sb-cs-ex{min-height:0;overflow:auto}
+/* the entry view keeps its examples (block, tab, sidebar): no block on the right */
+.sb-cshell.sb-cshell-noex{grid-template-columns:280px minmax(0,1fr)}
+.sb-cshell.sb-cshell-noex .sb-cs-bar{grid-column:2/3}
+.sb-cshell.sb-cshell-noex .sb-cs-ex{display:none}

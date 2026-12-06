@@ -1,4 +1,4 @@
-// What a story shows apart from what wraps it (docs/storybook.md, "Story and component"): every story is drawn on a story canvas (a muted,
+// What a story shows apart from what wraps it: every story is drawn on a story canvas (a muted,
 // checkered background with a "Story" caption above it), and each component a story renders sits in a component frame
 // (a dashed outline with a "Component · <name>" label), so the story's own titles, notes, sources and controls never
 // read as part of the component. Both wrappers only wrap: they set nothing on the component's elements, take no width
@@ -31,7 +31,7 @@ export function component(el: HTMLElement, label: string): HTMLElement {
 export interface CanvasOptions {
   /** the story's title and name, in the caption (`Components/Line › Field`) */
   title: string
-  /** draw the component frames' outlines and labels (the "Show component bounds" global; default true) */
+  /** draw the component frames' outlines and labels (the toolbar's Bounds global, off by default; unset here: true) */
   bounds?: boolean
   /** a fullscreen story (no padding around it) */
   fullscreen?: boolean

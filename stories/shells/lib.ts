@@ -12,11 +12,14 @@ import {
   createSidebar,
   createViewer,
   type DiffType,
+  type EntryViewExamples,
+  type ExamplesAt,
   type ScrollOption,
   type Session,
   type SidebarFilter,
 } from '../../src'
 import type { Mode } from '../../src/session/session'
+import type { ExampleFormat } from '../../src/lines/style'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
 
@@ -70,7 +73,11 @@ export interface LayoutStory {
   diff: boolean
   sidebar: boolean
   pane: 'single' | 'stacked'
-  examples: 'style' | 'inline' | 'panel' | 'block' | 'tab' | 'sidebar'
+  examples: ExamplesAt
+  /** how examples show a JSON value (default: the style's, else a JSON | YAML toggle that starts on JSON) */
+  exampleFormat?: ExampleFormat
+  /** the change types shown (default: every type): the lines, the changes bar and the sidebar follow */
+  filters?: DiffType[]
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
   /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
@@ -86,7 +93,7 @@ export interface LayoutStory {
   changesBar?: boolean
   /** a stack's largest content width, centred */
   stackMaxWidth?: number | string
-  /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'panel'; default 1) */
+  /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'sidebar'; default 1) */
   examplesDrawn?: number
 }
 
@@ -109,6 +116,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
       ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
+      ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
+      ...(o.filters ? { filters: o.filters } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -123,9 +132,9 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
           ? '.av-lines .lb-pane > [data-k]'
           : '.av-ovt[data-facts="1"] .av-ov h1',
     ]
-    // examples in a sidebar ('panel' its earlier name): the column beside the entry, or in the stacked pane the
-    // revealed entry's own column (none below the minimum width)
-    const side = o.examples === 'panel' || o.examples === 'sidebar'
+    // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
+    // below the minimum width)
+    const side = o.examples === 'sidebar'
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
     if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
@@ -155,7 +164,7 @@ export interface EmbedStory {
   diff: boolean
   pointer: string
   mode?: Mode
-  examples?: 'style' | 'inline' | 'panel'
+  examples?: ExamplesAt
   /** 'auto' (the embed's default): in the page's flow, as tall as its lines up to `maxHeight`; 'fill': a 640 px host */
   height?: 'auto' | 'fill'
   maxHeight?: number | string
@@ -398,7 +407,10 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
  * A custom shell built from the public API only: one controller, and the sidebar (left), the changes bar (top), the
  * entry view (middle) and the examples block (right), each placed by the host in a CSS grid
  */
-export function customShellStory(o: { example: string; diff: boolean; entry: string }, g: Record<string, string>): HTMLElement {
+export function customShellStory(
+  o: { example: string; diff: boolean; entry: string; filters?: DiffType[]; examples?: EntryViewExamples },
+  g: Record<string, string>,
+): HTMLElement {
   reset()
   const host = hostOf()
   host.classList.add('sb-cshell')
@@ -410,19 +422,23 @@ export function customShellStory(o: { example: string; diff: boolean; entry: str
       entry: o.entry,
       theme: themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+      ...(o.filters ? { filters: o.filters } : {}),
     })
+    // the examples leave the lines for the block on the right ('external', the default here), or stay in the entry view
+    // (its own placement: no block on the right)
+    const external = (o.examples ?? 'external') === 'external'
+    if (!external) host.classList.add('sb-cshell-noex')
     const parts = [
       createSidebar($('.sb-cs-side'), { controller }),
       createChangesBar($('.sb-cs-bar'), { controller }),
-      // documentation: the examples leave the lines for the block on the right
-      createEntryView($('.sb-cs-lines'), { controller, examples: 'external' }),
-      createExamples($('.sb-cs-ex'), { controller }),
+      createEntryView($('.sb-cs-lines'), { controller, examples: o.examples ?? 'external' }),
+      ...(external ? [createExamples($('.sb-cs-ex'), { controller })] : []),
     ]
     current.push(controller, ...parts)
     readyAll(host, [
       '.sb-cs-side .av-o-sel',
       '.sb-cs-lines .lb-pane > [data-k]',
-      '.sb-cs-ex .lb-ex-i, .sb-cs-ex .lb-ex-none',
+      ...(external ? ['.sb-cs-ex .lb-ex-i, .sb-cs-ex .lb-ex-none'] : []),
       ...(o.diff ? ['.sb-cs-bar .av-cb-pos'] : []),
     ])
   })()

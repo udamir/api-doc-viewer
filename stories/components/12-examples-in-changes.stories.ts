@@ -11,7 +11,7 @@ export default {
     docs: {
       description: {
         component:
-          "In a comparison a section's examples are one block in its lines: side by side the before example on the left and the after one on the right, row by row in the two diff columns (a missing side shaded); inline the before value above the after value. Each example carries its status as a whole (added, removed, changed) on its first line, with no severity colours: examples are data. Documentation keeps its examples placement (inline, or a panel / column beside the lines).",
+          "In a comparison a section's examples are one block in its lines: side by side the before example on the left and the after one on the right, row by row in the two diff columns (a missing side shaded); inline the before value above the after value. Each example carries its status as a whole (added, removed, changed) on its first line, with no severity colours: examples are data. Out of the lines (block, tab, sidebar) see Components/Examples placed.",
       },
     },
   },
@@ -49,7 +49,7 @@ export const S02 = ex(
   'changes',
 )
 
-/** a stack of two entries in a comparison, side by side: each open entry's examples are a block in its lines (no column) */
+/** a stack of two entries in a comparison, side by side, examples 'sidebar': a column in each open entry, Before | After | Diff */
 function stacked(g: Record<string, string>): HTMLElement {
   const host = document.createElement('div')
   host.className = 'av-root sb-stack-host'
@@ -64,7 +64,7 @@ function stacked(g: Record<string, string>): HTMLElement {
   new EntryStack(host, {
     items: Object.entries(entries).map(([id, x]) => ({ e: { id, kind: 'operation', title: x.title, pointer: '' } as EntryRef, open: true })),
     load: async (e) => parseLines(entries[e.id]!.dsl),
-    lines: () => ({ view: g.layout === 'inline' ? 'inline' : 'side-by-side', theme: g.theme === 'dark' ? 'dark' : 'light', legend: false, examples: 'panel' }),
+    lines: () => ({ view: g.layout === 'inline' ? 'inline' : 'side-by-side', theme: g.theme === 'dark' ? 'dark' : 'light', legend: false, examples: 'sidebar' }),
     height: 'auto',
     maxHeight: 'none',
     scroll: 'none',
@@ -73,7 +73,7 @@ function stacked(g: Record<string, string>): HTMLElement {
   root.className = 'sb-stack'
   const head = document.createElement('div')
   head.className = 'sb-head'
-  head.innerHTML = '<b>Stacked, side by side</b><span>Two open entries of a stack in a comparison, examples set to a panel: in a comparison there is no column, each entry draws its examples as blocks in its lines.</span>'
+  head.innerHTML = '<b>Stacked, side by side</b><span>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, Before | After | Diff per changed example.</span>'
   root.append(head, component(host, 'EntryStack'))
   return root
 }

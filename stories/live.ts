@@ -13,7 +13,7 @@ export interface LiveArgs {
   /** layout axis: the outline beside the entries */
   sidebar: boolean
   /** layout axis: examples as the viewer style says, in the lines, or in a column */
-  examples: 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel'
+  examples: 'style' | 'inline' | 'block' | 'tab' | 'sidebar'
   /** schemas and types out of the outline and the stack */
   hideSchemas: boolean
 }
