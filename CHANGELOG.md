@@ -7,7 +7,7 @@
 - **Build your own layout.** The sidebar, the changes bar, an entry's lines and the examples are separate components that work together on one controller, so you can place each one wherever your page needs it.
 - **A changes bar.** In a comparison, a bar above the open entry counts its changes by type, filters them with a click and steps through them.
 - **Examples next to what they describe.** Examples can sit beside each request or response, behind a Schema | Example tab, or in a sidebar, and in a comparison they show exactly which values changed.
-- **JSON or YAML examples**, a picker for named examples, and resizable example areas.
+- **JSON or YAML examples**, a dropdown for named examples, and resizable example columns and sidebars.
 - **A cleaner, borderless look** and a **zoomable preview scrollbar**.
 
 ### Breaking changes
@@ -17,7 +17,7 @@
 - **Change-type filters now filter the lines too.** `filters`, `setFilters` and the sidebar's change filter also hide the filtered changes in the open entry and skip them in previous / next change. Clear the filters to see every change.
 - **The changes bar replaces the change counts in the entry header.** The counts and the "N changes in this entry" list under an entry's title are gone. Pass `changesBar: false` (or `changes-bar="false"`) if you do not want the bar.
 - **The sidebar no longer shows the document's version.**
-- **`createExamples` looks and behaves differently.** It has one Examples heading and one item per example, titled by section (`Request`, `200 OK`), without "required" or the media type unless a body has several. The `picker` option now chooses which response's examples to show, the `pick` event carries `{ where, status }`, and the `copy` event carries `side` and copies the whole pretty-printed example. If you styled its inner elements with your own CSS, check that CSS against the new markup.
+- **`createExamples` looks and behaves differently.** It has one Examples heading and one item per example, titled by section (`Request`, `200 OK`), without "required" or the media type unless a body has several. It has no response selector: on its own it shows every response's examples, each titled by its response; with `picker: false`, or when it follows a controller's lines, it shows one response's (the one `setResponse` names, the lines' chosen one, else the first). The `pick` event is gone, and the `copy` event carries `side` and copies the whole pretty-printed example. If you styled its inner elements with your own CSS, check that CSS against the new markup.
 - **No borders by default.** Frames around the lines and the examples, rules under the bars, the preview scrollbar's edge and the outlines of buttons and badges are gone; sidebars sit on a light tint, and in the dark theme the space around the lines has the lines' background. To bring edges back, set these CSS custom properties: `--av-divider` (between regions), `--lb-pane-border` and `--lb-pane-radius` (around the lines), `--lb-rule` (section bands), `--lb-ex-border` (around examples) and `--lb-mm-edge` (the preview's edge). The Themes and style guide has a recipe for the 0.1.0 look.
 
 ### New
@@ -37,13 +37,14 @@ Changes bar
 Examples
 
 - New places for examples with the `examples` option: `'block'` puts each example in a column beside its request or response (or after it on narrow screens), `'tab'` adds a Schema | Example tab, and `'sidebar'` now works in comparisons too.
-- In a comparison, each example shows what changed in its value: old and new values on one row inline, or before | after side by side, with moved array items and changed words marked. XML, YAML and text examples are compared line by line. Examples are matched across versions even when renamed. This does not change any counts or filters. Hosts can compute the same diff with `diffExampleValues`.
+- In a comparison, each example shows what changed in its value: old and new values on one row inline, or before | after side by side, with moved array items and changed words marked. Array items are matched by their `id` (or `key`, `name`, `code`, `uuid`); an item whose id changed shows as one changed item, not as removed and added. XML, YAML and text examples are compared line by line. Examples are matched across versions even when renamed. This does not change any counts or filters. Hosts can compute the same diff with `diffExampleValues`.
 - `exampleFormat` shows JSON examples as JSON, as YAML, or with a JSON | YAML toggle that starts on either (`'json'`, `'yaml'`, `'json-yaml'`, `'yaml-json'`). Available on every component, as the `example-format` attribute and in `writeStyle`. Copy copies the format shown, and the reader's choice is remembered on the page.
 - The examples sidebar, the example block and column, and `createExamples` have one JSON | YAML toggle for all their examples, on the Examples heading.
-- In a comparison, a block, a tab or a column also shows the examples made from the schema when a request or response has no example of its own, as documentation does.
-- Several named examples of one request or response show as a picker in the example's title, with a "+N more" list when they do not fit.
-- Example areas can be resized by dragging their edge or with the arrow keys, and the sizes are remembered on the page: the column beside a section, the example block, the Example tab and the examples sidebar.
-- The examples sidebar and `createExamples` follow the response shown in the lines. New methods for hosts: `ExamplesBlock.setResponse()`, `setPicker()` and `response`, and `LinesView.responses()`, `pickResponse()` and `onResponses()`.
+- In a comparison, a block, a tab or a column also shows the examples made from the schema when a request or response has no example of its own, as documentation does. They are marked *generated* and never count as a change: no change marker, no stop for previous / next change; their value diff still shows what differs.
+- Each example in the sidebar, a block or a tab shows its section's title (with the *generated* badge), then a row with a dropdown of its named examples and, in a comparison, Before | After | Diff, then its code.
+- A block after a section and the Example tab's panel are part of the document: they show their whole example, scroll with the lines and appear in the preview scrollbar.
+- The column beside a section and the examples sidebar can be resized by dragging their edge or with the arrow keys, and the sizes are remembered on the page.
+- The examples sidebar and `createExamples` follow the response shown in the lines; when the lines list every response, they show the one last chosen. New methods for hosts: `ExamplesBlock.setResponse()`, `setPicker()` and `response`, and `LinesView.responses()`, `pickResponse()` and `onResponses()`.
 
 Preview scrollbar
 
@@ -52,7 +53,7 @@ Preview scrollbar
 
 Look
 
-- Sidebar scrollbars appear only while the pointer is over them.
+- Sidebar scrollbars appear only while the pointer is over them, without a track. Example code never has a scrollbar of its own; the examples sidebar scrolls as a whole and fills its height.
 - New theme tokens for the new surfaces, among them `--ex-block-bg`, `--ex-block-head`, `--av-chrome-bg`, `--lb-band-bg` and `--lb-code-bg`.
 
 Types
@@ -67,11 +68,12 @@ Types
 - Changing an example's summary or making a body required no longer shows the example as removed and added.
 - The highlight of a line you jump to now also shows on changed lines.
 - The "+N more" and dropdown lists of the lines' switches work with the keyboard.
+- A field line scrolled into view no longer keeps a height a few pixels off: positions below it (and a stacked entry's examples column) no longer drift.
 
 ### Performance
 
 - Example diffs run in the background worker and stay fast on large values: about 9 ms for a 165 KB JSON value with one edit in ten objects, about 13 ms for a reordered 250 KB array, and a batch of 20 examples of about 100 KB never blocks the worker for more than 50 ms at a time. Values over 256 KB are shown whole and marked "not compared: too large".
-- Resizing an example column, block or sidebar redraws the lines within the same frame as the drag: across 1,164 frames measured in 8 resize scenarios, no frame was blank or half-drawn and the line at the top of the view never moved.
+- Resizing an example column or the examples sidebar redraws the lines within the same frame as the drag: across 1,029 frames measured in 7 resize scenarios, no frame was blank or half-drawn and the line at the top of the view never moved.
 
 ### Requirements
 
