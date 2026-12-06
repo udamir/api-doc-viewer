@@ -441,14 +441,15 @@ export function readPalette(el: Element): Palette {
   const sev = ['--sev-b', '--sev-r', '--sev-n', '--sev-d', '--sev-a', '--sev-u'].map((n) => v(n))
   return {
     tokens: [
-      p('--mm-text', 0.45, '--faint'),
-      p('--mm-name', 0.95, '--fl-name', '--accent'),
-      p('--mm-type', 0.85, '--m-rpc', '--muted'),
-      p('--mm-value', 0.85, '--m-put', '--muted'),
-      p('--mm-keyword', 0.85, '--sev-a', '--muted'),
-      p('--mm-error', 1, '--sev-b'),
-      p('--mm-warning', 1, '--sev-d'),
-      p('--mm-heading', 0.9, '--text'),
+      // the lines' own tokens in greys: only changes are coloured in the miniature
+      p('--mm-text', 0.4, '--faint'),
+      p('--mm-name', 0.75, '--muted'),
+      p('--mm-type', 0.55, '--muted'),
+      p('--mm-value', 0.55, '--muted'),
+      p('--mm-keyword', 0.55, '--muted'),
+      p('--mm-error', 0.75, '--muted'),
+      p('--mm-warning', 0.75, '--muted'),
+      p('--mm-heading', 0.8, '--text'),
       p('--mm-add-text', 1, '--add-fg'),
       p('--mm-remove-text', 1, '--rem-fg'),
     ],

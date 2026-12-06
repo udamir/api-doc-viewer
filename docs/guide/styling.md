@@ -185,8 +185,8 @@ any ancestor of the panes); each falls back to the token named:
 | `--sb-track` | the standard bar's track while hovered or dragged | translucent grey |
 | `--mm-bg` | the preview's background | `transparent` |
 | `--mm-box`, `--mm-box-active`, `--mm-box-border` | the preview's box over the part in view (always shown; `--mm-box-active` while the pointer is over the bar or it is dragged) | translucent grey |
-| `--mm-name`, `--mm-type`, `--mm-value`, `--mm-keyword`, `--mm-text`, `--mm-heading` | a token's block by kind (names; types and choices; values, codes, methods; keywords such as required and deprecated; descriptions and notes; headings and labels) | `--fl-name`, `--m-rpc`, `--m-put`, `--sev-a`, `--faint`, `--text` |
-| `--mm-error`, `--mm-warning` | a problem's block | `--sev-b`, `--sev-d` |
+| `--mm-name`, `--mm-type`, `--mm-value`, `--mm-keyword`, `--mm-text`, `--mm-heading` | a token's block by kind (names; types and choices; values, codes, methods; keywords such as required and deprecated; descriptions and notes; headings and labels) | greys: `--muted`, `--faint` for descriptions, `--text` for headings (only changes are coloured) |
+| `--mm-error`, `--mm-warning` | a problem's block | `--muted` |
 | `--mm-add`, `--mm-remove`, `--mm-change`, `--mm-missing` | a line's background: added, removed, changed, absent on its side | `--add-fg`, `--rem-fg`, `--sev-d` at low opacity; `--hatch` |
 | `--mm-add-text`, `--mm-remove-text` | a token added or removed inside a changed line | `--add-fg`, `--rem-fg` |
 | `--mm-band`, `--mm-bar` | a heading's band; a closed entry's bar in a stack | `--sunken`; `--border2` |
