@@ -29,15 +29,41 @@ Beside documentation and inline changes, each section with examples (a request b
 AsyncAPI message's payload) gets a column on the right that starts at its Body line and is as tall as the section. A
 section shorter than its example grows; a longer one keeps the example at the top of the view while the section passes
 under it (it is pushed up by the section's end). Drag the column's left edge to make it wider or narrower (25–60 % of
-the lines; focus it and use ← / →, or set `examplesColumn`). Below 900 px of lines the column folds into a block after
-the section.
+the lines, 40 % by default; focus it and use ← / →). The width is kept page-wide, in the viewer style's
+`examplesColumn`, so every view on the page and the next visit open at it; a view's own `examplesColumn` option comes
+first. Below 900 px of lines the column folds into a block after the section.
 
 Beside side-by-side changes, the example is a full-width block after the section's last line: its before half is under
-the before column and its after half under the after column.
+the before column and its after half under the after column. The block is as tall as its code up to 480 px; taller
+code scrolls inside the block. A handle on its bottom edge sets that height (drag it, or focus it and use ↑ / ↓,
+Shift for bigger steps, Home / End; a double click goes back to *auto*), from 120 px up, for every block and Example
+tab panel on the page (the style's `examplesHeight`). A wheel gesture over code that can scroll scrolls the code; once
+it is at its top or bottom, the next gesture scrolls the lines (as the stacked entries' examples column does).
 
-A section with several named examples has a small picker under the header (in a comparison the changed ones dotted,
-and a renamed one reads `old → new`). A closed Body line hides its example with its fields; the response switch shows
-the examples of the response shown.
+A section with several named examples (an OpenAPI `examples` map, an AsyncAPI message's examples) has a segmented
+picker in its title line, the same control as the lines' response switch: a segment per name; the names that do not
+fit go behind **+N more**, which opens a list of them (fitted again when the width changes). In a comparison the
+changed ones carry a change dot (on *+N more* too, with how many), and a renamed one reads `old → new`. Keyboard: ← /
+→ / Home / End move over the segments and *+N more* and show the example reached; Enter, Space or ↓ on *+N more* opens
+the list, ↑ / ↓ move in it, Enter chooses, Escape closes it. A closed Body line hides its example with its fields; the
+response switch shows the examples of the response shown.
+
+## JSON or YAML
+
+Every example whose value is a JSON object or array has a small **JSON | YAML** toggle at the end of its title line
+(in the sidebar, after Before | After | Diff). YAML shows the same value as YAML: `key: value`, `- ` items (an item
+that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
+drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
+JSON rows, not a diff of two YAML texts. Strings are plain where YAML cannot read them as anything else, else
+double-quoted (`"2026-01-01"`, `"yes"`, `"a: b"`); a multiline string stays on its row, double-quoted with `\n`. Copy
+copies the value in the format shown.
+
+The choice is page-wide and kept: it is the viewer style's `exampleFormat` (`'json'` by default), so every example on
+the page follows a click, and the next visit opens on it. A component's own option (`LinesViewOptions.exampleFormat`,
+`createExamples({ exampleFormat })`) comes first; a click on its toggle changes it and the style.
+
+Examples that are not JSON have no toggle: text and XML, and an example of a YAML media type, which keeps its text as
+written (its comments, anchors and key order are its own; a JSON view of it would lose them).
 
 ## Tab
 
@@ -53,11 +79,25 @@ changed in its examples: green only additions, red only removals, amber a change
 
 <LiveViewer example="openapi-examples" mode="changes" pointer="#/paths/~1pets~1{petId}/get" examples="sidebar" layout="side-by-side" height="560px" />
 
-One small **Examples** heading, then each example as a header row (`Request`, `200 OK · A dog`) and its code. In a
+One small **Examples** heading, then each example as a header row (`Request`, `200 OK · A dog`) and its code; a
+section with several named examples is one item with the picker on a row under its title. In a
 comparison a changed example has a **Before | After | Diff** control with a change dot on Diff; it opens on Diff.
 Before and After show that version as written, pretty-printed. An unchanged example has no control; an added or removed
 one says so; a renamed one reads `old → new`. The lines' response switch picks the response the sidebar shows (with the
 options list, the sidebar has a selector of its own). Copy is an icon in the code's corner, on hover or focus.
+
+The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narrower (260–720 px; focus it and use ← /
+→, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own
+sidebar, the viewer's examples column and the embed's panel all follow it.
+
+## Sizes at a glance
+
+| What | Default | Range | Kept in the style as |
+| --- | --- | --- | --- |
+| the column beside a section | 40 % of the lines | 25–60 % | `examplesColumn` |
+| a block after a section, an Example tab's panel | *auto*: its code, up to 480 px | 120–2000 px | `examplesHeight` (unset: auto) |
+| the examples sidebar | 380 px | 260–720 px | `examplesSidebar` |
+| JSON or YAML | JSON | | `exampleFormat` |
 
 ## The value diff
 

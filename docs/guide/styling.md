@@ -29,6 +29,10 @@ const off = onStyle(() => console.log(readStyle()))
 | `scroll` | the scrollbar of every pane of lines that does not set its own `scroll`: `'preview'` (a miniature of the lines) or `'standard'` (a thin bar with ticks); unset: each component's own default | unset (the viewer, a lines view and a stack draw `'preview'`, the embed `'standard'`) |
 | `scrollZoom` | the preview's zoom of every pane that does not set its own `scroll.zoom`: `'auto'`, `'fit'` or px per line (`2`: VS Code's minimap; at most 6) — see [the preview's zoom](/api/lines#scrolling-and-the-scrollbar) | unset (`'auto'`) |
 | `scrollWidth` | the preview's width in px (16–400) of every pane that does not set its own `scroll.width` | unset (80) |
+| `exampleFormat` | examples out of the lines show a JSON value as `'json'` or `'yaml'`; the reader's JSON \| YAML toggle sets it ([JSON or YAML](/guide/examples#json-or-yaml)) | `'json'` |
+| `examplesColumn` | the examples column's share of the lines' width (0.25–0.6); the reader's drag of its divider sets it | unset (0.4) |
+| `examplesHeight` | the most an example block after a section or an Example tab's panel shows, px (120–2000), before its code scrolls inside it; the reader's drag of its bottom edge sets it | unset (*auto*: its code, up to 480) |
+| `examplesSidebar` | the examples sidebar's width, px (260–720): the view's own, the viewer's column, the embed's panel; the reader's drag of its inner edge sets it | unset (380) |
 
 The scrollbar is chosen in this order: the component's own `scroll` option (`'preview'`, `'standard'`, `'none'`), else the
 viewer style's `scroll`, else the component's default. `scroll: 'style'` (the default of every component) follows the
@@ -71,8 +75,9 @@ Classes a host may theme (they are kept from one release to the next):
 | `lb-tk-n`, `lb-tk-t`, `lb-tk-l`, `lb-tk-q`, `lb-tk-c` | a field's name, type, type label, description, code |
 | `lb-tk-m-get`, `lb-tk-m-post`, … | an operation's method |
 | `lb-swseg`, `lb-swdd`, `lb-swi` | a switch as segments or a dropdown, one of its options |
-| `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its header `lb-xs-h`, the Before \| After \| Diff control `lb-xseg`) |
-| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the header `lb-xh` (`lb-xh-t` its label), the named examples' picker `lb-xpick` |
+| `lb-ex`, `lb-ex-i` | the examples block and one example (`lb-xs-i`: its header `lb-xs-h`, the Before \| After \| Diff control `lb-xseg`, the picker row `lb-xs-pk`); the view's sidebar `lb-exs` and its resize handle `lb-exs-rz` |
+| `lb-xfmt`, `lb-xfm` | an example's JSON \| YAML toggle and its two buttons (`aria-checked` the one shown) |
+| `lb-xb`, `lb-xcol`, `lb-xtp` | an example placed with its section: the block row after it (`lb-xr`), the column beside it (`lb-xcl` their layer, `lb-xdiv` the divider; a section's lines `lb-rexc`, its spacer `lb-xsp`), the Example tab's panel; the tabs `lb-xtabs` / `lb-xtab`; the header `lb-xh` (`lb-xh-t` its label), the named examples' picker `lb-xpick` (a `lb-swseg` switch: `lb-swi`, `lb-swmore`, its dot count `lb-xmk`), a block's height handle `lb-xrz` (`--lb-xbh` its height) |
 | `lb-xcode`, `lb-xd` | an example's code (Copy `lb-xcp`, the body `lb-xbody`) and its body: `lb-xd-u` one column, `lb-xd-sbs` before \| after, `lb-xd-pre` one version; a row `lb-xd-l` (side by side a cell `lb-xd-c`), `lb-xd-add` / `lb-xd-rem` / `lb-xd-chg`, the old and new value `lb-xd-was` / `lb-xd-now`, words `lb-xd-wr` / `lb-xd-wa`, a fold `lb-xd-fold`, a move `lb-xd-mv`; JSON colours `lb-xj-k`, `lb-xj-s`, `lb-xj-n`, `lb-xj-l`, `lb-xj-p` |
 | `lb-jx` | an example's value in the lines: `lb-open` shown pretty, `lb-jx-txt` a text value; the value `lb-jx-v` (`lb-tk-json1` one line, `lb-tk-json` pretty), the action `lb-jbtn`; pretty JSON colours `lb-j-k` (keys), `lb-j-s` (strings), `lb-j-n` (numbers), `lb-j-l` (`true`, `false`, `null`) |
 | `lb-rex` | an example line of a comparison: `lb-rex-added`, `lb-rex-removed`, `lb-rex-changed`, `lb-rex-unchanged` its example's status, `lb-rex-f` / `lb-rex-l` the block's first / last line, `lb-rex-h` an example's first line (its status badge `lb-exst`, `lb-exst-added` …); inline, a line that differs `lb-exstk` with `lb-exside-b` (before) above `lb-exside-a` (after) |
@@ -80,6 +85,7 @@ Classes a host may theme (they are kept from one release to the next):
 | `av-stk-h`, `av-expane`, `av-stk-ex` | a stack's bar, the examples column, a stacked entry's examples column |
 | `av-outline`, `av-o-group`, `av-o-entry`, `av-o-sel`, `av-o-unch`, `av-o-ovw`, `av-sb-pop`, `av-sb-menu` | the sidebar, a folder, an entry, the selected entry, an entry without changes in a comparison (grey), the overview row, the filter dialog, the view options menu |
 | `av-sb-resize` | the sidebar's resize handle (`av-sb-resizing` on the root while it is dragged) |
+| `av-ex-resize` | the examples column's resize handle (`--av-ex-w` its width on the viewer's body or the embed's) |
 
 Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--av-bg`, `--av-bg-subtle`, `--av-panel`,
 `--av-text`, `--av-text-muted`, `--av-text-faint`, `--av-border`, `--av-accent`, `--av-accent-soft`, the change colours

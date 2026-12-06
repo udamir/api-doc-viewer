@@ -100,8 +100,11 @@ The response shown: a selector of the responses that have examples (`200`, `404`
 | `go` | each example leads to its line: its title is a button, a click on the example emits `go` (the examples column of a stacked entry) |
 | `placeLabel` | `(where) => string`: an example's title instead of its section's |
 | `valueDiff` | a comparison's value diffs: a `ValueDiffer` (default: the session's, else compared on the page), or `false` (Diff shows the after value) |
+| `exampleFormat` | `'json'` or `'yaml'`: how a JSON value shows (default: the page-wide style's `exampleFormat`, else `'json'`); the reader's JSON \| YAML toggle changes it and the style |
 | `showUnchanged` | a Diff shows every unchanged row (no folds) |
 | `theme`, `title` | |
+
+Several named examples of one place (an `examples` map) are one item: the one shown (the reader's pick; in a comparison the first that changed) with a segmented picker under its title, a segment per name, those that do not fit behind **+N more** with a list (← / → / Home / End on the segments; Enter, Space or ↓ opens the list, ↑ / ↓ / Enter / Escape in it), a change dot on the changed ones and `old → new` on a renamed one. Each example whose value is a JSON object or array has a **JSON | YAML** toggle in its title row (a radio group, ← / →); Copy copies the format shown ([JSON or YAML](/guide/examples#json-or-yaml)).
 
 Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `setResponse(status)` (the response shown — a host's lines' chosen one; one without examples is named, none shown; `undefined`: the first), `response` (the status shown), `setPicker(on)`, `mark(where)` (the examples of a place get `lb-ex-on`; returns the first), `setTheme(theme)`, `destroy()`. Events: `copy` `{ item, part, side }` (the copied text is the example's value pretty-printed; `side` `'before'` for the Before tab or a removed example), `pick` `{ where, status }` (a response picked in the selector), `go` `{ item, where, index }` (option `go`; a click on Copy or on the control is not one).
 
@@ -109,7 +112,7 @@ Methods: `show(entry, mode?)`, `setItems(items | { before, after })`, `setRespon
 
 `ExampleItem`: `where` (the place as the section's line reads it: the key of its place), `kind` (`'request'`, `'response'`, `'message'`, `'other'`), `label` (its section's title), `status` (a response's: `200`, `4XX`, `default`), `media` (when its body has several media types), `title`, `description`, `generated`, `parts`; collected from a comparison's lines, `side` (`'before'` / `'after'`) and `pair` (the same number on both sides of one example).
 
-DOM: `aside.lb-ex.av-examples > .lb-xs` with its heading `.lb-xs-hd`, the selector `.lb-xs-rs > button.lb-ex-rb[data-act="ex-resp"][data-status][aria-selected]`, and per example `div.lb-xs-i.lb-ex-i[data-i]` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison): its header `.lb-xs-h` (the title `.lb-xs-t`, quiet words `.lb-xw`, the control `.lb-xseg[role=tablist] > button.lb-xsg[role=tab][data-tab]` with its dot `.lb-xdot`) and its code `.lb-xcode` (`button.lb-xcp` Copy, `.lb-xbody` the [value body](/guide/examples#the-value-diff)).
+DOM: `aside.lb-ex.av-examples > .lb-xs` with its heading `.lb-xs-hd`, the selector `.lb-xs-rs > button.lb-ex-rb[data-act="ex-resp"][data-status][aria-selected]`, and per example `div.lb-xs-i.lb-ex-i[data-i]` (`lb-ex-added`, `lb-ex-removed`, `lb-ex-changed`, `lb-ex-unchanged` in a comparison): its header `.lb-xs-h` (the title `.lb-xs-t`, quiet words `.lb-xw`, the control `.lb-xseg[role=tablist] > button.lb-xsg[role=tab][data-tab]` with its dot `.lb-xdot`, JSON \| YAML `.lb-xfmt[role=radiogroup] > button.lb-xfm[role=radio][data-fmt]`), the picker row `.lb-xs-pk > .lb-xpick.lb-swseg` (segments `.lb-swi[role=tab][data-act="ex-pick"]`, `.lb-swmore`, the list `.lb-swpop`) and its code `.lb-xcode` (`button.lb-xcp` Copy, `.lb-xbody` the [value body](/guide/examples#the-value-diff)).
 
 ## Changes bar
 
