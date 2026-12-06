@@ -1,5 +1,5 @@
 // The page the perf and scroll harnesses open: the docs portal's demo (/demo, docs/.vitepress/theme/demo/demo.ts),
-// with its URL parameters (?worker=0, ?pane=stacked, ?examples=panel, ?scroll=standard, …, #example=<id>), its
+// with its URL parameters (?worker=0, ?pane=stacked, ?examples=sidebar, ?scroll=standard, …, #example=<id>), its
 // `window.viewer` and its `#status` ("… loaded in N ms" once a document is ready).
 //
 // Where it comes from: a page URL (a running portal, `pnpm dev` or `pnpm docs:preview`:

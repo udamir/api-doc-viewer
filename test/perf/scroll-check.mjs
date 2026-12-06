@@ -5,7 +5,8 @@
 // was before any scroll once the pane is back at the top.
 //
 // Also: every scrollbar of the page spans its pane's viewport (track height == viewport height), before and after.
-// Stacked with examples per entry (examples=panel; documentation, a comparison has none): in every frame each examples column in view is inside its entry's
+// Stacked with examples per entry (examples=sidebar; documentation: the pet store comparisons have only generated
+// examples, which a stacked comparison's columns do not show, so they have none): in every frame each examples column in view is inside its entry's
 // lines (8 px in) and at the top of the viewport (8 px down) while its entry spans it, within 1 px of where the lines
 // drawn in that frame put it.
 //
@@ -177,9 +178,9 @@ const SCEN = [
   { name: 'pet store stacked expand all', ex: 'openapi', pane: 'stacked', expandAll: true },
   // examples per entry: a column in each open entry, sticky within it (documentation); a comparison has none, its
   // examples are a block in the lines (changes, many entries: no column may show)
-  { name: 'pet store stacked examples per entry', ex: 'openapi', pane: 'stacked', expandAll: true, q: 'examples=panel', noColumns: true },
-  { name: 'pet store docs stacked examples per entry', ex: 'docs-openapi', pane: 'stacked', expandAll: true, q: 'examples=panel', columns: true },
-  { name: 'big-6000 stacked examples per entry', ex: 'big-6000', pane: 'stacked', expandAll: true, q: 'examples=panel', noColumns: true },
+  { name: 'pet store stacked examples per entry', ex: 'openapi', pane: 'stacked', expandAll: true, q: 'examples=sidebar', noColumns: true },
+  { name: 'pet store docs stacked examples per entry', ex: 'docs-openapi', pane: 'stacked', expandAll: true, q: 'examples=sidebar', columns: true },
+  { name: 'big-6000 stacked examples per entry', ex: 'big-6000', pane: 'stacked', expandAll: true, q: 'examples=sidebar', noColumns: true },
   // many entries (the preview's bars), and the largest entry
   { name: 'big-6000 stacked', ex: 'big-6000', entry: '/', pane: 'stacked' },
   { name: 'big-6000 stacked worker:false', ex: 'big-6000', entry: '/', pane: 'stacked', q: 'worker=0' },

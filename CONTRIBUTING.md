@@ -73,7 +73,7 @@ The published Storybook is at https://udamir.github.io/api-doc-viewer/storybook/
 ## The demo and the README screenshot
 
 The portal's `/demo` page (`docs/.vitepress/theme/demo/`) is the demo: `pnpm dev` serves it, and its URL parameters
-(`?worker=0`, `?pane=stacked`, `?examples=panel`, `?scroll=standard`, `?hideSchemas=1`, `?stackMaxWidth=`,
+(`?worker=0`, `?pane=stacked`, `?examples=sidebar`, `?scroll=standard`, `?hideSchemas=1`, `?stackMaxWidth=`,
 `?embed=<pointer>`, `#example=<id>`) are what the perf and scroll harnesses in `test/perf/` use. The README's
 screenshot (`docs/public/screenshots/changes-{light,dark}.webp`) is made from it:
 
