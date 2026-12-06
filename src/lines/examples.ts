@@ -3,7 +3,8 @@
  * example lines, for a panel beside the lines instead of inside them. Each example says where it belongs (the section
  * it is under), its title, whether it was generated from the schema, and its parts (Headers, Payload, Value, Sent as).
  */
-import type { Line, Token } from './model'
+import type { Line, Severity, Token } from './model'
+import { worse } from './passes'
 import { esc, hashKey, jsonHtml, prettyJson } from './render'
 import { STATUS_RE } from './status'
 
@@ -46,6 +47,11 @@ export interface ExampleItem {
   side?: 'before' | 'after'
   /** collected from a comparison's lines: the same number on both sides' items of one example (the lines paired them) */
   pair?: number
+  /**
+   * collected from a comparison's lines: the change type of the example's changed lines (the worst; the lines' own
+   * mark, from the diff on the example's pointer), as the lines' gutter shows it
+   */
+  severity?: Severity
 }
 
 const text = (t: Token[], kind: string) =>
@@ -164,14 +170,24 @@ class SideCollector {
       this.all.push(cur)
       this.cur = cur
       if (value) cur.parts.push(part(label === 'Example' ? '' : label, value))
+      this.mark(l)
       return 'new'
     }
+    this.mark(l)
     if (l.tokens[0]?.kind === 'description') {
       this.cur.description = [this.cur.description, l.tokens[0].text].filter(Boolean).join(' ')
       return 'part'
     }
     if (value) this.cur.parts.push(part(label, value))
     return 'part'
+  }
+
+  /** the change type of a changed line of the current example */
+  private mark(l: Line) {
+    const cur = this.cur
+    if (!cur || l.change.action === 'same' || !l.change.severity) return
+    const s = worse(cur.severity, l.change.severity)
+    if (s) cur.severity = s
   }
 }
 

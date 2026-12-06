@@ -137,6 +137,8 @@ export interface ExampleTabsModel {
   on: 'schema' | 'example'
   /** a comparison: the colour of the change in the section's examples */
   dot?: 'add' | 'rem' | 'chg'
+  /** the dot in words: its tooltip and label (`Example changed: 3 changes`) */
+  dotTitle?: string
   /** the ids of the tabs and of the Example panel */
   id: string
 }

@@ -8,7 +8,9 @@
 import { foldRows, type JsonDiffRow, parseJson, plainRows, plainTextRows, type Seg, type ValueDiff } from '../core/value-rows'
 import { yamlKind, yamlRows, yamlText } from '../core/value-yaml'
 import type { ExampleItem, ExamplePair } from './examples'
-import { esc } from './render'
+import type { Change, Severity } from './model'
+import { glyphOf, hintOf, worse } from './passes'
+import { esc, Gutter } from './render'
 
 /** one value of an example (its only one, or Headers / Payload / Value / Sent as), on each side it has */
 export interface ExPart {
@@ -32,6 +34,8 @@ export interface ExView {
   generated?: 'both' | 'now-generated' | 'now-written'
   /** the media type its place names (`200 OK · application/xml`), when it names one */
   media?: string
+  /** a comparison: the change type its lines have (the lines' mark from the diff on its pointer) */
+  severity?: Severity
   parts: ExPart[]
 }
 
@@ -101,10 +105,12 @@ export function pairView(p: ExamplePair, id: string): ExView {
           ? 'both'
           : undefined
   const media = a?.media ?? b?.media ?? mediaIn(p.where)
+  const severity = worse(b?.severity, a?.severity)
   return {
     id,
     where: p.where,
     ...(media ? { media } : {}),
+    ...(severity ? { severity } : {}),
     ...(p.title ? { title: p.title } : {}),
     ...(p.renamedFrom !== undefined ? { renamedFrom: p.renamedFrom } : {}),
     status: p.status,
@@ -361,6 +367,37 @@ export function changeTitle(x: ExView, diffOf: DiffOf): string {
     .filter(Boolean)
     .join(', ')
   return t ? `Changed: ${t}` : c.formatting ? 'Formatting only' : 'Changed'
+}
+
+/**
+ * An example's change as the lines have it: the action of its status, the change type of its lines (a changed example
+ * without one is unclassified, as the lines' filters count it; an added or removed one without one is inside an added
+ * or removed parent and takes its tint, as its lines do); undefined when unchanged
+ */
+export function exampleChange(x: ExView): Change | undefined {
+  if (x.status === 'unchanged') return undefined
+  if (x.status === 'added' || x.status === 'removed')
+    return x.severity
+      ? { action: x.status === 'added' ? 'add' : 'remove', severity: x.severity }
+      : { action: x.status === 'added' ? 'add' : 'remove', inherited: true }
+  return { action: 'change', severity: x.severity ?? 'unclassified' }
+}
+
+/** whether the change-type filters keep an example's change (one inside an added or removed parent follows it) */
+export const exampleKept = (x: ExView, keeps: (s: Severity) => boolean): boolean => {
+  const c = exampleChange(x)
+  return !!c && (!c.severity || keeps(c.severity))
+}
+
+/**
+ * The lines' left marker of an example (the block, the column, the tab panel): the lines' gutter (its strip in the
+ * change type's colour, `~` / `+` / `−`, the hint `Changed · annotation`); nothing when unchanged or of a change type
+ * the filters leave out (`keeps`)
+ */
+export function exampleGutter(x: ExView | undefined, keeps: (s: Severity) => boolean): string {
+  const c = x && exampleChange(x)
+  if (!c || !exampleKept(x, keeps)) return ''
+  return Gutter({ change: c, glyph: glyphOf(c), hint: hintOf(c) })
 }
 
 /** a change dot (add / remove / change colour) */

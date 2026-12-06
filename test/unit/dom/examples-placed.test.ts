@@ -110,6 +110,30 @@ describe("examples 'block'", () => {
     expect(view.changeStops.map(at)).not.toContain('L1')
   })
 
+  it("the lines' left marker: the gutter of the example's lines (strip, sign, hint), the change type its lines have", async () => {
+    const { h, view } = make({ view: 'side-by-side', examples: 'block' })
+    await settle()
+    const g = h.querySelector<HTMLElement>('.lb-pane > [data-k="L3:ex"] > .lb-g')!
+    expect(g.textContent).toBe('~')
+    expect(g.dataset.hint).toBe('Changed · annotation')
+    expect(g.getAttribute('aria-label')).toBe('Changed · annotation')
+    expect(g.getAttribute('style')).toContain('var(--sev-a)')
+    // the type filtered out: no marker, as the stops
+    view.update({ changeTypes: ['breaking'] })
+    await settle()
+    expect(h.querySelector('.lb-pane > [data-k="L3:ex"] > .lb-g')).toBeNull()
+  })
+
+  it("the column's marker: the same gutter on its left; an unchanged example has none", async () => {
+    const { h } = make({ examples: 'block' })
+    await settle()
+    const cols = [...h.querySelectorAll<HTMLElement>('.lb-xcol')]
+    expect(cols.map((c) => c.querySelector('.lb-xcin.lb-xcg > .lb-g')?.getAttribute('data-hint'))).toEqual([
+      'Changed · annotation',
+      'Changed · annotation',
+    ])
+  })
+
   it('sticky: at the top of the view while its section passes, pushed up by its end, never above its top', () => {
     // a section 1000 px tall from 200, an example 300 px tall
     expect(stickTo(0, 200, 1000, 300)).toBe(0)
@@ -137,6 +161,12 @@ describe("examples 'tab'", () => {
     // the request's fields are replaced; a change dot on Example (a comparison)
     expect(keys(h)).not.toContain('L2')
     expect(ex.querySelector('.lb-xdot')).toBeTruthy()
+    // no count on the tab: the dot, its words in a tooltip and label
+    expect(ex.textContent).toBe('Example')
+    expect(ex.title).toBe('Example changed: 1 change')
+    expect(ex.querySelector('.lb-xdot')!.getAttribute('aria-label')).toBe('Example changed: 1 change')
+    // the panel has the lines' marker
+    expect(h.querySelector('.lb-xr > .lb-g + .lb-xtp')).toBeTruthy()
   })
 
   it('Schema shows the lines again; the choice is kept per section kind (another response keeps it); ← / → move', async () => {

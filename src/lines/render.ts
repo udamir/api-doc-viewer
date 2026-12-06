@@ -294,11 +294,12 @@ export function Switch(sw: SwitchModel, ctx: RenderContext): string {
 /**
  * A section's Schema | Example tabs (examples 'tab'): ARIA tabs on its Body / Payload line (roving tabindex; the view
  * moves between them with ← / → / Home / End); the Example tab controls the panel in place of the section's lines and
- * carries a dot in the colour of its examples' change (a comparison).
+ * carries a dot in the colour of its examples' change (a comparison; no count: its tooltip and label say it in words).
  */
 export function ExampleTabs(t: ExampleTabsModel): string {
+  const dotTitle = t.dotTitle ?? 'Example changed'
   const tab = (v: 'schema' | 'example', label: string) =>
-    `<button type="button" role="tab" class="lb-xtab" id="${esc(t.id)}-${v[0]}" aria-selected="${t.on === v}" tabindex="${t.on === v ? 0 : -1}"${v === 'example' && t.on === 'example' ? ` aria-controls="${esc(t.id)}-p"` : ''} data-act="ex-tab" data-key="${esc(t.kind)}" data-tab="${v}">${label}${v === 'example' && t.dot ? `<span class="lb-xdot lb-xdot-${t.dot}" role="img" aria-label="changed"></span>` : ''}</button>`
+    `<button type="button" role="tab" class="lb-xtab" id="${esc(t.id)}-${v[0]}" aria-selected="${t.on === v}" tabindex="${t.on === v ? 0 : -1}"${v === 'example' && t.on === 'example' ? ` aria-controls="${esc(t.id)}-p"` : ''} data-act="ex-tab" data-key="${esc(t.kind)}" data-tab="${v}"${v === 'example' && t.dot ? ` title="${esc(dotTitle)}"` : ''}>${label}${v === 'example' && t.dot ? `<span class="lb-xdot lb-xdot-${t.dot}" role="img" aria-label="${esc(dotTitle)}"></span>` : ''}</button>`
   return `<span class="lb-xtabs" role="tablist" aria-label="${esc(t.label)}: schema or example">${tab('schema', 'Schema')}${tab('example', 'Example')}</span>`
 }
 
@@ -404,7 +405,7 @@ function ExampleLine(l: LineView, ex: ExampleRow, ctx: RenderContext): string {
 }
 
 /** Gutter: change glyph, severity strip, hint */
-export function Gutter(line: LineView): string {
+export function Gutter(line: Pick<LineView, 'change' | 'glyph' | 'hint'>): string {
   const sev = line.change.severity
     ? `var(--sev-${SEV_CLASS[line.change.severity]!.slice(7)})`
     : line.change.action === 'add'

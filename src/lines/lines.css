@@ -83,10 +83,10 @@
 .lb-tk-star{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--rem-fg);margin-left:-6px}
 .lb-tk-right{margin-left:auto}
 /* severity as a hint on the left gutter instead of a pill on the row */
-.lb-r .lb-g{position:relative}
-.lb-r .lb-g[data-hint]:not([data-hint=""]){cursor:help}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover{background:color-mix(in srgb,var(--s) 16%,transparent)}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after{content:attr(data-hint);position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);z-index:60;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--text);color:var(--bg);font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
+.lb-r .lb-g,.lb-xr>.lb-g,.lb-xcg>.lb-g{position:relative}
+.lb-r .lb-g[data-hint]:not([data-hint=""]),.lb-xr>.lb-g[data-hint]:not([data-hint=""]),.lb-xcg>.lb-g[data-hint]:not([data-hint=""]){cursor:help}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover{background:color-mix(in srgb,var(--s) 16%,transparent)}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{content:attr(data-hint);position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);z-index:60;white-space:nowrap;padding:3px 8px;border-radius:6px;background:var(--text);color:var(--bg);font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.18);pointer-events:none}
 /* row-synced Show more / Show less */
 /* hanging indent for labelled detail rows: the label is a column, wrapped values line up after it */
 .lb-nb .lb-nbc.lb-hang{display:none}
@@ -95,8 +95,9 @@
 .lb-r.lb-r-inh2 .lb-g{color:transparent}
 /* the gutter hint sits above the row's cells, including hatched placeholders */
 .lb-r .lb-g{z-index:3}
-.lb-r:hover .lb-g{z-index:70}
-.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after{z-index:71}
+.lb-xr>.lb-g{z-index:3}
+.lb-r:hover .lb-g,.lb-xr:hover>.lb-g{z-index:70}
+.lb-r .lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after,.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{z-index:71}
 /* a line revealed or stepped to: an outline and a tint over the line, above the cells and their added / removed / changed backgrounds (and the gutter), fading out */
 .lb-flash{position:relative}
 .lb-flash::after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 2px var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent);animation:lb-flash 1.2s ease-out var(--lb-flash-delay,0ms) both}
@@ -703,6 +704,16 @@
 .lb-xcol{position:absolute;right:0;width:var(--lb-xcw);pointer-events:auto;background:var(--ex-block-bg);overflow:hidden}
 .lb-xcol[hidden]{display:none}
 .lb-xcin{padding:0 0 10px}
+/* an example's change: the lines' gutter (strip in the change type's colour, sign, hint) on the left of the block, the
+   tab panel and the column, its sign beside the example's header */
+.lb-xcin.lb-xcg{display:grid;grid-template-columns:22px minmax(0,1fr)}
+.lb-xcc{min-width:0}
+.lb-xr>.lb-g,.lb-xcg>.lb-g{align-items:flex-start;padding-top:20px;box-sizing:border-box}
+.lb-xr>.lb-g:has(+.lb-xtp){padding-top:13px}
+.lb-xcg>.lb-g{padding-top:10px}
+.lb-xr>.lb-g[data-hint]:not([data-hint=""]):hover::after{top:28px}
+.lb-xr>.lb-g:has(+.lb-xtp)[data-hint]:not([data-hint=""]):hover::after{top:21px}
+.lb-xcg>.lb-g[data-hint]:not([data-hint=""]):hover::after{top:18px}
 .lb-xdiv{position:absolute;right:calc(var(--lb-xcw) + 1px);width:11px;pointer-events:auto;cursor:col-resize;touch-action:none;outline:none}
 .lb-xdiv::after{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:transparent;transition:background .12s}
 .lb-xdiv:hover::after,.lb-xdiv.lb-drag::after,.lb-xdrag .lb-xdiv::after,.lb-xdiv:focus-visible::after{background:color-mix(in srgb,var(--accent) 70%,transparent);width:2px;left:4.5px}

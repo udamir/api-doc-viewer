@@ -7,11 +7,14 @@
 import type { ValueDiffPair } from '../core/value-rows'
 import { type ExampleItem, exampleSides, type ExampleKind, pairExamples, placeOf } from './examples'
 import {
+  changeCounts,
   changeKind,
   comparable,
   copyText,
   type DiffOf,
   docsView,
+  exampleGutter,
+  exampleKept,
   type ExBody,
   type ExDraw,
   type ExFormat,
@@ -22,6 +25,7 @@ import {
   type SideTab,
   sidebarItemHtml,
 } from './example-view'
+import type { Severity } from './model'
 import { esc } from './render'
 import { EX_SHARE } from './style'
 import { ValueDiffCache, type ValueDiffer } from './value-diffs'
@@ -153,6 +157,34 @@ export class ExampleHost {
     const ks = s.views.map((v) => changeKind(v, this.diffOf)).filter((k): k is 'add' | 'rem' | 'chg' => !!k)
     if (!ks.length) return undefined
     return ks.every((k) => k === 'add') ? 'add' : ks.every((k) => k === 'rem') ? 'rem' : 'chg'
+  }
+
+  /**
+   * The Example tab's dot in words (its tooltip and label): what changed in the section's examples and how many
+   * changes (`Example changed: 3 changes`, `Example added`, `2 examples changed: 5 changes`)
+   */
+  sectionChangeTitle(s: ExampleSection): string {
+    const xs = s.views.filter((v) => v.status !== 'unchanged')
+    let n = 0
+    let known = true
+    for (const v of xs) {
+      const c = changeCounts(v, this.diffOf)
+      if (!c) known = false
+      else n += c.add + c.remove + c.replace + c.move
+    }
+    const one = xs.length === 1 ? xs[0]!.status : undefined
+    const head = one ? `Example ${one}` : `${xs.length} examples changed`
+    return one === 'added' || one === 'removed' || !known || !n ? head : `${head}: ${n} change${n === 1 ? '' : 's'}`
+  }
+
+  /** the lines' left marker of the example a section shows (block, column, tab panel; see `exampleGutter`) */
+  gutterHtml(s: ExampleSection, keeps: (sev: Severity) => boolean): string {
+    return this.docs ? '' : exampleGutter(this.current(s), keeps)
+  }
+
+  /** whether a section has a changed example of a change type the filters keep (a stop of previous / next change) */
+  sectionKept(s: ExampleSection, keeps: (sev: Severity) => boolean): boolean {
+    return !this.docs && s.views.some((v) => exampleKept(v, keeps))
   }
 
   private draw(body: ExBody, showUnchanged: boolean): ExDraw {

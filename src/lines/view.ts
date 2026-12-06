@@ -26,7 +26,7 @@ import {
   scrollOptions,
 } from './minimap'
 import type { PreviewLine, PreviewRows } from './preview'
-import type { Line, LineView, ViewMode, ViewToken } from './model'
+import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext, setExampleOpen } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
@@ -1587,7 +1587,13 @@ export class LinesView {
       const tok: ViewToken = {
         kind: 'exampleTabs',
         text: '',
-        tabs: { kind: g.s.kind, label: g.s.label, on, id: `${this.uid}-xt${hashKey(g.s.where)}`, ...(dot ? { dot } : {}) },
+        tabs: {
+          kind: g.s.kind,
+          label: g.s.label,
+          on,
+          id: `${this.uid}-xt${hashKey(g.s.where)}`,
+          ...(dot ? { dot, dotTitle: ex.sectionChangeTitle(g.s) } : {}),
+        },
       }
       // on the after side's line (side by side), the side that has the line otherwise
       let c = v.cells.length - 1
@@ -1609,14 +1615,14 @@ export class LinesView {
     if (this.exPlace === 'tab') {
       if (!g.replaced || k !== g.a) return ''
       const id = `${this.uid}-xt${hashKey(g.s.where)}`
-      return `<div class="lb-xr" data-k="${esc(v.key)}:ex"><div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}${this.heightHandle()}</div></div>`
+      return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}${this.heightHandle()}</div></div>`
     }
     if (k !== g.b) return ''
     if (mode === 'column') {
       const h = this.exSpacer.get(g.key) ?? 0
       return `<div class="lb-xr lb-xsp" data-k="${esc(v.key)}:ex" style="height: ${h}px" aria-hidden="true"></div>`
     }
-    return `<div class="lb-xr" data-k="${esc(v.key)}:ex"><div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}${this.heightHandle()}</div></div>`
+    return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}${this.heightHandle()}</div></div>`
   }
 
   /** an example block's bottom edge: the handle of its height (the same for every block: page-wide) */
@@ -1769,7 +1775,11 @@ export class LinesView {
         c = { el, html: '', div }
         this.exCols.set(g.key, c)
       }
-      const html = `<div class="lb-xcin">${ex.cardHtml(g.s, 'inline', unch, true)}</div>`
+      const mark = ex.gutterHtml(g.s, this.keepsType)
+      const card = ex.cardHtml(g.s, 'inline', unch, true)
+      const html = mark
+        ? `<div class="lb-xcin lb-xcg">${mark}<div class="lb-xcc">${card}</div></div>`
+        : `<div class="lb-xcin">${card}</div>`
       if (c.html !== html) {
         const focus = c.el.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : undefined
         c.el.innerHTML = html
@@ -1806,15 +1816,17 @@ export class LinesView {
     return changed
   }
 
-  /** the sections whose examples changed, as stops of previous / next change (one per section; annotation changes) */
+  /** the sections whose examples changed, as stops of previous / next change (one per section; of a change type kept) */
   private exampleStops(): number[] {
     const ex = this.ex
     if (!ex || this.opts.view === 'docs' || (this.exPlace !== 'block' && this.exPlace !== 'tab')) return []
-    if (!(typesMask(this.opts.changeTypes) & (1 << (MARK_TYPES.indexOf('annotation') + 1)))) return []
     return this.exGroups()
-      .filter((g) => g.s.views.some((v) => v.status !== 'unchanged'))
+      .filter((g) => ex.sectionKept(g.s, this.keepsType))
       .map((g) => g.a)
   }
+
+  /** whether the change-type filters keep a change type (an example's marker and stops follow them as the lines do) */
+  private readonly keepsType = (sev: Severity): boolean => (typesMask(this.opts.changeTypes) & (1 << (MARK_TYPES.indexOf(sev) + 1))) !== 0
 
   /** the column's width changed (its divider, ← / →): the lines and the columns laid out again in this frame */
   private exRelayout() {
