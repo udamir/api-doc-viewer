@@ -88,6 +88,8 @@ export interface LayoutStory {
   filters?: DiffType[]
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
+  /** a workspace: the file whose overview is opened once loaded (no `entry`) */
+  file?: string
   /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
   /** a layout or theme of its own instead of the toolbar's */
@@ -130,6 +132,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     current.push(v)
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
+      else if (o.file) v.navigate({ file: o.file })
     })
     const sels = [
       o.pane === 'stacked'
@@ -138,7 +141,9 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
           : '.av-stk-h'
         : o.entry
           ? '.av-lines .lb-pane > [data-k]'
-          : '.av-ovt[data-facts="1"] .av-ov h1',
+          : o.file
+            ? '.av-ovt[data-facts="1"] .av-ov .av-ov-file'
+            : '.av-ovt[data-facts="1"] .av-ov h1',
     ]
     // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
     // below the minimum width)
@@ -215,6 +220,8 @@ export interface SidebarStory {
   theme?: 'light' | 'dark'
   /** a search typed in its field once loaded (two characters or more: the content's matches are listed too) */
   query?: string
+  /** the search's tab shown ('title', 'schema', 'annotation'; default all) */
+  tab?: 'title' | 'schema' | 'annotation'
 }
 
 /** the sidebar on its own (ready once its title and first rows are drawn) */
@@ -246,7 +253,22 @@ export function sidebarStory(o: SidebarStory, g: Record<string, string>): HTMLEl
         mo.observe(host, { childList: true, subtree: true })
         current.push({ destroy: () => mo.disconnect() })
       }
-      readyWhen(host, '.av-o-hit')
+      if (o.tab) {
+        // the tab picked once the content's matches are in
+        const tab = o.tab
+        const pick = () => {
+          const b = host.querySelector<HTMLElement>(`.av-sb-tab[data-tab="${tab}"]`)
+          if (!b || !host.querySelector('.av-o-hit')) return false
+          b.click()
+          return true
+        }
+        if (!pick()) {
+          const mo = new MutationObserver(() => pick() && mo.disconnect())
+          mo.observe(host, { childList: true, subtree: true })
+          current.push({ destroy: () => mo.disconnect() })
+        }
+        readyWhen(host, `.av-sb-tab[data-tab="${tab}"][aria-selected="true"]`)
+      } else readyWhen(host, '.av-o-hit')
     } else readyWhen(host, '.av-o-group, .av-o-entry')
   })()
   return component(host, 'Sidebar')

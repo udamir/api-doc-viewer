@@ -25,8 +25,11 @@ export const Comparison: StoryObj = { render: (_a, { globals }) => overviewStory
 export const ComparisonDark: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi', diff: true, theme: 'dark' }, globals) }
 /** an operation whose schema lives in another file (common.yaml): drawn in place, its changes with it */
 export const CrossFileReference = view({ entry: 'petstore:GET /pets/{petId}' })
-/** a file's own overview: its document entry (Info, then its entries) */
-export const FileOverview = view({ entry: 'events:document' })
+/** a file's own overview: its title, status and changes, its document entry first, then its entries */
+export const FileOverview = view({ file: 'events' })
+/** a Protobuf file's overview: its syntax, package, imports and options in the head */
+export const FileOverviewProtobuf = view({ file: 'shop', diff: false })
+export const FileOverviewLibrary = view({ file: 'common' })
 export const StackedComparison = view({ pane: 'stacked', sidebar: false })
 export const StackedDocumentation = view({ pane: 'stacked', sidebar: false, diff: false })
 export const Sidebar: StoryObj = { render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, filter: { changedOnly: false } }, globals) }
@@ -42,4 +45,17 @@ export const SearchAcrossFiles: StoryObj = {
 }
 export const SearchDocumentation: StoryObj = {
   render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: false, query: 'pet' }, globals),
+}
+/** the search's tabs: the entries' names, the structure, the annotations */
+export const SearchTitleTab: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'pet', tab: 'title' }, globals),
+}
+export const SearchSchemaTab: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'pet', tab: 'schema' }, globals),
+}
+export const SearchAnnotationTab: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'pet', tab: 'annotation' }, globals),
+}
+export const SearchAnnotationTabDark: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'pet', tab: 'annotation', theme: 'dark' }, globals),
 }

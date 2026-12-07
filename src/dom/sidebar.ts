@@ -160,7 +160,6 @@ const ICON = {
 
 const HTML = `<div class="av-sb-head">
           <div class="av-sb-bar"><div class="av-sb-search">${ICON.search}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Search entries" placeholder="Search"></div><button type="button" class="av-sb-btn av-sb-filter" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter changes" title="Filter changes" hidden>${ICON.filter}</button><button type="button" class="av-sb-btn av-sb-more" aria-haspopup="menu" aria-expanded="false" aria-label="View options" title="View options" hidden>${ICON.more}</button></div>
-          <div class="av-sb-tabs" role="tablist" aria-label="Search results" hidden></div>
           <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
           <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
         </div>
@@ -250,7 +249,8 @@ export class SidebarPart implements Sidebar {
   /** the entries whose names match the search (the Title tab's count), for the query and tree it was counted on */
   private titleCount = 0
   private titleKey: unknown[] = []
-  private tabsEl!: HTMLElement
+  /** the search's tabs (made the first time a query is typed) */
+  private tabsEl: HTMLElement | undefined
   /** the row of the content match opened last (Enter / Shift + Enter step from it) */
   private hitAt = -1
 
@@ -292,28 +292,6 @@ export class SidebarPart implements Sidebar {
     this.popEl.id = `${this.uid}-pop`
     this.filterBtn.setAttribute('aria-controls', this.popEl.id)
     this.emptyEl = $('.av-sb-empty')
-    this.tabsEl = $('.av-sb-tabs')
-    this.tabsEl.addEventListener('click', (ev) => {
-      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]')
-      if (b) this.setTab(b.dataset.tab as SearchTab)
-    })
-    // a tablist: ← → (Home, End) move to a tab and show it
-    this.tabsEl.addEventListener('keydown', (ev) => {
-      const i = SEARCH_TABS.indexOf(this.tab)
-      const to =
-        ev.key === 'ArrowRight'
-          ? (i + 1) % SEARCH_TABS.length
-          : ev.key === 'ArrowLeft'
-            ? (i + SEARCH_TABS.length - 1) % SEARCH_TABS.length
-            : ev.key === 'Home'
-              ? 0
-              : ev.key === 'End'
-                ? SEARCH_TABS.length - 1
-                : -1
-      if (to < 0) return
-      ev.preventDefault()
-      this.setTab(SEARCH_TABS[to]!, true)
-    })
     const scroller = $('.av-outline-scroll')
     this.list = new VirtualList({
       host: scroller,
@@ -1103,10 +1081,44 @@ export class SidebarPart implements Sidebar {
     this.titleCount = ids.size
   }
 
+  /** the search's tablist, under the field */
+  private tabList(): HTMLElement {
+    if (this.tabsEl) return this.tabsEl
+    const el = (this.tabsEl = document.createElement('div'))
+    el.className = 'av-sb-tabs'
+    el.setAttribute('role', 'tablist')
+    el.setAttribute('aria-label', 'Search results')
+    this.root.querySelector('.av-sb-bar')!.after(el)
+    el.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]')
+      if (b) this.setTab(b.dataset.tab as SearchTab)
+    })
+    // a tablist: ← → (Home, End) move to a tab and show it
+    el.addEventListener('keydown', (ev) => {
+      const i = SEARCH_TABS.indexOf(this.tab)
+      const to =
+        ev.key === 'ArrowRight'
+          ? (i + 1) % SEARCH_TABS.length
+          : ev.key === 'ArrowLeft'
+            ? (i + SEARCH_TABS.length - 1) % SEARCH_TABS.length
+            : ev.key === 'Home'
+              ? 0
+              : ev.key === 'End'
+                ? SEARCH_TABS.length - 1
+                : -1
+      if (to < 0) return
+      ev.preventDefault()
+      this.setTab(SEARCH_TABS[to]!, true)
+    })
+    return el
+  }
+
   /** the search's tabs, while a query is typed: All, Title, Schema, Annotation, each with its count */
   private renderTabs(): void {
     const on = !!this.query.trim()
-    this.tabsEl.hidden = !on
+    if (!on && !this.tabsEl) return
+    const list = this.tabList()
+    list.hidden = !on
     if (!on) return
     // content matches: once the content search answered for this query (two characters or more)
     const content = !!this.hitsFor
@@ -1122,13 +1134,13 @@ export class SidebarPart implements Sidebar {
           : t === 'all'
             ? this.titleCount + sum('all')
             : sum(t)
-    const focused = this.tabsEl.contains(document.activeElement)
-    this.tabsEl.innerHTML = SEARCH_TABS.map((t) => {
+    const focused = list.contains(document.activeElement)
+    list.innerHTML = SEARCH_TABS.map((t) => {
       const sel = t === this.tab
       const n = count(t)
       return `<button type="button" role="tab" class="av-sb-tab" data-tab="${t}" id="${this.uid}-tab-${t}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" aria-controls="${this.uid}-tree">${TAB_LABEL[t]}${n !== undefined ? ` <span class="av-sb-tn">${n.toLocaleString('en-US')}</span>` : ''}</button>`
     }).join('')
-    if (focused) this.tabsEl.querySelector<HTMLElement>(`[data-tab="${this.tab}"]`)?.focus()
+    if (focused) list.querySelector<HTMLElement>(`[data-tab="${this.tab}"]`)?.focus()
   }
 
   /** show a tab of the search's results (no new search: the matches are filtered) */
@@ -1140,7 +1152,7 @@ export class SidebarPart implements Sidebar {
       this.build()
       this.list.sc.scrollTo(0)
     }
-    if (focus) this.tabsEl.querySelector<HTMLElement>(`[data-tab="${t}"]`)?.focus()
+    if (focus) this.tabsEl?.querySelector<HTMLElement>(`[data-tab="${t}"]`)?.focus()
   }
 
   /** scroll a row into view, a third down when it was out of view */

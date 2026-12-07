@@ -127,7 +127,8 @@ describe('the search’s tabs', () => {
 
   it('All, Title, Schema, Annotation with their counts; a tab filters the matches without a new search', async () => {
     const el = await sidebarOn()
-    expect(el.querySelector<HTMLElement>('.av-sb-tabs')!.hidden).toBe(true)
+    // no tabs until a query is typed
+    expect(el.querySelector('.av-sb-tabs')).toBeNull()
     type(el, 'pet')
     await until(() => el.querySelectorAll('.av-o-hit').length > 0)
     const t = tabs(el)
