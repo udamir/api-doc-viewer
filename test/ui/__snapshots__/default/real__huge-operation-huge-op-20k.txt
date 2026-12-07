@@ -60,7 +60,7 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Comparing in a worker…</></>
   <div.av-stackpane aria-label=Entries></>
-  <aside.av-expane aria-label=Examples>
+  <aside.av-expane hidden aria-label=Examples>
    <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
@@ -136,7 +136,7 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
-  <aside.av-expane aria-label=Examples>
+  <aside.av-expane hidden aria-label=Examples>
    <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>

@@ -74,7 +74,7 @@
           <h1>Cyclic model (30 mutually recursive types)</>
           <div.av-ov-stats>
            <div.av-ov-stat><b>24</><>Endpoints</></>
-#hash lines 76-125 4e1c169e7158807a
+#hash lines 76-125 762c80015d50c4cd
 #hash lines 126-126 98828f3df24cc6fc
 ## step 1: open an entry
 <div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>

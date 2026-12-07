@@ -89,8 +89,9 @@ export class ExamplesPane {
     this.link = new ExamplesLink(this.block, ctl)
   }
 
-  /** show an entry's examples (again when the document was reloaded: `force`) */
+  /** show an entry's examples (again when the document was reloaded: `force`); no entry (the overview): no column */
   show(entry: string | undefined, force = false): void {
+    this.el.hidden = entry === undefined
     this.link.show(force, entry)
   }
 
