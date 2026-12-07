@@ -72,6 +72,20 @@ describe('main shell: layout axes', () => {
     else expect(el.querySelector('.av-ov h1')?.textContent).toContain('Pet')
   })
 
+  it('the examples sidebar is hidden on the overview and shown with an entry', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    const v = viewerOn(el, { session: s, examples: 'sidebar' })
+    await v.ready
+    const pane = () => el.querySelector<HTMLElement>('.av-expane')!
+    expect(pane().hidden).toBe(true)
+    v.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
+    expect(pane().hidden).toBe(false)
+    v.navigate({ entry: undefined })
+    await until(() => pane().hidden)
+  })
+
   it('switches the axes in place', async () => {
     const s = await page(await ex('openapi').after())
     const el = host()
