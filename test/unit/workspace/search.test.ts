@@ -62,6 +62,37 @@ describe('the index', () => {
     expect(few.total).toBe((await s.search('pe')).total)
   })
 
+  it('the matches per kind of text (exact), the hits left out per entry', async () => {
+    const s = await pets()
+    const r = await s.search('pe')
+    const sum = Object.values(r.byField).reduce((a, b) => a + b, 0)
+    expect(sum).toBe(r.total)
+    const few = await s.search('pe', { perEntry: 1 })
+    expect(Object.values(few.byField).reduce((a, b) => a + b, 0)).toBe(r.total)
+    // each entry cut: its hits left out, per kind
+    const shown = new Map<string, number>()
+    for (const h of few.hits) shown.set(h.entry, (shown.get(h.entry) ?? 0) + 1)
+    const all = new Map<string, number>()
+    for (const h of r.hits) all.set(h.entry, (all.get(h.entry) ?? 0) + 1)
+    const left = new Map(few.more.map(([e, m]) => [e, Object.values(m).reduce((a, b) => a + b, 0)]))
+    for (const [e, n] of all) expect((shown.get(e) ?? 0) + (left.get(e) ?? 0)).toBe(n)
+  })
+
+  it('extensions and deprecation notes are annotations of their own kinds', async () => {
+    const s = await open({
+      document: {
+        openapi: '3.1.0',
+        info: { title: 'T', version: '1' },
+        paths: { '/a': { get: { 'x-internal-note': 'owned by billing', responses: { '200': { description: 'ok' } } } } },
+      },
+    })
+    const r = await s.search('billing')
+    expect(r.hits.map((h) => h.field)).toEqual(['extension'])
+    const g = await open({ graphql: 'type Query { a: Int @deprecated(reason: "use the b field") b: Int }' })
+    const d = await g.search('the b field')
+    expect(d.hits.map((h) => h.field)).toEqual(['description'])
+  })
+
   it('a search is cancelled', async () => {
     const s = await pets()
     const q = s.search('pet')

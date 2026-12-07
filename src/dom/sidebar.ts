@@ -11,6 +11,7 @@ import { HeightIndex } from '../core/heights'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import type { DiffType, EntryRef, Outline } from '../core/types'
 import { type DocHit, type DocSearch, type Mode, type SearchQuery, type Session } from '../session/session'
+import { SEARCH_TABS, type SearchField, type SearchTab, tabHas } from '../core/search'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import {
@@ -124,7 +125,16 @@ const FIELD_LABEL: Record<DocHit['field'], string> = {
   description: 'desc',
   value: 'value',
   example: 'example',
+  extension: 'ext',
   other: 'other',
+}
+const TAB_LABEL: Record<SearchTab, string> = { all: 'All', title: 'Title', schema: 'Schema', annotation: 'Annotation' }
+/** what an empty tab says */
+const TAB_EMPTY: Record<SearchTab, string> = {
+  all: 'Nothing matches',
+  title: 'No title matches',
+  schema: 'No schema matches',
+  annotation: 'No annotation matches',
 }
 
 const ICON = {
@@ -150,6 +160,7 @@ const ICON = {
 
 const HTML = `<div class="av-sb-head">
           <div class="av-sb-bar"><div class="av-sb-search">${ICON.search}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Search entries" placeholder="Search"></div><button type="button" class="av-sb-btn av-sb-filter" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter changes" title="Filter changes" hidden>${ICON.filter}</button><button type="button" class="av-sb-btn av-sb-more" aria-haspopup="menu" aria-expanded="false" aria-label="View options" title="View options" hidden>${ICON.more}</button></div>
+          <div class="av-sb-tabs" role="tablist" aria-label="Search results" hidden></div>
           <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
           <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
         </div>
@@ -231,6 +242,15 @@ export class SidebarPart implements Sidebar {
   /** the content search's status line under the field (made the first time it says something) */
   private statusEl: HTMLElement | undefined
   private hitTotal = 0
+  /** the search's tab: every match, the entries' names, the structure, the annotations */
+  private tab: SearchTab = 'all'
+  /** the content matches per kind of text, and the hits left out per entry (the search's limits) */
+  private byField: Partial<Record<SearchField, number>> = {}
+  private more = new Map<string, Partial<Record<SearchField, number>>>()
+  /** the entries whose names match the search (the Title tab's count), for the query and tree it was counted on */
+  private titleCount = 0
+  private titleKey: unknown[] = []
+  private tabsEl!: HTMLElement
   /** the row of the content match opened last (Enter / Shift + Enter step from it) */
   private hitAt = -1
 
@@ -272,6 +292,28 @@ export class SidebarPart implements Sidebar {
     this.popEl.id = `${this.uid}-pop`
     this.filterBtn.setAttribute('aria-controls', this.popEl.id)
     this.emptyEl = $('.av-sb-empty')
+    this.tabsEl = $('.av-sb-tabs')
+    this.tabsEl.addEventListener('click', (ev) => {
+      const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]')
+      if (b) this.setTab(b.dataset.tab as SearchTab)
+    })
+    // a tablist: ← → (Home, End) move to a tab and show it
+    this.tabsEl.addEventListener('keydown', (ev) => {
+      const i = SEARCH_TABS.indexOf(this.tab)
+      const to =
+        ev.key === 'ArrowRight'
+          ? (i + 1) % SEARCH_TABS.length
+          : ev.key === 'ArrowLeft'
+            ? (i + SEARCH_TABS.length - 1) % SEARCH_TABS.length
+            : ev.key === 'Home'
+              ? 0
+              : ev.key === 'End'
+                ? SEARCH_TABS.length - 1
+                : -1
+      if (to < 0) return
+      ev.preventDefault()
+      this.setTab(SEARCH_TABS[to]!, true)
+    })
     const scroller = $('.av-outline-scroll')
     this.list = new VirtualList({
       host: scroller,
@@ -286,6 +328,7 @@ export class SidebarPart implements Sidebar {
     })
     this.vp = this.list.sc.viewport
     this.vp.setAttribute('role', 'tree')
+    this.vp.id = `${this.uid}-tree`
     this.wire()
     if (!managed && ctl) {
       // connected: the controller's state, the reader's picks and filters go to it
@@ -403,7 +446,7 @@ export class SidebarPart implements Sidebar {
       } else if (ev.key === 'Enter') {
         ev.preventDefault()
         // matches in the content: Enter the next one (Shift: the previous), its entry opened at it
-        if (this.rows.some((r) => r.k === 'hit')) return this.stepHit(ev.shiftKey ? -1 : 1)
+        if (this.rows.some((r) => r.k === 'hit') || (this.tab === 'title' && this.query.trim())) return this.stepHit(ev.shiftKey ? -1 : 1)
         const first = this.rows.findIndex((r) => r.k === 'leaf')
         if (first >= 0) {
           this.cur = first
@@ -654,6 +697,7 @@ export class SidebarPart implements Sidebar {
     const r = this.rows[i]
     if (!r) return
     if (r.k === 'overview') this.pick(undefined)
+    else if (r.k === 'more') this.pick(r.parent)
     else if (r.k === 'hit') {
       this.hitAt = i
       this.markHit()
@@ -710,6 +754,8 @@ export class SidebarPart implements Sidebar {
         this.hits = new Map()
         this.found = undefined
         this.hitsFor = ''
+        this.byField = {}
+        this.more = new Map()
         this.build()
       }
       this.setStatus('')
@@ -740,6 +786,8 @@ export class SidebarPart implements Sidebar {
           this.found = new Set(by.keys())
           this.hitsFor = key
           this.hitTotal = r.total
+          this.byField = r.byField
+          this.more = new Map(r.more)
           this.hitAt = -1
           this.cur = -1
           this.build()
@@ -755,13 +803,17 @@ export class SidebarPart implements Sidebar {
     }, 150)
   }
 
-  /** the next (1) or previous (-1) content match after the last one opened, wrapping; it opens */
+  /**
+   * the next (1) or previous (-1) match listed after the last one opened, wrapping; it opens. The Title tab lists
+   * entries: Enter steps through them.
+   */
   private stepHit(dir: 1 | -1): void {
     const n = this.rows.length
+    const kind = this.tab === 'title' ? 'leaf' : 'hit'
     const start = this.hitAt >= 0 && this.hitAt < n ? this.hitAt : dir > 0 ? -1 : n
     for (let k = 1; k <= n; k++) {
       const i = (((start + dir * k) % n) + n) % n
-      if (this.rows[i]?.k !== 'hit') continue
+      if (this.rows[i]?.k !== kind) continue
       this.hitAt = this.cur = i
       const y = i * ROW_H
       this.list.sc.reveal(y, y + ROW_H, 'nearest')
@@ -801,12 +853,13 @@ export class SidebarPart implements Sidebar {
         shown++
         entries.add(r.parent)
       }
-    for (const list of this.hits.values()) n += list.length
+    const tab = this.tab
+    for (const list of this.hits.values()) for (const h of list) if (tabHas(tab, h.field)) n++
     const all = this.hitTotal
     const hidden = n - shown
     this.setStatus(
       all
-        ? `${all.toLocaleString('en-US')} match${all === 1 ? '' : 'es'} in content${entries.size ? ` · ${entries.size} entr${entries.size === 1 ? 'y' : 'ies'}` : ''}${hidden > 0 ? ` · ${hidden} under filters or closed folders` : ''}`
+        ? `${all.toLocaleString('en-US')} match${all === 1 ? '' : 'es'} in content${entries.size ? ` · ${entries.size} entr${entries.size === 1 ? 'y' : 'ies'}` : ''}${hidden > 0 && tab !== 'title' ? ` · ${hidden} in closed folders` : ''}`
         : 'No matches in content',
     )
   }
@@ -954,11 +1007,21 @@ export class SidebarPart implements Sidebar {
       this.filtered = { roots: [], loose: [] }
       this.rows = []
     } else {
-      const fk = `${this.query}|${diff}|${this.flt.changedOnly}|${this.flt.statuses}|${this.flt.severities}|${this.hitsFor}`
+      const searching = !!this.query.trim()
+      const tab = searching ? this.tab : 'all'
+      // a search lists every match: the change filters are left out while it is typed
+      const flt = diff && !searching ? this.flt : undefined
+      const fk = `${this.query}|${diff}|${this.flt.changedOnly}|${this.flt.statuses}|${this.flt.severities}|${this.hitsFor}|${tab}`
       if (fk !== this.filteredKey) {
-        this.filtered = filterTree(tree, this.query, diff ? this.flt : undefined, this.found)
+        // a tab of content matches: the entries with matches of its kinds
+        const found =
+          tab === 'schema' || tab === 'annotation'
+            ? new Set([...this.hits].filter(([, hs]) => hs.some((h) => tabHas(tab, h.field))).map(([id]) => id))
+            : this.found
+        this.filtered = filterTree(tree, this.query, flt, found, tab === 'title' ? 'title' : tab === 'all' ? undefined : 'found')
         this.filteredKey = fk
       }
+      this.countTitles(tree)
       const reveal = this.toReveal
       this.toReveal = undefined
       const path = reveal !== undefined ? foldersOf(this.filtered, reveal) : undefined
@@ -971,11 +1034,20 @@ export class SidebarPart implements Sidebar {
           ? (_n: unknown, depth: number) => depth === 0 && shown <= 5
           : defaultOpen(diff, !!this.query.trim())
       this.rows = flatten(this.filtered, this.open, byDefault)
-      // the content search's matches under their entries; a document-level entry's under its file's row (a workspace)
-      // or the overview's (one document)
-      const searching = !!this.query.trim()
-      const hitsOf = (l: Leaf, depth: number, key: string): Row[] =>
-        (this.hits.get(l.id) ?? []).map((h, i) => ({ k: 'hit', h, depth, key: `h:${key}:${i}`, parent: l.id }))
+      // the content search's matches under their entries (those of the tab), and how many were left out; a
+      // document-level entry's under its file's row (a workspace) or the overview's (one document)
+      const hitsOf = (l: Leaf, depth: number, key: string): Row[] => {
+        if (tab === 'title') return []
+        const out: Row[] = []
+        ;(this.hits.get(l.id) ?? []).forEach((h, i) => {
+          if (tabHas(tab, h.field)) out.push({ k: 'hit', h, depth, key: `h:${key}:${i}`, parent: l.id })
+        })
+        const left = this.more.get(l.id)
+        let n = 0
+        if (left) for (const [f, c] of Object.entries(left) as [SearchField, number][]) if (tabHas(tab, f)) n += c
+        if (n) out.push({ k: 'more', n, depth, key: `m:${key}`, parent: l.id })
+        return out
+      }
       if (this.hits.size && searching) {
         const out: Row[] = []
         for (const r of this.rows) {
@@ -1008,7 +1080,67 @@ export class SidebarPart implements Sidebar {
     this.statusOfHits()
     const filtered = diff && filterNarrows(this.flt)
     this.emptyEl.hidden = !tree || this.rows.some((r) => r.k !== 'overview')
-    this.emptyEl.textContent = this.query.trim() || filtered ? 'Nothing matches' : 'Nothing here'
+    this.emptyEl.textContent = this.query.trim() ? TAB_EMPTY[this.tab] : filtered ? 'Nothing matches' : 'Nothing here'
+    this.renderTabs()
+  }
+
+  /** the entries whose names match the search: the Title tab's count (counted once per query and tree) */
+  private countTitles(tree: SidebarTree): void {
+    const key = [tree, this.query]
+    if (key.every((k, i) => k === this.titleKey[i])) return
+    this.titleKey = key
+    if (!this.query.trim()) return void (this.titleCount = 0)
+    const t = filterTree(tree, this.query, undefined, undefined, 'title')
+    const ids = new Set<string>()
+    const walk = (ns: FNode[]) => {
+      for (const n of ns) {
+        for (const l of n.leaves) ids.add(l.id)
+        walk(n.folders)
+      }
+    }
+    walk(t.roots)
+    for (const l of t.loose) ids.add(l.id)
+    this.titleCount = ids.size
+  }
+
+  /** the search's tabs, while a query is typed: All, Title, Schema, Annotation, each with its count */
+  private renderTabs(): void {
+    const on = !!this.query.trim()
+    this.tabsEl.hidden = !on
+    if (!on) return
+    // content matches: once the content search answered for this query (two characters or more)
+    const content = !!this.hitsFor
+    const sum = (t: SearchTab) =>
+      (Object.entries(this.byField) as [SearchField, number][]).reduce((n, [f, c]) => n + (tabHas(t, f) ? c : 0), 0)
+    const count = (t: SearchTab): number | undefined =>
+      t === 'title'
+        ? this.titleCount
+        : !content
+          ? t === 'all'
+            ? this.titleCount
+            : undefined
+          : t === 'all'
+            ? this.titleCount + sum('all')
+            : sum(t)
+    const focused = this.tabsEl.contains(document.activeElement)
+    this.tabsEl.innerHTML = SEARCH_TABS.map((t) => {
+      const sel = t === this.tab
+      const n = count(t)
+      return `<button type="button" role="tab" class="av-sb-tab" data-tab="${t}" id="${this.uid}-tab-${t}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" aria-controls="${this.uid}-tree">${TAB_LABEL[t]}${n !== undefined ? ` <span class="av-sb-tn">${n.toLocaleString('en-US')}</span>` : ''}</button>`
+    }).join('')
+    if (focused) this.tabsEl.querySelector<HTMLElement>(`[data-tab="${this.tab}"]`)?.focus()
+  }
+
+  /** show a tab of the search's results (no new search: the matches are filtered) */
+  private setTab(t: SearchTab, focus = false): void {
+    if (t !== this.tab) {
+      this.tab = t
+      this.hitAt = -1
+      this.cur = -1
+      this.build()
+      this.list.sc.scrollTo(0)
+    }
+    if (focus) this.tabsEl.querySelector<HTMLElement>(`[data-tab="${t}"]`)?.focus()
   }
 
   /** scroll a row into view, a third down when it was out of view */
@@ -1026,6 +1158,15 @@ export class SidebarPart implements Sidebar {
     el.setAttribute('aria-level', String(r.depth + 1))
     if (r.k === 'overview') return this.renderOverviewRow(el, cur)
     if (r.k === 'hit') return this.renderHitRow(el, r, cur, i === this.hitAt)
+    if (r.k === 'more') {
+      el.className = `av-o-hit av-o-more${cur ? ' av-sb-cur' : ''}`
+      el.removeAttribute('aria-expanded')
+      el.removeAttribute('aria-selected')
+      el.style.paddingLeft = `${12 + r.depth * 12}px`
+      el.title = 'Not listed: open the entry'
+      el.innerHTML = `<span class="av-sb-hf"></span><span class="av-sb-hs">${r.n.toLocaleString('en-US')} more</span>`
+      return
+    }
     if (r.k === 'folder' && r.n.f.file) return this.renderFileRow(el, r, cur)
     if (r.k === 'folder') {
       const f = r.n.f

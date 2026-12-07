@@ -556,6 +556,15 @@
 .av-sb-hside-before { color: var(--av-remove-fg); }
 .av-sb-hside-after { color: var(--av-add-fg); }
 .av-o-hit.av-sb-hcur { background: var(--av-nav-selected); color: var(--av-text); }
+.av-o-more .av-sb-hs { color: var(--av-text-faint); font-style: italic; }
+/* the search's tabs: All, Title, Schema, Annotation with their counts */
+.av-sb-tabs { display: flex; gap: 1px; padding: 6px 0 0; overflow-x: auto; scrollbar-width: none; }
+.av-sb-tabs[hidden] { display: none; }
+.av-sb-tab { flex-shrink: 0; display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 5px; border: 0; border-radius: 5px; background: none; color: var(--av-text-muted); font: inherit; font-size: 11px; cursor: pointer; }
+.av-sb-tab:hover { background: var(--av-bg-sunken); color: var(--av-text); }
+.av-sb-tab[aria-selected='true'] { background: var(--av-nav-selected); color: var(--av-text); font-weight: 600; }
+.av-sb-tab:focus-visible { outline: 2px solid var(--av-accent); outline-offset: -2px; }
+.av-sb-tn { color: var(--av-text-faint); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 /* a file's overview: its name, status and own version under the title; the document-level facts */
 .av-ov-file { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 13px; }

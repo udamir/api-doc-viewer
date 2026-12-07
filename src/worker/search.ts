@@ -122,18 +122,20 @@ async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocI
     if (ptr !== root && owned.has(ptr)) return
     if (named) add(k, ptr, 'name', key)
     if (typeof v === 'string') {
-      if (key.startsWith('x-')) return add(k, ptr, 'other', v)
-      const field: SearchField = DESCRIPTION.has(key)
-        ? 'description'
-        : NAME.has(key)
-          ? 'name'
-          : TYPE.has(key)
-            ? 'type'
-            : VALUE.has(key)
-              ? 'value'
-              : key === '$ref'
-                ? 'type'
-                : 'other'
+      if (key.startsWith('x-') || ptr.includes('/x-')) return add(k, ptr, 'extension', v)
+      // a deprecation's reason (GraphQL, Protobuf) explains, as a description does
+      const field: SearchField =
+        DESCRIPTION.has(key) || (key === 'reason' && lastKey(parent(ptr)) === 'deprecation')
+          ? 'description'
+          : NAME.has(key)
+            ? 'name'
+            : TYPE.has(key)
+              ? 'type'
+              : VALUE.has(key)
+                ? 'value'
+                : key === '$ref'
+                  ? 'type'
+                  : 'other'
       if (key === '$ref') {
         add(k, parent(ptr), 'type', unescape(v.slice(v.lastIndexOf('/') + 1)))
         // a target no entry owns (a channel of an AsyncAPI operation, an OpenAPI component response or parameter):
@@ -261,6 +263,10 @@ export interface SearchResult {
   total: number
   entries: number
   truncated: boolean
+  /** the matches per kind of text (exact, as `total`) */
+  byField: Partial<Record<SearchField, number>>
+  /** the entries whose hits were cut (`perEntry`, `limit`): the hits left out, per kind of text */
+  more: [entry: string, left: Partial<Record<SearchField, number>>][]
   ms: { index: number; query: number }
   cancelled?: boolean
 }
@@ -276,7 +282,7 @@ export async function searchSession(s: HandlerSession, q: SearchQuery, o: Search
   const m = compileQuery(q)
   const limit = o.limit ?? 2000
   const perEntry = o.perEntry ?? 50
-  const empty: SearchResult = { hits: [], total: 0, entries: 0, truncated: false, ms: { index: 0, query: 0 } }
+  const empty: SearchResult = { hits: [], total: 0, entries: 0, truncated: false, byField: {}, more: [], ms: { index: 0, query: 0 } }
   if (m.empty) return empty
   const sides = o.docs.filter((d) => s.docs[d] !== undefined && s.outlines[d])
   const ixs = await Promise.all(sides.map((d) => indexOf(s, d)))
@@ -317,11 +323,19 @@ export async function searchSession(s: HandlerSession, q: SearchQuery, o: Search
   const marks = diff ? s.diff?.marks : undefined
   let total = 0
   const entries = new Set<string>()
+  const byField: Partial<Record<SearchField, number>> = {}
+  const left = new Map<string, Partial<Record<SearchField, number>>>()
   const push = (j: Joined, side: 'before' | 'after' | 'both' | undefined, t: { text: string; count: number }) => {
     total += t.count
+    byField[j.field] = (byField[j.field] ?? 0) + t.count
     entries.add(j.e.id)
     const k = perEntryCount.get(j.e.id) ?? 0
-    if (k >= perEntry || hits.length >= limit) return
+    if (k >= perEntry || hits.length >= limit) {
+      const l = left.get(j.e.id) ?? {}
+      l[j.field] = (l[j.field] ?? 0) + 1
+      left.set(j.e.id, l)
+      return
+    }
     perEntryCount.set(j.e.id, k + 1)
     const r = m.ranges(t.text, 16)
     const sn = snippetOf(t.text, r)
@@ -361,6 +375,8 @@ export async function searchSession(s: HandlerSession, q: SearchQuery, o: Search
     hits,
     total,
     entries: entries.size,
+    byField,
+    more: [...left],
     truncated:
       hits.length <
       [...byKey.values()].reduce(

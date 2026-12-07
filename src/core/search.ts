@@ -3,10 +3,31 @@
  * worker over the documents' texts and on the page over the lines drawn (their highlights). Pure.
  */
 
-/** the kind of text a match is in: a name (a field, a parameter, a path, an operation id), a type, a description, a value (enum, default, const), an example, anything else */
-export type SearchField = 'name' | 'type' | 'description' | 'value' | 'example' | 'other'
+/**
+ * the kind of text a match is in: a name (a field, a parameter, a path, an operation id), a type, a description (and a
+ * summary, a title, a deprecation's reason), a value (enum, default, const), an example, an extension's text (`x-…`),
+ * anything else
+ */
+export type SearchField = 'name' | 'type' | 'description' | 'value' | 'example' | 'extension' | 'other'
 
-export const SEARCH_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example', 'other']
+export const SEARCH_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example', 'extension', 'other']
+
+/**
+ * The tabs of a search's results: 'title' the entries whose name, method, path, id or badge matched (the sidebar's
+ * own search, on the page); 'schema' the structure (names and types of fields, parameters, headers, properties,
+ * message fields, rpc types; enum values, consts, defaults); 'annotation' what explains it (descriptions, summaries,
+ * examples, deprecation notes, extensions); 'all' everything.
+ */
+export type SearchTab = 'all' | 'title' | 'schema' | 'annotation'
+
+export const SEARCH_TABS: readonly SearchTab[] = ['all', 'title', 'schema', 'annotation']
+
+/** the tab a content match is listed under (never 'title': that is the entries' own names) */
+export const tabOfField = (f: SearchField): 'schema' | 'annotation' =>
+  f === 'name' || f === 'type' || f === 'value' ? 'schema' : 'annotation'
+
+/** whether a tab lists the content matches of a kind of text */
+export const tabHas = (tab: SearchTab, f: SearchField): boolean => tab === 'all' || (tab !== 'title' && tabOfField(f) === tab)
 
 export interface SearchQuery {
   text: string
@@ -33,8 +54,8 @@ export interface Matcher {
   readonly fields: ReadonlySet<SearchField>
 }
 
-/** the default kinds of text searched: everything but 'other' (notes, extensions) */
-export const DEFAULT_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example']
+/** the default kinds of text searched: everything but 'other' (texts of no known kind: a style, a pattern, a URL) */
+export const DEFAULT_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example', 'extension']
 
 const MARKS = /[̀-ͯ]/g
 const hasMarks = (s: string) => s.normalize('NFD') !== s

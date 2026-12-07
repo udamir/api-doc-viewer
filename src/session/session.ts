@@ -15,7 +15,7 @@ import { WorkerClient } from '../worker/client'
 import type { EntryFacts } from '../worker/facts'
 import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution, WorkerFile } from '../worker/protocol'
 import type { DocHit } from '../worker/search'
-import type { SearchQuery } from '../core/search'
+import type { SearchField, SearchQuery } from '../core/search'
 import {
   buildWorkspace,
   combineSummaries,
@@ -51,6 +51,10 @@ export interface DocSearchResult {
   total: number
   entries: number
   truncated: boolean
+  /** the matches per kind of text (exact, as `total`): what a tab of the results counts (`tabOfField`) */
+  byField: Partial<Record<SearchField, number>>
+  /** the entries whose hits were cut (`perEntry`, `limit`): how many hits were left out, per kind of text */
+  more: [entry: string, left: Partial<Record<SearchField, number>>][]
   /** ms: building the index (the first search of a document), running the query */
   ms: { index: number; query: number }
 }
@@ -529,19 +533,34 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
         if (!info) throw new SessionError('empty', 'nothing loaded')
         const res = await Promise.all(calls.map((c) => c.done))
         if (stopped) throw new SessionError('cancelled', 'the search was cancelled')
-        const out: DocSearchResult = { hits: [], total: 0, entries: 0, truncated: false, ms: { index: 0, query: 0 } }
+        const out: DocSearchResult = {
+          hits: [],
+          total: 0,
+          entries: 0,
+          truncated: false,
+          byField: {},
+          more: [],
+          ms: { index: 0, query: 0 },
+        }
         const limit = o.limit ?? 2000
         res.forEach((r, i) => {
           if (r.type === 'error') throw new SessionError(r.kind, r.message)
           if (r.cancelled) throw new SessionError('cancelled', 'the search was cancelled')
           const file = files[i]
+          const more = new Map(r.more)
           for (const h of r.hits) {
             if (out.hits.length >= limit) {
               out.truncated = true
-              break
+              // the hits left out of an entry
+              const m = more.get(h.entry) ?? {}
+              m[h.field] = (m[h.field] ?? 0) + 1
+              more.set(h.entry, m)
+              continue
             }
             out.hits.push(file !== undefined ? { ...h, entry: keyed(file, h.entry), file } : h)
           }
+          for (const [k, n] of Object.entries(r.byField) as [SearchField, number][]) out.byField[k] = (out.byField[k] ?? 0) + n
+          for (const [e, m] of more) out.more.push([file !== undefined ? keyed(file, e) : e, m])
           out.total += r.total
           out.entries += r.entries
           out.truncated ||= r.truncated

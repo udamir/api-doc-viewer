@@ -563,8 +563,17 @@ export const filterNarrows = (f: SidebarFilter): boolean => f.changedOnly || f.s
 /**
  * The tree under the search (every word must be in the entry's text or in the name of one of its folders, so
  * `lps symbol` finds everything under LPs › Symbols) and, in a comparison, the change filters. Empty folders go.
+ * `found`: entries whose content matched the search, kept whatever their names; `only` 'found': only those (a tab of
+ * content matches), 'title': only the entries whose names matched. A document-level entry (not a row) is kept by its
+ * content's matches only while searching.
  */
-export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilter | undefined, found?: ReadonlySet<string>): Filtered {
+export function filterTree(
+  tree: SidebarTree,
+  query: string,
+  filter: SidebarFilter | undefined,
+  found?: ReadonlySet<string>,
+  only?: 'found' | 'title',
+): Filtered {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const diff = !!filter
   const stat = new Set<string>(filter?.statuses ?? [])
@@ -579,10 +588,13 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       if (sevIdx.length && !sevIdx.some((i) => (l.summary ? distinctOf(l.summary)[i]! : 0) > 0)) return false
     }
     // an entry whose content matched the search (the sidebar's content search) stays whatever its name
-    if (found?.has(l.id)) return true
+    if (only !== 'title' && found?.has(l.id)) return true
+    if (only === 'found') return false
     for (const w of words) if (!l.hay.includes(w) && !ctx.includes(w)) return false
     return true
   }
+  // the document level: by its content while searching (its name is the file's, or the overview's)
+  const keepDoc = (l: Leaf, ctx: string) => (words.length ? only !== 'title' && !!found?.has(l.id) && keep(l, ctx) : keep(l, ctx))
   const walk = (fs: Folder[], ctx: string): FNode[] => {
     const out: FNode[] = []
     for (const f of fs) {
@@ -590,7 +602,7 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       const folders = walk(f.folders, c)
       const leaves = f.leaves.filter((l) => keep(l, c))
       // a file's document level: kept as its entries are (its file stays for them)
-      const docs = f.file ? f.file.docs.filter((l) => keep(l, c)) : undefined
+      const docs = f.file ? f.file.docs.filter((l) => keepDoc(l, c)) : undefined
       let total = leaves.length
       for (const n of folders) total += n.total
       // a file that failed stays (its error is news), unless a search leaves it out
@@ -614,7 +626,7 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
     }
     return out
   }
-  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')), docs: tree.docs.filter((l) => keep(l, '')) }
+  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')), docs: tree.docs.filter((l) => keepDoc(l, '')) }
 }
 
 // ------------------------------------------------------------------------------------------------ rows
@@ -623,6 +635,8 @@ export type Row =
   | { k: 'folder'; n: FNode; depth: number; open: boolean; key: string }
   /** a match of the content search, under its entry */
   | { k: 'hit'; h: DocHit; depth: number; key: string; parent: string }
+  /** the matches of an entry not listed (the search's limit per entry): how many */
+  | { k: 'more'; n: number; depth: number; key: string; parent: string }
   | { k: 'leaf'; l: Leaf; depth: number; key: string; parent?: string }
   /** the overview: the sidebar's first row (the document's own entry, its head and table) */
   | { k: 'overview'; depth: 0; key: string }

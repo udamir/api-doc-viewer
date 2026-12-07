@@ -1,6 +1,6 @@
 // The search's matcher (src/core/search.ts): case, accents, whole words, ranges, snippets, markdown as read.
 import { describe, expect, it } from 'vite-plus/test'
-import { compileQuery, markdownText, snippetOf } from '../../../src/core/search'
+import { compileQuery, markdownText, SEARCH_FIELDS, snippetOf, tabHas, tabOfField } from '../../../src/core/search'
 
 describe('matcher', () => {
   it('case-insensitive by default, one literal over spaces', () => {
@@ -22,7 +22,7 @@ describe('matcher', () => {
   })
   it('an empty query matches nothing; the default kinds leave out other', () => {
     expect(compileQuery({ text: '  ' }).empty).toBe(true)
-    expect([...compileQuery({ text: 'x' }).fields]).toEqual(['name', 'type', 'description', 'value', 'example'])
+    expect([...compileQuery({ text: 'x' }).fields]).toEqual(['name', 'type', 'description', 'value', 'example', 'extension'])
     expect([...compileQuery({ text: 'x', in: ['name'] }).fields]).toEqual(['name'])
   })
   it('ranges on a folded text map back to the original', () => {
@@ -42,5 +42,25 @@ describe('texts', () => {
     expect(s.snippet.startsWith('…')).toBe(true)
     expect(s.snippet.slice(s.ranges[0]![0], s.ranges[0]![1])).toBe('petId')
     expect(snippetOf('short petId', [[6, 11]])).toEqual({ snippet: 'short petId', ranges: [[6, 11]] })
+  })
+})
+
+describe('tabs', () => {
+  it('a kind of text is under Schema or Annotation; All lists every kind, Title none', () => {
+    expect(SEARCH_FIELDS.map((f) => [f, tabOfField(f)])).toEqual([
+      ['name', 'schema'],
+      ['type', 'schema'],
+      ['description', 'annotation'],
+      ['value', 'schema'],
+      ['example', 'annotation'],
+      ['extension', 'annotation'],
+      ['other', 'annotation'],
+    ])
+    for (const f of SEARCH_FIELDS) {
+      expect(tabHas('all', f)).toBe(true)
+      expect(tabHas('title', f)).toBe(false)
+      expect(tabHas('schema', f)).toBe(tabOfField(f) === 'schema')
+      expect(tabHas('annotation', f)).toBe(tabOfField(f) === 'annotation')
+    }
   })
 })
