@@ -90,7 +90,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=3 aria-rowindex=18 data-i=17 data-key="e:F:billing/schemas:billing:schema Invoice" style=--d:2><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Invoice: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Invoice" href=# data-entry="billing:schema Invoice">Invoice</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
         <div.av-ovt-group.av-ovt-row role=row title=Orders aria-level=1 aria-rowindex=19 data-i=18 data-key=g:F:orders style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></><path></></><b>orders.yaml</><.av-ovt-n>2</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=20 data-i=19 data-key=g:F:orders/g:tag:default style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>default</><.av-ovt-n>2</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 92-113 af1e41225b51c062
+#hash lines 92-113 411e61ce62d35756
 
 ### shells-multi-file--comparison-dark
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -184,7 +184,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=3 aria-rowindex=18 data-i=17 data-key="e:F:billing/schemas:billing:schema Invoice" style=--d:2><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Invoice: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Invoice" href=# data-entry="billing:schema Invoice">Invoice</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
         <div.av-ovt-group.av-ovt-row role=row title=Orders aria-level=1 aria-rowindex=19 data-i=18 data-key=g:F:orders style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></><path></></><b>orders.yaml</><.av-ovt-n>2</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=20 data-i=19 data-key=g:F:orders/g:tag:default style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>default</><.av-ovt-n>2</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 92-113 49eab0a8e5f0dd9a
+#hash lines 92-113 b87234e667819826
 
 ### shells-multi-file--cross-file-reference
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -410,7 +410,7 @@
     <div.av-lines-in></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
-  <aside.av-expane aria-label=Examples>
+  <aside.av-expane hidden aria-label=Examples>
    <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
