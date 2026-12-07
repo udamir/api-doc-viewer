@@ -66,7 +66,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get an owner" href=# data-entry="GET /owners/{ownerId}">Get an owner</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}">/owners/<.av-ovt-param>{ownerId}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=11 data-i=10 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List an owner's pets" href=# data-entry="GET /owners/{ownerId}/pets">List an owner's pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}/pets">/owners/<.av-ovt-param>{ownerId}</>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=12 data-i=11 data-key=g:schemas style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Schemas</><.av-ovt-n>6</></></>
-#hash lines 68-90 dc421ec04bb4f2b9
+#hash lines 68-90 4fc4382342879a8d
 ## step 1: wider
 <div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:436px>
  <div.av-body>
@@ -135,7 +135,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get an owner" href=# data-entry="GET /owners/{ownerId}">Get an owner</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}">/owners/<.av-ovt-param>{ownerId}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=11 data-i=10 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List an owner's pets" href=# data-entry="GET /owners/{ownerId}/pets">List an owner's pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}/pets">/owners/<.av-ovt-param>{ownerId}</>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=12 data-i=11 data-key=g:schemas style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Schemas</><.av-ovt-n>6</></></>
-#hash lines 159-182 bc995ef43fe8c88f
+#hash lines 159-182 ad3d2cb7e5e2f0b1
 ## step 2: narrowest
 <div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:180px>
  <div.av-body>
@@ -204,7 +204,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=10 data-i=9 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Get an owner" href=# data-entry="GET /owners/{ownerId}">Get an owner</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}">/owners/<.av-ovt-param>{ownerId}</></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=11 data-i=10 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List an owner's pets" href=# data-entry="GET /owners/{ownerId}/pets">List an owner's pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title="/owners/{ownerId}/pets">/owners/<.av-ovt-param>{ownerId}</>/pets</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=12 data-i=11 data-key=g:schemas style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>Schemas</><.av-ovt-n>6</></></>
-#hash lines 251-274 bc995ef43fe8c88f
+#hash lines 251-274 ad3d2cb7e5e2f0b1
 
 ### shells-layouts--single-with-examples-column
 <div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
