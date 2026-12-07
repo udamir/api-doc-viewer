@@ -149,6 +149,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>options.proto</><.lb-tk-t>proto2</><.lb-tk-c>library.options</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>google/protobuf/descriptor.proto</></></></>
    <div.av-root.sb-stack-host data-theme=light>
     <div.av-stk.av-stk-auto>
      <div.lb-sc.lb-sc-auto>
@@ -203,6 +204,11 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>library.proto</><.lb-tk-t>proto2</><.lb-tk-c>library.v1</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>base.proto</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>options.proto</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>tracing.proto</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option java_package</><.lb-vals><.lb-tk-c>com.example.library.v1</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option optimize_for</><.lb-vals><.lb-tk-c>CODE_SIZE</></></></>
    <div.av-root.sb-stack-host data-theme=light>
     <div.av-stk.av-stk-auto>
      <div.lb-sc.lb-sc-auto>

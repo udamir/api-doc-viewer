@@ -169,6 +169,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>common.proto</><.lb-tk-t>proto3</><.lb-tk-c>shop.common.v1</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>google/protobuf/descriptor.proto</></></></>
    <div.av-root.sb-stack-host data-theme=light>
     <div.av-stk.av-stk-auto>
      <div.lb-sc.lb-sc-auto>
@@ -232,6 +233,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>forward.proto</><.lb-tk-t>proto3</><.lb-tk-c>shop.common.v1</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>common.proto</></></></>
 
 ### e2e-protobuf-proto3-kitchen-sink-documentation--entry-08
 <div.sb-case>
@@ -246,6 +248,11 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>shop.proto</><.lb-tk-t>proto3</><.lb-tk-c>shop.v1</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>import</><.lb-vals><.lb-tk-c>forward.proto</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option java_package</><.lb-vals><.lb-tk-c>com.example.shop.v1</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option java_multiple_files</><.lb-vals><.lb-tk-c>true</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option go_package</><.lb-vals><.lb-tk-c>example.com/shop/v1;shopv1</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>option (api_owner)</><.lb-vals><.lb-tk-c>team-shop</></></></>
    <div.av-root.sb-stack-host data-theme=light>
     <div.av-stk.av-stk-auto>
      <div.lb-sc.lb-sc-auto>

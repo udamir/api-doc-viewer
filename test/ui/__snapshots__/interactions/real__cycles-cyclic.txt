@@ -66,7 +66,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=58>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=59>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
@@ -74,7 +74,7 @@
           <h1>Cyclic model (30 mutually recursive types)</>
           <div.av-ov-stats>
            <div.av-ov-stat><b>24</><>Endpoints</></>
-#hash lines 76-125 762c80015d50c4cd
+#hash lines 76-125 fdce81f9e15fb60f
 #hash lines 126-126 98828f3df24cc6fc
 ## step 1: open an entry
 <div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
@@ -144,13 +144,13 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=58>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=59>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
           <h1>Cyclic model (30 mutually recursive types)</>
-#hash lines 201-250 def6a97ec2448711
+#hash lines 201-250 acd5e0f525879c4d
 #hash lines 251-300 ba9b1bf71e279fd1
 #hash lines 301-350 35be608818426a05
 #hash lines 351-400 33ab316915d5aa80
@@ -267,14 +267,14 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=58>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=59>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
           <h1>Cyclic model (30 mutually recursive types)</>
           <div.av-ov-stats>
-#hash lines 904-953 e25d7fd1bf73e170
+#hash lines 904-953 b43a262d98408be0
 #hash lines 954-1003 563901c3785e22d2
 #hash lines 1004-1053 01d8c094187e4b8a
 #hash lines 1054-1103 e40b19b8b653bfd0
