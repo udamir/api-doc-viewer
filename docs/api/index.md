@@ -29,7 +29,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
 | `hideSchemas` | `boolean` | `false` | list only what a client calls (operations, rpcs, root fields) plus the document and files |
 | `keys` | `boolean` | `true` | the viewer's [keys](#keys); `false` leaves every key to the page |
-| `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems, or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
+| `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems (hidden while the content fits), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
 
 ## Viewer
 

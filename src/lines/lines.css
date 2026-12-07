@@ -496,7 +496,7 @@
 .lb-mm-c{position:absolute;top:0;right:0;width:100%;height:100%;display:block;pointer-events:none}
 .lb-mm-th{position:absolute;top:0;left:0;right:0}
 .lb-mm:focus-visible{box-shadow:inset 0 0 0 2px var(--accent,#2f6fe0)}
-.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
+.lb-mm-standard.lb-mm-none{display:none}
 .lb-mm-standard{width:10px;background:transparent}
 .lb-mm-standard:hover,.lb-mm-standard.lb-mm-drag{background:var(--sb-track,rgb(127 127 127 / .1))}
 .lb-mm-standard .lb-mm-th{left:3px;right:3px;min-height:18px;border-radius:4px;background:var(--sb-thumb,rgb(127 127 127 / .42));transition:opacity .15s,left .12s,right .12s,background-color .12s}
@@ -526,7 +526,6 @@
 /* a sidebar's scrollbar (navigation, examples): shown only while the pointer is over the sidebar, or the bar is dragged or focused by keyboard */
 .lb-sc-hover>.lb-mm-standard .lb-mm-th{opacity:0;transition:opacity .15s,left .12s,right .12s,background-color .12s}
 .lb-sc-hover:hover>.lb-mm-standard .lb-mm-th,.lb-sc-hover>.lb-mm-standard.lb-mm-drag .lb-mm-th,.lb-sc-hover>.lb-mm-standard:focus-visible .lb-mm-th{opacity:1}
-.lb-sc>.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
 @media (prefers-reduced-motion:reduce){.lb-mm-standard .lb-mm-th,.lb-mm-preview .lb-mm-th{transition:none}}
 @media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}.lb-mm-zc{background:Canvas;border-color:CanvasText;color:CanvasText}.lb-mm-zb{color:ButtonText;background:ButtonFace}.lb-mm-zb.lb-mm-zon{color:HighlightText;background:Highlight}}
 /* a view that fills its host ('fill') or is as tall as its lines up to a maximum ('auto'): the lines' scroller, and

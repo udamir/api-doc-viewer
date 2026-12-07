@@ -419,8 +419,8 @@ export class Minimap {
    * preview's strip moves with a transform too.
    */
   position(y: number, view: number, total: number): void {
-    const h = this.trackH || this.el.clientHeight
-    this.trackH = h
+    const scrollable = total > view + 0.5
+    this.show(scrollable)
     this.view = view
     if (y !== this.lastY) {
       this.lastY = y
@@ -432,9 +432,13 @@ export class Minimap {
       this.total = total
       this.paintSoon(!big)
     }
-    const scrollable = total > view + 0.5
-    this.el.classList.toggle('lb-mm-none', !scrollable)
     const max = Math.max(0, total - view)
+    this.el.setAttribute('aria-valuemax', String(Math.round(max)))
+    this.el.setAttribute('aria-valuenow', String(Math.round(y)))
+    // a hidden standard bar: no thumb to place (placed when it shows again)
+    if (this.hidden) return
+    const h = this.trackH || this.el.clientHeight
+    this.trackH = h
     let th: number
     let top: number
     if (this.preview) {
@@ -452,8 +456,33 @@ export class Minimap {
     }
     this.thumb.style.height = th + 'px'
     this.thumb.style.transform = `translateY(${top}px)`
-    this.el.setAttribute('aria-valuemax', String(Math.round(max)))
-    this.el.setAttribute('aria-valuenow', String(Math.round(y)))
+  }
+
+  /** the standard bar is hidden (content that fits its view: no thumb, no track, no room taken) */
+  get hidden(): boolean {
+    return this.off
+  }
+  private off = false
+
+  /**
+   * Show the bar or hide it: the standard bar only while the content is taller than the view (the preview always
+   * shows, its miniature is the entry's outline). Hidden, it takes no room (`display: none`), so it is out of the tab
+   * order and the accessibility tree; a focus it held goes to the viewport. Showing it narrows the content and hiding
+   * it widens it: lines that rewrap are taller when narrower, so the decision cannot flip back (see `Scroller.step`).
+   */
+  show(scrollable: boolean): void {
+    this.el.classList.toggle('lb-mm-none', !scrollable)
+    const off = !scrollable && this.mode === 'standard'
+    if (off === this.off) return
+    this.off = off
+    if (off) {
+      // its size is read again when it shows (the pane may have been resized meanwhile)
+      this.trackH = this.trackW = 0
+      if (this.el.ownerDocument.activeElement === this.el) {
+        if (this.sc.viewport.tabIndex >= 0) this.sc.viewport.focus({ preventScroll: true })
+        else this.el.blur()
+      }
+    } else this.paintSoon()
   }
 
   /**

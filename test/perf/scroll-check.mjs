@@ -5,6 +5,8 @@
 // was before any scroll once the pane is back at the top.
 //
 // Also: every scrollbar of the page spans its pane's viewport (track height == viewport height), before and after.
+// A thin ('standard') bar shows exactly while its content overflows the view, and takes no room while hidden (every
+// frame); a short entry's bar is hidden, shown when the entry is expanded past the view, hidden when it is collapsed.
 // Stacked with examples per entry (examples=sidebar; documentation and comparisons, whose columns show the examples
 // made from the schema too): in every frame each examples column in view is inside its entry's
 // lines (8 px in) and at the top of the viewport (8 px down) while its entry spans it, within 1 px of where the lines
@@ -39,7 +41,7 @@ const TOL = Number(arg.tolerance ?? 40)
 /** installed in every page: a frame monitor that samples the pane's viewport after every frame */
 function monitor() {
   const LINE = '[data-k], .ph, .lb-cols, .av-stk-h, .av-stk-g, .av-stk-title, .lb-legend, .av-stk-wait, .lb-ph, .av-stk-sp'
-  const m = (window.__cov = { on: false, frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', sel: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '' })
+  const m = (window.__cov = { on: false, frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', sel: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' })
   /**
    * The examples columns of the open entries in view: inside their entry's lines and at the top of the view while the
    * entry spans it (STICK px), in the frame that placed the lines. The lines' top and bottom are the lines view's root
@@ -161,6 +163,16 @@ function monitor() {
     const vp = viewport()
     if (!vp) return
     const r = vp.getBoundingClientRect()
+    // a standard bar shows exactly while the content overflows the view, and takes no room while hidden
+    const sc = vp.__scroller
+    const bar = sc?.minimap
+    if (bar?.mode === 'standard' && bar.hidden !== undefined) {
+      const over = sc.max > 0.5
+      if (over === bar.hidden || (bar.hidden && bar.el.getClientRects().length)) {
+        m.fitBad++
+        if (!m.fitAt) m.fitAt = `${m.phase}: max ${Math.round(sc.max)}, bar ${bar.hidden ? 'hidden' : 'shown'}`
+      }
+    }
     // how far the pane got (the check is only worth something if it scrolled)
     m.maxY = Math.max(m.maxY, vp.__scroller ? vp.__scroller.y : vp.scrollTop)
     const top = Math.max(0, r.top)
@@ -261,6 +273,11 @@ const SCEN = [
   { name: 'pet store single POST /pets', ex: 'openapi', entry: 'Create a pet', pane: 'single' },
 ].filter((s) => !arg.only || s.name.includes(arg.only))
 
+/** a short entry's thin bar: hidden while it fits, shown when expanded past the view, hidden when collapsed */
+const FIT = [{ name: 'pet store short entry: standard bar hidden, then shown when expanded', ex: 'openapi', entry: 'Create a pet' }].filter(
+  (s) => !arg.only || s.name.includes(arg.only),
+)
+
 const DOCS = [
   { name: 'docs: huge-op-20k live viewer', page: 'examples/large', nth: 1, entry: 'PUT ', pane: 'single' },
   { name: 'docs: cyclic live viewer', page: 'examples/large', nth: 2, entry: '/entitys/{id}', entryNth: 1, pane: 'single' },
@@ -274,6 +291,8 @@ const settle = (page, ms = 250) => page.waitForTimeout(ms)
 const bars = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('.lb-mm')]
+      // a hidden bar (a standard one whose content fits) has no track
+      .filter((m) => m.getClientRects().length)
       .map((m) => {
         const vp = m.parentElement.querySelector(':scope > .lb-vp')
         const a = m.getBoundingClientRect()
@@ -333,7 +352,7 @@ async function exercise(page, sel, out, columns = false, block = false) {
   await settle(page)
   const short = await bars(page)
   const before = await firstTop()
-  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'at the start', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '' }), [TOL, sel])
+  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'at the start', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' }), [TOL, sel])
   await page.mouse.move(box.x, box.y)
   await phase('wheel down fast')
   for (let i = 0; i < 60; i++) await page.mouse.wheel(0, 2400)
@@ -366,7 +385,7 @@ async function exercise(page, sel, out, columns = false, block = false) {
   await phase('scrollbar drag')
   const th = await page.evaluate((sel) => {
     const t = document.querySelector(sel)?.querySelector('.lb-mm-th')
-    if (!t) return undefined
+    if (!t?.getClientRects().length) return undefined
     const r = t.getBoundingClientRect()
     const mm = t.parentElement.getBoundingClientRect()
     return { x: r.left + r.width / 2, y: r.top + Math.min(4, r.height / 2), bottom: mm.bottom }
@@ -445,9 +464,11 @@ async function exercise(page, sel, out, columns = false, block = false) {
     return { zoom: m.zoom, scale: +g.scale.toPrecision(4), rows: g.rows, track: Math.round(track), content: Math.round(g.content), fills: m.zoom !== 'auto' || (Math.abs(g.scale - want) <= want * 0.025 && g.scroll === 0) }
   }, sel)
   if (out.zoom && !out.zoom.fills) out.zoomBad = true
+  out.barFitBad = res.fitBad
+  if (res.fitBad) out.barFitAt = res.fitAt
   out.previewBlankFrames = res.mmBlank
   if (res.mmBlank) out.previewWorst = `${res.mmWorst}px in ${res.mmAt}`
-  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!(columns || block) || res.col > 0) && !out.zoomBad
+  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!(columns || block) || res.col > 0) && !out.zoomBad && !res.fitBad
 }
 
 /**
@@ -557,6 +578,60 @@ async function demoScenario(browser, base, s) {
   return out
 }
 
+/**
+ * The thin bar of a short entry: hidden while the entry fits (no thumb, no track, no room: the viewport spans the pane),
+ * shown in the frame it is expanded past the view, hidden again when it is collapsed; every frame between drawn (no
+ * blank band) with the bar matching the overflow. The preview stays shown for the same short entry.
+ */
+async function fitScenario(browser, base, s) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.addInitScript(monitor)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`${base}?scroll=standard#example=${s.ex}`)
+  await page.waitForFunction(() => /loaded in/.test(document.querySelector('#status')?.textContent ?? ''), null, { timeout: 300000 })
+  const out = { scenario: s.name }
+  const sel = '.av-lines'
+  const id = await page.evaluate((text) => [...document.querySelectorAll('[data-entry]')].find((e) => e.textContent.includes(text))?.dataset.entry, s.entry)
+  await page.evaluate((entry) => window.viewer.navigate({ entry }), id)
+  await page.waitForFunction(() => document.querySelector('.av-lines [role="tree"] > [data-k]'), null, { timeout: 300000 })
+  await page.evaluate(() => window.viewer.collapseAll())
+  await settle(page, 500)
+  const state = () =>
+    page.evaluate((sel) => {
+      const vp = document.querySelector(sel).querySelector('.lb-vp')
+      const sc = vp.__scroller
+      const mm = sc.minimap
+      const shown = mm.el.getClientRects().length > 0
+      return { mode: mm.mode, max: Math.round(sc.max), shown, barWidth: shown ? Math.round(mm.el.getBoundingClientRect().width) : 0, fullWidth: Math.abs(vp.getBoundingClientRect().width - sc.root.getBoundingClientRect().width) < 1 }
+    }, sel)
+  const fits = await state()
+  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'expand all', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' }), [TOL, sel])
+  await page.evaluate(() => window.viewer.expandAll())
+  await settle(page, 600)
+  const grown = await state()
+  await page.evaluate(() => (window.__cov.phase = 'collapse all'))
+  await page.evaluate(() => window.viewer.collapseAll())
+  await settle(page, 600)
+  const shrunk = await state()
+  const res = await page.evaluate(() => ({ ...window.__cov }))
+  await page.evaluate(() => (window.__cov.on = false))
+  // the preview for the same short entry: shown (its miniature is the entry's outline)
+  await page.evaluate(() => window.viewer.setScroll('preview'))
+  await settle(page, 400)
+  const preview = await state()
+  Object.assign(out, { fits, grown, shrunk, preview, frames: res.frames, blankFrames: res.blank, worstBlankPx: res.worst, barFitBad: res.fitBad, pageErrors: errors.length })
+  if (res.fitBad) out.barFitAt = res.fitAt
+  out.ok =
+    fits.mode === 'standard' && fits.max === 0 && !fits.shown && fits.fullWidth &&
+    grown.max > 0 && grown.shown && !grown.fullWidth &&
+    shrunk.max === 0 && !shrunk.shown && shrunk.fullWidth &&
+    preview.mode === 'preview' && preview.shown && preview.barWidth > 0 &&
+    res.frames > 0 && res.blank === 0 && res.fitBad === 0 && !errors.length
+  await page.close()
+  return out
+}
+
 async function waitDrawn(page, sel) {
   await page.waitForFunction((sel) => document.querySelector(sel)?.querySelector('[role="tree"] > [data-k]'), sel, { timeout: 300000 })
   // the lines streamed in (or the time-sliced build done): the line count stops changing
@@ -627,6 +702,11 @@ try {
   const base = process.env.BASE ?? `${await built()}demo`
   for (const s of SCEN) {
     const r = await demoScenario(browser, base, s).catch((e) => ({ scenario: s.name, ok: false, error: String(e.message).split('\n')[0] }))
+    results.push(r)
+    console.log(JSON.stringify(r))
+  }
+  for (const s of FIT) {
+    const r = await fitScenario(browser, base, s).catch((e) => ({ scenario: s.name, ok: false, error: String(e.message).split('\n')[0] }))
     results.push(r)
     console.log(JSON.stringify(r))
   }
