@@ -556,3 +556,16 @@
 .av-sb-hside-before { color: var(--av-remove-fg); }
 .av-sb-hside-after { color: var(--av-add-fg); }
 .av-o-hit.av-sb-hcur { background: var(--av-nav-selected); color: var(--av-text); }
+
+/* a file's overview: its name, status and own version under the title; the document-level facts */
+.av-ov-file { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 13px; }
+.av-ov-fi { color: var(--av-text-faint); flex-shrink: 0; }
+.av-ov-ver { font: 12px var(--av-font-mono); color: var(--av-text-faint); }
+.av-ov-docs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 4px; }
+.av-ov-doch { font-size: 12px; font-weight: 600; color: var(--av-text-muted); margin-bottom: 4px; }
+.av-ov-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 12.5px; }
+.av-ov-kv dt { color: var(--av-text-faint); }
+.av-ov-kv dd { margin: 0; overflow-wrap: anywhere; }
+.av-ov-kv code { font: 12px var(--av-font-mono); }
+.av-ov-kv .av-ov-ins { color: var(--av-add-fg); }
+.av-ov-kv .av-ov-del { color: var(--av-remove-fg); text-decoration: line-through; }

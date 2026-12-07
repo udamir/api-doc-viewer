@@ -55,9 +55,12 @@ describe('overview', () => {
     expect(rows.slice(0, 2).map((r) => r.k)).toEqual(['head', 'cols'])
     // every row of the filtered tree, in its order
     const leaves = flatten(filtered, new Map(), true).filter((r) => r.k === 'leaf')
-    expect(rows.filter((r) => r.k === 'entry').map((r) => (r.k === 'entry' ? r.l.id : ''))).toEqual(
-      leaves.map((r) => (r.k === 'leaf' ? r.l.id : '')),
-    )
+    // the document level first (the document's own entry, changed), then every row of the filtered tree, in its order
+    expect(rows.filter((r) => r.k === 'entry').map((r) => (r.k === 'entry' ? r.l.id : ''))).toEqual([
+      'document',
+      ...leaves.map((r) => (r.k === 'leaf' ? r.l.id : '')),
+    ])
+    expect(rows.find((r) => r.k === 'entry')).toMatchObject({ doc: true, depth: 0 })
     expect(rows.filter((r) => r.k === 'group').length).toBeGreaterThan(0)
     // opened: its changes wait, then come (of the types listed)
     const first = rows.find((r) => r.k === 'entry' && r.expandable)!

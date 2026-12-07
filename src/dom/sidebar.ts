@@ -79,8 +79,9 @@ export interface SidebarFilterState extends SidebarFilter {
 export interface SidebarEvents {
   /**
    * an entry was picked (click, Enter, Space); `entry` undefined: the overview row (`ref` is then the
-   * document's own entry when the format has one: OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`).
-   * A workspace: `entry` an entry key, `file` its file (a file's row picks the file's own entry, its overview).
+   * document's own entry when the format has one: OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`,
+   * a Protobuf document's first file). A workspace: `entry` an entry key, `file` its file; a file's row picks the file's
+   * overview: `entry` undefined, `file` the file (`ref` its document entry, when its format has one).
    */
   select: { entry: string | undefined; ref: EntryRef | undefined; file?: string }
   /** the reader changed the search, the grouping or the change filters */
@@ -95,8 +96,11 @@ export interface Sidebar {
   readonly grouping: string
   /** the change filters in use (a copy) */
   readonly filter: SidebarFilter
-  /** mark an entry as selected and open its folders (undefined: the overview) */
-  select(entry: string | undefined): void
+  /**
+   * mark an entry as selected and open its folders (undefined: the overview; a workspace: `file` alone, that file's
+   * overview)
+   */
+  select(entry: string | undefined, file?: string): void
   setMode(mode: Mode): void
   setGrouping(grouping: string): void
   /** set some of the change filters (the others stay); no `filter` event */
@@ -154,6 +158,14 @@ const HTML = `<div class="av-sb-head">
 
 let uid = 0
 
+/** the change mark of the document level (its entries): the mark of the one changed most severely */
+function docsMarkHtml(docs: readonly Leaf[], severities: readonly DiffType[]): string {
+  const rank = (l: Leaf) =>
+    l.status === 'unchanged' ? 99 : l.status !== 'changed' ? -1 : DIFF_TYPES.indexOf(topOf(l, severities) ?? 'unclassified')
+  const l = [...docs].sort((a, b) => rank(a) - rank(b))[0]
+  return l ? markHtml(l, severities) : ''
+}
+
 /** the one change mark of an entry: a severity dot (changed), an outlined ADDED / REMOVED badge */
 function markHtml(l: Leaf, severities: readonly DiffType[]): string {
   if (l.status === 'added' || l.status === 'removed') return `<span class="av-sb-st av-sb-${l.status}">${STATUS_LABEL[l.status]}</span>`
@@ -179,10 +191,14 @@ export class SidebarPart implements Sidebar {
   private group: string
   private open = new Map<string, boolean>()
   private selected: string | undefined
+  /** a workspace: the file whose overview is shown (no entry selected) */
+  private selectedFile: string | undefined
   /** an entry to reveal at the next build (its folders opened, scrolled into view) */
   private toReveal: string | undefined
   /** the overview row to reveal at the next build (the overview was selected) */
   private revealOverview = false
+  /** the row of a file to reveal at the next build (its overview was selected) */
+  private revealFile: string | undefined
   private tree: SidebarTree | undefined
   private treeKey: unknown[] = []
   private filtered: Filtered = { roots: [], loose: [] }
@@ -644,10 +660,10 @@ export class SidebarPart implements Sidebar {
       this.emit('hit', { hit: r.h, query: { text: this.query.trim() } })
     } else if (r.k === 'folder') {
       // a file: its own overview opens (and the file with it); its chevron only opens or closes it
-      const ov = r.n.f.file?.overview
-      if (ov && !toggle) {
+      const ff = r.n.f.file
+      if (ff && ff.info.state === 'ready' && !toggle) {
         if (!r.open) this.open.set(r.n.f.id, true)
-        this.pick(ov.id)
+        this.emit('select', { entry: undefined, ref: ff.overview?.e, file: ff.info.id })
         this.build()
       } else this.setOpen(r.n.f.id, !r.open)
     } else this.pick(r.l.id)
@@ -657,7 +673,9 @@ export class SidebarPart implements Sidebar {
     const ref =
       id === undefined
         ? this.tree?.overview?.e
-        : (this.tree?.all.find((l) => l.id === id)?.e ?? this.tree?.roots.find((f) => f.file?.overview?.id === id)?.file?.overview?.e)
+        : (this.tree?.all.find((l) => l.id === id)?.e ??
+          this.tree?.docs.find((l) => l.id === id)?.e ??
+          this.tree?.roots.flatMap((f) => f.file?.docs ?? []).find((l) => l.id === id)?.e)
     this.emit('select', { entry: id, ref, ...(ref?.file !== undefined ? { file: ref.file } : {}) })
   }
 
@@ -879,8 +897,10 @@ export class SidebarPart implements Sidebar {
     else if (!this.popEl.hidden) this.drawPop()
   }
 
+  /** the overview row: no entry and no file's overview selected, or a document-level entry of one document */
   private overviewSelected(): boolean {
-    return this.selected === undefined || (!!this.tree?.overview && this.selected === this.tree.overview.id)
+    if (this.selected === undefined) return this.selectedFile === undefined
+    return !!this.tree?.docs.some((l) => l.id === this.selected)
   }
 
   /** the filter popover: changed only, statuses, severities, each with its count over the whole document */
@@ -951,21 +971,31 @@ export class SidebarPart implements Sidebar {
           ? (_n: unknown, depth: number) => depth === 0 && shown <= 5
           : defaultOpen(diff, !!this.query.trim())
       this.rows = flatten(this.filtered, this.open, byDefault)
-      // the content search's matches under their entries
-      if (this.hits.size && this.query.trim()) {
+      // the content search's matches under their entries; a document-level entry's under its file's row (a workspace)
+      // or the overview's (one document)
+      const searching = !!this.query.trim()
+      const hitsOf = (l: Leaf, depth: number, key: string): Row[] =>
+        (this.hits.get(l.id) ?? []).map((h, i) => ({ k: 'hit', h, depth, key: `h:${key}:${i}`, parent: l.id }))
+      if (this.hits.size && searching) {
         const out: Row[] = []
         for (const r of this.rows) {
           out.push(r)
-          if (r.k !== 'leaf') continue
-          const hs = this.hits.get(r.l.id)
-          if (hs) hs.forEach((h, i) => out.push({ k: 'hit', h, depth: r.depth + 1, key: `h:${r.key}:${i}`, parent: r.l.id }))
+          if (r.k === 'leaf') out.push(...hitsOf(r.l, r.depth + 1, r.key))
+          else if (r.k === 'folder' && r.open && r.n.docs) for (const l of r.n.docs) out.push(...hitsOf(l, r.depth + 1, `${r.key}:${l.id}`))
         }
         this.rows = out
       }
-      // the overview: the tree's first row (not while searching)
-      if (!this.query.trim()) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
+      const docHits = searching && this.hits.size ? (this.filtered.docs ?? []).flatMap((l) => hitsOf(l, 1, `ov:${l.id}`)) : []
+      // the overview: the tree's first row (while searching: only with matches of the document's own entries)
+      if (docHits.length) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' }, ...docHits)
+      else if (!searching) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
       if (this.revealOverview && this.rows[0]?.k === 'overview') this.revealRow(0)
       this.revealOverview = false
+      if (this.revealFile !== undefined) {
+        const i = this.rows.findIndex((r) => r.k === 'folder' && r.n.f.file?.info.id === this.revealFile)
+        if (i >= 0) this.revealRow(i)
+        this.revealFile = undefined
+      }
       if (path) {
         const i = this.rows.findIndex((r) => r.k === 'leaf' && r.l.id === reveal)
         if (i >= 0) this.revealRow(i)
@@ -1058,10 +1088,13 @@ export class SidebarPart implements Sidebar {
   private renderFileRow(el: HTMLElement, r: Extract<Row, { k: 'folder' }>, cur: boolean): void {
     const ff = r.n.f.file!
     const f = ff.info
-    const sel = !!ff.overview && this.selected === ff.overview.id
+    // selected: its overview shown, or one of its document-level entries open
+    const sel =
+      (this.selected === undefined && this.selectedFile === f.id) ||
+      (this.selected !== undefined && ff.docs.some((l) => l.id === this.selected))
     el.className = `av-o-group av-o-file${r.open ? ' av-sb-open' : ''}${sel ? ' av-o-sel' : ''}${f.state === 'error' ? ' av-o-failed' : ''}${cur ? ' av-sb-cur' : ''}`
     el.setAttribute('aria-expanded', String(r.open))
-    if (ff.overview) el.setAttribute('aria-selected', String(sel))
+    if (f.state === 'ready') el.setAttribute('aria-selected', String(sel))
     else el.removeAttribute('aria-selected')
     el.style.paddingLeft = '6px'
     el.title =
@@ -1095,7 +1128,7 @@ export class SidebarPart implements Sidebar {
     const tree = this.tree
     const o = this.outline()
     const sel = this.overviewSelected()
-    const mark = this.diffUi() && tree?.overview ? markHtml(tree.overview, this.flt.severities) : ''
+    const mark = this.diffUi() && tree ? docsMarkHtml(tree.docs, this.flt.severities) : ''
     el.className = `av-o-ovw${sel ? ' av-o-sel' : ''}${cur ? ' av-sb-cur' : ''}`
     el.removeAttribute('aria-expanded')
     el.setAttribute('aria-selected', String(sel))
@@ -1125,13 +1158,17 @@ export class SidebarPart implements Sidebar {
     if (this.query.trim().length >= 2) this.searchContent()
   }
 
-  select(entry: string | undefined): void {
-    if (entry !== this.selected) {
+  select(entry: string | undefined, file?: string): void {
+    const f = entry === undefined ? file : undefined
+    if (entry !== this.selected || f !== this.selectedFile) {
       this.toReveal = entry
       // the overview shown: its row comes into view
-      if (entry === undefined) this.revealOverview = true
+      if (entry === undefined && f === undefined) this.revealOverview = true
+      // a file's overview: its row
+      if (f !== undefined) this.revealFile = f
     }
     this.selected = entry
+    this.selectedFile = f
   }
 
   setMode(mode: Mode): void {
@@ -1196,8 +1233,8 @@ export class SidebarPart implements Sidebar {
       get filter() {
         return self.filter
       },
-      select: (id) => {
-        this.select(id)
+      select: (id, file) => {
+        this.select(id, file)
         this.build()
       },
       setMode: (m) => {
@@ -1238,10 +1275,11 @@ export class SidebarPart implements Sidebar {
   }
 }
 
-/** the entries changed under a folder (each entry once) */
+/** the entries changed under a folder (each entry once; a file's document-level entries too) */
 function countChanged(n: FNode): number {
   const seen = new Set<string>()
   const walk = (x: FNode) => {
+    for (const l of x.docs ?? []) if (l.status !== 'unchanged') seen.add(l.id)
     for (const l of x.leaves) if (l.status !== 'unchanged') seen.add(l.id)
     for (const c of x.folders) walk(c)
   }
@@ -1271,7 +1309,7 @@ const sameTypes = (a: readonly DiffType[], b: ReadonlySet<DiffType>) => a.length
  * types kept (left as it is when it already keeps them). Drawn by the caller (`renderHead`, `build`).
  */
 export function syncSidebar(part: SidebarPart, ctl: ControllerImpl): void {
-  part.select(ctl.entry)
+  part.select(ctl.entry, ctl.file)
   part.useMode(ctl.mode)
   if (!sameTypes(typesOfSeverities(part.filter.severities), ctl.filters)) part.setFilter({ severities: severitiesOf(ctl.filters) })
 }
@@ -1279,7 +1317,10 @@ export function syncSidebar(part: SidebarPart, ctl: ControllerImpl): void {
 /** @internal what the reader does in the sidebar goes to the controller: a pick opens the entry, the severity filter filters */
 export function wireSidebar(part: SidebarPart, ctl: ControllerImpl): () => void {
   const offs = [
-    part.on('select', (e) => ctl.navigate({ entry: e.entry })),
+    // a file's row: the file's overview
+    part.on('select', (e) =>
+      ctl.navigate(e.entry === undefined && e.file !== undefined ? { entry: undefined, file: e.file } : { entry: e.entry }),
+    ),
     // a match of the content search: its entry opens at its line, the query marked in the lines
     part.on('hit', (e) => void ctl.revealHit(e.hit, e.query)),
     part.on('filter', (f) => {

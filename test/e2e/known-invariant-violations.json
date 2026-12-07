@@ -7,7 +7,5 @@
  "json-schema-2020-12-changes › DEF Carrier: counts annotation but no line has that severity",
  "json-schema-draft-07-changes › DEF Settings: counts annotation but no line has that severity",
  "openapi-3.1-changes › SCHEMA Price: counts annotation but no line has that severity",
- "openapi-3.2-changes › SCHEMA Article: counts annotation but no line has that severity",
- "protobuf-editions-2023-file-features › FILE settings.proto: changed (1 annotation) but no line is marked",
- "protobuf-editions-2024-changes › FILE catalog.proto: changed (1 risky) but no line is marked"
+ "openapi-3.2-changes › SCHEMA Article: counts annotation but no line has that severity"
 ]

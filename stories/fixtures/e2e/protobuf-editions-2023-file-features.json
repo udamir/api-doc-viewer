@@ -17,7 +17,7 @@
   {
    "title": "FILE settings.proto",
    "note": "settings.v1",
-   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1",
+   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1\n=_1 h:option features.field_presence | c:IMPLICIT",
    "source": "edition = \"2023\";\n\npackage settings.v1;\n\n// File-level feature: every field below loses presence.\noption features.field_presence = IMPLICIT;\n\nmessage Settings {\n  string theme = 1;\n  int32 font_size = 2;\n  bool dark_mode = 3;\n}",
    "stack": [
     {
@@ -46,7 +46,7 @@
   {
    "title": "FILE settings.proto",
    "note": "changed · 1 annotation",
-   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1",
+   "dsl": "=_0 l:settings.proto | t:edition 2023 | c:settings.v1\n+a1 h:option features.field_presence | c:IMPLICIT",
    "source": "annotation · [Added] option `features.field_presence = IMPLICIT` to file `settings.proto`"
   },
   {

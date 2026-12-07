@@ -49,6 +49,11 @@ export interface EntryRef {
   channel?: string
   /** a workspace of several files: the entry's file (its `id` is then an entry key, `file:entry`) */
   file?: string
+  /**
+   * a document-level entry: the facts its overview's head lists (a Protobuf file entry: its syntax or edition,
+   * package, imports and options), in order
+   */
+  details?: { key: string; value: string }[]
 }
 
 /** what a schema entry is at its top level: its type, an enum, a combination or a reference */

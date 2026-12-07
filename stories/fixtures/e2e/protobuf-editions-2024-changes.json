@@ -25,7 +25,7 @@
   {
    "title": "FILE catalog.proto",
    "note": "catalog.v1",
-   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1",
+   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1\n=_1 h:import | c:google/protobuf/cpp_features.proto\n=_1 h:option features.default_symbol_visibility | c:LOCAL_ALL",
    "source": "edition = \"2024\";\n\npackage catalog.v1;\n\nimport \"google/protobuf/cpp_features.proto\";\n\noption features.default_symbol_visibility = LOCAL_ALL;\n\nexport message Track {\n  string id = 1;\n  string title = 2 [features.(pb.cpp).string_type = CORD];\n  int32 length_s = 3;\n}\n\nlocal message Album {\n  string id = 1;\n  repeated Track tracks = 2;\n}\n\nexport message Draft {\n  string note = 1;\n}\n\nenum Genre {\n  GENRE_UNSPECIFIED = 0;\n  GENRE_JAZZ = 1;\n}\n\nservice Catalog {\n  rpc GetAlbum(Album) returns (Album);\n}",
    "stack": [
     {
@@ -128,7 +128,7 @@
   {
    "title": "FILE catalog.proto",
    "note": "changed · 1 risky",
-   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1",
+   "dsl": "=_0 l:catalog.proto | t:edition 2024 | c:catalog.v1\n=_1 h:import | c:google/protobuf/cpp_features.proto\n+r1 h:option features.default_symbol_visibility | c:LOCAL_ALL",
    "source": "risky · [Added] option `features.default_symbol_visibility = LOCAL_ALL` to file `catalog.proto`"
   },
   {

@@ -52,7 +52,7 @@
   {
    "title": "FILE inventory.proto",
    "note": "inventory.v1",
-   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1",
+   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1\n=_1 h:import | c:base.proto",
    "source": "syntax = \"proto2\";\n\npackage inventory.v1;\n\nimport \"base.proto\";\n\nenum Unit {\n  PIECE = 1;\n  BOX = 2;\n  PALLET = 3;\n  CRATE = 4;\n}\n\nmessage Item {\n  required string sku = 1;\n  required string name = 2;\n  optional int32 quantity = 3;\n  optional Unit unit = 4 [default = BOX];\n  optional int32 min_stock = 5;\n  repeated int32 bins = 6 [packed = true];\n  optional string location = 7 [default = \"main\"];\n  optional string barcodes = 8;\n  optional group Size = 9 {\n    optional int32 width = 10;\n    optional int32 height = 11;\n    optional int32 depth = 13;\n  }\n  optional int64 updated_ms = 12 [deprecated = true];\n}\n\nextend inventory.base.Record {\n  optional Item item = 100;\n  optional string site = 102;\n}\n\nmessage GetItemRequest { required string sku = 1; }\n\nservice Inventory {\n  rpc GetItem(GetItemRequest) returns (Item);\n}",
    "stack": [
     {
@@ -186,7 +186,7 @@
   {
    "title": "FILE inventory.proto",
    "note": "unchanged",
-   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1",
+   "dsl": "=_0 l:inventory.proto | t:proto2 | c:inventory.v1\n=_1 h:import | c:base.proto",
    "source": "no changes"
   },
   {

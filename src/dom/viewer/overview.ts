@@ -1,5 +1,6 @@
-// The overview page of a loaded document: its head (title, version, description and stats; a comparison's totals per
-// severity and its issues) and the endpoints table (./overview-table.ts) whose rows this module computes: the
+// The overview page of a loaded document, or of one file of a workspace: its head (title, version, description and
+// stats; a comparison's totals per severity and its issues; the document-level facts, a Protobuf file's syntax,
+// package, imports and options) and the endpoints table (./overview-table.ts) whose rows this module computes: the
 // sidebar's folders as group rows, every entry a row (name, method, path, query parameters, description, its changes),
 // an entry opened to its changes (and its whole description) as rows under it.
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
@@ -26,12 +27,26 @@ export interface OverviewHeadInput {
   label?: string
   convertMs?: number
   /**
-   * a workspace of several files: its files, each with its outline in the mode drawn and its own overview entry (a
-   * comparison: the pair's summary is on the file)
+   * a workspace of several files: its files, each with its outline in the mode drawn (a comparison: the pair's summary
+   * is on the file); a row opens the file's overview
    */
-  files?: { info: FileInfo; outline?: Outline; overview?: string }[]
+  files?: { info: FileInfo; outline?: Outline }[]
   /** the mode drawn (a workspace: which version of each file) */
   mode?: 'diff' | 'before' | 'after'
+  /** one file's overview: the file (`outline` and `summary` are its own) */
+  file?: FileInfo
+  /** a comparison drawn though `summary` is undefined (a file without changes of its own) */
+  diff?: boolean
+  /** the document-level facts the head lists (a Protobuf file's syntax, package, imports, options) */
+  docs?: DocDetails[]
+}
+
+/** a document-level entry's facts: the version shown (`after`), and in a comparison the earlier one (`before`) */
+export interface DocDetails {
+  entry: string
+  title: string
+  before?: { key: string; value: string }[]
+  after?: { key: string; value: string }[]
 }
 
 /** the head of the overview: what the document is, its stats, or a comparison's totals and issues */
@@ -39,14 +54,22 @@ export function overviewHeadHtml(v: OverviewHeadInput): string {
   if (v.files && v.files.length > 1) return workspaceHeadHtml(v, v.files)
   const o = v.outline
   const idx = v.summary
-  let html = `<div class="av-ov-kicker">${esc(FORMAT_LABEL[v.format])}${o.specVersion ? ` · ${esc(o.specVersion)}` : ''}</div><h1>${esc(o.title)}</h1>`
+  const f = v.file
+  // a library file is read with its referrer's format: the format, and that it holds shared definitions
+  const spec = o.specVersion ? ` · ${esc(o.specVersion)}` : ''
+  let html = `<div class="av-ov-kicker">${esc(FORMAT_LABEL[v.format])}${spec}${f?.role === 'library' ? ' · shared definitions' : ''}</div><h1>${esc(o.title)}</h1>`
+  if (f) html += fileLineHtml(f, v)
   // the version label as the host gave it (the document's own version is not shown as one)
-  if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
-  if (!idx) {
+  else if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
+  const docs = docsHtml(v.docs ?? [], !!idx || !!v.diff)
+  if (!idx && !v.diff) {
     if (o.description) html += `<div class="av-md av-ov-desc">${markdownToHtml(o.description)}</div>`
+    html += docs
     html += `<div class="av-ov-stats">${o.stats.map((s) => `<div class="av-ov-stat"><b>${s.value}</b><span>${esc(s.label)}</span></div>`).join('')}</div>`
     return html
   }
+  html += docs
+  if (!idx) return `${html}<div class="av-ov-none">No changes</div>`
   const t = idx.totals
   // each change once (a change in a shared or recursive type, reported at every usage, counts once)
   const u = idx.totalsDeduped
@@ -64,6 +87,63 @@ export function overviewHeadHtml(v: OverviewHeadInput): string {
       .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
       .join('')}</ul></div>`
   return html
+}
+
+const FILE_ICON =
+  '<svg class="av-ov-fi" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>'
+
+/** a file's overview: its name (a renamed file: the earlier one), its own version, in a comparison its status */
+function fileLineHtml(f: FileInfo, v: OverviewHeadInput): string {
+  const mode = v.mode ?? 'after'
+  const diff = mode === 'diff' && !!f.diff
+  const was =
+    diff && f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
+      ? ` <span class="av-ovf-was">← ${esc(f.diff.before.title)}</span>`
+      : ''
+  const st = diff ? f.diff!.status : undefined
+  const status = st && st !== 'unchanged' ? `<span class="av-ovf-st av-ovf-${esc(st)}">${esc(st)}</span>` : ''
+  const version = fileVersion(f, mode) ?? v.label
+  const path = f.path && f.path !== f.title ? ` <span class="av-ovf-was">${esc(f.path)}</span>` : ''
+  return `<div class="av-ov-file">${FILE_ICON}<span class="av-ovf-name">${esc(f.title)}</span>${was}${path}${status}${version ? `<span class="av-ov-ver">${esc(version)}</span>` : ''}</div>`
+}
+
+/**
+ * The document-level facts (a Protobuf file's syntax, package, imports, options) as a list of keys and values; in a
+ * comparison a value changed shows both, one only the earlier version has is struck out, one only the later is marked
+ * added. Each file's name above its facts when there are several.
+ */
+function docsHtml(docs: readonly DocDetails[], diff: boolean): string {
+  if (!docs.length) return ''
+  const one = (d: DocDetails) => {
+    const keys: string[] = []
+    const by = (list: DocDetails['after']) => {
+      const m = new Map<string, string[]>()
+      for (const x of list ?? []) {
+        if (!keys.includes(x.key)) keys.push(x.key)
+        m.set(x.key, [...(m.get(x.key) ?? []), x.value])
+      }
+      return m
+    }
+    const b = diff ? by(d.before) : new Map<string, string[]>()
+    const a = by(d.after)
+    const rows: string[] = []
+    for (const k of keys) {
+      const bv = b.get(k) ?? []
+      const av = a.get(k) ?? []
+      const cell = (x: string, cls = '') => `<code${cls ? ` class="${cls}"` : ''}>${esc(x)}</code>`
+      if (!diff) for (const x of av) rows.push(`<dt>${esc(k)}</dt><dd>${cell(x)}</dd>`)
+      else if (bv.length === 1 && av.length === 1 && bv[0] !== av[0])
+        rows.push(`<dt>${esc(k)}</dt><dd>${cell(bv[0]!, 'av-ov-del')} → ${cell(av[0]!, 'av-ov-ins')}</dd>`)
+      else {
+        for (const x of av) rows.push(`<dt>${esc(k)}</dt><dd>${cell(x, bv.includes(x) ? '' : 'av-ov-ins')}</dd>`)
+        for (const x of bv) if (!av.includes(x)) rows.push(`<dt>${esc(k)}</dt><dd>${cell(x, 'av-ov-del')}</dd>`)
+      }
+    }
+    if (!rows.length) return ''
+    return `<div class="av-ov-doc">${docs.length > 1 ? `<div class="av-ov-doch">${esc(d.title)}</div>` : ''}<dl class="av-ov-kv">${rows.join('')}</dl></div>`
+  }
+  const html = docs.map(one).join('')
+  return html ? `<div class="av-ov-docs">${html}</div>` : ''
 }
 
 const FORMAT_SHORT: Record<FormatId, string> = {
@@ -104,7 +184,7 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
       : ''
   }</tr>`
   const rows = files
-    .map(({ info: f, outline, overview }) => {
+    .map(({ info: f, outline }) => {
       const was =
         diff && f.diff?.status === 'renamed' && f.diff.before && f.diff.before.title !== f.title
           ? ` <span class="av-ovf-was">← ${esc(f.diff.before.title)}</span>`
@@ -114,8 +194,9 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
       const spec = f.format === 'graphapi' || f.format === 'protoapi' ? undefined : f.specVersion
       const fmt = f.format ? `${esc(spec ?? FORMAT_SHORT[f.format])}${f.role === 'library' ? ' (lib)' : ''}` : '—'
       const version = fileVersion(f, v.mode ?? (diff ? 'diff' : 'after')) ?? ''
-      const entries = outline ? [...outline.entries.values()].filter((e) => e.kind !== 'document').length : undefined
-      const attr = overview ? ` data-entry="${esc(overview)}" class="av-ovf-open"` : ''
+      // the entries besides the document level (the document's own entry, a Protobuf file's)
+      const entries = outline ? [...outline.entries.values()].filter((e) => e.kind !== 'document' && e.kind !== 'file').length : undefined
+      const attr = f.state === 'ready' ? ` data-file="${esc(f.id)}" class="av-ovf-open"` : ''
       if (f.state === 'error')
         return `<tr class="av-ovf-failed"><td>${name}</td><td>${fmt}</td><td></td><td></td><td colspan="${diff ? 7 : 1}" class="av-ovf-err">${esc(f.error?.message ?? 'could not be read')}</td></tr>`
       const counts = f.diff?.summary?.totalsDeduped
@@ -217,7 +298,8 @@ export type TableRow =
   | { k: 'head'; key: string }
   | { k: 'cols'; key: string }
   | { k: 'group'; key: string; n: FNode; depth: number }
-  | { k: 'entry'; key: string; l: Leaf; depth: number; open: boolean; expandable: boolean }
+  /** `doc`: a document-level entry (the document's own, a Protobuf file's) */
+  | { k: 'entry'; key: string; l: Leaf; depth: number; open: boolean; expandable: boolean; doc?: boolean }
   | { k: 'desc'; key: string; l: Leaf; depth: number; text: string; parent: string }
   | { k: 'change'; key: string; l: Leaf; depth: number; g: ChangeGroup; parent: string }
   | { k: 'note'; key: string; depth: number; text: string; parent?: string }
@@ -239,11 +321,11 @@ export function tableRows(t: TableInput): TableRow[] {
     { k: 'head', key: 'head' },
     { k: 'cols', key: 'cols' },
   ]
-  const entry = (l: Leaf, depth: number, folder: string) => {
+  const entry = (l: Leaf, depth: number, folder: string, doc = false) => {
     const key = `e:${folder}:${l.id}`
     const can = expandable(l, t.diff, t.facts)
     const open = can && t.open.has(key)
-    rows.push({ k: 'entry', key, l, depth, open, expandable: can })
+    rows.push({ k: 'entry', key, l, depth, open, expandable: can, ...(doc ? { doc } : {}) })
     if (!open) return
     const f = t.facts?.get(l.id)
     if (f?.d && (f.more || f.d.length > SHORT_DESCRIPTION))
@@ -268,10 +350,14 @@ export function tableRows(t: TableInput): TableRow[] {
   const walk = (ns: FNode[], depth: number) => {
     for (const n of ns) {
       rows.push({ k: 'group', key: `g:${n.f.id}`, n, depth })
+      // a workspace's file: its document level first
+      for (const l of n.docs ?? []) entry(l, depth + 1, n.f.id, true)
       walk(n.folders, depth + 1)
       for (const l of sortedLeaves(n.leaves, t)) entry(l, depth + 1, n.f.id)
     }
   }
+  // the document level first: the document's own entry (a Protobuf document's files), its changes under it
+  for (const l of t.filtered.docs ?? []) entry(l, 0, '', true)
   walk(t.filtered.roots, 0)
   for (const l of sortedLeaves(t.filtered.loose, t)) entry(l, 0, '')
   if (rows.length === 2)

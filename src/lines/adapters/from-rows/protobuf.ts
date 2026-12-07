@@ -1,6 +1,6 @@
 /** Protobuf: files, messages, enums, extensions and rpcs. (Part of the rows → lines converter, see ./index.ts.) */
 import { append } from '../../../core/array'
-import { isObject, join, keysOf } from '../../../core/pointer'
+import { get, isObject, join, keysOf } from '../../../core/pointer'
 import { type Pointer } from '../../../core/types'
 import type { Line, Token } from '../../model'
 import { bodyLines, bodyLinesGen, contentOf, deferLines, partLine } from './children'
@@ -137,6 +137,39 @@ export function protoFile(c: Ctx): Line[] {
       sev: sevAt(c, join(ref.pointer, 'description')),
     }),
   )
+  // its imports, each a line (the merged list: an import added or removed is on its side only)
+  const ip = join(ref.pointer, 'imports')
+  const merged = get(c.doc, ip)
+  if (Array.isArray(merged))
+    merged.forEach((_x, i) => {
+      const q = join(ip, i)
+      push(
+        out,
+        lineOf(1, (s) => (at(c, q, s) !== undefined ? labelled('import', [tok('code', String(at(c, q, s)))]) : []), {
+          sev: sevUnder(c, q),
+        }),
+      )
+    })
+  // its options as written (custom ones by their short name in parentheses), a message-valued one (features) a line
+  // per field: `features.field_presence  IMPLICIT`
+  const op = join(ref.pointer, 'options')
+  const obj = (v: unknown) => (isObject(v) ? v : {}) as Record<string, unknown>
+  const name = (k: string) => (k.includes('.') ? `(${k.split('.').pop()})` : k)
+  const text = (v: unknown) => (typeof v === 'string' ? v : valueText(v))
+  const optionLine = (q: Pointer, label: string, v: (s: Side) => unknown) =>
+    push(
+      out,
+      lineOf(1, (s) => (v(s) !== undefined ? labelled(label, [tok('code', text(v(s)))]) : []), { sev: sevUnder(c, q) }),
+    )
+  const opts = (s: Side) => obj(at(c, op, s))
+  for (const k of [...new Set([...keysOf(opts('before')), ...keysOf(opts('after'))])]) {
+    const q = join(op, k)
+    if ([opts('before')[k], opts('after')[k]].some(isObject)) {
+      const sub = (s: Side) => obj(opts(s)[k])
+      for (const f of [...new Set([...keysOf(sub('before')), ...keysOf(sub('after'))])])
+        optionLine(join(q, f), `option ${name(k)}.${f}`, (s) => sub(s)[f])
+    } else optionLine(q, `option ${name(k)}`, (s) => opts(s)[k])
+  }
   // what the file declares is stacked under it (each its own entry): no lists here
   return out
 }

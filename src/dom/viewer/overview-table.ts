@@ -26,6 +26,8 @@ export interface OverviewTableHost {
   headHtml(): string
   /** open an entry */
   open(entry: string): void
+  /** a workspace: open a file's overview (a row of the files table) */
+  openFile?(file: string): void
   /** open an entry at one of its changes */
   revealChange(entry: string, change: ChangeGroup): void
 }
@@ -264,8 +266,8 @@ export class OverviewTable {
     this.markCur()
     if (r.k === 'head') {
       // a workspace's files table: a file opens its own overview
-      const f = t.closest<HTMLElement>('[data-entry]')
-      if (f) this.h.open(f.dataset.entry!)
+      const f = t.closest<HTMLElement>('[data-file]')
+      if (f) this.h.openFile?.(f.dataset.file!)
     } else if (r.k === 'cols') {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
@@ -426,7 +428,7 @@ export class OverviewTable {
   private renderEntry(el: HTMLElement, r: Extract<TableRow, { k: 'entry' }>, cur: string): void {
     const l = r.l
     const e = l.e
-    el.className = `av-ovt-row av-ovt-entry${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
+    el.className = `av-ovt-row av-ovt-entry${r.doc ? ' av-ovt-docrow' : ''}${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
     el.setAttribute('aria-level', String(r.depth + 1))
     el.style.setProperty('--d', String(r.depth))
     if (r.expandable) el.setAttribute('aria-expanded', String(r.open))

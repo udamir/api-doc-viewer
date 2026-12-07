@@ -47,15 +47,17 @@ export interface Folder {
   file?: FileFolder
 }
 
-/** a file's folder in a workspace: the file, its format's badge, its own overview entry */
+/** a file's folder in a workspace: the file, its format's badge, its document-level entries */
 export interface FileFolder {
   info: FileInfo
   /** the format's short name in the badge column (OAS, ASYNC, GQL, PROTO, JSON; `lib` for a library file) */
   badge: string
   /** the format and spec version (tooltip) */
   badgeTitle: string
-  /** the document's own entry (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`): the file's overview */
+  /** the file's first document-level entry (see `docs`) */
   overview?: Leaf
+  /** the file's document-level entries (see `SidebarTree.docs`): listed by the file's overview, not as rows */
+  docs: Leaf[]
   /** entries counted (the search placeholder) */
   count: number
 }
@@ -68,8 +70,14 @@ export interface SidebarTree {
   /** the groupings the header switches between (none: one natural grouping) */
   groupings: { id: string; label: string }[]
   grouping: string
-  /** the document's own entry, shown as the title (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`) */
+  /** the first document-level entry (see `docs`) */
   overview?: Leaf
+  /**
+   * the document-level entries: the document's own entry (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON
+   * Schema `root`), or a Protobuf document's files (`file:<name>`, its syntax, package, imports and options). Not rows
+   * of the tree: the overview's head and the first rows of its table list them.
+   */
+  docs: Leaf[]
   /** what the search placeholder counts: "endpoints", "operations"… */
   noun: string
   /** how many of those (an entry under two tags counts once) */
@@ -265,17 +273,23 @@ export const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]
 /** the document's own entry: the title of the sidebar, not a row */
 const OVERVIEW_IDS = ['document', 'schema', 'root']
 
+/** whether an entry is of the document level (see `SidebarTree.docs`); `lid`: its id in its file */
+export function isDocLevel(e: EntryRef, lid: string, fmt: FormatId): boolean {
+  if (fmt === 'protoapi') return e.kind === 'file'
+  return OVERVIEW_IDS.includes(lid) && (e.kind === 'document' || (fmt === 'jsonschema' && lid === 'root'))
+}
+
 export function buildTree(input: TreeInput): SidebarTree {
   const { outline, summaries, hideSchemas } = input
   const fmt = outline.format
   const groupings = GROUPINGS[fmt] ?? []
   const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? outline.groupings[0] ?? ''
   const leaves = new Map<string, Leaf>()
-  let overview: Leaf | undefined
+  const docs: Leaf[] = []
   for (const e of outline.entries.values()) {
     // a workspace's entry ids are entry keys: the id in its file decides
     const lid = e.file !== undefined ? e.id.slice(e.file.length + 1) : e.id
-    const isOverview = OVERVIEW_IDS.includes(lid) && (e.kind === 'document' || (fmt === 'jsonschema' && lid === 'root'))
+    const isOverview = isDocLevel(e, lid, fmt)
     if (!isOverview && !listed(e.kind, hideSchemas)) continue
     const s = summaries?.get(e.id)
     const [badge, token, badgeTitle] = badgeOf(e)
@@ -298,9 +312,10 @@ export function buildTree(input: TreeInput): SidebarTree {
       summary: s,
       hay: `${badge} ${badgeTitle} ${e.title} ${e.subtitle ?? ''} ${e.id}`.toLowerCase(),
     }
-    if (isOverview) overview ??= l
+    if (isOverview) docs.push(l)
     else leaves.set(e.id, l)
   }
+  const overview = docs[0]
   const leafOf = (id: string) => leaves.get(id)
   const all = [...leaves.values()]
   const byKind = (...kinds: string[]) => all.filter((l) => kinds.includes(l.e.kind))
@@ -379,8 +394,7 @@ export function buildTree(input: TreeInput): SidebarTree {
       }
     const decls = byKind('messages', 'enums', 'extensions').sort(byTitle)
     if (decls.length) roots.push(folder('messages', 'Messages', decls))
-    const files = byKind('file')
-    if (files.length) roots.push(folder('files', 'Files', files))
+    // its files are the document level (`docs`): the overview lists them
   } else {
     // JSON Schema: the root schema is the title, the outline's other groups are folders
     noun = 'definitions'
@@ -394,7 +408,7 @@ export function buildTree(input: TreeInput): SidebarTree {
     })
   let count = 0
   for (const l of all) if (counted(l)) count++
-  return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, noun, count, all }
+  return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, docs, noun, count, all }
 }
 
 /** the badge of a format in a file's row */
@@ -447,7 +461,14 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
     const badgeTitle = fmt ? `${spec ?? FORMAT_NAME[fmt]}${f.role === 'library' ? ' (shared definitions)' : ''}` : 'not read'
     const id = `F:${f.id}`
     if (!o) {
-      roots.push({ id, label: f.title, title: f.error?.message, folders: [], leaves: [], file: { info: f, badge, badgeTitle, count: 0 } })
+      roots.push({
+        id,
+        label: f.title,
+        title: f.error?.message,
+        folders: [],
+        leaves: [],
+        file: { info: f, badge, badgeTitle, docs: [], count: 0 },
+      })
       continue
     }
     const own = fmt ? GROUPINGS[fmt] : undefined
@@ -465,7 +486,7 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
       ...(tip ? { title: tip } : {}),
       folders: prefix(t.roots),
       leaves: t.loose,
-      file: { info: f, badge, badgeTitle, ...(t.overview ? { overview: t.overview } : {}), count: t.count },
+      file: { info: f, badge, badgeTitle, ...(t.overview ? { overview: t.overview } : {}), docs: t.docs, count: t.count },
     })
     all.push(...t.all)
     count += t.count
@@ -476,6 +497,7 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
     loose: [],
     groupings,
     grouping,
+    docs: [],
     noun: 'entries',
     count,
     all,
@@ -516,11 +538,15 @@ export interface FNode {
   changed: boolean
   /** a comparison: the most severe change under it (added and removed entries count by their own severity) */
   top?: DiffType
+  /** a workspace's file: its document-level entries kept (see `SidebarTree.docs`) */
+  docs?: Leaf[]
 }
 
 export interface Filtered {
   roots: FNode[]
   loose: Leaf[]
+  /** the document-level entries kept (one document; a workspace's are on its files' nodes) */
+  docs?: Leaf[]
 }
 
 export const NO_FILTER: SidebarFilter = { changedOnly: false, statuses: [], severities: [] }
@@ -563,14 +589,17 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       const c = words.length ? `${ctx} ${f.label.toLowerCase()}` : ''
       const folders = walk(f.folders, c)
       const leaves = f.leaves.filter((l) => keep(l, c))
+      // a file's document level: kept as its entries are (its file stays for them)
+      const docs = f.file ? f.file.docs.filter((l) => keep(l, c)) : undefined
       let total = leaves.length
       for (const n of folders) total += n.total
       // a file that failed stays (its error is news), unless a search leaves it out
       const failed = f.file?.info.state === 'error' && words.every((w) => c.includes(w))
-      if (!total && !failed) continue
+      if (!total && !failed && !docs?.length) continue
       let top = -1
+      const own = docs ? [...docs, ...leaves] : leaves
       if (diff) {
-        for (const l of leaves) if (l.status !== 'unchanged') top = worse(top, DIFF_TYPES.indexOf(topOf(l, sevs) ?? 'unclassified'))
+        for (const l of own) if (l.status !== 'unchanged') top = worse(top, DIFF_TYPES.indexOf(topOf(l, sevs) ?? 'unclassified'))
         for (const n of folders) if (n.top) top = worse(top, DIFF_TYPES.indexOf(n.top))
       }
       out.push({
@@ -578,13 +607,14 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
         folders,
         leaves,
         total,
-        changed: diff && (leaves.some((l) => l.status !== 'unchanged') || folders.some((n) => n.changed)),
+        changed: diff && (own.some((l) => l.status !== 'unchanged') || folders.some((n) => n.changed)),
         ...(top >= 0 ? { top: DIFF_TYPES[top] } : {}),
+        ...(docs ? { docs } : {}),
       })
     }
     return out
   }
-  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')) }
+  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')), docs: tree.docs.filter((l) => keep(l, '')) }
 }
 
 // ------------------------------------------------------------------------------------------------ rows

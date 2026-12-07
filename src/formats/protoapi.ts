@@ -141,10 +141,12 @@ function buildOutline(doc: any): Outline {
       subtitle: doc.files[f]?.package,
       badge: { text: 'FILE', tone: 'kind', token: 'file' },
       pointer: join('/files', f),
+      details: fileDetails(doc.files[f]),
     })
     fileIds.push(id)
   }
-  if (fileIds.length) groups.unshift({ id: 'files', label: 'Files', entries: fileIds, children: [] })
+  // the files are the document level: the overview shows them (as OpenAPI's and AsyncAPI's Overview group)
+  if (fileIds.length) groups.unshift({ id: 'files', label: 'Overview', entries: fileIds, children: [] })
   for (const [kind, label, badge] of [
     ['messages', 'Messages', 'MSG'],
     ['enums', 'Enums', 'ENUM'],
@@ -215,6 +217,25 @@ function buildOutline(doc: any): Outline {
     groups: { service: groups },
     entries,
   }
+}
+
+/** a file's own declarations as an overview lists them: syntax or edition, package, imports, options */
+function fileDetails(f: any): { key: string; value: string }[] {
+  if (!isObject(f)) return []
+  const out: { key: string; value: string }[] = []
+  // an edition is read into `syntax` as its year
+  const syntax = f.syntax === undefined ? '' : String(f.syntax)
+  if (syntax) out.push(/^\d/.test(syntax) ? { key: 'edition', value: syntax } : { key: 'syntax', value: syntax })
+  if (f.package) out.push({ key: 'package', value: String(f.package) })
+  for (const x of (Array.isArray(f.imports) ? f.imports : []) as unknown[]) out.push({ key: 'import', value: String(x) })
+  // a message-valued option (features) a fact per field, as the file's lines show it
+  if (isObject(f.options))
+    for (const k of keysOf(f.options)) {
+      const v = f.options[k]
+      if (isObject(v)) for (const x of keysOf(v)) out.push({ key: `option ${optionLabel(k)}.${x}`, value: optionValue(v[x]) })
+      else out.push({ key: `option ${optionLabel(k)}`, value: optionValue(v) })
+    }
+  return out
 }
 
 function entry(doc: any, id: string): EntryView | undefined {

@@ -27,7 +27,7 @@ leaves the session as it is; the components connected stop following it.
 | --- | --- |
 | `session`, `info` | the session, the load drawn (`undefined` before the first) |
 | `state(): ControllerState` | the state (a copy; also the `state` event) |
-| `navigate({ entry?, mode? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays |
+| `navigate({ entry?, mode?, file? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays. A workspace of several files: `file` without an entry shows that file's overview |
 | `setLayout(layout)` | side by side or inline |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setHideUnchanged(on)`, `setTheme(theme)` | |
@@ -44,7 +44,7 @@ leaves the session as it is; the components connected stop following it.
 interface ControllerState {
   mode: 'diff' | 'before' | 'after'
   entry: string | undefined                      // a workspace of several files: an entry key ('petstore:GET /pets')
-  file?: string                                  // a workspace: the open entry's file
+  file?: string                                  // a workspace: the open entry's file, or the file whose overview is shown
   layout: 'side-by-side' | 'inline'
   view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
   filters: DiffType[]                            // in severity order

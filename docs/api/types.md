@@ -138,6 +138,7 @@ interface EntryRef {
   shape?: SchemaShape  // a schema entry: 'object', 'array', 'enum', 'string', 'integer', 'oneOf', 'ref', …
   channel?: string     // an AsyncAPI operation: its channel's address (2.x: the channel's name)
   file?: string        // a workspace: the entry's file (its id is then an entry key, 'petstore:GET /pets')
+  details?: { key: string; value: string }[]   // a Protobuf file entry: syntax or edition, package, imports, options (its overview's head)
 }
 
 type SchemaShape = 'object' | 'array' | 'enum' | 'string' | 'integer' | 'number' | 'boolean' | 'null'

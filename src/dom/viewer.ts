@@ -6,7 +6,7 @@
  * its own bars on.
  */
 import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
-import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
+import type { ApiInput, ChangeGroup, DiffType, EntryRef, Outline } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
@@ -18,6 +18,7 @@ import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
 import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
+import type { Filtered } from './sidebar-tree'
 import {
   type ExamplesAt,
   examplesColumn,
@@ -39,7 +40,7 @@ import {
 import { EntryHead } from './viewer/entry-head'
 import type { EntryPaneHost } from './viewer/entry-pane'
 import { ExamplesPane } from './viewer/examples-pane'
-import { overviewHeadHtml } from './viewer/overview'
+import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
 import { readRoute, writeRoute } from './viewer/routing'
@@ -205,7 +206,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     theme: options.theme ?? 'system',
     start: (next) => {
       const r = readHash()
-      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', entry: routeEntry(r, next) }
+      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
     },
   })
 
@@ -223,31 +224,46 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const table = new OverviewTable(overviewEl, {
     session,
     mode: () => st.mode,
-    filtered: () => sidebar.overviewTree(),
+    filtered: () => overviewFiltered(),
     types: () => st.filters,
     headHtml: () => {
       const l = c.loaded
       const o = outlineOf(c)
-      return l && o
-        ? overviewHeadHtml({
-            format: l.format,
-            outline: o,
-            summary: st.mode === 'diff' ? l.summary : undefined,
-            label: versionLabel(l, st.mode),
-            convertMs: l.convertMs,
-            ...(l.files && l.files.length > 1
-              ? {
-                  mode: st.mode,
-                  // a version shown: the files it has (a file removed is not in the later one, an added one not in the earlier)
-                  files: l.files
-                    .filter((f) => f.state === 'error' || (!!session.outline(st.mode, f.id) && fileShown(f, st.mode)))
-                    .map((f) => ({ info: f, outline: session.outline(st.mode, f.id), overview: fileOverview(f.id) })),
-                }
-              : {}),
-          })
-        : ''
+      if (!l || !o) return ''
+      const diff = st.mode === 'diff' ? l.summary : undefined
+      // a file's overview: the file's outline and its own summary, its document-level entries in the head
+      const file = ctl.file !== undefined ? session.file(ctl.file) : undefined
+      const fo = file ? session.outline(st.mode, file.id) : undefined
+      if (file && fo)
+        return overviewHeadHtml({
+          format: file.format ?? l.format,
+          outline: fo,
+          summary: diff ? file.diff?.summary : undefined,
+          diff: !!diff,
+          label: versionLabel(l, st.mode),
+          mode: st.mode,
+          file,
+          docs: docDetails(fo, file.id),
+        })
+      return overviewHeadHtml({
+        format: l.format,
+        outline: o,
+        summary: diff,
+        label: versionLabel(l, st.mode),
+        convertMs: l.convertMs,
+        ...(l.files && l.files.length > 1
+          ? {
+              mode: st.mode,
+              // a version shown: the files it has (a file removed is not in the later one, an added one not in the earlier)
+              files: l.files
+                .filter((f) => f.state === 'error' || (!!session.outline(st.mode, f.id) && fileShown(f, st.mode)))
+                .map((f) => ({ info: f, outline: session.outline(st.mode, f.id) })),
+            }
+          : { docs: docDetails(o) }),
+      })
     },
     open: (entry) => navigate({ entry }),
+    openFile: (file) => navigate({ file }),
     revealChange: (entry, g) => void ctl.revealChange(entry, g),
   })
   table.el.hidden = true
@@ -494,49 +510,69 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   /** the navigate event: the entry, the mode, a workspace's file */
   const navEvent = (): ViewerEvents['navigate'] => {
-    const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : undefined
+    const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : ctl.file
     return { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}) }
+  }
+
+  /** the overview's table: the sidebar's tree under its change filters; a file's overview: that file's part of it */
+  function overviewFiltered(): Filtered | undefined {
+    const all = sidebar.overviewTree()
+    if (!all || ctl.file === undefined) return all
+    const n = all.roots.find((x) => x.f.file?.info.id === ctl.file)
+    return n ? { roots: n.folders, loose: n.leaves, docs: n.docs ?? [] } : { roots: [], loose: [], docs: [] }
+  }
+
+  /**
+   * The facts of the document-level entries the head lists (a Protobuf file's syntax, package, imports, options) in
+   * the mode shown; in a comparison each fact with the earlier version's value
+   */
+  function docDetails(o: Outline, file?: string): DocDetails[] {
+    const before = st.mode === 'diff' ? session.outline('before', file) : undefined
+    const after = st.mode === 'diff' ? session.outline('after', file) : undefined
+    const out: DocDetails[] = []
+    for (const e of o.entries.values()) {
+      if (!e.details && !(st.mode === 'diff' && e.kind === 'file')) continue
+      if (st.mode !== 'diff') {
+        if (e.details?.length) out.push({ entry: e.id, title: e.title, after: e.details })
+        continue
+      }
+      const b = before?.entries.get(e.id)?.details
+      const a = after?.entries.get(e.id)?.details
+      if (b || a) out.push({ entry: e.id, title: e.title, ...(b ? { before: b } : {}), ...(a ? { after: a } : {}) })
+    }
+    return out
   }
 
   /** the open entry, when the outline has it */
   const openEntryRef = (): EntryRef | undefined => (st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined)
 
-  /** a workspace's file: its own overview entry in the mode shown (the document entry), when its format has one */
-  function fileOverview(file: string, mode: Mode = st.mode): string | undefined {
-    const o = session.outline(mode, file)
-    if (!o) return undefined
-    for (const id of ['document', 'schema', 'root']) {
-      const e = o.entries.get(entryKey(file, id))
-      if (e && (e.kind === 'document' || id === 'root')) return e.id
-    }
-    return undefined
-  }
-
-  /** the entry a route names: a workspace's file and the entry's id in it (a renamed file's earlier id too) */
-  function routeEntry(r: { entry?: string; file?: string }, info: SessionInfo): string | undefined {
+  /**
+   * the entry a route names (a workspace: a file and the entry's id in it, a renamed file's earlier id too), or a
+   * file alone: that file's overview
+   */
+  function routeEntry(r: { entry?: string; file?: string }, info: SessionInfo): { entry?: string; file?: string } {
     const files = info.files
-    if (!files) return r.entry
+    if (!files) return { entry: r.entry }
     const f = r.file !== undefined ? files.find((x) => x.id === r.file || x.diff?.before?.id === r.file) : undefined
-    if (f) return r.entry !== undefined ? entryKey(f.id, r.entry) : files.length > 1 ? fileOverviewIn(f.id, info) : undefined
-    if (r.entry === undefined) return undefined
+    if (f) return r.entry !== undefined ? { entry: entryKey(f.id, r.entry) } : files.length > 1 ? { file: f.id } : {}
+    if (r.entry === undefined) return {}
     // no file: the first file that has the entry
     for (const x of files) {
       const k = entryKey(x.id, r.entry)
-      if (session.outline(info.diff ? 'diff' : 'after')?.entries.has(k)) return k
+      if (session.outline(info.diff ? 'diff' : 'after')?.entries.has(k)) return { entry: k }
     }
-    return r.entry
-  }
-  const fileOverviewIn = (file: string, info: SessionInfo): string | undefined => {
-    const o = session.outline(info.diff ? 'diff' : 'after', file)
-    const k = entryKey(file, 'document')
-    return o?.entries.has(k) ? k : undefined
+    return { entry: r.entry }
   }
 
   // ---------------------------------------------------------------- state, for a host's bar
   const stateOf = (): ViewerState => ({
     mode: st.mode,
     entry: st.entryId,
-    ...(c.loaded?.files && st.entryId ? { file: openEntryRef()?.file ?? parseEntryKey(st.entryId).file } : {}),
+    ...(c.loaded?.files && st.entryId
+      ? { file: openEntryRef()?.file ?? parseEntryKey(st.entryId).file }
+      : ctl.file !== undefined
+        ? { file: ctl.file }
+        : {}),
     pane: st.pane,
     layout: st.layout,
     sidebar: st.sidebar,
@@ -709,7 +745,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     overview.sc.root.style.display = 'none'
     ovBody.innerHTML = ''
     table.el.hidden = false
-    const k = `${l.generation}|${st.mode}`
+    const k = `${l.generation}|${st.mode}|${ctl.file ?? ''}`
     if (k !== tableFor) {
       tableFor = k
       table.reset()
@@ -736,7 +772,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const mode = c.loaded?.summary ? st.mode : undefined
     // a workspace: the file, and the entry's id in it
     const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
-    const route = k?.file !== undefined ? { entry: k.entry, file: k.file, mode } : { entry: st.entryId, mode }
+    const route =
+      k?.file !== undefined
+        ? { entry: k.entry, file: k.file, mode }
+        : !st.entryId && ctl.file !== undefined
+          ? { file: ctl.file, mode }
+          : { entry: st.entryId, mode }
     const h = writeRoute(location.hash, route)
     if (h !== location.hash) history.pushState(null, '', h)
   }
@@ -745,9 +786,10 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
-    const entry = routeEntry(r, l)
+    const { entry, file } = routeEntry(r, l)
     // through the controller: components attached to it hear the navigation (the address is already the entry's)
-    if (m !== st.mode || entry !== st.entryId) ctl.navigate({ entry, mode: m })
+    if (m !== st.mode || entry !== st.entryId || file !== ctl.file)
+      ctl.navigate(entry === undefined && file !== undefined ? { entry: undefined, file, mode: m } : { entry, mode: m })
   }
   window.addEventListener('popstate', onPop)
 
@@ -774,10 +816,10 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   function navigate(t: { entry?: string; mode?: Mode; file?: string }): void {
     if (!c.loaded) return
-    if (t.file === undefined) return ctl.navigate(t)
+    if (t.file === undefined || !c.loaded.files) return ctl.navigate(t)
     // a workspace: a file and the entry's id in it, or the file alone (its own overview)
     const { file, ...rest } = t
-    ctl.navigate({ ...rest, entry: t.entry !== undefined ? entryKey(file, t.entry) : fileOverview(file, t.mode ?? st.mode) })
+    ctl.navigate(t.entry !== undefined ? { ...rest, entry: entryKey(file, t.entry) } : { ...rest, entry: undefined, file })
   }
 
   // ---------------------------------------------------------------- loading
