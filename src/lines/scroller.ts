@@ -306,6 +306,9 @@ export class Scroller {
     // 'auto': the height follows the content as known before drawing (a first draw has a view to fill)
     if (this.auto) this.fit()
     this.y = this.clamp(this.y)
+    // the standard bar shows only while the content is taller than the view: decided before drawing, so the content
+    // draws at the width it is shown at
+    this.fits()
     let drew = this.content.draw(this.y, this.view)
     // … and the content measured while it drew: drawn again for a viewport that grew or shrank
     for (let i = 0; this.auto && i < 3 && this.fit(); i++) {
@@ -325,6 +328,10 @@ export class Scroller {
       this.y = c
       this.content.draw(this.y, this.view)
     }
+    // … and again with the heights measured: a bar shown or hidden changed the content's width, drawn again for it
+    if (this.fits()) {
+      this.y = this.clamp(this.content.draw(this.y, this.view))
+    }
     if (!this.animating) this.target = this.y
     this.mark()
     // a frame that shows another position than the last one told (a jump sets the position before its frame)
@@ -333,6 +340,21 @@ export class Scroller {
       this.opts.onScroll?.(this.y)
     }
     if (this.animating || this.momentum || this.select) this.schedule()
+  }
+
+  /**
+   * Show the standard bar while the content is taller than the view, hide it when it fits; returns whether it was
+   * shown or hidden now. No jitter: the bar narrows the content, and narrower content is never shorter (lines rewrap
+   * taller, a horizontal scrollbar may appear and shorten the view), so a bar shown for overflowing content keeps it
+   * overflowing, and content that fits without the bar fits wider still. The state cannot flip back on its own width;
+   * content between the two (it would fit only without the bar) keeps the state it has (a hysteresis of the bar's width).
+   */
+  private fits(): boolean {
+    const mm = this.minimap
+    if (!mm || mm.mode !== 'standard') return false
+    const was = mm.hidden
+    mm.show(this.content.height() > this.view + 0.5)
+    return mm.hidden !== was
   }
 
   /** the state on the viewport (tests and styles) and on the minimap */

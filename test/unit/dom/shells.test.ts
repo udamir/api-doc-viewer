@@ -83,7 +83,7 @@ describe('main shell: layout axes', () => {
     await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
     expect(pane().hidden).toBe(false)
     v.navigate({ entry: undefined })
-    await until(() => pane().hidden)
+    await until(() => pane().hidden === true)
   })
 
   it('switches the axes in place', async () => {

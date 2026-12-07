@@ -42,7 +42,8 @@ Style menu (**Scrollbar**), and the Storybook toolbar's **Scrollbar**, set it.
 
 The preview's zoom and width follow the same order, parameter by parameter: `scroll.zoom` / `scroll.width` of the
 component, else the style's `scrollZoom` / `scrollWidth`, else `'auto'` and 80 px. They apply to the preview only (a
-standard bar keeps its 10 px). `writeStyle({ scrollZoom: 2, scrollWidth: 120 })` gives every preview on the page VS
+standard bar keeps its 10 px). The preview always shows, even for an entry that fits the pane (the auto zoom draws it
+large); a standard bar shows only while there is something to scroll. `writeStyle({ scrollZoom: 2, scrollWidth: 120 })` gives every preview on the page VS
 Code's 2 px per line in a 120 px bar; a reader's zoom on one bar (its buttons, Ctrl + wheel) stays with that bar, in
 memory, until the options or the style change. The demo's Style menu (**Preview zoom**: Auto, Fit, 2px, 4px;
 **Preview width**) and the Storybook toolbar's **Zoom** and **Preview width** set them.
@@ -132,8 +133,11 @@ For example, the framed look of 0.1.0:
 ```
 
 Tree guides are drawn at half strength (`--fl-line`) and at full strength while the pointer or the keyboard is in the
-lines. A thin scrollbar's thumb shows only while the pointer is over its pane (or it is dragged or focused), and never
-when there is nothing to scroll.
+lines. A thin scrollbar's thumb shows only while the pointer is over its pane (or it is dragged or focused). When the
+content fits its pane there is nothing to scroll and the thin bar is not there at all: no thumb, no track, no room
+kept for it (the content takes the full width) and nothing to focus; it comes back in the frame the content grows taller
+than the pane (an entry opened, folds expanded, the window made smaller) and goes again when the content fits. The
+lines' preview stays: it is the entry's outline as well as its scrollbar.
 
 ### Examples in a comparison
 

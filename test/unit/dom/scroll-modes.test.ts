@@ -145,7 +145,7 @@ describe('standard ticks', () => {
 })
 
 describe('the track spans the pane', () => {
-  it('content shorter than the view: the standard thumb spans the track; the preview box covers the rows drawn', async () => {
+  it('content shorter than the view: the standard bar is hidden; the preview box covers the rows drawn', async () => {
     for (const mode of ['preview', 'standard'] as const) {
       const v = new LinesView(host(), parseLines('=_0 n:a | t:string\n=_0 n:b | t:string'), { view: 'docs', scroll: mode })
       await frames()
@@ -153,9 +153,12 @@ describe('the track spans the pane', () => {
       const mm = v.root.querySelector<HTMLElement>('.lb-mm')!
       const th = mm.querySelector<HTMLElement>('.lb-mm-th')!
       expect(mm.classList.contains('lb-mm-none')).toBe(true)
-      // auto zoom: two rows zoomed in to MAX_SCALE px at the top, the box over them (the rest of the track is empty)
-      expect(th.style.height).toBe(mode === 'standard' ? VIEWPORT + 'px' : 2 * MAX_SCALE + 'px')
-      expect(th.style.transform).toBe('translateY(0px)')
+      expect(v.scroller!.minimap!.hidden).toBe(mode === 'standard')
+      if (mode === 'preview') {
+        // auto zoom: two rows zoomed in to MAX_SCALE px at the top, the box over them (the rest of the track is empty)
+        expect(th.style.height).toBe(2 * MAX_SCALE + 'px')
+        expect(th.style.transform).toBe('translateY(0px)')
+      }
       v.destroy()
     }
   })

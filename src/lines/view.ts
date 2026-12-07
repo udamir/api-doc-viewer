@@ -283,6 +283,8 @@ export class LinesView {
   /** bumped whenever the minimap's marks may have moved */
   private marksV = 0
   private width = 0
+  /** a view that scrolls itself: its viewport's width (narrower by its bar while the bar shows) */
+  private vpWidth = 0
   private destroyed = false
 
   constructor(host: HTMLElement, lines: LinesInput, opts: LinesViewOptions) {
@@ -334,7 +336,18 @@ export class LinesView {
       this.render()
     })
     if (typeof ResizeObserver !== 'undefined') {
-      this.ro = new ResizeObserver((e) => {
+      this.ro = new ResizeObserver((es) => {
+        const vp = this.sc?.viewport
+        const e = es.filter((x) => x.target !== vp)
+        // the viewport alone narrowed or widened (its standard bar shown or hidden as the content outgrew or fitted
+        // the view): the lines drawn rewrap in this frame
+        const v = es.find((x) => x.target === vp)
+        if (v) {
+          const was = this.vpWidth
+          this.vpWidth = Math.round(v.contentRect.width)
+          if (!e.length && was && was !== this.vpWidth && this.proj && this.width) this.rewrap()
+        }
+        if (!e.length) return
         const nw = Math.round(e[0]!.contentRect.width)
         if (nw !== this.width) {
           const first = !this.width
@@ -364,6 +377,7 @@ export class LinesView {
       })
       // the lines' own width: a sidebar beside them takes its width from them (its handle resizes the lines)
       this.ro.observe(this.main ?? this.root)
+      if (this.sc) this.ro.observe(this.sc.viewport)
     }
     // a dropdown's list is placed under its switch: it closes when the lines move
     this.root.addEventListener('wheel', this.onWheelPop, { passive: true })
