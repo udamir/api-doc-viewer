@@ -100,7 +100,11 @@ export interface ViewerInfo {
 
 export interface ViewerEvents {
   ready: { format: FormatId }
-  navigate: { entry?: string; mode: Mode; file?: string }
+  /**
+   * the viewer moved: `cause` 'user' (the reader), 'api' (the host's `navigate()`), 'load' (where a load landed);
+   * `how` 'push' when the route (entry, file, mode) changed, else 'replace'
+   */
+  navigate: { entry?: string; mode: Mode; file?: string; cause: 'user' | 'api' | 'load'; how: 'push' | 'replace' }
   /** after any change of the state: navigation, a setter, a load, the system theme */
   state: ViewerState
   error: { kind: string; message: string }

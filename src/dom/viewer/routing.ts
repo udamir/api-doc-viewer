@@ -27,3 +27,52 @@ export function writeRoute(hash: string, route: { entry?: string; mode?: Mode; f
   if (route.entry) p.set('entry', route.entry)
   return `#${p.toString()}`
 }
+
+/** where a viewer is: the open entry (a workspace: its id in `file`), or a file's overview, and the mode */
+export interface ViewerRoute {
+  entry?: string
+  file?: string
+  mode?: Mode
+}
+
+/**
+ * The host's router: where each load starts, and where the reader moved. `how`: 'push' a navigation (an entry, a
+ * file or a mode opened), 'replace' a move within the view (where a load landed, an entry revealed in place).
+ */
+export interface RouteAdapter {
+  /** the route a load starts at (called on every load) */
+  read(): ViewerRoute
+  /** the reader moved */
+  write(route: ViewerRoute, how: 'push' | 'replace'): void
+  /** history moves (the browser's back / forward): `cb` opens the route; returns the unsubscribe */
+  listen?(cb: (route: ViewerRoute) => void): () => void
+}
+
+/** the route in `location.hash` (`#mode=diff&file=…&entry=…`), back / forward through `popstate` */
+export const hashAdapter = (): RouteAdapter => ({
+  read: () => readRoute(location.hash),
+  write(route, how) {
+    const h = writeRoute(location.hash, route)
+    if (h === location.hash) return
+    if (how === 'push') history.pushState(null, '', h)
+    else history.replaceState(null, '', h)
+  },
+  listen(cb) {
+    const on = () => cb(readRoute(location.hash))
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  },
+})
+
+/** no router: the first load starts at `initial`, later loads keep what is open (`current`); nothing is written */
+export const noneAdapter = (initial: ViewerRoute | undefined, current: () => ViewerRoute): RouteAdapter => {
+  let first = true
+  return {
+    read() {
+      if (!first) return current()
+      first = false
+      return initial ?? {}
+    },
+    write() {},
+  }
+}

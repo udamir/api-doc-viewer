@@ -78,3 +78,17 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 ## Routing
 
 With `routing: 'hash'` (the default) the open entry and mode live in `location.hash` (`#mode=diff&entry=GET%20%2Fpets`), so back / forward and links work; other hash parameters are kept.
+
+A host with its own router passes an adapter: `read()` gives the route each load starts at, `write(route, how)` gets every move, `'push'` when the entry, file or mode changed and `'replace'` when it did not (where a load landed, a layout switched), and `listen(cb)`, when given, delivers the router's back / forward moves (opened, not written back).
+
+```ts
+createViewer(el, {
+  set,
+  routing: {
+    read: () => parseSub(ctx.sub),                   // { entry?, file?, mode? }
+    write: (route, how) => ctx.setSub(subOf(route), how),
+  },
+})
+```
+
+With `routing: 'none'` nothing is read or written and no `popstate` listener is installed: the host follows the `navigate` event (`cause` says whether the reader, the host's own `navigate()` or a load moved the viewer, `how` whether the route changed) and gives `initial` for the first load (`{ entry: 'GET /pets' }`, `{ file: 'specs/orders.yaml' }`), which then opens without drawing the overview first; later loads keep what is open.

@@ -43,12 +43,25 @@ import { ExamplesPane } from './viewer/examples-pane'
 import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
-import { readRoute, writeRoute } from './viewer/routing'
+import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute } from './viewer/routing'
 import { StackPane } from './viewer/stack-pane'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
 
-export type { ExamplesAt, Layout, Mode, Pane, Theme, ViewerEvents, ViewerInfo, ViewerMode, ViewerState, ViewerStats }
+export type {
+  ExamplesAt,
+  Layout,
+  Mode,
+  Pane,
+  RouteAdapter,
+  Theme,
+  ViewerEvents,
+  ViewerInfo,
+  ViewerMode,
+  ViewerRoute,
+  ViewerState,
+  ViewerStats,
+}
 
 export interface ViewerOptions {
   /** a session to draw (shared with other shells: not destroyed with the viewer); else the viewer makes its own */
@@ -95,8 +108,14 @@ export interface ViewerOptions {
   filters?: DiffType[]
   hideUnchanged?: boolean
   theme?: Theme
-  /** keep entry and mode in location.hash (default 'hash') */
-  routing?: 'hash' | 'none'
+  /**
+   * where the open entry, file and mode live: 'hash' (default) location.hash, back / forward through popstate; 'none'
+   * nowhere (the host follows the `navigate` event; the first load starts at `initial`); a RouteAdapter: the host's
+   * router (each load starts at its `read()`, every move goes to its `write(route, 'push' | 'replace')`)
+   */
+  routing?: 'hash' | 'none' | RouteAdapter
+  /** with routing 'none': where the first load starts (an entry or a file's overview, the mode), drawn without an overview first */
+  initial?: ViewerRoute
   /** stacked: entries open at the start (default none) */
   expand?: 'none' | 'all' | 'first'
   /**
@@ -201,6 +220,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
   const routing = options.routing ?? 'hash'
+  /** what the last navigate event said (push: the route changed; replace: it did not) */
+  let lastRoute = ''
+  /** why the viewer moves now: the host's navigate(), a load; else the reader */
+  let cause: 'user' | 'api' | 'load' = 'user'
+  // the router: read at every load (the controller's start), written at every move (navEvent)
+  const router: RouteAdapter =
+    routing === 'hash' ? hashAdapter() : routing === 'none' ? noneAdapter(options.initial, currentRoute) : routing
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
@@ -208,7 +234,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     hideUnchanged: options.hideUnchanged ?? true,
     theme: options.theme ?? 'system',
     start: (next) => {
-      const r = readHash()
+      const r = router.read()
       return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
     },
   })
@@ -495,7 +521,6 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   ctl.on('navigate', (e) => {
     if (!c.loaded) return
     const t = ctl.lastNav
-    writeHash()
     // the stack stays when only the entry changes: the entry is revealed in it
     if (st.pane === 'stacked' && st.mode === e.previous.mode && 'entry' in t && t.entry && stackPane.reveal(t.entry)) {
       syncSidebar(sidebar, ctl)
@@ -511,10 +536,20 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const marker = new LinesMarker(body)
   ctl.on('highlight', (q) => marker.set(q))
 
-  /** the navigate event: the entry, the mode, a workspace's file */
+  /**
+   * the navigate event: the entry, the mode, a workspace's file, what moved the viewer and whether the route changed
+   * ('push') or not ('replace'; a load always replaces); the route goes to the router (not a history move's)
+   */
   const navEvent = (): ViewerEvents['navigate'] => {
     const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : ctl.file
-    return { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}) }
+    const route = currentRoute()
+    const key = JSON.stringify([route.entry, route.file, route.mode])
+    const how = cause === 'load' || key === lastRoute ? 'replace' : 'push'
+    lastRoute = key
+    if (!fromHistory) router.write(route, how)
+    const e = { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}), cause, how } as const
+    cause = 'user'
+    return e
   }
 
   /** the overview's table: the sidebar's tree under its change filters; a file's overview: that file's part of it */
@@ -767,34 +802,33 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const stats = () => updateStats(c, !!entryPane.view, ctl.stopped)
 
   // ---------------------------------------------------------------- routing
-  function readHash(): { entry?: string; mode?: Mode; file?: string } {
-    return routing === 'hash' ? readRoute(location.hash) : {}
-  }
-  function writeHash(): void {
-    if (routing !== 'hash') return
+  /** the route the state is at: a workspace's file and the entry's id in it; the mode only for a comparison */
+  function currentRoute(): ViewerRoute {
     const mode = c.loaded?.summary ? st.mode : undefined
-    // a workspace: the file, and the entry's id in it
     const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
-    const route =
-      k?.file !== undefined
-        ? { entry: k.entry, file: k.file, mode }
-        : !st.entryId && ctl.file !== undefined
-          ? { file: ctl.file, mode }
-          : { entry: st.entryId, mode }
-    const h = writeRoute(location.hash, route)
-    if (h !== location.hash) history.pushState(null, '', h)
+    return k?.file !== undefined
+      ? { entry: k.entry, file: k.file, ...(mode ? { mode } : {}) }
+      : !st.entryId && ctl.file !== undefined
+        ? { file: ctl.file, ...(mode ? { mode } : {}) }
+        : { ...(st.entryId !== undefined ? { entry: st.entryId } : {}), ...(mode ? { mode } : {}) }
   }
-  const onPop = () => {
-    const r = readHash()
+  /** a history move (back / forward) opens its route; it is not written again */
+  let fromHistory = false
+  const offRouter = router.listen?.((r) => {
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
     const { entry, file } = routeEntry(r, l)
     // through the controller: components attached to it hear the navigation (the address is already the entry's)
-    if (m !== st.mode || entry !== st.entryId || file !== ctl.file)
-      ctl.navigate(entry === undefined && file !== undefined ? { entry: undefined, file, mode: m } : { entry, mode: m })
-  }
-  window.addEventListener('popstate', onPop)
+    if (m !== st.mode || entry !== st.entryId || file !== ctl.file) {
+      fromHistory = true
+      try {
+        ctl.navigate(entry === undefined && file !== undefined ? { entry: undefined, file, mode: m } : { entry, mode: m })
+      } finally {
+        fromHistory = false
+      }
+    }
+  })
 
   function showAll(): void {
     applyAxes()
@@ -819,6 +853,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   function navigate(t: { entry?: string; mode?: Mode; file?: string }): void {
     if (!c.loaded) return
+    cause = 'api'
     if (t.file === undefined || !c.loaded.files) return ctl.navigate(t)
     // a workspace: a file and the entry's id in it, or the file alone (its own overview)
     const { file, ...rest } = t
@@ -854,6 +889,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     sidebar.reset()
     examplesPane?.reset()
     setLoading()
+    cause = 'load'
     showAll()
     emit('ready', { format: next.format })
   }
@@ -901,7 +937,10 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
             }
           : { before, after, labels },
       ),
-    navigate,
+    navigate(t) {
+      navigate(t)
+      cause = 'user'
+    },
     setPane(p) {
       if (p === st.pane) return
       st.pane = p
@@ -977,7 +1016,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       head.destroy()
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
-      window.removeEventListener('popstate', onPop)
+      offRouter?.()
       closeLines()
       entryView.destroy()
       examplesPane?.destroy()
