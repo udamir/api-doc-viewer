@@ -93,3 +93,9 @@ export const OpenApiSharedSidebar: StoryObj = {
 /** OpenAPI: one API over files and folders (path items in paths/*.yaml, a schema per file) */
 export const OpenApiSplitOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-openapi-split', diff: true }, globals) }
 export const OpenApiSplitStacked = rel('multi-openapi-split', { pane: 'stacked', sidebar: false })
+
+// A file set (every file of a folder by path, with content ids): the roots shown, the files they reference drawn
+// inline, a root whose references are missing or leave the repository
+export const SetDocumentation: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'set-split', diff: false }, globals) }
+export const SetComparison: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'set-split', diff: true }, globals) }
+export const SetMissingReferences = view({ example: 'set-split', diff: false, entry: 'api/broken.yaml:GET /missing' })

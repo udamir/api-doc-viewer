@@ -620,7 +620,8 @@ export function partLine(c: Ctx, n: TNode, depth: number, head: (s: Side) => Tok
     const t = s === 'before' ? rb : ra
     if (!t) return []
     const type = keepObject ? t : t.filter((x) => !isObj(x))
-    return [...head(s), ...type, ...rowNotes(c, n.row)]
+    // the problems placed on this row (a body whose schema is a reference that could not be followed)
+    return [...head(s), ...type, ...rowNotes(c, n.row), ...(c.problems.get(n.row.id) ?? [])]
   }
   const l = tagLine(lineOf(depth, side, act ?? ownAct(n.row, chainSeverity(n))), n.row.ptr, n.row.dataPtr)
   if (l && l.change.severity === 'unclassified' && !act?.own)

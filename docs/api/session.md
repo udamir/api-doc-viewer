@@ -8,6 +8,9 @@ type SessionInput =
   | { before: ApiInput; after: ApiInput; labels?: [string, string] }
   | { files: ApiFile[] }
   | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
+  | { set: FileSet; read?: FileReader; limits?: WorkspaceLimits }
+  | { before: FileSet; after: FileSet; labels?: [string, string]; pairs?: FilePairing; read?: { before?: FileReader; after?: FileReader }; limits?: WorkspaceLimits }
+  | { entry: string; read: FileReader; limits?: WorkspaceLimits }
 ```
 
 The headless part of the viewer: it parses and normalizes a document (or two, and compares them), builds the diff index and the outlines, and gives per entry a lines source streamed from its Web Worker (`worker: false`: the same work on the page, in short tasks; a function: the worker it makes; `'auto'`: the worker, and the page when it cannot start, see [Sandboxed frames](/guide/getting-started#sandboxed-frames-and-other-worker-rules)). `setWorkerFactory` sets the factory of every session made without its own. The shells ([`createViewer`](/api/), [`createEmbed`](/api/embed), [`<api-viewer>`](/api/element)) and the [components](/api/components) are fed by one; several of them can share one session — one worker, the document parsed once — and a page can use it to drive a [`LinesView`](/api/lines) directly.
@@ -68,4 +71,6 @@ Each `DocHit` has its `entry` (a workspace: an entry key, and its `file`), the `
 ## Several files
 
 `load({ files })` loads several documents into one session, one workspace ([Several files](/guide/files)); `load({ before, after, pairs? })` with two lists compares two sets of files, pair by pair. In a workspace every method that takes an entry takes an **entry key**, `fileId:entryId` (`petstore:GET /pets`, `events:op:onPetCreated`; [`entryKey`, `parseEntryKey`](/api/types#entry-keys-and-addresses)), and a pointer can name its file as a `$ref` does: `petstore#/paths/~1pets/get`. A file that cannot be read, parsed or compared is that file's error (`file(id).state === 'error'`, its `error`); the load rejects only when every file failed (`kind: 'input'` for a list it cannot take: no files, an id given twice). One document and one comparison of two documents load exactly as before: entry ids, outlines and `info` unchanged.
+
+`load({ set })` loads a [file set](/guide/files#file-sets): its roots shown, the files they reference inline (`info.sources`), contents reused by their `content` id; `load({ before: set, after: set })` compares two; `load({ entry, read })` opens one file of a split spec and reads what it references on demand ([Reading on demand](/guide/files#reading-on-demand)). A set the session cannot take rejects with `kind: 'input'` (a bad path, a file outside `root`, an unknown root) or `'too-large'` (more than `limits.maxFiles` files or `limits.maxBytes` characters); an entry the reader does not have rejects with `'missing'`. `info.complete` is `false` when the host said its listing was incomplete.
 | `destroy()` | stop the worker and every source |

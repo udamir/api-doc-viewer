@@ -2,6 +2,7 @@ import type { ApiInput, DiffType } from '../core/types'
 import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
 import { zoomOf } from '../lines/preview'
 import { exampleFormatOf } from '../lines/style'
+import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed } from './embed'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
@@ -124,6 +125,22 @@ export class ApiViewerElement extends ElementBase {
     if (this.isConnected) this.recreate()
   }
 
+  private given?: FileSetInput | FileSetCompareInput | FileEntryInput
+  private givenSeq = 0
+  /**
+   * File sets as data (they cannot be attributes): `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or
+   * an embed's `{ entry, read }`; wins over `src` / `before` / `after`. Loaded into the element's own session.
+   */
+  get set(): FileSetInput | FileSetCompareInput | FileEntryInput | undefined {
+    return this.given
+  }
+  set set(v: FileSetInput | FileSetCompareInput | FileEntryInput | undefined) {
+    if (v === this.given) return
+    this.given = v
+    this.givenSeq++
+    if (this.viewer || this.embed) this.load()
+  }
+
   connectedCallback(): void {
     if (!this.style.display) this.style.display = 'block'
     if (!this.viewer && !this.embed) this.recreate()
@@ -181,6 +198,7 @@ export class ApiViewerElement extends ElementBase {
 
   /** the input the attributes name */
   private inputOf(): SessionInput | undefined {
+    if (this.given) return this.given
     const before = this.getAttribute('before')
     const after = this.getAttribute('after')
     const src = this.getAttribute('src')
@@ -203,7 +221,7 @@ export class ApiViewerElement extends ElementBase {
   private load(): void {
     if (this.shared || !this.ownSession) return
     const inp = this.inputOf()
-    const key = JSON.stringify(inp ?? null)
+    const key = this.given ? `set ${this.givenSeq}` : JSON.stringify(inp ?? null)
     if (!inp || key === this.loadedKey) return
     this.loadedKey = key
     void this.ownSession.load(inp).catch(() => undefined)

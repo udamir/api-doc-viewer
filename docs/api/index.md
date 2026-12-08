@@ -18,6 +18,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | all | severities counted and listed |
 | `hideUnchanged` | `boolean` | `true` | unchanged fields start folded in changes |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | color theme |
+| `set` | [`FileSet`](/api/types#fileset-setfile-filereader) | — | every file of a folder at one version (paths, texts, content ids): its spec files shown, the files they use inline ([File sets](/guide/files#file-sets)); `compare` takes two sets as `{ before, after, labels }` |
+| `read`, `limits` | [`FileReader`](/api/types#fileset-setfile-filereader), `{ maxFiles?, maxBytes?, maxDepth? }` | —, 200 / 10,000,000 / 32 | with `set`: reads the files its references need outside it; how much a set may hold |
 | `worker` | `boolean \| 'auto' \| (() => Worker)` | `true` | own session: parse, compare and build the entries' lines in a Web Worker (`false`: on the page, in short tasks; a function makes the worker; `'auto'`: the page when the worker cannot start) |
 | `sidebar` | `boolean` | `true` | layout axis: the outline beside the entries |
 | `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |

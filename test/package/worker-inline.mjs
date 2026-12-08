@@ -87,6 +87,21 @@ const scenarios = {
   const info = await s.load({ before: { document: ${JSON.stringify(doc('1'))} }, after: { document: ${JSON.stringify(doc('2'))} } })
   report({ origin: location.origin, sourceLength: inline.workerSource.length, format: info.format, totals: info.summary.totals, notices })
 `),
+  // a file set and an embed's reader through the worker: contents sent once, reads answered by the page
+  sets: script(`
+  const m = await import('${base}api-doc-viewer.js')
+  const inline = await import('${base}api-doc-viewer.worker-inline.js')
+  inline.useInlineWorker()
+  const s = m.createSession()
+  const main = JSON.stringify({ openapi: '3.1.0', info: { title: 'T', version: '1' }, paths: { '/o': { get: { responses: { 200: { description: 'ok', content: { 'application/json': { schema: { $ref: 'common.yaml#/components/schemas/Money' } } } } } } } } })
+  const common = (t) => JSON.stringify({ components: { schemas: { Money: { type: t } } } })
+  const set = (t) => ({ files: [{ path: 'specs/main.yaml', text: main, content: 'm1' }, { path: 'specs/common.yaml', text: common(t), content: 'c-' + t }] })
+  const view = await s.load({ set: set('number') })
+  const cmp = await s.load({ before: set('number'), after: set('string') })
+  const reads = []
+  const e = await s.load({ entry: 'specs/main.yaml', read: async (p) => { reads.push(p); return p === 'specs/main.yaml' ? main : p === 'specs/common.yaml' ? common('number') : null } })
+  report({ shown: view.files.map((f) => f.id), sources: view.sources.map((x) => x.role), status: cmp.files.map((f) => f.diff.status), reads, entry: e.files.map((f) => f.id) })
+`),
   fallback: script(`
   const m = await import('${base}api-doc-viewer.js')
   var notices = []
@@ -128,13 +143,20 @@ try {
   assert.equal(inline.format, 'openapi')
   assert.ok(inline.totals.reduce((a, b) => a + b, 0) > 0, 'the comparison ran')
   assert.deepEqual(inline.notices, [], 'the Blob worker started: no fallback')
+  const sets = await run('sets')
+  assert.equal(sets.error, undefined, sets.error)
+  assert.deepEqual(sets.shown, ['specs/main.yaml'], 'a set shows its root')
+  assert.deepEqual(sets.sources, ['inline'])
+  assert.deepEqual(sets.status, ['changed'])
+  assert.deepEqual(sets.reads.sort(), ['specs/common.yaml', 'specs/main.yaml'], "the embed's entry and closure read through the page")
+  assert.deepEqual(sets.entry, ['specs/main.yaml'])
   const fb = await run('fallback')
   assert.equal(fb.error, undefined, fb.error)
   assert.equal(fb.format, 'openapi')
   assert.equal(fb.notices.length, 1, 'the worker file cannot start in the frame: one notice')
   assert.equal(fb.notices[0].kind, 'worker-fallback')
   console.log(
-    `worker-inline ok: Blob worker in a sandboxed srcdoc frame (totals [${inline.totals}]); 'auto' fell back: ${fb.notices[0].message}`,
+    `worker-inline ok: Blob worker in a sandboxed srcdoc frame (totals [${inline.totals}]); a set and an embed's reader through the worker; 'auto' fell back: ${fb.notices[0].message}`,
   )
 } finally {
   await browser.close()

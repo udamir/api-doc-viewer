@@ -5,6 +5,15 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
+import {
+  type FileReader,
+  type FileSet,
+  type FileSetCompareInput,
+  type FileSetInput,
+  isSetCompare,
+  isSetInput,
+  type WorkspaceLimits,
+} from '../core/sets'
 import { activeIn, setPortal } from '../lines/root'
 import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
 import type { ApiInput, ChangeGroup, DiffType, EntryRef, Outline } from '../core/types'
@@ -74,6 +83,13 @@ export interface ViewerOptions {
   compare?:
     | { before: ApiInput; after: ApiInput; labels?: [string, string] }
     | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
+    | FileSetCompareInput
+  /** every file of a folder at one version (paths, texts, content ids): its spec files shown, the files they use inline */
+  set?: FileSet
+  /** with `set`: reads the files its references need outside it */
+  read?: FileReader
+  /** with `set` or a compare of sets: files, characters and reference depth (default 200, 10,000,000, 32) */
+  limits?: WorkspaceLimits
   /**
    * its own session: conversion, comparison and the lines in a Web Worker (default true); false on the page; a
    * factory makes the worker; 'auto' the page when the worker cannot start (see SessionOptions)
@@ -161,11 +177,14 @@ export interface Viewer {
    * load a document into the viewer's session (a shared session: every shell on it follows); a list of files: several
    * documents, one workspace
    */
-  setSource(input: ApiInput | ApiFile[]): Promise<void>
-  /** compare two versions of a document, or two sets of files (`pairs`: how their files are paired, default by name) */
+  setSource(input: ApiInput | ApiFile[] | FileSetInput): Promise<void>
+  /**
+   * compare two versions of a document, or two lists of files (`pairs`: how their files are paired, default by name),
+   * or two file sets (`{ before, after, labels }`, paired by path)
+   */
   setCompare(
-    before: ApiInput | ApiFile[],
-    after: ApiInput | ApiFile[],
+    before: ApiInput | ApiFile[] | FileSetCompareInput,
+    after?: ApiInput | ApiFile[],
     labels?: [string, string],
     o?: { pairs?: FilePairing },
   ): Promise<void>
@@ -284,6 +303,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
         summary: diff,
         label: versionLabel(l, st.mode),
         convertMs: l.convertMs,
+        ...(l.sources ? { sources: l.sources } : {}),
+        ...(l.complete === false ? { complete: false } : {}),
         ...(l.files && l.files.length > 1
           ? {
               mode: st.mode,
@@ -928,19 +949,26 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     state: stateOf,
     info: infoOf,
     setSource: (input) =>
-      load(Array.isArray(input) ? 'Loading files…' : 'Loading document…', Array.isArray(input) ? { files: input } : input),
-    setCompare: (before, after, labels = ['before', 'after'], o) =>
       load(
-        'Comparing in a worker…',
-        Array.isArray(before) || Array.isArray(after)
-          ? {
-              before: Array.isArray(before) ? before : [{ source: before }],
-              after: Array.isArray(after) ? after : [{ source: after }],
-              labels,
-              ...(o?.pairs ? { pairs: o.pairs } : {}),
-            }
-          : { before, after, labels },
+        Array.isArray(input) || isSetInput(input) ? 'Loading files…' : 'Loading document…',
+        Array.isArray(input) ? { files: input } : input,
       ),
+    setCompare: (before, after, labels = ['before', 'after'], o) =>
+      isSetCompare(before)
+        ? load('Comparing in a worker…', before)
+        : after === undefined
+          ? Promise.reject(new Error('setCompare: no after version'))
+          : load(
+              'Comparing in a worker…',
+              Array.isArray(before) || Array.isArray(after)
+                ? {
+                    before: Array.isArray(before) ? before : [{ source: before }],
+                    after: Array.isArray(after) ? after : [{ source: after }],
+                    labels,
+                    ...(o?.pairs ? { pairs: o.pairs } : {}),
+                  }
+                : { before, after, labels },
+            ),
     navigate(t) {
       navigate(t)
       cause = 'user'
@@ -1044,13 +1072,20 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   setLoading()
   overviewMessage('<div class="av-ov"><div class="av-ov-empty">No document loaded.</div></div>')
   linesScroll.style.display = 'none'
-  if (options.compare)
+  if (options.compare && isSetCompare(options.compare)) void api.setCompare(options.compare)
+  else if (options.compare)
     void api.setCompare(
       options.compare.before,
       options.compare.after,
       options.compare.labels,
       'pairs' in options.compare ? { pairs: options.compare.pairs } : undefined,
     )
+  else if (options.set)
+    void api.setSource({
+      set: options.set,
+      ...(options.read ? { read: options.read } : {}),
+      ...(options.limits ? { limits: options.limits } : {}),
+    })
   else if (options.files) void api.setSource(options.files)
   else if (options.source) void api.setSource(options.source)
   else if (session.state === 'ready' && session.info)

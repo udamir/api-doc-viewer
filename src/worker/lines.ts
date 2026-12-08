@@ -29,6 +29,8 @@ import type {
   LinesChunk,
   LinesDone,
   LocatedResponse,
+  ReadAnswer,
+  ReadAsk,
   Request,
   Response,
 } from './protocol'
@@ -282,6 +284,8 @@ export interface LinesLoopOptions {
   pause?: boolean
   /** the page runs the loop (no worker): chunks are cut by a time budget so no task is long */
   page?: boolean
+  /** a workspace load: the host's reader, through the page (a set's misses, an embed's entry) */
+  read?: (ask: ReadAsk) => Promise<ReadAnswer>
 }
 
 /**

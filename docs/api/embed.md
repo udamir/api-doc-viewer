@@ -10,7 +10,8 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | --- | --- | --- | --- |
 | `pointer` | `string` | — | `''` or `#`: the whole document, stacked; an entry's pointer; any node's pointer. A workspace of several files: an address (`petstore#/paths/~1pets/get`; `petstore#` that file stacked; `#` every file stacked, each after a band with its name) |
 | `session` | [`Session`](/api/session) | — | a shared session (else its own, from `source` / `compare`, destroyed with the embed) |
-| `source`, `files`, `compare`, `worker` | | | as [`createViewer`](/api/) |
+| `source`, `files`, `compare`, `set`, `limits`, `worker` | | | as [`createViewer`](/api/) |
+| `entry`, `read` | `string`, [`FileReader`](/api/types#fileset-setfile-filereader) | — | one file of a split spec by its path, its references read on demand: only what the pointer's entry needs is read ([Reading on demand](/guide/files#reading-on-demand)); `read` with `set`: the files its references need outside the set |
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |

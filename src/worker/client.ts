@@ -1,8 +1,10 @@
-import type { ErrorResponse, LinesChunk, LinesDone, Request, Response, ResponseOf } from './protocol'
+import type { ErrorResponse, LinesChunk, LinesDone, ReadAnswer, ReadAsk, Request, Response, ResponseOf } from './protocol'
 import { spawnWorker, type WorkerFactory } from './factory'
 import type { Handler } from './handle'
 
-type Pending = { resolve: (r: Response) => void; chunk?: (c: LinesChunk) => void }
+type Pending = { resolve: (r: Response) => void; chunk?: (c: LinesChunk) => void; read?: Reader }
+/** a workspace load's reader: what the worker asks for, answered on the page */
+export type Reader = (ask: ReadAsk) => Promise<ReadAnswer>
 type PageHandler = Handler
 
 /** request ids are unique on the page: page-mode clients share the cancel set of the lines loop */
@@ -98,6 +100,19 @@ export class WorkerClient {
           return
         }
         const p = this.pending.get(e.data.id)
+        // a load asks for a file: read on the page, the answer posted back (the load stays pending)
+        if (e.data.type === 'read') {
+          const { id, key, ask } = e.data
+          const reply = (answer: ReadAnswer) => {
+            if (this.worker === w) w.postMessage({ id, type: 'readResult', key, answer } satisfies Request)
+          }
+          if (!p?.read) reply({ error: { kind: 'unavailable', message: 'no reader' } })
+          else
+            p.read(ask).then(reply, (err: unknown) =>
+              reply({ error: { kind: 'unavailable', message: String((err as Error)?.message ?? err) } }),
+            )
+          return
+        }
         // a streamed request: chunks first, the request stays pending until its last answer
         if (e.data.type === 'linesChunk') {
           p?.chunk?.(e.data)
@@ -122,7 +137,7 @@ export class WorkerClient {
     return this.worker
   }
 
-  async request<B extends Body>(body: B, onId?: (id: number) => void): Promise<ResponseOf[B['type']] | ErrorResponse> {
+  async request<B extends Body>(body: B, onId?: (id: number) => void, read?: Reader): Promise<ResponseOf[B['type']] | ErrorResponse> {
     const id = ++seq
     onId?.(id)
     const req = { ...body, id } as Request
@@ -133,13 +148,13 @@ export class WorkerClient {
       const { handle } = await this.pageHandler()
       if (req.type !== 'load' && req.type !== 'compare' && req.type !== 'workspace')
         return (await handle(req, undefined, { page: true })) as ResponseOf[B['type']] | ErrorResponse
-      const run = this.loads.then(() => handle(req, undefined, { page: true }))
+      const run = this.loads.then(() => handle(req, undefined, { page: true, ...(read ? { read } : {}) }))
       this.loads = run.catch(() => undefined)
       return (await run) as ResponseOf[B['type']] | ErrorResponse
     }
     if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
     return new Promise((resolve) => {
-      this.pending.set(id, { resolve: resolve as (r: Response) => void })
+      this.pending.set(id, { resolve: resolve as (r: Response) => void, ...(read ? { read } : {}) })
       try {
         this.ensure().postMessage(req)
       } catch (e) {

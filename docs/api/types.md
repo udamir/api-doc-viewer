@@ -177,8 +177,31 @@ interface EntrySummary {
 ## Problem
 
 ```ts
-interface Problem { pointer: string; level: 'error' | 'warning'; message: string }
+interface Problem { pointer: string; level: 'error' | 'warning'; message: string; ref?: RefProblem }
+interface RefProblem {
+  kind: 'missing' | 'outside' | 'remote' | 'unreadable' | 'limit'
+  ref: string      // as written
+  path: string     // the file it resolves to
+  from: string     // the file that holds it
+  side?: 'before' | 'after'
+  reason?: string  // a reader's message
+}
 ```
+
+## FileSet, SetFile, FileReader
+
+```ts
+interface SetFile { path: string; text?: string; content?: string; error?: { kind: 'forbidden' | 'too-large' | 'unavailable'; message: string } }
+interface FileSet { files: readonly SetFile[]; root?: string; roots?: readonly string[]; complete?: boolean }
+interface WorkspaceLimits { maxFiles?: number; maxBytes?: number; maxDepth?: number }   // DEFAULT_LIMITS: 200, 10,000,000, 32
+type FileContent = string | { text: string; name?: string; content?: string }
+interface FileReadContext { side: 'doc' | 'before' | 'after'; from?: string; ref?: string; signal: AbortSignal }
+type FileReader = (path: string, ctx: FileReadContext) => Promise<FileContent | null>
+class FileReadError extends Error { kind: 'forbidden' | 'outside-scope' | 'remote' | 'too-large' | 'unavailable' }
+interface SourceInfo { path: string; role: 'inline' | 'unused'; usedBy: string[]; side?: 'before' | 'after'; read?: boolean; error?: { kind: string; message: string } }
+```
+
+See [File sets](/guide/files#file-sets).
 
 ## Mode, Layout, Theme
 

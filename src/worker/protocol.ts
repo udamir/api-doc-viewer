@@ -15,8 +15,24 @@ export interface WorkerFile {
   title: string
   /** where it sits: `$ref`s between files resolve against it */
   path: string
-  input: ApiInput
+  /** absent: a text the worker holds by its `content` id (sent with an earlier request) */
+  input?: ApiInput
   format?: FormatId
+  /** an id of the content (a git blob id): equal ids, equal texts; parsing and bundling are reused across loads */
+  content?: string
+  /** the host could not read it: the file's error */
+  error?: { kind: string; message: string }
+}
+
+/** a side of a workspace that is a file set: its root, the roots shown (default detected), the limits */
+export interface WorkerSet {
+  root?: string
+  roots?: string[]
+  /** a reader is there for misses (and an embed's entry) */
+  read?: boolean
+  /** an embed's entry: the one file shown, read first */
+  entry?: string
+  limits: { maxFiles: number; maxBytes: number; maxDepth: number }
 }
 
 /**
@@ -31,6 +47,30 @@ export interface WorkspaceRequest {
   before?: WorkerFile[]
   after?: WorkerFile[]
   pairs?: { id: string; before?: string; after?: string }[]
+  /** a set (a comparison: per side): roots shown only, limits, reads on demand */
+  set?: WorkerSet
+  sets?: { before?: WorkerSet; after?: WorkerSet }
+}
+
+/** a file a set references, read on demand: the worker asks, the page answers (`readResult`) */
+export interface ReadAsk {
+  path: string
+  side: 'doc' | 'before' | 'after'
+  from?: string
+  ref?: string
+}
+
+/** what a read gave: a text, no such file (`null`), or why it could not be read */
+export type ReadAnswer = { text: string; name?: string; content?: string } | null | { error: { kind: string; message: string } }
+
+/** a file read but not shown: inline in the files that reference it, or unused */
+export interface WorkspaceSource {
+  path: string
+  role: 'inline' | 'unused'
+  usedBy: string[]
+  side?: 'before' | 'after'
+  read?: boolean
+  error?: { kind: string; message: string }
 }
 
 /** one file of a workspace loaded (a comparison: one pair compared), or why it could not be */
@@ -84,6 +124,8 @@ export type Request =
   | ({ id: number; type: 'entryInfo'; doc: DocKey; entry: string } & InFile)
   /** stop a stream between chunks (read as soon as it arrives, not queued) */
   | { id: number; type: 'cancel'; target: number }
+  /** the page's answer to a worker's `read` (read beside the queue, as a cancel is) */
+  | { id: number; type: 'readResult'; key: number; answer: ReadAnswer }
   /** a JSON pointer into the normalized document: the whole document, an entry, a node (src/session/resolve.ts) */
   | ({ id: number; type: 'resolve'; doc: DocKey; pointer: string } & InFile)
   /** an entry's examples (its production pulled to the end) */
@@ -123,6 +165,8 @@ export type Response =
       ms: number
     }
   | WorkspaceResponse
+  | NeedResponse
+  | { id: number; type: 'read'; key: number; ask: ReadAsk }
   | SearchResponse
   | { id: number; type: 'slice'; doc: unknown; diff?: EntryDiffData; stubs: number; roots: string[]; problems?: Problem[]; ms: number }
   | LinesChunk
@@ -152,7 +196,16 @@ export interface WorkspaceResponse {
   files: WorkspaceFileResult[]
   totals?: Counts
   totalsDeduped?: Counts
+  /** a set: the files read but not shown */
+  sources?: WorkspaceSource[]
   ms: number
+}
+
+/** the worker does not hold these contents (evicted, or a new worker): send their texts again */
+export interface NeedResponse {
+  id: number
+  type: 'need'
+  contents: string[]
 }
 
 /**
@@ -254,7 +307,8 @@ export interface ErrorResponse {
 export interface ResponseOf {
   load: Extract<Response, { type: 'loaded' }>
   compare: Extract<Response, { type: 'compared' }>
-  workspace: WorkspaceResponse
+  workspace: WorkspaceResponse | NeedResponse
+  readResult: ErrorResponse
   search: SearchResponse
   slice: Extract<Response, { type: 'slice' }>
   subtree: Extract<Response, { type: 'slice' }>

@@ -330,6 +330,8 @@ export interface RefProblem {
   from: string
   /** a comparison: the version it is in */
   side?: 'before' | 'after'
+  /** why the host's reader could not read it (`unreadable`, `outside`, `remote` from a reader) */
+  reason?: string
 }
 
 /**

@@ -42,6 +42,19 @@ export function docSession(document: unknown, format: FormatId, adapter: FormatA
   return { format, adapter, docs: { after: document }, problems: { after: problemsOf(document) }, outlines, gen }
 }
 
+/**
+ * A comparison of a document with itself (two versions whose files all have the same contents): what compareSession
+ * gives for it (no changes; the merged document is the document) without running the diff
+ */
+export function sameSession(
+  doc: unknown,
+  format: FormatId,
+  adapter: FormatAdapter,
+  gen: number,
+): { session: HandlerSession; index: DiffIndexData; summary: DiffSummaryData } {
+  return sessionOf(doc, doc, doc, [], [], 0, format, adapter, gen)
+}
+
 /** a comparison of two documents of one format: the merged document, its diff index and the outlines of all three */
 export async function compareSession(
   before: unknown,
@@ -54,16 +67,22 @@ export async function compareSession(
   const c0 = performance.now()
   const result = apiCompare(before, after, { metaKey: '$diff', arrayMeta: false })
   const compareMs = performance.now() - c0
-  const index = buildDiffIndex({
-    merged: result.merged,
-    before,
-    after,
-    diffs: result.diffs as AsdDiff[],
-    errors: result.errors as any,
-    adapter,
-    compareMs,
-  })
-  const outlines = { merged: adapter.outline(result.merged), before: adapter.outline(before), after: adapter.outline(after) }
+  return sessionOf(result.merged, before, after, result.diffs as AsdDiff[], result.errors, compareMs, format, adapter, gen)
+}
+
+function sessionOf(
+  merged: unknown,
+  before: unknown,
+  after: unknown,
+  diffs: AsdDiff[],
+  errors: unknown,
+  compareMs: number,
+  format: FormatId,
+  adapter: FormatAdapter,
+  gen: number,
+): { session: HandlerSession; index: DiffIndexData; summary: DiffSummaryData } {
+  const index = buildDiffIndex({ merged, before, after, diffs, errors: errors as any, adapter, compareMs })
+  const outlines = { merged: adapter.outline(merged), before: adapter.outline(before), after: adapter.outline(after) }
   const summary = summarize(index)
   const session: HandlerSession = {
     outlines,
@@ -71,7 +90,7 @@ export async function compareSession(
     gen,
     format,
     adapter,
-    docs: { before, after, merged: result.merged },
+    docs: { before, after, merged },
     problems: { before: problemsOf(before), after: problemsOf(after), merged: problemsOf(after) },
     diff: {
       marks: new MarkLookup(new Map(index.marks)),

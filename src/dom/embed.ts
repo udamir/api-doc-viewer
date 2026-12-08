@@ -4,6 +4,7 @@
  * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
  * is an entry of the document is a `link` event for the host.
  */
+import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
 import type { ApiFile, FilePairing } from '../core/files'
 import type { ApiInput, EntryRef } from '../core/types'
@@ -31,6 +32,18 @@ export interface EmbedOptions {
   compare?:
     | { before: ApiInput; after: ApiInput; labels?: [string, string] }
     | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
+    | FileSetCompareInput
+  /** every file of a folder at one version (`pointer` takes addresses: `specs/orders.yaml#/paths/~1orders/get`) */
+  set?: FileSet
+  /**
+   * one file of a split spec by its path, its references read on demand with `read` (only the files the pointer's
+   * entry needs are read: one operation of a large folder without loading the folder)
+   */
+  entry?: string
+  /** with `entry`: reads a file by its path; with `set`: the files its references need outside it */
+  read?: FileReader
+  /** with `set` or `entry`: files, characters and reference depth (default 200, 10,000,000, 32) */
+  limits?: WorkspaceLimits
   /** its own session: in a Web Worker (default true); false, a factory or 'auto' as SessionOptions['worker'] */
   worker?: SessionOptions['worker']
   /**
@@ -435,7 +448,12 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     },
   }
 
+  const limits = options.limits ? { limits: options.limits } : {}
   if (options.compare) void session.load({ ...options.compare }).catch(() => undefined)
+  else if (options.entry !== undefined && options.read)
+    void session.load({ entry: options.entry, read: options.read, ...limits }).catch(() => undefined)
+  else if (options.set)
+    void session.load({ set: options.set, ...(options.read ? { read: options.read } : {}), ...limits }).catch(() => undefined)
   else if (options.files) void session.load({ files: options.files }).catch(() => undefined)
   else if (options.source) void session.load(options.source).catch(() => undefined)
   else if (session.info) void draw()

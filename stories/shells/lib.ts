@@ -63,6 +63,26 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     void s.load(input).catch(() => undefined)
     return s
   }
+  // a file set: the split OpenAPI files by path, content ids, a second root whose references are missing or leave the root
+  if (id === 'set-split') {
+    const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
+    const m = multiSet('multi-openapi-split')!
+    const toSet = (files: ReturnType<typeof m.after>) => ({
+      files: [
+        ...files.map((f) => {
+          const t = (f.source as { text: string }).text
+          return { path: f.path!, text: t, content: `${f.path}:${t.length}:${t.slice(-40)}` }
+        }),
+        { path: 'api/broken.yaml', text: BROKEN, content: 'broken' },
+        { path: 'api/README.md', text: '# Pet store API', content: 'readme' },
+      ],
+    })
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: toSet(m.before()), after: toSet(m.after()), labels: ['v1', 'v2'] as [string, string] } : { set: toSet(m.after()) }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
   if (id.startsWith('multi-')) {
     const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
     const m = multiSet(id)
@@ -83,6 +103,28 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
   } else void s.load(await ex.after()).catch(() => undefined)
   return s
 }
+
+/** a root of the `set-split` story: references to a file not in the set and above the repository's root */
+const BROKEN = `openapi: 3.1.0
+info: { title: Broken references, version: '1' }
+paths:
+  /missing:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: 'schemas/nothing.yaml' }
+  /outside:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '../../outside.yaml#/Thing' }
+`
 
 const themeOf = (g: Record<string, string>) => (g.theme === 'dark' ? 'dark' : 'light')
 

@@ -48,6 +48,53 @@ The overview's totals count each change once: a change of a shared file counts i
 
 <LiveViewer example="multi" mode="changes" height="640px" />
 
+## File sets
+
+A host that reads a repository (a documentation portal, a code review tool) has every file of a folder at one version: paths, texts, and an id of each text (a git blob id). It gives them as a **file set**, the files by path, and the viewer works out which ones are specs:
+
+```ts
+createViewer(el, {
+  set: {
+    root: 'specs',
+    files: [
+      { path: 'specs/openapi.yaml', text: rootText, content: 'a1b2c3…' },
+      { path: 'specs/paths/pets.yaml', text: petsText, content: 'd4e5f6…' },
+      { path: 'specs/schemas/pet.yaml', text: petText, content: '789abc…' },
+      { path: 'specs/README.md', text: readmeText, content: 'def012…' },
+    ],
+  },
+})
+```
+
+- **Ids are paths.** A file's id is its `path` (`specs/openapi.yaml:GET /pets`, `specs/openapi.yaml#/paths/~1pets/get`), so links and routes are the repository's.
+- **Spec files are shown, the files they use are not.** A file with a format marker (`openapi:`, `asyncapi:`, a GraphQL schema, a `.proto` file, a JSON Schema with `$schema`) that no other such file references is a **root**: a group in the sidebar, a row in the files table. A file a root references (a paths file, a folder of schemas) is drawn **inline** where it is used: its definitions are listed in each root that uses them, its changes count in each root and once in the totals. A file of shared definitions that nothing references is shown as a library. `roots: [...]` names the roots instead. Other files (a `.md` description, a `.proto` imported by another) are read only where a document references them. The `.proto` files of a set are read together as one Protobuf input (imports between them resolve against `root`).
+- **Strict and bounded.** Paths are validated (`..` segments and leading `/` are errors), every file must be under `root`, `roots` must be files of the set. A reference that leaves `root` is `outside` unless a reader reads it. Limits (`limits: { maxFiles, maxBytes, maxDepth }`, default 200 files, 10,000,000 characters and 32 levels of references) reject a larger set with a `too-large` error; a root whose references nest deeper fails on its own.
+- **Reused by content.** Equal `content` ids mean equal texts: the worker keeps parsed documents and bundles by content id across loads, the page sends each content to the worker once, and in a comparison a root whose files all have the same contents on both sides is unchanged without being diffed. Loading version B after A, or comparing A with B after viewing A, does again only what changed.
+- `complete: false` says the host's listing stopped early: the overview says the list may be incomplete. `session.info.sources` lists the files read but not shown (inline or unused, with their errors).
+
+Two sets compare with `compare: { before: set, after: set, labels }` (or `setCompare({ before, after, labels })`); files pair by path (`pairs: 'path'` is the default for sets).
+
+### Reading on demand
+
+A reader reads a file by its repository path: `read(path, { side, from, ref, signal })` returns the text (or `{ text, content }`), `null` for no such file, or throws a `FileReadError` (`forbidden`, `outside-scope`, `remote`, `too-large`, `unavailable`) whose message is shown on the reference's line. With a set it reads the references that leave the set. Without a set it lets an embed show one operation of a large folder without loading the folder:
+
+```ts
+import { createEmbed, FileReadError } from 'api-doc-viewer'
+
+createEmbed(el, {
+  entry: 'specs/openapi.yaml',
+  pointer: '#/paths/~1pets/get',
+  read: async (path, { signal }) => {
+    const r = await fetch(`/raw/${path}`, { signal })
+    if (r.status === 404) return null
+    if (!r.ok) throw new FileReadError('unavailable', `${path}: HTTP ${r.status}`)
+    return r.text()
+  },
+})
+```
+
+The entry is read first, then the files its references need, each path once, in the worker's order (in parallel where it can); a new load or `destroy()` aborts the reads in flight (`signal`).
+
 ## Navigating
 
 In a workspace an entry is named by an **entry key**, its file's id and its own id: `petstore:GET /pets`. `viewer.navigate({ entry: 'petstore:GET /pets' })` or `navigate({ file: 'petstore', entry: 'GET /pets' })` open it; `navigate({ file: 'petstore' })` opens the file's own **overview**, as a click on the file's row in the sidebar (or on its row in the overview's files table) does; the chevron only opens and closes the row. The file's overview is the overview of one document: its title, format and version, its status (added, removed, renamed, changed) and in a comparison its changes per type, then the table of that file's entries only, grouped as in the sidebar. Its first row is the file's document-level entry (OpenAPI and AsyncAPI Info, servers and tags; a GraphQL schema; a JSON Schema root; a `.proto` file, whose syntax or edition, package, imports and options the head lists, in a comparison with the values that changed): its changes are listed under it and counted in the file's totals, and a click on its name opens its lines, where `n` / `p` step through them. `state().file` says which file is open or whose overview is shown, and the address bar keeps it: `#file=petstore` (the overview), `#file=petstore&entry=GET%20%2Fpets`. The Overview row is the overview of every file.

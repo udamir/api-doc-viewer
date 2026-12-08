@@ -49,6 +49,7 @@ Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`
 | Property | Meaning |
 | --- | --- |
 | `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
+| `set` | a [file set](/guide/files#file-sets) as data: `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or an embed's `{ entry, read }`; wins over `src` / `before` / `after` (loaded into the element's own session) |
 | `viewer` / `embed` | the shell's API |
 
 Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-link` (embed), with the shell's event as `detail`.

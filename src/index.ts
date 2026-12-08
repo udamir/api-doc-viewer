@@ -34,6 +34,19 @@ export type {
 export { entryKey, parseAddress, parseEntryKey } from './core/files'
 export { type SearchTab, tabOfField } from './core/search'
 export type { ApiFile, FileInfo, FilePairing } from './core/files'
+export { DEFAULT_LIMITS, FileReadError } from './core/sets'
+export type {
+  FileContent,
+  FileEntryInput,
+  FileReadContext,
+  FileReader,
+  FileSet,
+  FileSetCompareInput,
+  FileSetInput,
+  SetFile,
+  SourceInfo,
+  WorkspaceLimits,
+} from './core/sets'
 
 // ---- the controller: the state the components share (open entry, mode, layout, filters, previous / next, response) ------
 export {

@@ -3,6 +3,7 @@
 // package, imports and options) and the endpoints table (./overview-table.ts) whose rows this module computes: the
 // sidebar's folders as group rows, every entry a row (name, method, path, query parameters, description, its changes),
 // an entry opened to its changes (and its whole description) as rows under it.
+import type { SourceInfo } from '../../core/sets'
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
 import { markdownToHtml } from '../../core/markdown'
 import { type FileInfo, fileVersion } from '../../core/files'
@@ -39,6 +40,9 @@ export interface OverviewHeadInput {
   diff?: boolean
   /** the document-level facts the head lists (a Protobuf file's syntax, package, imports, options) */
   docs?: DocDetails[]
+  /** a file set: the files read but not shown, and whether its listing was complete */
+  sources?: SourceInfo[]
+  complete?: boolean
 }
 
 /** a document-level entry's facts: the version shown (`after`), and in a comparison the earlier one (`before`) */
@@ -51,6 +55,34 @@ export interface DocDetails {
 
 /** the head of the overview: what the document is, its stats, or a comparison's totals and issues */
 export function overviewHeadHtml(v: OverviewHeadInput): string {
+  return headHtml(v) + setNotesHtml(v)
+}
+
+/**
+ * A file set's notes: a listing that stopped early (what is shown may be part of the folder), how many files are drawn
+ * inline in the files that use them, and the files that could not be read
+ */
+function setNotesHtml(v: OverviewHeadInput): string {
+  if (v.file) return ''
+  let html = ''
+  if (v.complete === false)
+    html += `<div class="av-ov-errors av-ov-partial"><b>The list of files is incomplete</b>: the files shown may be part of the folder, and references to files not listed are reported missing.</div>`
+  const inline = (v.sources ?? []).filter((x) => x.role === 'inline' && !x.error)
+  if (inline.length)
+    html += `<div class="av-ov-meta">${inline.length} referenced file${inline.length === 1 ? '' : 's'} drawn where ${inline.length === 1 ? 'it is' : 'they are'} used: ${inline
+      .slice(0, 8)
+      .map((x) => `<code>${esc(x.path)}</code>`)
+      .join(', ')}${inline.length > 8 ? ', …' : ''}</div>`
+  const bad = (v.sources ?? []).filter((x) => x.error)
+  if (bad.length)
+    html += `<div class="av-ov-errors"><b>${bad.length} file${bad.length === 1 ? '' : 's'} could not be read</b><ul>${bad
+      .slice(0, ISSUES_MAX)
+      .map((x) => `<li><code>${esc(x.path)}</code>: ${esc(x.error!.message)}</li>`)
+      .join('')}</ul></div>`
+  return html
+}
+
+function headHtml(v: OverviewHeadInput): string {
   if (v.files && v.files.length > 1) return workspaceHeadHtml(v, v.files)
   const o = v.outline
   const idx = v.summary

@@ -5,7 +5,22 @@
  * a host can drive the renderers with it directly.
  */
 import { hydrateSummary } from '../core/diff-index'
-import { entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
+import { baseName, entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
+import {
+  checkSet,
+  DEFAULT_LIMITS,
+  type FileEntryInput,
+  FileReadError,
+  type FileReader,
+  type FileSet,
+  type FileSetCompareInput,
+  type FileSetInput,
+  isEntryInput,
+  isSetCompare,
+  isSetInput,
+  type SourceInfo,
+  type WorkspaceLimits,
+} from '../core/sets'
 import type { ApiInput, ChangeGroup, DiffSummary, EntryRef, FormatId, Outline } from '../core/types'
 import { WorkerLinesSource, type LinesSourceHooks } from '../dom/lines-source'
 import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-diff'
@@ -14,7 +29,17 @@ import type { LinesSource } from '../lines/source'
 import { WorkerClient } from '../worker/client'
 import type { WorkerFactory } from '../worker/factory'
 import type { EntryFacts } from '../worker/facts'
-import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution, WorkerFile } from '../worker/protocol'
+import type { Reader } from '../worker/client'
+import type {
+  DocKey,
+  EntryInfoResponse,
+  LocatedResponse,
+  ReadAnswer,
+  Resolution,
+  WorkerFile,
+  WorkerSet,
+  WorkspaceResponse,
+} from '../worker/protocol'
 import type { DocHit } from '../worker/search'
 import type { SearchField, SearchQuery } from '../core/search'
 import {
@@ -82,7 +107,14 @@ export type Mode = 'diff' | 'before' | 'after'
  * What a session loads: one document; two versions of one (a comparison); several documents (a workspace of files,
  * formats mixed); or two sets of documents compared file by file
  */
-export type SessionInput = ApiInput | { before: ApiInput; after: ApiInput; labels?: [string, string] } | FilesInput | FilesCompareInput
+export type SessionInput =
+  | ApiInput
+  | { before: ApiInput; after: ApiInput; labels?: [string, string] }
+  | FilesInput
+  | FilesCompareInput
+  | FileSetInput
+  | FileSetCompareInput
+  | FileEntryInput
 
 export type SessionState = 'empty' | 'loading' | 'ready' | 'error' | 'destroyed'
 
@@ -111,6 +143,10 @@ export interface SessionInfo {
   files?: FileInfo[]
   /** a workspace: the formats of its files, each once */
   formats?: FormatId[]
+  /** a file set: the files read but not shown (referenced inline, or unused) */
+  sources?: SourceInfo[]
+  /** false: a set's listing stopped early (the host's `complete: false`): the files shown may be part of the folder */
+  complete?: boolean
 }
 
 /** something the host may want to tell the reader, never an error: 'worker-fallback' the worker could not start */
@@ -221,6 +257,21 @@ export const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
 const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
   !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
+/** the Protobuf files of a set are one input (imports between them resolve), named by the first one's path */
+const PROTO = /\.proto$/i
+
+/** a reader's answer in the protocol's terms (a `FileReadError`'s kind kept; anything else thrown: unavailable) */
+async function answerOf(read: FileReader, path: string, ctx: Parameters<FileReader>[1]): Promise<ReadAnswer> {
+  try {
+    const r = await read(path, ctx)
+    if (r === null || r === undefined) return null
+    return typeof r === 'string' ? { text: r } : r
+  } catch (e) {
+    if (e instanceof FileReadError) return { error: { kind: e.kind, message: e.message } }
+    return { error: { kind: 'unavailable', message: String((e as Error)?.message ?? e) } }
+  }
+}
+
 export function createSession(input?: SessionInput, options: SessionOptions = {}): Session {
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof SessionEvents>(e: E, v: SessionEvents[E]) => {
@@ -253,6 +304,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   async function run(inp: SessionInput, gen: number): Promise<Loaded> {
     const stale = () => gen !== generation || state === 'destroyed'
     const superseded = () => new SessionError(state === 'destroyed' ? 'destroyed' : 'superseded', 'a newer load replaced this one')
+    if (isSetInput(inp) || isSetCompare(inp) || isEntryInput(inp)) return runSets(inp, gen, stale, superseded)
     if (isFilesInput(inp) || isFilesCompare(inp)) return runFiles(inp, gen, stale, superseded)
     if (isCompare(inp)) {
       const res = await client.request({ type: 'compare', before: inp.before, after: inp.after })
@@ -328,12 +380,176 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     }
     if (stale()) throw superseded()
     if (res.type === 'error') throw new SessionError(res.kind, res.message)
-    const diff = !isFilesInput(inp)
+    if (res.type === 'need') throw new SessionError('worker', 'the worker lost a file it was given')
+    return finishFiles(res, all, meta, !isFilesInput(inp), (!isFilesInput(inp) && inp.labels) || ['before', 'after'], gen)
+  }
+
+  /** contents the worker was sent (by content id): later loads send `{ path, content }` only */
+  const sent = new Set<string>()
+  /** the reads of the current load stop when a newer load starts or the session is destroyed */
+  let reading: AbortController | undefined
+
+  /** a set, two sets compared, or an embed's entry with its reader: files by path, contents sent once, misses read */
+  async function runSets(
+    inp: FileSetInput | FileSetCompareInput | FileEntryInput,
+    gen: number,
+    stale: () => boolean,
+    superseded: () => SessionError,
+  ): Promise<Loaded> {
+    reading?.abort()
+    const abort = new AbortController()
+    reading = abort
+    const limits: Required<WorkspaceLimits> = { ...DEFAULT_LIMITS, ...inp.limits }
+    const check = (set: FileSet, side?: 'before' | 'after') => {
+      const e = checkSet(set, limits, side)
+      if (e) throw new SessionError(e.kind, e.message)
+    }
+    /** a set's files: one worker file per path (the .proto files one input), a content once */
+    const toWorker = (set: FileSet, resend: ReadonlySet<string>, mark = true): { named: NamedFile[]; files: WorkerFile[] } => {
+      const named: NamedFile[] = []
+      const files: WorkerFile[] = []
+      const protos = set.files.filter((f) => PROTO.test(f.path) && f.text !== undefined && !f.error)
+      const prefix = set.root ? set.root.replace(/\/+$/, '') + '/' : ''
+      for (const f of set.files) {
+        if (protos.includes(f) && f !== protos[0]) continue
+        const nf: NamedFile = { id: f.path, title: baseName(f.path), path: f.path }
+        named.push(nf)
+        if (f.error) {
+          files.push({ id: f.path, title: nf.title, path: f.path, error: f.error })
+          continue
+        }
+        if (f === protos[0]) {
+          const proto = Object.fromEntries(protos.map((x) => [x.path.startsWith(prefix) ? x.path.slice(prefix.length) : x.path, x.text!]))
+          files.push({ id: f.path, title: nf.title, path: f.path, input: { proto } })
+          continue
+        }
+        const text = f.text ?? ''
+        const c = f.content
+        const omit = c !== undefined && sent.has(c) && !resend.has(c)
+        files.push({
+          id: f.path,
+          title: nf.title,
+          path: f.path,
+          ...(c !== undefined ? { content: c } : {}),
+          ...(omit ? {} : { input: { text, name: f.path } }),
+        })
+        if (c !== undefined && mark) sent.add(c)
+      }
+      return { named, files }
+    }
+    const workerSet = (set: FileSet | undefined, read: boolean): WorkerSet => ({
+      ...(set?.root ? { root: set.root.replace(/\/+$/, '') } : {}),
+      ...(set?.roots ? { roots: [...set.roots] } : {}),
+      read,
+      limits,
+    })
+    /** the host's reader, with this load's signal; the texts read count against maxBytes */
+    let readBytes = 0
+    const bytesOf = (set: FileSet | undefined) => set?.files.reduce((n, f) => n + (f.text?.length ?? 0), 0) ?? 0
+    const readerOf = (read: FileReader | undefined, base: number): Reader | undefined =>
+      read &&
+      (async (ask) => {
+        if (abort.signal.aborted) return { error: { kind: 'unavailable', message: 'the load was superseded' } }
+        const a = await answerOf(read, ask.path, {
+          side: ask.side,
+          ...(ask.from !== undefined ? { from: ask.from } : {}),
+          ...(ask.ref !== undefined ? { ref: ask.ref } : {}),
+          signal: abort.signal,
+        })
+        if (a && 'text' in a) {
+          readBytes += a.text.length
+          if (base + readBytes > limits.maxBytes)
+            return { error: { kind: 'too-large', message: `more than the limit of ${limits.maxBytes} characters (limits.maxBytes)` } }
+        }
+        return a
+      })
+    const meta = new Map<string, { title: string; path?: string; before?: NamedFile; after?: NamedFile }>()
+    let all: NamedFile[]
+    let send: (resend: ReadonlySet<string>) => Promise<Awaited<ReturnType<typeof client.request<{ type: 'workspace' }>>>>
+    let diff = false
+    let labels: [string, string] = ['before', 'after']
+    let complete: boolean | undefined
+    if (isEntryInput(inp)) {
+      const entry = inp.entry
+      const nf: NamedFile = { id: entry, title: baseName(entry), path: entry }
+      all = [nf]
+      meta.set(entry, { title: nf.title, path: entry })
+      const reader = readerOf(inp.read, 0)
+      send = () => client.request({ type: 'workspace', files: [], set: { ...workerSet(undefined, true), entry } }, undefined, reader)
+    } else if (isSetInput(inp)) {
+      check(inp.set)
+      const set = inp.set
+      if (set.complete === false) complete = false
+      const reader = readerOf(inp.read, bytesOf(set))
+      all = toWorker(set, new Set(), false).named
+      for (const f of all) meta.set(f.id, { title: f.title, path: f.path })
+      send = (resend) =>
+        client.request({ type: 'workspace', files: toWorker(set, resend).files, set: workerSet(set, !!reader) }, undefined, reader)
+    } else {
+      check(inp.before, 'before')
+      check(inp.after, 'after')
+      if (inp.before.complete === false || inp.after.complete === false) complete = false
+      diff = true
+      labels = inp.labels ?? labels
+      const nb = toWorker(inp.before, new Set(), false).named
+      const na = toWorker(inp.after, new Set(), false).named
+      all = [...na, ...nb]
+      const pairs = pairFiles(nb, na, inp.pairs ?? 'path')
+      for (const p of pairs) {
+        const fb = nb.find((f) => f.id === p.before)
+        const fa = na.find((f) => f.id === p.after)
+        const shown = (fa ?? fb)!
+        meta.set(p.id, { title: shown.title, path: shown.path, ...(fb ? { before: fb } : {}), ...(fa ? { after: fa } : {}) })
+      }
+      const rb = readerOf(inp.read?.before, bytesOf(inp.before))
+      const ra = readerOf(inp.read?.after, bytesOf(inp.after))
+      const reader: Reader | undefined = rb || ra ? (ask) => ((ask.side === 'before' ? rb : ra) ?? rb ?? ra)!(ask) : undefined
+      const before = inp.before
+      const after = inp.after
+      send = (resend) =>
+        client.request(
+          {
+            type: 'workspace',
+            before: toWorker(before, resend).files,
+            after: toWorker(after, resend).files,
+            pairs,
+            sets: { before: workerSet(before, !!rb), after: workerSet(after, !!ra) },
+          },
+          undefined,
+          reader,
+        )
+    }
+    let res = await send(new Set())
+    // the worker no longer holds some contents (a new worker, or the store dropped them): sent again, once
+    if (res.type === 'need') {
+      for (const c of res.contents) sent.delete(c)
+      res = await send(new Set(res.contents))
+    }
+    if (reading === abort) reading = undefined
+    if (stale()) throw superseded()
+    if (res.type === 'error') throw new SessionError(res.kind, res.message)
+    if (res.type === 'need') throw new SessionError('worker', 'the worker lost a file it was given')
+    const loaded = finishFiles(res, all, meta, diff, labels, gen)
+    if (res.sources) loaded.info.sources = res.sources
+    if (complete === false) loaded.info.complete = false
+    return loaded
+  }
+
+  /** a workspace's answer as the session holds it (every file failed: the load failed) */
+  function finishFiles(
+    res: WorkspaceResponse,
+    all: NamedFile[],
+    meta: Map<string, { title: string; path?: string; before?: NamedFile; after?: NamedFile }>,
+    diff: boolean,
+    labels: [string, string],
+    gen: number,
+  ): Loaded {
     const h0 = performance.now()
     const w = buildWorkspace(res, all, meta, diff)
     // every file failed: the load failed (one file: as one document's failure)
     if (!w.files.some((f) => f.state === 'ready')) {
       const e = w.files[0]?.error
+      if (!w.files.length) throw new SessionError('input', 'no spec files: no file of the set has a format marker (give `roots`)')
       throw new SessionError(
         e?.kind ?? 'parse',
         w.files.length === 1 ? (e?.message ?? 'could not be read') : w.files.map((f) => `${f.title}: ${f.error?.message}`).join('; '),
@@ -349,7 +565,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
         format: formats[0]!,
         formats,
         diff,
-        labels: (!isFilesInput(inp) && inp.labels) || ['before', 'after'],
+        labels,
         ...(summary ? { summary } : {}),
         convertMs: w.files.reduce((n, f) => n + (f.convertMs ?? 0), 0),
         ...(diff ? { hydrateMs } : {}),
@@ -653,6 +869,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     destroy() {
       if (state === 'destroyed') return
       generation++
+      reading?.abort()
       closeSources()
       client.destroy()
       state = 'destroyed'

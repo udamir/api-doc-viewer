@@ -129,6 +129,9 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
         cancelled.add(req.target)
         return { id: req.id, type: 'error', kind: 'lines', message: 'cancelled' }
       }
+      if (req.type === 'readResult') {
+        return { id: req.id, type: 'error', kind: 'worker', message: 'a read answer outside a load' }
+      }
       if (req.type === 'resolve') return resolve(req)
       if (req.type === 'valueDiff') return await handleValueDiff(req, o)
       if (req.type === 'lines' || req.type === 'entryInfo' || req.type === 'examples' || req.type === 'locate') {
@@ -160,7 +163,9 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
         return { id: req.id, type: 'searched', ...r }
       }
       if (req.type === 'workspace') {
-        const w = await loadWorkspace(req, ++gen)
+        const w = await loadWorkspace(req, gen + 1, o.read ? { read: o.read } : {})
+        if ('type' in w) return { ...w, id: req.id }
+        gen++
         cache.drop()
         main = undefined
         files = w.sessions
