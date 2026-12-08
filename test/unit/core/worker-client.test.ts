@@ -30,7 +30,7 @@ class FakeWorker {
 const plan: ('fail' | 'work')[] = []
 const spawned: FakeWorker[] = []
 vi.mock('../../../src/worker/spawn', () => ({
-  spawnWorker: () => {
+  defaultWorker: () => {
     const w = new FakeWorker(plan.shift() ?? 'work')
     spawned.push(w)
     return w
@@ -99,7 +99,7 @@ describe('worker client: a failed worker is replaced', () => {
   it('a worker that cannot be constructed: an error now, a retry on the next request', async () => {
     const c = new WorkerClient('worker')
     const mod = await import('../../../src/worker/spawn')
-    const spy = vi.spyOn(mod, 'spawnWorker').mockImplementationOnce(() => {
+    const spy = vi.spyOn(mod, 'defaultWorker').mockImplementationOnce(() => {
       throw new Error('cross-origin worker')
     })
     expect(await c.request({ type: 'load', input: { document: doc } } as any)).toMatchObject({

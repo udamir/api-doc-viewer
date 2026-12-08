@@ -18,7 +18,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | all | severities counted and listed |
 | `hideUnchanged` | `boolean` | `true` | unchanged fields start folded in changes |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | color theme |
-| `worker` | `boolean` | `true` | own session: parse, compare and build the entries' lines in a Web Worker (`false`: on the page, in short tasks) |
+| `worker` | `boolean \| 'auto' \| (() => Worker)` | `true` | own session: parse, compare and build the entries' lines in a Web Worker (`false`: on the page, in short tasks; a function makes the worker; `'auto'`: the page when the worker cannot start) |
 | `sidebar` | `boolean` | `true` | layout axis: the outline beside the entries |
 | `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |
 | `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |

@@ -1,7 +1,8 @@
 # Session
 
 ```ts
-function createSession(input?: SessionInput, options?: { worker?: boolean }): Session
+function createSession(input?: SessionInput, options?: { worker?: boolean | 'auto' | (() => Worker) }): Session
+function setWorkerFactory(factory: (() => Worker) | undefined): void
 type SessionInput =
   | ApiInput
   | { before: ApiInput; after: ApiInput; labels?: [string, string] }
@@ -9,7 +10,7 @@ type SessionInput =
   | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
 ```
 
-The headless part of the viewer: it parses and normalizes a document (or two, and compares them), builds the diff index and the outlines, and gives per entry a lines source streamed from its Web Worker (`worker: false`: the same work on the page, in short tasks). The shells ([`createViewer`](/api/), [`createEmbed`](/api/embed), [`<api-viewer>`](/api/element)) and the [components](/api/components) are fed by one; several of them can share one session — one worker, the document parsed once — and a page can use it to drive a [`LinesView`](/api/lines) directly.
+The headless part of the viewer: it parses and normalizes a document (or two, and compares them), builds the diff index and the outlines, and gives per entry a lines source streamed from its Web Worker (`worker: false`: the same work on the page, in short tasks; a function: the worker it makes; `'auto'`: the worker, and the page when it cannot start, see [Sandboxed frames](/guide/getting-started#sandboxed-frames-and-other-worker-rules)). `setWorkerFactory` sets the factory of every session made without its own. The shells ([`createViewer`](/api/), [`createEmbed`](/api/embed), [`<api-viewer>`](/api/element)) and the [components](/api/components) are fed by one; several of them can share one session — one worker, the document parsed once — and a page can use it to drive a [`LinesView`](/api/lines) directly.
 
 ```ts
 import { createSession, LinesView } from 'api-doc-viewer'
@@ -50,7 +51,7 @@ new LinesView(el, session.lines('GET /pets', { mode: 'diff' }), { view: 'side-by
 | `search(query, { mode?, limit?, perEntry? }): DocSearch` | [search](#search) the whole document (a workspace: every file) in the worker |
 | `changes(entries): Promise<Map<string, ChangeGroup[]>>` | a comparison: the change lists of entries (what the entry head lists), without building their lines; kept per load |
 | `facts(mode?): Promise<Map<string, EntryFacts>>` | what the overview's table shows of each entry: `{ d?, more?, q? }` — the description as plain text (up to 600 characters, `more` when it was longer) and the query parameters (`[name, required][]`; GraphQL: the arguments, required when non-null without a default); kept per load and mode |
-| `on(event, cb): () => void` | `loading`, `ready`, `error`, `destroy` |
+| `on(event, cb): () => void` | `loading`, `ready`, `error`, `destroy`, `notice` (`{ kind: 'worker-fallback', message }`: the worker could not start, the page runs the requests) |
 
 ## Search
 

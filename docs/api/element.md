@@ -42,7 +42,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `height` | embed | `auto` (default): as tall as the lines up to `max-height`; `fill`: fills the element (give it a height) |
 | `max-height` | embed | the largest height with `height="auto"`: px (`max-height="400"`) or a CSS length (`60vh`, `30rem`; default `80vh`) |
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
-| `worker` | both | `false`: parse and build on the page |
+| `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
 Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `height`, `max-height`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 

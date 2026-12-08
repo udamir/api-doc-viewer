@@ -6,7 +6,7 @@
 // in its own file (its home); its changes count there, and once in the workspace's deduplicated totals.
 import { DIFF_TYPES } from '../core/diff-types'
 import { isObject, refToPointer, toPointer } from '../core/pointer'
-import { hasScheme, normalizeDocumentId, resolveDocumentId } from 'api-ref-bundler'
+import type * as RefBundler from 'api-ref-bundler'
 import { hoistPrefixes } from '../core/files'
 import type { ChangeRecord, Counts, DiffSummaryData, FormatAdapter, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
@@ -62,8 +62,10 @@ function hasForeignRefs(doc: unknown): boolean {
   return false
 }
 
+/** api-ref-bundler, imported with the first workspace (one document never needs it) */
+let lib!: typeof RefBundler
 /** a path in its canonical form (`./a/./b.yaml` → `a/b.yaml`), as api-ref-bundler names documents */
-const normal = (p: string) => normalizeDocumentId(p)
+const normal = (p: string) => lib.normalizeDocumentId(p)
 const lastSegment = (p: string) =>
   p
     .replace(/[?#].*$/, '')
@@ -155,7 +157,7 @@ async function prepare(
     for (const p of ok) {
       if (!foreign.get(p)) continue
       for (const target of refTargets(p.doc)) {
-        const t = find(resolveDocumentId(target, normal(p.file.path)))
+        const t = find(lib.resolveDocumentId(target, normal(p.file.path)))
         if (t && t !== p) referrers.set(t, [...(referrers.get(t) ?? []), p])
       }
     }
@@ -168,7 +170,7 @@ async function prepare(
     else formats.set(p, { format: 'jsonschema', role: 'api' })
   }
   // bundling: each file with references to other files
-  const bundler = ok.some((p) => foreign.get(p)) ? await import('api-ref-bundler') : undefined
+  const bundler = ok.some((p) => foreign.get(p)) ? lib : undefined
   // files that could not be read: a reference to one is a problem of its own kind, not a missing file
   const unreadable = new Set(parsed.filter((p) => p.doc === undefined).map((p) => normal(p.file.path)))
   for (const p of ok) {
@@ -260,7 +262,7 @@ function refTargets(doc: unknown): string[] {
 /** why a reference to a path could not be followed: it is outside the root, remote, unreadable or missing */
 function refKind(path: string, unreadable: ReadonlySet<string>): RefProblem['kind'] {
   if (unreadable.has(path)) return 'unreadable'
-  if (hasScheme(path)) return 'remote'
+  if (lib.hasScheme(path)) return 'remote'
   if (path.startsWith('/') || path === '..' || path.startsWith('../')) return 'outside'
   return 'missing'
 }
@@ -365,6 +367,7 @@ export async function loadWorkspace(
   req: WorkspaceRequest,
   gen: number,
 ): Promise<{ sessions: Map<string, HandlerSession>; response: Omit<WorkspaceResponse, 'id' | 'ms'> }> {
+  lib ??= await import('api-ref-bundler')
   const sessions = new Map<string, HandlerSession>()
   const results: WorkspaceFileResult[] = []
   const fail = (id: string, kind: string, message: string) => results.push({ id, ok: false, kind, message })

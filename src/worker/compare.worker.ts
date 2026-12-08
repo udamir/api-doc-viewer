@@ -33,3 +33,6 @@ self.onmessage = (e: MessageEvent<Request>) => {
       }
     })
 }
+
+// the first message: the worker loaded and runs (a client in 'auto' mode waits for it; see WorkerClient)
+post({ id: 0, type: 'ready' })

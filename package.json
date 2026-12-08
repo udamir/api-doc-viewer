@@ -38,6 +38,11 @@
       "import": "./dist/api-doc-viewer.js",
       "default": "./dist/api-doc-viewer.js"
     },
+    "./worker-inline": {
+      "types": "./dist/api-doc-viewer.worker-inline.d.ts",
+      "import": "./dist/api-doc-viewer.worker-inline.js",
+      "default": "./dist/api-doc-viewer.worker-inline.js"
+    },
     "./style.css": "./dist/api-doc-viewer.css",
     "./package.json": "./package.json"
   },
@@ -69,7 +74,7 @@
     "check:e2e": "vpx test/e2e/check-e2e.ts",
     "verify": "bash test/verify.sh",
     "build:lib": "rm -rf dist && vp pack",
-    "test:package": "node test/package/node-import.mjs",
+    "test:package": "node test/package/node-import.mjs && node test/package/worker-inline.mjs",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm verify && pnpm build:lib && pnpm test:package",
     "perf": "node test/perf/perf.mjs",
     "test:scroll": "node test/perf/scroll-check.mjs && node test/perf/resize-check.mjs",

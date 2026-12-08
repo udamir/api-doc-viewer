@@ -3,6 +3,7 @@ import './lines/lines.css'
 
 // ---- the session: parse, normalize, compare, outlines, lines sources, pointers, examples (headless) -----------------------
 export { createSession, SessionError } from './session/session'
+export { setWorkerFactory } from './worker/factory'
 export type {
   EntryExamples,
   EntryFacts,
@@ -23,8 +24,10 @@ export type {
   SessionEvents,
   SessionInfo,
   SessionInput,
+  SessionNotice,
   SessionOptions,
   SessionState,
+  WorkerFactory,
 } from './session/session'
 
 // ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------

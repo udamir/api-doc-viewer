@@ -1,5 +1,5 @@
 import type { ErrorResponse, LinesChunk, LinesDone, Request, Response, ResponseOf } from './protocol'
-import { spawnWorker } from './spawn'
+import { spawnWorker, type WorkerFactory } from './factory'
 import type { Handler } from './handle'
 
 type Pending = { resolve: (r: Response) => void; chunk?: (c: LinesChunk) => void }
@@ -9,11 +9,24 @@ type PageHandler = Handler
 let seq = 0
 type Body = Request extends infer R ? (R extends { id: number } ? Omit<R, 'id'> : never) : never
 
+/** how a client runs its requests: in a worker, on the page, or in a worker with the page as the fallback */
+export type ClientMode = 'worker' | 'page' | 'auto'
+
+export interface ClientOptions {
+  /** makes the worker (default: the factory of `setWorkerFactory`, else the package's worker file) */
+  factory?: WorkerFactory
+  /** 'auto': the worker could not start and the requests run on the page from now on */
+  onFallback?: (message: string) => void
+}
+
 /**
  * Request/response over the worker. Each call gets an id and resolves with the answer to its request type or an error;
  * it always settles: a worker crash, an unreadable message or `destroy()` answer the pending calls with an error.
  * With `mode: 'page'` (a session's `worker: false`) the same handler runs on the page, a lines stream cut in short
  * chunks with a task break between them; each page-mode client has a handler of its own (its own documents).
+ * With `mode: 'auto'` the first request waits for the worker to say it started; a worker that cannot start (its
+ * constructor throws, or it fails before its first message: a script a sandboxed frame may not load) is dropped, the
+ * client runs on the page from then on and `onFallback` is told once. Later crashes respawn the worker as in 'worker'.
  */
 export class WorkerClient {
   private worker?: Worker
@@ -22,8 +35,38 @@ export class WorkerClient {
   /** page mode: loads and comparisons one after another, as the worker's queue runs them (the last one wins) */
   private loads: Promise<unknown> = Promise.resolve()
   private destroyed = false
+  private mode: ClientMode
+  /** 'auto': settles with where requests run once the worker started or failed to */
+  private started?: Promise<'worker' | 'page'>
+  private settle?: (where: 'worker' | 'page') => void
+  private options: ClientOptions
 
-  constructor(private mode: 'worker' | 'page' = 'worker') {}
+  constructor(mode: ClientMode = 'worker', options: ClientOptions = {}) {
+    this.mode = mode
+    this.options = options
+  }
+
+  /** where requests run: the worker or the page ('auto': once the worker said it started, or failed) */
+  private route(): 'worker' | 'page' | Promise<'worker' | 'page'> {
+    if (this.mode !== 'auto') return this.mode
+    if (!this.started) {
+      this.started = new Promise((resolve) => (this.settle = resolve))
+      try {
+        this.ensure()
+      } catch (e) {
+        this.fallback(String((e as Error)?.message ?? e))
+      }
+    }
+    return this.started
+  }
+
+  /** 'auto': the worker could not start; from now on the page runs every request */
+  private fallback(message: string) {
+    this.mode = 'page'
+    this.settle?.('page')
+    this.settle = undefined
+    this.options.onFallback?.(`the worker could not start (${message || 'unknown error'}): running on the page`)
+  }
 
   /** the page-mode handler, made on the first request */
   private pageHandler(): Promise<PageHandler> {
@@ -45,10 +88,15 @@ export class WorkerClient {
   private ensure(): Worker {
     if (this.destroyed) throw new Error('the session was destroyed')
     if (!this.worker) {
-      const w = spawnWorker()
+      const w = (this.options.factory ?? spawnWorker)()
       this.worker = w
       w.onmessage = (e: MessageEvent<Response>) => {
         if (this.worker !== w) return
+        if (e.data.type === 'ready') {
+          this.settle?.('worker')
+          this.settle = undefined
+          return
+        }
         const p = this.pending.get(e.data.id)
         // a streamed request: chunks first, the request stays pending until its last answer
         if (e.data.type === 'linesChunk') {
@@ -66,7 +114,9 @@ export class WorkerClient {
         e.preventDefault?.()
         this.worker = undefined
         w.terminate()
-        this.failAll(e.message || 'worker failed')
+        // 'auto' and it never started: the page takes over (nothing was posted to it yet)
+        if (this.settle) this.fallback(e.message || 'worker failed')
+        else this.failAll(e.message || 'worker failed')
       }
     }
     return this.worker
@@ -77,7 +127,9 @@ export class WorkerClient {
     onId?.(id)
     const req = { ...body, id } as Request
     if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
-    if (this.mode === 'page') {
+    const where = this.route()
+    if ((typeof where === 'string' ? where : await where) === 'page') {
+      if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
       const { handle } = await this.pageHandler()
       if (req.type !== 'load' && req.type !== 'compare' && req.type !== 'workspace')
         return (await handle(req, undefined, { page: true })) as ResponseOf[B['type']] | ErrorResponse
@@ -85,6 +137,7 @@ export class WorkerClient {
       this.loads = run.catch(() => undefined)
       return (await run) as ResponseOf[B['type']] | ErrorResponse
     }
+    if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
     return new Promise((resolve) => {
       this.pending.set(id, { resolve: resolve as (r: Response) => void })
       try {
@@ -110,8 +163,10 @@ export class WorkerClient {
     let stop = false
     if (this.destroyed)
       return { id, done: Promise.resolve({ id, type: 'error', kind: 'worker', message: 'the session was destroyed' }), cancel: () => {} }
-    if (this.mode === 'page') {
-      const done = this.pageHandler().then(({ handle }) =>
+    let onPage = false
+    const viaPage = (): Promise<LinesDone | ErrorResponse> => {
+      onPage = true
+      return this.pageHandler().then(({ handle }) =>
         handle(
           req,
           (r) => {
@@ -120,25 +175,29 @@ export class WorkerClient {
           { page: true },
         ),
       ) as Promise<LinesDone | ErrorResponse>
-      const cancel = () => {
-        if (stop) return
-        stop = true
-        void import('./lines').then(({ cancelled }) => cancelled.add(id))
-      }
-      return { id, done, cancel }
     }
-    const done = new Promise<LinesDone | ErrorResponse>((resolve) => {
-      this.pending.set(id, { resolve: resolve as (r: Response) => void, chunk: onChunk })
-      try {
-        this.ensure().postMessage(req)
-      } catch (e) {
-        this.pending.delete(id)
-        resolve({ id, type: 'error', kind: 'worker', message: String((e as Error)?.message ?? e) })
-      }
-    })
+    const viaWorker = () =>
+      new Promise<LinesDone | ErrorResponse>((resolve) => {
+        if (stop) return resolve({ id, type: 'error', kind: 'lines', message: 'cancelled' })
+        if (this.destroyed) return resolve({ id, type: 'error', kind: 'worker', message: 'the session was destroyed' })
+        this.pending.set(id, { resolve: resolve as (r: Response) => void, chunk: onChunk })
+        try {
+          this.ensure().postMessage(req)
+        } catch (e) {
+          this.pending.delete(id)
+          resolve({ id, type: 'error', kind: 'worker', message: String((e as Error)?.message ?? e) })
+        }
+      })
+    const where = this.route()
+    const done =
+      typeof where === 'string' ? (where === 'page' ? viaPage() : viaWorker()) : where.then((w) => (w === 'page' ? viaPage() : viaWorker()))
     const cancel = () => {
       if (stop) return
       stop = true
+      if (onPage) {
+        void import('./lines').then(({ cancelled }) => cancelled.add(id))
+        return
+      }
       const p = this.pending.get(id)
       if (p) p.chunk = undefined
       try {

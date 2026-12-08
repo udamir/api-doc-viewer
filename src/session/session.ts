@@ -12,6 +12,7 @@ import type { ValueDiff, ValueDiffOptions, ValueDiffPair } from '../core/value-d
 import { type ExampleItem, type ExamplePair, pairExamples } from '../lines/examples'
 import type { LinesSource } from '../lines/source'
 import { WorkerClient } from '../worker/client'
+import type { WorkerFactory } from '../worker/factory'
 import type { EntryFacts } from '../worker/facts'
 import type { DocKey, EntryInfoResponse, LocatedResponse, Resolution, WorkerFile } from '../worker/protocol'
 import type { DocHit } from '../worker/search'
@@ -29,6 +30,7 @@ import {
 } from './workspace'
 
 export type { LinesSourceHooks } from '../dom/lines-source'
+export type { WorkerFactory } from '../worker/factory'
 export type { Resolution } from '../worker/protocol'
 export type { EntryFacts } from '../worker/facts'
 export type { FilesCompareInput, FilesInput } from './workspace'
@@ -85,8 +87,12 @@ export type SessionInput = ApiInput | { before: ApiInput; after: ApiInput; label
 export type SessionState = 'empty' | 'loading' | 'ready' | 'error' | 'destroyed'
 
 export interface SessionOptions {
-  /** run conversion, comparison and the lines in a Web Worker (default true); false: on the page, time-sliced */
-  worker?: boolean
+  /**
+   * Where conversion, comparison and the lines run. true (default): a Web Worker (the factory of `setWorkerFactory`,
+   * else the package's worker file); false: on the page, time-sliced; a function: the worker it makes (a Blob worker
+   * in a sandboxed frame); 'auto': a worker as with true, and the page when it cannot start (a `notice` event says so)
+   */
+  worker?: boolean | 'auto' | WorkerFactory
 }
 
 export interface SessionInfo {
@@ -107,8 +113,15 @@ export interface SessionInfo {
   formats?: FormatId[]
 }
 
+/** something the host may want to tell the reader, never an error: 'worker-fallback' the worker could not start */
+export interface SessionNotice {
+  kind: 'worker-fallback'
+  message: string
+}
+
 export interface SessionEvents {
   loading: { generation: number }
+  notice: SessionNotice
   ready: SessionInfo
   error: { kind: string; message: string }
   destroy: Record<string, never>
@@ -209,11 +222,15 @@ const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; l
   !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
 export function createSession(input?: SessionInput, options: SessionOptions = {}): Session {
-  const client = new WorkerClient(options.worker === false ? 'page' : 'worker')
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof SessionEvents>(e: E, v: SessionEvents[E]) => {
     for (const cb of [...(listeners.get(e) ?? [])]) cb(v)
   }
+  const w = options.worker
+  const client = new WorkerClient(w === false ? 'page' : w === 'auto' ? 'auto' : 'worker', {
+    ...(typeof w === 'function' ? { factory: w } : {}),
+    onFallback: (message) => emit('notice', { kind: 'worker-fallback', message }),
+  })
   let state: SessionState = 'empty'
   let info: SessionInfo | undefined
   let outlines: Partial<Record<DocKey, Outline>> = {}

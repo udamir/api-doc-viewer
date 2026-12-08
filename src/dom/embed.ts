@@ -10,7 +10,7 @@ import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
 import type { ExampleFormat } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
-import { createSession, type Mode, type Resolution, type Session } from '../session/session'
+import { createSession, type Mode, type Resolution, type Session, type SessionOptions } from '../session/session'
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
@@ -30,8 +30,8 @@ export interface EmbedOptions {
   compare?:
     | { before: ApiInput; after: ApiInput; labels?: [string, string] }
     | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
-  /** its own session: in a Web Worker (default true) */
-  worker?: boolean
+  /** its own session: in a Web Worker (default true); false, a factory or 'auto' as SessionOptions['worker'] */
+  worker?: SessionOptions['worker']
   /**
    * what to show: '' or '#' the whole document stacked; an entry's or any node's pointer (#/paths/~1pets/get). A
    * workspace: an address (`petstore#/paths/~1pets/get`; `petstore#` one file stacked, `#` every file stacked)

@@ -12,7 +12,7 @@ import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
-import { createSession, type Mode, type Session, type SessionInfo, versionLabel } from '../session/session'
+import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
 import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
@@ -60,8 +60,11 @@ export interface ViewerOptions {
   compare?:
     | { before: ApiInput; after: ApiInput; labels?: [string, string] }
     | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
-  /** its own session: conversion, comparison and the lines in a Web Worker (default true) */
-  worker?: boolean
+  /**
+   * its own session: conversion, comparison and the lines in a Web Worker (default true); false on the page; a
+   * factory makes the worker; 'auto' the page when the worker cannot start (see SessionOptions)
+   */
+  worker?: SessionOptions['worker']
   /** layout axis: the outline beside the entries (default true) */
   sidebar?: boolean
   /**

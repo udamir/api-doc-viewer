@@ -51,6 +51,22 @@ plugin) copy it as an asset with no configuration. It holds the engines (api-sma
 protoapi) and loads only when a document is opened. With `worker: false` the same engines load on the page on demand
 (graphql from the host's install, see [Install](#install)); each format's adapter is a chunk of its own.
 
+### Sandboxed frames and other worker rules
+
+Where the worker file cannot be loaded — a sandboxed frame (origin `null`) starts workers only from `blob:` URLs, a bundler that does not copy the asset — the worker can be made by the host:
+
+```ts
+// every session made without its own `worker` option: a Blob worker made of the inlined worker source
+const { useInlineWorker } = await import('api-doc-viewer/worker-inline')
+useInlineWorker()
+
+// or per session or shell: a factory, or 'auto' (the worker, and the page when it cannot start)
+createViewer(el, { source, worker: () => new Worker(myWorkerUrl) })
+createViewer(el, { source, worker: 'auto' })
+```
+
+`api-doc-viewer/worker-inline` carries the worker's source text (`workerSource`, about 2.6 MB, 0.6 MB gzipped), so import it on demand. `inlineWorker()` makes one classic Blob worker of it, `useInlineWorker()` is `setWorkerFactory(inlineWorker)`. With `worker: 'auto'` a worker that cannot start (its constructor throws, or it fails before its first message) is dropped and the session runs on the page from then on; the session's `notice` event (`{ kind: 'worker-fallback', message }`) says so. The custom element takes `worker="auto"`, its factory comes from `setWorkerFactory`.
+
 ## Without a bundler: the custom element
 
 ```html

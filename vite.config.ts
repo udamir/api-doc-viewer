@@ -34,6 +34,49 @@ const ignorePatterns = [
   '*.sh',
 ]
 
+/**
+ * dist/api-doc-viewer.worker-inline.js: the built worker (one self-contained module with no import or export, so it
+ * also runs as a classic worker) as a string, and the factory of Blob workers made of it. Opt-in through the
+ * `api-doc-viewer/worker-inline` export: a sandboxed frame (origin null) can start a worker only from a blob: URL.
+ */
+function writeInlineWorker() {
+  const source = readFileSync('dist/api-doc-viewer.worker.js', 'utf8')
+  if (/^\s*(import|export)\s/m.test(source)) throw new Error('the worker build has import or export lines: it cannot be inlined')
+  writeFileSync(
+    'dist/api-doc-viewer.worker-inline.js',
+    `import { setWorkerFactory } from './api-doc-viewer.js'
+/** the worker's source text */
+export const workerSource = ${JSON.stringify(source)}
+/**
+ * a worker made of workerSource from a blob: URL, the URL revoked once it answered or failed. A classic worker: the
+ * source has no import or export, and a module worker from a blob: URL does not start in a sandboxed (origin null) frame
+ */
+export function inlineWorker() {
+  const url = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }))
+  const w = new Worker(url)
+  const revoke = () => URL.revokeObjectURL(url)
+  w.addEventListener('message', revoke, { once: true })
+  w.addEventListener('error', revoke, { once: true })
+  return w
+}
+/** every session made without its own worker option uses inlineWorker */
+export function useInlineWorker() {
+  setWorkerFactory(inlineWorker)
+}
+`,
+  )
+  writeFileSync(
+    'dist/api-doc-viewer.worker-inline.d.ts',
+    `/** the worker's source text (the package's worker file, inlined) */
+export declare const workerSource: string
+/** a classic worker made of workerSource from a blob: URL (it starts in a sandboxed, origin-null frame) */
+export declare function inlineWorker(): Worker
+/** shorthand: setWorkerFactory(inlineWorker): every session made without its own worker option uses it */
+export declare function useInlineWorker(): void
+`,
+  )
+}
+
 export default defineConfig({
   // Storybook's builder loads this config: relative asset paths, module workers (the comparison worker, the examples'
   // generators), the build target and source maps of storybook-static
@@ -80,6 +123,8 @@ export default defineConfig({
       dts: false,
       deps: { alwaysBundle: [/.*/], onlyBundle: false },
       outputOptions: { codeSplitting: false, comments: { legal: true, annotation: true, jsdoc: false } },
+      // api-doc-viewer/worker-inline: the worker's text in a module, for frames that start workers only from blob: URLs
+      hooks: { 'build:done': () => writeInlineWorker() },
     },
   ],
 

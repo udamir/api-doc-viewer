@@ -214,7 +214,8 @@ export class ApiViewerElement extends ElementBase {
     this.teardown(newWorker)
     const a = (n: string) => this.getAttribute(n)
     if (!this.shared && !this.ownSession) {
-      this.ownSession = createSession(undefined, { worker: flag(a('worker'), true) })
+      // worker="auto": the page when the worker cannot start; a factory comes from setWorkerFactory
+      this.ownSession = createSession(undefined, { worker: a('worker') === 'auto' ? 'auto' : flag(a('worker'), true) })
       this.loadedKey = ''
     }
     const session = this.session!

@@ -110,6 +110,8 @@ export type Request =
  * entries it opens (docs/architecture/03 §3.4).
  */
 export type Response =
+  /** the worker started (its first message): a client in 'auto' mode waits for it before sending requests */
+  | { id: 0; type: 'ready' }
   | { id: number; type: 'loaded'; format: FormatId; outlines: Partial<Record<DocKey, Outline>>; ms: number }
   | {
       id: number
