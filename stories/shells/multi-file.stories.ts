@@ -59,3 +59,37 @@ export const SearchAnnotationTab: StoryObj = {
 export const SearchAnnotationTabDark: StoryObj = {
   render: (_a, { globals }) => sidebarStory({ example: 'multi', diff: true, query: 'pet', tab: 'annotation', theme: 'dark' }, globals),
 }
+
+// ------------------------------------------------------------------------------------------------ related files
+// The workspaces of docs/.vitepress/examples/multi-relations.ts: files that share, import, extend or split each other.
+const rel = (example: string, o: Partial<O> = {}): StoryObj => view({ example, ...o })
+
+/** Protobuf: common/money.proto and common/pagination.proto imported by orders.proto and billing.proto */
+export const ProtoSharedOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-proto-shared', diff: true }, globals) }
+/** an rpc whose messages come from the shared files: their changes in place (an enum and a oneof of pagination.proto) */
+export const ProtoSharedRpc = rel('multi-proto-shared', { entry: 'proto:rpc:acme.orders.v1.Orders/ListOrders' })
+/** a shared file's entry: its declarations */
+export const ProtoSharedFile = rel('multi-proto-shared', { entry: 'proto:file:common/pagination.proto' })
+/** Protobuf: `import public`, a diamond, a chain of imports and an import of a file not given */
+export const ProtoImportsOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-proto-imports', diff: true }, globals) }
+export const ProtoImportsMissing = rel('multi-proto-imports', { entry: 'proto:rpc:acme.catalog.v1.Catalog/SearchProducts' })
+/** Protobuf: custom options (extend google.protobuf.FieldOptions) used in another file, proto2 extensions of a message */
+export const ProtoExtendOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-proto-extend', diff: true }, globals) }
+export const ProtoExtendOptions = rel('multi-proto-extend', { entry: 'proto:rpc:acme.users.v1.Users/GetUser' })
+export const ProtoExtendExtensions = rel('multi-proto-extend', { entry: 'proto:extend:legacy/audit.proto|acme.audit|acme.legacy.Resource' })
+/** the shared Protobuf files given one workspace file each: each read alone, its imports not found */
+export const ProtoSeparateOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-proto-separate', diff: true }, globals) }
+export const ProtoSeparateRpc = rel('multi-proto-separate', { entry: 'orders:rpc:acme.orders.v1.Orders/ListOrders' })
+/** OpenAPI and AsyncAPI files sharing common.yaml (schemas) and responses.yaml (parameters, responses) */
+export const OpenApiSharedOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-openapi-shared', diff: true }, globals) }
+export const OpenApiSharedDocumentation: StoryObj = {
+  render: (_a, { globals }) => overviewStory({ example: 'multi-openapi-shared', diff: false }, globals),
+}
+export const OpenApiSharedOperation = rel('multi-openapi-shared', { entry: 'orders:GET /orders' })
+export const OpenApiSharedLibrary = rel('multi-openapi-shared', { file: 'common' })
+export const OpenApiSharedSidebar: StoryObj = {
+  render: (_a, { globals }) => sidebarStory({ example: 'multi-openapi-shared', diff: true, filter: { changedOnly: false } }, globals),
+}
+/** OpenAPI: one API over files and folders (path items in paths/*.yaml, a schema per file) */
+export const OpenApiSplitOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-openapi-split', diff: true }, globals) }
+export const OpenApiSplitStacked = rel('multi-openapi-split', { pane: 'stacked', sidebar: false })

@@ -63,6 +63,16 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     void s.load(input).catch(() => undefined)
     return s
   }
+  if (id.startsWith('multi-')) {
+    const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
+    const m = multiSet(id)
+    if (!m) throw new Error(`no example ${id}`)
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: m.before(), after: m.after(), ...(m.pairs ? { pairs: m.pairs } : {}), labels: ['v1', 'v2'] as [string, string] } : { files: m.after() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
   const ex = LIVE_EXAMPLES.find((e) => e.id === id)
   if (!ex) throw new Error(`no example ${id}`)
   const s = createSession()

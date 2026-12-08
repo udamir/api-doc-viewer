@@ -17,10 +17,11 @@ export interface PortalExample {
 
 /** every example, loaded on demand (the generated ones are large) */
 export async function examples(): Promise<PortalExample[]> {
-  const [{ EXAMPLES }, { JSON_SCHEMA }, multi] = await Promise.all([
+  const [{ EXAMPLES }, { JSON_SCHEMA }, multi, { MULTI_SETS }] = await Promise.all([
     import('../examples/examples'),
     import('../examples/jsonschema-example'),
     import('../examples/multi-example'),
+    import('../examples/multi-relations'),
   ])
   const files: PortalExample = {
     id: 'multi',
@@ -31,7 +32,9 @@ export async function examples(): Promise<PortalExample[]> {
     labels: ['v1', 'v2'],
     pairs: multi.MULTI_PAIRS,
   }
-  return [...EXAMPLES, ...JSON_SCHEMA, files]
+  // the workspaces whose files relate to each other: shared, imported, extended, split
+  const related: PortalExample[] = MULTI_SETS.map((m) => ({ ...m, group: 'Several files', labels: ['v1', 'v2'] }))
+  return [...EXAMPLES, ...JSON_SCHEMA, files, ...related]
 }
 
 export async function example(id: string): Promise<PortalExample | undefined> {
