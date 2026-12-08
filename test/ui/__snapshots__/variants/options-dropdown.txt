@@ -2438,6 +2438,70 @@
 <div.lb-xr data-k=L9:ex><div.lb-xb role=group aria-label="Example · Request"><div.lb-xhd.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x0 data-fmt=yaml>YAML</></></><div.lb-xh.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></><div.lb-xcode><button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x0 data-side=after><svg aria-hidden=true><rect></><path></></></><div.lb-xbody><div.lb-xd.lb-xd-sbs role=table aria-label="Before and after"><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></><div.lb-xd-c><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></><div.lb-xd-c.lb-xd-cr><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></></></></></></>
 #hash lines 43-65 978b8d6895a06700
 
+### shells-shadow-root--viewer
+<div.sb-live data-ui-ready=1>
+ #shadow-root
+  <div.av-ex-panel.av-root data-theme=light style=--av-sidebar-w:300px>
+   <div.av-body>
+    <aside.av-outline>
+     <div.av-sb-head>
+      <div.av-sb-bar>
+       <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+       <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+       <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+      <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+      <div.av-sb-menu role=menu hidden aria-label="View options"></>
+     <div.av-outline-scroll>
+      <div.lb-sc.lb-sc-hover.lb-sc-list>
+       <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+        <div.av-stack.lb-ly>
+         <div.av-o-ovw role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+         <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
+         <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
+         <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=3 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
+         <div.av-o-entry.av-o-sel role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=true data-i=4 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
+         <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+         <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:tag:owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
+         <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=7 data-key="e:g:tag:owners:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</></>
+         <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=8 data-key="e:g:tag:owners:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</></>
+         <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=9 data-key=f:schemas style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(6)</></></>
+         <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Category" aria-level=2 aria-selected=false data-i=10 data-key="e:schemas:schema Category" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Category</></>
+         <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=11 data-key="e:schemas:schema Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</></>
+         <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=2 aria-selected=false data-i=12 data-key="e:schemas:schema Kind" style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</></>
+         <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=2 aria-selected=false data-i=13 data-key="e:schemas:schema NewPet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</></>
+         <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=2 aria-selected=false data-i=14 data-key="e:schemas:schema Owner" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</></>
+         <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=2 aria-selected=false data-i=15 data-key="e:schemas:schema Pet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</></>
+       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+     <div.av-sb-empty hidden>Nothing here</>
+     <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
+    <main.av-main>
+     <div.av-entry-head></>
+     <div.av-overview style=display:none>
+      <div.lb-sc.lb-sc-static style=display:none>
+       <div.lb-vp tabindex=0 aria-label=Overview>
+        <div.lb-ly></>
+       <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+      <div.av-ovt data-facts=1>
+       <div.lb-sc.lb-sc-list>
+        <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=19>
+         <div.av-ovt-rows.av-stack.lb-ly>
+          <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
+           <div.av-ov role=gridcell aria-colspan=6>
+            <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
+            <h1>Pet store</>
+            <div.av-md.av-ov-desc>
+             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
+             <p>Version 2 adds owners' pets and paging cursors.</>
+            <div.av-ov-stats>
+             <div.av-ov-stat><b>6</><>Endpoints</></>
+             <div.av-ov-stat><b>0</><>Webhooks</></>
+             <div.av-ov-stat><b>6</><>Schemas</></>
+             <div.av-ov-stat><b>1</><>Deprecated</></>
+          <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</></>
+          <div.av-ovt-docrow.av-ovt-entry.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=e::document style=--d:0><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Pet store" href=# data-entry=document>Pet store</></>< role=gridcell><.av-sb-m.av-tok-kind title=document>API</></><.av-ovt-path role=gridcell title=2.0.0>2.0.0</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+#hash lines 61-110 e29862809bfc1069
+#hash lines 111-151 e8c648c64cba65b9
+
 ### whole-operation--documentation
 <div.sb-case>
  <div>

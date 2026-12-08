@@ -501,3 +501,42 @@ export function customShellStory(
   })()
   return component(host, 'Custom shell')
 }
+
+/**
+ * The main shell in a shadow root: the stylesheet adopted by the root (what `api-doc-viewer/styles` does from dist; here
+ * the source CSS as text), the popup layer in the root (`portal`), and the search's matches marked in the root's lines.
+ */
+export function shadowStory(o: { example: string; diff: boolean; entry: string }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  const root = host.attachShadow({ mode: 'open' })
+  const mount = document.createElement('div')
+  mount.style.height = '100%'
+  root.append(mount)
+  void (async () => {
+    const [{ default: a }, { default: b }] = await Promise.all([import('../../src/dom/styles.css?inline'), import('../../src/lines/lines.css?inline')])
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(a + '\n' + b)
+    root.adoptedStyleSheets = [sheet]
+    const session = await sessionOf(o.example, o.diff)
+    const v = createViewer(mount, {
+      session,
+      routing: 'none',
+      portal: root,
+      theme: themeOf(g),
+      layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+    })
+    current.push(v)
+    v.on('ready', () => v.navigate({ entry: o.entry }))
+    const check = () => {
+      const ok = !!root.querySelector('.av-lines .lb-pane > [data-k]')
+      host.dataset.uiReady = ok ? '1' : '0'
+      return ok
+    }
+    if (check()) return
+    const mo = new MutationObserver(() => check() && mo.disconnect())
+    mo.observe(root, { childList: true, subtree: true })
+    current.push({ destroy: () => mo.disconnect() })
+  })()
+  return component(host, 'Viewer')
+}

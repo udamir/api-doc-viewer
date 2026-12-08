@@ -13,6 +13,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `source`, `files`, `compare`, `worker` | | | as [`createViewer`](/api/) |
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
+| `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
 | `hideUnchanged` | `boolean` | `true` | unchanged lines behind folds |
 | `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |

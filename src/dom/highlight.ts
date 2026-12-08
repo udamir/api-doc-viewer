@@ -1,7 +1,9 @@
 // A search's query marked in the lines drawn: the matches in each drawn line's text, as ranges of the CSS Custom
 // Highlight API (`::highlight(av-find)`), computed again when lines are drawn (the lines are windowed: only what is in
 // the DOM can be marked). No DOM is changed, so measuring, clamps and switches are not disturbed. Where the API is
-// missing (older browsers, happy-dom) nothing is marked.
+// missing (older browsers, happy-dom) the lines with a match get a `data-av-find` attribute instead (the line marked
+// as a whole by the stylesheet; no text node is changed either). The rule `::highlight(av-find)` is in the component's
+// stylesheet, so it applies inside a shadow root too (adoptStyles), as the ranges do.
 import { compileQuery, type Matcher, type SearchQuery } from '../core/search'
 
 /** the one highlight of the page: each marker adds and removes its own ranges (several viewers do not clear each other) */
@@ -23,6 +25,8 @@ const LINES = '.lb-pane [data-k]'
 export class LinesMarker {
   private m: Matcher | undefined
   private ranges: Range[] = []
+  /** the fallback without the Highlight API: the lines marked */
+  private marked: Element[] = []
   private mo: MutationObserver | undefined
   private frame = 0
 
@@ -31,7 +35,7 @@ export class LinesMarker {
   /** mark this query (undefined: nothing) */
   set(q: SearchQuery | undefined): void {
     this.m = q && q.text.trim() ? compileQuery(q) : undefined
-    if (this.m && !this.mo && typeof MutationObserver !== 'undefined' && highlight()) {
+    if (this.m && !this.mo && typeof MutationObserver !== 'undefined') {
       this.mo = new MutationObserver(() => this.schedule())
       this.mo.observe(this.root, { childList: true, subtree: true, characterData: true })
     } else if (!this.m) {
@@ -52,7 +56,7 @@ export class LinesMarker {
   /** the matches in the lines drawn now */
   private paint(): void {
     const h = highlight()
-    if (!h) return
+    if (!h) return this.paintLines()
     for (const r of this.ranges) h.delete(r)
     this.ranges = []
     const m = this.m
@@ -72,7 +76,28 @@ export class LinesMarker {
     }
   }
 
+  /** without the Highlight API: each drawn line with a match marked by an attribute */
+  private paintLines(): void {
+    for (const el of this.marked) el.removeAttribute('data-av-find')
+    this.marked = []
+    const m = this.m
+    if (!m) return
+    for (const line of this.root.querySelectorAll(LINES)) {
+      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+        if (!n.data.trim() || n.parentElement?.closest('.lb-g, [aria-hidden="true"]')) continue
+        if (m.ranges(n.data, 1).length) {
+          line.setAttribute('data-av-find', '')
+          this.marked.push(line)
+          break
+        }
+      }
+    }
+  }
+
   destroy(): void {
+    for (const el of this.marked) el.removeAttribute('data-av-find')
+    this.marked = []
     if (this.frame) cancelAnimationFrame(this.frame)
     this.mo?.disconnect()
     const h = highlight()

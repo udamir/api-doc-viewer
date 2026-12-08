@@ -6,6 +6,7 @@
  * the folders and entries. Fed by a session; mountable on its own (`createSidebar`) or as the main shell's outline (same DOM:
  * `aside.av-outline`).
  */
+import { activeIn, inPath } from '../lines/root'
 import { ClickGuard } from '../lines/click-guard'
 import { HeightIndex } from '../core/heights'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
@@ -486,7 +487,7 @@ export class SidebarPart implements Sidebar {
       } else if (ev.key === 'Tab') {
         // the focus stays in the dialog while it is open
         const items = [...this.popEl.querySelectorAll<HTMLElement>('input, button:not(:disabled)')]
-        const i = items.indexOf(document.activeElement as HTMLElement)
+        const i = items.indexOf(activeIn(this.popEl) as HTMLElement)
         if (ev.shiftKey && i <= 0) {
           ev.preventDefault()
           items.at(-1)?.focus()
@@ -499,8 +500,8 @@ export class SidebarPart implements Sidebar {
   }
 
   private onOutside = (ev: Event) => {
-    const t = ev.target as Node
-    if (!this.popEl.contains(t) && !this.filterBtn.contains(t)) this.closePop(false)
+    // the event's path, not its target: inside a shadow root the target is retargeted to the host
+    if (!inPath(ev, this.popEl, this.filterBtn)) this.closePop(false)
   }
 
   private openPop() {
@@ -527,8 +528,7 @@ export class SidebarPart implements Sidebar {
   }
 
   private onMenuOutside = (ev: Event) => {
-    const t = ev.target as Node
-    if (!this.menuEl.contains(t) && !this.moreBtn.contains(t)) this.closeMenu(false)
+    if (!inPath(ev, this.menuEl, this.moreBtn)) this.closeMenu(false)
   }
 
   /** open the menu, the focus on its checked item (or its first, or its last) */
@@ -576,7 +576,7 @@ export class SidebarPart implements Sidebar {
   /** the menu's keys: ↑ ↓ Home End move, Enter / Space choose, Esc closes, Tab leaves */
   private onMenuKey(ev: KeyboardEvent) {
     const items = this.menuItems()
-    const i = items.indexOf(document.activeElement as HTMLElement)
+    const i = items.indexOf(activeIn(this.menuEl) as HTMLElement)
     const go = (k: number) => items[(k + items.length) % items.length]?.focus()
     switch (ev.key) {
       case 'ArrowDown':
@@ -853,7 +853,7 @@ export class SidebarPart implements Sidebar {
 
   /** the keyboard cursor: a ring on its row while the tree has the focus (aria-activedescendant) */
   private markCur() {
-    const focus = document.activeElement === this.vp
+    const focus = activeIn(this.vp) === this.vp
     for (const el of this.list.stack.children) {
       const on = focus && Number((el as HTMLElement).dataset.i) === this.cur
       el.classList.toggle('av-sb-cur', on)
@@ -921,7 +921,7 @@ export class SidebarPart implements Sidebar {
     this.searchEl.placeholder = tree
       ? `Search ${files ? `${tree.roots.length} files · ` : ''}${tree.count.toLocaleString('en-US')} ${tree.noun}`
       : 'Search'
-    if (document.activeElement !== this.searchEl && this.searchEl.value !== this.query) this.searchEl.value = this.query
+    if (activeIn(this.searchEl) !== this.searchEl && this.searchEl.value !== this.query) this.searchEl.value = this.query
     this.filterBtn.hidden = !diff
     this.filterBtn.classList.toggle('av-sb-on', diff && filterActive(this.flt))
     if (!diff) this.closePop(false)
@@ -946,9 +946,8 @@ export class SidebarPart implements Sidebar {
       !n && !on && name !== 'only'
         ? ''
         : `<label class="av-sb-opt${n ? '' : ' av-sb-none'}"><input type="checkbox" name="${name}" value="${value}"${on ? ' checked' : ''}>${sw}<span>${label}</span><span class="av-sb-n">${n}</span></label>`
-    const focused = (document.activeElement as HTMLInputElement | null)?.closest?.('.av-sb-pop')
-      ? (document.activeElement as HTMLInputElement)
-      : undefined
+    const active = activeIn(this.popEl) as HTMLInputElement | null
+    const focused = active?.closest?.('.av-sb-pop') ? active : undefined
     const at = focused ? `${focused.name}:${focused.value}:${focused.tagName}` : ''
     const statuses = (['added', 'removed', 'changed'] as const)
       .map((s) => box('status', s, f.statuses.includes(s), STATUS_LABEL[s]!, nStatus(s), `<i class="av-sb-sw av-sb-sw-${s}"></i>`))
@@ -1134,7 +1133,7 @@ export class SidebarPart implements Sidebar {
           : t === 'all'
             ? this.titleCount + sum('all')
             : sum(t)
-    const focused = list.contains(document.activeElement)
+    const focused = list.contains(activeIn(list))
     list.innerHTML = SEARCH_TABS.map((t) => {
       const sel = t === this.tab
       const n = count(t)
@@ -1164,7 +1163,7 @@ export class SidebarPart implements Sidebar {
 
   private renderRow(el: HTMLElement, i: number): void {
     const r = this.rows[i]!
-    const cur = i === this.cur && document.activeElement === this.vp
+    const cur = i === this.cur && activeIn(this.vp) === this.vp
     el.id = `${this.uid}-${i}`
     el.setAttribute('role', 'treeitem')
     el.setAttribute('aria-level', String(r.depth + 1))

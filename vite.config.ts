@@ -77,6 +77,45 @@ export declare function useInlineWorker(): void
   )
 }
 
+/**
+ * dist/api-doc-viewer.styles.js (`api-doc-viewer/styles`): the stylesheet as text and as one constructable sheet shared
+ * by every shadow root, for hosts that mount the viewer in a shadow root (where a stylesheet linked in the document does
+ * not apply) or whose bundler injects imported CSS into the document
+ */
+function writeStyles() {
+  const css = readFileSync('dist/api-doc-viewer.css', 'utf8').replace(/\n\/\*# sourceMappingURL=\S+\s*\*\/\s*$/, '\n')
+  writeFileSync(
+    'dist/api-doc-viewer.styles.js',
+    `/** the viewer's stylesheet (dist/api-doc-viewer.css) as text */
+export const styleText = ${JSON.stringify(css)}
+let sheet
+/** the stylesheet as one constructable sheet, made on the first call and shared by every root */
+export function styleSheet() {
+  if (!sheet) {
+    sheet = new CSSStyleSheet()
+    sheet.replaceSync(styleText)
+  }
+  return sheet
+}
+/** adopt the stylesheet in a shadow root (once; the root's other adopted sheets are kept) */
+export function adoptStyles(root) {
+  const s = styleSheet()
+  if (!root.adoptedStyleSheets.includes(s)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, s]
+}
+`,
+  )
+  writeFileSync(
+    'dist/api-doc-viewer.styles.d.ts',
+    `/** the viewer's stylesheet (dist/api-doc-viewer.css) as text */
+export declare const styleText: string
+/** the stylesheet as one constructable sheet, made on the first call and shared by every root */
+export declare function styleSheet(): CSSStyleSheet
+/** adopt the stylesheet in a shadow root (once; the root's other adopted sheets are kept) */
+export declare function adoptStyles(root: ShadowRoot | Document): void
+`,
+  )
+}
+
 export default defineConfig({
   // Storybook's builder loads this config: relative asset paths, module workers (the comparison worker, the examples'
   // generators), the build target and source maps of storybook-static
@@ -105,6 +144,7 @@ export default defineConfig({
         'build:done': () => {
           const f = 'dist/api-doc-viewer.d.ts'
           writeFileSync(f, readFileSync(f, 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'))
+          writeStyles()
         },
       },
       deps: { neverBundle: [/^(api-smart-diff|graphql|gqlapi|protoapi|yaml)(\/|$)/] },

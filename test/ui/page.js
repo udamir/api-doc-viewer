@@ -44,14 +44,16 @@
             return
           }
       })
-      mo.observe(document.documentElement, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-        characterData: true,
-        attributeOldValue: true,
-        characterDataOldValue: true,
-      })
+      const shadows = [...document.querySelectorAll('#storybook-root *')].filter((e) => e.shadowRoot).map((e) => e.shadowRoot)
+      for (const r of [document.documentElement, ...shadows])
+        mo.observe(r, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+          attributeOldValue: true,
+          characterDataOldValue: true,
+        })
       const tick = () => {
         const now = performance.now()
         if (now - last >= quietMs || now - t0 > maxMs) {
@@ -190,6 +192,13 @@
 
   function walk(el, depth, out) {
     if (el.matches(SKIP)) return
+    // a shadow host (the shell mounted in a shadow root): its root's children, under a marker line
+    if (el.shadowRoot) {
+      const pad = ' '.repeat(Math.min(depth, 30))
+      out.push(pad + open(el), pad + ' #shadow-root')
+      for (const n of el.shadowRoot.children) if (n.tagName !== 'STYLE') walk(n, depth + 2, out)
+      return
+    }
     if (el.matches(THROUGH)) {
       for (const n of el.childNodes) {
         if (n.nodeType === 3) {
@@ -360,5 +369,23 @@
     return out.length ? out : ['-- no examples']
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, exColumns, exState }
+  /**
+   * The search's matches as marked: the ranges of the page's `av-find` highlight, how many lie in a shadow root, and
+   * whether a stylesheet of that root carries the `::highlight(av-find)` rule (what paints them there).
+   */
+  function highlights() {
+    const h = typeof CSS !== 'undefined' && CSS.highlights ? CSS.highlights.get('av-find') : undefined
+    if (!h) return ['-- no highlight API: lines marked ' + document.querySelectorAll('[data-av-find]').length]
+    const ranges = [...h]
+    const roots = new Set(ranges.map((r) => r.startContainer.getRootNode()).filter((r) => r instanceof ShadowRoot))
+    const ruled = [...roots].every((r) =>
+      r.adoptedStyleSheets.some((s) => [...s.cssRules].some((c) => c.selectorText?.includes('::highlight(av-find)'))),
+    )
+    const inShadow = ranges.filter((r) => r.startContainer.getRootNode() instanceof ShadowRoot).length
+    return [
+      `-- highlight av-find: ${ranges.length ? 'ranges' : 'no ranges'}, ${inShadow === ranges.length && ranges.length ? 'all in a shadow root' : inShadow ? 'some in a shadow root' : 'none in a shadow root'}, ${roots.size ? (ruled ? 'its stylesheet has the rule' : '! no rule in its stylesheet') : ''}`,
+    ]
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, exColumns, exState, highlights }
 })()

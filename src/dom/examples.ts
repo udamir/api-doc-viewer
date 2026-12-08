@@ -4,6 +4,7 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
+import { activeIn } from '../lines/root'
 import {
   copied,
   copyText,
@@ -356,7 +357,7 @@ class ExamplesPart implements ExamplesBlock {
   /** JSON | YAML: this block's option follows the reader (it comes first), every component on the page through the style */
   private setFormat(f: ExFormat, from: HTMLElement) {
     if (f === this.format) return
-    const focused = document.activeElement === from
+    const focused = activeIn(from) === from
     writeStyle({ exampleFormatPick: f })
     this.render()
     if (focused)
@@ -405,7 +406,7 @@ class ExamplesPart implements ExamplesBlock {
       }
       const tab = (side.dataset.tab as SideTab) ?? 'diff'
       this.sideTabs.set(side.dataset.ex ?? '', tab)
-      const focused = document.activeElement === side
+      const focused = activeIn(side) === side
       this.render()
       if (focused)
         this.root

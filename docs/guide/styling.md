@@ -185,3 +185,21 @@ any ancestor of the panes); each falls back to the token named:
 
 A `--mm-*` value is used as it is (at full opacity); the token it falls back to is drawn with the opacity listed. Under
 `forced-colors: active` both bars draw with system colours (`CanvasText`, `Highlight`, `GrayText`).
+
+### In a shadow root
+
+A stylesheet linked in the document does not reach into a shadow root. Adopt the viewer's stylesheet in the root instead, with `api-doc-viewer/styles` (the same CSS as `api-doc-viewer/style.css`, as text and as one constructable sheet shared by every root), and give the shell the root as its `portal`, so its dropdowns, menus and tooltips open inside the root, where the adopted sheet styles them:
+
+```ts
+import { createViewer } from 'api-doc-viewer'
+import { adoptStyles } from 'api-doc-viewer/styles'
+
+const root = host.attachShadow({ mode: 'open' })
+adoptStyles(root)
+const mount = root.appendChild(document.createElement('div'))
+createViewer(mount, { session, portal: root })
+```
+
+Without a `portal` the popup layer goes to the shell's own root node: the shadow root when the shell is in one, the document body otherwise. Focus, outside clicks and keys are read through the shadow boundary (`composedPath`, the root's `activeElement`).
+
+A search's matches are marked with the CSS Custom Highlight API, `::highlight(av-find)`; the rule is in the stylesheet, so it applies in the root once the sheet is adopted. Where the API is missing, each line with a match gets a `data-av-find` attribute and is shaded as a whole (`--av-find-bg`).

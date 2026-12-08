@@ -43,6 +43,11 @@
       "import": "./dist/api-doc-viewer.worker-inline.js",
       "default": "./dist/api-doc-viewer.worker-inline.js"
     },
+    "./styles": {
+      "types": "./dist/api-doc-viewer.styles.d.ts",
+      "import": "./dist/api-doc-viewer.styles.js",
+      "default": "./dist/api-doc-viewer.styles.js"
+    },
     "./style.css": "./dist/api-doc-viewer.css",
     "./package.json": "./package.json"
   },

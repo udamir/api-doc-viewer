@@ -4,6 +4,7 @@
  * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
  * is an entry of the document is a `link` event for the host.
  */
+import { setPortal } from '../lines/root'
 import type { ApiFile, FilePairing } from '../core/files'
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
@@ -75,6 +76,8 @@ export interface EmbedOptions {
   height?: ScrollHeight
   /** 'auto': the largest height of the lines, px or a CSS length ('80vh', '30rem'; 'none': no limit); default '80vh' */
   maxHeight?: number | string
+  /** where pop-up lists open (default: the embed's root node: the document, or the shadow root it is in) */
+  portal?: HTMLElement | ShadowRoot
 }
 
 export interface EmbedEvents {
@@ -111,6 +114,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const emit = <E extends keyof EmbedEvents>(e: E, v: EmbedEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
+  setPortal(host, options.portal)
   let pointer = options.pointer
   let mode: Mode | undefined = options.mode
   let layout: Layout = options.layout ?? 'side-by-side'
@@ -413,6 +417,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       return () => listeners.get(event)!.delete(cb)
     },
     destroy() {
+      setPortal(host, undefined)
       seq++
       for (const f of offSession) f()
       inner.removeEventListener('mouseover', onOver)

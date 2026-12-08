@@ -5,6 +5,7 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
+import { activeIn, setPortal } from '../lines/root'
 import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
 import type { ApiInput, ChangeGroup, DiffType, EntryRef, Outline } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
@@ -144,6 +145,8 @@ export interface ViewerOptions {
    * right under the entry's title. `setChangesBar`.
    */
   changesBar?: boolean
+  /** where pop-up lists open (default: the viewer's root node: the document, or the shadow root it is in) */
+  portal?: HTMLElement | ShadowRoot
 }
 
 export interface Viewer {
@@ -241,6 +244,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
 
   // ---------------------------------------------------------------- DOM skeleton
   host.classList.add('av-root')
+  setPortal(host, options.portal)
   host.innerHTML = SKELETON
   const $ = <T extends HTMLElement>(sel: string) => host.querySelector(sel) as T
   const body = $('.av-body')
@@ -757,11 +761,11 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const onHostKey = (ev: KeyboardEvent) => {
     if (!keys) return
     const search = sidebar.root.querySelector('.av-search')
-    if (ev.key === '/' && document.activeElement !== search && !(ev.target as HTMLElement).matches('input, textarea, select')) {
+    if (ev.key === '/' && activeIn(host) !== search && !(ev.target as HTMLElement).matches('input, textarea, select')) {
       ev.preventDefault()
       sidebar.focusSearch()
     }
-    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'f' && host.contains(document.activeElement)) {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'f' && host.contains(activeIn(host))) {
       // rows outside the window are not in the DOM: the viewer's own search replaces find-in-page
       ev.preventDefault()
       sidebar.focusSearch(true)
@@ -1009,6 +1013,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       return () => listeners.get(event)!.delete(cb)
     },
     destroy() {
+      setPortal(host, undefined)
       ctl.seq++
       offStyle()
       for (const f of offSession) f()

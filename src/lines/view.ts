@@ -10,6 +10,7 @@
  * lines around the position in the frame that shows it, placed by a transform (never every line); the line at the top
  * of the view stays in place while heights become known.
  */
+import { activeIn } from './root'
 import { ClickGuard } from './click-guard'
 import { fitAll, SegPop } from './seg-fit'
 import { ExampleHost, type ExampleSection, type ExamplesPlace, type ExampleTab, SHARE, stickTo } from './example-host'
@@ -1830,7 +1831,8 @@ export class LinesView {
         ? `<div class="lb-xcin lb-xcg">${mark}<div class="lb-xcc">${card}</div></div>`
         : `<div class="lb-xcin">${card}</div>`
       if (c.html !== html) {
-        const focus = c.el.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : undefined
+        const active = activeIn(c.el)
+        const focus = c.el.contains(active) ? focusKey(active as HTMLElement) : undefined
         c.el.innerHTML = html
         c.html = html
         if (focus) c.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true })
@@ -1933,7 +1935,7 @@ export class LinesView {
     const f: ExFormat = el.dataset.fmt === 'yaml' ? 'yaml' : 'json'
     if (this.exFormat?.format === f) return
     const sel = `[data-act="ex-fmt"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"][data-fmt="${f}"]`
-    const focused = document.activeElement === el
+    const focused = activeIn(el) === el
     writeStyle({ exampleFormatPick: f })
     // the style's event drew this view again; its sidebar's column too
     if (this.exItems && this.mode === 'own') this.panelColumn()

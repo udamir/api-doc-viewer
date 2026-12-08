@@ -219,6 +219,7 @@ async function render(page, c) {
       if (st.click) await loc.click({ timeout: 5000 }).catch((e) => out.push('! click failed: ' + e.message.split('\n')[0]))
       if (st.focus) await loc.focus()
       if (st.key) await page.keyboard.press(st.key)
+      if (st.type) await page.keyboard.type(st.type)
       const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
       if (q === 'timeout') out.push('! not quiet (timeout)')
       out.push(...(await page.evaluate(() => window.__ui.snap())))

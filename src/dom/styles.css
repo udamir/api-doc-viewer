@@ -544,6 +544,7 @@
 
 /* a search: its query marked in the lines drawn (src/dom/highlight.ts), its matches in the sidebar under their entries */
 .av-root ::highlight(av-find) { background-color: var(--av-find-bg); color: var(--av-find-fg); }
+.av-root [data-av-find] { background-color: var(--av-find-bg); }
 @media (forced-colors: active) { .av-root ::highlight(av-find) { background-color: Mark; color: MarkText; } }
 .av-sb-status { padding: 0 14px 6px; color: var(--av-text-faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .av-sb-status[hidden] { display: none; }

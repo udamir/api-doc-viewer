@@ -16,6 +16,7 @@
  *
  * Either way the bar is `role="scrollbar"` with the same keys, values and input.
  */
+import { activeIn } from './root'
 import {
   fitScale,
   geometry,
@@ -478,7 +479,7 @@ export class Minimap {
     if (off) {
       // its size is read again when it shows (the pane may have been resized meanwhile)
       this.trackH = this.trackW = 0
-      if (this.el.ownerDocument.activeElement === this.el) {
+      if (activeIn(this.el) === this.el) {
         if (this.sc.viewport.tabIndex >= 0) this.sc.viewport.focus({ preventScroll: true })
         else this.el.blur()
       }

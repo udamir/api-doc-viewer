@@ -3,6 +3,7 @@
 // under the sidebar's change filters. An entry opens to its whole description and its changes (asked for when it
 // opens); a click on a change shows it at its line. A virtual list on the component's own scroller: a document of
 // thousands of operations draws only the rows in view.
+import { activeIn } from '../../lines/root'
 import { ClickGuard } from '../../lines/click-guard'
 import { DIFF_LABEL, DIFF_TYPES } from '../../core/diff-types'
 import { HeightIndex } from '../../core/heights'
@@ -353,7 +354,7 @@ export class OverviewTable {
 
   /** the keyboard cursor: a ring on its row while the grid has the focus (aria-activedescendant) */
   private markCur(): void {
-    const focus = document.activeElement === this.vp
+    const focus = activeIn(this.vp) === this.vp
     for (const el of this.list.stack.children)
       el.classList.toggle('av-ovt-cur', focus && Number((el as HTMLElement).dataset.i) === this.cur)
     if (focus && this.cur >= 0) this.vp.setAttribute('aria-activedescendant', `${this.uid}-${this.cur}`)
@@ -375,7 +376,7 @@ export class OverviewTable {
     el.removeAttribute('aria-level')
     el.removeAttribute('title')
     el.style.removeProperty('--d')
-    const cur = i === this.cur && document.activeElement === this.vp ? ' av-ovt-cur' : ''
+    const cur = i === this.cur && activeIn(this.vp) === this.vp ? ' av-ovt-cur' : ''
     const span = `role="gridcell" aria-colspan="${this.cols()}"`
     switch (r.k) {
       case 'head':
