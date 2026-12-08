@@ -303,11 +303,33 @@ export interface DiffMarks {
   groups: ChangeGroup[]
 }
 
-/** A problem the converter found in the document (Protobuf build issues): shown as a chip on the line it is about. */
+/**
+ * A problem the converter found in the document (Protobuf build issues, a `$ref` to a file that cannot be read): shown
+ * as a chip on the line it is about.
+ */
 export interface Problem {
   pointer: Pointer
   level: 'error' | 'warning'
   message: string
+  /** a `$ref` to another file that could not be followed */
+  ref?: RefProblem
+}
+
+/**
+ * A `$ref` to another file that could not be followed: `missing` the path is not one of the files, `outside` it leaves
+ * the files' root (`../` above it, or an absolute path), `remote` a URL that is not one of the files, `unreadable` the
+ * host could not read it, `limit` a workspace limit was reached
+ */
+export interface RefProblem {
+  kind: 'missing' | 'outside' | 'remote' | 'unreadable' | 'limit'
+  /** the reference as written (`../common/schemas.yaml#/components/schemas/Money`) */
+  ref: string
+  /** the file it resolves to (`common/schemas.yaml`) */
+  path: string
+  /** the file that holds the reference */
+  from: string
+  /** a comparison: the version it is in */
+  side?: 'before' | 'after'
 }
 
 /**

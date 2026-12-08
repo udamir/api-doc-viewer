@@ -106,6 +106,7 @@ export type {
   Group,
   Outline,
   Problem,
+  RefProblem,
   SchemaShape,
 } from './core/types'
 

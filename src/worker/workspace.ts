@@ -6,7 +6,9 @@
 // in its own file (its home); its changes count there, and once in the workspace's deduplicated totals.
 import { DIFF_TYPES } from '../core/diff-types'
 import { isObject, refToPointer, toPointer } from '../core/pointer'
-import type { ChangeRecord, Counts, DiffSummaryData, FormatAdapter, FormatId, Group, Outline, Problem } from '../core/types'
+import { hasScheme, normalizeDocumentId, resolveDocumentId } from 'api-ref-bundler'
+import { hoistPrefixes } from '../core/files'
+import type { ChangeRecord, Counts, DiffSummaryData, FormatAdapter, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
 import { problemsOf, setProblems, toDocument } from './convert'
 import { compareSession, docSession, type HandlerSession } from './docs'
@@ -60,7 +62,8 @@ function hasForeignRefs(doc: unknown): boolean {
   return false
 }
 
-const normal = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
+/** a path in its canonical form (`./a/./b.yaml` → `a/b.yaml`), as api-ref-bundler names documents */
+const normal = (p: string) => normalizeDocumentId(p)
 const lastSegment = (p: string) =>
   p
     .replace(/[?#].*$/, '')
@@ -120,18 +123,19 @@ async function parse(file: WorkerFile): Promise<Parsed> {
  * the others bundled (`naming` gives each hoisted definition the name `<file id>.<name>`; `idOf` the id used for a
  * file: the pair's in a comparison, so both versions hoist under the same names).
  */
-async function prepare(parsed: Parsed[], idOf: (f: WorkerFile) => string): Promise<Map<string, Prepared | Parsed>> {
+async function prepare(
+  parsed: Parsed[],
+  idOf: (f: WorkerFile) => string,
+  prefixes: ReadonlyMap<string, string>,
+  side?: 'before' | 'after',
+): Promise<Map<string, Prepared | Parsed>> {
   const out = new Map<string, Prepared | Parsed>()
   const ok = parsed.filter((p) => p.doc !== undefined)
-  // documents by path (and by last segment, when unique), as the bundler asks for them
+  // documents by their exact path, as the bundler asks for them (no base-name guess: `../other/schemas.yaml` never
+  // stands for an unrelated `schemas.yaml`)
   const byPath = new Map<string, Parsed>()
-  const byName = new Map<string, Parsed | null>()
-  for (const p of ok) {
-    byPath.set(normal(p.file.path), p)
-    const n = lastSegment(p.file.path)
-    byName.set(n, byName.has(n) ? null : p)
-  }
-  const find = (path: string): Parsed | undefined => byPath.get(normal(path)) ?? byName.get(lastSegment(path)) ?? undefined
+  for (const p of ok) byPath.set(normal(p.file.path), p)
+  const find = (path: string): Parsed | undefined => byPath.get(normal(path))
   // formats: detected; a fragment referenced by another file takes the referrer's format (its own `format` wins)
   const formats = new Map<Parsed, { format: FormatId; role: 'api' | 'library'; version?: string }>()
   const foreign = new Map<Parsed, boolean>()
@@ -151,7 +155,7 @@ async function prepare(parsed: Parsed[], idOf: (f: WorkerFile) => string): Promi
     for (const p of ok) {
       if (!foreign.get(p)) continue
       for (const target of refTargets(p.doc)) {
-        const t = find(resolvePath(target, p.file.path))
+        const t = find(resolveDocumentId(target, normal(p.file.path)))
         if (t && t !== p) referrers.set(t, [...(referrers.get(t) ?? []), p])
       }
     }
@@ -165,6 +169,8 @@ async function prepare(parsed: Parsed[], idOf: (f: WorkerFile) => string): Promi
   }
   // bundling: each file with references to other files
   const bundler = ok.some((p) => foreign.get(p)) ? await import('api-ref-bundler') : undefined
+  // files that could not be read: a reference to one is a problem of its own kind, not a missing file
+  const unreadable = new Set(parsed.filter((p) => p.doc === undefined).map((p) => normal(p.file.path)))
   for (const p of ok) {
     if (out.has(p.file.id)) continue
     const f = formats.get(p)!
@@ -175,11 +181,12 @@ async function prepare(parsed: Parsed[], idOf: (f: WorkerFile) => string): Promi
     const problems: Problem[] = [...problemsOf(p.doc)]
     if (bundler && foreign.get(p)) {
       const docs = new Map<string, Parsed>()
+      const from = normal(p.file.path)
       const b = await bundler.createBundler(
-        p.file.path,
+        from,
         (path: string) => {
-          const t = normal(path) === normal(p.file.path) ? p : find(path)
-          if (!t || t.doc === undefined) throw new Error(`${path} is not one of the files`)
+          const t = path === from ? p : find(path)
+          if (!t || t.doc === undefined) throw new RefFail(refKind(path, unreadable))
           docs.set(path, t)
           return t.doc as object
         },
@@ -187,14 +194,29 @@ async function prepare(parsed: Parsed[], idOf: (f: WorkerFile) => string): Promi
           definitions: {
             naming: ({ document, tokens }) => {
               const t = docs.get(document) ?? find(document)
-              const id = t ? idOf(t.file) : lastSegment(document).replace(/\.[^.]*$/, '')
-              return `${id}.${tokens.at(-1) ?? 'root'}`
+              const id = t ? idOf(t.file) : document
+              return `${prefixes.get(id) ?? lastSegment(id).replace(/\.[^.]*$/, '')}.${tokens.at(-1) ?? 'root'}`
             },
           },
           hooks: {
-            onError: (message, ctx) => {
+            onError: (message, ctx, detail) => {
               const path = (ctx as { path?: (string | number)[] })?.path
-              problems.push({ pointer: path ? toPointer(path) : '', level: 'warning', message })
+              const pointer = path ? toPointer(path) : ''
+              const cause = detail?.cause
+              if (!(cause instanceof RefFail) || !detail) {
+                problems.push({ pointer, level: 'warning', message })
+                return
+              }
+              // the reference as written and the file it is written in: the graph's site of this target
+              const site = b.graph.sites.find((x) => x.error?.document === detail.document && same(x.error.tokens, detail.tokens))
+              const ref: RefProblem = {
+                kind: cause.kind,
+                ref: site?.ref ?? detail.ref,
+                path: detail.document,
+                from: site?.document ?? from,
+                ...(side ? { side } : {}),
+              }
+              problems.push({ pointer, level: 'error', message: refMessage(ref), ref })
             },
           },
         },
@@ -235,16 +257,32 @@ function refTargets(doc: unknown): string[] {
   return [...out]
 }
 
-/** a reference's path resolved against the referencing file's path */
-function resolvePath(ref: string, from: string): string {
-  if (/^[a-z][\w+.-]*:/i.test(ref)) return ref
-  const dir = from.includes('/') ? from.slice(0, from.lastIndexOf('/') + 1) : ''
-  const parts: string[] = []
-  for (const s of (dir + ref).split('/')) {
-    if (s === '..') parts.pop()
-    else if (s !== '.') parts.push(s)
+/** why a reference to a path could not be followed: it is outside the root, remote, unreadable or missing */
+function refKind(path: string, unreadable: ReadonlySet<string>): RefProblem['kind'] {
+  if (unreadable.has(path)) return 'unreadable'
+  if (hasScheme(path)) return 'remote'
+  if (path.startsWith('/') || path === '..' || path.startsWith('../')) return 'outside'
+  return 'missing'
+}
+
+/** a resolver's refusal of a path, read back in the bundler's error hook */
+class RefFail extends Error {
+  constructor(readonly kind: RefProblem['kind']) {
+    super(kind)
   }
-  return parts.join('/')
+}
+
+const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i])
+
+/** the text of a reference problem: the ref as written, the file it resolves to, why it is not followed */
+export function refMessage(r: RefProblem): string {
+  const at = r.ref.split('#')[0] === r.path ? `\`${r.ref}\`` : `\`${r.ref}\` (${r.path})`
+  const where = r.side ? ` in the ${r.side} version` : ''
+  if (r.kind === 'outside') return `${at} leaves the files of this workspace${where}`
+  if (r.kind === 'remote') return `remote reference not loaded: ${at}`
+  if (r.kind === 'unreadable') return `${at} could not be read${where}`
+  if (r.kind === 'limit') return `${at} not read: a workspace limit was reached`
+  return `${at} not found${where}: it is not one of the files (referenced from ${r.from})`
 }
 
 // ------------------------------------------------------------------------------------------------ hoisted definitions
@@ -336,7 +374,7 @@ export async function loadWorkspace(
   if (!req.pairs) {
     const files = req.files ?? []
     const parsed = await Promise.all(files.map(parse))
-    const ready = await prepare(parsed, (f) => f.id)
+    const ready = await prepare(parsed, (f) => f.id, hoistPrefixes(files.map((f) => f.id)))
     const usedBy = new Map<string, string[]>()
     for (const f of files) {
       const p = ready.get(f.id)!
@@ -381,9 +419,10 @@ export async function loadWorkspace(
     if (p.after !== undefined) pairOf.set(`a:${p.after}`, p.id)
   }
   const [pb, pa] = await Promise.all([Promise.all(before.map(parse)), Promise.all(after.map(parse))])
+  const prefixes = hoistPrefixes(req.pairs.map((p) => p.id))
   const [rb, ra] = await Promise.all([
-    prepare(pb, (f) => pairOf.get(`b:${f.id}`) ?? f.id),
-    prepare(pa, (f) => pairOf.get(`a:${f.id}`) ?? f.id),
+    prepare(pb, (f) => pairOf.get(`b:${f.id}`) ?? f.id, prefixes, 'before'),
+    prepare(pa, (f) => pairOf.get(`a:${f.id}`) ?? f.id, prefixes, 'after'),
   ])
   const keys = new Map<string, number>()
   const totals = emptyCounts()

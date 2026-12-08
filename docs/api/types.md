@@ -19,7 +19,7 @@ A document of a workspace of several files ([Several files](/guide/files)).
 
 ```ts
 interface ApiFile {
-  id?: string        // letters, digits, '.', '_', '-'; default: the path without directory and extension
+  id?: string        // a repository path works (no ':', '#', '?', whitespace, '..'); default: the path without directory and extension
   title?: string     // the name shown; default: the path's last segment
   path?: string      // where it sits: $refs between files resolve against it; default: url, else source.name
   source?: ApiInput  // the content, as one document is given
@@ -33,6 +33,7 @@ interface ApiFile {
 ```ts
 type FilePairing =
   | 'auto'                                       // by id, then path, then base name (the default)
+  | 'path'                                       // by id, then path: no base-name guess
   | [before: string, after: string][]            // these pairs (file ids) first, the rest 'auto'
   | ((before: ApiFile[], after: ApiFile[]) => [string | undefined, string | undefined][])
 ```

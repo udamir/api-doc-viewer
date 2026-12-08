@@ -22,7 +22,7 @@ describe('file ids', () => {
 
   it('a duplicate or invalid given id is an error', () => {
     expect(() => nameFiles([{ id: 'a' }, { id: 'a' }])).toThrow(/twice/)
-    expect(() => nameFiles([{ id: 'a:b' }])).toThrow(/letters/)
+    expect(() => nameFiles([{ id: 'a:b' }])).toThrow(/no ":"/)
     expect(() => nameFiles([{ id: 'a#b' }])).toThrow()
   })
 })

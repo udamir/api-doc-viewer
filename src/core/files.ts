@@ -7,7 +7,10 @@ import type { ApiInput, DiffSummary, FormatId } from './types'
 
 /** one document of a workspace */
 export interface ApiFile {
-  /** a stable id: letters, digits, `.`, `_`, `-` (no `:`, `#`, `/`, whitespace); default derived from the path */
+  /**
+   * a stable id: a repository path works (`specs/orders.yaml`): no `:`, `#`, `?` or whitespace, no leading or trailing
+   * `/`, no empty, `.` or `..` segments; default derived from the path (its last segment without the extension)
+   */
   id?: string
   /** the name shown (sidebar, stack band, overview); default the path's last segment, else the id */
   title?: string
@@ -22,12 +25,14 @@ export interface ApiFile {
 }
 
 /**
- * How the files of a comparison are paired: 'auto' (default) by id, then by path, then by base name; explicit pairs
+ * How the files of a comparison are paired: 'auto' (default) by id, then by path, then by base name; 'path' by id and
+ * path only (no base-name guess: `v1/orders.yaml` never pairs with `v2/orders.yaml`); explicit pairs
  * `[beforeId, afterId]` first (the rest 'auto'); or a function that returns the pairs (ids, `undefined` for a file
  * added or removed as a whole).
  */
 export type FilePairing =
   | 'auto'
+  | 'path'
   | readonly (readonly [before: string, after: string])[]
   | ((before: readonly ApiFile[], after: readonly ApiFile[]) => [string | undefined, string | undefined][])
 
@@ -103,8 +108,13 @@ export function pathOf(f: ApiFile): string | undefined {
   return f.path ?? f.url ?? s?.url ?? s?.name
 }
 
-/** whether a string is a valid file id */
-export const validFileId = (id: string): boolean => /^[A-Za-z0-9._-]+$/.test(id)
+/**
+ * whether a string is a valid file id: anything an entry key (`file:entry`) and an address (`file#/pointer`) can hold,
+ * so a repository path is one (`specs/orders.yaml`); never `:`, `#`, `?` or whitespace, never a leading or trailing
+ * `/`, an empty segment, or a `.` / `..` segment
+ */
+export const validFileId = (id: string): boolean =>
+  /^[^\s:#?]+$/.test(id) && id.split('/').every((s) => s !== '' && s !== '.' && s !== '..')
 
 /**
  * The files with their ids, titles and paths: a given id is kept (a duplicate, or one with a character an entry key
@@ -115,7 +125,8 @@ export function nameFiles(files: readonly ApiFile[]): NamedFile[] {
   const given = new Set<string>()
   for (const f of files) {
     if (f.id === undefined) continue
-    if (!validFileId(f.id)) throw new Error(`file id "${f.id}": letters, digits, ".", "_" and "-" only`)
+    if (!validFileId(f.id))
+      throw new Error(`file id "${f.id}": no ":", "#", "?", whitespace, leading or trailing "/", empty, "." or ".." segments`)
     if (given.has(f.id)) throw new Error(`file id "${f.id}" is given twice`)
     given.add(f.id)
   }
@@ -153,7 +164,7 @@ export function parseEntryKey(key: string): { file: string | undefined; entry: s
 
 /**
  * A pointer with a file, written as a `$ref` is (`petstore#/paths/~1pets/get`, `petstore#` the whole file): its file
- * (an id, or a path or its last segment where `files` knows it) and its pointer in that file. No file part: `file`
+ * (an id, a path or a title, matched exactly where `files` knows it) and its pointer in that file. No file part: `file`
  * undefined.
  */
 export function parseAddress(
@@ -168,7 +179,7 @@ export function parseAddress(
   const f =
     files.find((x) => x.id === head) ??
     files.find((x) => x.path === head) ??
-    files.find((x) => baseName(x.path) === baseName(head)) ??
+    files.find((x) => normPath(x.path) === normPath(head)) ??
     files.find((x) => x.title === head)
   return { file: f?.id ?? head, pointer }
 }
@@ -187,7 +198,7 @@ const normPath = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
 
 /**
  * Pairs the files of two versions. Explicit pairs (or the function) first; then, over the files still unpaired: the
- * same id, the same path, the same base name. What stays unpaired is removed (before) or added (after). The pairs are
+ * same id, the same path, the same base name ('path': no base-name pass). What stays unpaired is removed (before) or added (after). The pairs are
  * in the after list's order, removed files after them in the before list's order.
  */
 export function pairFiles(before: readonly NamedFile[], after: readonly NamedFile[], pairing: FilePairing = 'auto'): FilePair[] {
@@ -203,8 +214,9 @@ export function pairFiles(before: readonly NamedFile[], after: readonly NamedFil
   if (typeof pairing === 'function') {
     for (const [b, a] of pairing(before, after)) if (b !== undefined && a !== undefined) link(b, a)
   } else {
-    if (pairing !== 'auto') for (const [b, a] of pairing) link(b, a)
-    const passes: ((f: NamedFile) => string)[] = [(f) => f.id, (f) => normPath(f.path), (f) => baseName(f.path)]
+    if (pairing !== 'auto' && pairing !== 'path') for (const [b, a] of pairing) link(b, a)
+    const passes: ((f: NamedFile) => string)[] = [(f) => f.id, (f) => normPath(f.path)]
+    if (pairing !== 'path') passes.push((f) => baseName(f.path))
     for (const key of passes) {
       const byKey = new Map<string, string>()
       for (const f of before) if (freeB.has(f.id) && !byKey.has(key(f))) byKey.set(key(f), f.id)
@@ -229,4 +241,25 @@ export function pairFiles(before: readonly NamedFile[], after: readonly NamedFil
     pairs.push({ id, before: f.id })
   }
   return pairs
+}
+
+// ------------------------------------------------------------------------------------------------ hoisted names
+
+/**
+ * The prefix of the definitions hoisted from each file (`common` in `#/components/schemas/common.Money`): the file
+ * id's last segment without its extension, so a path id gives a short name (`specs/common.yaml` → `common`); files
+ * whose stems collide get `-2`, `-3` in the order of their ids (sorted, so both versions of a comparison, which share
+ * the pair ids, hoist under the same names whatever order the host lists the files in).
+ */
+export function hoistPrefixes(ids: Iterable<string>): Map<string, string> {
+  const out = new Map<string, string>()
+  const used = new Set<string>()
+  for (const id of [...new Set(ids)].sort()) {
+    const base = stem(baseName(id)) || id
+    let name = base
+    for (let n = 2; used.has(name); n++) name = `${base}-${n}`
+    used.add(name)
+    out.set(id, name)
+  }
+  return out
 }
