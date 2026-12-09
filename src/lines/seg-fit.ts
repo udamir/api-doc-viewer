@@ -156,14 +156,15 @@ export function fitAll(roots: readonly Element[], sel = '.lb-swseg'): void {
 
 /**
  * The layer above the page the lists open in: one per root node (the document's body, or the shadow root the component
- * is in, so the component's stylesheet applies to it), or in the component's `portal`
+ * is in, so the component's stylesheet applies to it), or in the component's `portal`. Only a direct child is the
+ * layer (a portal element inside the page keeps its own); it is removed once no list is open in it.
  */
 function layerFor(el: HTMLElement): HTMLElement {
   const host = portalOf(el) ?? rootOf(el)
-  const found = host.querySelector<HTMLElement>('#lb-layer')
-  if (found) return found
   // the document: its body; a shadow root or a portal element: itself
-  const parent: Node = (host as Document).body ?? host
+  const parent: ParentNode = (host as Document).body ?? host
+  const found = [...parent.children].find((c): c is HTMLElement => c.id === 'lb-layer')
+  if (found) return found
   return parent.appendChild(Object.assign((el.ownerDocument ?? document).createElement('div'), { id: 'lb-layer' }))
 }
 
@@ -241,6 +242,9 @@ export class SegPop {
       this.pop.remove()
       this.pop = null
     }
+    // the layer goes with its last list (another component's list open in it keeps it)
+    if (this.layerEl && !this.layerEl.firstElementChild) this.layerEl.remove()
+    this.layerEl = null
     if (focus && btn?.isConnected) btn.focus({ preventScroll: true })
   }
 

@@ -81,6 +81,8 @@ describe('in a shadow root', () => {
     // a click on the page closes it
     document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, composed: true }))
     expect(layer.querySelector('.lb-swpop')).toBeNull()
+    // the layer goes with its last list
+    expect(shadow.querySelector('#lb-layer')).toBeNull()
     b.destroy()
   })
 
@@ -92,6 +94,13 @@ describe('in a shadow root', () => {
     const b = createExamples(el, { items: [item(0), item(1), item(2), item(3), item(4), item(5)] })
     el.querySelector<HTMLElement>('.lb-xpick > .lb-swdd-b')!.click()
     expect(portal.querySelector('#lb-layer .lb-swpop')).toBeTruthy()
+    // a component without a portal opens its list in the page's own layer, not in the portal's
+    const plain = document.createElement('div')
+    document.body.append(plain)
+    const c = createExamples(plain, { items: [item(0), item(1), item(2), item(3), item(4), item(5)] })
+    plain.querySelector<HTMLElement>('.lb-xpick > .lb-swdd-b')!.click()
+    expect([...document.body.children].some((x) => x.id === 'lb-layer' && x.querySelector('.lb-swpop'))).toBe(true)
+    c.destroy()
     b.destroy()
     setPortal(hostEl, undefined)
   })
