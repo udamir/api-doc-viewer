@@ -32,8 +32,8 @@ leaves the session as it is; the components connected stop following it.
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setHideUnchanged(on)`, `setTheme(theme)` | |
 | `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's lines; returns `{ position, total }` (undefined: no lines) |
-| `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown |
-| `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown |
+| `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown (`false` too when a reload or `destroy()` comes first; it never rejects) |
+| `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown (never rejects) |
 | `revealHit(hit, query?)` | open a [search](/api/session#search)'s hit at its line (showing a version: the one its text is in) and mark the query in the lines |
 | `setHighlight(query)` | mark a text in every line drawn (`undefined`: none; the `highlight` event); the matches are drawn with the CSS Custom Highlight API as `::highlight(av-find)` |
 | `pickResponse(status)` | show a response in the open entry's lines (a switch: its option picked); `false` when they have none of that status |

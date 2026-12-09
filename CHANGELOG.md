@@ -32,7 +32,8 @@
 - The standard scrollbar hides while the content fits, and gives its width back to the content.
 - The overview no longer opens an empty examples sidebar.
 - Search matches are shaded in browsers without the CSS Custom Highlight API.
-- Accessibility: text colours meet WCAG AA contrast in light and dark, the line tree and example blocks use valid roles, landmarks have distinct names, the files table scrolls by keyboard, and control names match their visible text.
+- Accessibility: text colours meet WCAG AA contrast in light and dark, the line tree and example blocks use valid roles, landmarks have distinct names, the files table scrolls by keyboard and opens a file with Enter, and control names match their visible text.
+- `revealChange()` and `reveal()` resolve `false` instead of rejecting when a reload or `destroy()` happens while they run.
 
 ## 0.2.0 (2026-12-06)
 
