@@ -273,6 +273,51 @@ async function answerOf(read: FileReader, path: string, ctx: Parameters<FileRead
   }
 }
 
+/**
+ * A set's files as the worker gets them: one worker file per path (the .proto files one input); a content the worker
+ * was sent (`sent`, marked unless `mark` is false) goes as `{ path, content }` only, unless `resend` names it.
+ */
+function setFiles(set: FileSet, sent: Set<string>, resend: ReadonlySet<string>, mark = true): { named: NamedFile[]; files: WorkerFile[] } {
+  const named: NamedFile[] = []
+  const files: WorkerFile[] = []
+  const protos = set.files.filter((f) => PROTO.test(f.path) && f.text !== undefined && !f.error)
+  const prefix = set.root ? set.root.replace(/\/+$/, '') + '/' : ''
+  for (const f of set.files) {
+    if (protos.includes(f) && f !== protos[0]) continue
+    const nf: NamedFile = { id: f.path, title: baseName(f.path), path: f.path }
+    named.push(nf)
+    if (f.error) {
+      files.push({ id: f.path, title: nf.title, path: f.path, error: f.error })
+      continue
+    }
+    if (f === protos[0]) {
+      const proto = Object.fromEntries(protos.map((x) => [x.path.startsWith(prefix) ? x.path.slice(prefix.length) : x.path, x.text!]))
+      files.push({ id: f.path, title: nf.title, path: f.path, input: { proto } })
+      continue
+    }
+    const text = f.text ?? ''
+    const c = f.content
+    const omit = c !== undefined && sent.has(c) && !resend.has(c)
+    files.push({
+      id: f.path,
+      title: nf.title,
+      path: f.path,
+      ...(c !== undefined ? { content: c } : {}),
+      ...(omit ? {} : { input: { text, name: f.path } }),
+    })
+    if (c !== undefined && mark) sent.add(c)
+  }
+  return { named, files }
+}
+
+/** a set's settings for the worker: its root, its roots, whether misses are read and the limits */
+const setOf = (set: FileSet | undefined, read: boolean, limits: Required<WorkspaceLimits>): WorkerSet => ({
+  ...(set?.root ? { root: set.root.replace(/\/+$/, '') } : {}),
+  ...(set?.roots ? { roots: [...set.roots] } : {}),
+  read,
+  limits,
+})
+
 export function createSession(input?: SessionInput, options: SessionOptions = {}): Session {
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof SessionEvents>(e: E, v: SessionEvents[E]) => {
@@ -407,45 +452,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       const e = checkSet(set, limits, side)
       if (e) throw new SessionError(e.kind, e.message)
     }
-    /** a set's files: one worker file per path (the .proto files one input), a content once */
-    const toWorker = (set: FileSet, resend: ReadonlySet<string>, mark = true): { named: NamedFile[]; files: WorkerFile[] } => {
-      const named: NamedFile[] = []
-      const files: WorkerFile[] = []
-      const protos = set.files.filter((f) => PROTO.test(f.path) && f.text !== undefined && !f.error)
-      const prefix = set.root ? set.root.replace(/\/+$/, '') + '/' : ''
-      for (const f of set.files) {
-        if (protos.includes(f) && f !== protos[0]) continue
-        const nf: NamedFile = { id: f.path, title: baseName(f.path), path: f.path }
-        named.push(nf)
-        if (f.error) {
-          files.push({ id: f.path, title: nf.title, path: f.path, error: f.error })
-          continue
-        }
-        if (f === protos[0]) {
-          const proto = Object.fromEntries(protos.map((x) => [x.path.startsWith(prefix) ? x.path.slice(prefix.length) : x.path, x.text!]))
-          files.push({ id: f.path, title: nf.title, path: f.path, input: { proto } })
-          continue
-        }
-        const text = f.text ?? ''
-        const c = f.content
-        const omit = c !== undefined && sent.has(c) && !resend.has(c)
-        files.push({
-          id: f.path,
-          title: nf.title,
-          path: f.path,
-          ...(c !== undefined ? { content: c } : {}),
-          ...(omit ? {} : { input: { text, name: f.path } }),
-        })
-        if (c !== undefined && mark) sent.add(c)
-      }
-      return { named, files }
-    }
-    const workerSet = (set: FileSet | undefined, read: boolean): WorkerSet => ({
-      ...(set?.root ? { root: set.root.replace(/\/+$/, '') } : {}),
-      ...(set?.roots ? { roots: [...set.roots] } : {}),
-      read,
-      limits,
-    })
+    const toWorker = (set: FileSet, resend: ReadonlySet<string>, mark = true) => setFiles(set, sent, resend, mark)
+    const workerSet = (set: FileSet | undefined, read: boolean) => setOf(set, read, limits)
     /** a read stopped: a newer load started or the session was destroyed (a reader that ignores the signal is not waited for) */
     const stopped = new Promise<ReadAnswer>((resolve) =>
       abort.signal.addEventListener('abort', () => resolve({ error: { kind: 'unavailable', message: 'the load was superseded' } }), {
