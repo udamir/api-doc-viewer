@@ -443,20 +443,7 @@ export class ControllerImpl implements Controller {
     const seq = this.seq
     const mode = this.mode
     const current = () => seq === this.seq && this.entry === entry && this.mode === mode && this.loaded === l
-    const opened = this.opened(entry)
-    for (let tries = 0; tries < 8; tries++) {
-      const r = await this.session.locate(entry, pointers, { mode, opened })
-      if (!current() || !r.key) return false
-      const t = this.targetOf()
-      if (!t) return false
-      if (r.open) {
-        if (!(await t.openPart(entry, r.open, current))) return false
-        if (!current()) return false
-        continue
-      }
-      return t.revealLine(entry, r.key, r.part, current)
-    }
-    return false
+    return this.locateAndReveal(entry, pointers, mode, current)
   }
 
   async revealHit(hit: DocHit, query?: SearchQuery | string): Promise<boolean> {
@@ -493,19 +480,31 @@ export class ControllerImpl implements Controller {
     if (this.entry !== entry || this.mode !== 'diff') this.navigate({ entry, mode: 'diff' })
     const seq = this.seq
     const current = () => seq === this.seq && this.entry === entry && this.mode === 'diff' && this.loaded === l
+    return this.locateAndReveal(entry, pointers, 'diff', current)
+  }
+
+  /**
+   * The line of the first pointer drawn, located in the worker and scrolled to (a part not laid out that holds it is
+   * opened first, then it is asked again). False when it draws nothing, the view moved on meanwhile, or the session
+   * could not answer (a reload or destroy in flight): a reveal never rejects.
+   */
+  private async locateAndReveal(entry: string, pointers: string[], mode: Mode, current: () => boolean): Promise<boolean> {
     const opened = this.opened(entry)
-    for (let tries = 0; tries < 8; tries++) {
-      const r = await this.session.locate(entry, pointers, { mode: 'diff', opened })
-      if (!current() || !r.key) return false
-      const t = this.targetOf()
-      if (!t) return false
-      if (r.open) {
-        // a part not laid out holds it: open it (the lines come again with it), then ask again
-        if (!(await t.openPart(entry, r.open, current))) return false
-        if (!current()) return false
-        continue
+    try {
+      for (let tries = 0; tries < 8; tries++) {
+        const r = await this.session.locate(entry, pointers, { mode, opened })
+        if (!current() || !r.key) return false
+        const t = this.targetOf()
+        if (!t) return false
+        if (r.open) {
+          if (!(await t.openPart(entry, r.open, current))) return false
+          if (!current()) return false
+          continue
+        }
+        return await t.revealLine(entry, r.key, r.part, current)
       }
-      return t.revealLine(entry, r.key, r.part, current)
+    } catch {
+      return false
     }
     return false
   }
