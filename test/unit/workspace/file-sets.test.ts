@@ -241,6 +241,19 @@ describe('in-place .proto references', () => {
 })
 
 describe('reuse by content id', () => {
+  it('the page keeps its contents until the last session on the page is destroyed', async () => {
+    const a = createSession(undefined, { worker: false })
+    const b = createSession(undefined, { worker: false })
+    await a.load({ set: { files: split() } })
+    await b.load({ set: { files: split() } })
+    const id = split()[0]!.content!
+    a.destroy()
+    await new Promise((r) => setTimeout(r, 0))
+    expect(store.has(id)).toBe(true)
+    b.destroy()
+    await vi.waitFor(() => expect(store.has(id)).toBe(false))
+  })
+
   it('a second load parses no file whose content it already has', async () => {
     const s = open()
     await s.load({ set: { files: split() } })

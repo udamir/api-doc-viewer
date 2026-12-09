@@ -10,6 +10,8 @@ type PageHandler = Handler
 
 /** request ids are unique on the page: page-mode clients share the cancel set of the lines loop */
 let seq = 0
+/** clients running on the page: they share the content store (texts, parses, bundles), emptied when the last goes */
+let pageClients = 0
 type Body = Request extends infer R ? (R extends { id: number } ? Omit<R, 'id'> : never) : never
 
 /** how a client runs its requests: in a worker, on the page, or in a worker with the page as the fallback */
@@ -38,6 +40,8 @@ export class WorkerClient {
   /** page mode: loads and comparisons one after another, as the worker's queue runs them (the last one wins) */
   private loads: Promise<unknown> = Promise.resolve()
   private destroyed = false
+  /** this client made a page handler (counted in pageClients until destroyed) */
+  private onPage = false
   private mode: ClientMode
   /** 'auto': settles with where requests run once the worker started or failed to */
   private started?: Promise<'worker' | 'page'>
@@ -73,7 +77,11 @@ export class WorkerClient {
 
   /** the page-mode handler, made on the first request */
   private pageHandler(): Promise<PageHandler> {
-    this.page ??= import('./handle').then((m) => m.createHandler())
+    if (!this.page) {
+      pageClients++
+      this.onPage = true
+      this.page = import('./handle').then((m) => m.createHandler())
+    }
     return this.page
   }
 
@@ -268,6 +276,11 @@ export class WorkerClient {
     this.worker?.terminate()
     this.worker = undefined
     this.page = undefined
+    // the last client on the page: the content store it shared is released
+    if (this.onPage) {
+      this.onPage = false
+      if (--pageClients === 0) void import('./store').then(({ store }) => store.clear())
+    }
     this.failAll('the session was destroyed')
   }
 }
