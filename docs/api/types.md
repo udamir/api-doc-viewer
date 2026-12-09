@@ -71,7 +71,9 @@ interface FileInfo {
 ## SearchQuery, DocHit
 
 ```ts
-type SearchField = 'name' | 'type' | 'description' | 'value' | 'example' | 'other'
+type SearchField = 'name' | 'type' | 'description' | 'value' | 'example' | 'extension' | 'other'
+type SearchTab = 'all' | 'title' | 'schema' | 'annotation'
+tabOfField(field: SearchField): 'schema' | 'annotation'   // 'schema' for name, type and value
 interface SearchQuery {
   text: string
   caseSensitive?: boolean   // default false
@@ -92,7 +94,7 @@ interface DocHit {
 }
 ```
 
-See [session.search](/api/session#search).
+See [session.search](/api/session#search) (its options `{ mode?, limit?, perEntry? }` and its result `{ hits, total, entries, truncated, byField, more, ms }`).
 
 ## Entry keys and addresses
 
@@ -102,7 +104,7 @@ parseEntryKey(key: string): { file?: string; entry: string }   // split at the f
 parseAddress(address: string, files?): { file?: string; pointer: string }  // 'petstore#/paths/~1pets/get'
 ```
 
-In a workspace an entry is named by its file and its id (file ids hold no `:`), a pointer by its file and the pointer as a `$ref` writes it; a file's path or its last segment works where its id is expected (`common.yaml#/components/schemas/Pet`).
+In a workspace an entry is named by its file and its id (file ids hold no `:`), a pointer by its file and the pointer as a `$ref` writes it; `parseAddress` given the files also takes a file's path or its title where its id is expected (`common.yaml#/components/schemas/Pet`) and returns the id.
 
 ## DiffType
 
@@ -197,11 +199,11 @@ interface WorkspaceLimits { maxFiles?: number; maxBytes?: number; maxDepth?: num
 type FileContent = string | { text: string; name?: string; content?: string }
 interface FileReadContext { side: 'doc' | 'before' | 'after'; from?: string; ref?: string; signal: AbortSignal }
 type FileReader = (path: string, ctx: FileReadContext) => Promise<FileContent | null>
-class FileReadError extends Error { kind: 'forbidden' | 'outside-scope' | 'remote' | 'too-large' | 'unavailable' }
+class FileReadError extends Error { constructor(kind, message); kind: 'forbidden' | 'outside-scope' | 'remote' | 'too-large' | 'unavailable' }
 interface SourceInfo { path: string; role: 'inline' | 'unused'; usedBy: string[]; side?: 'before' | 'after'; read?: boolean; error?: { kind: string; message: string } }
 ```
 
-See [File sets](/guide/files#file-sets).
+`DEFAULT_LIMITS` (exported) holds the defaults. Inputs: `{ set, read?, limits? }`, two sets `{ before, after, labels?, pairs?, read?: { before?, after? }, limits? }` and `{ entry, read, limits? }` (one file of a split spec). See [File sets](/guide/files#file-sets).
 
 ## Mode, Layout, Theme
 
@@ -209,4 +211,54 @@ See [File sets](/guide/files#file-sets).
 type Mode = 'diff' | 'before' | 'after'
 type Layout = 'side-by-side' | 'inline'
 type Theme = 'light' | 'dark' | 'system'
+```
+
+## ViewerRoute, RouteAdapter
+
+```ts
+interface ViewerRoute { entry?: string; file?: string; mode?: Mode }
+interface RouteAdapter {
+  read(): ViewerRoute                                        // the route each load starts at
+  write(route: ViewerRoute, how: 'push' | 'replace'): void   // every move: 'push' when the entry, file or mode changed
+  listen?(cb: (route: ViewerRoute) => void): () => void      // the router's back / forward moves; returns the unsubscribe
+}
+```
+
+The viewer's `routing` option ([Routing](/guide/displays#routing)).
+
+## EntryAction, EntryActionContext
+
+```ts
+interface EntryAction { id: string; label: string; icon?: 'link' | 'copy' | 'external' | 'more' }   // icon default 'more'
+type EntryActions = readonly EntryAction[] | ((c: EntryActionContext) => readonly EntryAction[])
+interface EntryActionContext {
+  entry: EntryRef      // its id an entry key in a workspace
+  file?: FileInfo      // a workspace: the entry's file
+  mode: Mode
+  pointer: string      // the entry's pointer in its file
+  address: string      // '#/paths/~1orders/post'; a workspace: 'orders#/paths/~1orders/post'
+}
+type EntryActionEvent = EntryActionContext & { id: string; anchor: HTMLElement }   // the `action` event
+```
+
+## LinkContext, LinkOptions
+
+```ts
+interface LinkContext {
+  href: string         // as written in the description ('../docs/auth.md', 'https://…'); '#' for a refused scheme
+  text: string
+  entry?: string       // the entry whose description it is (an entry key in a workspace); none in an overview
+  file?: string        // a workspace: that entry's file, or the file of the overview shown
+}
+interface LinkOptions {
+  target?: '_blank' | '_self'                              // absolute http(s) links (default '_blank')
+  onClick?(c: LinkContext, e: MouseEvent): boolean         // true: the host handled the click
+}
+```
+
+## SessionNotice, WorkerFactory
+
+```ts
+interface SessionNotice { kind: 'worker-fallback'; message: string }   // the session's `notice` event
+type WorkerFactory = () => Worker                                     // the `worker` option, setWorkerFactory
 ```

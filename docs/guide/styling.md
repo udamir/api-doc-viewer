@@ -248,6 +248,14 @@ const mount = root.appendChild(document.createElement('div'))
 createViewer(mount, { session, portal: root })
 ```
 
+`api-doc-viewer/styles` exports three things:
+
+| Export | What |
+| --- | --- |
+| `styleText` | the stylesheet as a string (a `<style>` element, a bundler that injects imported CSS into the document) |
+| `styleSheet()` | the stylesheet as one `CSSStyleSheet`, made on the first call and shared by every root |
+| `adoptStyles(root)` | adds `styleSheet()` to a shadow root's (or a document's) `adoptedStyleSheets`, once; its other adopted sheets stay |
+
 Without a `portal` the popup layer goes to the shell's own root node: the shadow root when the shell is in one, the document body otherwise. Focus, outside clicks and keys are read through the shadow boundary (`composedPath`, the root's `activeElement`).
 
 A search's matches are marked with the CSS Custom Highlight API, `::highlight(av-find)`; the rule is in the stylesheet, so it applies in the root once the sheet is adopted. Where the API is missing, each line with a match gets a `data-av-find` attribute and is shaded as a whole (`--av-find-bg`).

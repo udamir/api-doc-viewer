@@ -59,6 +59,15 @@ A type name in the lines that is an entry of the document (a schema, a type, a m
 
 <LiveViewer example="openapi" mode="changes" pointer="#/components/schemas/Pet" height="420px" />
 
+### Height
+
+An embed is as tall as its lines up to `maxHeight` (default `'80vh'`), then they scroll: it fits a page's flow. With `height: 'fill'` it fills its host, which gives it a height. `embed.setSize({ height?, maxHeight? })` changes either at run time (a panel resized, a page that grows the embed): the lines, the scroll position and what is open stay, nothing is loaded again. On the custom element the `height` and `max-height` attributes do the same.
+
+```ts
+const embed = createEmbed(el, { session, pointer: '#/paths/~1pets/get', maxHeight: 400 })
+expandButton.onclick = () => embed.setSize({ maxHeight: 'none' })
+```
+
 ## Several shells, one session
 
 ```ts
@@ -74,6 +83,45 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 ## Hiding schemas
 
 `hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used.
+
+## Buttons on an entry
+
+`actions` puts a host's buttons on each entry: icons at the right end of its title line (in a stack, beside its bar), the same for every entry or chosen per entry by a function. The viewer draws them and emits `action`; what a button does is the host's (copy a link, open the file in an editor):
+
+```ts
+const viewer = createViewer(el, {
+  files,
+  actions: ({ file }) => [
+    { id: 'link', label: 'Copy link', icon: 'link' },
+    ...(file ? [{ id: 'open', label: `Open ${file.path}`, icon: 'external' as const }] : []),
+  ],
+})
+viewer.on('action', ({ id, address, file, anchor }) => {
+  if (id === 'link') navigator.clipboard.writeText(`${location.origin}/api#${address}`)
+  if (id === 'open') openInEditor(file!.path)
+})
+```
+
+The context names the entry (`entry`, its `EntryRef`), its `file` in a workspace, the `mode`, its `pointer` and its `address` (`orders#/paths/~1orders/post`); the event adds the button's `id` and the button itself (`anchor`, to place a popover by it). `setActions` changes them; the embed takes the same option, and the custom element an `actions` property (its event is `av-action`).
+
+## Links in descriptions
+
+Links in descriptions are drawn as links: absolute http(s) ones open in a new tab (`links: { target: '_self' }` in the same one), a link with a scheme other than http(s) or mailto goes nowhere. Every click is the `link` event (`{ href, text, entry?, file? }`, `href` as written, so a relative link to another file of a repository stays relative), and `links.onClick` returns `true` when the host handled the click, which the browser then leaves alone:
+
+```ts
+createViewer(el, {
+  set,
+  links: {
+    onClick: ({ href, file }, e) => {
+      if (/^[a-z]+:/i.test(href)) return false        // absolute: let the browser open it
+      router.open(resolvePath(file, href))            // a repository path: the host's own page
+      return true
+    },
+  },
+})
+```
+
+The custom element dispatches `av-link` (cancelable): `preventDefault()` keeps the browser from following the link.
 
 ## Routing
 

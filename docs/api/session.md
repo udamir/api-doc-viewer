@@ -33,13 +33,13 @@ new LinesView(el, session.lines('GET /pets', { mode: 'diff' }), { view: 'side-by
 | `error` | the last load failed (`error` event); `info` still describes the last load that succeeded |
 | `destroyed` | `destroy()` was called: the worker is stopped, every source given out is closed |
 
-`load(input)` loads (or reloads) and resolves with the `SessionInfo`; it rejects with a `SessionError` (`kind`: `parse`, `unsupported`, `compare`, `worker`, `superseded` when a newer load replaced it, `destroyed`). Every load bumps `info.generation`; the lines sources of an older generation are closed when the new one is ready. A shell that made its own session destroys it with itself; a session given to a shell is the page's to destroy.
+`load(input)` loads (or reloads) and resolves with the `SessionInfo`; it rejects with a `SessionError` (`kind`: `parse`, `unsupported`, `compare`, `worker`, `input` for an input it cannot take, `too-large` over the `limits`, `missing` for an `entry` the reader does not have, `superseded` when a newer load replaced it, `destroyed`). Every load bumps `info.generation`; the lines sources of an older generation are closed when the new one is ready. A shell that made its own session destroys it with itself; a session given to a shell is the page's to destroy.
 
 ## Session
 
 | Member | Meaning |
 | --- | --- |
-| `state`, `info` | the state; the last successful load: `{ format, diff, labels, summary?, convertMs?, hydrateMs?, generation }`; a workspace adds `files` ([`FileInfo`](/api/types#fileinfo)`[]`) and `formats` |
+| `state`, `info` | the state; the last successful load: `{ format, diff, labels, summary?, convertMs?, hydrateMs?, generation }`; a workspace adds `files` ([`FileInfo`](/api/types#fileinfo)`[]`) and `formats`; a file set `sources` ([`SourceInfo`](/api/types#fileset-setfile-filereader)`[]`: the files read but not shown) and `complete` |
 | `load(input): Promise<SessionInfo>` | load or reload |
 | `whenReady(): Promise<SessionInfo>` | the current load (at once when ready) |
 | `defaultMode(): Mode` | `'diff'` for a comparison, else `'after'` |
@@ -55,22 +55,22 @@ new LinesView(el, session.lines('GET /pets', { mode: 'diff' }), { view: 'side-by
 | `changes(entries): Promise<Map<string, ChangeGroup[]>>` | a comparison: the change lists of entries (what the entry head lists), without building their lines; kept per load |
 | `facts(mode?): Promise<Map<string, EntryFacts>>` | what the overview's table shows of each entry: `{ d?, more?, q? }` — the description as plain text (up to 600 characters, `more` when it was longer) and the query parameters (`[name, required][]`; GraphQL: the arguments, required when non-null without a default); kept per load and mode |
 | `on(event, cb): () => void` | `loading`, `ready`, `error`, `destroy`, `notice` (`{ kind: 'worker-fallback', message }`: the worker could not start, the page runs the requests) |
+| `destroy()` | stop the worker and every source |
 
 ## Search
 
 ```ts
 const s = session.search('petId')            // or { text, caseSensitive?, wholeWord?, in?: SearchField[] }
-const { hits, total, entries, truncated } = await s
-s.cancel()                                    // a newer search cancels the one before
+const { hits, total, entries, truncated, byField, more } = await s
+s.cancel()                                    // a newer search cancels the one before: s rejects with SessionError 'cancelled'
 ```
 
 The text of each entry's own definition is searched in the worker: names (fields, parameters, responses, operation ids), types (a `$ref` gives its target's name), descriptions (as read, markdown marks left out), values (enum, default, const) and examples; a property is found once, under the schema that has it, and a target no entry owns (an AsyncAPI channel, an OpenAPI component response) with the entry that uses it. The kinds searched are `in` (default every kind but `other`, texts of no known kind): `name`, `type`, `description` (summaries, titles, deprecation reasons too), `value`, `example`, `extension` (the texts of `x-…` extensions). The result has `byField`, the matches per kind (exact, as `total`), and `more`, the entries whose hits were cut by `perEntry` or `limit` with how many were left out per kind. The sidebar's tabs group the kinds: `tabOfField(field)` is `'schema'` for `name`, `type` and `value`, else `'annotation'` (`SearchTab`: `'all' | 'title' | 'schema' | 'annotation'`). The matching is case-insensitive unless asked, accents folded when the query has none, the query one literal. The first search of a document builds its index (about 0.1 s for 6,000 operations), later ones take milliseconds; it runs in slices beside the worker's other requests, so the lines of the entry being read keep coming.
 
-Each `DocHit` has its `entry` (a workspace: an entry key, and its `file`), the `pointer` of the value, its `field` (`'name' | 'type' | 'description' | 'value' | 'example' | 'other'`), the `snippet` around the first match with the match `ranges` in it, a reader's `path` in the entry (`responses › 200 › description`) and `count`; in a comparison (`mode: 'diff'`, both versions) `side` (`'both'`: the same text in both versions, else `'before'` or `'after'`) and the `change` at the value or its closest container. `controller.revealHit(hit)` opens it at its line. `limit` (default 2,000) and `perEntry` (default 50) bound the hits; `total` and `entries` count every match.
+Each `DocHit` has its `entry` (a workspace: an entry key, and its `file`), the `pointer` of the value, its `field` (`'name' | 'type' | 'description' | 'value' | 'example' | 'extension' | 'other'`), the `snippet` around the first match with the match `ranges` in it, a reader's `path` in the entry (`responses › 200 › description`) and `count`; in a comparison (`mode: 'diff'`, both versions) `side` (`'both'`: the same text in both versions, else `'before'` or `'after'`) and the `change` at the value or its closest container. `controller.revealHit(hit)` opens it at its line. `mode` (default the session's default mode) says which document is searched: `'diff'` both versions, `'before'` / `'after'` one. `limit` (default 2,000) and `perEntry` (default 50) bound the hits (`truncated`: some were left out); `total` and `entries` count every match; `ms` is `{ index, query }`, the time to build the index (the first search) and to run the query.
 
 ## Several files
 
 `load({ files })` loads several documents into one session, one workspace ([Several files](/guide/files)); `load({ before, after, pairs? })` with two lists compares two sets of files, pair by pair. In a workspace every method that takes an entry takes an **entry key**, `fileId:entryId` (`petstore:GET /pets`, `events:op:onPetCreated`; [`entryKey`, `parseEntryKey`](/api/types#entry-keys-and-addresses)), and a pointer can name its file as a `$ref` does: `petstore#/paths/~1pets/get`. A file that cannot be read, parsed or compared is that file's error (`file(id).state === 'error'`, its `error`); the load rejects only when every file failed (`kind: 'input'` for a list it cannot take: no files, an id given twice). One document and one comparison of two documents load exactly as before: entry ids, outlines and `info` unchanged.
 
 `load({ set })` loads a [file set](/guide/files#file-sets): its roots shown, the files they reference inline (`info.sources`), contents reused by their `content` id; `load({ before: set, after: set })` compares two; `load({ entry, read })` opens one file of a split spec and reads what it references on demand ([Reading on demand](/guide/files#reading-on-demand)). A set the session cannot take rejects with `kind: 'input'` (a bad path, a file outside `root`, an unknown root) or `'too-large'` (more than `limits.maxFiles` files or `limits.maxBytes` characters); an entry the reader does not have rejects with `'missing'`. `info.complete` is `false` when the host said its listing was incomplete.
-| `destroy()` | stop the worker and every source |

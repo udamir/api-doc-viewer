@@ -45,7 +45,7 @@ viewer.setSource({
 })
 ```
 
-A document opened by `url` fetches the files it references relative to its own URL.
+A document opened by `url` fetches the files it references relative to its own URL. Several documents at once (a list of files, a folder of a repository) are a workspace: see [Several files](/guide/files).
 
 ### Schemas in other formats
 
@@ -53,12 +53,11 @@ An AsyncAPI payload (or an OpenAPI body) written in Protobuf (`schemaFormat: app
 
 ## Problems in the document
 
-What the converter finds (an unresolved reference, an unknown type, a syntax problem in a `.proto`) is shown on the line it is about, with an error or warning chip, and counted per entry.
+What the converter finds (an unresolved reference, an unknown type, a syntax problem in a `.proto`) is shown on the line it is about, with an error or warning chip, and counted per entry. In a workspace a `$ref` to another file that cannot be followed is an error on its line too, with the reference, the path it resolves to and the file that holds it ([References between files](/guide/files#references-between-files)).
 
 ## Known limits
 
 - Changes inside nominal types (GraphQL types, Protobuf messages) count toward the type's entry, not toward each field
   or rpc that uses it; they are visible when the type is opened under the field.
-- The outline search covers entries only, not properties; the sidebar's tree has no `aria-setsize` / `aria-posinset`
-  (its rows are virtual); there is no print view.
+- The sidebar's tree has no `aria-setsize` / `aria-posinset` (its rows are virtual); there is no print view.
 - AsyncAPI 2.x and channel-level entries are covered only through operations.

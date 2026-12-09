@@ -30,7 +30,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | Member | Meaning |
 | --- | --- |
 | `session`, `resolution` | the session; what the pointer resolved to |
-| `setPointer(pointer): Promise<Resolution>` | show another pointer |
+| `setPointer(pointer): Promise<Resolution \| undefined>` | show another pointer (`kind: 'missing'` when it addresses nothing; `undefined` before a load, when resolving failed, or when a newer pointer replaced it) |
 | `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
 | `setActions(actions)` | other buttons on the entry |
 | `setSize({ height?, maxHeight? })` | another height: the lines, the position and what is open stay, and nothing is loaded again; what is left out keeps its value |
