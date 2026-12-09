@@ -33,7 +33,7 @@ import { LinesView, type LinesFrame, type LinesViewOptions } from '../lines/view
 import { DEFAULT_STYLE, examplesPlaceOf, onStyle, readStyle } from '../lines/style'
 import { EntryColumn, EX_MIN_WIDTH, placeFor, STICK, stickTop } from './stack-examples'
 
-export { problemCounts, type ProblemCounts } from '../lines/parts'
+export { problemCounts } from '../lines/parts'
 
 /** a file's band in a workspace's stack: drawn above the file's first item */
 export interface StackBand {
@@ -159,7 +159,7 @@ export interface StackOptions {
 const STATUS: Record<string, string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
 
 /** a width option as CSS: a number is px, a string is used as it is ('960px', '70rem', '90%'); none, 'none' or '': none */
-export function cssLength(w: number | string | undefined): string | undefined {
+function cssLength(w: number | string | undefined): string | undefined {
   if (typeof w === 'number') return Number.isFinite(w) && w > 0 ? `${w}px` : undefined
   const s = w?.trim()
   if (!s || s === 'none') return undefined

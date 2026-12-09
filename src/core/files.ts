@@ -103,7 +103,7 @@ export const baseName = (p: string): string =>
 const stem = (name: string) => name.replace(/\.(ya?ml|json|graphqls?|gql|proto)$/i, '')
 
 /** where a file sits: its path, else its URL, else the name of its source */
-export function pathOf(f: ApiFile): string | undefined {
+function pathOf(f: ApiFile): string | undefined {
   const s = f.source as { name?: string; url?: string } | undefined
   return f.path ?? f.url ?? s?.url ?? s?.name
 }
@@ -187,7 +187,7 @@ export function parseAddress(
 // ------------------------------------------------------------------------------------------------ pairing
 
 /** a pair of a comparison of two sets of files: the before and after file ids (one missing: removed or added) */
-export interface FilePair {
+interface FilePair {
   /** the pair's id: the after file's id, else the before file's */
   id: string
   before?: string

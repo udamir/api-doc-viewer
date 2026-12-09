@@ -1,6 +1,6 @@
-import { DIFF_TYPES, emptyCounts, topType, total, typeIndex } from './diff-types'
+import { emptyCounts, topType, total, typeIndex } from './diff-types'
 import { HeightIndex } from './heights'
-import { escape, get, isObject, lastKey, parent as parentPointer, refToPointer, resolveRef, setOwn } from './pointer'
+import { escape, get, lastKey, parent as parentPointer, refToPointer, resolveRef, setOwn } from './pointer'
 import { hasStubMember, isStub } from './slice'
 import type {
   ChildRef,
@@ -17,7 +17,7 @@ import type {
   Section,
 } from './types'
 
-export type RowKind = 'section' | 'node' | 'detail' | 'more' | 'markdown' | 'keyvalue'
+type RowKind = 'section' | 'node' | 'detail' | 'more' | 'markdown' | 'keyvalue'
 
 /** how a node row was produced, kept so the row can be rebuilt in place (a stub loaded, a node toggled) */
 interface Origin {
@@ -76,7 +76,7 @@ export interface Row {
   origin?: Origin
 }
 
-export interface RowState {
+interface RowState {
   diff?: DiffMarks
   filters: ReadonlySet<DiffType>
   hideUnchanged: boolean
@@ -92,9 +92,9 @@ export interface RowState {
 const EST = { section: 34, node: 24, detail: 22, more: 22, keyvalue: 22 }
 const MAX_EXPAND_DEPTH = 24
 /** rows a diff view expands on its own (changed paths); beyond it changed nodes stay collapsed with count badges */
-export const AUTO_EXPAND_ROWS = 2_500
+const AUTO_EXPAND_ROWS = 2_500
 
-export function estimateHeight(r: Row): number {
+function estimateHeight(r: Row): number {
   if (r.kind === 'markdown' || (r.kind === 'detail' && r.detail?.kind === 'markdown')) {
     const len = (r.text ?? r.detail?.value ?? '').length
     return 8 + 19 * Math.max(1, Math.ceil(len / 95))
@@ -905,5 +905,3 @@ export class RowModel {
     return this.root
   }
 }
-
-export { DIFF_TYPES, isObject }

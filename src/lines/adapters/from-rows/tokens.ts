@@ -4,7 +4,7 @@ import type { Change, Line, Severity, Token } from '../../model'
 import { type Ctx, keyOf, type Side, tagWith, type TNode, tok, type Whole, worst } from './context'
 import { marksFrom, shared } from './values'
 
-export const tkey = (t: Token) => t.kind + '\u0000' + t.text
+const tkey = (t: Token) => t.kind + '\u0000' + t.text
 
 /** before and after tokens to one list: common tokens unmarked, the rest marked remove / add (removed first in each gap) */
 export function diffTokens(a: Token[], b: Token[]): Token[] {
@@ -45,7 +45,7 @@ export function arrayOf(items: Token[]): Token[] {
 }
 
 /** neighbouring type words with the same mark read as one phrase: `t:list of | t:string` → `t:list of string` */
-export function compact(tokens: Token[]): Token[] {
+function compact(tokens: Token[]): Token[] {
   const out: Token[] = []
   for (const t of tokens) {
     const prev = out[out.length - 1]
@@ -136,7 +136,7 @@ function makeLine(depth: number, before: Token[], after: Token[], act: Act): Lin
   return { kind: 'line', depth: d, change, tokens }
 }
 
-export const both = (f: (side: Side) => Token[]): [Token[], Token[]] => [f('before'), f('after')]
+const both = (f: (side: Side) => Token[]): [Token[], Token[]] => [f('before'), f('after')]
 
 export const lineOf = (depth: number, f: (side: Side) => Token[], act: Act) => line(depth, ...both(f), act)
 

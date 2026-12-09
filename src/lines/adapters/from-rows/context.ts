@@ -109,7 +109,7 @@ export interface Ctx {
   stream?: boolean
 }
 
-export const RANK: Severity[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
+const RANK: Severity[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
 
 export const worst = (...s: (Severity | undefined)[]): Severity | undefined =>
   s.filter((x): x is Severity => !!x).sort((a, b) => RANK.indexOf(a) - RANK.indexOf(b))[0]

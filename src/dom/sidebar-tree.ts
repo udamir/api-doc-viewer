@@ -48,7 +48,7 @@ export interface Folder {
 }
 
 /** a file's folder in a workspace: the file, its format's badge, its document-level entries */
-export interface FileFolder {
+interface FileFolder {
   info: FileInfo
   /** the format's short name in the badge column (OAS, ASYNC, GQL, PROTO, JSON; `lib` for a library file) */
   badge: string
@@ -86,7 +86,7 @@ export interface SidebarTree {
   all: Leaf[]
 }
 
-export interface TreeInput {
+interface TreeInput {
   outline: Outline
   /** a comparison's entry summaries (diff mode) */
   summaries?: ReadonlyMap<string, EntrySummary>
@@ -128,7 +128,7 @@ const SHAPE: Record<SchemaShape, string> = {
 }
 
 /** [badge text, color token, meaning] of an entry, all the same width in the sidebar's badge column */
-export function badgeOf(e: EntryRef): [string, string, string] {
+function badgeOf(e: EntryRef): [string, string, string] {
   const tok = e.badge?.token ?? ''
   const text = (e.badge?.text ?? '').toUpperCase()
   switch (e.kind) {
@@ -167,7 +167,7 @@ export function badgeOf(e: EntryRef): [string, string, string] {
   }
 }
 
-export function statusOf(s?: EntrySummary): SidebarStatus {
+function statusOf(s?: EntrySummary): SidebarStatus {
   if (!s) return 'unchanged'
   if (s.status === 'added' || s.status === 'removed') return s.status
   if (s.status === 'renamed' || s.status === 'changed') return 'changed'
@@ -202,7 +202,7 @@ const isParam = (seg: string) => seg.includes('{') || seg.startsWith(':')
  * the literal segments every path starts with (`/api/v1`) are dropped. A top-level segment is always a folder, a deeper
  * one only when it holds at least two entries; otherwise its entries stay in the parent folder.
  */
-export function literalTree(idPrefix: string, leaves: Leaf[], split: (l: Leaf) => string[]): { folders: Folder[]; loose: Leaf[] } {
+function literalTree(idPrefix: string, leaves: Leaf[], split: (l: Leaf) => string[]): { folders: Folder[]; loose: Leaf[] } {
   const segs = leaves.map(split)
   let common = 0
   while (segs.length && segs.every((s) => s.length > common + 1 && s[common] === segs[0]![common] && !isParam(s[common]!))) common++
@@ -257,13 +257,13 @@ function fromGroups(groups: Group[], leafOf: (id: string) => Leaf | undefined, s
 }
 
 /** Flat: no folders of tags, paths, channels or services, only one section per kind of entry */
-export const FLAT = { id: 'flat', label: 'Flat' }
+const FLAT = { id: 'flat', label: 'Flat' }
 
 /**
  * The groupings the view options menu offers per format, the format's own first (the default). JSON Schema has one
  * section of definitions already: nothing to choose.
  */
-export const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]>> = {
+const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]>> = {
   openapi: [{ id: 'tag', label: 'Tags' }, { id: 'path', label: 'Paths' }, FLAT],
   asyncapi: [{ id: 'kind', label: 'Kinds' }, { id: 'channel', label: 'Channels' }, FLAT],
   graphapi: [{ id: 'kind', label: 'Kinds' }, FLAT],
@@ -274,7 +274,7 @@ export const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]
 const OVERVIEW_IDS = ['document', 'schema', 'root']
 
 /** whether an entry is of the document level (see `SidebarTree.docs`); `lid`: its id in its file */
-export function isDocLevel(e: EntryRef, lid: string, fmt: FormatId): boolean {
+function isDocLevel(e: EntryRef, lid: string, fmt: FormatId): boolean {
   if (fmt === 'protoapi') return e.kind === 'file'
   return OVERVIEW_IDS.includes(lid) && (e.kind === 'document' || (fmt === 'jsonschema' && lid === 'root'))
 }
@@ -421,7 +421,7 @@ const FORMAT_NAME: Record<FormatId, string> = {
   jsonschema: 'JSON Schema',
 }
 
-export interface WorkspaceTreeInput {
+interface WorkspaceTreeInput {
   /** the workspace's files (a comparison: its pairs), in order */
   files: readonly FileInfo[]
   /** a file's outline in the mode drawn (undefined: the file has none in it, a file added has no before) */
@@ -513,7 +513,7 @@ const UNMERGED = new Set(['g:tag:Other tags'])
  * innermost folder's id (its open state, the reveal of its entries) and both tooltips. Done once on the whole tree: a
  * search or a filter that leaves a folder with one sub-folder does not merge it (the tree keeps its shape).
  */
-export function mergeChains(fs: Folder[]): Folder[] {
+function mergeChains(fs: Folder[]): Folder[] {
   return fs.map((f) => {
     let m = f
     while (m.leaves.length === 0 && m.folders.length === 1 && !UNMERGED.has(m.id)) {
@@ -548,8 +548,6 @@ export interface Filtered {
   /** the document-level entries kept (one document; a workspace's are on its files' nodes) */
   docs?: Leaf[]
 }
-
-export const NO_FILTER: SidebarFilter = { changedOnly: false, statuses: [], severities: [] }
 
 /** the change filters a comparison starts with (and Reset returns to): changed only, every status and change type */
 export const DEFAULT_FILTER: SidebarFilter = { changedOnly: true, statuses: [], severities: [] }
@@ -642,7 +640,7 @@ export type Row =
   | { k: 'overview'; depth: 0; key: string }
 
 /** whether a folder starts open: a search opens every folder, a comparison those with changes, documentation the first level */
-export type OpenByDefault = boolean | ((n: FNode, depth: number) => boolean)
+type OpenByDefault = boolean | ((n: FNode, depth: number) => boolean)
 
 /** the folders open at the start: a search every folder, a comparison those with changes, documentation the first level */
 export const defaultOpen = (diff: boolean, search: boolean): OpenByDefault =>

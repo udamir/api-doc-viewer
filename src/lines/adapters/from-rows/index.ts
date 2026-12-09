@@ -20,7 +20,7 @@ import { typeEntry } from './types'
 import { shared } from './values'
 
 /** the entry's own add / remove mark: on its pointer or the nearest container that holds it */
-export function wholeSeverity(c: Ctx): Severity {
+function wholeSeverity(c: Ctx): Severity {
   let p = c.in.view.ref.pointer
   for (;;) {
     const m = c.marks.get(p)

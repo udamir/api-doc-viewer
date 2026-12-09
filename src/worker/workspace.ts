@@ -19,7 +19,6 @@ import { detectFormat, loadAdapter } from '../formats/registry'
 import { type InPlaceLookup, problemsOf, setProblems, toDocument } from './convert'
 import { compareSession, docSession, sameSession, type HandlerSession } from './docs'
 import type {
-  DocKey,
   NeedResponse,
   ReadAnswer,
   ReadAsk,
@@ -527,7 +526,7 @@ class RefFail extends Error {
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i])
 
 /** the text of a reference problem: the ref as written, the file it resolves to, why it is not followed */
-export function refMessage(r: RefProblem): string {
+function refMessage(r: RefProblem): string {
   const at = r.ref.split('#')[0] === r.path ? `\`${r.ref}\`` : `\`${r.ref}\` (${r.path})`
   const where = r.side ? ` in the ${r.side} version` : ''
   const why = r.reason ? `: ${r.reason}` : ''
@@ -719,7 +718,7 @@ function sideOf(
 }
 
 /** the contents a request names that the worker does not hold (the texts it carries kept first) */
-export function missingContents(req: WorkspaceRequest): string[] {
+function missingContents(req: WorkspaceRequest): string[] {
   const all = [...(req.files ?? []), ...(req.before ?? []), ...(req.after ?? [])]
   for (const f of all) if (f.input && 'text' in f.input && f.content !== undefined) store.put(f.content, f.input.text)
   const out = new Set<string>()
@@ -727,7 +726,7 @@ export function missingContents(req: WorkspaceRequest): string[] {
   return [...out]
 }
 
-export interface LoadOptions {
+interface LoadOptions {
   /** the host's reader, through the page (a set's misses, an embed's entry) */
   read?: (ask: ReadAsk) => Promise<ReadAnswer>
 }
@@ -943,5 +942,3 @@ export async function loadWorkspace(
     response: { type: 'workspace', files: results, totals, totalsDeduped, ...(sources.length || shownPairs ? { sources } : {}) },
   }
 }
-
-export type { DocKey }

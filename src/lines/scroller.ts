@@ -65,7 +65,7 @@ export type ScrollHeight = 'fill' | 'auto'
 export const AUTO_MAX = '80vh'
 
 /** a max height as CSS: a number is px */
-export const cssLength = (v: number | string | undefined, dflt = AUTO_MAX): string =>
+const cssLength = (v: number | string | undefined, dflt = AUTO_MAX): string =>
   v === undefined || v === '' ? dflt : typeof v === 'number' ? (Number.isFinite(v) ? v + 'px' : 'none') : v
 
 /** px per line of a line-mode wheel delta and per arrow key */

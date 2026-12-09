@@ -2,7 +2,7 @@
 // workspace of several files names the entry's file too (`#file=petstore&entry=GET%20%2Fpets`), the entry by its id in
 // the file.
 
-export type Mode = 'diff' | 'before' | 'after'
+type Mode = 'diff' | 'before' | 'after'
 
 /** the entry and mode a hash names (a workspace: and the entry's file) */
 export function readRoute(hash: string): { entry?: string; mode?: Mode; file?: string } {

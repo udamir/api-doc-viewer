@@ -2233,7 +2233,7 @@ export function fitSwitches(scope: HTMLElement | readonly Element[]) {
 }
 
 /** a detail's badges past two rows: Show more appears only when they do not fit; an open list keeps Show less */
-export function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
+function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
   const vs: readonly HTMLElement[] = Array.isArray(lists) ? lists : [...(lists as HTMLElement).querySelectorAll<HTMLElement>('.lb-vc')]
   // reads
   const seen = vs.map((v) => {

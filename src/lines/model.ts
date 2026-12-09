@@ -92,7 +92,6 @@ export interface Line {
 export type ViewMode = 'docs' | 'side-by-side' | 'inline'
 export type LineRole = 'field' | 'detail' | 'operation' | 'heading' | 'part' | 'caption' | 'section' | 'fold'
 export type ChevronState = 'none' | 'space' | 'open' | 'closed'
-export type Side = 'before' | 'after' | 'both'
 
 export interface SwitchOption {
   /** what the segment shows (a status code for responses) */

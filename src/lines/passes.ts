@@ -18,7 +18,7 @@ export const isAnnotation = (l: Line): boolean => {
 
 /** step of one depth level and the chevron column, in px (the stylesheet uses the same numbers) */
 /** one level of nesting: the name of a child sits right of its parent's block line, with room for the elbow */
-export const STEP = 26
+const STEP = 26
 export const BASE = 12
 /** a node's own details start at its name's text (inside the name's pill) */
 export const DETAIL_ALIGN = 7

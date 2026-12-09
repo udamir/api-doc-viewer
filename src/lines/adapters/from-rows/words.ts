@@ -8,7 +8,7 @@ import { type Ctx } from './context'
 export const impossible = (r: Row) =>
   (r.inherited === 'add' && r.mark?.action === 'remove') || (r.inherited === 'remove' && r.mark?.action === 'add')
 
-export const NUMBERISH = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/
+const NUMBERISH = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/
 
 /** a value as text: strings without quotes unless they would read as another type (number, true, false, null, empty, padded) */
 export function valueText(v: unknown): string {
@@ -52,7 +52,7 @@ export const FORMAT_WORD: Record<string, string> = {
   'iri-reference': 'URL reference',
 }
 
-export const TYPE_WORD: Record<string, string> = {
+const TYPE_WORD: Record<string, string> = {
   string: 'string',
   integer: 'integer',
   number: 'number',
@@ -82,7 +82,7 @@ export const PROTO_WORD: Record<string, string> = {
   bytes: 'bytes',
 }
 
-export const STATUS_NAME: Record<string, string> = {
+const STATUS_NAME: Record<string, string> = {
   100: 'Continue',
   101: 'Switching Protocols',
   200: 'OK',
@@ -132,7 +132,7 @@ export const statusTitle = (code: string) =>
     ? 'Any other status'
     : `${code.toUpperCase()}${STATUS_NAME[code.toUpperCase()] ? ' ' + STATUS_NAME[code.toUpperCase()] : ''}`
 
-export function valueWord(v: unknown): string {
+function valueWord(v: unknown): string {
   if (typeof v === 'string') return 'string'
   if (typeof v === 'number') return Number.isInteger(v) ? 'integer' : 'number'
   if (typeof v === 'boolean') return 'yes / no'

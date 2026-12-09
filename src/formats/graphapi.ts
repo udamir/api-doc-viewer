@@ -34,7 +34,7 @@ const KINDS = [
 
 const refName = (ref: string) => ref.split('/').pop() ?? ref
 /** directives every schema has: their definitions are not entries, their usages read as badges or notes */
-export const BUILTIN_DIRECTIVES = new Set(['deprecated', 'oneOf', 'specifiedBy', 'include', 'skip'])
+const BUILTIN_DIRECTIVES = new Set(['deprecated', 'oneOf', 'specifiedBy', 'include', 'skip'])
 
 /** `[Book!]!` as parts, each with the pointer of the keyword it comes from (so a nonNull change highlights the `!`) */
 function usageParts(u: any, ptr: Pointer): TypePart[] {
@@ -153,7 +153,7 @@ function read(value: unknown, ptr: Pointer, ctx: DialectContext, role?: string):
   return { type, flags: deprecationFlags(v, ptr), details, children, through, refName: undefined }
 }
 
-export const graphapiDialect: SchemaDialect = { read, refOf: () => undefined }
+const graphapiDialect: SchemaDialect = { read, refOf: () => undefined }
 
 const fieldEntry = (root: string, name: string, op: any, badge: string, token: string): EntryRef => ({
   id: `${root}:${name}`,

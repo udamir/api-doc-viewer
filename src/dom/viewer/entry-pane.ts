@@ -127,7 +127,7 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
 const BAND_FORMAT: Record<string, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
 
 /** a file's band in a workspace's stack: its name, format, version, entries and, in a comparison, its status */
-export function fileBand(f: FileInfo, mode: Mode, count: number): StackBand {
+function fileBand(f: FileInfo, mode: Mode, count: number): StackBand {
   const version = fileVersion(f, mode)
   const st = mode === 'diff' ? f.diff?.status : undefined
   return {

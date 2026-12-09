@@ -191,7 +191,7 @@ export function jsonHtml(pretty: string): string {
   return out + esc(pretty.slice(at))
 }
 
-export interface ExampleValueProps {
+interface ExampleValueProps {
   /** the value's token classes */
   cls: string
   /** the value as written */
@@ -216,7 +216,7 @@ const detailExView = (key: string, text: string): ExView => ({
  * A parameter's or a schema's example value, whole (no one-line state): JSON indented and coloured (or YAML rows) or
  * the text as written, scrolled inside a box past a screen's height; the JSON | YAML toggle (when there is one) above it.
  */
-export function ExampleValue(x: ExampleValueProps): string {
+function ExampleValue(x: ExampleValueProps): string {
   const body = x.yaml
     ? `<span class="${x.cls} lb-tk-json lb-jx-v lb-jx-y">${x.yaml}</span>`
     : `<span class="${x.cls} lb-tk-json lb-jx-v">${x.pretty ? jsonHtml(x.pretty) : esc(x.text)}</span>`
@@ -225,7 +225,7 @@ export function ExampleValue(x: ExampleValueProps): string {
 }
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
-export function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
+function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
   const html = `<div class="${cls} lb-md">${markdownToHtml(text)}</div>`
   if (text.length <= LONG_TEXT && !text.includes('\n')) return html
   const open = ctx.more.has(key)
@@ -233,7 +233,7 @@ export function Markdown(cls: string, text: string, key: string, ctx: RenderCont
 }
 
 /** Description / long code: clamped text with Show more / Show less, one state per line for both sides */
-export function Clamp(cls: string, text: string, key: string, ctx: RenderContext): string {
+function Clamp(cls: string, text: string, key: string, ctx: RenderContext): string {
   const open = ctx.more.has(key)
   return `<span class="lb-clamp${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}"><span class="${cls}">${esc(text)}</span><span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
 }
@@ -247,7 +247,7 @@ const optClass = (o: SwitchOption, docs: boolean) =>
   (o.selected ? ' lb-on' : '') + (docs ? '' : o.action === 'add' ? ' lb-add' : o.action === 'remove' ? ' lb-rem' : '')
 
 /** the list of a switch: grouped by change in changes views */
-export function OptionList(sw: SwitchModel, docs: boolean): string {
+function OptionList(sw: SwitchModel, docs: boolean): string {
   const opt = (o: SwitchOption) =>
     `<div role="option" tabindex="-1" class="lb-swo${optClass(o, docs)}" aria-selected="${!!o.selected}" data-i="${num(o.index)}" data-act="pick" data-key="${esc(sw.key)}"><span class="lb-ck">${o.selected ? '✓' : ''}</span><span class="lb-label">${esc(o.full)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></div>`
   if (docs) return sw.options.map(opt).join('')
@@ -264,7 +264,7 @@ export function OptionList(sw: SwitchModel, docs: boolean): string {
 }
 
 /** Switch: segments (with "+N more", fitted after render) or a dropdown */
-export function Switch(sw: SwitchModel, ctx: RenderContext): string {
+function Switch(sw: SwitchModel, ctx: RenderContext): string {
   if (!sw.options.length) return ''
   const docs = ctx.view === 'docs'
   const list = `<div class="lb-swpop" role="listbox" hidden>${OptionList(sw, docs)}</div>`
@@ -289,7 +289,7 @@ export function Switch(sw: SwitchModel, ctx: RenderContext): string {
  * moves between them with ← / → / Home / End); the Example tab controls the panel in place of the section's lines and
  * carries a dot in the colour of its examples' change (a comparison; no count: its tooltip and label say it in words).
  */
-export function ExampleTabs(t: ExampleTabsModel): string {
+function ExampleTabs(t: ExampleTabsModel): string {
   const dotTitle = t.dotTitle ?? 'Example changed'
   const tab = (v: 'schema' | 'example', label: string) =>
     `<button type="button" role="tab" class="lb-xtab" id="${esc(t.id)}-${v[0]}" aria-selected="${t.on === v}" tabindex="${t.on === v ? 0 : -1}"${v === 'example' && t.on === 'example' ? ` aria-controls="${esc(t.id)}-p"` : ''} data-act="ex-tab" data-key="${esc(t.kind)}" data-tab="${v}"${v === 'example' && t.dot ? ` title="${esc(dotTitle)}"` : ''}>${label}${v === 'example' && t.dot ? `<span class="lb-xdot lb-xdot-${t.dot}" role="img" aria-label="${esc(dotTitle)}"></span>` : ''}</button>`
@@ -298,11 +298,11 @@ export function ExampleTabs(t: ExampleTabsModel): string {
 
 // ---- cells and lines ------------------------------------------------------------------------------------------------
 /** BlockFrame: one frame (or gutter line) of an open block */
-export const BlockFrame = (f: Frame) =>
+const BlockFrame = (f: Frame) =>
   `<span class="lb-nbx lb-lv${(f.level % 4) + 1}${f.first ? ' lb-f' : ''}${f.last ? ' lb-l' : ''}${f.deep ? ' lb-nd' : ''}${f.elbow ? ' lb-e' : ''}${f.end ? ' lb-en' : ''}${f.after ? ' lb-af' : ''}" style="left: ${num(f.left)}px"></span>`
 
 /** Chevron: open / closed / spacer; bars have none */
-export const Chevron = (state: Cell['chevron']) =>
+const Chevron = (state: Cell['chevron']) =>
   state === 'none'
     ? ''
     : `<span class="lb-nbc${state === 'open' ? ' lb-open' : state === 'space' ? ' lb-space' : ''}" aria-hidden="true"></span>`
@@ -344,7 +344,7 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
 }
 
 /** Cell: indent, frames, chevron and tokens; a detail line hangs its values after the label */
-export function CellView(cls: string, cell: Cell, line: LineView, ctx: RenderContext, body = cellBody(cell.tokens, line, ctx)): string {
+function CellView(cls: string, cell: Cell, line: LineView, ctx: RenderContext, body = cellBody(cell.tokens, line, ctx)): string {
   return `<span class="${cls}${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(line.depth)}">${cell.frames.map(BlockFrame).join('')}${cell.missing ? '' : Chevron(cell.chevron)}${body}</span>`
 }
 

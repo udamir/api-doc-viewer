@@ -17,7 +17,7 @@ import { distinctOf } from './filters'
 import { VirtualList } from '../virtual-list'
 import { pathHtml, SHORT_DESCRIPTION, type SortColumn, type TableRow, tableRows, type TableSort } from './overview'
 
-export interface OverviewTableHost {
+interface OverviewTableHost {
   session: Session
   mode(): Mode
   /** the sidebar's tree under its change filters (no search) */

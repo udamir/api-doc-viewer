@@ -2,7 +2,7 @@ import type { HeightIndex } from '../core/heights'
 import type { ScrollOption } from '../lines/minimap'
 import { Scroller } from '../lines/scroller'
 
-export interface VirtualListOptions {
+interface VirtualListOptions {
   /** the box the list fills (it gives the list its height); the list scrolls itself */
   host: HTMLElement
   heights: () => HeightIndex

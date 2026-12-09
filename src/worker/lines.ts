@@ -14,7 +14,7 @@
 import { hydrateEntryDiff } from '../core/diff-index'
 import type { ChangeGroup, EntryRef, Problem } from '../core/types'
 import { buildEntryLines, type DocKey, type EntrySource, streamEntryLines } from '../lines/entry-lines'
-import { ExampleCollector, type ExampleItem } from '../lines/examples'
+import { ExampleCollector } from '../lines/examples'
 import type { Line } from '../lines/model'
 import { documentTitle, type ProblemCounts, problemCounts, sectionParts } from '../lines/parts'
 import { PART_KEYS } from '../lines/store/store'
@@ -543,5 +543,3 @@ export async function handleLocate(
 
 /** the buffers of a response, for the transfer list of postMessage */
 export const transferOf = (res: Response): Transferable[] => (res.type === 'linesChunk' ? chunkBuffers(res.chunk) : [])
-
-export type { ExampleItem }

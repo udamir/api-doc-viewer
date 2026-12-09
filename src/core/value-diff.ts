@@ -30,7 +30,7 @@ import {
   wordDiff,
 } from './value-rows'
 
-export type { DataAction, DataChange, DataCounts, JsonDiffRow, Seg, ValueDiff, ValueDiffPair } from './value-rows'
+export type { ValueDiff, ValueDiffPair } from './value-rows'
 
 export interface ValueDiffOptions {
   /** array items are matched by the first of these keys every item of both sides has, with a unique scalar value */

@@ -252,7 +252,7 @@ export function versionLabel(info: Pick<SessionInfo, 'diff' | 'labels'> | undefi
 }
 
 /** the document of a mode (the diff is the merged document) */
-export const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
+const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
 
 const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
   !!x && typeof x === 'object' && 'before' in x && 'after' in x

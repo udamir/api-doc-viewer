@@ -37,11 +37,8 @@ export const isFilesInput = (x: unknown): x is FilesInput =>
 export const isFilesCompare = (x: unknown): x is FilesCompareInput =>
   typeof x === 'object' && x !== null && Array.isArray((x as FilesCompareInput).before) && Array.isArray((x as FilesCompareInput).after)
 
-/** an entry's id in its file (an entry key's part after the file) */
-export const localId = (e: Pick<EntryRef, 'id' | 'file'>): string => (e.file !== undefined ? e.id.slice(e.file.length + 1) : e.id)
-
 /** a file's outline with entry keys: its entries' ids and its groups' entries */
-export function keyOutline(o: Outline, file: string): Outline {
+function keyOutline(o: Outline, file: string): Outline {
   const entries = new Map<string, EntryRef>()
   for (const e of o.entries.values()) {
     const k = entryKey(file, e.id)
@@ -57,7 +54,7 @@ export function keyOutline(o: Outline, file: string): Outline {
  * by the grouping when it has it, else by its own first), each file one group at the top (`F:<id>`), the stats
  * summed by label.
  */
-export function combineOutlines(
+function combineOutlines(
   files: readonly FileInfo[],
   outlines: ReadonlyMap<string, Partial<Record<DocKey, Outline>>>,
   doc: DocKey,
@@ -100,7 +97,7 @@ export function combineOutlines(
 const sum = (a: Counts, b: Counts): Counts => a.map((n, i) => n + b[i]!) as Counts
 
 /** a pair's summary with entry keys */
-export function keySummary(s: DiffSummaryData, file: string): DiffSummary {
+function keySummary(s: DiffSummaryData, file: string): DiffSummary {
   return hydrateSummary({ ...s, entries: s.entries.map(([id, e]) => [entryKey(file, id), e]) })
 }
 
@@ -122,11 +119,7 @@ export function combineSummaries(files: readonly FileInfo[], res: WorkspaceRespo
 }
 
 /** a file's info from the worker's result (a comparison: with the pair's files) */
-export function fileInfo(
-  r: WorkspaceFileResult,
-  f: { title: string; path?: string },
-  pair?: { before?: NamedFile; after?: NamedFile },
-): FileInfo {
+function fileInfo(r: WorkspaceFileResult, f: { title: string; path?: string }, pair?: { before?: NamedFile; after?: NamedFile }): FileInfo {
   const base: FileInfo = {
     id: r.id,
     title: f.title,

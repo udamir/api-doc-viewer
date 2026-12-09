@@ -106,7 +106,7 @@ export interface Flag {
   tone?: 'required' | 'deprecated' | 'muted' | 'info'
 }
 
-export type DetailKind = 'text' | 'markdown' | 'list' | 'code'
+type DetailKind = 'text' | 'markdown' | 'list' | 'code'
 
 export interface Detail {
   key: string
@@ -165,7 +165,7 @@ export interface SchemaDialect {
   siblings?(refValue: unknown, refPointer: Pointer, target: NodeShape, ctx: DialectContext): NodeShape
 }
 
-export type SectionKind = 'nodes' | 'markdown' | 'keyvalues'
+type SectionKind = 'nodes' | 'markdown' | 'keyvalues'
 
 export interface Section {
   id: string

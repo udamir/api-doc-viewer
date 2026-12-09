@@ -53,7 +53,7 @@ export const EST = 34
 /** every change type kept: bits 1 (breaking) … 6 (unclassified), the severity codes of the store */
 export const ALL_TYPES = 0b1111110
 
-export interface ProjectionOptions {
+interface ProjectionOptions {
   view: ViewMode
   chevron?: 'triangle' | 'chevron' | 'round'
   /** cycle lines open on demand */

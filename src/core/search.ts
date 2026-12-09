@@ -55,7 +55,7 @@ export interface Matcher {
 }
 
 /** the default kinds of text searched: everything but 'other' (texts of no known kind: a style, a pattern, a URL) */
-export const DEFAULT_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example', 'extension']
+const DEFAULT_FIELDS: readonly SearchField[] = ['name', 'type', 'description', 'value', 'example', 'extension']
 
 const MARKS = /[̀-ͯ]/g
 const hasMarks = (s: string) => s.normalize('NFD') !== s

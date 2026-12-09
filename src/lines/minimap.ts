@@ -44,10 +44,10 @@ export type MarkType = (typeof MARK_TYPES)[number]
 export type ScrollMode = 'preview' | 'standard' | 'none'
 
 /** the scroll modes the page-wide viewer style can set (its `scroll`) */
-export type StyleScroll = 'preview' | 'standard'
+type StyleScroll = 'preview' | 'standard'
 
 /** the page-wide viewer style's scrollbar parameters (src/lines/style.ts) */
-export interface ScrollStyle {
+interface ScrollStyle {
   /** the mode of every pane that does not set its own */
   scroll?: StyleScroll
   /** the preview's zoom */

@@ -5,7 +5,7 @@
  */
 import type { LineAction, LineKind, LineRole, Severity, TokenMark, ViewToken } from '../model'
 
-export const LINE_KINDS: readonly LineKind[] = ['line', 'section', 'fold', 'choices']
+const LINE_KINDS: readonly LineKind[] = ['line', 'section', 'fold', 'choices']
 export const ACTIONS: readonly LineAction[] = ['same', 'add', 'remove', 'change', 'rename']
 /** index 0: no severity */
 export const SEVERITIES: readonly (Severity | undefined)[] = [
@@ -54,7 +54,6 @@ export const TOKEN_KINDS = [
   'errorCount',
   'warningCount',
 ] as const
-export type AnyTokenKind = (typeof TOKEN_KINDS)[number]
 export const MARKS: readonly (TokenMark | undefined)[] = [undefined, 'add', 'remove']
 
 export const SWITCH_KIND = TOKEN_KINDS.indexOf('switch')
@@ -66,7 +65,7 @@ export const ACTION_IX = index(ACTIONS)
 export const SEVERITY_IX = index(SEVERITIES)
 export const ROLE_IX = index(ROLES)
 export const TOKEN_KIND_IX = index<string>(TOKEN_KINDS)
-export const MARK_IX = index(MARKS)
+const MARK_IX = index(MARKS)
 
 export function ix<T>(map: Map<T, number>, v: T, what: string): number {
   const i = map.get(v)
@@ -117,17 +116,6 @@ export function writeToken(c: TokenColumns, j: number, t: ViewToken, strings: St
   c.tKind[j] = k
   c.tMark[j] = ix(MARK_IX, t.mark, 'mark')
   c.tText[j] = t.kind === 'switch' ? side.add(t.switch) : t.kind === 'types' ? side.add(t.parts) : strings.id(t.text)
-}
-
-/** read one token back (switch models and type segments are the side table's objects, shared: never mutate them) */
-export function readToken(c: TokenColumns, j: number, strings: readonly string[], side: readonly unknown[]): ViewToken {
-  const k = c.tKind[j]!
-  const kind = TOKEN_KINDS[k]!
-  if (k === SWITCH_KIND) return { kind: 'switch', text: '', switch: side[c.tText[j]!] as any }
-  if (k === TYPES_KIND) return { kind: 'types', text: '', parts: side[c.tText[j]!] as any }
-  const mark = MARKS[c.tMark[j]!]
-  const text = strings[c.tText[j]!]!
-  return (mark ? { kind, text, mark } : { kind, text }) as ViewToken
 }
 
 // ---- wire form ----------------------------------------------------------------------------------------------------

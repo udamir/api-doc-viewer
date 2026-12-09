@@ -18,7 +18,7 @@ export interface EntryFacts {
 }
 
 /** characters of a description sent at most (a cell shows its first line, an expanded row all of it) */
-export const DESCRIPTION_MAX = 600
+const DESCRIPTION_MAX = 600
 
 const deref = (doc: unknown, v: unknown): unknown => {
   if (!isObject(v) || typeof v.$ref !== 'string') return v
@@ -42,7 +42,7 @@ function describe(out: EntryFacts, md: unknown): void {
   } else out.d = t
 }
 
-export function entryFacts(format: FormatId, doc: unknown, e: EntryRef): EntryFacts {
+function entryFacts(format: FormatId, doc: unknown, e: EntryRef): EntryFacts {
   const out: EntryFacts = {}
   const v = get(doc, e.pointer) as Record<string, any> | undefined
   if (!isObject(v)) return out

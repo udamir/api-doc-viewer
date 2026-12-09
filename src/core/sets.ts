@@ -117,13 +117,13 @@ export interface SourceInfo {
 
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x)
 
-export const isSet = (x: unknown): x is FileSet => isObj(x) && Array.isArray(x.files)
+const isSet = (x: unknown): x is FileSet => isObj(x) && Array.isArray(x.files)
 export const isSetInput = (x: unknown): x is FileSetInput => isObj(x) && isSet(x.set)
 export const isSetCompare = (x: unknown): x is FileSetCompareInput => isObj(x) && isSet(x.before) && isSet(x.after)
 export const isEntryInput = (x: unknown): x is FileEntryInput => isObj(x) && typeof x.entry === 'string' && typeof x.read === 'function'
 
 /** a path under a folder (the folder itself excluded); no folder: every path */
-export const underRoot = (path: string, root: string | undefined): boolean => !root || path.startsWith(root + '/')
+const underRoot = (path: string, root: string | undefined): boolean => !root || path.startsWith(root + '/')
 
 /**
  * A set checked before it is sent: every path valid and once, under its root, `roots` among its paths, within the

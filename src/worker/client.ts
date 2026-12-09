@@ -12,9 +12,9 @@ let seq = 0
 type Body = Request extends infer R ? (R extends { id: number } ? Omit<R, 'id'> : never) : never
 
 /** how a client runs its requests: in a worker, on the page, or in a worker with the page as the fallback */
-export type ClientMode = 'worker' | 'page' | 'auto'
+type ClientMode = 'worker' | 'page' | 'auto'
 
-export interface ClientOptions {
+interface ClientOptions {
   /** makes the worker (default: the factory of `setWorkerFactory`, else the package's worker file) */
   factory?: WorkerFactory
   /** 'auto': the worker could not start and the requests run on the page from now on */

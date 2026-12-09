@@ -4,7 +4,7 @@
 // first out, by the texts' total length; a request that names a content the store dropped is answered with `need`.
 
 /** a parse kept: the document, or why it could not be read */
-export interface ParsedEntry {
+interface ParsedEntry {
   doc?: unknown
   error?: { kind: string; message: string }
 }
@@ -16,9 +16,9 @@ interface Item {
 }
 
 /** the texts' total length the store keeps (about 3 sides at the default limit of 10,000,000 characters) */
-export const STORE_BUDGET = 32_000_000
+const STORE_BUDGET = 32_000_000
 
-export class ContentStore {
+class ContentStore {
   private items = new Map<string, Item>()
   private size = 0
   /** bundles by a key of the file and the contents of its closure */

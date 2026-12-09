@@ -21,11 +21,11 @@ export const derefAt = (c: Ctx, v: unknown, s: Side): unknown => {
   return v
 }
 
-export const refPtr = (v: unknown, fallback: Pointer) =>
+const refPtr = (v: unknown, fallback: Pointer) =>
   isObject(v) && typeof v.$ref === 'string' && refToPointer(v.$ref) !== undefined ? refToPointer(v.$ref)! : fallback
 
 /** an AsyncAPI security scheme as a phrase (AS-D3) */
-export function asyncSchemeWords(sc: any, name: string, scopes: string[] = []): Token[] {
+function asyncSchemeWords(sc: any, name: string, scopes: string[] = []): Token[] {
   const chips = scopes.map((x) => tok('code', x))
   if (!isObject(sc)) return [tok('text', name)]
   switch (sc.type) {
@@ -64,7 +64,7 @@ export function asyncSchemeWords(sc: any, name: string, scopes: string[] = []): 
 }
 
 /** a security scheme component by name on one side (before a rename, by its old name) */
-export function schemeAt(c: Ctx, name: string, s: Side): unknown {
+function schemeAt(c: Ctx, name: string, s: Side): unknown {
   const v = at(c, join('/components/securitySchemes', name), s)
   if (v !== undefined || s === 'after') return v
   const now = keysOf(get(c.doc, '/components/securitySchemes')).find((k) => {
@@ -75,7 +75,7 @@ export function schemeAt(c: Ctx, name: string, s: Side): unknown {
 }
 
 /** the requirements of an operation or server: 3.0 a list of schemes (or references), 2.x a list of { name: scopes } */
-export function asyncAccess(c: Ctx, list: unknown, s: Side): Token[] {
+function asyncAccess(c: Ctx, list: unknown, s: Side): Token[] {
   if (!Array.isArray(list) || !list.length) return []
   return list.flatMap((req, i) => {
     const or = i ? [tok('note', 'or')] : []
@@ -92,7 +92,7 @@ export function asyncAccess(c: Ctx, list: unknown, s: Side): Token[] {
 }
 
 /** a server as words: `c:host | o:Kafka 3.6`, its security appended */
-export function asyncServerWords(c: Ctx, srv: any, s: Side): Token[] {
+function asyncServerWords(c: Ctx, srv: any, s: Side): Token[] {
   if (!isObject(srv)) return []
   const url = srv.host !== undefined ? `${srv.host}${srv.pathname ?? ''}` : String(srv.url ?? '')
   return [
@@ -104,7 +104,7 @@ export function asyncServerWords(c: Ctx, srv: any, s: Side): Token[] {
 
 /** a server protocol in words: the protocol's own name and version, `over TLS` for a secure variant (`kafka-secure`,
  *  `mqtts`, `wss`) */
-export function protocolWords(p: string, version: unknown): string {
+function protocolWords(p: string, version: unknown): string {
   const low = p.toLowerCase()
   const secure = /-secure$|^secure-/.test(low) || /^(mqtt|amqp|ws|http|stomp)s$/.test(low)
   const base = low.replace(/-secure$|^secure-/, '').replace(/^(mqtt|amqp|ws|http|stomp)s$/, '$1')
@@ -113,7 +113,7 @@ export function protocolWords(p: string, version: unknown): string {
 }
 
 /** labelled protocol settings of the bindings at a pointer: a section per protocol */
-export const BINDING_WORD: Record<string, string> = {
+const BINDING_WORD: Record<string, string> = {
   kafka: 'Kafka',
   amqp: 'AMQP',
   mqtt: 'MQTT',
@@ -135,7 +135,7 @@ export const BINDING_WORD: Record<string, string> = {
 
 /** the traits of an operation or message on one side, resolved, with their pointers and names (applied in order; a
  *  trait the merged document inlined, because it changed, has no name) */
-export function traitList(c: Ctx, owner: Pointer, s: Side): { value: any; ptr: Pointer; name: string }[] {
+function traitList(c: Ctx, owner: Pointer, s: Side): { value: any; ptr: Pointer; name: string }[] {
   const list = at(c, join(owner, 'traits'), s)
   if (!Array.isArray(list)) return []
   return list
@@ -146,7 +146,7 @@ export function traitList(c: Ctx, owner: Pointer, s: Side): { value: any; ptr: P
     .filter((t) => isObject(t.value))
 }
 
-export function bindingLines(c: Ctx, secs: TSection[], ptr: Pointer, where: string, owner?: Pointer, ownWins = true): Line[] {
+function bindingLines(c: Ctx, secs: TSection[], ptr: Pointer, where: string, owner?: Pointer, ownWins = true): Line[] {
   const out: Line[] = []
   const b = (s: Side) => (derefAt(c, at(c, ptr, s), s) ?? {}) as Record<string, any>
   const bp = refPtr(at(c, ptr, 'after') ?? at(c, ptr, 'before'), ptr)
@@ -245,7 +245,7 @@ export function entity(l: Line | undefined): Line | undefined {
 }
 
 /** protocol settings at a pointer as attribute lines (`Keep alive: 60 · MQTT`), for owners without their own bar (servers) */
-export function settingLines(c: Ctx, ptr: Pointer, depth: number): Line[] {
+function settingLines(c: Ctx, ptr: Pointer, depth: number): Line[] {
   const out: Line[] = []
   const b = (s: Side) => (derefAt(c, at(c, ptr, s), s) ?? {}) as Record<string, any>
   const bp = refPtr(at(c, ptr, 'after') ?? at(c, ptr, 'before'), ptr)
@@ -269,7 +269,7 @@ export function settingLines(c: Ctx, ptr: Pointer, depth: number): Line[] {
   return out
 }
 
-export const SETTING_WORD: Record<string, string> = {
+const SETTING_WORD: Record<string, string> = {
   groupId: 'Consumer group',
   clientId: 'Client id',
   topic: 'Topic',
@@ -317,7 +317,7 @@ export const SETTING_WORD: Record<string, string> = {
 }
 
 /** a setting's value in words: a scalar as code, a schema by its allowed values or type, an object as name and flags */
-export function settingWords(x: any): Token[] {
+function settingWords(x: any): Token[] {
   // a list of values (AMQP cc / bcc): each one a chip
   if (Array.isArray(x) && x.every((e) => !isObject(e) && !Array.isArray(e)))
     return x.map((e) => tok('code', typeof e === 'string' ? e : valueText(e)))

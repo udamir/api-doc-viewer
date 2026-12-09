@@ -24,13 +24,13 @@
  */
 
 /** CSS px per character of a token */
-export const CHAR = 1
+const CHAR = 1
 /** the largest scale, CSS px per row: auto and fit zoom a short entry in up to it; a fixed zoom is at most it */
 export const MAX_SCALE = 6
 /** CSS px of a tile canvas */
 export const TILE = 256
 /** tile canvases kept */
-export const CACHED = 16
+const CACHED = 16
 /** tiles drawn ahead of the view, above and below */
 const AHEAD = 2
 /** ms a scroll frame may spend drawing tiles that come into view never drawn (so none shows blank) */
@@ -44,7 +44,7 @@ export const GUTTER = 3
 /** CSS px of the box at least (it always shows the position) */
 export const MIN_BOX = 6
 /** an aggregated row's background strength per severity (breaking … unclassified): rare severe changes stand out */
-export const SEV_ALPHA = [0.95, 0.85, 0.3, 0.7, 0.25, 0.4]
+const SEV_ALPHA = [0.95, 0.85, 0.3, 0.7, 0.25, 0.4]
 
 /** token colour codes */
 export const C = { text: 1, name: 2, type: 3, value: 4, key: 5, error: 6, warning: 7, head: 8, add: 9, remove: 10 } as const
@@ -239,7 +239,7 @@ export interface Palette {
 }
 
 /** what a tile is drawn on (a canvas 2D context; tests pass a recorder) */
-export interface Painter {
+interface Painter {
   fillStyle: string | CanvasGradient | CanvasPattern
   globalAlpha: number
   fillRect(x: number, y: number, w: number, h: number): void
@@ -412,7 +412,7 @@ const forcedColors = () => {
 }
 
 /** the palette from the theme's tokens (overridable with `--mm-*`), or system colours in forced-colors mode */
-export function readPalette(el: Element): Palette {
+function readPalette(el: Element): Palette {
   if (forcedColors()) {
     const t: Paint = ['CanvasText', 0.7]
     const h: Paint = ['Highlight', 0.45]
@@ -693,4 +693,4 @@ export class PreviewLayer {
   }
 }
 
-export const dprOf = (): number => Math.min(2, (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1)
+const dprOf = (): number => Math.min(2, (globalThis as { devicePixelRatio?: number }).devicePixelRatio || 1)

@@ -19,7 +19,7 @@ const ISSUES_MAX = 20
 /** a description longer than this (characters) has a row of its own when its entry is opened */
 export const SHORT_DESCRIPTION = 110
 
-export interface OverviewHeadInput {
+interface OverviewHeadInput {
   format: FormatId
   outline: Outline
   /** a comparison (undefined: documentation) */
@@ -251,7 +251,7 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
 
 // ------------------------------------------------------------------------------------------------ the table's rows
 
-export interface TableInput {
+interface TableInput {
   /** the sidebar's tree under its change filters (its search left out) */
   filtered: Filtered
   /** a comparison: a column of changes, entries open to their changes */
@@ -282,7 +282,7 @@ const text = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: '
  * many parameters (then their names), changes from the most severe (added and removed by their severity, unchanged
  * last, then by how many changes).
  */
-export function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 'types'>): (a: Leaf, b: Leaf) => number {
+function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 'types'>): (a: Leaf, b: Leaf) => number {
   switch (col) {
     case 'name':
       return (a, b) => text(a.e.title, b.e.title)
@@ -316,7 +316,7 @@ export function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 't
 }
 
 /** a folder's entries in the order asked (a stable sort: equal ones keep the sidebar's order) */
-export function sortedLeaves(leaves: readonly Leaf[], t: Pick<TableInput, 'facts' | 'types' | 'sort'>): readonly Leaf[] {
+function sortedLeaves(leaves: readonly Leaf[], t: Pick<TableInput, 'facts' | 'types' | 'sort'>): readonly Leaf[] {
   if (!t.sort) return leaves
   const cmp = sortKeyCompare(t.sort.col, t)
   const sign = t.sort.dir === 'asc' ? 1 : -1
@@ -337,7 +337,7 @@ export type TableRow =
   | { k: 'note'; key: string; depth: number; text: string; parent?: string }
 
 /** whether an entry row opens: a comparison's entry with changes, or a description longer than its cell shows */
-export function expandable(l: Leaf, diff: boolean, facts?: ReadonlyMap<string, EntryFacts>): boolean {
+function expandable(l: Leaf, diff: boolean, facts?: ReadonlyMap<string, EntryFacts>): boolean {
   if (diff && l.status !== 'unchanged') return true
   const f = facts?.get(l.id)
   return !!f?.d && (!!f.more || f.d.length > SHORT_DESCRIPTION)

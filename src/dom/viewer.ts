@@ -61,20 +61,7 @@ import { StackPane } from './viewer/stack-pane'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
 
-export type {
-  ExamplesAt,
-  Layout,
-  Mode,
-  Pane,
-  RouteAdapter,
-  Theme,
-  ViewerEvents,
-  ViewerInfo,
-  ViewerMode,
-  ViewerRoute,
-  ViewerState,
-  ViewerStats,
-}
+export type { ExamplesAt, Layout, Pane, RouteAdapter, Theme, ViewerEvents, ViewerInfo, ViewerMode, ViewerRoute, ViewerState, ViewerStats }
 
 export interface ViewerOptions {
   /** a session to draw (shared with other shells: not destroyed with the viewer); else the viewer makes its own */

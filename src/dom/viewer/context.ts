@@ -24,7 +24,7 @@ export type Pane = 'single' | 'stacked'
  */
 export type ExamplesAt = 'style' | 'block' | 'tab' | 'sidebar' | 'panel'
 /** where examples are: an axis value resolved (the style's when 'style', else `dflt`) */
-export type ExamplesPlaceAt = ExamplesPlace
+type ExamplesPlaceAt = ExamplesPlace
 
 export function resolveExamples(at: ExamplesAt | undefined, dflt: ExamplesPlaceAt): ExamplesPlaceAt {
   return (!at || at === 'style' ? undefined : examplesPlaceOf(at)) ?? readStyle().examples ?? dflt
@@ -117,7 +117,7 @@ export interface ViewerEvents {
   action: EntryActionEvent
 }
 
-export interface ViewState {
+interface ViewState {
   mode: Mode
   entryId: string | undefined
   layout: Layout

@@ -249,7 +249,7 @@ async function query(ix: DocIndex, m: Matcher, isCancelled: () => boolean): Prom
   return out
 }
 
-export interface SearchOptions {
+interface SearchOptions {
   /** the documents searched: one side, or both sides of a comparison (joined) */
   docs: DocKey[]
   limit?: number
@@ -385,10 +385,4 @@ export async function searchSession(s: HandlerSession, q: SearchQuery, o: Search
       ),
     ms: { index: t1 - t0, query: performance.now() - t1 },
   }
-}
-
-/** a session's index of a document built now (perf scripts: index time apart from a query) */
-export async function buildIndex(s: HandlerSession, doc: DocKey): Promise<{ rows: number; texts: number; ms: number }> {
-  const ix = await indexOf(s, doc)
-  return { rows: ix.rowText.length, texts: ix.texts.length, ms: ix.ms }
 }

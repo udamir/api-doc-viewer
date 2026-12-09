@@ -139,8 +139,6 @@ export function markdownToHtml(src: string): string {
   return out.join('')
 }
 
-export const firstLine = (src: string): string => src.replace(/\s+/g, ' ').trim()
-
 /**
  * Markdown as the plain text a reader reads (one line: code fences, emphasis, links and HTML tags reduced to their
  * text), for a table cell or a tooltip.

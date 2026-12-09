@@ -4,7 +4,7 @@ import type { Row } from '../../../core/rows'
 import type { Token } from '../../model'
 import { type Ctx, roleOf, type Side, tok } from './context'
 
-export function flagToken(text: string): Token | undefined {
+function flagToken(text: string): Token | undefined {
   if (text === 'required') return tok('required', 'Required')
   if (text === 'deprecated') return tok('deprecated', 'Deprecated')
   if (text === 'read-only') return tok('info', 'Response only')

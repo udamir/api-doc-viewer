@@ -9,8 +9,6 @@ import type { ValueDiff, ValueDiffPair } from '../core/value-rows'
 /** compares pairs of example values (the session's `valueDiffs`, or the page's) */
 export type ValueDiffer = (pairs: ValueDiffPair[]) => Promise<ValueDiff[]>
 
-export type { ValueDiffPair } from '../core/value-rows'
-
 /** compares on the page: the comparison's module (with api-smart-diff) is imported the first time */
 export const pageDiffer: ValueDiffer = async (pairs) => {
   const { diffValueTexts } = await import('../core/value-diff')

@@ -105,7 +105,7 @@ export function embeddedProto(c: Ctx, n: TNode, depth: number, inh: Whole | unde
  * words differ becomes a changed line with the old and new words marked, the rest are removed or added. The .proto
  * text carries no change classification, so a change is unclassified.
  */
-export function mergeLines(before: Line[], after: Line[]): Line[] {
+function mergeLines(before: Line[], after: Line[]): Line[] {
   const keyOf = (l: Line) => {
     const t = l.tokens
     const num = t[0]?.kind === 'note' && /^#?\d+$/.test(t[0].text) ? t[0].text : undefined

@@ -5,7 +5,7 @@
 import { keepTag } from './adapters/from-rows/context'
 import type { Line } from './model'
 
-export interface LinesPart {
+interface LinesPart {
   /** its place among the entry's sections (parts without lines are left out: the numbers can skip) */
   n: number
   /** the part's bar: its section's title and subtitle (empty for lines before the first section) */

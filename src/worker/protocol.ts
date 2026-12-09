@@ -181,7 +181,7 @@ export type Response =
   | ErrorResponse
 
 /** the hits of a search (`cancelled`: a newer search or a cancel stopped it) */
-export interface SearchResponse extends SearchResult {
+interface SearchResponse extends SearchResult {
   id: number
   type: 'searched'
 }

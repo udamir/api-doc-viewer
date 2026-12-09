@@ -38,7 +38,7 @@ import { distinctOf } from './viewer/filters'
 import { fileShown, fileVersion } from '../core/files'
 import { VirtualList } from './virtual-list'
 
-export type Theme = 'light' | 'dark' | 'system'
+type Theme = 'light' | 'dark' | 'system'
 export type { SidebarFilter, SidebarStatus }
 
 export interface SidebarOptions {
@@ -1448,7 +1448,7 @@ function toggled<T>(list: readonly T[], v: T, on: boolean, order: readonly T[]):
 }
 
 /** the change types of a severity filter: the ones checked, every type when none is */
-export const typesOfSeverities = (severities: readonly DiffType[]): readonly DiffType[] => (severities.length ? severities : DIFF_TYPES)
+const typesOfSeverities = (severities: readonly DiffType[]): readonly DiffType[] => (severities.length ? severities : DIFF_TYPES)
 
 /** the severity filter of change types: every type kept is none checked */
 export const severitiesOf = (types: ReadonlySet<DiffType>): DiffType[] =>

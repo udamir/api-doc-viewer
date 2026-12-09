@@ -51,7 +51,7 @@ function space(sw: HTMLElement) {
 }
 
 /** whether a control fits its line as drawn; undefined when it is not laid out (fitted before: measured again) */
-export function segFits(sw: HTMLElement): boolean | undefined {
+function segFits(sw: HTMLElement): boolean | undefined {
   const more = sw.querySelector<HTMLElement>(':scope > .lb-swmore')
   if (!more) return undefined
   if (!more.hidden || sw.querySelector(':scope > .lb-swi[hidden]')) return false
@@ -152,20 +152,6 @@ export function fitAll(roots: readonly Element[], sel = '.lb-swseg'): void {
   // fresh markup (every segment shown, no "+N more") is measured as it is; a control fitted before starts over
   const tight = all.filter((sw) => segFits(sw) === false)
   for (const sw of tight) fitSegments(sw)
-}
-
-/** ← / → / Home / End on a segment or "+N more": the element to go to (shown segments, then "+N more"), or undefined */
-export function segKey(e: KeyboardEvent, el: HTMLElement): HTMLElement | undefined {
-  const sw = el.closest<HTMLElement>('.lb-swseg')
-  if (!sw) return undefined
-  const stops = [...sw.querySelectorAll<HTMLElement>(':scope > .lb-swi[role="tab"]:not([hidden]), :scope > .lb-swmore:not([hidden])')]
-  const i = stops.indexOf(el)
-  if (i < 0) return undefined
-  if (e.key === 'ArrowRight') return stops[(i + 1) % stops.length]
-  if (e.key === 'ArrowLeft') return stops[(i - 1 + stops.length) % stops.length]
-  if (e.key === 'Home') return stops[0]
-  if (e.key === 'End') return stops[stops.length - 1]
-  return undefined
 }
 
 /**

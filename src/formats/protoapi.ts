@@ -69,7 +69,7 @@ function flagsOf(f: any, ptr: Pointer): Flag[] {
 }
 
 /** a well-known type (google.protobuf.*): it reads as a value in words, its declaration is not expanded */
-export const isWellKnown = (ref: unknown) => typeof ref === 'string' && /[/.]google\.protobuf\.[A-Za-z0-9]+$/.test(ref)
+const isWellKnown = (ref: unknown) => typeof ref === 'string' && /[/.]google\.protobuf\.[A-Za-z0-9]+$/.test(ref)
 /** declarations that come from the bundle of well-known types, not from the user's files */
 const bundled = (def: any) => isObject(def) && typeof def.file === 'string' && def.file.startsWith('google/protobuf/')
 
@@ -99,7 +99,7 @@ function read(value: unknown, ptr: Pointer, ctx: DialectContext, role?: string):
   return { type, flags: flagsOf(f, ptr), details, children, badge: typeof f.number === 'number' ? `= ${f.number}` : undefined, through }
 }
 
-export const protoapiDialect: SchemaDialect = { read, refOf: () => undefined }
+const protoapiDialect: SchemaDialect = { read, refOf: () => undefined }
 
 const outline = (doc: any): Outline => memoized(doc)
 
@@ -360,9 +360,9 @@ function entry(doc: any, id: string): EntryView | undefined {
 }
 
 /** an option as written in source: built-ins plain, custom ones by their short name in parentheses */
-export const optionLabel = (k: string) => (k.includes('.') ? `(${k.split('.').pop()})` : k)
+const optionLabel = (k: string) => (k.includes('.') ? `(${k.split('.').pop()})` : k)
 /** an option value without quotes; message-valued options as `k = v` pairs */
-export const optionValue = (v: unknown): string =>
+const optionValue = (v: unknown): string =>
   typeof v === 'string'
     ? v
     : isObject(v)
@@ -400,7 +400,7 @@ export const protoapi: FormatAdapter = {
 const memoized = memoOutline(buildOutline)
 
 /** the entry of an `extend` block: the extension's file, scope (package or enclosing message) and extended message */
-export function extendId(fqn: string, def: any): string {
+function extendId(fqn: string, def: any): string {
   const scope = fqn.slice(0, Math.max(0, fqn.lastIndexOf('.')))
   return `extend:${def?.file ?? ''}|${scope}|${String(def?.extendee ?? '').replace(/^#\/components\/messages\//, '')}`
 }

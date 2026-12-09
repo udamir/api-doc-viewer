@@ -11,7 +11,7 @@ const keyOf = (p: ValueDiffPair, o: ValueDiffOptions | undefined) =>
   `${p.before.length}:${p.after.length}:${p.media?.[0] ?? ''}\u0000${p.media?.[1] ?? ''}\u0000${o ? JSON.stringify(o) : ''}\u0000${p.before}\u0000${p.after}`
 
 /** one pair compared, from the cache when it was compared lately */
-export function valueDiffOf(p: ValueDiffPair, o?: ValueDiffOptions): ValueDiff {
+function valueDiffOf(p: ValueDiffPair, o?: ValueDiffOptions): ValueDiff {
   const k = keyOf(p, o)
   const hit = cache.get(k)
   if (hit) {

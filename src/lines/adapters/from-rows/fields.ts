@@ -141,7 +141,7 @@ export const IGNORED_HEADERS: Record<string, string> = {
 }
 
 /** sample values for how a parameter is written in the URL */
-export const sampleOf = (v: any, i: number): string =>
+const sampleOf = (v: any, i: number): string =>
   isObject(v) && Array.isArray(v.enum)
     ? String(v.enum[i % v.enum.length])
     : isObject(v) && v.example !== undefined
@@ -151,7 +151,7 @@ export const sampleOf = (v: any, i: number): string =>
         : ['a', 'b', 'c'][i % 3]!
 
 /** notes on a parameter line: how its value is written, where it comes from, whether it is ignored */
-export function paramNotes(c: Ctx, n: TNode, s: Side, sentApart = false): { tokens: Token[]; ignored?: boolean } {
+function paramNotes(c: Ctx, n: TNode, s: Side, sentApart = false): { tokens: Token[]; ignored?: boolean } {
   const r = n.row
   const p = (s === 'before' && r.mark?.action === 'replace' ? r.mark.replaced : sideOf(c, r.value, r.dataPtr ?? r.ptr, s)) as any
   if (!isObject(p)) return { tokens: [] }
@@ -182,11 +182,11 @@ export function paramNotes(c: Ctx, n: TNode, s: Side, sentApart = false): { toke
 }
 
 /** the parameter object of a row on one side */
-export const paramOf = (c: Ctx, r: Row, s: Side): any =>
+const paramOf = (c: Ctx, r: Row, s: Side): any =>
   s === 'before' && r.mark?.action === 'replace' ? r.mark.replaced : sideOf(c, r.value, r.dataPtr ?? r.ptr, s)
 
 /** how a parameter's value is written, as the keywords say it (defaults filled in), to compare the two sides */
-export function sentKey(p: any): string {
+function sentKey(p: any): string {
   if (!isObject(p)) return ''
   const where = String(p.in ?? '')
   const style = String(p.style ?? (where === 'path' || where === 'header' ? 'simple' : 'form'))
@@ -201,7 +201,7 @@ export function sentKey(p: any): string {
 }
 
 /** the serialization of a parameter changed between the two sides (in changes): it reads as a `Sent as` line */
-export function sentChanged(c: Ctx, n: TNode): boolean {
+function sentChanged(c: Ctx, n: TNode): boolean {
   if (!c.diff || shared.onlySide || gone(n.row, 'before') || gone(n.row, 'after') || roleOf(n.row) !== 'parameter') return false
   const b = paramOf(c, n.row, 'before')
   const a = paramOf(c, n.row, 'after')
@@ -243,7 +243,7 @@ export function sentLine(c: Ctx, n: TNode, depth: number): Line | undefined {
 }
 
 /** the notes that say how a parameter's value is written: the URL it produces, sent as JSON, reserved / empty values */
-export function sentNotes(c: Ctx, n: TNode, p: any, s: Side): Token[] {
+function sentNotes(c: Ctx, n: TNode, p: any, s: Side): Token[] {
   const r = n.row
   if (!isObject(p)) return []
   const out: Token[] = []
@@ -305,7 +305,7 @@ export function sentNotes(c: Ctx, n: TNode, p: any, s: Side): Token[] {
 }
 
 /** a multipart part: its media types (Accepts), JSON parts, part headers (from the media type's encoding) */
-export function partNotes(c: Ctx, n: TNode, s: Side): { tokens: Token[]; ignored?: boolean } {
+function partNotes(c: Ctx, n: TNode, s: Side): { tokens: Token[]; ignored?: boolean } {
   const parentRow = c.byId.get(n.row.origin?.parentId ?? '')
   if (!parentRow || roleOf(parentRow) !== 'media' || !/^multipart\/|^application\/x-www-form-urlencoded/.test(parentRow.label))
     return { tokens: [] }
@@ -326,7 +326,7 @@ export function partNotes(c: Ctx, n: TNode, s: Side): { tokens: Token[]; ignored
 }
 
 /** the media type a row is shown under (walking up the row's parents) */
-export function mediaOfRow(c: Ctx, r: Row): Row | undefined {
+function mediaOfRow(c: Ctx, r: Row): Row | undefined {
   for (let cur: Row | undefined = r; cur; cur = c.byId.get(cur.origin?.parentId ?? '')) if (roleOf(cur) === 'media') return cur
   return undefined
 }
@@ -377,7 +377,7 @@ export function acceptsLine(c: Ctx, n: TNode, depth: number, inh: Whole | undefi
 }
 
 /** a part of a positional multipart body: its type (a file for a media type) and its encoding */
-export function positionalPart(c: Ctx, n: TNode, s: Side): { type: Token[]; notes: Token[] } | undefined {
+function positionalPart(c: Ctx, n: TNode, s: Side): { type: Token[]; notes: Token[] } | undefined {
   const parentRow = c.byId.get(n.row.origin?.parentId ?? '')
   if (!parentRow || roleOf(parentRow) !== 'media' || !/^multipart\//.test(parentRow.label)) return undefined
   const key = keyOf(n.row)
@@ -405,14 +405,14 @@ export function positionalPart(c: Ctx, n: TNode, s: Side): { type: Token[]; note
 }
 
 /** an object with pattern keys: its additionalProperties are the other keys */
-export function hasPatterns(c: Ctx, n: TNode, side: Side): boolean {
+function hasPatterns(c: Ctx, n: TNode, side: Side): boolean {
   const p = c.byId.get(n.row.origin?.parentId ?? '')
   const pv = p ? schemaOf(c, p, side).s : undefined
   return isObject(pv) && isObject((pv as any).patternProperties) && keysOf((pv as any).patternProperties).length > 0
 }
 
 /** `items` after prefixItems: the rest of a tuple, not every item */
-export function isTupleRest(c: Ctx, n: TNode): boolean {
+function isTupleRest(c: Ctx, n: TNode): boolean {
   const p = c.byId.get(n.row.origin?.parentId ?? '')
   const pv = p ? (p.value as any) : undefined
   return isObject(pv) && Array.isArray(pv.prefixItems)
