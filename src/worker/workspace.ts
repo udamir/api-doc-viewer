@@ -381,7 +381,8 @@ async function bundleFile(p: Parsed, f: FormatOf, foreign: boolean, env: BundleE
       ? [own, ...b.used.map((t) => `${normal(t.file.path)}=${t.file.content}`).sort()].join('\n')
       : undefined
   const bundled: Bundled = { doc: b.doc, problems, homes: b.homes, refs: b.refs, ...(sig ? { sig } : {}), depth: b.depth }
-  if (key && sig && !b.failed)
+  // kept only when every file it used is one of the set's (a file read through the reader is not checked on reuse)
+  if (key && sig && !b.failed && b.used.every((t) => !t.read))
     store.setBundle(key, {
       ...bundled,
       problems: problems.filter((x) => !x.ref),
@@ -558,13 +559,15 @@ function refMessage(r: RefProblem): string {
 
 // ------------------------------------------------------------------------------------------------ hoisted definitions
 
-const under = (p: string, h: string) => p === h || p.startsWith(h + '/')
-
-/** the hoisted pointer a pointer is in, if any */
+/** the hoisted pointer a pointer is in, if any: the pointer or one of its parents (a lookup per level, not per home) */
 function hoistedOf(p: string | undefined, homes: ReadonlyMap<string, string>): string | undefined {
-  if (p === undefined) return undefined
-  for (const h of homes.keys()) if (under(p, h)) return h
-  return undefined
+  if (p === undefined || !homes.size) return undefined
+  for (let q = p; ;) {
+    if (homes.has(q)) return q
+    const i = q.lastIndexOf('/')
+    if (i <= 0) return undefined
+    q = q.slice(0, i)
+  }
 }
 
 /** a pointer's home address (`common#/components/schemas/Pet/properties/tag`), when it is inside a hoisted definition */
