@@ -22,6 +22,24 @@ function highlight(): Highlight | undefined {
 /** the lines' text: tokens of the lines drawn (not the gutters, buttons or chips) */
 const LINES = '.lb-pane [data-k]'
 
+/** the text a reader reads in a drawn line: its text nodes, not gutters or hidden text */
+function* lineTexts(line: Element): Generator<Text> {
+  const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
+  for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
+    if (n.data.trim() && !n.parentElement?.closest('.lb-g, [aria-hidden="true"]')) yield n
+  }
+}
+
+/** whether a change of the DOM touches the lines (a sidebar, an overview or a bar redrawn is not repainted for) */
+function touchesLines(records: readonly MutationRecord[]): boolean {
+  for (const r of records) {
+    const at = r.target instanceof Element ? r.target : r.target.parentElement
+    if (at?.closest('.lb-pane')) return true
+    for (const n of r.addedNodes) if (n instanceof Element && (n.matches('.lb-pane') || n.querySelector('.lb-pane'))) return true
+  }
+  return false
+}
+
 export class LinesMarker {
   private m: Matcher | undefined
   private ranges: Range[] = []
@@ -36,7 +54,9 @@ export class LinesMarker {
   set(q: SearchQuery | undefined): void {
     this.m = q && q.text.trim() ? compileQuery(q) : undefined
     if (this.m && !this.mo && typeof MutationObserver !== 'undefined') {
-      this.mo = new MutationObserver(() => this.schedule())
+      this.mo = new MutationObserver((records) => {
+        if (touchesLines(records)) this.schedule()
+      })
       this.mo.observe(this.root, { childList: true, subtree: true, characterData: true })
     } else if (!this.m) {
       this.mo?.disconnect()
@@ -62,9 +82,7 @@ export class LinesMarker {
     const m = this.m
     if (!m) return
     for (const line of this.root.querySelectorAll(LINES)) {
-      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
-      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
-        if (!n.data.trim() || n.parentElement?.closest('.lb-g, [aria-hidden="true"]')) continue
+      for (const n of lineTexts(line)) {
         for (const [s, e] of m.ranges(n.data, 32)) {
           const r = document.createRange()
           r.setStart(n, s)
@@ -83,9 +101,7 @@ export class LinesMarker {
     const m = this.m
     if (!m) return
     for (const line of this.root.querySelectorAll(LINES)) {
-      const walker = document.createTreeWalker(line, NodeFilter.SHOW_TEXT)
-      for (let n = walker.nextNode() as Text | null; n; n = walker.nextNode() as Text | null) {
-        if (!n.data.trim() || n.parentElement?.closest('.lb-g, [aria-hidden="true"]')) continue
+      for (const n of lineTexts(line)) {
         if (m.ranges(n.data, 1).length) {
           line.setAttribute('data-av-find', '')
           this.marked.push(line)
