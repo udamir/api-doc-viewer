@@ -75,13 +75,13 @@ function sessionOf(
   before: unknown,
   after: unknown,
   diffs: AsdDiff[],
-  errors: unknown,
+  errors: Parameters<typeof buildDiffIndex>[0]['errors'],
   compareMs: number,
   format: FormatId,
   adapter: FormatAdapter,
   gen: number,
 ): { session: HandlerSession; index: DiffIndexData; summary: DiffSummaryData } {
-  const index = buildDiffIndex({ merged, before, after, diffs, errors: errors as any, adapter, compareMs })
+  const index = buildDiffIndex({ merged, before, after, diffs, errors, adapter, compareMs })
   const outlines = { merged: adapter.outline(merged), before: adapter.outline(before), after: adapter.outline(after) }
   const summary = summarize(index)
   const session: HandlerSession = {

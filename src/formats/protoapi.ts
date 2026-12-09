@@ -220,7 +220,7 @@ function buildOutline(doc: any): Outline {
 }
 
 /** a file's own declarations as an overview lists them: syntax or edition, package, imports, options */
-function fileDetails(f: any): { key: string; value: string }[] {
+function fileDetails(f: unknown): { key: string; value: string }[] {
   if (!isObject(f)) return []
   const out: { key: string; value: string }[] = []
   // an edition is read into `syntax` as its year
