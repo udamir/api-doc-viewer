@@ -16,7 +16,8 @@ import type * as RefBundler from 'api-ref-bundler'
 import { hoistPrefixes } from '../core/files'
 import type { ChangeRecord, Counts, DiffSummaryData, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
-import { type InPlaceLookup, isUnsupported, messageOf, problemsOf, setProblems, toDocument } from './convert'
+import { isUnsupported, messageOf } from '../core/errors'
+import { type InPlaceLookup, problemsOf, setProblems, toDocument } from './convert'
 import { compareSession, docSession, sameSession, type HandlerSession } from './docs'
 import type {
   NeedResponse,

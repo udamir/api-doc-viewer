@@ -13,6 +13,7 @@
  *
  * Runs in the worker (`valueDiff` request, src/worker/handle.ts); the page imports it only without a worker.
  */
+import { messageOf } from './errors'
 import { type CompareContext, compare, type MapKeysResult, objectMappingResolver } from 'api-smart-diff'
 import {
   blockRows,
@@ -458,7 +459,7 @@ export function diffValues(before: unknown, after: unknown, options?: ValueDiffO
     return out
   } catch (e) {
     if (e instanceof TooLarge) return { kind: 'skip', reason: 'too-large' }
-    return { kind: 'skip', reason: 'error', message: String((e as Error)?.message ?? e) }
+    return { kind: 'skip', reason: 'error', message: messageOf(e) }
   }
 }
 

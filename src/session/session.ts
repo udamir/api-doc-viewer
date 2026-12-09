@@ -4,6 +4,7 @@
  * streamed from the worker. Both shells use one; several shells on a page can share one (one worker, parsed once), and
  * a host can drive the renderers with it directly.
  */
+import { messageOf } from '../core/errors'
 import { hydrateSummary } from '../core/diff-index'
 import { baseName, entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
 import {
@@ -268,7 +269,7 @@ async function answerOf(read: FileReader, path: string, ctx: Parameters<FileRead
     return typeof r === 'string' ? { text: r } : r
   } catch (e) {
     if (e instanceof FileReadError) return { error: { kind: e.kind, message: e.message } }
-    return { error: { kind: 'unavailable', message: String((e as Error)?.message ?? e) } }
+    return { error: { kind: 'unavailable', message: messageOf(e) } }
   }
 }
 
@@ -623,7 +624,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           return i
         },
         (err: unknown) => {
-          const e = err instanceof SessionError ? err : new SessionError('worker', String((err as Error)?.message ?? err))
+          const e = err instanceof SessionError ? err : new SessionError('worker', messageOf(err))
           if (gen === generation && state !== 'destroyed') {
             state = 'error'
             emit('error', { kind: e.kind, message: e.message })

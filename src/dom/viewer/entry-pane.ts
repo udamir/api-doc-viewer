@@ -1,6 +1,7 @@
 // One entry's lines, as the main shell's single pane and the embed draw them: its lines streamed from the session; a
 // document entry as one stack (its parts, Info open, then every entry of the API, grouped as the outline); a Protobuf
 // file with what it declares stacked under its line.
+import { messageOf } from '../../core/errors'
 import type { ChangeGroup, EntryRef, EntrySummary, Group, Outline } from '../../core/types'
 import type { LinesSource } from '../../lines/source'
 import type { TitleAction } from '../../lines/model'
@@ -72,7 +73,7 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
     ...h.size,
     ...stackActions(h),
     expand,
-    onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${String((err as Error)?.message ?? err)}`),
+    onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${messageOf(err)}`),
     ...h.stackExtras?.(),
   }
 }

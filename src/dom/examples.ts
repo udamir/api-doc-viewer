@@ -4,6 +4,7 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
+import { messageOf } from '../core/errors'
 import { activeIn } from '../lines/root'
 import {
   copied,
@@ -228,7 +229,7 @@ class ExamplesPart implements ExamplesBlock {
       else this.setItems(ex.items)
     } catch (e) {
       if (seq !== this.seq) return
-      this.empty = `Examples could not be read: ${String((e as Error)?.message ?? e)}`
+      this.empty = `Examples could not be read: ${messageOf(e)}`
       this.setItems([])
     } finally {
       if (seq === this.seq) this.root.classList.remove('av-ex-loading')

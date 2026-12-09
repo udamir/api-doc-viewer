@@ -3,7 +3,8 @@ import { get, isObject } from '../core/pointer'
 import { sliceDocument } from '../core/slice'
 import { EXTENDED_BY, type ChangeRecord, type EntryRef, type Pointer } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
-import { isUnsupported, messageOf, toDocument } from './convert'
+import { isUnsupported, messageOf } from '../core/errors'
+import { toDocument } from './convert'
 import { compareSession, docSession, type HandlerSession } from './docs'
 import type { DocKey, Request, Response } from './protocol'
 import { outlineFacts } from './facts'
@@ -158,9 +159,12 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
       if (req.type === 'search') {
         const s = sessionOf(req)
         if (!s) return { id: req.id, type: 'error', kind: 'parse', message: 'nothing loaded' }
-        const r = await searchSession(s, req.query, { docs: req.docs, limit: req.limit, perEntry: req.perEntry, id: req.id })
-        cancelled.delete(req.id)
-        return { id: req.id, type: 'searched', ...r }
+        try {
+          const r = await searchSession(s, req.query, { docs: req.docs, limit: req.limit, perEntry: req.perEntry, id: req.id })
+          return { id: req.id, type: 'searched', ...r }
+        } finally {
+          cancelled.delete(req.id)
+        }
       }
       if (req.type === 'workspace') {
         const w = await loadWorkspace(req, gen + 1, o.read ? { read: o.read } : {})

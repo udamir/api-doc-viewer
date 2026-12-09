@@ -4,6 +4,7 @@
  * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
  * is an entry of the document is a `link` event for the host.
  */
+import { messageOf } from '../core/errors'
 import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
 import type { ApiFile, FilePairing } from '../core/files'
@@ -303,8 +304,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       r = await session.resolve(pointer, currentMode())
     } catch (e) {
       if (my !== seq) return undefined
-      message(String((e as Error)?.message ?? e))
-      emit('error', { kind: 'resolve', message: String((e as Error)?.message ?? e) })
+      message(messageOf(e))
+      emit('error', { kind: 'resolve', message: messageOf(e) })
       return undefined
     }
     if (my !== seq) return undefined
@@ -349,8 +350,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       if (current()) linkEx(pane.view)
     } catch (err) {
       if (current()) {
-        message(String((err as Error)?.message ?? err))
-        emit('error', { kind: 'lines', message: String((err as Error)?.message ?? err) })
+        message(messageOf(err))
+        emit('error', { kind: 'lines', message: messageOf(err) })
       }
     }
     return r

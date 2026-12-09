@@ -3,6 +3,7 @@
  * per frame, from a differ (the session's worker, or the comparison imported on the page), and kept (the last 128).
  * A view draws a pending pair as its after value, then again when the answer arrives.
  */
+import { messageOf } from '../core/errors'
 import type { ValueDiffOptions } from '../core/value-diff'
 import type { ValueDiff, ValueDiffPair } from '../core/value-rows'
 
@@ -78,7 +79,7 @@ export class ValueDiffCache {
         if (gen !== this.gen) return
         for (const [k] of batch) {
           this.asked.delete(k)
-          this.done.set(k, { kind: 'skip', reason: 'error', message: String((e as Error)?.message ?? e) })
+          this.done.set(k, { kind: 'skip', reason: 'error', message: messageOf(e) })
         }
         this.onReady()
       },

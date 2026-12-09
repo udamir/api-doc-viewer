@@ -5,6 +5,7 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
+import { messageOf } from '../core/errors'
 import {
   type FileReader,
   type FileSet,
@@ -933,7 +934,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     try {
       await step()
     } catch (err) {
-      fail(kind, String((err as Error)?.message ?? err))
+      fail(kind, messageOf(err))
     }
   }
   function fail(kind: string, message: string): void {

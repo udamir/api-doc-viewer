@@ -4,6 +4,7 @@
  * entry of the API), a Protobuf file has what it declares stacked under its lines. It is what previous / next change
  * and `revealChange` act on, and the lines whose response the examples follow. The main shell's single pane is one.
  */
+import { messageOf } from '../core/errors'
 import { DIFF_TYPES } from '../core/diff-types'
 import type { EntryRef } from '../core/types'
 import type { ScrollOption } from '../lines/minimap'
@@ -202,7 +203,7 @@ export class EntryViewPart implements LinesTarget {
       this.emit('lines', { entry: undefined, view: undefined })
       return
     }
-    void this.open(e).catch((err) => this.emit('error', { message: String((err as Error)?.message ?? err) }))
+    void this.open(e).catch((err) => this.emit('error', { message: messageOf(err) }))
   }
 
   /**
