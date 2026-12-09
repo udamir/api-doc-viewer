@@ -1,3 +1,4 @@
+import { normPath } from '../core/files'
 import { own, refToPointer, setOwn } from '../core/pointer'
 import type { ApiInput, Problem } from '../core/types'
 import { decycle } from './decycle'
@@ -93,7 +94,6 @@ export type InPlaceLookup = (ref: string) => Promise<{ text: string } | { proble
 
 /** a `$ref` to a file this viewer reads in place: a `.proto` (a schema in Protobuf) or a `.md` (a description) */
 const FILE_REF = /^(?!#)([^#]+\.(proto|md|markdown))(#.*)?$/i
-const normal = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
 
 /**
  * References to `.proto` and `.md` files, read as a bundler would: a `.md` becomes the description text; a `.proto`
@@ -132,7 +132,7 @@ async function externalFiles(
       failed.set(path, r.problem)
       return undefined
     }
-    const given = own(files, path) ?? own(files, normal(path))
+    const given = own(files, path) ?? own(files, normPath(path))
     if (given !== undefined) return given
     let url: URL | undefined
     try {

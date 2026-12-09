@@ -13,7 +13,7 @@
 import { DIFF_TYPES } from '../core/diff-types'
 import { isObject, refToPointer, toPointer } from '../core/pointer'
 import type * as RefBundler from 'api-ref-bundler'
-import { hoistPrefixes } from '../core/files'
+import { baseName, hoistPrefixes } from '../core/files'
 import type { ChangeRecord, Counts, DiffSummaryData, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
 import { isUnsupported, messageOf } from '../core/errors'
@@ -120,12 +120,6 @@ const hasForeignRefs = (doc: unknown): boolean => refTargets(doc, true).length >
 let lib!: typeof RefBundler
 /** a path in its canonical form (`./a/./b.yaml` → `a/b.yaml`), as api-ref-bundler names documents */
 const normal = (p: string) => lib.normalizeDocumentId(p)
-const lastSegment = (p: string) =>
-  p
-    .replace(/[?#].*$/, '')
-    .split('/')
-    .pop() ?? p
-
 /** a fragment of shared definitions (`components:` without `openapi:` / `asyncapi:`) */
 const isFragment = (doc: unknown): boolean =>
   isObject(doc) &&
@@ -258,7 +252,7 @@ function readDoc(path: string, ctx: SideCtx): Promise<Parsed | RefFail> {
     if (r instanceof RefFail) return r
     const file: WorkerFile = {
       id: path,
-      title: baseOf(path),
+      title: baseName(path),
       path,
       input: { text: r.text, name: r.name ?? path },
       ...(r.content !== undefined ? { content: r.content } : {}),
@@ -271,8 +265,6 @@ function readDoc(path: string, ctx: SideCtx): Promise<Parsed | RefFail> {
   ctx.reads.set(path, p)
   return p
 }
-
-const baseOf = (p: string) => p.split('/').pop() ?? p
 
 /** a file's format and whether it is shown as an API or as a library of definitions */
 interface FormatOf {
@@ -421,7 +413,7 @@ async function bundleWith(p: Parsed, from: string, problems: Problem[], env: Bun
         naming: ({ document, tokens }) => {
           const t = docs.get(document) ?? find(document)
           const id = t ? idOf(t.file) : document
-          const prefix = prefixes.get(id) ?? lastSegment(id).replace(/\.[^.]*$/, '')
+          const prefix = prefixes.get(id) ?? baseName(id).replace(/\.[^.]*$/, '')
           // a whole file used as a definition (a schema file): the file's stem names it
           return tokens.length ? `${prefix}.${tokens.at(-1)}` : prefix
         },

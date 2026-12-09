@@ -194,7 +194,8 @@ interface FilePair {
   after?: string
 }
 
-const normPath = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
+/** a relative path without `./` segments (`./a/./b.yaml` → `a/b.yaml`) */
+export const normPath = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
 
 /**
  * Pairs the files of two versions. Explicit pairs (or the function) first; then, over the files still unpaired: the
