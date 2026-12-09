@@ -542,7 +542,8 @@
 .av-ovf td { padding: 6px 8px; border-bottom: 1px solid var(--av-border-soft, var(--av-border)); white-space: nowrap; }
 .av-ovf .av-ovf-n { text-align: right; font-variant-numeric: tabular-nums; }
 .av-ovf-open { cursor: pointer; }
-.av-ovf-open:hover td { background: var(--av-bg-sunken); }
+.av-ovf-open:hover td, .av-ovf-open:focus-visible td { background: var(--av-bg-sunken); }
+.av-ovf-open:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
 .av-ovf-name { font-weight: 600; }
 .av-ovf-open .av-ovf-name { color: var(--av-accent); }
 .av-ovf-was { color: var(--av-text-faint); font-size: 12px; }

@@ -287,6 +287,13 @@ export class OverviewTable {
 
   private onKey(ev: KeyboardEvent): void {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return
+    // a workspace's files table: Enter or Space on a file's row opens its overview
+    const file = (ev.target as HTMLElement).closest?.<HTMLElement>('[data-file]')
+    if (file && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault()
+      if (file.dataset.file !== undefined) this.h.openFile?.(file.dataset.file)
+      return
+    }
     const r = this.rows[this.cur]
     const page = Math.max(1, Math.floor(this.list.sc.view / H.entry) - 1)
     const parentOf = (row: TableRow | undefined) => (row && 'parent' in row ? row.parent : undefined)

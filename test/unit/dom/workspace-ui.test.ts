@@ -180,6 +180,12 @@ describe('viewer', () => {
     // the workspace's overview again
     v.navigate({ entry: undefined })
     expect(v.state().file).toBeUndefined()
+    // from the keyboard: a file's row is a Tab stop, Enter opens it
+    await until(() => !!el.querySelector('.av-ovf-open[data-file="events"]'))
+    const row = el.querySelector<HTMLElement>('.av-ovf-open[data-file="events"]')!
+    expect(row.tabIndex).toBe(0)
+    row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    await until(() => v.state().file === 'events')
   })
 
   it('routing: a file and the entry’s id; a renamed file by its earlier id', () => {

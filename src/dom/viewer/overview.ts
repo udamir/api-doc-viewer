@@ -228,7 +228,8 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
       const version = fileVersion(f, v.mode ?? (diff ? 'diff' : 'after')) ?? ''
       // the entries besides the document level (the document's own entry, a Protobuf file's)
       const entries = outline ? [...outline.entries.values()].filter((e) => e.kind !== 'document' && e.kind !== 'file').length : undefined
-      const attr = f.state === 'ready' ? ` data-file="${esc(f.id)}" class="av-ovf-open"` : ''
+      // a file that opens: a stop of the Tab order too (Enter or Space opens it, as a click does)
+      const attr = f.state === 'ready' ? ` data-file="${esc(f.id)}" class="av-ovf-open" tabindex="0"` : ''
       if (f.state === 'error')
         return `<tr class="av-ovf-failed"><td>${name}</td><td>${fmt}</td><td></td><td></td><td colspan="${diff ? 7 : 1}" class="av-ovf-err">${esc(f.error?.message ?? 'could not be read')}</td></tr>`
       const counts = f.diff?.summary?.totalsDeduped
