@@ -12,6 +12,11 @@ export const problemsOf = (doc: unknown): Problem[] => (typeof doc === 'object' 
 /** the problems of a document made from others (a workspace file bundled, a fragment read with a format) */
 export const setProblems = (doc: object, list: Problem[]): void => void problems.set(doc, list)
 
+/** the message of anything thrown (an error's message, else the value as text) */
+export const messageOf = (e: unknown): string => String((e as { message?: unknown } | null | undefined)?.message ?? e)
+/** whether a converter refused the document (a format or version it does not read) */
+export const isUnsupported = (e: unknown): boolean => (e as { name?: unknown } | null | undefined)?.name === 'UnsupportedSpecError'
+
 /** an import of a file the core bundle does not carry (well-known types, googleapis, protovalidate) */
 const NEEDS_FULL = /^\s*import\s+(public\s+|weak\s+)?"(google|buf|validate)\//m
 

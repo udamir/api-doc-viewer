@@ -14,9 +14,9 @@ import { DIFF_TYPES } from '../core/diff-types'
 import { isObject, refToPointer, toPointer } from '../core/pointer'
 import type * as RefBundler from 'api-ref-bundler'
 import { hoistPrefixes } from '../core/files'
-import type { ChangeRecord, Counts, DiffSummaryData, FormatAdapter, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
+import type { ChangeRecord, Counts, DiffSummaryData, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
-import { type InPlaceLookup, problemsOf, setProblems, toDocument } from './convert'
+import { type InPlaceLookup, isUnsupported, messageOf, problemsOf, setProblems, toDocument } from './convert'
 import { compareSession, docSession, sameSession, type HandlerSession } from './docs'
 import type {
   NeedResponse,
@@ -87,8 +87,12 @@ const DOC_FILE = /\.(ya?ml|json|graphqls?|gql|proto)$/i
 const FOREIGN = /^(?!#)([^#]+)(#.*)?$/
 const IN_PLACE = /\.(proto|md|markdown)$/i
 
-/** whether a document has `$ref`s to other files the bundler resolves */
-function hasForeignRefs(doc: unknown): boolean {
+/**
+ * The file parts of a document's `$ref`s to other JSON or YAML files (`.proto` and `.md` references are read by the
+ * converter); `first`: only the first one found
+ */
+function refTargets(doc: unknown, first = false): string[] {
+  const out = new Set<string>()
   const seen = new Set<object>()
   const stack: unknown[] = [doc]
   while (stack.length) {
@@ -97,15 +101,19 @@ function hasForeignRefs(doc: unknown): boolean {
     seen.add(v)
     if (!Array.isArray(v)) {
       const r = (v as { $ref?: unknown }).$ref
-      if (typeof r === 'string') {
-        const m = FOREIGN.exec(r)
-        if (m && !IN_PLACE.test(m[1]!)) return true
+      const target = typeof r === 'string' ? FOREIGN.exec(r)?.[1] : undefined
+      if (target !== undefined && !IN_PLACE.test(target)) {
+        out.add(target)
+        if (first) break
       }
     }
     for (const x of Array.isArray(v) ? v : Object.values(v)) if (typeof x === 'object' && x !== null) stack.push(x)
   }
-  return false
+  return [...out]
 }
+
+/** whether a document has `$ref`s to other files the bundler resolves */
+const hasForeignRefs = (doc: unknown): boolean => refTargets(doc, true).length > 0
 
 /** api-ref-bundler, imported with the first workspace (one document never needs it) */
 let lib!: typeof RefBundler
@@ -180,9 +188,10 @@ async function parse(file: WorkerFile, ctx?: SideCtx): Promise<Parsed> {
     const base = 'url' in input ? input.url : undefined
     const doc = await toDocument(input, base, lookup)
     out = { file, doc, ms: performance.now() - t0 }
-  } catch (e: any) {
-    const kind = /HTTP \d+|fetch/i.test(String(e?.message)) ? 'fetch' : e?.name === 'UnsupportedSpecError' ? 'unsupported' : 'parse'
-    out = { file, error: { kind, message: String(e?.message ?? e) }, ms: performance.now() - t0 }
+  } catch (e) {
+    const message = messageOf(e)
+    const kind = /HTTP \d+|fetch/i.test(message) ? 'fetch' : isUnsupported(e) ? 'unsupported' : 'parse'
+    out = { file, error: { kind, message }, ms: performance.now() - t0 }
   }
   if (volatile) out.volatile = true
   else if (keep !== undefined) store.setParsed(keep, kind, out.error ? { error: out.error } : { doc: out.doc })
@@ -264,6 +273,25 @@ function readDoc(path: string, ctx: SideCtx): Promise<Parsed | RefFail> {
 
 const baseOf = (p: string) => p.split('/').pop() ?? p
 
+/** a file's format and whether it is shown as an API or as a library of definitions */
+interface FormatOf {
+  format: FormatId
+  role: 'api' | 'library'
+  version?: string
+}
+
+/** what bundling one side's files shares */
+interface BundleEnv {
+  /** a file of the side by its exact path, as the bundler asks for them */
+  find: (path: string) => Parsed | undefined
+  /** the id a file's hoisted definitions are named after */
+  idOf: (f: WorkerFile) => string
+  prefixes: ReadonlyMap<string, string>
+  ctx: SideCtx
+  /** files that could not be read: a reference to one is a problem of its own kind, not a missing file */
+  unreadable: ReadonlySet<string>
+}
+
 /**
  * One side's files made ready: library fragments read with their referrer's format, each file with references to
  * the others bundled (`naming` gives each hoisted definition the name `<file id>.<name>`; `idOf` the id used for a
@@ -275,7 +303,6 @@ async function prepare(
   prefixes: ReadonlyMap<string, string>,
   ctx: SideCtx,
 ): Promise<Map<string, Prepared | Parsed>> {
-  const side = ctx.side
   const out = new Map<string, Prepared | Parsed>()
   const ok = parsed.filter((p) => p.doc !== undefined)
   // documents by their exact path, as the bundler asks for them (no base-name guess: `../other/schemas.yaml` never
@@ -283,154 +310,176 @@ async function prepare(
   const byPath = new Map<string, Parsed>()
   for (const p of ok) byPath.set(normal(p.file.path), p)
   const find = (path: string): Parsed | undefined => byPath.get(normal(path))
-  // formats: detected; a fragment referenced by another file takes the referrer's format (its own `format` wins)
-  const formats = new Map<Parsed, { format: FormatId; role: 'api' | 'library'; version?: string }>()
   const foreign = new Map<Parsed, boolean>()
+  for (const p of ok) foreign.set(p, hasForeignRefs(p.doc))
+  const formats = formatsOf(ok, foreign, find, out)
+  const unreadable = new Set(parsed.filter((p) => p.doc === undefined).map((p) => normal(p.file.path)))
+  const env: BundleEnv = { find, idOf, prefixes, ctx, unreadable }
   for (const p of ok) {
-    foreign.set(p, hasForeignRefs(p.doc))
+    const f = formats.get(p)
+    if (f && !out.has(p.file.id)) out.set(p.file.id, await bundleFile(p, f, foreign.get(p) === true, env))
+  }
+  for (const p of parsed) if (!out.has(p.file.id)) out.set(p.file.id, p)
+  return out
+}
+
+/**
+ * The files' formats: detected; a fragment referenced by another file takes the referrer's format (its own `format`
+ * wins), else it is read as JSON Schema. A file whose format is not read gets its error in `out`.
+ */
+function formatsOf(
+  ok: readonly Parsed[],
+  foreign: ReadonlyMap<Parsed, boolean>,
+  find: (path: string) => Parsed | undefined,
+  out: Map<string, Prepared | Parsed>,
+): Map<Parsed, FormatOf> {
+  const formats = new Map<Parsed, FormatOf>()
+  for (const p of ok) {
     if (isFragment(p.doc)) continue
     try {
       const f = p.file.format ?? detectFormat(p.doc)
-      const d = p.doc as Record<string, unknown>
-      formats.set(p, { format: f, role: 'api', version: typeof d[f] === 'string' ? (d[f] as string) : undefined })
-    } catch (e: any) {
-      out.set(p.file.id, { ...p, doc: undefined, error: { kind: 'unsupported', message: String(e?.message ?? e) } })
+      const version = (p.doc as Record<string, unknown>)[f]
+      formats.set(p, { format: f, role: 'api', version: typeof version === 'string' ? version : undefined })
+    } catch (e) {
+      out.set(p.file.id, { ...p, doc: undefined, error: { kind: 'unsupported', message: messageOf(e) } })
     }
   }
   const referrers = new Map<Parsed, Parsed[]>()
-  if (ok.some((p) => foreign.get(p))) {
-    for (const p of ok) {
-      if (!foreign.get(p)) continue
-      for (const target of refTargets(p.doc)) {
-        const t = find(lib.resolveDocumentId(target, normal(p.file.path)))
-        if (t && t !== p) referrers.set(t, [...(referrers.get(t) ?? []), p])
-      }
+  for (const p of ok) {
+    if (!foreign.get(p)) continue
+    for (const target of refTargets(p.doc)) {
+      const t = find(lib.resolveDocumentId(target, normal(p.file.path)))
+      if (t && t !== p) referrers.set(t, [...(referrers.get(t) ?? []), p])
     }
   }
   for (const p of ok) {
     if (formats.has(p) || out.has(p.file.id)) continue
     const by = (referrers.get(p) ?? []).map((r) => formats.get(r)).find((x) => x && (x.format === 'openapi' || x.format === 'asyncapi'))
     const format = p.file.format ?? by?.format
-    if (format) formats.set(p, { format, role: 'library', version: by?.version })
-    else formats.set(p, { format: 'jsonschema', role: 'api' })
+    formats.set(p, format ? { format, role: 'library', version: by?.version } : { format: 'jsonschema', role: 'api' })
   }
-  // files that could not be read: a reference to one is a problem of its own kind, not a missing file
-  const unreadable = new Set(parsed.filter((p) => p.doc === undefined).map((p) => normal(p.file.path)))
-  const reader = ctx.read !== undefined
-  for (const p of ok) {
-    if (out.has(p.file.id)) continue
-    const f = formats.get(p)!
-    const t0 = performance.now()
-    const from = normal(p.file.path)
-    const own = p.file.content !== undefined && !p.volatile ? `${from}=${p.file.content}` : undefined
-    // a bundle kept from an earlier load: the same file, format and contents of every file it uses, the same names
-    const key = own && foreign.get(p) ? `${own}\0${f.format}\0${f.role}\0${f.version ?? ''}\0${idOf(p.file)}` : undefined
-    const kept = key ? store.bundle<KeptBundle>(key) : undefined
-    if (kept && keptValid(kept, find, idOf, prefixes)) {
-      out.set(p.file.id, finish(p, f, kept.doc, kept.problems, kept.homes, kept.refs, kept.sig, kept.depth, side, t0))
-      continue
-    }
-    const homes = new Map<string, string>()
-    const refs = new Set<string>()
-    let doc = p.doc
-    const problems: Problem[] = [...problemsOf(p.doc)]
-    let sig = own
-    let depth = 0
-    let failed = false
-    if (lib && foreign.get(p)) {
-      const docs = new Map<string, Parsed>()
-      const b = await lib.createBundler(
-        from,
-        (path: string) => {
-          const t = path === from ? p : find(path)
-          if (t) {
-            if (t.doc === undefined) throw new RefFail(refKind(path, unreadable, ctx))
-            docs.set(path, t)
-            return t.doc as object
-          }
-          if (!reader || unreadable.has(path)) throw new RefFail(refKind(path, unreadable, ctx))
-          return readDoc(path, ctx).then((r) => {
-            if (r instanceof RefFail) throw r
-            docs.set(path, r)
-            return r.doc as object
-          })
-        },
-        {
-          definitions: {
-            naming: ({ document, tokens }) => {
-              const t = docs.get(document) ?? find(document)
-              const id = t ? idOf(t.file) : document
-              const prefix = prefixes.get(id) ?? lastSegment(id).replace(/\.[^.]*$/, '')
-              // a whole file used as a definition (a schema file): the file's stem names it
-              return tokens.length ? `${prefix}.${tokens.at(-1)}` : prefix
-            },
-          },
-          hooks: {
-            onError: (message, c, detail) => {
-              const path = (c as { path?: (string | number)[] })?.path
-              const pointer = path ? toPointer(path) : ''
-              const cause = detail?.cause
-              failed = true
-              if (!(cause instanceof RefFail) || !detail) {
-                problems.push({ pointer, level: 'warning', message })
-                return
-              }
-              // the reference as written and the file it is written in: the graph's site of this target
-              const site = b.graph.sites.find((x) => x.error?.document === detail.document && same(x.error.tokens, detail.tokens))
-              const ref: RefProblem = {
-                kind: cause.kind,
-                ref: site?.ref ?? detail.ref,
-                path: detail.document,
-                from: site?.document ?? from,
-                ...(side ? { side } : {}),
-                ...(cause.reason ? { reason: cause.reason } : {}),
-              }
-              problems.push({ pointer, level: 'error', message: refMessage(ref), ref })
-            },
-          },
-        },
-      )
-      doc = b.bundle()
-      for (const [out, loc] of b.sourceMap) {
-        const ptr = refToPointer(out.startsWith('#') ? out : `#${out}`)
-        const t = docs.get(loc.document) ?? find(loc.document)
-        if (ptr === undefined || !t || t === p) continue
-        refs.add(t.file.id)
-        homes.set(ptr, `${idOf(t.file)}#${toPointer(loc.tokens)}`)
-      }
-      // the closure's contents (every file used has a content id), and how deep its references go
-      const used = [...docs.values()].filter((t) => t !== p)
-      sig =
-        own && used.every((t) => t.file.content !== undefined && !t.volatile)
-          ? [own, ...used.map((t) => `${normal(t.file.path)}=${t.file.content}`).sort()].join('\n')
-          : undefined
-      // a target's wave counts the references followed before it (0: one from this file)
-      for (const t of b.graph.targets.values()) if (t.document !== from) depth = Math.max(depth, t.wave + 1)
-      if (key && sig && !failed)
-        store.setBundle(key, {
-          doc,
-          problems: problems.filter((x) => !x.ref),
-          homes,
-          refs: [...refs],
-          sig,
-          depth,
-          deps: used.map((t) => [normal(t.file.path), t.file.content!, idOf(t.file), prefixes.get(idOf(t.file))]),
-        } satisfies KeptBundle)
-    }
-    out.set(p.file.id, finish(p, f, doc, problems, homes, [...refs], sig, depth, side, t0))
-  }
-  for (const p of parsed) if (!out.has(p.file.id)) out.set(p.file.id, p)
-  return out
+  return formats
 }
 
-/** a bundle kept by its file's content and format: valid while every file it used has the same content and name */
-interface KeptBundle {
+/** a file bundled with the files it references (a bundle kept from an earlier load when every file used is the same) */
+async function bundleFile(p: Parsed, f: FormatOf, foreign: boolean, env: BundleEnv): Promise<Prepared> {
+  const { find, idOf, prefixes, ctx } = env
+  const t0 = performance.now()
+  const from = normal(p.file.path)
+  const own = p.file.content !== undefined && !p.volatile ? `${from}=${p.file.content}` : undefined
+  const problems: Problem[] = [...problemsOf(p.doc)]
+  if (!foreign)
+    return finish(p, f, { doc: p.doc, problems, homes: new Map(), refs: [], ...(own ? { sig: own } : {}), depth: 0 }, ctx.side, t0)
+  // a bundle kept from an earlier load: the same file, format and contents of every file it uses, the same names
+  const key = own ? `${own}\0${f.format}\0${f.role}\0${f.version ?? ''}\0${idOf(p.file)}` : undefined
+  const kept = key ? store.bundle<KeptBundle>(key) : undefined
+  if (kept && keptValid(kept, find, idOf, prefixes)) return finish(p, f, kept, ctx.side, t0)
+  const b = await bundleWith(p, from, problems, env)
+  // the closure's contents (every file used has a content id)
+  const sig =
+    own && b.used.every((t) => t.file.content !== undefined && !t.volatile)
+      ? [own, ...b.used.map((t) => `${normal(t.file.path)}=${t.file.content}`).sort()].join('\n')
+      : undefined
+  const bundled: Bundled = { doc: b.doc, problems, homes: b.homes, refs: b.refs, ...(sig ? { sig } : {}), depth: b.depth }
+  if (key && sig && !b.failed)
+    store.setBundle(key, {
+      ...bundled,
+      problems: problems.filter((x) => !x.ref),
+      sig,
+      deps: b.used.map((t) => [normal(t.file.path), t.file.content ?? '', idOf(t.file), prefixes.get(idOf(t.file))]),
+    } satisfies KeptBundle)
+  return finish(p, f, bundled, ctx.side, t0)
+}
+
+/** a file bundled by api-ref-bundler: the bundle, its hoisted definitions' homes, the files used, how deep they go */
+async function bundleWith(p: Parsed, from: string, problems: Problem[], env: BundleEnv) {
+  const { find, idOf, prefixes, ctx, unreadable } = env
+  const side = ctx.side
+  const reader = ctx.read !== undefined
+  const docs = new Map<string, Parsed>()
+  let failed = false
+  const b = await lib.createBundler(
+    from,
+    (path: string) => {
+      const t = path === from ? p : find(path)
+      if (t) {
+        if (t.doc === undefined) throw new RefFail(refKind(path, unreadable, ctx))
+        docs.set(path, t)
+        return t.doc as object
+      }
+      if (!reader || unreadable.has(path)) throw new RefFail(refKind(path, unreadable, ctx))
+      return readDoc(path, ctx).then((r) => {
+        if (r instanceof RefFail) throw r
+        docs.set(path, r)
+        return r.doc as object
+      })
+    },
+    {
+      definitions: {
+        naming: ({ document, tokens }) => {
+          const t = docs.get(document) ?? find(document)
+          const id = t ? idOf(t.file) : document
+          const prefix = prefixes.get(id) ?? lastSegment(id).replace(/\.[^.]*$/, '')
+          // a whole file used as a definition (a schema file): the file's stem names it
+          return tokens.length ? `${prefix}.${tokens.at(-1)}` : prefix
+        },
+      },
+      hooks: {
+        onError: (message, c, detail) => {
+          const path = (c as { path?: (string | number)[] })?.path
+          const pointer = path ? toPointer(path) : ''
+          const cause = detail?.cause
+          failed = true
+          if (!(cause instanceof RefFail) || !detail) {
+            problems.push({ pointer, level: 'warning', message })
+            return
+          }
+          // the reference as written and the file it is written in: the graph's site of this target
+          const site = b.graph.sites.find((x) => x.error?.document === detail.document && same(x.error.tokens, detail.tokens))
+          const ref: RefProblem = {
+            kind: cause.kind,
+            ref: site?.ref ?? detail.ref,
+            path: detail.document,
+            from: site?.document ?? from,
+            ...(side ? { side } : {}),
+            ...(cause.reason ? { reason: cause.reason } : {}),
+          }
+          problems.push({ pointer, level: 'error', message: refMessage(ref), ref })
+        },
+      },
+    },
+  )
+  const doc = b.bundle()
+  const homes = new Map<string, string>()
+  const refs = new Set<string>()
+  for (const [out, loc] of b.sourceMap) {
+    const ptr = refToPointer(out.startsWith('#') ? out : `#${out}`)
+    const t = docs.get(loc.document) ?? find(loc.document)
+    if (ptr === undefined || !t || t === p) continue
+    refs.add(t.file.id)
+    homes.set(ptr, `${idOf(t.file)}#${toPointer(loc.tokens)}`)
+  }
+  // a target's wave counts the references followed before it (0: one from this file)
+  let depth = 0
+  for (const t of b.graph.targets.values()) if (t.document !== from) depth = Math.max(depth, t.wave + 1)
+  return { doc, homes, refs: [...refs], used: [...docs.values()].filter((t) => t !== p), depth, failed }
+}
+
+/** a file bundled: its document, its problems, its hoisted definitions' homes and the files it uses */
+interface Bundled {
   doc: unknown
   problems: Problem[]
   homes: Map<string, string>
   refs: string[]
-  sig: string
+  /** the contents of its closure, when every file has a content id */
+  sig?: string
+  /** the longest chain of files its references go through */
   depth: number
+}
+
+/** a bundle kept by its file's content and format: valid while every file it used has the same content and name */
+interface KeptBundle extends Bundled {
+  sig: string
   /** each file used: its path, content, id and the prefix of the names hoisted from it */
   deps: [path: string, content: string, id: string, prefix: string | undefined][]
 }
@@ -448,21 +497,10 @@ function keptValid(
 }
 
 /** a file made ready: a library fragment read with its format, the problems on the document (a copy when they differ) */
-function finish(
-  p: Parsed,
-  f: { format: FormatId; role: 'api' | 'library'; version?: string },
-  bundled: unknown,
-  problems: Problem[],
-  homes: Map<string, string>,
-  refs: string[],
-  sig: string | undefined,
-  depth: number,
-  side: 'before' | 'after' | undefined,
-  t0: number,
-): Prepared {
-  let doc = bundled
+function finish(p: Parsed, f: FormatOf, b: Bundled, side: 'before' | 'after' | undefined, t0: number): Prepared {
+  let doc = b.doc
   if (f.role === 'library' && isObject(doc)) doc = asFormat(doc, f.format, f.version, p.file.title)
-  const list = side ? problems.map((x) => (x.ref && x.ref.side !== side ? { ...x, ref: { ...x.ref, side } } : x)) : problems
+  const list = side ? b.problems.map((x) => (x.ref && x.ref.side !== side ? { ...x, ref: { ...x.ref, side } } : x)) : b.problems
   // a document shared with the store (a parse or a bundle kept) gets a copy of its own top level to carry its problems
   if (list.length && isObject(doc) && doc !== p.doc) {
     doc = { ...doc }
@@ -473,31 +511,12 @@ function finish(
     doc,
     format: f.format,
     role: f.role,
-    homes,
-    refs,
+    homes: b.homes,
+    refs: b.refs,
     ms: p.ms + performance.now() - t0,
-    ...(sig ? { sig } : {}),
-    depth,
+    ...(b.sig ? { sig: b.sig } : {}),
+    depth: b.depth,
   }
-}
-
-/** the file parts of a document's `$ref`s to other files */
-function refTargets(doc: unknown): string[] {
-  const out = new Set<string>()
-  const seen = new Set<object>()
-  const stack: unknown[] = [doc]
-  while (stack.length) {
-    const v = stack.pop()
-    if (typeof v !== 'object' || v === null || seen.has(v)) continue
-    seen.add(v)
-    if (!Array.isArray(v)) {
-      const r = (v as { $ref?: unknown }).$ref
-      const m = typeof r === 'string' ? FOREIGN.exec(r) : null
-      if (m && !IN_PLACE.test(m[1]!)) out.add(m[1]!)
-    }
-    for (const x of Array.isArray(v) ? v : Object.values(v)) if (typeof x === 'object' && x !== null) stack.push(x)
-  }
-  return [...out]
 }
 
 /**
@@ -737,121 +756,135 @@ const tooDeep = (p: Prepared, set: WorkerSet | undefined): string | undefined =>
     ? `references nest ${p.depth} files deep: more than the limit of ${set.limits.maxDepth} (limits.maxDepth)`
     : undefined
 
+type Loaded = { sessions: Map<string, HandlerSession>; response: Omit<WorkspaceResponse, 'id' | 'ms'> }
+
 /**
  * Load a workspace: every file parsed (one failing is that file's error), bundled where it references another, and
  * loaded (documentation) or compared pair by pair (a pair with one side only: against an empty document of its own).
  * A set shows its roots only; an embed's entry is read first. Contents the worker no longer holds: `need`.
  */
-export async function loadWorkspace(
-  req: WorkspaceRequest,
-  gen: number,
-  o: LoadOptions = {},
-): Promise<{ sessions: Map<string, HandlerSession>; response: Omit<WorkspaceResponse, 'id' | 'ms'> } | Omit<NeedResponse, 'id'>> {
+export async function loadWorkspace(req: WorkspaceRequest, gen: number, o: LoadOptions = {}): Promise<Loaded | Omit<NeedResponse, 'id'>> {
   const need = missingContents(req)
   if (need.length) return { type: 'need', contents: need }
   lib ??= await import('api-ref-bundler')
-  const sessions = new Map<string, HandlerSession>()
-  const results: WorkspaceFileResult[] = []
-  const fail = (id: string, kind: string, message: string) => results.push({ id, ok: false, kind, message })
-  const adapterOf = (f: FormatId): Promise<FormatAdapter> => loadAdapter(f)
-  const filtered = (o: Outline | undefined, homes: ReadonlyMap<string, string>) => (o ? dropHoisted(o, homes) : o)
+  return req.pairs ? comparePairs(req, req.pairs, gen, o) : loadFiles(req, gen, o)
+}
 
-  if (!req.pairs) {
-    const { docs: listed, ctx } = sideOf(req.files ?? [], req.set, undefined, o.read)
-    const parsed = await Promise.all(listed.map((f) => parse(f, ctx)))
-    // an embed's entry: read first (it is the file shown)
-    const entry = req.set?.entry
-    if (entry !== undefined && !parsed.some((p) => p.file.path === entry)) {
-      const r = await readDoc(entry, ctx)
-      if (r instanceof RefFail) {
-        const why = r.kind === 'missing' ? 'not found' : r.kind === 'limit' ? 'not read: a limit was reached' : (r.reason ?? r.kind)
-        return { sessions, response: { type: 'workspace', files: [{ id: entry, ok: false, kind: r.kind, message: `${entry}: ${why}` }] } }
-      }
-      r.read = false
-      ctx.reads.delete(entry)
-      parsed.push(r)
-    }
-    const files = parsed.map((p) => p.file)
-    const ready = await prepare(parsed, (f) => f.id, hoistPrefixes(files.map((f) => f.id)), ctx)
-    for (const p of parsed) {
-      const r = ready.get(p.file.id)
-      if (r && 'format' in r) docs0.set(r, p.doc)
-    }
-    const extra = (await Promise.all(ctx.reads.values())).filter((r): r is Parsed => !(r instanceof RefFail))
-    const { shown, sources } = req.set ? rootsOf(ready, req.set, ctx, extra) : { shown: undefined, sources: undefined }
-    for (const f of files) {
-      if (shown && !shown.has(f.id)) continue
-      const p = ready.get(f.id)!
-      if (!('format' in p)) {
-        fail(f.id, p.error?.kind ?? 'parse', p.error?.message ?? 'could not be read')
-        continue
-      }
-      const deep = tooDeep(p, req.set)
-      if (deep) {
-        fail(f.id, 'too-large', deep)
-        continue
-      }
-      try {
-        const adapter = await adapterOf(p.format)
-        const s = docSession(p.doc, p.format, adapter, gen)
-        s.problems.after = problemsOf(p.doc)
-        s.file = f.id
-        const listedHere = listedHomes(p.homes, shown)
-        if (listedHere.size) s.hoisted = [...listedHere.keys()]
-        s.outlines = { after: filtered(s.outlines.after, listedHere)! }
-        sessions.set(f.id, s)
-        const o2 = s.outlines.after
-        const role = libraryOf(p, !!shown)
-        results.push({
-          id: f.id,
-          ok: true,
-          format: p.format,
-          role,
-          ...titleOf(o2),
-          ...(o2?.version ? { version: o2.version } : {}),
-          outlines: s.outlines,
-          refs: shown ? p.refs.filter((r) => shown.has(r)) : p.refs,
-          convertMs: p.ms,
-        })
-      } catch (e: any) {
-        fail(f.id, e?.name === 'UnsupportedSpecError' ? 'unsupported' : 'parse', String(e?.message ?? e))
-      }
-    }
-    return { sessions, response: { type: 'workspace', files: results, ...(sources ? { sources } : {}) } }
+/** a file that could not be loaded or compared: its result */
+const failed = (id: string, kind: string, message: string): WorkspaceFileResult => ({ id, ok: false, kind, message })
+
+/** the files read for a set on demand (its sources only) */
+const readFiles = async (c: SideCtx) => (await Promise.all(c.reads.values())).filter((r): r is Parsed => !(r instanceof RefFail))
+
+/** the prepared files' parsed documents, before a library's format was put around them */
+function keepRaw(parsed: readonly Parsed[], ready: ReadonlyMap<string, Prepared | Parsed>): void {
+  for (const p of parsed) {
+    const r = ready.get(p.file.id)
+    if (r && 'format' in r) docs0.set(r, p.doc)
   }
+}
 
-  // a comparison: each side's files read and bundled, hoisting under the pair's id
+/** documentation: each file (a set's roots) loaded in a session of its own */
+async function loadFiles(req: WorkspaceRequest, gen: number, o: LoadOptions): Promise<Loaded> {
+  const sessions = new Map<string, HandlerSession>()
+  const { docs: listed, ctx } = sideOf(req.files ?? [], req.set, undefined, o.read)
+  const parsed = await Promise.all(listed.map((f) => parse(f, ctx)))
+  // an embed's entry: read first (it is the file shown)
+  const entry = req.set?.entry
+  if (entry !== undefined && !parsed.some((p) => p.file.path === entry)) {
+    const r = await readDoc(entry, ctx)
+    if (r instanceof RefFail) {
+      const why = r.kind === 'missing' ? 'not found' : r.kind === 'limit' ? 'not read: a limit was reached' : (r.reason ?? r.kind)
+      return { sessions, response: { type: 'workspace', files: [failed(entry, r.kind, `${entry}: ${why}`)] } }
+    }
+    r.read = false
+    ctx.reads.delete(entry)
+    parsed.push(r)
+  }
+  const files = parsed.map((p) => p.file)
+  const ready = await prepare(parsed, (f) => f.id, hoistPrefixes(files.map((f) => f.id)), ctx)
+  keepRaw(parsed, ready)
+  const roots = req.set ? rootsOf(ready, req.set, ctx, await readFiles(ctx)) : undefined
+  const shown = roots?.shown
+  const results: WorkspaceFileResult[] = []
+  for (const f of files) {
+    const p = ready.get(f.id)
+    if (!p || (shown && !shown.has(f.id))) continue
+    results.push(await loadFile(f, p, shown, req.set, gen, sessions))
+  }
+  return { sessions, response: { type: 'workspace', files: results, ...(roots ? { sources: roots.sources } : {}) } }
+}
+
+/** one file loaded for documentation: its session kept in `sessions`, its result */
+async function loadFile(
+  f: WorkerFile,
+  p: Prepared | Parsed,
+  shown: ReadonlySet<string> | undefined,
+  set: WorkerSet | undefined,
+  gen: number,
+  sessions: Map<string, HandlerSession>,
+): Promise<WorkspaceFileResult> {
+  if (!('format' in p)) return failed(f.id, p.error?.kind ?? 'parse', p.error?.message ?? 'could not be read')
+  const deep = tooDeep(p, set)
+  if (deep) return failed(f.id, 'too-large', deep)
+  try {
+    const adapter = await loadAdapter(p.format)
+    const s = docSession(p.doc, p.format, adapter, gen)
+    s.problems.after = problemsOf(p.doc)
+    s.file = f.id
+    const listedHere = listedHomes(p.homes, shown)
+    if (listedHere.size) s.hoisted = [...listedHere.keys()]
+    const after = s.outlines.after ? dropHoisted(s.outlines.after, listedHere) : undefined
+    s.outlines = after ? { after } : {}
+    sessions.set(f.id, s)
+    return {
+      id: f.id,
+      ok: true,
+      format: p.format,
+      role: libraryOf(p, !!shown),
+      ...titleOf(after),
+      ...(after?.version ? { version: after.version } : {}),
+      outlines: s.outlines,
+      refs: shown ? p.refs.filter((r) => shown.has(r)) : p.refs,
+      convertMs: p.ms,
+    }
+  } catch (e) {
+    return failed(f.id, isUnsupported(e) ? 'unsupported' : 'parse', messageOf(e))
+  }
+}
+
+/** a comparison: each side's files read and bundled, hoisting under the pair's id, then compared pair by pair */
+async function comparePairs(
+  req: WorkspaceRequest,
+  pairs: NonNullable<WorkspaceRequest['pairs']>,
+  gen: number,
+  o: LoadOptions,
+): Promise<Loaded> {
   const pairOf = new Map<string, string>()
-  for (const p of req.pairs) {
+  for (const p of pairs) {
     if (p.before !== undefined) pairOf.set(`b:${p.before}`, p.id)
     if (p.after !== undefined) pairOf.set(`a:${p.after}`, p.id)
   }
   const sb = sideOf(req.before ?? [], req.sets?.before, 'before', o.read)
   const sa = sideOf(req.after ?? [], req.sets?.after, 'after', o.read)
   const [pb, pa] = await Promise.all([Promise.all(sb.docs.map((f) => parse(f, sb.ctx))), Promise.all(sa.docs.map((f) => parse(f, sa.ctx)))])
-  const prefixes = hoistPrefixes(req.pairs.map((p) => p.id))
+  const prefixes = hoistPrefixes(pairs.map((p) => p.id))
   const [rb, ra] = await Promise.all([
     prepare(pb, (f) => pairOf.get(`b:${f.id}`) ?? f.id, prefixes, sb.ctx),
     prepare(pa, (f) => pairOf.get(`a:${f.id}`) ?? f.id, prefixes, sa.ctx),
   ])
-  for (const [list, ready] of [
-    [pb, rb],
-    [pa, ra],
-  ] as const)
-    for (const p of list) {
-      const r = ready.get(p.file.id)
-      if (r && 'format' in r) docs0.set(r, p.doc)
-    }
+  keepRaw(pb, rb)
+  keepRaw(pa, ra)
   // sets: the pairs shown (either side a root), the others' files as sources
   const sets = req.sets
+  const limits = (sets?.before ?? sets?.after)?.limits
   let shownPairs: Set<string> | undefined
   const sources: WorkspaceSource[] = []
-  if (sets?.before || sets?.after) {
-    const extra = async (c: SideCtx) => (await Promise.all(c.reads.values())).filter((r): r is Parsed => !(r instanceof RefFail))
-    const xb = rootsOf(rb, sets.before ?? { limits: sets.after!.limits }, sb.ctx, await extra(sb.ctx))
-    const xa = rootsOf(ra, sets.after ?? { limits: sets.before!.limits }, sa.ctx, await extra(sa.ctx))
+  if (sets && limits) {
+    const xb = rootsOf(rb, sets.before ?? { limits }, sb.ctx, await readFiles(sb.ctx))
+    const xa = rootsOf(ra, sets.after ?? { limits }, sa.ctx, await readFiles(sa.ctx))
     shownPairs = new Set(
-      req.pairs
+      pairs
         .filter((p) => (p.before !== undefined && xb.shown.has(p.before)) || (p.after !== undefined && xa.shown.has(p.after)))
         .map((p) => p.id),
     )
@@ -859,86 +892,103 @@ export async function loadWorkspace(
   }
   const keys = new Map<string, number>()
   const totals = emptyCounts()
-  for (const pair of req.pairs) {
+  const sessions = new Map<string, HandlerSession>()
+  const results: WorkspaceFileResult[] = []
+  for (const pair of pairs) {
     if (shownPairs && !shownPairs.has(pair.id)) continue
     const b = pair.before !== undefined ? rb.get(pair.before) : undefined
     const a = pair.after !== undefined ? ra.get(pair.after) : undefined
-    const bad = [b, a].find((x) => x && !('format' in x)) as Parsed | undefined
-    if (bad) {
-      fail(pair.id, bad.error?.kind ?? 'parse', `${bad.file.title}: ${bad.error?.message ?? 'could not be read'}`)
-      continue
-    }
-    const pb2 = b as Prepared | undefined
-    const pa2 = a as Prepared | undefined
-    if (pb2 && pa2 && pb2.format !== pa2.format) {
-      fail(pair.id, 'unsupported', `Cannot compare ${pb2.format} with ${pa2.format}: pair them differently`)
-      continue
-    }
-    const deep = (pb2 && tooDeep(pb2, sets?.before)) || (pa2 && tooDeep(pa2, sets?.after))
-    if (deep) {
-      fail(pair.id, 'too-large', deep)
-      continue
-    }
-    const format = (pa2 ?? pb2)!.format
-    try {
-      const adapter = await adapterOf(format)
-      const beforeDoc = pb2 ? pb2.doc : skeleton(pa2!.doc)
-      const afterDoc = pa2 ? pa2.doc : skeleton(pb2!.doc)
-      const homes = new Map([...(pb2?.homes ?? []), ...(pa2?.homes ?? [])])
-      const listed = listedHomes(homes, shownPairs)
-      // the same contents on both sides (every file of both closures): unchanged, without running the diff
-      const same = pb2?.sig !== undefined && pb2.sig === pa2?.sig
-      const { session, index, summary } = same
-        ? sameSession(afterDoc, format, adapter, gen)
-        : await compareSession(beforeDoc, afterDoc, format, adapter, gen)
-      session.file = pair.id
-      if (listed.size) session.hoisted = [...listed.keys()]
-      session.problems = {
-        before: problemsOf(beforeDoc),
-        after: problemsOf(afterDoc),
-        merged: problemsOf(afterDoc),
-      }
-      session.outlines = {
-        merged: filtered(session.outlines.merged, listed),
-        before: filtered(session.outlines.before, listed),
-        after: filtered(session.outlines.after, listed),
-      }
-      const fs = fileSummary(summary, index.changes, homes, listed, pair.id, keys)
-      // each change's address: in the file that declares it (a hoisted definition's home), else in this file
-      for (const c of index.changes) c.address = homeOf(c.origin ?? c.path, homes) ?? `${pair.id}#${c.path}`
-      if (listed.size) {
-        const shownEntries = session.outlines.merged?.entries
-        fs.entries = fs.entries.filter(([id]) => !shownEntries || shownEntries.has(id) || id.startsWith('node:'))
-      }
-      for (let i = 0; i < 6; i++) totals[i]! += fs.totals[i]!
-      sessions.set(pair.id, session)
-      const renamed =
-        pb2 && pa2 && (pb2.file.id !== pa2.file.id || normal(pb2.file.path) !== normal(pa2.file.path) || pb2.file.title !== pa2.file.title)
-      const status = !pb2 ? 'added' : !pa2 ? 'removed' : renamed ? 'renamed' : changedPair(fs) ? 'changed' : 'unchanged'
-      const vb = session.outlines.before?.version
-      const va = session.outlines.after?.version
-      const refs = [...new Set([...(pb2?.refs ?? []), ...(pa2?.refs ?? [])].map((r) => pairOf.get(`a:${r}`) ?? pairOf.get(`b:${r}`) ?? r))]
-      results.push({
-        id: pair.id,
-        ok: true,
-        format,
-        role: libraryOf(pa2 ?? pb2!, !!shownPairs),
-        ...titleOf(session.outlines.after ?? session.outlines.before),
-        ...(vb || va ? { version: vb === va ? va! : { ...(pb2 && vb ? { before: vb } : {}), ...(pa2 && va ? { after: va } : {}) } } : {}),
-        outlines: session.outlines,
-        summary: fs,
-        status,
-        refs: shownPairs ? refs.filter((r) => shownPairs.has(r)) : refs,
-        convertMs: (pb2?.ms ?? 0) + (pa2?.ms ?? 0),
-      })
-    } catch (e: any) {
-      fail(pair.id, 'compare', String(e?.message ?? e))
-    }
+    const r = await comparePair(pair.id, b, a, { sets, shownPairs, pairOf, keys, gen })
+    results.push(r.result)
+    if (r.session) sessions.set(pair.id, r.session)
+    if (r.totals) for (let i = 0; i < 6; i++) totals[i]! += r.totals[i]!
   }
   const totalsDeduped = emptyCounts()
   for (const t of keys.values()) totalsDeduped[t]!++
   return {
     sessions,
     response: { type: 'workspace', files: results, totals, totalsDeduped, ...(sources.length || shownPairs ? { sources } : {}) },
+  }
+}
+
+/** what comparing the pairs of a load shares */
+interface PairEnv {
+  sets: WorkspaceRequest['sets']
+  /** the pairs shown (a set's roots), when the sides are sets */
+  shownPairs: ReadonlySet<string> | undefined
+  /** a side's file id (`b:` / `a:` before it) → its pair's id */
+  pairOf: ReadonlyMap<string, string>
+  /** the workspace's deduplication keys of changes (`fileSummary`) */
+  keys: Map<string, number>
+  gen: number
+}
+
+/** one pair compared: its result, and its session when it could be compared */
+async function comparePair(
+  id: string,
+  b: Prepared | Parsed | undefined,
+  a: Prepared | Parsed | undefined,
+  env: PairEnv,
+): Promise<{ result: WorkspaceFileResult; session?: HandlerSession; totals?: Counts }> {
+  const bad = [b, a].find((x): x is Parsed => x !== undefined && !('format' in x))
+  if (bad) return { result: failed(id, bad.error?.kind ?? 'parse', `${bad.file.title}: ${bad.error?.message ?? 'could not be read'}`) }
+  const pb = b as Prepared | undefined
+  const pa = a as Prepared | undefined
+  const one = pa ?? pb
+  if (!one) return { result: failed(id, 'parse', 'neither version of the file was given') }
+  if (pb && pa && pb.format !== pa.format)
+    return { result: failed(id, 'unsupported', `Cannot compare ${pb.format} with ${pa.format}: pair them differently`) }
+  const deep = (pb && tooDeep(pb, env.sets?.before)) || (pa && tooDeep(pa, env.sets?.after))
+  if (deep) return { result: failed(id, 'too-large', deep) }
+  const format = one.format
+  try {
+    const adapter = await loadAdapter(format)
+    const beforeDoc = pb ? pb.doc : skeleton(one.doc)
+    const afterDoc = pa ? pa.doc : skeleton(one.doc)
+    const homes = new Map([...(pb?.homes ?? []), ...(pa?.homes ?? [])])
+    const listed = listedHomes(homes, env.shownPairs)
+    // the same contents on both sides (every file of both closures): unchanged, without running the diff
+    const same = pb?.sig !== undefined && pb.sig === pa?.sig
+    const { session, index, summary } = same
+      ? sameSession(afterDoc, format, adapter, env.gen)
+      : await compareSession(beforeDoc, afterDoc, format, adapter, env.gen)
+    session.file = id
+    if (listed.size) session.hoisted = [...listed.keys()]
+    session.problems = { before: problemsOf(beforeDoc), after: problemsOf(afterDoc), merged: problemsOf(afterDoc) }
+    const drop = (x: Outline | undefined) => (x ? dropHoisted(x, listed) : x)
+    session.outlines = { merged: drop(session.outlines.merged), before: drop(session.outlines.before), after: drop(session.outlines.after) }
+    const fs = fileSummary(summary, index.changes, homes, listed, id, env.keys)
+    // each change's address: in the file that declares it (a hoisted definition's home), else in this file
+    for (const c of index.changes) c.address = homeOf(c.origin ?? c.path, homes) ?? `${id}#${c.path}`
+    if (listed.size) {
+      const shownEntries = session.outlines.merged?.entries
+      fs.entries = fs.entries.filter(([e]) => !shownEntries || shownEntries.has(e) || e.startsWith('node:'))
+    }
+    const renamed =
+      pb && pa && (pb.file.id !== pa.file.id || normal(pb.file.path) !== normal(pa.file.path) || pb.file.title !== pa.file.title)
+    const status = !pb ? 'added' : !pa ? 'removed' : renamed ? 'renamed' : changedPair(fs) ? 'changed' : 'unchanged'
+    const vb = session.outlines.before?.version
+    const va = session.outlines.after?.version
+    const version = vb === va ? va : { ...(pb && vb ? { before: vb } : {}), ...(pa && va ? { after: va } : {}) }
+    const refs = [
+      ...new Set([...(pb?.refs ?? []), ...(pa?.refs ?? [])].map((r) => env.pairOf.get(`a:${r}`) ?? env.pairOf.get(`b:${r}`) ?? r)),
+    ]
+    const shown = env.shownPairs
+    const result: WorkspaceFileResult = {
+      id,
+      ok: true,
+      format,
+      role: libraryOf(one, !!shown),
+      ...titleOf(session.outlines.after ?? session.outlines.before),
+      ...(vb || va ? { version: version! } : {}),
+      outlines: session.outlines,
+      summary: fs,
+      status,
+      refs: shown ? refs.filter((r) => shown.has(r)) : refs,
+      convertMs: (pb?.ms ?? 0) + (pa?.ms ?? 0),
+    }
+    return { result, session, totals: fs.totals }
+  } catch (e) {
+    return { result: failed(id, 'compare', messageOf(e)) }
   }
 }

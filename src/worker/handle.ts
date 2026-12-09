@@ -3,7 +3,7 @@ import { get, isObject } from '../core/pointer'
 import { sliceDocument } from '../core/slice'
 import { EXTENDED_BY, type ChangeRecord, type EntryRef, type Pointer } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
-import { toDocument } from './convert'
+import { isUnsupported, messageOf, toDocument } from './convert'
 import { compareSession, docSession, type HandlerSession } from './docs'
 import type { DocKey, Request, Response } from './protocol'
 import { outlineFacts } from './facts'
@@ -192,24 +192,23 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
       main = next
       files = new Map()
       return { id: req.id, type: 'compared', format: fa, outlines: next.outlines, summary, convertMs, ms: performance.now() - t0 }
-    } catch (e: any) {
-      const kind =
-        e?.name === 'UnsupportedSpecError'
-          ? 'unsupported'
-          : req.type === 'load' || req.type === 'workspace'
-            ? 'parse'
-            : req.type === 'lines' ||
-                req.type === 'entryInfo' ||
-                req.type === 'examples' ||
-                req.type === 'resolve' ||
-                req.type === 'locate' ||
-                req.type === 'changes' ||
-                req.type === 'facts' ||
-                req.type === 'search' ||
-                req.type === 'valueDiff'
-              ? 'lines'
-              : 'compare'
-      return { id: req.id, type: 'error', kind, message: String(e?.message ?? e) }
+    } catch (e) {
+      const kind = isUnsupported(e)
+        ? 'unsupported'
+        : req.type === 'load' || req.type === 'workspace'
+          ? 'parse'
+          : req.type === 'lines' ||
+              req.type === 'entryInfo' ||
+              req.type === 'examples' ||
+              req.type === 'resolve' ||
+              req.type === 'locate' ||
+              req.type === 'changes' ||
+              req.type === 'facts' ||
+              req.type === 'search' ||
+              req.type === 'valueDiff'
+            ? 'lines'
+            : 'compare'
+      return { id: req.id, type: 'error', kind, message: messageOf(e) }
     }
   }
 
