@@ -172,6 +172,13 @@ export default defineConfig({
   test: {
     // one graphql instance: gqlapi is inlined so it uses the same graphql module as the code under test
     server: { deps: { inline: ['gqlapi'] } },
+    // `pnpm test:coverage`: V8 coverage of the package's sources into temp/coverage (not run by `pnpm test`)
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.ts'],
+      reporter: ['text-summary', 'json-summary', 'json'],
+      reportsDirectory: 'temp/coverage',
+    },
     projects: [
       { extends: true, test: { name: 'unit', include: ['test/unit/**/*.test.ts'], exclude: ['test/unit/dom/**'], environment: 'node' } },
       { extends: true, test: { name: 'dom', include: ['test/unit/dom/**/*.test.ts'], environment: 'happy-dom' } },
