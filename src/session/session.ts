@@ -304,6 +304,9 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   async function run(inp: SessionInput, gen: number): Promise<Loaded> {
     const stale = () => gen !== generation || state === 'destroyed'
     const superseded = () => new SessionError(state === 'destroyed' ? 'destroyed' : 'superseded', 'a newer load replaced this one')
+    // any new load stops the reads of the one before (a set's or an embed's reader)
+    reading?.abort()
+    reading = undefined
     if (isSetInput(inp) || isSetCompare(inp) || isEntryInput(inp)) return runSets(inp, gen, stale, superseded)
     if (isFilesInput(inp) || isFilesCompare(inp)) return runFiles(inp, gen, stale, superseded)
     if (isCompare(inp)) {
@@ -396,7 +399,6 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     stale: () => boolean,
     superseded: () => SessionError,
   ): Promise<Loaded> {
-    reading?.abort()
     const abort = new AbortController()
     reading = abort
     const limits: Required<WorkspaceLimits> = { ...DEFAULT_LIMITS, ...inp.limits }
@@ -443,26 +445,34 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       read,
       limits,
     })
-    /** the host's reader, with this load's signal; the texts read count against maxBytes */
-    let readBytes = 0
+    /** a read stopped: a newer load started or the session was destroyed (a reader that ignores the signal is not waited for) */
+    const stopped = new Promise<ReadAnswer>((resolve) =>
+      abort.signal.addEventListener('abort', () => resolve({ error: { kind: 'unavailable', message: 'the load was superseded' } }), {
+        once: true,
+      }),
+    )
+    /** the host's reader, with this load's signal; the texts read count against the side's maxBytes */
     const bytesOf = (set: FileSet | undefined) => set?.files.reduce((n, f) => n + (f.text?.length ?? 0), 0) ?? 0
-    const readerOf = (read: FileReader | undefined, base: number): Reader | undefined =>
-      read &&
-      (async (ask) => {
+    const readerOf = (read: FileReader | undefined, base: number): Reader | undefined => {
+      if (!read) return undefined
+      let readBytes = 0
+      return async (ask) => {
         if (abort.signal.aborted) return { error: { kind: 'unavailable', message: 'the load was superseded' } }
-        const a = await answerOf(read, ask.path, {
+        const answer = answerOf(read, ask.path, {
           side: ask.side,
           ...(ask.from !== undefined ? { from: ask.from } : {}),
           ...(ask.ref !== undefined ? { ref: ask.ref } : {}),
           signal: abort.signal,
         })
+        const a = await Promise.race([answer, stopped])
         if (a && 'text' in a) {
           readBytes += a.text.length
           if (base + readBytes > limits.maxBytes)
             return { error: { kind: 'too-large', message: `more than the limit of ${limits.maxBytes} characters (limits.maxBytes)` } }
         }
         return a
-      })
+      }
+    }
     const meta = new Map<string, { title: string; path?: string; before?: NamedFile; after?: NamedFile }>()
     let all: NamedFile[]
     let send: (resend: ReadonlySet<string>) => Promise<Awaited<ReturnType<typeof client.request<{ type: 'workspace' }>>>>

@@ -322,4 +322,46 @@ describe('reader', () => {
     expect(calls).toContain('specs/common/schemas.yaml')
     expect(info.sources?.some((x) => x.path === 'specs/common/schemas.yaml' && x.read)).toBe(true)
   })
+
+  it('a reader that never answers does not hold up the next load', async () => {
+    const s = open()
+    const first = s.load({ entry: 'specs/main.yaml', read: () => new Promise<string | null>(() => {}) })
+    await new Promise((r) => setTimeout(r, 10))
+    const info = await s.load({ set: { files: [file('specs/a.yaml', api({ '/a': op({ type: 'string' }) }))] } })
+    expect(info.files!.map((f) => f.id)).toEqual(['specs/a.yaml'])
+    await expect(first).rejects.toMatchObject({ kind: 'superseded' })
+  })
+
+  it('any newer load aborts the reads in flight, a plain document too', async () => {
+    const signals: AbortSignal[] = []
+    const s = open()
+    const first = s.load({
+      entry: 'specs/main.yaml',
+      read: (_path, ctx) => {
+        signals.push(ctx.signal)
+        return new Promise<string | null>(() => {})
+      },
+    })
+    await new Promise((r) => setTimeout(r, 10))
+    await s.load({ text: api({ '/a': op({ type: 'string' }) }) })
+    expect(signals.length).toBeGreaterThan(0)
+    expect(signals.every((x) => x.aborted)).toBe(true)
+    await expect(first).rejects.toMatchObject({ kind: 'superseded' })
+  })
+
+  it("in a comparison, each side's reads count against that side's maxBytes", async () => {
+    const big = lib({ Money: { type: 'number', description: 'x'.repeat(300) } })
+    const root = file('specs/main.yaml', api({ '/o': op({ $ref: 'common/schemas.yaml#/components/schemas/Money' }) }))
+    const read: FileReader = async (path) => (path === 'specs/common/schemas.yaml' ? big : null)
+    const limit = root.text!.length + big.length + 10
+    const info = await open().load({
+      before: { files: [root] },
+      after: { files: [root] },
+      read: { before: read, after: read },
+      limits: { maxBytes: limit },
+    })
+    // each side read the fragment once, within its own limit: inline on both sides
+    expect(info.files!.map((f) => f.id)).toEqual(['specs/main.yaml'])
+    expect(info.sources?.filter((x) => x.read).length).toBe(2)
+  })
 })
