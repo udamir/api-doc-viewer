@@ -3,7 +3,7 @@
 // and listens to nothing; the navigate event says what moved the viewer (the reader, the host's navigate(), a load).
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createViewer, type ViewerEvents } from '../../../src/dom/viewer'
-import type { RouteAdapter, ViewerRoute } from '../../../src/dom/viewer/routing'
+import { hashAdapter, type RouteAdapter, type ViewerRoute } from '../../../src/dom/viewer/routing'
 import { createSession } from '../../../src/session/session'
 import { host } from '../../helpers/geometry'
 
@@ -103,5 +103,17 @@ describe('routing', () => {
     expect(written.at(-1)).toEqual([{}, 'replace'])
     v.destroy()
     expect(listener).toBeUndefined()
+  })
+})
+
+describe('hash routing and the history entry', () => {
+  it("a replace keeps the entry's state (a host router's data); a push starts a new entry", () => {
+    history.replaceState({ host: 'router data' }, '', '#')
+    const a = hashAdapter()
+    a.write({ entry: 'GET /a' }, 'replace')
+    expect(location.hash).toContain('entry=')
+    expect(history.state).toEqual({ host: 'router data' })
+    a.write({ entry: 'GET /b' }, 'push')
+    expect(history.state).toBeNull()
   })
 })

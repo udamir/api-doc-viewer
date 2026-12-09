@@ -55,7 +55,8 @@ export const hashAdapter = (): RouteAdapter => ({
     const h = writeRoute(location.hash, route)
     if (h === location.hash) return
     if (how === 'push') history.pushState(null, '', h)
-    else history.replaceState(null, '', h)
+    // a replace keeps the entry's state (a host router's data)
+    else history.replaceState(history.state, '', h)
   },
   listen(cb) {
     const on = () => cb(readRoute(location.hash))
