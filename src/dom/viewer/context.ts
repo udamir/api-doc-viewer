@@ -3,7 +3,7 @@
 // is a function or class of this context.
 import type { ScrollMode, ScrollOption } from '../../lines/minimap'
 import type { FileInfo } from '../../core/files'
-import type { DiffType, FormatId, Outline } from '../../core/types'
+import type { ChangeGroup, DiffType, FormatId, Outline } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import type { ViewMode } from '../../lines/model'
 import type { Mode, Session, SessionInfo } from '../../session/session'
@@ -115,6 +115,11 @@ export interface ViewerEvents {
   link: LinkContext
   /** one of a host's buttons on an entry was pressed (see the `actions` option) */
   action: EntryActionEvent
+  /**
+   * `c` on a change of the changes bar's list: where the change is (its path or address), copied where the page may
+   * write the clipboard (a frame without clipboard access copies it itself)
+   */
+  copyPath: { group: ChangeGroup; path: string }
 }
 
 interface ViewState {

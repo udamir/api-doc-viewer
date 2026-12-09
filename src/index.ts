@@ -79,6 +79,7 @@ export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './
 export type { LinkContext, LinkOptions } from './dom/links'
 export type { EntryAction, EntryActionContext, EntryActionEvent, EntryActions } from './dom/actions'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
+export type { ApiViewerElementEventMap } from './dom/element'
 
 // ---- components: the navigation sidebar, the examples block, the changes bar, the entry view -------------------------------------------
 export {

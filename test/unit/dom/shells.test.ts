@@ -789,6 +789,30 @@ describe('<api-viewer>', () => {
     expect(el.viewer).toBe(v)
   })
 
+  it('av-copy-path: `c` on a change of the changes bar, where it is, as the viewer emits it', async () => {
+    const e = ex('openapi')
+    const s = await page({ before: await e.before!(), after: await e.after() })
+    const el = make({})
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => !!el.viewer?.info()?.counts)
+    const fromViewer: string[] = []
+    el.viewer!.on('copyPath', (c) => fromViewer.push(c.path))
+    const copied: string[] = []
+    el.addEventListener('av-copy-path', (ev) => copied.push(ev.detail.path))
+    el.viewer!.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-entry-head .av-cb-exp'))
+    el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
+    await until(() => !!el.querySelector('.av-entry-head .av-glist .av-group'))
+    el.querySelector('.av-entry-head .av-glist .av-group')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }),
+    )
+    expect(copied.length).toBe(1)
+    expect(copied[0]).toMatch(/^\//)
+    expect(fromViewer).toEqual(copied)
+  })
+
   it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {
     const s = await page(await ex('openapi').after())
     const el = make({ pointer: '#/paths/~1pets/get', height: 'fill', scroll: 'preview', 'scroll-width': '100', 'scroll-zoom': '2' })

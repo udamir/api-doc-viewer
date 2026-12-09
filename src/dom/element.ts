@@ -5,9 +5,9 @@ import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
 import { exampleFormatOf } from '../lines/style'
 import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
-import { createEmbed, type Embed } from './embed'
+import { createEmbed, type Embed, type EmbedEvents } from './embed'
 import type { EntryActions } from './actions'
-import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
+import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer, type ViewerEvents } from './viewer'
 
 const input = (v: string): ApiInput => ({ url: v })
 
@@ -71,6 +71,19 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
 // HTMLElement the class extends a placeholder, and defineApiViewer() is the only thing that needs the real one.
 const ElementBase = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement
 
+/** the element's events: the shell's event as `detail` */
+export interface ApiViewerElementEventMap extends HTMLElementEventMap {
+  'av-ready': CustomEvent<ViewerEvents['ready'] | EmbedEvents['ready']>
+  'av-error': CustomEvent<ViewerEvents['error'] | EmbedEvents['error']>
+  /** the viewer moved (the viewer only) */
+  'av-navigate': CustomEvent<ViewerEvents['navigate']>
+  'av-action': CustomEvent<ViewerEvents['action'] | EmbedEvents['action']>
+  /** cancelable: `preventDefault()` on a description link keeps the browser from following it */
+  'av-link': CustomEvent<ViewerEvents['link'] | EmbedEvents['link']>
+  /** `c` on a change of the changes bar's list: where it is (the viewer only) */
+  'av-copy-path': CustomEvent<ViewerEvents['copyPath']>
+}
+
 export class ApiViewerElement extends ElementBase {
   static observedAttributes = [
     'src',
@@ -103,6 +116,26 @@ export class ApiViewerElement extends ElementBase {
     'stack-max-width',
     'changes-bar',
   ]
+  /** a listener of one of the element's events gets its `detail` typed (`ApiViewerElementEventMap`) */
+  override addEventListener<K extends keyof ApiViewerElementEventMap>(
+    type: K,
+    listener: (this: ApiViewerElement, ev: ApiViewerElementEventMap[K]) => unknown,
+    options?: boolean | AddEventListenerOptions,
+  ): void
+  override addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void
+  override addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
+    super.addEventListener(type, listener, options)
+  }
+  override removeEventListener<K extends keyof ApiViewerElementEventMap>(
+    type: K,
+    listener: (this: ApiViewerElement, ev: ApiViewerElementEventMap[K]) => unknown,
+    options?: boolean | EventListenerOptions,
+  ): void
+  override removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void
+  override removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
+    super.removeEventListener(type, listener, options)
+  }
+
   /** the main shell (no `pointer` attribute) */
   viewer?: Viewer
   /** the embedded shell (a `pointer` attribute) */
@@ -304,6 +337,7 @@ export class ApiViewerElement extends ElementBase {
       this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
       this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
       this.viewer.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.viewer.on('copyPath', (e) => this.dispatchEvent(new CustomEvent('av-copy-path', { detail: e })))
       if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
     }
     this.load()

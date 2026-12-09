@@ -465,7 +465,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
   // switch and previous / next act on the controller
-  const head = new EntryHead(ctl, $('.av-entry-head'), () => changePath)
+  const head = new EntryHead(
+    ctl,
+    $('.av-entry-head'),
+    () => changePath,
+    (e) => emit('copyPath', e),
+  )
   head.setShown(st.changesBar)
   const stackPane = new StackPane(paneHost, stackEl, options.expand)
   let examplesPane: ExamplesPane | undefined
