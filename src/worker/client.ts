@@ -1,3 +1,4 @@
+import { messageOf } from '../core/errors'
 import type { ErrorResponse, LinesChunk, LinesDone, ReadAnswer, ReadAsk, Request, Response, ResponseOf } from './protocol'
 import { spawnWorker, type WorkerFactory } from './factory'
 import type { Handler } from './handle'
@@ -56,7 +57,7 @@ export class WorkerClient {
       try {
         this.ensure()
       } catch (e) {
-        this.fallback(String((e as Error)?.message ?? e))
+        this.fallback(messageOf(e))
       }
     }
     return this.started
@@ -93,7 +94,8 @@ export class WorkerClient {
       const w = (this.options.factory ?? spawnWorker)()
       this.worker = w
       w.onmessage = (e: MessageEvent<Response>) => {
-        if (this.worker !== w) return
+        // only the worker's own answers: a request's id (a number) and a type
+        if (this.worker !== w || typeof e.data?.id !== 'number' || typeof e.data.type !== 'string') return
         if (e.data.type === 'ready') {
           this.settle?.('worker')
           this.settle = undefined
@@ -107,10 +109,7 @@ export class WorkerClient {
             if (this.worker === w) w.postMessage({ id, type: 'readResult', key, answer } satisfies Request)
           }
           if (!p?.read) reply({ error: { kind: 'unavailable', message: 'no reader' } })
-          else
-            p.read(ask).then(reply, (err: unknown) =>
-              reply({ error: { kind: 'unavailable', message: String((err as Error)?.message ?? err) } }),
-            )
+          else p.read(ask).then(reply, (err: unknown) => reply({ error: { kind: 'unavailable', message: messageOf(err) } }))
           return
         }
         // a streamed request: chunks first, the request stays pending until its last answer
@@ -121,8 +120,13 @@ export class WorkerClient {
         this.pending.delete(e.data.id)
         p?.resolve(e.data)
       }
+      // a message that could not be read: its request is not known, so the worker is dropped with every pending call
+      // (as on a crash; the next request starts a new one) rather than kept answering calls already failed
       w.onmessageerror = () => {
-        if (this.worker === w) this.failAll('a worker message could not be read')
+        if (this.worker !== w) return
+        this.worker = undefined
+        w.terminate()
+        this.failAll('a worker message could not be read')
       }
       w.onerror = (e) => {
         if (this.worker !== w) return
@@ -159,7 +163,7 @@ export class WorkerClient {
         this.ensure().postMessage(req)
       } catch (e) {
         this.pending.delete(id)
-        resolve({ id, type: 'error', kind: 'worker', message: String((e as Error)?.message ?? e) })
+        resolve({ id, type: 'error', kind: 'worker', message: messageOf(e) })
       }
     })
   }
@@ -200,21 +204,26 @@ export class WorkerClient {
           this.ensure().postMessage(req)
         } catch (e) {
           this.pending.delete(id)
-          resolve({ id, type: 'error', kind: 'worker', message: String((e as Error)?.message ?? e) })
+          resolve({ id, type: 'error', kind: 'worker', message: messageOf(e) })
         }
       })
     const where = this.route()
     const done =
       typeof where === 'string' ? (where === 'page' ? viaPage() : viaWorker()) : where.then((w) => (w === 'page' ? viaPage() : viaWorker()))
+    let finished = false
+    void done.then(() => (finished = true))
     const cancel = () => {
       if (stop) return
       stop = true
+      // a stream that already ended is not cancelled: the cancel set holds only running requests
+      if (finished) return
       if (onPage) {
         void import('./lines').then(({ cancelled }) => cancelled.add(id))
         return
       }
       const p = this.pending.get(id)
-      if (p) p.chunk = undefined
+      if (!p) return
+      p.chunk = undefined
       try {
         this.worker?.postMessage({ id: ++seq, type: 'cancel', target: id } satisfies Request)
       } catch {
@@ -230,17 +239,21 @@ export class WorkerClient {
    */
   cancellable<B extends Body>(body: B): { done: Promise<ResponseOf[B['type']] | ErrorResponse>; cancel: () => void } {
     let stop = false
+    let finished = false
     let id = 0
     const done = (async () => {
       const r = this.request(body, (i) => (id = i))
       const res = await r
+      finished = true
       return stop ? ({ id, type: 'error', kind: 'lines', message: 'cancelled' } as ErrorResponse) : res
     })()
     const cancel = () => {
       if (stop) return
       stop = true
+      // a request that already answered is not cancelled: the cancel set holds only running requests
+      if (finished) return
       if (this.mode === 'page') void import('./lines').then(({ cancelled }) => cancelled.add(id))
-      else
+      else if (this.pending.has(id))
         try {
           this.worker?.postMessage({ id: ++seq, type: 'cancel', target: id } satisfies Request)
         } catch {

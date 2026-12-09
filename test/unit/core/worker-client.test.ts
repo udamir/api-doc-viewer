@@ -111,3 +111,42 @@ describe('worker client: a failed worker is replaced', () => {
     c.destroy()
   })
 })
+
+describe('worker client: messages and cancels', () => {
+  it('a message that cannot be read drops the worker: pending calls fail, the next request gets a new worker', async () => {
+    const c = new WorkerClient('worker')
+    await c.request({ type: 'load', input: { document: doc } } as any)
+    const w = spawned[0]!
+    const pending = c.request({ type: 'load', input: { document: doc } } as any)
+    w.onmessageerror!()
+    expect(await pending).toMatchObject({ type: 'error', kind: 'worker', message: 'a worker message could not be read' })
+    expect(w.terminated).toBe(true)
+    expect((await c.request({ type: 'load', input: { document: doc } } as any)).type).toBe('loaded')
+    expect(spawned).toHaveLength(2)
+    c.destroy()
+  })
+
+  it('a message without a request id is ignored', async () => {
+    const c = new WorkerClient('worker')
+    await c.request({ type: 'load', input: { document: doc } } as any)
+    const w = spawned[0]!
+    expect(() => w.onmessage!({ data: { type: 'loaded' } as any })).not.toThrow()
+    expect(() => w.onmessage!({ data: null as any })).not.toThrow()
+    expect((await c.request({ type: 'load', input: { document: doc } } as any)).type).toBe('loaded')
+    c.destroy()
+  })
+
+  it('a request that already answered is not cancelled: no cancel is posted', async () => {
+    const c = new WorkerClient('worker')
+    await c.request({ type: 'load', input: { document: doc } } as any)
+    const w = spawned[0]!
+    const q = c.cancellable({ type: 'search', query: { text: 'a' }, docs: ['after'] } as any)
+    await q.done
+    q.cancel()
+    const st = c.stream({ type: 'lines', doc: 'after', entry: 'GET /a', variant: 'docs' } as any, () => {})
+    await st.done
+    st.cancel()
+    expect(w.posted.filter((r) => r.type === 'cancel')).toHaveLength(0)
+    c.destroy()
+  })
+})

@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { messageOf } from '../core/errors'
 import { handle } from './handle'
 import { cancelled, transferOf } from './lines'
 import type { ReadAnswer, ReadAsk, Request, Response } from './protocol'
@@ -37,9 +38,16 @@ self.onmessage = (e: MessageEvent<Request>) => {
   }
   // a search runs beside the queue, in slices: an entry's lines asked meanwhile are not held behind it
   if (req.type === 'search') {
-    void handle(req).then(post, (err: unknown) =>
-      post({ id: req.id, type: 'error', kind: 'worker', message: String((err as Error)?.message ?? err) }),
-    )
+    // an answer that cannot be posted (it does not clone) is answered with the error instead
+    void handle(req)
+      .then(post)
+      .catch((err: unknown) => {
+        try {
+          post({ id: req.id, type: 'error', kind: 'worker', message: messageOf(err) })
+        } catch {
+          /* the error itself cannot be sent */
+        }
+      })
     return
   }
   queue = queue
@@ -54,7 +62,7 @@ self.onmessage = (e: MessageEvent<Request>) => {
     )
     .catch((err: unknown) => {
       try {
-        post({ id: req.id, type: 'error', kind: 'worker', message: String((err as Error)?.message ?? err) })
+        post({ id: req.id, type: 'error', kind: 'worker', message: messageOf(err) })
       } catch {
         /* the error itself cannot be sent */
       }
