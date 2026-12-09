@@ -1,18 +1,22 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (2026-12-09)
 
 ### Highlights
 
+- **Several files in one viewer.** Load a list of documents, formats mixed, or two lists to compare file by file: the sidebar has a row per file, the stack a band per file, the overview a files table, and `$ref`s between files are resolved.
 - **Split specifications.** Pass every file of a folder as a file set (path, text, content id): the viewer shows the spec files, draws the files they reference inline, and resolves `$ref`s by exact path. A second load or a comparison reuses unchanged files, so a 200-file set with 20 changed files loads again in about 120 ms.
+- **Search through every document.** The sidebar's search also looks in names, types, descriptions, values and examples, lists the matches in tabs (All, Title, Schema, Annotation) and opens an entry at the matching line; `session.search()` gives the same matches to your code.
 - **Runs in sandboxed frames and shadow roots.** A Blob worker from `api-doc-viewer/worker-inline`, `worker: 'auto'` falling back to the page, an adoptable stylesheet from `api-doc-viewer/styles`, and popups, focus and keys that work inside a shadow root.
 - **Host routing.** A route adapter gives the start route and gets every move, marked push or replace.
 
 ### New
 
-- File sets: `set` input for viewer, embed, element and session, `roots`, `limits` (200 files, 10,000,000 characters, 32 levels by default; a larger set fails with `too-large`), `pairs: 'path'` for comparisons, and a `read(path)` reader for references outside the set and for an embed that opens one operation of a split spec.
+- Several files: `files` for one version, `before` / `after` lists with `pairs` for a comparison, in the viewer, embed, element (whitespace-separated URLs) and session; `navigate({ file })` and `state().file`; entry keys (`entryKey`, `parseEntryKey`) and `parseAddress`.
+- File sets: `set` input for viewer, embed, element and session, `roots`, `limits` (`DEFAULT_LIMITS`: 200 files, 10,000,000 characters, 32 levels; a larger set fails with `too-large`), `pairs: 'path'` for comparisons, and a `read(path)` reader for references outside the set and for an embed that opens one operation of a split spec.
 - Repository paths as file ids (`specs/orders.yaml`); addresses such as `specs/orders.yaml#/paths/~1orders/post`.
-- A reference that cannot be followed is an error on its line with the reference as written, the path it resolves to, the file that holds it and why (missing, outside the root, remote, unreadable, over a limit).
+- A reference that cannot be followed is an error on its line with the reference as written, the path it resolves to, the file that holds it and why (missing, outside the root, remote, unreadable, over a limit); a reader reports its own failures with `FileReadError`.
+- `session.search(query, { mode, limit, perEntry })` and `tabOfField`; Enter and Shift + Enter step through the matches in the sidebar.
 - `worker` takes a factory or `'auto'`; `setWorkerFactory`, `inlineWorker`, `useInlineWorker`; a `notice` event when the page takes over.
 - `routing` takes a `RouteAdapter`; `initial` opens the first entry without drawing the overview first; the `navigate` event gains `cause` and `how`.
 - `portal` option for popup lists; `styleText`, `styleSheet()`, `adoptStyles(root)`.
@@ -24,6 +28,9 @@
 
 ### Fixes
 
+- An example taller than the view, in a column beside its section, scrolls with the lines until its end is in view, so all of it can be read; columns fold into blocks after their sections (and back) as soon as the lines cross 900 px.
+- The standard scrollbar hides while the content fits, and gives its width back to the content.
+- The overview no longer opens an empty examples sidebar.
 - Search matches are shaded in browsers without the CSS Custom Highlight API.
 - Accessibility: text colours meet WCAG AA contrast in light and dark, the line tree and example blocks use valid roles, landmarks have distinct names, the files table scrolls by keyboard, and control names match their visible text.
 
