@@ -109,3 +109,32 @@ describe('markdown: emphasis next to links', () => {
     )
   })
 })
+
+describe('markdown blocks', () => {
+  it('a table: header, aligned columns from the separator, an escaped pipe inside a cell, missing cells empty', () => {
+    const html = markdownToHtml('| a | b | c |\n|:--|:--:|--:|\n| 1 | x \\| y |\n| **2** | `z` | 3 |')
+    expect(html).toBe(
+      '<div class="lb-md-tw"><table><thead><tr><th>a</th><th style="text-align:center">b</th><th style="text-align:right">c</th></tr></thead>' +
+        '<tbody><tr><td>1</td><td style="text-align:center">x | y</td><td style="text-align:right"></td></tr>' +
+        '<tr><td><strong>2</strong></td><td style="text-align:center"><code>z</code></td><td style="text-align:right">3</td></tr></tbody></table></div>',
+    )
+  })
+
+  it('headings as bold lines, lists after a paragraph, a paragraph after a list, fenced code escaped', () => {
+    expect(markdownToHtml('# Title\nsome *text*\n- one\n2. two\nafter\n\n```js\n<b>&\n```')).toBe(
+      '<p><strong>Title</strong></p><p>some <em>text</em></p><ul><li>one</li><li>two</li></ul><p>after</p><pre><code>&lt;b&gt;&amp;</code></pre>',
+    )
+  })
+
+  it('CRLF line ends and blank lines split paragraphs; a pipe without a separator is text', () => {
+    expect(markdownToHtml('a | b\r\nc\r\n\r\nd')).toBe('<p>a | b c</p><p>d</p>')
+  })
+
+  it('relative links, anchors and mailto are kept; a protocol-relative link to another host too (it is http(s))', () => {
+    expect(safeUrl('docs/auth.md')).toBe('docs/auth.md')
+    expect(safeUrl('#section')).toBe('#section')
+    expect(safeUrl('mailto:a@b.c')).toBe('mailto:a@b.c')
+    expect(safeUrl('//example.com/x')).toBe('//example.com/x')
+    expect(safeUrl('&amp;#106;avascript:x')).toBe('#')
+  })
+})
