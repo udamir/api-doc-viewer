@@ -9,7 +9,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-tk-e>≤ 60 chars</></></>
@@ -31,8 +31,8 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
-         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>optional</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=JSON aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>JSON</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Form aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>Form</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=XML aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>XML</><.lb-mk.lb-sev-u></></><.lb-swmore role=button tabindex=0 hidden aria-expanded=false aria-haspopup=listbox data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>JSON</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>Form</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>XML</><.lb-mk.lb-sev-u></></></></></></>
+         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>optional</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=JSON aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>JSON</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Form aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>Form</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=XML aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>XML</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>JSON</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>Form</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>XML</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Same fields in all three</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>species</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -48,7 +48,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>multipart form</><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>photo</><.lb-tk-star>*</><.lb-tk-t>file</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Accepts</><.lb-vals><.lb-tk-c>image/png</><.lb-tk-c>image/jpeg</></></></>
@@ -69,6 +69,6 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Minimal dog, no owner yet.</></></></>

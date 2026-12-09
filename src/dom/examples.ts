@@ -151,7 +151,10 @@ class ExamplesPart implements ExamplesBlock {
         : (o.valueDiff ?? (session ? (pairs) => session.valueDiffs(pairs) : pageDiffer)),
       () => this.render(),
     )
-    this.root = document.createElement('aside')
+    // a landmark of its own, unless it sits in one already (the examples column): a group there
+    const inLandmark = !!host.closest('aside')
+    this.root = document.createElement(inLandmark ? 'div' : 'aside')
+    if (inLandmark) this.root.setAttribute('role', 'group')
     this.root.className = 'lb-ex av-examples'
     this.root.setAttribute('aria-label', 'Examples')
     if (!host.closest('.av-root')) {

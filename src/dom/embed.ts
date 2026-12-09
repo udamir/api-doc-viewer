@@ -17,8 +17,10 @@ import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
-import { type EntryPaneHost, EntryPane, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
+import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
+import { followLinks, type LinkOptions } from './links'
+import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
 import { LinesView } from '../lines/view'
 import { AUTO_MAX, type ScrollHeight, StaticScroller } from '../lines/scroller'
 
@@ -91,17 +93,37 @@ export interface EmbedOptions {
   maxHeight?: number | string
   /** where pop-up lists open (default: the embed's root node: the document, or the shadow root it is in) */
   portal?: HTMLElement | ShadowRoot
+  /** links in descriptions: where absolute links open, and a host's click handler (see the viewer's `links`) */
+  links?: LinkOptions
+  /**
+   * a host's buttons on the entry (its title line) and, for a whole document, on each bar of its stack; a press is the
+   * `action` event. `setActions`.
+   */
+  actions?: EntryActions
 }
 
 export interface EmbedEvents {
   /** the pointer was resolved and its lines are on the way */
   ready: { resolution: Resolution }
   /**
-   * a type name that is an entry of the document was clicked; a workspace: `entry` an entry key, `pointer` an address
+   * a type name that is an entry of the document, or a link in a description, was clicked; a workspace: `entry` an entry key, `pointer` an address
    * (`common#/components/schemas/Pet`), `file` its file (a definition of another file links to that file)
    */
-  link: { pointer: string; entry: string; text: string; file?: string }
+  link: {
+    /** 'type': a type name; 'description': a link in a description (`href` as written there) */
+    kind: 'type' | 'description'
+    /** a type: the entry it names; a description: the entry it belongs to (`file#pointer` in a workspace) */
+    pointer: string
+    /** that entry's id (an entry key in a workspace; '' for the document itself) */
+    entry: string
+    text: string
+    file?: string
+    /** a description's link: its target as written (`../docs/auth.md`); `#` for a refused scheme */
+    href?: string
+  }
   error: { kind: string; message: string }
+  /** one of a host's buttons was pressed (see the `actions` option) */
+  action: EntryActionEvent
 }
 
 export interface Embed {
@@ -113,6 +135,13 @@ export interface Embed {
   setTheme(theme: Theme): void
   /** the scrollbar: 'standard', 'preview', 'none' or 'style' (or with its width and ticks); the position stays */
   setScroll(scroll: ScrollOption): void
+  /**
+   * the height: 'auto' (as tall as the lines up to `maxHeight`) or 'fill' (as the host); what is left out stays.
+   * The lines, the position and what is open stay; nothing is asked of the session again.
+   */
+  setSize(size: { height?: ScrollHeight; maxHeight?: number | string }): void
+  /** other buttons on the entry (see the `actions` option) */
+  setActions(actions: EntryActions | undefined): void
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
@@ -138,7 +167,11 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const exAt = () => resolveExamples(examples, 'block')
   let resolution: Resolution | undefined
   let seq = 0
-  const size = { height: options.height ?? 'auto', maxHeight: options.maxHeight ?? AUTO_MAX } as const
+  let actions = options.actions
+  let size: { height: ScrollHeight; maxHeight: number | string } = {
+    height: options.height ?? 'auto',
+    maxHeight: options.maxHeight ?? AUTO_MAX,
+  }
 
   host.classList.add('av-root', 'av-embed')
   if (size.height === 'auto') host.classList.add('av-embed-auto')
@@ -191,6 +224,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's
     stackExtras: () => ({ stickyExamples: false }),
     onError: (message) => emit('error', { kind: 'lines', message }),
+    actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, currentMode())) : []),
+    onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, currentMode()), id, anchor }),
   }
   const pane = new EntryPane(paneHost, inner)
   let stack: EntryStack | undefined
@@ -239,6 +274,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (!exBlock) {
       exEl = document.createElement('aside')
       exEl.className = 'av-expane'
+      exEl.setAttribute('aria-label', 'Examples')
       body.appendChild(exEl)
       exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
       exWidth = examplesWidth(exEl, body)
@@ -321,7 +357,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
 
   // ---- links: a type name that names an entry of the document
-  function linkOf(el: Element): { pointer: string; entry: string; text: string; file?: string } | undefined {
+  function linkOf(el: Element): EmbedEvents['link'] | undefined {
     const raw = el.textContent?.trim()
     // a type label names the entry; a type (`array[Pet]`) names it in brackets
     const text = el.classList.contains('lb-tk-t') ? raw?.match(/\[([^\]]+)\]$/)?.[1] : raw
@@ -348,8 +384,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (!hit) return undefined
     // the entry drawn links nowhere
     if (resolution?.kind === 'entry' && resolution.entry === hit.id) return undefined
-    if (hit.file !== undefined) return { pointer: `${hit.file}#${hit.pointer}`, entry: hit.id, text, file: hit.file }
-    return { pointer: `#${hit.pointer}`, entry: hit.id, text }
+    if (hit.file !== undefined) return { kind: 'type', pointer: `${hit.file}#${hit.pointer}`, entry: hit.id, text, file: hit.file }
+    return { kind: 'type', pointer: `#${hit.pointer}`, entry: hit.id, text }
   }
   const LINK = '.lb-tk-l, .lb-tk-t'
   const onOver = (ev: MouseEvent) => {
@@ -364,6 +400,32 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
   inner.addEventListener('mouseover', onOver)
   inner.addEventListener('click', onClick)
+  // links in descriptions: the entry they belong to (a stack's item, else the one drawn)
+  const fileOf = (id: string | undefined) =>
+    (id !== undefined ? session.entry(id, currentMode())?.file : undefined) ??
+    (resolution && 'file' in resolution ? resolution.file : undefined)
+  const offLinks = followLinks(
+    inner,
+    () => options.links,
+    (a) => {
+      const item = a.closest<HTMLElement>('.av-stk-i[data-id]')
+      const entry = item?.dataset.id ?? (resolution && 'entry' in resolution ? resolution.entry : undefined)
+      const file = fileOf(entry)
+      return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
+    },
+    (l) => {
+      const e = l.entry !== undefined ? session.entry(l.entry, currentMode()) : undefined
+      const pointer = `${l.file ?? ''}#${e?.pointer ?? ''}`
+      emit('link', {
+        kind: 'description',
+        pointer,
+        entry: l.entry ?? '',
+        text: l.text,
+        href: l.href,
+        ...(l.file !== undefined ? { file: l.file } : {}),
+      })
+    },
+  )
 
   const offSession = [
     session.on('ready', () => {
@@ -414,6 +476,18 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       stack?.update(patch)
       nodeView?.update(patch)
     },
+    setActions(a) {
+      actions = a
+      pane.refreshActions()
+      stack?.setActions(stackActions(paneHost).actions)
+    },
+    setSize(next) {
+      size = { height: next.height ?? size.height, maxHeight: next.maxHeight ?? size.maxHeight }
+      host.classList.toggle('av-embed-auto', size.height === 'auto')
+      pane.setSize(size)
+      stack?.setSize(size.height, size.maxHeight)
+      nodeView?.setSize(size.height, size.maxHeight)
+    },
     expandAll() {
       if (stack) return stack.expandAll()
       if (nodeView) return nodeView.expandAll()
@@ -435,6 +509,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       for (const f of offSession) f()
       inner.removeEventListener('mouseover', onOver)
       inner.removeEventListener('click', onClick)
+      offLinks()
       media.removeEventListener('change', applyTheme)
       clear()
       exWidth?.()

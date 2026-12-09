@@ -68,6 +68,7 @@
     "test:watch": "vp test",
     "test:ui": "node test/ui/run.mjs",
     "test:ui:update": "node test/ui/run.mjs --update",
+    "test:a11y": "node test/a11y/run.mjs",
     "check": "vpx test/checks/check.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
@@ -104,6 +105,7 @@
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@storybook/html-vite": "11.0.1",
     "@types/node": "26.6.11",
     "graphql": "17.1.0",

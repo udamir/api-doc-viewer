@@ -2,7 +2,7 @@
 // the change list), fed from the controller as a connected bar is (`barData`); what the reader asks for there goes to
 // the controller (`wireBar`). The shell draws it when its layout needs, and drops the bar when there is nothing to
 // show. Hidden with the viewer's `changesBar: false`: the lines start right under the entry's title.
-import { barData, type ChangesBar, createChangesBar, wireBar } from '../changes-bar'
+import { barData, type ChangePathDisplay, type ChangesBar, createChangesBar, wireBar } from '../changes-bar'
 import type { ControllerImpl } from '../controller'
 
 export class EntryHead {
@@ -14,8 +14,14 @@ export class EntryHead {
   constructor(
     private ctl: ControllerImpl,
     el: HTMLElement,
+    private changePath: () => ChangePathDisplay = () => 'tooltip',
   ) {
     this.el = el
+  }
+
+  /** where each change of the list is */
+  setChangePath(display: ChangePathDisplay): void {
+    this.bar?.setChangePath(display)
   }
 
   /** the changes bar shown (true) or left out of the layout */
@@ -45,7 +51,7 @@ export class EntryHead {
     }
     if (!this.bar) {
       this.el.innerHTML = ''
-      const bar = (this.bar = createChangesBar(this.el))
+      const bar = (this.bar = createChangesBar(this.el, { changePath: this.changePath() }))
       wireBar(bar, this.ctl)
     }
     this.bar.update(d)

@@ -65,7 +65,12 @@ export interface ChangesBarData {
   layout?: ChangesLayout
   /** where previous / next stopped: `position` of `total` (0: none yet); undefined: no navigation */
   position?: { position: number; total: number }
+  /** the entry's pointer: an inline change path is shown from there */
+  base?: string
 }
+
+/** where a change is: not shown, in the row's tooltip (default), or on a second line of the row */
+export type ChangePathDisplay = 'none' | 'tooltip' | 'inline'
 
 export interface ChangesBarOptions {
   /** the list open at the start (default: closed; the status badge opens it) */
@@ -74,6 +79,11 @@ export interface ChangesBarOptions {
   listHeight?: number
   /** keep the reader's list height page-wide (default true) */
   remember?: boolean
+  /**
+   * where each change is (its JSON path; a workspace: its address in the file that declares it): in the row's tooltip
+   * ('tooltip', default), also on a second line under the description, from the entry ('inline'), or not at all
+   */
+  changePath?: ChangePathDisplay
   /**
    * a controller the bar works with (`createController`): it shows the open entry's changes in a comparison (hidden
    * otherwise), and its counters, layout switch, previous / next and change list act on the controller
@@ -94,6 +104,8 @@ export interface ChangesBarEvents {
   expand: { expanded: boolean }
   /** the reader resized the list (px) */
   resize: { height: number }
+  /** `c` on a change of the list: its path (a workspace: its address), also written to the clipboard where allowed */
+  copyPath: { group: ChangeGroup; path: string }
 }
 
 export interface ChangesBar {
@@ -107,6 +119,8 @@ export interface ChangesBar {
   /** the list's height in px (not kept as the reader's) */
   readonly listHeight: number
   setListHeight(px: number): void
+  /** where each change is: 'none', 'tooltip' or 'inline' */
+  setChangePath(display: ChangePathDisplay): void
   on<E extends keyof ChangesBarEvents>(event: E, cb: (e: ChangesBarEvents[E]) => void): () => void
   destroy(): void
 }
@@ -128,6 +142,11 @@ class ChangesBarPart implements ChangesBar {
   private drag: { y: number; h: number; id: number } | undefined
   private raf = 0
   private sig = ''
+  private pathAt: ChangePathDisplay
+  /** a change's row: one line, two with the path inline */
+  private get rowH(): number {
+    return this.pathAt === 'inline' ? CHANGE_ROW * 2 : CHANGE_ROW
+  }
 
   constructor(
     host: HTMLElement,
@@ -139,6 +158,7 @@ class ChangesBarPart implements ChangesBar {
     this.root.setAttribute('aria-label', 'Changes')
     host.appendChild(this.root)
     this.open = o.expanded ?? false
+    this.pathAt = o.changePath ?? 'tooltip'
     this.h = clampListHeight(o.listHeight ?? (o.remember !== false ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
@@ -232,6 +252,12 @@ class ChangesBarPart implements ChangesBar {
     this.writeHeight()
   }
 
+  setChangePath(display: ChangePathDisplay): void {
+    if (display === this.pathAt) return
+    this.pathAt = display
+    this.render()
+  }
+
   private render() {
     const d = this.data
     const filters = this.filters()
@@ -260,9 +286,8 @@ class ChangesBarPart implements ChangesBar {
     const n = this.groups.length
     const open = this.expanded && n > 0
     // the status and the number of changes listed are one badge, which opens and closes the list
-    const label = `${n.toLocaleString()} change${n === 1 ? '' : 's'}`
     const status = n
-      ? `<button type="button" class="av-cb-exp av-status${st ? ` av-s-${esc(st)}` : ''}" aria-expanded="${open}" aria-controls="${this.id}" aria-label="${esc(st ? `${st}: ${label}` : label)}" title="${open ? 'Hide' : 'Show'} the change list">${st ? `<span class="av-cb-st">${esc(st)}</span>` : ''}<span class="av-cb-n">${n.toLocaleString()}</span><span class="av-cb-chev" aria-hidden="true">${open ? '▾' : '▸'}</span></button>`
+      ? `<button type="button" class="av-cb-exp av-status${st ? ` av-s-${esc(st)}` : ''}" aria-expanded="${open}" aria-controls="${this.id}" title="${open ? 'Hide' : 'Show'} the change list">${st ? `<span class="av-cb-st">${esc(st)}</span><span class="av-hidden">: </span>` : ''}<span class="av-cb-n">${n.toLocaleString()}</span><span class="av-hidden"> change${n === 1 ? '' : 's'}</span><span class="av-cb-chev" aria-hidden="true">${open ? '▾' : '▸'}</span></button>`
       : st
         ? `<span class="av-status av-s-${esc(st)}">${esc(st)}</span>`
         : ''
@@ -271,7 +296,7 @@ class ChangesBarPart implements ChangesBar {
       status || counts || tools
         ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${tools}</div>`
         : ''
-    const h = Math.min(this.h, n * CHANGE_ROW + 2)
+    const h = Math.min(this.h, n * this.rowH + 2)
     const list = open
       ? `<div class="av-cb-list" id="${this.id}"><div class="av-glist" style="height:${h}px"></div><div class="av-cb-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the change list" aria-valuemin="${LIST_MIN_ROWS * CHANGE_ROW}" aria-valuemax="${LIST_MAX_ROWS * CHANGE_ROW}" aria-valuenow="${this.h}" aria-valuetext="${rowsText(this.h)}" title="Drag to resize, double-click to reset"></div></div>`
       : ''
@@ -282,7 +307,7 @@ class ChangesBarPart implements ChangesBar {
     const box = this.root.querySelector<HTMLElement>('.av-glist')
     if (box) {
       const gh = new HeightIndex()
-      gh.build(this.groups.map(() => CHANGE_ROW))
+      gh.build(this.groups.map(() => this.rowH))
       this.list = new VirtualList({
         host: box,
         label: 'Changes',
@@ -299,13 +324,19 @@ class ChangesBarPart implements ChangesBar {
 
   private renderGroup(el: HTMLElement, g: ChangeGroup): void {
     const pos = this.usage.get(g.key)
-    el.className = `av-group${g.unresolved && !g.pointers.length ? ' av-unres' : ''}`
+    const inline = this.pathAt === 'inline'
+    el.className = `av-group${inline ? ' av-group-path' : ''}${g.unresolved && !g.pointers.length ? ' av-unres' : ''}`
     el.tabIndex = 0
     el.setAttribute('role', 'button')
     // where a shared definition declares it: a tooltip only (the list reads as the lines do, without "via")
     const at = g.origin ? ` · declared at ${g.origin}` : ''
-    el.title = (g.pointers.length ? 'Show this change' : 'Not located in the document') + at
-    el.innerHTML = `<span class="av-dot av-t-${g.type}"></span><span class="av-cdesc">${esc(g.description)}</span>${g.count > 1 ? `<span class="av-times" title="the same change at ${g.count} usages">×${g.count.toLocaleString()}${pos !== undefined ? ` · ${pos + 1}/${g.pointers.length}` : ''}</span>` : ''}`
+    const where = this.pathAt === 'none' ? '' : `\n${changeAddress(g)}`
+    el.title = (g.pointers.length ? 'Show this change' : 'Not located in the document') + at + where
+    const desc = `<span class="av-cdesc">${esc(g.description)}</span>`
+    const main = inline
+      ? `<span class="av-cmain">${desc}<span class="av-cpath">${esc(pathText(g.pointers[pos ?? 0] ?? g.path, this.data.base))}</span></span>`
+      : desc
+    el.innerHTML = `<span class="av-dot av-t-${g.type}"></span>${main}${g.count > 1 ? `<span class="av-times" title="the same change at ${g.count} usages">×${g.count.toLocaleString()}${pos !== undefined ? ` · ${pos + 1}/${g.pointers.length}` : ''}</span>` : ''}`
   }
 
   /** the list's height on its element and the handle (one write per frame while dragging) */
@@ -315,7 +346,7 @@ class ChangesBarPart implements ChangesBar {
     grip?.setAttribute('aria-valuenow', String(this.h))
     grip?.setAttribute('aria-valuetext', rowsText(this.h))
     if (!box) return
-    box.style.height = `${Math.min(this.h, this.groups.length * CHANGE_ROW + 2)}px`
+    box.style.height = `${Math.min(this.h, this.groups.length * this.rowH + 2)}px`
     this.list?.refresh()
   }
 
@@ -391,6 +422,14 @@ class ChangesBarPart implements ChangesBar {
     if (g && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault()
       this.pick(g)
+    } else if (g && ev.key === 'c' && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const group = this.groups[Number(g.dataset.i)]
+      if (!group) return
+      ev.preventDefault()
+      const path = changeAddress(group)
+      // a frame without clipboard access: the host has the event
+      void navigator.clipboard?.writeText(path).catch(() => undefined)
+      this.emit('copyPath', { group, path })
     }
   }
 
@@ -463,6 +502,18 @@ class ChangesBarPart implements ChangesBar {
 }
 
 /** the list's height as a reader hears it: rows of changes */
+/** a change's full path: its address in a workspace (the file that declares it), else its JSON pointer */
+export const changeAddress = (g: ChangeGroup): string => g.address ?? g.path
+
+/** a pointer as a reader reads it, from `base` when it is under it: `requestBody › content › application/json` */
+export function pathText(pointer: string, base?: string): string {
+  const rest = base && pointer.startsWith(base + '/') ? pointer.slice(base.length + 1) : pointer.replace(/^\//, '')
+  return rest
+    .split('/')
+    .map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~'))
+    .join(' › ')
+}
+
 const rowsText = (h: number) => `${Math.round(h / CHANGE_ROW)} rows`
 
 const posText = (p: { position: number; total: number }) =>
@@ -484,7 +535,14 @@ export function barData(ctl: ControllerImpl): ChangesBarData | undefined {
     filters: [...ctl.filters],
     layout: ctl.layout,
     position: ctl.change ?? { position: 0, total: 0 },
+    ...baseOf(ctl, id!),
   }
+}
+
+/** the open entry's pointer in the merged document (a change's inline path starts there) */
+const baseOf = (ctl: ControllerImpl, id: string): { base?: string } => {
+  const p = ctl.session.entry(id, ctl.mode)?.pointer
+  return p ? { base: p } : {}
 }
 
 /** @internal what the reader asks for in the bar goes to the controller; returns the unwiring */

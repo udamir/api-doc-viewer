@@ -49,7 +49,7 @@ function inline(s: string): string {
       // links become placeholders while emphasis is applied, so `_` or `*` in a URL never lands inside an attribute
       const links: string[] = []
       t = t.replace(LINK, (_m, text: string, url: string) => {
-        links.push(`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer">${emphasis(text)}</a>`)
+        links.push(`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer" data-av-link>${emphasis(text)}</a>`)
         return `\u0000${links.length - 1}\u0000`
       })
       t = emphasis(t)

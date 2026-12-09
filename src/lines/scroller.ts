@@ -113,7 +113,7 @@ export class Scroller {
   private select: { y: number } | undefined
   private opts: ScrollerOptions
   /** 'auto': the height last written on the root (px), and what the root adds around the viewport (a scrollbar) */
-  private readonly auto: boolean
+  private auto: boolean
   private autoH = -1
   private autoExtra = 0
   private warned = false
@@ -199,6 +199,22 @@ export class Scroller {
     if (h === this.h) return false
     this.h = h
     return true
+  }
+
+  /**
+   * Another sizing in place: 'auto' (as tall as the content up to `maxHeight`) or 'fill' (the host's height). The
+   * position, the content and the bar stay; the content is drawn again for the new viewport.
+   */
+  setHeight(height: ScrollHeight, maxHeight?: number | string): void {
+    this.opts = { ...this.opts, height, ...(maxHeight !== undefined ? { maxHeight } : {}) }
+    this.auto = height === 'auto'
+    this.root.classList.toggle('lb-sc-auto', this.auto)
+    this.root.style.maxHeight = this.auto ? cssLength(this.opts.maxHeight) : ''
+    if (!this.auto) this.root.style.height = ''
+    this.autoH = -1
+    this.autoExtra = 0
+    this.h = this.viewport.clientHeight
+    this.invalidate()
   }
 
   /** the bar for a `scroll` option */

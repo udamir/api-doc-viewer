@@ -76,6 +76,8 @@ export type {
   ViewerStats,
 } from './dom/viewer'
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
+export type { LinkContext, LinkOptions } from './dom/links'
+export type { EntryAction, EntryActionContext, EntryActionEvent, EntryActions } from './dom/actions'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
 
 // ---- components: the navigation sidebar, the examples block, the changes bar, the entry view -------------------------------------------
@@ -96,6 +98,7 @@ export {
   type ChangesBarEvents,
   type ChangesBarOptions,
   type ChangesLayout,
+  type ChangePathDisplay,
 } from './dom/changes-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'

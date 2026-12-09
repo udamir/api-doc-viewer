@@ -27,7 +27,7 @@ import {
   scrollOptions,
 } from './minimap'
 import { C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
-import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
+import type { Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
@@ -97,6 +97,10 @@ export interface LinesViewOptions {
   changeTypes?: readonly MarkType[]
   /** the entry's error and warning counts on its title line (default true; a stack shows the counts on its bar) */
   problemSummary?: boolean
+  /** a host's buttons at the right end of the entry's title line (icons; Tab reaches them, Enter or Space presses) */
+  titleActions?: readonly TitleAction[]
+  /** one of `titleActions` was pressed: its id, and the button (a host places a popover or a toast by it) */
+  onAction?: (id: string, anchor: HTMLElement) => void
   /** lines arrived from the source and were drawn (the view's height may have changed: a host's layout follows) */
   onLines?: () => void
   /**
@@ -454,6 +458,12 @@ export class LinesView {
     this.render()
   }
 
+  /** a view that scrolls itself: 'auto' (as tall as its lines up to `maxHeight`) or 'fill' (as its host); the lines stay */
+  setSize(height: ScrollHeight, maxHeight?: number | string): void {
+    this.opts = { ...this.opts, height, ...(maxHeight !== undefined ? { maxHeight } : {}) }
+    this.sc?.setHeight(height, maxHeight)
+  }
+
   private setSource(lines: LinesInput) {
     if (this.ownSource) this.source.close()
     this.ownSource = !isSource(lines)
@@ -511,6 +521,7 @@ export class LinesView {
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
       types: typesMask(this.opts.changeTypes),
+      actions: this.opts.titleActions ?? [],
     })
     const at = this.examplesAt(ctx.style)
     const place = ctx.style.annotations && (at === 'block' || at === 'tab' || at === 'sidebar') ? at : undefined
@@ -661,6 +672,7 @@ export class LinesView {
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
       types: typesMask(this.opts.changeTypes),
+      actions: this.opts.titleActions ?? [],
     })
     for (const [k, v] of this.picks) p.picks.set(k, v)
     for (const [k, v] of open) {
@@ -1765,14 +1777,14 @@ export class LinesView {
       const p = this.proj!
       if (!g.replaced || k !== g.a || (p.expandable(g.anchor) && !p.openOf(g.anchor))) return ''
       const id = `${this.uid}-xt${hashKey(g.s.where)}`
-      return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}</div></div>`
+      return `<div class="lb-xr" role="treeitem" aria-level="${v.depth + 1}" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}</div></div>`
     }
     if (k !== g.b) return ''
     if (mode === 'column') {
       const h = this.exSpacer.get(g.key) ?? 0
       return `<div class="lb-xr lb-xsp" data-k="${esc(v.key)}:ex" style="height: ${h}px" aria-hidden="true"></div>`
     }
-    return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}</div></div>`
+    return `<div class="lb-xr" role="treeitem" aria-level="${v.depth + 1}" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}</div></div>`
   }
 
   /**
@@ -1792,6 +1804,9 @@ export class LinesView {
     if (!layer || layer !== this.exLayer) {
       layer = document.createElement('div')
       layer.className = 'lb-xcl'
+      // in the lines' tree: an item of its own (a tree owns only items and groups of items)
+      layer.setAttribute('role', 'treeitem')
+      layer.setAttribute('aria-level', '1')
       pane.prepend(layer)
       this.exLayer = layer
       this.exCols.clear()
@@ -2098,6 +2113,10 @@ export class LinesView {
     if (act?.startsWith('ex-') && this.exAct(el, act, key)) return
     if (act === 'pop') {
       this.pop.toggle(el)
+      return
+    }
+    if (act === 'action') {
+      this.opts.onAction?.(el.dataset.id ?? '', el)
       return
     }
     if (act === 'pick') {

@@ -123,10 +123,21 @@ export type ViewToken =
   | { kind: 'star' | 'requiredText' | 'heading' | 'responseName' | 'break' | 'badge'; text: string; mark?: TokenMark }
   /** the entry's problem counts at the right end of its title line (`2 errors`, `1 warning`) */
   | { kind: 'errorCount' | 'warningCount'; text: string; mark?: undefined }
+  /** a host's buttons at the right end of the entry's title line */
+  | { kind: 'actions'; text: ''; actions: readonly TitleAction[]; mark?: undefined }
   /** alternative types (`string or integer or null`) as fixed segments: shown, not selectable */
   | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark }[]; mark?: undefined }
   /** a section's Schema | Example tabs, on its Body / Payload line (examples 'tab') */
   | { kind: 'exampleTabs'; text: ''; tabs: ExampleTabsModel; mark?: undefined }
+
+/** a host's button on an entry's title line: its id (the event's), its accessible name and a built-in icon */
+export interface TitleAction {
+  id: string
+  /** the accessible name and the tooltip */
+  label: string
+  /** a built-in icon (no host markup is drawn); default 'more' */
+  icon?: 'link' | 'copy' | 'external' | 'more'
+}
 
 /** the Schema | Example tabs of a section */
 export interface ExampleTabsModel {

@@ -9,7 +9,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name as the owner calls it.</></></></>
 
@@ -24,7 +24,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>note</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L1:q><div.lb-md.lb-tk-q><p>Free text from the shop. It can hold several paragraphs: delivery instructions, the reason for a return, or anything the customer wrote when the order was placed. The viewer keeps the first two lines and offers Show more, so a long note does not push the next fields out of view. In a diff the state is shared by both sides.</></><.lb-more>Show more</></></></>
 
@@ -39,7 +39,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>payload</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-jc.lb-jx><.lb-jhd><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=L1:j data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=L1:j data-fmt=yaml>YAML</></></><.lb-jx-v.lb-tk-c.lb-tk-json>{\n  <.lb-j-k>"order"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-s>"7c0e9a2e-11f5-4b8e-9d4c-1c7e5a2b9f00"</>,\n    <.lb-j-k>"items"</>: [\n      {\n        <.lb-j-k>"sku"</>: <.lb-j-s>"PET-FOOD-12"</>,\n        <.lb-j-k>"quantity"</>: <.lb-j-n>2</>\n      },\n      {\n        <.lb-j-k>"sku"</>: <.lb-j-s>"PET-TOY-3"</>,\n        <.lb-j-k>"quantity"</>: <.lb-j-n>1</>\n      }\n    ],\n    <.lb-j-k>"shipping"</>: {\n      <.lb-j-k>"method"</>: <.lb-j-s>"express"</>,\n      <.lb-j-k>"address"</>: {\n        <.lb-j-k>"street"</>: <.lb-j-s>"1 Main St"</>,\n        <.lb-j-k>"city"</>: <.lb-j-s>"Springfield"</>\n      }\n    }\n  }\n}</></></></></>
 
@@ -54,7 +54,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>Cookie</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L1:q><div.lb-md.lb-tk-q><p>The API reads these cookies:</><div.lb-md-tw><table><thead><tr><th>Name</><th>Description</><th style=text-align:center>Required</></></><tbody><tr><td>ROUTE-ID</><td>Routing identifier used by the load balancer in front of the service. A new one is issued if it was not sent.</><td style=text-align:center>no</></><tr><td>SESSION-ID</><td>Session identifier returned with the response cookies; send it back with every request of the session.</><td style=text-align:center>yes</></></></></></><.lb-more>Show more</></></></>
 
@@ -69,9 +69,9 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>filter</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L1:q><div.lb-md.lb-tk-q><p>Filter expression for the list.</><p>Supported operators:</><ul><li><strong>eq</>: equal, for example <code>status eq open</></><li><strong>in</>: one of a list</></><p>See <a href=https://example.com/filters>the filter guide</>.</></><.lb-more>Show more</></></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L1:q><div.lb-md.lb-tk-q><p>Filter expression for the list.</><p>Supported operators:</><ul><li><strong>eq</>: equal, for example <code>status eq open</></><li><strong>in</>: one of a list</></><p>See <a href=https://example.com/filters data-av-link="">the filter guide</>.</></><.lb-more>Show more</></></></>
 
 ### components-description--s-06
 <div.sb-case.wide>
@@ -94,7 +94,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>payload</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Example</><.lb-vals.lb-vv><.lb-jc.lb-jx><.lb-jhd><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=L1:j data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=L1:j data-fmt=yaml>YAML</></></><.lb-del.lb-jx-v.lb-tk-c.lb-tk-json>{\n  <.lb-j-k>"order"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-s>"7c0e9a2e"</>,\n    <.lb-j-k>"items"</>: [\n      {\n        <.lb-j-k>"sku"</>: <.lb-j-s>"PET-FOOD-12"</>,\n        <.lb-j-k>"quantity"</>: <.lb-j-n>2</>\n      }\n    ]\n  }\n}</></><.lb-jc.lb-jx><.lb-jhd><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=L1:j data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=L1:j data-fmt=yaml>YAML</></></><.lb-ins.lb-jx-v.lb-tk-c.lb-tk-json>{\n  <.lb-j-k>"order"</>: {\n    <.lb-j-k>"id"</>: <.lb-j-s>"7c0e9a2e"</>,\n    <.lb-j-k>"items"</>: [\n      {\n        <.lb-j-k>"sku"</>: <.lb-j-s>"PET-FOOD-12"</>,\n        <.lb-j-k>"quantity"</>: <.lb-j-n>3</>\n      },\n      {\n        <.lb-j-k>"sku"</>: <.lb-j-s>"PET-TOY-3"</>,\n        <.lb-j-k>"quantity"</>: <.lb-j-n>1</>\n      }\n    ]\n  }\n}</></></></></>

@@ -11,6 +11,7 @@ import type { ChangeGroup, DiffType } from '../../core/types'
 import type { Mode, Session } from '../../session/session'
 import type { EntryFacts } from '../../worker/facts'
 import { esc } from '../html'
+import { changeAddress, type ChangePathDisplay, pathText } from '../changes-bar'
 import type { Filtered } from '../sidebar-tree'
 import { distinctOf } from './filters'
 import { VirtualList } from '../virtual-list'
@@ -31,6 +32,8 @@ export interface OverviewTableHost {
   openFile?(file: string): void
   /** open an entry at one of its changes */
   revealChange(entry: string, change: ChangeGroup): void
+  /** where a change is: not shown, in the tooltip, or after its description */
+  changePath?(): ChangePathDisplay
 }
 
 const H: Record<TableRow['k'], number> = { head: 240, cols: 32, group: 32, entry: 34, desc: 48, change: 28, note: 28 }
@@ -413,8 +416,12 @@ export class OverviewTable {
         el.className = `av-ovt-row av-ovt-sub av-ovt-change${cur}`
         el.setAttribute('aria-level', String(r.depth + 1))
         el.style.setProperty('--d', String(r.depth))
-        el.title = g.pointers.length ? 'Show this change' : 'Not located in the document'
-        el.innerHTML = `<span role="gridcell" class="av-ovt-x0"></span><div role="gridcell" aria-colspan="${this.cols() - 1}" class="av-ovt-cc"><span class="av-dot av-t-${g.type}" title="${DIFF_LABEL[g.type]}"></span><span class="av-ovt-cd">${esc(g.description)}</span></div>`
+        const shown = this.h.changePath?.() ?? 'tooltip'
+        el.title =
+          (g.pointers.length ? 'Show this change' : 'Not located in the document') + (shown === 'none' ? '' : `\n${changeAddress(g)}`)
+        const base = shown === 'inline' ? this.h.session.entry(r.l.id, this.h.mode())?.pointer : undefined
+        const path = shown === 'inline' ? `<span class="av-cpath av-ovt-cp">${esc(pathText(g.pointers[0] ?? g.path, base))}</span>` : ''
+        el.innerHTML = `<span role="gridcell" class="av-ovt-x0"></span><div role="gridcell" aria-colspan="${this.cols() - 1}" class="av-ovt-cc"><span class="av-dot av-t-${g.type}" title="${DIFF_LABEL[g.type]}"></span><span class="av-ovt-cd">${esc(g.description)}</span>${path}</div>`
         return
       }
       case 'note':

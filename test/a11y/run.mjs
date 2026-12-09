@@ -1,0 +1,136 @@
+// Accessibility audit: axe-core (through @axe-core/playwright) over the built Storybook's key stories in the installed
+// Chrome: the main shell in its layouts (single, stacked, sidebar, examples column, actions, change paths), the
+// overview, a comparison, the embed, the changes bar, a workspace, the shadow root, light and dark. WCAG 2.0 / 2.1
+// A and AA and axe's best practices, without the rules about a whole page (a landmark, a level-one heading, content in
+// regions): the stories show a component, which a host places in its own page. Each story is audited once loaded and
+// again after a step that opens what starts closed (the change list, a stack entry, a sidebar menu).
+//
+// usage: node test/a11y/run.mjs [--filter <text>] [--no-build]
+// Builds Storybook when its sources are newer than storybook-static (as test/ui/run.mjs). The report (every violation,
+// its nodes) is written to temp/a11y-report.json; the exit code is 1 when there is a violation.
+import { execSync } from 'node:child_process'
+import fs from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { AxeBuilder } from '@axe-core/playwright'
+import { chromium } from 'playwright-core'
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const STATIC = path.join(ROOT, 'storybook-static')
+const argv = process.argv.slice(2)
+const FILTER = argv.includes('--filter') ? argv[argv.indexOf('--filter') + 1] : undefined
+
+/** the stories audited, and a step that opens what starts closed (a selector clicked once loaded) */
+const STORIES = [
+  ['shells-layouts--stacked-with-sidebar'],
+  ['shells-layouts--stacked-with-sidebar', '.av-stk-h'],
+  ['shells-layouts--single-without-sidebar', '.av-cb-exp'],
+  ['shells-layouts--single-with-examples-column'],
+  ['shells-layouts--single-with-examples-column-changes'],
+  ['shells-layouts--stacked-with-examples-dark', '.av-stk-h'],
+  ['shells-layouts--single-with-actions'],
+  ['shells-layouts--stacked-with-actions'],
+  ['shells-layouts--single-with-change-paths', '.av-cb-exp'],
+  ['shells-layouts--control-tokens'],
+  ['shells-overview--open-api-docs'],
+  ['shells-overview--open-api-changes-expanded'],
+  ['shells-overview--open-api-changes-dark'],
+  ['shells-sidebar--open-api-changes-tags'],
+  ['shells-sidebar--open-api-dark'],
+  ['shells-sidebar--open-api-tags', '.av-sb-more'],
+  ['shells-entry-head--changes-bar'],
+  ['shells-entry-head--changes-bar-paths'],
+  ['shells-embed--open-api-operation-changes'],
+  ['shells-embed--open-api-whole-document'],
+  ['shells-embed--open-api-with-examples-panel'],
+  ['shells-examples--block-dark'],
+  ['shells-examples--tab-documentation'],
+  ['shells-multi-file--documentation'],
+  ['shells-multi-file--comparison-dark'],
+  ['shells-multi-file--set-missing-references'],
+  ['shells-shadow-root--viewer'],
+]
+/** page-level rules: a story is a component in a host's page, not a page */
+const PAGE_RULES = ['region', 'landmark-one-main', 'page-has-heading-one', 'bypass']
+const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
+
+// ------------------------------------------------------------------------------------------------ build if needed
+const newest = (dir) => {
+  let t = 0
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    t = Math.max(t, e.isDirectory() ? newest(p) : fs.statSync(p).mtimeMs)
+  }
+  return t
+}
+if (!argv.includes('--no-build')) {
+  const index = path.join(STATIC, 'index.json')
+  const built = fs.existsSync(index) ? fs.statSync(index).mtimeMs : 0
+  const src = Math.max(...['src', 'stories', '.storybook'].map((d) => newest(path.join(ROOT, d))))
+  if (src > built) {
+    console.log('building Storybook…')
+    execSync('pnpm -s build-storybook --quiet', { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] })
+  }
+}
+
+// ------------------------------------------------------------------------------------------------ static server
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.svg': 'image/svg+xml',
+  '.woff2': 'font/woff2',
+}
+const server = http.createServer((req, res) => {
+  const u = decodeURIComponent(new URL(req.url, 'http://x').pathname)
+  const f = path.join(STATIC, path.normalize(u === '/' ? '/index.html' : u))
+  if (!f.startsWith(STATIC) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return void res.writeHead(404).end()
+  res.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' })
+  fs.createReadStream(f).pipe(res)
+})
+await new Promise((r) => server.listen(0, '127.0.0.1', r))
+const BASE = `http://127.0.0.1:${server.address().port}`
+
+// ------------------------------------------------------------------------------------------------ audit
+const browser = await chromium.launch({ channel: 'chrome' })
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' })
+await context.addInitScript({ path: path.join(ROOT, 'test/ui/page.js') })
+const report = []
+let total = 0
+for (const [id, step] of STORIES) {
+  if (FILTER && !id.includes(FILTER)) continue
+  const page = await context.newPage()
+  await page.goto(`${BASE}/iframe.html?viewMode=story&id=${id}`, { timeout: 60000 })
+  await page.evaluate(() => window.__ui.ready({ live: true, maxMs: 60000 }))
+  if (step) {
+    const loc = page.locator(step).filter({ visible: true }).first()
+    if (await loc.count()) {
+      await loc.click()
+      await page.evaluate(() => window.__ui.ready({ live: true, maxMs: 60000 }))
+    } else console.log(`  ${id}: no ${step} to open`)
+  }
+  const r = await new AxeBuilder({ page }).include('#storybook-root').withTags(TAGS).disableRules(PAGE_RULES).analyze()
+  // WCAG 2.5.8 "Equivalent": a scrollbar's drag target is narrow by design; wheel, touch and the keyboard scroll
+  // the same content, so its target size is an accepted exception
+  for (const v of r.violations) if (v.id === 'target-size') v.nodes = v.nodes.filter((n) => !/role="scrollbar"/.test(n.html))
+  r.violations = r.violations.filter((v) => v.nodes.length)
+  const name = step ? `${id} [${step}]` : id
+  report.push({ story: name, violations: r.violations, passes: r.passes.length, incomplete: r.incomplete.length })
+  total += r.violations.length
+  console.log(`${r.violations.length ? '✗' : '✓'} ${name}: ${r.violations.length} violations, ${r.passes.length} rules passed`)
+  for (const v of r.violations) {
+    console.log(`    ${v.id} (${v.impact}): ${v.help} — ${v.nodes.length} node(s)`)
+    for (const n of v.nodes.slice(0, 3))
+      console.log(`      ${n.target.join(' ')}: ${n.failureSummary?.split('\n').slice(1).join(' ').trim()}`)
+  }
+  await page.close()
+}
+await browser.close()
+server.close()
+fs.mkdirSync(path.join(ROOT, 'temp'), { recursive: true })
+fs.writeFileSync(path.join(ROOT, 'temp/a11y-report.json'), JSON.stringify(report, null, 2))
+console.log(`\n${report.length} stories audited, ${total} violations (temp/a11y-report.json)`)
+process.exitCode = total ? 1 : 0

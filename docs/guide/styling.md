@@ -96,6 +96,54 @@ Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--a
 `--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the
 system's dark mode with `theme: 'system'`).
 
+### Controls
+
+The viewer's own controls (the changes bar's switch and buttons, the examples' JSON | YAML toggle, a switch drawn as
+segments above the lines) take four tokens, so they can look like a host's controls. Unset, each control keeps its own
+look; set them on the viewer's root or any ancestor:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--av-ctl-h` | the height of a control group and a button (the changes bar's switch, its previous / next buttons) | as tall as its text; previous / next `22px` |
+| `--av-ctl-radius` | the corners of a control group; the segments inside take it less their padding | `7px` the changes bar's switch, `6px` a button and the JSON \| YAML toggle, `8px` a segments switch |
+| `--av-ctl-border` | the border of a control group | none; a segments switch `1px solid` its border colour |
+| `--av-focus-ring` | the outline of a focused control, row or bar | `2px solid` the accent |
+
+Controls drawn on the lines themselves (a response's switch on its row) keep the row's height.
+
+### A host's tokens
+
+A host with a token system of its own maps it onto a small set: the shell's `--av-*` and the lines' tokens on
+`.lb-theme` (the lines carry their own defaults, so both are set). For a light and a dark set, put the dark mapping
+under `[data-theme="dark"]` and pass the theme with `theme` / `setTheme`:
+
+```css
+.av-root, .av-root .lb-theme, #lb-layer {
+  /* type */
+  --av-font: var(--host-font);
+  --av-font-mono: var(--host-font-mono);
+  /* surfaces and text */
+  --av-bg: var(--host-bg);           --bg: var(--host-bg);
+  --av-panel: var(--host-surface);   --panel: var(--host-surface);
+  --av-bg-sunken: var(--host-sunken); --sunken: var(--host-sunken);
+  --av-text: var(--host-text);       --text: var(--host-text);
+  --av-text-muted: var(--host-text-2); --muted: var(--host-text-2);
+  --av-text-faint: var(--host-text-3); --faint: var(--host-text-3);
+  --av-border: var(--host-border);   --border: var(--host-border);
+  --av-accent: var(--host-accent);   --accent: var(--host-accent);
+  --av-accent-soft: var(--host-accent-soft); --accent-soft: var(--host-accent-soft);
+  /* controls */
+  --av-ctl-h: 28px;
+  --av-ctl-radius: 4px;
+  --av-ctl-border: 1px solid var(--host-border);
+  --av-focus-ring: 2px solid var(--host-focus);
+}
+```
+
+The severities (`--av-sev-*`, `--sev-*`), the change colours and the methods (`--av-method-*`, `--m-*`) keep their
+defaults unless the host has its own. `#lb-layer` is the layer a dropdown's list opens in (in the shadow root, or the
+portal given).
+
 ### Edges
 
 The viewer is borderless: no frame around it or around an entry's lines, no box around the examples, no rule under the

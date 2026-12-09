@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- **Split specifications.** Pass every file of a folder as a file set (path, text, content id): the viewer shows the spec files, draws the files they reference inline, and resolves `$ref`s by exact path. A second load or a comparison reuses unchanged files, so a 200-file set with 20 changed files loads again in about 120 ms.
+- **Runs in sandboxed frames and shadow roots.** A Blob worker from `api-doc-viewer/worker-inline`, `worker: 'auto'` falling back to the page, an adoptable stylesheet from `api-doc-viewer/styles`, and popups, focus and keys that work inside a shadow root.
+- **Host routing.** A route adapter gives the start route and gets every move, marked push or replace.
+
+### New
+
+- File sets: `set` input for viewer, embed, element and session, `roots`, `limits` (200 files, 10,000,000 characters, 32 levels by default; a larger set fails with `too-large`), `pairs: 'path'` for comparisons, and a `read(path)` reader for references outside the set and for an embed that opens one operation of a split spec.
+- Repository paths as file ids (`specs/orders.yaml`); addresses such as `specs/orders.yaml#/paths/~1orders/post`.
+- A reference that cannot be followed is an error on its line with the reference as written, the path it resolves to, the file that holds it and why (missing, outside the root, remote, unreadable, over a limit).
+- `worker` takes a factory or `'auto'`; `setWorkerFactory`, `inlineWorker`, `useInlineWorker`; a `notice` event when the page takes over.
+- `routing` takes a `RouteAdapter`; `initial` opens the first entry without drawing the overview first; the `navigate` event gains `cause` and `how`.
+- `portal` option for popup lists; `styleText`, `styleSheet()`, `adoptStyles(root)`.
+- Entry actions: `actions` adds icon buttons to an entry's title line and stack bar (for example Copy link); the `action` event (`av-action` on the element) gives the entry, its file, pointer and address.
+- Change paths: each change carries its JSON path (and in a set, its address); `changePath: 'tooltip' | 'inline' | 'none'` shows it, `c` copies it.
+- Description links: a `link` event and a `links` option (`target`, `onClick`) to route relative links through the host; the element fires a cancelable `av-link`.
+- `embed.setSize()` changes height and maximum height without reloading; the element's `height` and `max-height` no longer recreate it.
+- Control tokens: `--av-ctl-h`, `--av-ctl-radius`, `--av-ctl-border`, `--av-focus-ring`.
+
+### Fixes
+
+- Search matches are shaded in browsers without the CSS Custom Highlight API.
+- Accessibility: text colours meet WCAG AA contrast in light and dark, the line tree and example blocks use valid roles, landmarks have distinct names, the files table scrolls by keyboard, and control names match their visible text.
+
 ## 0.2.0 (2026-12-06)
 
 - **Custom layouts:** place the sidebar, changes bar, lines and examples anywhere with `createController`.

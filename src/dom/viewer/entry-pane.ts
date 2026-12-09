@@ -3,6 +3,7 @@
 // file with what it declares stacked under its line.
 import type { ChangeGroup, EntryRef, EntrySummary, Group, Outline } from '../../core/types'
 import type { LinesSource } from '../../lines/source'
+import type { TitleAction } from '../../lines/model'
 import type { ScrollHeight } from '../../lines/scroller'
 import { LinesView, type LinesViewOptions } from '../../lines/view'
 import { type LinesSourceHooks, type Mode, type Session, versionLabel } from '../../session/session'
@@ -25,7 +26,20 @@ export interface EntryPaneHost {
   /** a stack's options besides its items (open elsewhere) */
   stackExtras?(): Partial<StackOptions>
   onError(message: string): void
+  /** a host's buttons on an entry: on its title line, beside a stack's bars */
+  actions?(e: EntryRef): readonly TitleAction[]
+  /** one of an entry's buttons was pressed */
+  onAction?(e: EntryRef, id: string, anchor: HTMLElement): void
 }
+
+/** a stack's buttons on its bars: the entries' (a document's parts have none) */
+export const stackActions = (h: EntryPaneHost): Pick<StackOptions, 'actions' | 'onAction'> =>
+  h.actions
+    ? {
+        actions: (e) => (e.kind === 'section' ? [] : h.actions!(e)),
+        onAction: (e, id, anchor) => h.onAction?.(e, id, anchor),
+      }
+    : {}
 
 /** a stack's title: a document's title and its version label */
 const titled = (text: string, label: string | undefined): { text: string; version?: string } =>
@@ -56,6 +70,7 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
     load: async (e: EntryRef) => (h.session.info ? entrySource(h, e) : undefined),
     lines: () => h.lines(),
     ...h.size,
+    ...stackActions(h),
     expand,
     onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${String((err as Error)?.message ?? err)}`),
     ...h.stackExtras?.(),
@@ -141,6 +156,8 @@ export class EntryPane {
   source: LinesSource | undefined
   /** a document entry: the stack item id of each of its parts (`session.locate` names a part by its index) */
   partIds: string[] = []
+  /** the entry whose lines the view draws */
+  private entry: EntryRef | undefined
 
   constructor(
     private h: EntryPaneHost,
@@ -182,7 +199,8 @@ export class EntryPane {
       },
     })
     this.source = src
-    this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size })
+    this.entry = e
+    this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size, ...this.titleActions(e) })
     // a Protobuf file: what it declares (rpcs by service, messages, enums, extensions) stacked under its lines, in one
     // scroller: the file's lines are the stack's lead
     const format = e.file !== undefined ? h.session.file(e.file)?.format : h.session.info?.format
@@ -213,6 +231,25 @@ export class EntryPane {
       }
     }
     return true
+  }
+
+  /** the entry's buttons on its title line */
+  private titleActions(e: EntryRef): Pick<LinesViewOptions, 'titleActions' | 'onAction'> {
+    const h = this.h
+    return h.actions ? { titleActions: h.actions(e), onAction: (id, anchor) => h.onAction?.(e, id, anchor) } : {}
+  }
+
+  /** the host's buttons changed: drawn again on the title line and on the stack's bars */
+  refreshActions(): void {
+    if (this.stack) this.stack.setActions(stackActions(this.h).actions)
+    if (this.entry && this.view && this.view !== this.stack?.leadView) this.view.update(this.titleActions(this.entry))
+  }
+
+  /** the size the entry's lines (or stack) scroll at: kept for the next entry drawn */
+  setSize(size: { height: ScrollHeight; maxHeight?: number | string }): void {
+    this.h.size = size
+    this.stack?.setSize(size.height, size.maxHeight)
+    if (this.view !== this.stack?.leadView) this.view?.setSize(size.height, size.maxHeight)
   }
 
   update(patch: Partial<LinesViewOptions>): void {

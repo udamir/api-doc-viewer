@@ -77,7 +77,7 @@
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
-      <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
+      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
         <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>

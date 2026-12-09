@@ -15,3 +15,7 @@ export default meta
 export const ChangesBar: StoryObj = { name: 'List open', render: (_a, { globals }) => changesBarStory({ groups: 9, expanded: true }, globals) }
 export const ChangesBarClosed: StoryObj = { name: 'List closed', render: (_a, { globals }) => changesBarStory({ groups: 30 }, globals) }
 export const ChangesBarResized: StoryObj = { name: 'List at its own height', render: (_a, { globals }) => changesBarStory({ groups: 30, expanded: true, listHeight: 130 }, globals) }
+export const ChangesBarPaths: StoryObj = {
+  name: 'List with change paths',
+  render: (_a, { globals }) => changesBarStory({ groups: 9, expanded: true, changePath: 'inline' }, globals),
+}

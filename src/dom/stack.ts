@@ -24,7 +24,8 @@ import {
   scrollOptions,
 } from '../lines/minimap'
 import { K, type PreviewLine, type PreviewRows, pushToken, resetLine, C as PC } from '../lines/preview'
-import type { Line } from '../lines/model'
+import type { Line, TitleAction } from '../lines/model'
+import { ActionsHtml } from '../lines/render'
 import { documentTitle as titleOfParts, problemCounts, type ProblemCounts, sectionParts } from '../lines/parts'
 import { AUTO_MAX, type ScrollHeight, Scroller } from '../lines/scroller'
 import { isSource, type LinesSource } from '../lines/source'
@@ -149,6 +150,10 @@ export interface StackOptions {
   onError?: (e: EntryRef, error: unknown) => void
   /** the reader opened an entry (its bar clicked, or `reveal`) */
   onOpen?: (e: EntryRef) => void
+  /** a host's buttons at the right end of each bar */
+  actions?: (e: EntryRef) => readonly TitleAction[]
+  /** one of an entry's buttons was pressed */
+  onAction?: (e: EntryRef, id: string, anchor: HTMLElement) => void
 }
 
 const STATUS: Record<string, string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
@@ -837,12 +842,33 @@ export class EntryStack {
       it.s && it.s.status !== 'unchanged'
         ? `<span class="av-status av-s-${esc(it.s.status)}">${esc(STATUS[it.s.status] ?? it.s.status)}</span>`
         : ''
+    const acts = this.opts.actions?.(e) ?? []
     const wrap = document.createElement('div')
     wrap.className = 'av-stk-w'
     wrap.dataset.i = String(i)
-    wrap.innerHTML = `${it.band ? bandHtml(it.band) : ''}${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button><div class="av-stk-b" hidden></div></section>`
+    wrap.innerHTML = `${it.band ? bandHtml(it.band) : ''}${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"${acts.length ? ` style="--n: ${acts.length}"` : ''}><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button>${this.actsHtml(acts)}<div class="av-stk-b" hidden></div></section>`
     this.els.set(s, wrap)
     return wrap
+  }
+
+  /** a host's buttons beside a bar (not in it: a button holds no buttons) */
+  private actsHtml(acts: readonly TitleAction[]): string {
+    return acts.length ? `<span class="lb-theme av-stk-acts"${this.themeAttr()}>${ActionsHtml(acts)}</span>` : ''
+  }
+
+  /** other buttons on every bar (the bars drawn now, and the ones drawn later) */
+  setActions(actions: StackOptions['actions']): void {
+    this.opts.actions = actions
+    for (const wrap of this.els.values()) {
+      const sec = wrap.querySelector<HTMLElement>('.av-stk-i')
+      const it = this.opts.items[Number(wrap.dataset.i)]
+      if (!sec || !it) continue
+      const acts = actions?.(it.e) ?? []
+      sec.querySelector(':scope > .av-stk-acts')?.remove()
+      sec.querySelector(':scope > .av-stk-h')!.insertAdjacentHTML('afterend', this.actsHtml(acts))
+      if (acts.length) sec.style.setProperty('--n', String(acts.length))
+      else sec.style.removeProperty('--n')
+    }
   }
 
   private lookClass() {
@@ -872,6 +898,13 @@ export class EntryStack {
   }
 
   private onClick = (ev: MouseEvent) => {
+    // a host's button beside a bar
+    const act = (ev.target as HTMLElement).closest<HTMLElement>('.av-stk-acts [data-act="action"]')
+    if (act && this.root.contains(act)) {
+      const it = this.opts.items[Number(act.closest<HTMLElement>('.av-stk-w')?.dataset.i)]
+      if (it) this.opts.onAction?.(it.e, act.dataset.id ?? '', act)
+      return
+    }
     // selecting text over a bar opens or closes nothing
     if (!this.guard.allow(ev)) return
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.av-stk-h')
@@ -1088,6 +1121,12 @@ export class EntryStack {
     const v = cssLength(w)
     if (v) this.root.style.setProperty('--av-stack-max', v)
     else this.root.style.removeProperty('--av-stack-max')
+  }
+
+  /** 'auto' (as tall as its items up to `maxHeight`) or 'fill' (as its host); the items stay */
+  setSize(height: ScrollHeight, maxHeight?: number | string): void {
+    this.root.classList.toggle('av-stk-auto', height === 'auto')
+    this.scroller.setHeight(height, maxHeight)
   }
 
   update(patch: Partial<LinesViewOptions>): void {

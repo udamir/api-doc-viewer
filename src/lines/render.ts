@@ -2,7 +2,7 @@
  * Line components (docs/architecture/05 §5.4): one renderer for every format. Each component is a function from view
  * data to HTML; behaviour is one delegated listener on the root (see view.ts).
  */
-import type { Cell, Change, ExampleTabsModel, Frame, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
+import type { Cell, Change, ExampleTabsModel, Frame, TitleAction, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from './model'
 import { type ExView, formatHtml, formatsOf, prettyBody } from './example-view'
 import { glyphOf, hintOf } from './passes'
 import type { ViewerStyle } from './style'
@@ -67,7 +67,24 @@ const TOKEN_CLASS: Record<string, string> = {
 const VALUE_LABELS = new Set(['Default', 'Always', 'Example', 'Examples', 'Item example', 'Allowed'])
 /** details whose values are examples (a field's, a parameter's): a long or multi-line value is collapsed like a body's */
 const EXAMPLE_LABELS = new Set(['Example', 'Examples', 'Item example'])
-const RIGHT_KINDS = new Set(['pill', 'info', 'deprecated', 'requiredText', 'errorCount', 'warningCount'])
+const RIGHT_KINDS = new Set(['pill', 'info', 'deprecated', 'requiredText', 'errorCount', 'warningCount', 'actions'])
+
+/** the built-in icons of a host's buttons (14 px, the text colour) */
+const ACTION_ICON: Record<NonNullable<TitleAction['icon']>, string> = {
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>',
+  external: '<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  more: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
+}
+
+/** a host's buttons on an entry's title line: icons with their label as the accessible name */
+export const ActionsHtml = (actions: readonly TitleAction[], cls = 'lb-acts'): string =>
+  `<span class="${cls}" role="group" aria-label="Actions">${actions
+    .map(
+      (a) =>
+        `<button type="button" class="lb-act" data-act="action" data-id="${esc(a.id)}" aria-label="${esc(a.label)}" title="${esc(a.label)}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ACTION_ICON[a.icon ?? 'more'] ?? ACTION_ICON.more}</svg></button>`,
+    )
+    .join('')}</span>`
 
 /** a method's class suffix: a known word (get, post, link, ...) or `other`; never raw document text (3.2 additionalOperations keys are arbitrary) */
 export const methodClass = (m: unknown): string => {
@@ -95,6 +112,7 @@ export function Token(
   if (t.kind === 'types')
     return `<span class="lb-tk-t">one of</span><span class="lb-tk-sw lb-swseg lb-tk-tys">${t.parts.map((p) => `<span class="lb-swi lb-fx${ctx.view !== 'docs' && p.mark ? (p.mark === 'add' ? ' lb-add' : ' lb-rem') : ''}"><span class="lb-label">${esc(p.text)}</span>${ctx.view !== 'docs' && p.mark ? `<span class="lb-mk ${p.mark === 'add' ? 'lb-mk-add' : 'lb-mk-rem'}">${p.mark === 'add' ? '+' : '−'}</span>` : ''}</span>`).join('')}</span>`
   if (t.kind === 'break') return '<span class="lb-brk" aria-hidden="true"></span>'
+  if (t.kind === 'actions') return ActionsHtml(t.actions)
   let c = TOKEN_CLASS[t.kind] ?? 'lb-tk-x'
   if (t.kind === 'method') c += ' lb-tk-m-' + methodClass(t.text)
   if (t.kind === 'status') c += ' lb-tk-s' + (/^[2-5]/.test(t.text) ? t.text[0] : 'd')
@@ -263,7 +281,7 @@ export function Switch(sw: SwitchModel, ctx: RenderContext): string {
     o.fixed
       ? `<span class="lb-swi lb-fx${optClass(o, docs).replace(' lb-on', '')}" title="${esc(o.full)}"><span class="lb-label">${esc(o.label)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></span>`
       : `<span role="tab" class="lb-swi${optClass(o, docs)}" aria-selected="${!!o.selected}" title="${esc(o.full)}" data-i="${num(o.index)}" data-act="pick" data-key="${esc(sw.key)}"><span class="lb-label">${esc(o.label)}</span><span class="${optMarkClass(o)}">${esc(optMark(o, docs))}</span></span>`
-  return `<span class="lb-tk-sw lb-swseg" role="tablist">${sw.options.map(seg).join('')}<span class="lb-swmore" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span>${list}</span>`
+  return `<span class="lb-tk-sw lb-swseg" role="tablist">${sw.options.map(seg).join('')}<span class="lb-swmore" role="tab" aria-selected="false" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop" hidden><span class="lb-label"></span><span class="lb-mk"></span></span>${list}</span>`
 }
 
 /**
@@ -389,7 +407,7 @@ export function Line(l: LineView, ctx: RenderContext): string {
   if (l.role === 'fold') {
     const c = (cell: Cell) =>
       `<span class="lb-c lb-foldc${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(l.depth)}">${cell.frames.map(BlockFrame).join('')}${Chevron(cell.chevron)}⋯ ${esc(String(cell.tokens[0]?.text ?? ''))}${l.expandable ? `<span class="lb-fact" role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="false">show</span>` : ''}</span>`
-    return `<div class="${cls.replace(' lb-tg', '')}" data-k="${esc(l.key)}"><span class="lb-g"></span>${l.cells.map(c).join('')}</div>`
+    return `<div class="${cls.replace(' lb-tg', '')}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"><span class="lb-g"></span>${l.cells.map(c).join('')}</div>`
   }
   // a heading whose line goes on after a break (Responses · 200 404, then "OK The patient"): the bar, and the rest
   // as a line of its own under it
@@ -426,8 +444,14 @@ export function Line(l: LineView, ctx: RenderContext): string {
       ).replace('<div class="lb-r', '<div class="lb-r lb-rhsub')
     )
   }
+  // a host's buttons once, in the after column
+  const before = l.cells[0]!
+  const b =
+    two && before.tokens.some((t) => t.kind === 'actions')
+      ? { ...before, tokens: before.tokens.filter((t) => t.kind !== 'actions') }
+      : before
   const cells = two
-    ? CellView('lb-c lb-cb', l.cells[0]!, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
+    ? CellView('lb-c lb-cb', b, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
     : CellView('lb-c', l.cells[0]!, l, ctx)
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${ctx.view === 'docs' ? '<span class="lb-g"></span>' : Gutter(l)}${cells}</div>`
 }

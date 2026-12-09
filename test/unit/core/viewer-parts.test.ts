@@ -74,6 +74,7 @@ describe('overview', () => {
       description: key,
       scope: '',
       count: 1,
+      path: '/x',
       pointers: ['/x'],
     })
     const changes = new Map([[id, [g('breaking', 'a'), g('annotation', 'b')]]])

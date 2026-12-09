@@ -531,6 +531,43 @@ describe('embed by pointer', () => {
     expect(fill.querySelector('.av-embed-in .lb-sc')!.classList.contains('lb-sc-auto')).toBe(false)
   })
 
+  it('setSize: the height changes in place; the lines stay and the session is not asked again', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    el.style.height = ''
+    const e = embedOn(el, { session: s, pointer: '#/paths/~1pets/get', maxHeight: 400 })
+    await until(() => !!el.querySelector('.av-embed-in .lb-pane > [data-k]'))
+    const sc = el.querySelector<HTMLElement>('.av-embed-in .lb-sc')!
+    const pane = el.querySelector('.av-embed-in .lb-pane')!
+    let asked = 0
+    const lines = s.lines.bind(s)
+    s.lines = ((...a: Parameters<typeof s.lines>) => {
+      asked++
+      return lines(...a)
+    }) as typeof s.lines
+    e.setSize({ maxHeight: '20rem' })
+    expect(sc.style.maxHeight).toBe('20rem')
+    e.setSize({ height: 'fill' })
+    expect(el.classList.contains('av-embed-auto')).toBe(false)
+    expect(sc.classList.contains('lb-sc-auto')).toBe(false)
+    expect(sc.style.maxHeight).toBe('')
+    e.setSize({ height: 'auto' })
+    expect(el.classList.contains('av-embed-auto')).toBe(true)
+    expect(sc.style.maxHeight).toBe('20rem')
+    // the same lines view: nothing drawn again from the session
+    expect(el.querySelector('.av-embed-in .lb-sc')).toBe(sc)
+    expect(el.querySelector('.av-embed-in .lb-pane')).toBe(pane)
+    expect(asked).toBe(0)
+    // the whole document's stack follows too
+    const doc = host()
+    const d = embedOn(doc, { session: s, pointer: '#', maxHeight: '50vh' })
+    await until(() => !!doc.querySelector('.av-stk-h'))
+    d.setSize({ maxHeight: 300 })
+    expect(doc.querySelector<HTMLElement>('.av-stk > .lb-sc')!.style.maxHeight).toBe('300px')
+    d.setSize({ height: 'fill' })
+    expect(doc.querySelector('.av-stk')!.classList.contains('av-stk-auto')).toBe(false)
+  })
+
   it('diff mode: a removed operation resolves in the before version', async () => {
     const e = ex('openapi')
     const s = await page({ before: await e.before!(), after: await e.after() })
@@ -767,8 +804,11 @@ describe('<api-viewer>', () => {
     expect(el.querySelector<HTMLElement>('.av-embed-in .lb-sc')!.style.maxHeight).toBe('320px')
     el.setAttribute('max-height', '20rem')
     await until(() => el.querySelector<HTMLElement>('.av-embed-in .lb-sc')?.style.maxHeight === '20rem')
+    const embed = el.embed
     el.setAttribute('height', 'fill')
     await until(() => !!el.querySelector('.av-embed-in .lb-sc') && !el.classList.contains('av-embed-auto'))
+    // in place: the same embed
+    expect(el.embed).toBe(embed)
   })
 
   it('a shared session: the main shell, then the embed with a pointer, and back; the session is not destroyed', async () => {

@@ -3,6 +3,8 @@
 // worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
 import {
   type ChangeGroup,
+  type ChangePathDisplay,
+  type EntryAction,
   createChangesBar,
   createController,
   createEmbed,
@@ -157,6 +159,12 @@ export interface LayoutStory {
   stackMaxWidth?: number | string
   /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'sidebar'; default 1) */
   examplesDrawn?: number
+  /** custom properties set on the shell's root (a host's tokens) */
+  tokens?: Record<string, string>
+  /** where each change of the change lists is */
+  changePath?: ChangePathDisplay
+  /** a host's buttons on each entry */
+  actions?: EntryAction[]
 }
 
 /** the main shell in one combination of its layout axes */
@@ -164,6 +172,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
   reset()
   const host = hostOf()
   if (o.width) host.style.width = o.width
+  for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const v = createViewer(host, {
@@ -178,6 +187,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
       ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
+      ...(o.changePath ? { changePath: o.changePath } : {}),
+      ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
     })
@@ -357,7 +368,10 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
  * The changes bar on its own, fed with data: an entry's status, counters, the layout switch, previous / next and its
  * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
  */
-export function changesBarStory(o: { groups: number; expanded?: boolean; listHeight?: number }, g: Record<string, string>): HTMLElement {
+export function changesBarStory(
+  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay },
+  g: Record<string, string>,
+): HTMLElement {
   reset()
   const host = hostOf()
   host.style.height = 'auto'
@@ -372,8 +386,9 @@ export function changesBarStory(o: { groups: number; expanded?: boolean; listHei
     description: `Change ${i + 1}: the \`field${i + 1}\` type changed`,
     scope: '',
     count: i % 4 === 1 ? 3 : 1,
-    pointers: i % 4 === 1 ? ['/a', '/b', '/c'] : ['/p/' + i],
-    ...(i === 1 ? { origin: '/components/schemas/Pet' } : {}),
+    path: `/paths/~1pets/post/requestBody/content/application~1json/schema/properties/field${i + 1}`,
+    pointers: [`/paths/~1pets/post/requestBody/content/application~1json/schema/properties/field${i + 1}`, ...(i % 4 === 1 ? ['/b', '/c'] : [])],
+    ...(i === 1 ? { origin: '/components/schemas/Pet', address: 'common#/components/schemas/Pet/properties/field2' } : {}),
   }))
   const counts = [0, 0, 0, 0, 0, 0]
   for (const x of groups) counts[['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'].indexOf(x.type)]!++
@@ -384,9 +399,11 @@ export function changesBarStory(o: { groups: number; expanded?: boolean; listHei
     remember: false,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
     ...(o.listHeight !== undefined ? { listHeight: o.listHeight } : {}),
+    ...(o.changePath ? { changePath: o.changePath } : {}),
   })
   current.push(bar)
-  const draw = () => bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 } })
+  const draw = () =>
+    bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 }, base: '/paths/~1pets/post' })
   bar.on('filters', (f) => {
     filters = f.types
     draw()

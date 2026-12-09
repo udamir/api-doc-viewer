@@ -472,6 +472,8 @@ export function groupChanges(changes: ChangeRecord[], maxPointers = 25): ChangeG
         description: c.description,
         scope: c.scope,
         origin: c.origin,
+        path: c.path,
+        ...(c.address !== undefined ? { address: c.address } : {}),
         count: 0,
         pointers: [],
       }

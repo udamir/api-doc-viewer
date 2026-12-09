@@ -216,7 +216,7 @@ export function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, 
     return `<div class="lb-xd-c${right}${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${code(r, s, lang, r.mark === 'replace' ? (s === 0 ? 'was' : 'now') : undefined)}${s === 1 ? moved(r) : ''}</span></div>`
   }
   const list = foldRows(rows, CONTEXT, (id) => d.open.has(exId + ':' + id), d.showUnchanged)
-  let h = '<div class="lb-xd lb-xd-sbs" role="table" aria-label="Before and after">'
+  let h = '<div class="lb-xd lb-xd-sbs" role="group" aria-label="Before and after">'
   for (let k = 0; k < list.length; k++) {
     const it = list[k]!
     if ('fold' in it) {
@@ -603,7 +603,7 @@ export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d:
   const mk = others.length
     ? `<span class="lb-mk lb-xmk" title="${others.length} other${others.length === 1 ? '' : 's'} changed">${dot(kinds.size === 1 ? others[0]! : 'chg')}${others.length}</span>`
     : ''
-  return `<span class="lb-tk-sw lb-swdd lb-xpick" data-key="${esc(where)}"><span class="lb-swdd-b" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-label="Example: ${name} (${xs.length} examples)" data-act="pop"><span class="lb-label">${name}</span>${k ? dot(k) : ''}<span class="lb-swn">${xs.length - 1} more</span>${mk}<span class="lb-cv" aria-hidden="true"></span></span><div class="lb-swpop" role="listbox" aria-label="Examples" hidden>${opts}</div></span>`
+  return `<span class="lb-tk-sw lb-swdd lb-xpick" data-key="${esc(where)}"><span class="lb-swdd-b" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop"><span class="lb-sr">Example: </span><span class="lb-label">${name}</span>${k ? dot(k) : ''}<span class="lb-sr">, </span><span class="lb-swn">${xs.length - 1} more</span>${mk}<span class="lb-cv" aria-hidden="true"></span></span><div class="lb-swpop" role="listbox" aria-label="Examples" hidden>${opts}</div></span>`
 }
 
 /**

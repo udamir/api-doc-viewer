@@ -2,7 +2,7 @@
 // lines; with the sidebar beside it, a click there reveals the entry in the stack.
 import type { LinesViewOptions } from '../../lines/view'
 import { EntryStack } from '../stack'
-import { type EntryPaneHost, stackItems, stackOptions } from './entry-pane'
+import { type EntryPaneHost, stackActions, stackItems, stackOptions } from './entry-pane'
 
 export class StackPane {
   stack: EntryStack | undefined
@@ -25,6 +25,11 @@ export class StackPane {
     if (!this.stack?.has(id)) return false
     this.stack.reveal(id)
     return true
+  }
+
+  /** the host's buttons changed: drawn again on the bars */
+  refreshActions(): void {
+    this.stack?.setActions(stackActions(this.h).actions)
   }
 
   update(patch: Partial<LinesViewOptions>): void {

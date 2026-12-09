@@ -70,7 +70,8 @@ export class EntryColumn {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
     this.el.dataset.id = id
-    this.el.setAttribute('aria-label', 'Examples')
+    // one per stack item: named after its entry, so each landmark's name is its own
+    this.el.setAttribute('aria-label', `Examples: ${id}`)
     host.appendChild(this.el)
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
     // one response's examples: the one at the reading line, or the lines' chosen one

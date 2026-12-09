@@ -230,6 +230,8 @@ export interface ChangeRecord {
   mergedPointer?: Pointer
   entries: string[]
   dedupeKey: string
+  /** a workspace: where the change is in the file that declares it (`common#/components/schemas/Pet/properties/tag`) */
+  address?: string
 }
 
 export interface EntrySummary {
@@ -281,6 +283,10 @@ export interface ChangeGroup {
   description: string
   scope: string
   origin?: Pointer
+  /** where the change is, as api-smart-diff reports it (the first usage's path) */
+  path: Pointer
+  /** a workspace: that path's address in the file that declares it (`common#/components/schemas/Pet/properties/tag`) */
+  address?: string
   count: number
   /** merged pointers of the first usages (navigation cycles through them) */
   pointers: Pointer[]

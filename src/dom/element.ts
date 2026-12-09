@@ -1,29 +1,27 @@
 import type { ApiInput, DiffType } from '../core/types'
 import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
 import { zoomOf } from '../lines/preview'
+import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
 import { exampleFormatOf } from '../lines/style'
 import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed } from './embed'
+import type { EntryActions } from './actions'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
 
 const input = (v: string): ApiInput => ({ url: v })
 
 /** attributes the shell cannot change in place: the shell is made again */
-const RECREATE = new Set([
-  'routing',
-  'worker',
-  'hide-schemas',
-  'expand',
-  'hide-unchanged',
-  'keys',
-  'height',
-  'max-height',
-  'example-format',
-])
+const RECREATE = new Set(['routing', 'worker', 'hide-schemas', 'expand', 'hide-unchanged', 'keys', 'example-format'])
 /** a length attribute: digits are px, anything else a CSS length */
 const lengthOf = (v: string | null): number | string | undefined =>
   v === null || v === '' ? undefined : /^\d+(\.\d+)?$/.test(v) ? Number(v) : v
+/** the embed's `height` ('auto' or 'fill') and `max-height` (digits are px) attributes */
+const sizeAttrs = (a: (n: string) => string | null): { height?: ScrollHeight; maxHeight?: number | string } => {
+  const h = a('height')
+  const m = lengthOf(a('max-height'))
+  return { ...(h === 'fill' || h === 'auto' ? { height: h } : {}), ...(m !== undefined ? { maxHeight: m } : {}) }
+}
 /** attributes that load the document again */
 const RELOAD = new Set(['src', 'before', 'after', 'before-label', 'after-label'])
 
@@ -141,6 +139,17 @@ export class ApiViewerElement extends ElementBase {
     if (this.viewer || this.embed) this.load()
   }
 
+  private acts?: EntryActions
+  /** a host's buttons on each entry (data: they cannot be attributes); a press is the `av-action` event */
+  get actions(): EntryActions | undefined {
+    return this.acts
+  }
+  set actions(v: EntryActions | undefined) {
+    this.acts = v
+    this.viewer?.setActions(v)
+    this.embed?.setActions(v)
+  }
+
   connectedCallback(): void {
     if (!this.style.display) this.style.display = 'block'
     if (!this.viewer && !this.embed) this.recreate()
@@ -187,6 +196,7 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
+      if (d.has('height') || d.has('max-height')) e.setSize({ height: 'auto', maxHeight: AUTO_MAX, ...sizeAttrs(a) })
       if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
       if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
         this.recreate()
@@ -242,6 +252,9 @@ export class ApiViewerElement extends ElementBase {
     const examples = (a('examples') as ExamplesAt) ?? undefined
     // an unknown value is ignored (the style's, else the default)
     const exampleFormat = exampleFormatOf(a('example-format'))
+    // a description link: `av-link` (cancelable) first; preventDefault() on it keeps the browser from following it
+    let linkTaken = false
+    const links = { onClick: () => linkTaken }
     if (this.hasAttribute('pointer')) {
       this.embed = createEmbed(this, {
         session,
@@ -256,12 +269,14 @@ export class ApiViewerElement extends ElementBase {
         hideSchemas: flag(a('hide-schemas'), false),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
-        ...(a('height') === 'fill' || a('height') === 'auto' ? { height: a('height') as 'fill' | 'auto' } : {}),
-        ...(a('max-height') ? { maxHeight: /^\d+(\.\d+)?$/.test(a('max-height')!) ? Number(a('max-height')) : a('max-height')! } : {}),
+        ...sizeAttrs(a),
+        links,
+        ...(this.acts ? { actions: this.acts } : {}),
       })
       this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
-      this.embed.on('link', (e) => this.dispatchEvent(new CustomEvent('av-link', { detail: e })))
+      this.embed.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
+      this.embed.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
     } else {
       this.viewer = createViewer(this, {
         session,
@@ -281,10 +296,14 @@ export class ApiViewerElement extends ElementBase {
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         changesBar: flag(a('changes-bar'), true),
+        links,
+        ...(this.acts ? { actions: this.acts } : {}),
       })
       this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
+      this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
       this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
+      this.viewer.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
       if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
     }
     this.load()

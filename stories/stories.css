@@ -1,5 +1,5 @@
 /* story frame: a case is its title and note, the viewer pane, and the source it came from */
-:root{--sb-bg:#ffffff;--sb-text:#1b2230;--sb-muted:#525c6e;--sb-faint:#646e82;--sb-border:#dfe3ea;--sb-code:#eceef3;--sb-canvas:#eef0f4;--sb-check:#e6e9ef;--sb-story:#7c5cc4;--sb-story-soft:#efe9fb;--sb-edge:#8a93a6}
+:root{--sb-bg:#ffffff;--sb-text:#1b2230;--sb-muted:#525c6e;--sb-faint:#606a7d;--sb-border:#dfe3ea;--sb-code:#eceef3;--sb-canvas:#eef0f4;--sb-check:#e6e9ef;--sb-story:#7c5cc4;--sb-story-soft:#efe9fb;--sb-edge:#8a93a6}
 :root[data-sb-theme="dark"]{--sb-bg:#12151b;--sb-text:#e4e8ef;--sb-muted:#a9b2c1;--sb-faint:#8e98a9;--sb-border:#2a303b;--sb-code:#1f242d;--sb-canvas:#0b0d11;--sb-check:#0f1217;--sb-story:#a68be8;--sb-story-soft:#251d38;--sb-edge:#5d6678;color-scheme:dark}
 body{background:var(--sb-bg);color:var(--sb-text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .sb-case{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:14px;align-items:start;max-width:1280px}

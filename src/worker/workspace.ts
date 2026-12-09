@@ -905,6 +905,8 @@ export async function loadWorkspace(
         after: filtered(session.outlines.after, listed),
       }
       const fs = fileSummary(summary, index.changes, homes, listed, pair.id, keys)
+      // each change's address: in the file that declares it (a hoisted definition's home), else in this file
+      for (const c of index.changes) c.address = homeOf(c.origin ?? c.path, homes) ?? `${pair.id}#${c.path}`
       if (listed.size) {
         const shownEntries = session.outlines.merged?.entries
         fs.entries = fs.entries.filter(([id]) => !shownEntries || shownEntries.has(id) || id.startsWith('node:'))

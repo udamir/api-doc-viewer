@@ -11,6 +11,8 @@ import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/styl
 import type { SidebarPart } from '../sidebar'
 
 import type { Layout, Theme } from '../controller'
+import type { LinkContext } from '../links'
+import type { EntryActionEvent } from '../actions'
 
 export type { Layout, Theme }
 /** one entry beside the outline, or every entry stacked */
@@ -109,6 +111,10 @@ export interface ViewerEvents {
   state: ViewerState
   error: { kind: string; message: string }
   stats: ViewerStats
+  /** a link in a description was clicked (see the `links` option) */
+  link: LinkContext
+  /** one of a host's buttons on an entry was pressed (see the `actions` option) */
+  action: EntryActionEvent
 }
 
 export interface ViewState {

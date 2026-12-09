@@ -8,6 +8,7 @@ export type {
   LineRole,
   LineView,
   Severity,
+  TitleAction,
   Token,
   TokenKind,
   TokenMark,

@@ -212,7 +212,7 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
   const diff = !!idx
   const head = `<tr><th>File</th><th>Format</th><th>Version</th><th class="av-ovf-n">Entries</th>${
     diff
-      ? `<th>Status</th>${DIFF_TYPES.map((d) => `<th class="av-ovf-n" title="${DIFF_LABEL[d]}"><span class="av-dot av-t-${d}"></span></th>`).join('')}`
+      ? `<th>Status</th>${DIFF_TYPES.map((d) => `<th class="av-ovf-n" title="${DIFF_LABEL[d]}"><span class="av-dot av-t-${d}"></span><span class="av-hidden">${DIFF_LABEL[d]}</span></th>`).join('')}`
       : ''
   }</tr>`
   const rows = files
@@ -238,7 +238,7 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
       return `<tr${attr}><td>${name}</td><td>${fmt}</td><td>${esc(version)}</td><td class="av-ovf-n">${entries ?? ''}</td>${changes}</tr>`
     })
     .join('')
-  html += `<div class="av-ovf-wrap"><table class="av-ovf">${head}${rows}</table></div>`
+  html += `<div class="av-ovf-wrap" role="region" aria-label="Files" tabindex="0"><table class="av-ovf">${head}${rows}</table></div>`
   if (diff && files.some((f) => f.info.usedBy.length))
     html += `<div class="av-ov-meta">A change in a file other files use counts in each of their rows and once in the totals above.</div>`
   if (idx?.errors.length)

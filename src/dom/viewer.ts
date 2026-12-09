@@ -27,6 +27,9 @@ import { type Controller, ControllerImpl, type LinesTarget, until } from './cont
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
+import { followLinks, type LinkOptions } from './links'
+import type { ChangePathDisplay } from './changes-bar'
+import { actionContext, actionsOf, type EntryActions } from './actions'
 import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
 import type { Filtered } from './sidebar-tree'
 import {
@@ -161,8 +164,25 @@ export interface ViewerOptions {
    * right under the entry's title. `setChangesBar`.
    */
   changesBar?: boolean
+  /**
+   * where each change of the change lists (the changes bar's, the overview's) is: its JSON path (a workspace: its
+   * address in the file that declares it) in the row's tooltip ('tooltip', default), also on the row from the entry
+   * ('inline'), or not at all ('none'). `setChangePath`.
+   */
+  changePath?: ChangePathDisplay
   /** where pop-up lists open (default: the viewer's root node: the document, or the shadow root it is in) */
   portal?: HTMLElement | ShadowRoot
+  /**
+   * a host's buttons on each entry (Copy link, Open in…): icons at the right end of its title line and of its bar in
+   * a stack; the same for every entry, or a function of the entry. A press is the `action` event; the viewer does
+   * nothing else. `setActions`.
+   */
+  actions?: EntryActions
+  /**
+   * links in descriptions: `target` where absolute http(s) links open (default '_blank'); `onClick` a click on any
+   * of them (true: the host handled it, the browser does nothing). Every click is also the `link` event.
+   */
+  links?: LinkOptions
 }
 
 export interface Viewer {
@@ -213,6 +233,10 @@ export interface Viewer {
   setFilters(types: DiffType[]): void
   /** the changes bar above an entry's lines in a comparison: shown, or left out of the layout */
   setChangesBar(on: boolean): void
+  /** where each change of the change lists is: 'none', 'tooltip' or 'inline' */
+  setChangePath(display: ChangePathDisplay): void
+  /** other buttons on each entry (see the `actions` option) */
+  setActions(actions: EntryActions | undefined): void
   /** unchanged fields folded (true) or shown */
   setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
@@ -273,6 +297,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const overview = new StaticScroller(overviewEl, { label: 'Overview' })
   const ovBody = overview.el
   // the overview of a loaded document: its head and the endpoints table, a virtual list on its own scroller
+  let changePath: ChangePathDisplay = options.changePath ?? 'tooltip'
   const table = new OverviewTable(overviewEl, {
     session,
     mode: () => st.mode,
@@ -319,6 +344,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     open: (entry) => navigate({ entry }),
     openFile: (file) => navigate({ file }),
     revealChange: (entry, g) => void ctl.revealChange(entry, g),
+    changePath: () => changePath,
   })
   table.el.hidden = true
   const linesScroll = $('.av-lines')
@@ -431,6 +457,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const { examples: _x, ...o } = entryView.lineOptions()
     return { ...o, ...examplesOption(c) }
   }
+  // a host's buttons on each entry: the entry view's title line, the stacks' bars
+  let actions = options.actions
+  const actionHost: Pick<EntryPaneHost, 'actions' | 'onAction'> = {
+    actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, st.mode)) : []),
+    onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, st.mode), id, anchor }),
+  }
+  Object.assign(entryView.paneHost, actionHost)
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
@@ -440,10 +473,11 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     grouping: () => sidebar.grouping,
     stackExtras,
     onError: (message) => emit('error', { kind: 'lines', message }),
+    ...actionHost,
   }
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
   // switch and previous / next act on the controller
-  const head = new EntryHead(ctl, $('.av-entry-head'))
+  const head = new EntryHead(ctl, $('.av-entry-head'), () => changePath)
   head.setShown(st.changesBar)
   const stackPane = new StackPane(paneHost, stackEl, options.expand)
   let examplesPane: ExamplesPane | undefined
@@ -794,6 +828,22 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
   host.addEventListener('keydown', onHostKey)
 
+  // ---------------------------------------------------------------- description links
+  const links = options.links
+  const fileOfEntry = (id: string) => (c.loaded?.files ? (session.entry(id, st.mode)?.file ?? parseEntryKey(id).file) : undefined)
+  const offLinks = followLinks(
+    host,
+    () => links,
+    (a) => {
+      // a stack's entry, the overview (its file), else the entry open in the single pane
+      const item = a.closest<HTMLElement>('.av-stk-i[data-id]')
+      const entry = item ? item.dataset.id : overviewEl.contains(a) ? undefined : st.entryId
+      const file = entry !== undefined ? fileOfEntry(entry) : c.loaded?.files ? ctl.file : undefined
+      return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
+    },
+    (l) => emit('link', l),
+  )
+
   // ---------------------------------------------------------------- overview
   /** the load and mode the table was drawn for: another one starts it at its top, its entries closed */
   let tableFor = ''
@@ -1004,6 +1054,17 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     },
     setLayout,
     setFilters,
+    setActions(a) {
+      actions = a
+      entryPane.refreshActions()
+      stackPane.refreshActions()
+    },
+    setChangePath(display) {
+      if (display === changePath) return
+      changePath = display
+      head.setChangePath(display)
+      table.render()
+    },
     setChangesBar(on) {
       if (on === st.changesBar) return
       st.changesBar = on
@@ -1049,6 +1110,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       head.destroy()
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
+      offLinks()
       offRouter?.()
       closeLines()
       entryView.destroy()

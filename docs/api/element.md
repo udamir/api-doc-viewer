@@ -44,15 +44,16 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `height`, `max-height`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |
 | `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
 | `set` | a [file set](/guide/files#file-sets) as data: `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or an embed's `{ entry, read }`; wins over `src` / `before` / `after` (loaded into the element's own session) |
+| `actions` | a host's buttons on each entry, as the shells' [`actions`](/api/#vieweroptions) (an array, or a function of the entry); a press is `av-action` |
 | `viewer` / `embed` | the shell's API |
 
-Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-link` (embed), with the shell's event as `detail`.
+Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-action`, `av-link`, with the shell's event as `detail`. `av-link` is a click on a link in a description (both shells) or on a type name (embed); it is cancelable: `preventDefault()` on a description link keeps the browser from following it, so a host routes it itself.
 
 ```ts
 const session = createSession({ graphql: sdl })

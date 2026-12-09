@@ -15,13 +15,15 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |
+| `actions` | `EntryAction[] \| (c) => EntryAction[]` | | a host's buttons on the entry's title line, and beside each bar of a whole document's stack, as the viewer's [`actions`](/api/#vieweroptions); a press is the `action` event; `setActions` |
+| `links` | `{ target?, onClick? }` | | links in descriptions, as the viewer's [`links`](/api/#vieweroptions) |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
 | `hideUnchanged` | `boolean` | `true` | unchanged lines behind folds |
 | `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |
 | `examples` | `'style' \| 'block' \| 'tab' \| 'sidebar'` | `'style'` | where examples go, the same in documentation and in a comparison ([Examples](/guide/examples)): `'style'` as the [viewer style](/guide/styling#viewer-style) says (unset there: `'block'`); `'block'` beside or after each section; `'tab'` a Schema \| Example tab on each section; `'sidebar'` a column beside the lines (a comparison: Before \| After \| Diff per changed example) whose Responses section follows the response the lines show. The whole document (`pointer: '#'`) or a Protobuf file with `'sidebar'`: a column in each open entry, **fixed at the top of its entry** — it scrolls away with the entry instead of following the view as the viewer's stacked pane does. `'panel'` is the deprecated earlier name of `'sidebar'`; an earlier `'inline'` is read as `'block'` |
 | `expand`, `hideSchemas` | | | the whole document's stack |
 | `scroll` | `'style' \| 'standard' \| 'preview' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar: a thin bar with ticks for the changes and problems (hidden while the lines fit), a preview of the lines (no ticks), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'standard'`; `setScroll` changes it |
-| `height` | `'auto' \| 'fill'` | `'auto'` | `'auto'`: as tall as the lines up to `maxHeight`, then they scroll (fits a page's flow and any auto-height parent); `'fill'`: fills the host, which must give it a height |
+| `height` | `'auto' \| 'fill'` | `'auto'` | `'auto'`: as tall as the lines up to `maxHeight`, then they scroll (fits a page's flow and any auto-height parent); `'fill'`: fills the host, which must give it a height; `setSize` changes it |
 | `maxHeight` | `number \| string` | `'80vh'` | `'auto'`: the largest height, px or a CSS length (`'none'`: no limit) |
 | `stackMaxWidth` | `number \| string` | the whole width | the whole document's stack (`pointer: '#'`): the widest its content is, centred (px or a CSS length) |
 
@@ -30,8 +32,10 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `session`, `resolution` | the session; what the pointer resolved to |
 | `setPointer(pointer): Promise<Resolution>` | show another pointer |
 | `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
+| `setActions(actions)` | other buttons on the entry |
+| `setSize({ height?, maxHeight? })` | another height: the lines, the position and what is open stay, and nothing is loaded again; what is left out keeps its value |
 | `expandAll()`, `collapseAll()` | |
-| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ pointer, entry, text, file? }` (a workspace: `pointer` an address, `entry` an entry key; a definition of another file, drawn as `common.Pet`, links to that file), `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
+| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ kind, pointer, entry, text, file?, href? }`: `kind: 'type'` a type name that is an entry (`pointer` and `entry` the entry it names; a workspace: `pointer` an address, `entry` an entry key; a definition of another file, drawn as `common.Pet`, links to that file), `kind: 'description'` a link in a description (`href` as written; `pointer` and `entry` the entry it belongs to), `action` `{ id, anchor, entry, file?, mode, pointer, address }`, `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
 | `destroy()` | |
 
 The embed scrolls itself: by default it is as tall as its lines up to `maxHeight` and scrolls past it; with `height: 'fill'` its host gives it a height. Either way the lines are drawn as they come into view (see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)). DOM: the host gets `av-root av-embed` (`av-embed-auto` with `height: 'auto'`, `av-diff`, `av-inline`); the lines are in `.av-embed-in`; a message (nothing at the pointer, an error) is `.av-embed-msg`. A type name that is an entry of the document (a schema, a GraphQL type, a message) gets `av-link` on hover and emits `link` on click.
