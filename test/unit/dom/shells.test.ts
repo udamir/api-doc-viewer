@@ -602,6 +602,48 @@ describe('embed by pointer', () => {
   })
 })
 
+describe('embed type links across a set', () => {
+  it("a definition of another file, named after that file's stem where it is used, links to its entry in that file", async () => {
+    const pet = { type: 'object', properties: { owner: { $ref: '#/components/schemas/Owner' } } }
+    const a = {
+      openapi: '3.0.3',
+      info: { title: 'A', version: '1' },
+      paths: {
+        '/p': {
+          get: {
+            responses: {
+              200: {
+                description: 'ok',
+                content: { 'application/json': { schema: { $ref: 'models/pet.store.yaml#/components/schemas/Pet' } } },
+              },
+            },
+          },
+        },
+      },
+    }
+    const b = {
+      openapi: '3.0.3',
+      info: { title: 'B', version: '1' },
+      paths: {},
+      components: { schemas: { Pet: pet, Owner: { type: 'string' } } },
+    }
+    const files = [
+      { path: 'specs/a.yaml', text: JSON.stringify(a), content: 'a1' },
+      { path: 'specs/models/pet.store.yaml', text: JSON.stringify(b), content: 'b1' },
+    ]
+    const s = await page({ set: { files, roots: ['specs/a.yaml', 'specs/models/pet.store.yaml'] } })
+    const el = host()
+    const e = embedOn(el, { session: s, pointer: 'specs/a.yaml#/paths/~1p/get' })
+    await until(() => !!el.querySelector('.lb-pane > [data-k]'))
+    const links: string[] = []
+    e.on('link', (l) => links.push(l.pointer))
+    const label = [...el.querySelectorAll<HTMLElement>('.lb-tk-l, .lb-tk-t')].find((x) => x.textContent?.includes('pet.store.Pet'))
+    expect(label).toBeTruthy()
+    label!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(links).toEqual(['specs/models/pet.store.yaml#/components/schemas/Pet'])
+  })
+})
+
 describe('standalone components', () => {
   it('a sidebar: folders and entries, search, select and filter events, reload', async () => {
     const s = await page(await ex('openapi').after())

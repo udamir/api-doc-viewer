@@ -7,7 +7,7 @@
 import { messageOf } from '../core/errors'
 import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
-import type { ApiFile, FilePairing } from '../core/files'
+import { type ApiFile, type FilePairing, hoistPrefixes } from '../core/files'
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
@@ -151,6 +151,14 @@ export interface Embed {
 
 /** entry kinds a type name can link to */
 const LINKABLE = new Set(['schema', 'type', 'message', 'messages', 'enums'])
+
+/** the prefix each shown file's definitions are hoisted under where other files use them, longest first, per load */
+const prefixCache = new WeakMap<readonly { id: string }[], [string, string][]>()
+function prefixesOf(files: readonly { id: string }[]): [string, string][] {
+  let p = prefixCache.get(files)
+  if (!p) prefixCache.set(files, (p = [...hoistPrefixes(files.map((f) => f.id))].sort((a, b) => b[1].length - a[1].length)))
+  return p
+}
 
 export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const listeners = new Map<string, Set<(e: any) => void>>()
@@ -372,16 +380,20 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         break
       }
     }
-    // a workspace: a definition of another file is named `<file>.<name>` where it is used: it links to its own file
-    if (!hit && session.info?.files && text.includes('.')) {
-      const file = text.slice(0, text.indexOf('.'))
-      const name = text.slice(file.length + 1)
-      for (const e of session.outline(currentMode(), file)?.entries.values() ?? [])
-        if (LINKABLE.has(e.kind) && e.title === name) {
-          hit = e
-          break
-        }
-    }
+    // a workspace: a definition of another file is named `<prefix>.<name>` where it is used (the prefix: the file's
+    // stem, `common` for `specs/common.yaml`): it links to its own file
+    const files = session.info?.files
+    if (!hit && files && text.includes('.'))
+      for (const [file, prefix] of prefixesOf(files)) {
+        if (!text.startsWith(`${prefix}.`)) continue
+        const name = text.slice(prefix.length + 1)
+        for (const e of session.outline(currentMode(), file)?.entries.values() ?? [])
+          if (LINKABLE.has(e.kind) && e.title === name) {
+            hit = e
+            break
+          }
+        if (hit) break
+      }
     if (!hit) return undefined
     // the entry drawn links nowhere
     if (resolution?.kind === 'entry' && resolution.entry === hit.id) return undefined
