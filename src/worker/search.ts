@@ -123,19 +123,6 @@ async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocI
     if (named) add(k, ptr, 'name', key)
     if (typeof v === 'string') {
       if (key.startsWith('x-') || ptr.includes('/x-')) return add(k, ptr, 'extension', v)
-      // a deprecation's reason (GraphQL, Protobuf) explains, as a description does
-      const field: SearchField =
-        DESCRIPTION.has(key) || (key === 'reason' && lastKey(parent(ptr)) === 'deprecation')
-          ? 'description'
-          : NAME.has(key)
-            ? 'name'
-            : TYPE.has(key)
-              ? 'type'
-              : VALUE.has(key)
-                ? 'value'
-                : key === '$ref'
-                  ? 'type'
-                  : 'other'
       if (key === '$ref') {
         add(k, parent(ptr), 'type', unescape(v.slice(v.lastIndexOf('/') + 1)))
         // a target no entry owns (a channel of an AsyncAPI operation, an OpenAPI component response or parameter):
@@ -148,7 +135,7 @@ async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocI
         }
         return
       }
-      return add(k, ptr, field, v)
+      return add(k, ptr, fieldOf(key, ptr), v)
     }
     if (typeof v === 'number' || typeof v === 'boolean') {
       if (VALUE.has(key)) add(k, ptr, 'value', String(v))
@@ -156,13 +143,8 @@ async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocI
     }
     if (typeof v !== 'object' || v === null) return
     if (EXAMPLE.has(key)) {
-      let json: string
-      try {
-        json = JSON.stringify(v, (kk, x) => (kk === '$diff' ? undefined : x))
-      } catch {
-        return
-      }
-      if (json) add(k, ptr, 'example', json.length > MAX_EXAMPLE ? json.slice(0, MAX_EXAMPLE) : json)
+      const json = exampleText(v)
+      if (json) add(k, ptr, 'example', json)
       return
     }
     if (Array.isArray(v)) {
@@ -194,6 +176,26 @@ async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocI
   }
   ix.ms = performance.now() - t0
   return ix
+}
+
+/** the field a string member's text is found in, by its key (`$ref` and other keys are handled before) */
+function fieldOf(key: string, ptr: string): SearchField {
+  // a deprecation's reason (GraphQL, Protobuf) explains, as a description does
+  if (DESCRIPTION.has(key) || (key === 'reason' && lastKey(parent(ptr)) === 'deprecation')) return 'description'
+  if (NAME.has(key)) return 'name'
+  if (TYPE.has(key)) return 'type'
+  if (VALUE.has(key)) return 'value'
+  return 'other'
+}
+
+/** an example's text as JSON (the diff's own marks left out), at most MAX_EXAMPLE characters; undefined: not JSON */
+function exampleText(v: object): string | undefined {
+  try {
+    const json = JSON.stringify(v, (kk, x) => (kk === '$diff' ? undefined : x))
+    return json && json.length > MAX_EXAMPLE ? json.slice(0, MAX_EXAMPLE) : json
+  } catch {
+    return undefined
+  }
 }
 
 const isRefOnly = (v: object) => isObject(v) && typeof v.$ref === 'string' && Object.keys(v).length === 1
