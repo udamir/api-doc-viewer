@@ -165,15 +165,18 @@ export class WorkerClient {
       return (await run) as ResponseOf[B['type']] | ErrorResponse
     }
     if (this.destroyed) return { id, type: 'error', kind: 'worker', message: 'the session was destroyed' }
-    return new Promise((resolve) => {
-      this.pending.set(id, { resolve: resolve as (r: Response) => void, ...(read ? { read } : {}) })
-      try {
-        this.ensure().postMessage(req)
-      } catch (e) {
-        this.pending.delete(id)
-        resolve({ id, type: 'error', kind: 'worker', message: messageOf(e) })
-      }
-    })
+    return new Promise((resolve) => this.post(req, { resolve: resolve as (r: Response) => void, ...(read ? { read } : {}) }))
+  }
+
+  /** a request posted to the worker, pending until its answer (a worker that cannot be made or posted to: an error now) */
+  private post(req: Request, p: Pending): void {
+    this.pending.set(req.id, p)
+    try {
+      this.ensure().postMessage(req)
+    } catch (e) {
+      this.pending.delete(req.id)
+      p.resolve({ id: req.id, type: 'error', kind: 'worker', message: messageOf(e) })
+    }
   }
 
   /**
@@ -207,13 +210,7 @@ export class WorkerClient {
       new Promise<LinesDone | ErrorResponse>((resolve) => {
         if (stop) return resolve({ id, type: 'error', kind: 'lines', message: 'cancelled' })
         if (this.destroyed) return resolve({ id, type: 'error', kind: 'worker', message: 'the session was destroyed' })
-        this.pending.set(id, { resolve: resolve as (r: Response) => void, chunk: onChunk })
-        try {
-          this.ensure().postMessage(req)
-        } catch (e) {
-          this.pending.delete(id)
-          resolve({ id, type: 'error', kind: 'worker', message: messageOf(e) })
-        }
+        this.post(req, { resolve: resolve as (r: Response) => void, chunk: onChunk })
       })
     const where = this.route()
     const done =

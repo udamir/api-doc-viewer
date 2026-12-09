@@ -113,12 +113,17 @@ function headHtml(v: OverviewHeadInput): string {
   ).join('')
   html += stats ? `<div class="av-ov-stats">${stats}</div>` : '<div class="av-ov-none">No changes</div>'
   html += `<div class="av-ov-meta">${idx.stats.diffs} diffs · ${idx.stats.marks} marks in the merged document · compare ${idx.stats.compareMs.toFixed(0)} ms · index ${idx.stats.indexMs.toFixed(0)} ms${v.convertMs ? ` · convert ${v.convertMs.toFixed(0)} ms` : ''}${idx.stats.unresolved ? ` · ${idx.stats.unresolved} diff(s) not located` : ''}</div>`
-  if (idx.errors.length)
-    html += `<div class="av-ov-errors"><b>${idx.errors.length} comparison issue(s)</b><ul>${idx.errors
-      .slice(0, ISSUES_MAX)
-      .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
-      .join('')}</ul></div>`
-  return html
+  return html + issuesHtml(idx.errors)
+}
+
+/** a comparison's issues (the first ISSUES_MAX), or nothing */
+function issuesHtml(errors: readonly { kind: string; message: string; path: string }[] | undefined): string {
+  if (!errors?.length) return ''
+  const items = errors
+    .slice(0, ISSUES_MAX)
+    .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
+    .join('')
+  return `<div class="av-ov-errors"><b>${errors.length} comparison issue(s)</b><ul>${items}</ul></div>`
 }
 
 const FILE_ICON =
@@ -242,12 +247,7 @@ function workspaceHeadHtml(v: OverviewHeadInput, files: NonNullable<OverviewHead
   html += `<div class="av-ovf-wrap" role="region" aria-label="Files" tabindex="0"><table class="av-ovf">${head}${rows}</table></div>`
   if (diff && files.some((f) => f.info.usedBy.length))
     html += `<div class="av-ov-meta">A change in a file other files use counts in each of their rows and once in the totals above.</div>`
-  if (idx?.errors.length)
-    html += `<div class="av-ov-errors"><b>${idx.errors.length} comparison issue(s)</b><ul>${idx.errors
-      .slice(0, ISSUES_MAX)
-      .map((e) => `<li>${esc(e.kind)}: ${esc(e.message)} <code>${esc(e.path)}</code></li>`)
-      .join('')}</ul></div>`
-  return html
+  return html + issuesHtml(idx?.errors)
 }
 
 // ------------------------------------------------------------------------------------------------ the table's rows
