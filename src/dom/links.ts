@@ -12,17 +12,22 @@ export interface LinkContext {
 }
 
 export interface LinkOptions {
-  /** where absolute http(s) links open (default '_blank', with rel="noopener noreferrer") */
+  /**
+   * where external http(s) links open (default '_blank', with rel="noopener noreferrer"); relative and `#` links open
+   * in the page that shows the viewer, whatever this says
+   */
   target?: '_blank' | '_self'
   /** a click on a description link: return true when the host handled it (the browser then does nothing) */
   onClick?(c: LinkContext, e: MouseEvent): boolean
 }
 
-const ABSOLUTE = /^https?:\/\//i
+/** an http(s) link to another site: `https://…`, `//host/…` (also written `/\host` or `\\host`, as a browser reads it) */
+const EXTERNAL = /^(https?:|[\\/]{2})/i
 
 /**
  * Follow clicks on the description links under `root`: `where` names the entry and file of a link, `emit` gets each
- * click, then `onClick` may take it over; otherwise an absolute link opens in `target`.
+ * click, then `onClick` may take it over; otherwise an external link opens in `target` (a relative or `#` link in the
+ * page itself).
  */
 export function followLinks(
   root: HTMLElement,
@@ -50,7 +55,7 @@ export function followLinks(
     }
     // a refused scheme: nowhere to go
     if (href === '#') ev.preventDefault()
-    else if (ABSOLUTE.test(href)) a.target = o?.target ?? '_blank'
+    else if (EXTERNAL.test(href)) a.target = o?.target ?? '_blank'
   }
   root.addEventListener('click', onClick)
   return () => root.removeEventListener('click', onClick)

@@ -60,6 +60,15 @@ describe('markdown links: safe targets only', () => {
       '<p>see <a href="https://example.com" target="_blank" rel="noopener noreferrer" data-av-link>the docs</a></p>',
     )
   })
+
+  it('an external http(s) link opens in a new tab; a relative, `#` or mailto: link stays in the page', () => {
+    const targetOf = (u: string) => /target="([^"]*)"/.exec(markdownToHtml(`[x](${u})`))?.[1]
+    // a browser reads `\` as `/` there: `/\host` and `\\host` are other hosts
+    for (const u of ['https://example.com', '//cdn.example.com/x', '/\\evil.example', '\\\\evil.example'])
+      expect(targetOf(u)).toBe('_blank')
+    for (const u of ['#section', '/relative/path', './sibling', '../parent', 'page.html', 'mailto:a@b.c', 'javascript:alert(1)'])
+      expect(targetOf(u)).toBeUndefined()
+  })
 })
 
 describe('markdown: linear time on hostile input', () => {
@@ -83,8 +92,8 @@ describe('markdown: linear time on hostile input', () => {
 describe('markdown: emphasis next to links', () => {
   it('foo _bar [x](y) baz: a valid anchor', () => {
     const html = markdownToHtml('foo _bar [x](y) baz')
-    expect(html).toContain('<a href="y" target="_blank" rel="noopener noreferrer" data-av-link>x</a>')
-    expect(html).toBe('<p>foo _bar <a href="y" target="_blank" rel="noopener noreferrer" data-av-link>x</a> baz</p>')
+    expect(html).toContain('<a href="y" data-av-link>x</a>')
+    expect(html).toBe('<p>foo _bar <a href="y" data-av-link>x</a> baz</p>')
   })
 
   it('underscores and stars in a URL stay in the URL', () => {
@@ -95,18 +104,12 @@ describe('markdown: emphasis next to links', () => {
   })
 
   it('emphasis around and inside a link', () => {
-    expect(markdownToHtml('**[x](y)**')).toBe(
-      '<p><strong><a href="y" target="_blank" rel="noopener noreferrer" data-av-link>x</a></strong></p>',
-    )
-    expect(markdownToHtml('[**x**](y)')).toBe(
-      '<p><a href="y" target="_blank" rel="noopener noreferrer" data-av-link><strong>x</strong></a></p>',
-    )
+    expect(markdownToHtml('**[x](y)**')).toBe('<p><strong><a href="y" data-av-link>x</a></strong></p>')
+    expect(markdownToHtml('[**x**](y)')).toBe('<p><a href="y" data-av-link><strong>x</strong></a></p>')
   })
 
   it('a NUL in the text cannot forge a link placeholder', () => {
-    expect(markdownToHtml('a \u00000\u0000 [x](y)')).toBe(
-      '<p>a 0 <a href="y" target="_blank" rel="noopener noreferrer" data-av-link>x</a></p>',
-    )
+    expect(markdownToHtml('a \u00000\u0000 [x](y)')).toBe('<p>a 0 <a href="y" data-av-link>x</a></p>')
   })
 })
 

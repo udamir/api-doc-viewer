@@ -251,7 +251,7 @@ interface LinkContext {
   file?: string        // a workspace: that entry's file, or the file of the overview shown
 }
 interface LinkOptions {
-  target?: '_blank' | '_self'                              // absolute http(s) links (default '_blank')
+  target?: '_blank' | '_self'                              // external http(s) links (default '_blank'); relative and '#' links open in the page
   onClick?(c: LinkContext, e: MouseEvent): boolean         // true: the host handled the click
 }
 ```

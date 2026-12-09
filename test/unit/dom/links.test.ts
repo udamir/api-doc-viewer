@@ -1,5 +1,5 @@
-// Links in descriptions: the `link` event with the entry and file, a host's onClick, the target of absolute links,
-// refused schemes, the embed's `kind`, and the element's cancelable av-link.
+// Links in descriptions: the `link` event with the entry and file, a host's onClick, the target of external links
+// (relative and `#` links stay in the page), refused schemes, the embed's `kind`, and the element's cancelable av-link.
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createEmbed } from '../../../src/dom/embed'
 import { defineApiViewer } from '../../../src/dom/element'
@@ -14,7 +14,8 @@ const DOC = {
     '/pets': {
       get: {
         summary: 'List pets',
-        description: 'See [auth](../docs/auth.md), [site](https://example.com/x) and [bad](javascript:alert).',
+        description:
+          'See [auth](../docs/auth.md), [site](https://example.com/x), [cdn](//cdn.example.com/x), [top](#top) and [bad](javascript:alert).',
         responses: { '200': { description: 'ok' } },
       },
     },
@@ -80,6 +81,16 @@ describe('description links', () => {
     expect(bad.getAttribute('href')).toBe('#')
     expect(click(bad)).toBe(false)
     expect(seen.map((l) => l.text)).toEqual(['auth', 'site', 'bad'])
+    // only external links follow `target`: a relative or `#` link stays in the page, whatever it says
+    const cdn = anchor(el, 'cdn')!
+    click(cdn)
+    expect(cdn.target).toBe('_self')
+    for (const text of ['auth', 'top']) {
+      const a = anchor(el, text)!
+      expect(click(a)).toBe(true)
+      expect(a.target).toBe('')
+      expect(a.hasAttribute('rel')).toBe(false)
+    }
   })
 
   it('the viewer: absolute links open in a new tab by default; a link in the overview has no entry', async () => {
@@ -96,6 +107,11 @@ describe('description links', () => {
     await until(() => !!anchor(el, 'site'))
     click(anchor(el, 'site')!)
     expect(anchor(el, 'site')!.target).toBe('_blank')
+    expect(anchor(el, 'site')!.rel).toBe('noopener noreferrer')
+    // a relative or `#` link opens in the page itself
+    expect(anchor(el, 'the guide')!.target).toBe('')
+    click(anchor(el, 'top')!)
+    expect(anchor(el, 'top')!.target).toBe('')
   })
 
   it("a workspace: the link names the entry's file", async () => {

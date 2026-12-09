@@ -22,7 +22,7 @@
 - `portal` option for popup lists; `styleText`, `styleSheet()`, `adoptStyles(root)`.
 - Entry actions: `actions` adds icon buttons to an entry's title line and stack bar (for example Copy link); the `action` event (`av-action` on the element) gives the entry, its file, pointer and address.
 - Change paths: each change carries its JSON path (and in a set, its address); `changePath: 'tooltip' | 'inline' | 'none'` shows it, `c` copies it and fires the viewer's `copyPath` event (`av-copy-path` on the element), so a frame without clipboard access can copy it itself.
-- Description links: a `link` event and a `links` option (`target`, `onClick`) to route relative links through the host; the element fires a cancelable `av-link`.
+- Description links: a `link` event and a `links` option (`target`, `onClick`) to route relative links through the host; the element fires a cancelable `av-link`. `target` applies to external links; relative and `#` links open in the page that shows the viewer.
 - The element's events are typed (`ApiViewerElementEventMap`): `addEventListener('av-navigate', …)` gets its `detail`.
 - `embed.setSize()` changes height and maximum height without reloading; the element's `height` and `max-height` no longer recreate it.
 - Control tokens: `--av-ctl-h`, `--av-ctl-radius`, `--av-ctl-border`, `--av-focus-ring`.

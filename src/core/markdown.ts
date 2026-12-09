@@ -29,6 +29,12 @@ export function safeUrl(url: string): string {
   return SAFE_SCHEMES.has(parsed.protocol) ? url : '#'
 }
 
+/**
+ * an http(s) link to another site: `https://…`, or `//host/…` (a browser reads `\` as `/` there: `/\host`, `\\host`);
+ * `mailto:` opens the mail client, in no tab
+ */
+const EXTERNAL = /^(https?:|[\\/]{2})/i
+
 /** a link: `[text](url)`, bounded (no backtracking over long runs of brackets) */
 const LINK = /\[([^[\]]{1,1000})\]\(([^()\s]{1,2000})\)/g
 
@@ -49,7 +55,10 @@ function inline(s: string): string {
       // links become placeholders while emphasis is applied, so `_` or `*` in a URL never lands inside an attribute
       const links: string[] = []
       t = t.replace(LINK, (_m, text: string, url: string) => {
-        links.push(`<a href="${safeUrl(url)}" target="_blank" rel="noopener noreferrer" data-av-link>${emphasis(text)}</a>`)
+        const href = safeUrl(url)
+        // an external link opens in a new tab; a relative, `#` or `mailto:` link stays in the page that shows the viewer
+        const opens = EXTERNAL.test(href) ? ' target="_blank" rel="noopener noreferrer"' : ''
+        links.push(`<a href="${href}"${opens} data-av-link>${emphasis(text)}</a>`)
         return `\u0000${links.length - 1}\u0000`
       })
       t = emphasis(t)

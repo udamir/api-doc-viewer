@@ -106,7 +106,7 @@ The context names the entry (`entry`, its `EntryRef`), its `file` in a workspace
 
 ## Links in descriptions
 
-Links in descriptions are drawn as links: absolute http(s) ones open in a new tab (`links: { target: '_self' }` in the same one), a link with a scheme other than http(s) or mailto goes nowhere. Every click is the `link` event (`{ href, text, entry?, file? }`, `href` as written, so a relative link to another file of a repository stays relative), and `links.onClick` returns `true` when the host handled the click, which the browser then leaves alone:
+Links in descriptions are drawn as links: external ones open in a new tab (`links: { target: '_self' }` in the same one), relative, `#` and `mailto:` links in the page that shows the viewer, a link with a scheme other than http(s) or mailto goes nowhere. Every click is the `link` event (`{ href, text, entry?, file? }`, `href` as written, so a relative link to another file of a repository stays relative), and `links.onClick` returns `true` when the host handled the click, which the browser then leaves alone:
 
 ```ts
 createViewer(el, {
