@@ -207,6 +207,39 @@ describe('resolution in a set', () => {
   })
 })
 
+describe('in-place .proto references', () => {
+  const proto = 'syntax = "proto3";\nmessage M { string a = 1; }\n'
+  const doc = api({ '/m': op({ $ref: 'protos/m.proto' }) })
+  const slice = async (root: string | undefined, protoKey: string) => {
+    const h = createHandler()
+    await h.handle({
+      id: 1,
+      type: 'workspace',
+      files: [
+        { id: 'specs/a.yaml', title: 'a', path: 'specs/a.yaml', input: { text: doc, name: 'specs/a.yaml' } },
+        { id: 'specs/protos/m.proto', title: 'm', path: 'specs/protos/m.proto', input: { proto: { [protoKey]: proto } } },
+      ],
+      set: { ...(root ? { root } : {}), read: false, limits: { maxFiles: 200, maxBytes: 1e7, maxDepth: 32 } },
+    })
+    return (await h.handle({ id: 2, type: 'slice', doc: 'after', entry: 'GET /m', full: true, file: 'specs/a.yaml' })) as {
+      doc: any
+      problems?: unknown[]
+    }
+  }
+
+  it("a document's `.proto` reference is read from the set's .proto files (with and without a root)", async () => {
+    for (const [root, key] of [
+      [undefined, 'specs/protos/m.proto'],
+      ['specs', 'protos/m.proto'],
+    ] as const) {
+      const sl = await slice(root, key)
+      expect(sl.problems).toBeUndefined()
+      const schema = sl.doc.paths['/m'].get.responses['200'].content['application/json'].schema
+      expect(schema).toMatchObject({ schema: proto })
+    }
+  })
+})
+
 describe('reuse by content id', () => {
   it('a second load parses no file whose content it already has', async () => {
     const s = open()

@@ -730,6 +730,9 @@ function sideOf(
     const input = f.input ?? (held !== undefined ? { text: held, name: f.path } : undefined)
     const file: WorkerFile = input ? { ...f, input } : { ...f, error: f.error ?? { kind: 'unavailable', message: 'the text was not kept' } }
     if (set && input && 'text' in input) ctx.texts.set(normal(f.path), input.text)
+    // a set's .proto files are one input, by their paths under the set's root: each can be read in place too
+    if (set && input && 'proto' in input)
+      for (const [rel, text] of Object.entries(input.proto)) ctx.texts.set(normal(set.root ? `${set.root}/${rel}` : rel), text)
     if (set && !f.error && !DOC_FILE.test(f.path)) continue
     docs.push(file)
   }
