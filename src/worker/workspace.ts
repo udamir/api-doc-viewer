@@ -13,7 +13,7 @@
 import { DIFF_TYPES } from '../core/diff-types'
 import { isObject, refToPointer, toPointer } from '../core/pointer'
 import type * as RefBundler from 'api-ref-bundler'
-import { baseName, hoistPrefixes } from '../core/files'
+import { baseName, hoistPrefixes, normPath, prefixOf, resolvePath } from '../core/files'
 import type { ChangeRecord, Counts, DiffSummaryData, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
 import { isUnsupported, messageOf } from '../core/errors'
@@ -118,8 +118,8 @@ const hasForeignRefs = (doc: unknown): boolean => refTargets(doc, true).length >
 
 /** api-ref-bundler, imported with the first workspace (one document never needs it) */
 let lib!: typeof RefBundler
-/** a path in its canonical form (`./a/./b.yaml` → `a/b.yaml`), as api-ref-bundler names documents */
-const normal = (p: string) => lib.normalizeDocumentId(p)
+/** a path in its canonical form, as api-ref-bundler names documents */
+const normal = normPath
 /** a fragment of shared definitions (`components:` without `openapi:` / `asyncapi:`) */
 const isFragment = (doc: unknown): boolean =>
   isObject(doc) &&
@@ -195,7 +195,7 @@ async function parse(file: WorkerFile, ctx?: SideCtx): Promise<Parsed> {
 
 /** a `.md` or `.proto` reference of a set's document: from the set by its resolved path, else from the reader */
 async function inPlace(ref: string, from: string, ctx: SideCtx): Promise<{ text: string } | { problem: Omit<Problem, 'pointer'> }> {
-  const path = lib.resolveDocumentId(ref, normal(from))
+  const path = resolvePath(ref, normal(from))
   const given = ctx.texts.get(path)
   if (given !== undefined) {
     ctx.inPlace.add(path)
@@ -214,6 +214,9 @@ async function inPlace(ref: string, from: string, ctx: SideCtx): Promise<{ text:
   return { problem: { level: 'error', message: refMessage(p), ref: p } }
 }
 
+/** what a repository path never holds: a path with one is refused, the reader is not asked */
+const NOT_A_PATH = /[?#:\\]/
+
 /** a file outside the list read through the host's reader (once per load); its kind of failure, else */
 const texts = new WeakMap<SideCtx, Map<string, Promise<{ text: string; name?: string; content?: string } | RefFail>>>()
 function readText(
@@ -229,6 +232,8 @@ function readText(
   const p = (async () => {
     const kind = refKind(path, new Set(), ctx)
     if (kind !== 'missing' || !ctx.read) return new RefFail(kind)
+    if (NOT_A_PATH.test(path))
+      return new RefFail('unreadable', `"${path}" is not a repository path: "?", "#", ":" and "\\" are not allowed`)
     if (ctx.count >= ctx.set!.limits.maxFiles) return new RefFail('limit')
     ctx.count++
     const a = await ctx.read({ path, side: ctx.side ?? 'doc', ...(from ? { from } : {}), ...(ref ? { ref } : {}) })
@@ -260,6 +265,8 @@ function readDoc(path: string, ctx: SideCtx): Promise<Parsed | RefFail> {
     const parsed = await parse(file, ctx)
     parsed.read = true
     if (parsed.doc === undefined) return new RefFail('unreadable', parsed.error?.message)
+    const bad = malformedRefs(parsed.doc)
+    if (bad.length) return new RefFail('unreadable', malformedMessage(bad))
     return parsed
   })
   ctx.reads.set(path, p)
@@ -279,7 +286,8 @@ interface BundleEnv {
   find: (path: string) => Parsed | undefined
   /** the id a file's hoisted definitions are named after */
   idOf: (f: WorkerFile) => string
-  prefixes: ReadonlyMap<string, string>
+  /** each file's hoisted prefix; a file read on demand gets one when it is first used */
+  prefixes: Map<string, string>
   ctx: SideCtx
   /** files that could not be read: a reference to one is a problem of its own kind, not a missing file */
   unreadable: ReadonlySet<string>
@@ -291,12 +299,14 @@ interface BundleEnv {
  * file: the pair's in a comparison, so both versions hoist under the same names).
  */
 async function prepare(
-  parsed: Parsed[],
+  given: Parsed[],
   idOf: (f: WorkerFile) => string,
-  prefixes: ReadonlyMap<string, string>,
+  prefixes: Map<string, string>,
   ctx: SideCtx,
 ): Promise<Map<string, Prepared | Parsed>> {
   const out = new Map<string, Prepared | Parsed>()
+  // a file whose references the bundler cannot read is that file's error (and unreadable to the files that use it)
+  const parsed = given.map((p) => (p.doc !== undefined && malformedRefs(p.doc).length ? withMalformed(p) : p))
   const ok = parsed.filter((p) => p.doc !== undefined)
   // documents by their exact path, as the bundler asks for them (no base-name guess: `../other/schemas.yaml` never
   // stands for an unrelated `schemas.yaml`)
@@ -310,7 +320,7 @@ async function prepare(
   const env: BundleEnv = { find, idOf, prefixes, ctx, unreadable }
   for (const p of ok) {
     const f = formats.get(p)
-    if (f && !out.has(p.file.id)) out.set(p.file.id, await bundleFile(p, f, foreign.get(p) === true, env))
+    if (f && !out.has(p.file.id)) out.set(p.file.id, await bundleFile(p, f, foreign.get(p) === true, env).catch((e) => unbundled(p, e)))
   }
   for (const p of parsed) if (!out.has(p.file.id)) out.set(p.file.id, p)
   return out
@@ -341,7 +351,7 @@ function formatsOf(
   for (const p of ok) {
     if (!foreign.get(p)) continue
     for (const target of refTargets(p.doc)) {
-      const t = find(lib.resolveDocumentId(target, normal(p.file.path)))
+      const t = find(resolvePath(target, normal(p.file.path)))
       if (t && t !== p) referrers.set(t, [...(referrers.get(t) ?? []), p])
     }
   }
@@ -352,6 +362,56 @@ function formatsOf(
     formats.set(p, format ? { format, role: 'library', version: by?.version } : { format: 'jsonschema', role: 'api' })
   }
   return formats
+}
+
+/** a file whose references the bundler could not follow at all (it threw): the file's error, the other files load */
+const unbundled = (p: Parsed, e: unknown): Parsed => ({
+  ...p,
+  doc: undefined,
+  error: { kind: 'parse', message: `its references could not be resolved: ${messageOf(e)}` },
+})
+
+/**
+ * the references to other files whose `%` escapes the bundler cannot read: api-ref-bundler 1.1.0 throws on a
+ * malformed escape (`100%.yaml`); a bundler that reads it as written has none
+ */
+const malformedRefs = (doc: unknown): string[] => {
+  if (!bundlerThrows() || typeof doc !== 'object' || doc === null) return []
+  let bad = badRefs.get(doc)
+  if (!bad) badRefs.set(doc, (bad = refTargets(doc).filter(malformed)))
+  return bad
+}
+/** each document's malformed references, kept while the document is (a file loaded again unchanged is not walked again) */
+const badRefs = new WeakMap<object, string[]>()
+let throws: boolean | undefined
+const bundlerThrows = (): boolean => {
+  if (throws === undefined)
+    throws = (() => {
+      try {
+        lib.normalizeDocumentId('a%zz')
+        return false
+      } catch {
+        return true
+      }
+    })()
+  return throws
+}
+/** a file with such references: its error, naming them */
+const withMalformed = (p: Parsed): Parsed => ({
+  ...p,
+  doc: undefined,
+  error: { kind: 'parse', message: malformedMessage(malformedRefs(p.doc)) },
+})
+const malformedMessage = (refs: string[]) => `a reference holds a malformed "%" escape: ${refs.map((r) => `\`${r}\``).join(', ')}`
+
+/** whether a path has a `%` escape `decodeURIComponent` cannot read */
+const malformed = (path: string): boolean => {
+  try {
+    decodeURIComponent(path)
+    return false
+  } catch {
+    return true
+  }
 }
 
 /** a file bundled with the files it references (a bundle kept from an earlier load when every file used is the same) */
@@ -413,7 +473,7 @@ async function bundleWith(p: Parsed, from: string, problems: Problem[], env: Bun
         naming: ({ document, tokens }) => {
           const t = docs.get(document) ?? find(document)
           const id = t ? idOf(t.file) : document
-          const prefix = prefixes.get(id) ?? baseName(id).replace(/\.[^.]*$/, '')
+          const prefix = prefixOf(prefixes, id)
           // a whole file used as a definition (a schema file): the file's stem names it
           return tokens.length ? `${prefix}.${tokens.at(-1)}` : prefix
         },
@@ -869,8 +929,9 @@ async function comparePairs(
   const [pb, pa] = await Promise.all([Promise.all(sb.docs.map((f) => parse(f, sb.ctx))), Promise.all(sa.docs.map((f) => parse(f, sa.ctx)))])
   const prefixes = hoistPrefixes(pairs.map((p) => p.id))
   const [rb, ra] = await Promise.all([
-    prepare(pb, (f) => pairOf.get(`b:${f.id}`) ?? f.id, prefixes, sb.ctx),
-    prepare(pa, (f) => pairOf.get(`a:${f.id}`) ?? f.id, prefixes, sa.ctx),
+    // each side its own copy: a file read on demand is named within its side, whatever order the reads answer in
+    prepare(pb, (f) => pairOf.get(`b:${f.id}`) ?? f.id, new Map(prefixes), sb.ctx),
+    prepare(pa, (f) => pairOf.get(`a:${f.id}`) ?? f.id, new Map(prefixes), sa.ctx),
   ])
   keepRaw(pb, rb)
   keepRaw(pa, ra)

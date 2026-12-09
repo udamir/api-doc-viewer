@@ -3,6 +3,7 @@
  * that name an entry or a pointer of one file, and how the files of two versions are paired. Pure: used on the page
  * (session, shells) and in the worker.
  */
+import { hasScheme, normalizeDocumentId, resolveDocumentId } from 'api-ref-bundler'
 import type { ApiInput, DiffSummary, FormatId } from './types'
 
 /** one document of a workspace */
@@ -194,8 +195,34 @@ interface FilePair {
   after?: string
 }
 
-/** a relative path without `./` segments (`./a/./b.yaml` → `a/b.yaml`) */
-export const normPath = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
+/** a path whose every `%` is taken literally: what a path with a malformed `%` escape (`100%.yaml`) is read as */
+const literal = (p: string) => p.replace(/%/g, '%25')
+
+/**
+ * a path in its canonical form, as api-ref-bundler names documents: `.` and `..` segments resolved, `%` escapes
+ * decoded (`./a/../b%20c.yaml` → `b c.yaml`), a URL as the URL parser writes it; a path with a malformed `%` escape is
+ * kept as written (api-ref-bundler 1.1.0 throws on it)
+ */
+export function normPath(p: string): string {
+  try {
+    return normalizeDocumentId(p)
+  } catch {
+    return normalizeDocumentId(literal(p))
+  }
+}
+
+/**
+ * the canonical path a reference's file part names, resolved against the referencing file's canonical path (see
+ * `normPath`; its `%` were decoded already, so they are taken literally, not decoded twice)
+ */
+export function resolvePath(ref: string, from: string): string {
+  const base = hasScheme(from) ? from : literal(from)
+  try {
+    return resolveDocumentId(ref, base)
+  } catch {
+    return resolveDocumentId(literal(ref), base)
+  }
+}
 
 /**
  * Pairs the files of two versions. Explicit pairs (or the function) first; then, over the files still unpaired: the
@@ -255,12 +282,27 @@ export function pairFiles(before: readonly NamedFile[], after: readonly NamedFil
 export function hoistPrefixes(ids: Iterable<string>): Map<string, string> {
   const out = new Map<string, string>()
   const used = new Set<string>()
-  for (const id of [...new Set(ids)].sort()) {
-    const base = stem(baseName(id)) || id
-    let name = base
-    for (let n = 2; used.has(name); n++) name = `${base}-${n}`
-    used.add(name)
-    out.set(id, name)
-  }
+  for (const id of [...new Set(ids)].sort()) out.set(id, freePrefix(id, used))
   return out
+}
+
+/** a file's prefix not yet in `used` (`common`, else `common-2`, `common-3`), added to it */
+function freePrefix(id: string, used: Set<string>): string {
+  const base = stem(baseName(id)) || id
+  let name = base
+  for (let n = 2; used.has(name); n++) name = `${base}-${n}`
+  used.add(name)
+  return name
+}
+
+/**
+ * The prefix of a file's hoisted definitions; a file that has none yet (one read on demand, its id its path) gets
+ * one the same way, told apart from those already given (`common-2`), and keeps it in `prefixes`.
+ */
+export function prefixOf(prefixes: Map<string, string>, id: string): string {
+  const had = prefixes.get(id)
+  if (had !== undefined) return had
+  const name = freePrefix(id, new Set(prefixes.values()))
+  prefixes.set(id, name)
+  return name
 }

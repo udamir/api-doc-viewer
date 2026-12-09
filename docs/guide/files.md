@@ -93,7 +93,7 @@ createEmbed(el, {
 })
 ```
 
-The entry is read first, then the files its references need, each path once, in the worker's order (in parallel where it can); a new load or `destroy()` aborts the reads in flight (`signal`).
+The entry is read first, then the files its references need, each path once, in the worker's order (in parallel where it can); a new load or `destroy()` aborts the reads in flight (`signal`). Paths are named as api-ref-bundler names documents: `.` and `..` resolved and `%` escapes decoded (a reference to `a%20b.yaml` reads `a b.yaml`); a path with `?`, `#`, `:` or `\` is not a repository path, so the reader is never asked for it and the reference is `unreadable`, with the path named. A file whose reference has a malformed `%` escape (`100%.yaml`) is an error naming it; a reference to that file is `unreadable`, and so is a file read on demand that has one. A file read on demand hoists its definitions under its stem as the listed files do, told apart from theirs (`common-2.Pet`), within its version in a comparison.
 
 ## Navigating
 
