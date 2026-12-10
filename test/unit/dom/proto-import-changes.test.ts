@@ -1,6 +1,8 @@
 // A Protobuf set compared where only an imported file changed: the rpc of the service file steps through those changes
 // (previous / next counts them), its oneof member that reaches them carries their count; picking another member, which
 // has none, leaves nothing to step through, and picking it back counts them again.
+import fs from 'node:fs'
+import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createViewer } from '../../../src/dom/viewer'
 import { createSession, type Session } from '../../../src/session/session'
@@ -20,6 +22,13 @@ const until = async (ok: () => boolean, ms = 4000) => {
   }
 }
 
+describe('change count markers', () => {
+  it('each severity class gives the marker that severity colour', () => {
+    const css = fs.readFileSync(path.resolve(process.cwd(), 'src/lines/lines.css'), 'utf8')
+    for (const k of ['b', 'r', 'n', 'd', 'a', 'u']) expect(css).toContain(`.lb-sev-${k}{--s:var(--sev-${k})}`)
+  })
+})
+
 describe('changes of an imported file in a file set', () => {
   it('are stops of the rpc that reaches them through a oneof member, which is marked and picked', async () => {
     const s: Session = createSession(undefined, { worker: false })
@@ -37,7 +46,28 @@ describe('changes of an imported file in a file set', () => {
     const tab = (label: string) => [...el.querySelectorAll<HTMLElement>('.lb-swi')].find((x) => x.title === label)!
     // the member with the changes: picked, with a change marker; the others: none
     expect(tab('metrics_event · #5').getAttribute('aria-selected')).toBe('true')
-    expect(tab('metrics_event · #5').querySelector('.lb-mk')!.className).not.toContain('lb-sev-u')
+    // its marker in the colour of the most severe change it counts (3 non-breaking, 2 annotation)
+    const mk = tab('metrics_event · #5').querySelector('.lb-mk')!
+    expect(mk.textContent).toBe('● 5')
+    expect(mk.className).toContain('lb-sev-n')
+    // the later members with changes: each in its own most severe type (a type changed: breaking)
+    expect(tab('metrics_done · #6').querySelector('.lb-mk')!.className).toContain('lb-sev-b')
+    expect(tab('error · #7').querySelector('.lb-mk')!.className).toContain('lb-sev-n')
+    // the members' list: Changed first, then No changes
+    const groups = [...el.querySelectorAll('.lb-swpop')][0]!
+    const order = [...groups.children].map((x) =>
+      x.classList.contains('lb-swg') ? `# ${x.textContent}` : x.querySelector('.lb-label')!.textContent,
+    )
+    expect(order).toEqual([
+      '# Changed',
+      'metrics_event · #5',
+      'metrics_done · #6',
+      'error · #7',
+      '# No changes',
+      'auth · #2',
+      'trading_day_closed · #3',
+      'metrics · #4',
+    ])
     expect(tab('auth · #2').querySelector('.lb-mk')!.className).toContain('lb-sev-u')
     // another member: nothing to step through; back: the changes again
     tab('auth · #2').click()

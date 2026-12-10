@@ -17,7 +17,7 @@ async function rpcLines(): Promise<Line[]> {
   if (res.type !== 'compared') throw new Error(res.type === 'error' ? res.message : res.type)
   const adapter = await loadAdapter(res.format)
   const summary = hydrateSummary(res.summary)
-  expect(summary.entries.get(RPC)!.changes).toHaveLength(5)
+  expect(summary.entries.get(RPC)!.changes).toHaveLength(8)
   const src = sessionSource(res.format, adapter, res.outlines, summary)
   const out = await buildEntryLines(src, res.outlines.merged!.entries.get(RPC)!, { key: 'merged' })
   return out!.lines
@@ -26,12 +26,16 @@ async function rpcLines(): Promise<Line[]> {
 const text = (l: Line) => l.tokens.map((t) => t.text).join(' ')
 
 describe('changes in imported messages, reached through a oneof member', () => {
-  it('the member that reaches them is marked with their count and picked; the others are unchanged', async () => {
+  it('each member that reaches them is marked with their count and most severe type; the first is picked', async () => {
     const lines = await rpcLines()
     const strip = lines.find((l) => l.kind === 'choices' && l.choices?.some((o) => o.label.startsWith('metrics_event')))!
     const by = Object.fromEntries(strip.choices!.map((o) => [o.label, o]))
-    expect(by['metrics_event · #5']).toMatchObject({ changes: 5, selected: true })
-    for (const k of ['auth · #2', 'trading_day_closed · #3', 'metrics · #4', 'metrics_done · #6', 'error · #7']) {
+    expect(by['metrics_event · #5']).toMatchObject({ changes: 5, severity: 'non-breaking', selected: true })
+    // later members: a type changed (breaking); a field added and a description replaced (non-breaking at most)
+    expect(by['metrics_done · #6']).toMatchObject({ changes: 1, severity: 'breaking' })
+    expect(by['error · #7']).toMatchObject({ changes: 2, severity: 'non-breaking' })
+    for (const k of ['metrics_done · #6', 'error · #7']) expect(by[k]!.selected).toBeUndefined()
+    for (const k of ['auth · #2', 'trading_day_closed · #3', 'metrics · #4']) {
       expect(by[k]!.changes).toBeUndefined()
       expect(by[k]!.selected).toBeUndefined()
     }

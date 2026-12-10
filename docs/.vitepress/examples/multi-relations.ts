@@ -1088,7 +1088,9 @@ properties:
 // ------------------------------------------------------------------------------------------------ Protobuf: a oneof over imports
 // Only the imported file changes: the rpc of the service file takes a message with a oneof whose member reaches the
 // changed messages through a chain of references (MetricsEvent → AccountMetrics → AccountData, SymbolDirectionShare →
-// SymbolCurrencies); the other members use nothing that changed.
+// SymbolCurrencies). Two later members reach changes too (Done → WindowSummary: a type changed, breaking; Err →
+// ErrorInfo: a field added and a description replaced), so the members' list has changed ones; the others use nothing
+// that changed.
 const metricsSvc = `syntax = "proto3";
 package tmc.v1;
 import "data.proto";
@@ -1113,8 +1115,8 @@ message ServerMessage { string request_id = 1; }
 message Auth { string token = 1; }
 message Closed { int64 at = 1; }
 message Metrics { int64 at = 1; }
-message Done { int64 at = 1; }
-message Err { string text = 1; }
+message Done { cbridge.tmc.v1.WindowSummary summary = 1; }
+message Err { cbridge.tmc.v1.ErrorInfo info = 1; }
 message MetricsEvent { repeated AccountMetrics account = 1; }
 message AccountMetrics {
   cbridge.tmc.v1.AccountData account = 1;
@@ -1155,6 +1157,21 @@ message SymbolCurrencies {
   string base = 1;
   // ${v2 ? 'required; profit currency' : 'required for USD conversion'}
   string profit = 2;
+}
+
+message WindowSummary {
+  int64 window_start = 1;
+  ${v2 ? 'string' : 'int64'} total = 2;
+}
+
+message ErrorInfo {
+  // ${v2 ? 'human-readable reason, in English' : 'human-readable reason'}
+  string text = 1;${
+    v2
+      ? `
+  int32 code = 2;`
+      : ''
+  }
 }
 `
 

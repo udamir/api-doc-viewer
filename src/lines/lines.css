@@ -146,6 +146,8 @@
 .lb-sec.lb-s-rem{box-shadow:inset 3px 0 var(--rem-fg)}
 .lb-cap{padding:8px 12px;color:var(--faint);font-size:12px}
 .lb-mk{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,var(--muted));white-space:nowrap}
+/* a change count's marker takes the colour of the most severe change it counts */
+.lb-sev-b{--s:var(--sev-b)}.lb-sev-r{--s:var(--sev-r)}.lb-sev-d{--s:var(--sev-d)}.lb-sev-n{--s:var(--sev-n)}.lb-sev-a{--s:var(--sev-a)}.lb-sev-u{--s:var(--sev-u)}
 .lb-mk-add{color:var(--add-fg)}
 .lb-mk-rem{color:var(--rem-fg)}
 .lb-sw{position:relative;display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}

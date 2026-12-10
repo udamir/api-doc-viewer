@@ -147,13 +147,14 @@ export const SCENARIOS = [
   { id: 'e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04', steps: [FOLD, PICK, T(0)] },
   { id: 'e2e-protobuf-proto3-changes-of-every-kind-changes--entry-01', steps: [FOLD, PICK, T(1)] },
   { id: 'e2e-protobuf-proto3-kitchen-sink-documentation--entry-08', steps: [STK(0), STK(0), T(0)] },
-  // a oneof member reaching changes of an imported file: marked and picked, its changes counted (– / 5); another member
-  // picked in the dropdown leaves none to step through (– / 0)
+  // a oneof member reaching changes of an imported file: marked and picked, its changes counted (– / 5); the members'
+  // list has the changed ones first, each marker in its most severe type; a member without changes picked in it leaves
+  // none to step through (– / 0)
   {
     id: 'shells-multi-file--proto-oneof-imports-rpc',
     steps: [
       { name: 'open the member list', focus: '.lb-pane .lb-swmore', key: 'Enter' },
-      { name: 'pick a member without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]', key: 'Enter' },
+      { name: 'pick a member without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]:has(.lb-mk:empty)', key: 'Enter' },
     ],
   },
   // the live viewer (worker, own scroll, virtual lines): single display
