@@ -95,6 +95,22 @@ createEmbed(el, {
 
 The entry is read first, then the files its references need, each path once, in the worker's order (in parallel where it can); a new load or `destroy()` aborts the reads in flight (`signal`). Paths are named as api-ref-bundler names documents: `.` and `..` resolved and `%` escapes decoded (a reference to `a%20b.yaml` reads `a b.yaml`); a path with `?`, `#`, `:` or `\` is not a repository path, so the reader is never asked for it and the reference is `unreadable`, with the path named. A file whose reference has a malformed `%` escape (`100%.yaml`) is an error naming it; a reference to that file is `unreadable`, and so is a file read on demand that has one. A file read on demand hoists its definitions under its stem as the listed files do, told apart from theirs (`common-2.Pet`), within its version in a comparison.
 
+### Detecting API files without a session
+
+`api-doc-viewer/detect` decides which files are API documents with the same rules, without a session, a worker or the DOM: plain ECMAScript that runs in Node (an index build in CI), in a browser and in a sandboxed host without Node APIs.
+
+```ts
+import { apiRoots, closureOf, describeFile } from 'api-doc-viewer/detect'
+
+const facts = await Promise.all(files.map((f) => describeFile(f.path, f.text, { protoRoot: 'proto' })))
+for (const root of apiRoots(facts)) {
+  const f = facts.find((x) => x.path === root)!
+  console.log(root, f.format, f.title, closureOf(root, facts)) // the files a set for this root needs
+}
+```
+
+`describeFile(path, text, { protoRoot })` parses the file once and returns its `format` (`openapi`, `asyncapi`, `protoapi`, `graphapi`, or undefined for anything else, a JSON Schema or a `$schema` config included), `specVersion`, `title` (`info.title`; a `.proto` file's single service, else its package), `version`, `unsupported` (Swagger 2.0), `refs` (the files it references as repository paths: `$ref` targets, `.proto` imports under `protoRoot`, without the imports protoapi bundles), `standalone` (a `.proto` file that declares a service, a GraphQL file that builds a schema on its own) and parse `problems`. `apiRoots(facts)` is the rule a set uses without `roots`: OpenAPI and AsyncAPI documents no other API document references, `.proto` files that declare a service or that no other `.proto` file imports, GraphQL files that build alone. `closureOf(root, facts)` is the root and every path its references reach, read or not.
+
 ## Navigating
 
 In a workspace an entry is named by an **entry key**, its file's id and its own id: `petstore:GET /pets`. `viewer.navigate({ entry: 'petstore:GET /pets' })` or `navigate({ file: 'petstore', entry: 'GET /pets' })` open it; `navigate({ file: 'petstore' })` opens the file's own **overview**, as a click on the file's row in the sidebar (or on its row in the overview's files table) does; the chevron only opens and closes the row. The file's overview is the overview of one document: its title, format and version, its status (added, removed, renamed, changed) and in a comparison its changes per type, then the table of that file's entries only, grouped as in the sidebar. Its first row is the file's document-level entry (OpenAPI and AsyncAPI Info, servers and tags; a GraphQL schema; a JSON Schema root; a `.proto` file, whose syntax or edition, package, imports and options the head lists, in a comparison with the values that changed): its changes are listed under it and counted in the file's totals, and a click on its name opens its lines, where `n` / `p` step through them. `state().file` says which file is open or whose overview is shown, and the address bar keeps it: `#file=petstore` (the overview), `#file=petstore&entry=GET%20%2Fpets`. The Overview row is the overview of every file.

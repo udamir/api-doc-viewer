@@ -130,7 +130,8 @@ export default defineConfig({
   // a Vite library build: names and syntax, not whitespace, and no JSDoc comments
   pack: [
     {
-      entry: { 'api-doc-viewer': 'src/index.ts' },
+      // api-doc-viewer/detect: the headless detection (no DOM, no worker, no stylesheet)
+      entry: { 'api-doc-viewer': 'src/index.ts', 'api-doc-viewer.detect': 'src/detect/index.ts' },
       format: 'esm',
       platform: 'browser',
       target: 'es2022',
@@ -142,8 +143,8 @@ export default defineConfig({
       hooks: {
         // the declarations ship without a map: drop the map comment the source-mapped build adds to them
         'build:done': () => {
-          const f = 'dist/api-doc-viewer.d.ts'
-          writeFileSync(f, readFileSync(f, 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'))
+          for (const f of ['dist/api-doc-viewer.d.ts', 'dist/api-doc-viewer.detect.d.ts'])
+            writeFileSync(f, readFileSync(f, 'utf8').replace(/\n\/\/# sourceMappingURL=\S+\s*$/, '\n'))
           writeStyles()
         },
       },

@@ -38,6 +38,11 @@
       "import": "./dist/api-doc-viewer.js",
       "default": "./dist/api-doc-viewer.js"
     },
+    "./detect": {
+      "types": "./dist/api-doc-viewer.detect.d.ts",
+      "import": "./dist/api-doc-viewer.detect.js",
+      "default": "./dist/api-doc-viewer.detect.js"
+    },
     "./worker-inline": {
       "types": "./dist/api-doc-viewer.worker-inline.d.ts",
       "import": "./dist/api-doc-viewer.worker-inline.js",
