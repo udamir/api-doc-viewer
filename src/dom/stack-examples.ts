@@ -133,7 +133,8 @@ export class EntryColumn {
     this.sc.changed()
   }
 
-  private pickSig = ''
+  /** the picks last given (none at first: nothing to tell the block) */
+  private pickSig = '{}'
 
   /** the examples the lines pick (a oneof member chosen there: place → title): the column shows them */
   pickExamples(picks: Readonly<Record<string, string>>): void {
