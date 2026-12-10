@@ -9,7 +9,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>books</><.lb-tk-arg>filter</><.lb-tk-arg>first</><.lb-tk-arg>language</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Books in the catalog, newest first.</></></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>3</></></>
@@ -68,7 +68,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -116,7 +116,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>author</><.lb-tk-arg>id</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -169,7 +169,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>search</><.lb-tk-arg>text</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>text</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -217,7 +217,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>owner</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</><.lb-tk-o>Owner</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -234,7 +234,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>shelves</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</><.lb-tk-o>array[Shelf] · never null · items never null</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -282,7 +282,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-mutation>MUTATION</><.lb-tk-n>addBook</><.lb-tk-arg>input</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>input</><.lb-tk-star>*</><.lb-tk-l>AddBookInput</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -335,7 +335,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-mutation>MUTATION</><.lb-tk-n>removeBook</><.lb-tk-arg>id</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -352,7 +352,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Author</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Implements</><.lb-vals><.lb-tk-l>Node</></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -408,7 +408,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Book</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>@tag</><.lb-vals><.lb-tk-c>name: catalog</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>@tag</><.lb-vals><.lb-tk-c>name: lending</></></></>
@@ -487,7 +487,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Magazine</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Implements</><.lb-vals><.lb-tk-l>Node</></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -504,7 +504,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Shelf</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>books</><.lb-tk-t>array[Book]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-p>items never null</><.lb-tk-opt>optional</></></>
@@ -551,7 +551,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Node</><.lb-tk-t>interface</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Implemented by</><.lb-vals><.lb-tk-l>Author</><.lb-tk-l>Book</><.lb-tk-l>Magazine</><.lb-tk-l>Resource</></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -567,7 +567,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Resource</><.lb-tk-t>interface</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Implemented by</><.lb-vals><.lb-tk-l>Book</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Implements</><.lb-vals><.lb-tk-l>Node</></></></>
@@ -585,7 +585,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Owner</><.lb-tk-t>interface</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -601,7 +601,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>SearchResult</><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=Book aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>Book</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Author aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>Author</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Shelf aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>Shelf</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>Book</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>Author</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>Shelf</><.lb-mk.lb-sev-u></></></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>url</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>never null</><.lb-tk-opt>optional</></></>
@@ -646,7 +646,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Role</><.lb-tk-t>enum</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>READER</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>LIBRARIAN</></></>
@@ -663,7 +663,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Format</><.lb-tk-t>enum</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>PRINT</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>EBOOK</></></>
@@ -683,7 +683,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>BookFilter</><.lb-tk-t>input</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>titleContains</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>format</><.lb-tk-l>Format</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -704,7 +704,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>AddBookInput</><.lb-tk-t>input</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>title</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>authorId</><.lb-tk-star>*</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -723,7 +723,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>DateTime</><.lb-tk-t>scalar</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Spec</><.lb-vals><.lb-tk-c>https://example.com/datetime-v2</></></></>
 
@@ -738,7 +738,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>auth</><.lb-tk-t>directive</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Who may read a member.</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Locations</><.lb-vals><.lb-tk-e>field</><.lb-tk-e>object</></></></>
@@ -758,7 +758,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>tag</><.lb-tk-t>directive</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>repeatable</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A label for tooling.</></></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Locations</><.lb-vals><.lb-tk-e>field</><.lb-tk-e>object</><.lb-tk-e>enum value</></></></>
@@ -784,7 +784,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A library API with digital lending.</></></></>
              <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-l>Query</></></>
              <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-mutation>MUTATION</><.lb-tk-l>LibraryMutation</></></>

@@ -91,6 +91,8 @@ interface DocHit {
   ranges: [number, number][] // the matches in the snippet
   path: string              // where in the entry: 'responses › 200 › description'
   count: number             // matches in the text
+  via?: string              // the text is in a definition the entry uses through a $ref: its name ('Pet');
+                            // path then starts with it ('Pet › id') and pointer is in the definition
 }
 ```
 

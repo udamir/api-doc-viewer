@@ -16,7 +16,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Access</><.lb-vals><.lb-tk-x>SASL / SCRAM-SHA-512</></></></>
         <div.av-stk-w data-i=1>
          <section.av-stk-i.av-stk-sec data-id=doc#2>
@@ -99,7 +99,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Access</><.lb-vals><.lb-tk-x>SASL / SCRAM-SHA-512</></></></>
         <div.av-stk-w data-i=1>
          <section.av-stk-i.av-stk-sec data-id=doc#2>
@@ -107,7 +107,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>scram</><.lb-tk-x>SASL / SCRAM-SHA-512</></></>
         <div.av-stk-w data-i=2>
          <h3.av-stk-g>Operations</>
@@ -187,7 +187,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Access</><.lb-vals><.lb-tk-x>SASL / SCRAM-SHA-512</></></></>
         <div.av-stk-w data-i=1>
          <section.av-stk-i.av-stk-sec data-id=doc#2>
@@ -195,7 +195,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-xcl role=treeitem aria-level=1></>
+             <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>scram</><.lb-tk-x>SASL / SCRAM-SHA-512</></></>
         <div.av-stk-w data-i=2>
          <h3.av-stk-g>Operations</>

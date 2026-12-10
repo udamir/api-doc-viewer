@@ -21,7 +21,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/refunded</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order refunded</></></>
@@ -49,7 +49,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-del.lb-tk-m.lb-tk-m-send>SEND</><.lb-ins.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/shipped</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order shipped</></></>
@@ -75,7 +75,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>orders/{region}/created</><.lb-ins.lb-tk-n>shop/{region}/orders/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>
@@ -103,7 +103,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</></></>
          <div.lb-r.lb-r-add.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tenant</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -130,6 +130,6 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Renamed · risky" data-hint="Renamed · risky" style="--s:var(--sev-r)">→</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/created</><.lb-tk-h>Operation</><.lb-del.lb-tk-c>onOrderCreated</><.lb-ins.lb-tk-c>handleOrderCreated</></></>

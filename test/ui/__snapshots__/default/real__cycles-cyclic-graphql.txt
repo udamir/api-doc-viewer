@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 40 fields and types" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 40 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -89,8 +89,7 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=12 data-i=11 data-key=e:g:queries:queries:policy style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open policy: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open policy" href=# data-entry=queries:policy>policy</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Policy>Policy</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=13 data-i=12 data-key=e:g:queries:queries:asset style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open asset: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open asset" href=# data-entry=queries:asset>asset</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Asset>Asset</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=14 data-i=13 data-key=g:types style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Types</><.av-ovt-n>30</><.av-dot.av-t-non-breaking title="Most severe change: non-breaking"></></></>
-        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=15 data-i=14 data-key=e:types:type:objects/Account style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Account: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Account" href=# data-entry=type:objects/Account>Account</></>< role=gridcell><.av-sb-m.av-tok-kind title="object type">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>7</></></>
-#hash lines 92-126 718a45523b685789
+#hash lines 91-126 0f4e44fe7f7f23bd
 
 ### real-documents-cycles-30-mutually-recursive-graphql-types--documentation
 <div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
@@ -98,7 +97,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 40 fields and types" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 40 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>

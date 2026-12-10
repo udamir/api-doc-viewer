@@ -98,4 +98,6 @@ export const OpenApiSplitStacked = rel('multi-openapi-split', { pane: 'stacked',
 // inline, a root whose references are missing or leave the repository
 export const SetDocumentation: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'set-split', diff: false }, globals) }
 export const SetComparison: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'set-split', diff: true }, globals) }
+/** a file set's operation with the examples sidebar: its response body a schema of another file (the search's `$ref` matches) */
+export const SetOperationExamples = view({ example: 'set-split', diff: false, entry: 'api/openapi.yaml:GET /pets', examples: 'sidebar' })
 export const SetMissingReferences = view({ example: 'set-split', diff: false, entry: 'api/broken.yaml:GET /missing' })

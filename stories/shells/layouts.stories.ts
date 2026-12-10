@@ -16,6 +16,8 @@ export const StackedWithSidebar = story({ example: 'openapi', diff: true, sideba
 export const SingleWithoutSidebar = story({ example: 'openapi', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'GET /pets' })
 // the changes bar left out of the layout: the lines start right under the entry's title
 export const SingleWithoutChangesBar = story({ example: 'openapi', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'GET /pets', changesBar: false })
+/** the examples as a block after each section (the pet store's documentation) */
+export const SingleWithExamplesBlock = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'block', entry: 'POST /pets' })
 export const SingleWithExamplesColumn = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'sidebar', entry: 'POST /pets' })
 // a comparison's examples column: Before | After | Diff per changed example (here generated examples, one side each)
 export const SingleWithExamplesColumnChanges = story({ example: 'openapi', diff: true, sidebar: true, pane: 'single', examples: 'sidebar', entry: 'POST /pets' })

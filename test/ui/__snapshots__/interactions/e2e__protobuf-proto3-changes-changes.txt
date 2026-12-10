@@ -33,7 +33,7 @@
          <div.lb-r.lb-r-add.lb-rdet role=treeitem aria-level=2 data-k=L22><.lb-g aria-label="Added · annotation" data-hint="Added · annotation" style="--s:var(--sev-a)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:19px;--d:1"></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>allow_alias</><.lb-vals><.lb-tk-c>true</></></></>
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L23 data-key=L23><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></></>
          <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L24><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sku</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>sku</><.lb-tk-t>string</></></>
-#hash lines 35-84 611bcfb2e7970e9b
+#hash lines 35-84 851a11d70aff620f
 #hash lines 85-88 89d790bc258889bf
 ## step 1: open a fold
 <div.sb-case.wide>
@@ -70,7 +70,7 @@
          <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=2 data-k=L21><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vwrap><.lb-vals.lb-vc.lb-vv><.lb-del.lb-tk-e>UNKNOWN</><.lb-tk-e>OPEN</><.lb-del.lb-tk-e>PAID</><.lb-tk-e>SHIPPED</><.lb-del.lb-tk-e>RETURNED</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L21:vals>Show more</></></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vwrap><.lb-vals.lb-vc.lb-vv><.lb-ins.lb-tk-e>STATUS_UNSPECIFIED</><.lb-tk-e>OPEN</><.lb-ins.lb-tk-e>SETTLED</><.lb-ins.lb-tk-e>DISPATCHED</><.lb-tk-e>SHIPPED</><.lb-ins.lb-tk-e>CANCELLED</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L21:vals>Show more</></></></>
          <div.lb-r.lb-r-add.lb-rdet role=treeitem aria-level=2 data-k=L22><.lb-g aria-label="Added · annotation" data-hint="Added · annotation" style="--s:var(--sev-a)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:19px;--d:1"></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>allow_alias</><.lb-vals><.lb-tk-c>true</></></></>
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L23 data-key=L23><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></></>
-#hash lines 124-173 675e4e1c9305f0b5
+#hash lines 124-173 0a6a47afde4cddd2
 #hash lines 174-178 40fa4d9cdf30c444
 ## step 2: pick another option
 <div.sb-case.wide>
@@ -107,7 +107,7 @@
          <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=2 data-k=L21><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vwrap><.lb-vals.lb-vc.lb-vv><.lb-del.lb-tk-e>UNKNOWN</><.lb-tk-e>OPEN</><.lb-del.lb-tk-e>PAID</><.lb-tk-e>SHIPPED</><.lb-del.lb-tk-e>RETURNED</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L21:vals>Show more</></></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vwrap><.lb-vals.lb-vc.lb-vv><.lb-ins.lb-tk-e>STATUS_UNSPECIFIED</><.lb-tk-e>OPEN</><.lb-ins.lb-tk-e>SETTLED</><.lb-ins.lb-tk-e>DISPATCHED</><.lb-tk-e>SHIPPED</><.lb-ins.lb-tk-e>CANCELLED</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L21:vals>Show more</></></></>
          <div.lb-r.lb-r-add.lb-rdet role=treeitem aria-level=2 data-k=L22><.lb-g aria-label="Added · annotation" data-hint="Added · annotation" style="--s:var(--sev-a)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:19px;--d:1"></><.lb-c.lb-ca style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>allow_alias</><.lb-vals><.lb-tk-c>true</></></></>
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L23 data-key=L23><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n.lb-tk-par>lines</><.lb-tk-t>array[Line]</></></>
-#hash lines 214-263 4ce7a9f5c090e91e
+#hash lines 214-263 412a6b06e439b51e
 #hash lines 264-269 12b3c6f722d92989
 ## step 3: toggle a line
 <div.sb-case.wide>
@@ -135,7 +135,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Orders.GetOrder</></></>
          <div.lb-r.lb-r-add.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Safe to retry</><.lb-vals><.lb-tk-x>yes, no side effects</></></></>

@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 13 definitions" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 13 definitions" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" hidden type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -85,7 +85,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 13 definitions" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 13 definitions" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" hidden type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>

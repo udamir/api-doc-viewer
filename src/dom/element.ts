@@ -41,7 +41,7 @@ const scrollOf = (v: string | null): ScrollMode | 'style' | undefined =>
 const SCROLL_ATTRS = ['scroll', 'scroll-width', 'scroll-zoom', 'scroll-zoom-controls']
 /**
  * The `scroll` option of the attributes: `scroll` (the mode), `scroll-width` (px), `scroll-zoom` ('auto', 'fit' or px
- * per line), `scroll-zoom-controls="false"`. A mode alone is the mode; undefined: none set (the page-wide style's).
+ * per line), `scroll-zoom-controls` (present: on). A mode alone is the mode; undefined: none set (the page-wide style's).
  */
 function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined {
   const mode = scrollOf(a('scroll'))

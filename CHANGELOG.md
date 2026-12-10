@@ -1,40 +1,21 @@
 # Changelog
 
+## 0.3.1 (2026-12-10)
+
+- **Search through `$ref`:** an operation lists matches in the schemas it uses (`id` finds `GET /pets` via `Pet › id`).
+- **Simpler search:** flat list of operations and schemas, clear button, no empty tabs.
+- **Examples:** code on the page background in every placement.
+- **Stacked view:** starts with Info, no Overview wrapper.
+- **Preview scrollbar:** zoom controls off by default (`zoomControls: true` to show).
+
 ## 0.3.0 (2026-12-09)
 
-### Highlights
-
-- **Several files in one viewer.** Load a list of documents, formats mixed, or two lists to compare file by file: the sidebar has a row per file, the stack a band per file, the overview a files table, and `$ref`s between files are resolved.
-- **Split specifications.** Pass every file of a folder as a file set (path, text, content id): the viewer shows the spec files, draws the files they reference inline, and resolves `$ref`s by exact path. A second load or a comparison reuses unchanged files, so a 200-file set with 20 changed files loads again in about 120 ms.
-- **Search through every document.** The sidebar's search also looks in names, types, descriptions, values and examples, lists the matches in tabs (All, Title, Schema, Annotation) and opens an entry at the matching line; `session.search()` gives the same matches to your code.
-- **Runs in sandboxed frames and shadow roots.** A Blob worker from `api-doc-viewer/worker-inline`, `worker: 'auto'` falling back to the page, an adoptable stylesheet from `api-doc-viewer/styles`, and popups, focus and keys that work inside a shadow root.
-- **Host routing.** A route adapter gives the start route and gets every move, marked push or replace.
-
-### New
-
-- Several files: `files` for one version, `before` / `after` lists with `pairs` for a comparison, in the viewer, embed, element (whitespace-separated URLs) and session; `navigate({ file })` and `state().file`; entry keys (`entryKey`, `parseEntryKey`) and `parseAddress`.
-- File sets: `set` input for viewer, embed, element and session, `roots`, `limits` (`DEFAULT_LIMITS`: 200 files, 10,000,000 characters, 32 levels; a larger set fails with `too-large`), `pairs: 'path'` for comparisons, and a `read(path)` reader for references outside the set and for an embed that opens one operation of a split spec.
-- Repository paths as file ids (`specs/orders.yaml`); addresses such as `specs/orders.yaml#/paths/~1orders/post`.
-- A reference that cannot be followed is an error on its line with the reference as written, the path it resolves to, the file that holds it and why (missing, outside the root, remote, unreadable, over a limit); a reader reports its own failures with `FileReadError`, and is never asked for a path with `?`, `#`, `:` or `\`. Paths are read with their `%` escapes decoded (`a%20b.yaml` is `a b.yaml`); a reference with a malformed escape is its file's error.
-- `session.search(query, { mode, limit, perEntry })` and `tabOfField`; Enter and Shift + Enter step through the matches in the sidebar.
-- `worker` takes a factory or `'auto'`; `setWorkerFactory`, `inlineWorker`, `useInlineWorker`; a `notice` event when the page takes over.
-- `routing` takes a `RouteAdapter`; `initial` opens the first entry without drawing the overview first; the `navigate` event gains `cause` and `how`.
-- `portal` option for popup lists; `styleText`, `styleSheet()`, `adoptStyles(root)`.
-- Entry actions: `actions` adds icon buttons to an entry's title line and stack bar (for example Copy link); the `action` event (`av-action` on the element) gives the entry, its file, pointer and address.
-- Change paths: each change carries its JSON path (and in a set, its address); `changePath: 'tooltip' | 'inline' | 'none'` shows it, `c` copies it and fires the viewer's `copyPath` event (`av-copy-path` on the element), so a frame without clipboard access can copy it itself.
-- Description links: a `link` event and a `links` option (`target`, `onClick`) to route relative links through the host; the element fires a cancelable `av-link`. `target` applies to external links; relative and `#` links open in the page that shows the viewer.
-- The element's events are typed (`ApiViewerElementEventMap`): `addEventListener('av-navigate', …)` gets its `detail`.
-- `embed.setSize()` changes height and maximum height without reloading; the element's `height` and `max-height` no longer recreate it.
-- Control tokens: `--av-ctl-h`, `--av-ctl-radius`, `--av-ctl-border`, `--av-focus-ring`.
-
-### Fixes
-
-- An example taller than the view, in a column beside its section, scrolls with the lines until its end is in view, so all of it can be read; columns fold into blocks after their sections (and back) as soon as the lines cross 900 px.
-- The standard scrollbar hides while the content fits, and gives its width back to the content.
-- The overview no longer opens an empty examples sidebar.
-- Search matches are shaded in browsers without the CSS Custom Highlight API.
-- Accessibility: text colours meet WCAG AA contrast in light and dark, the line tree and example blocks use valid roles, landmarks have distinct names, the files table scrolls by keyboard and opens a file with Enter, and control names match their visible text.
-- `revealChange()` and `reveal()` resolve `false` instead of rejecting when a reload or `destroy()` happens while they run.
+- **Several files:** load a list of files or a whole folder (file set); `$ref`s between files are resolved, unchanged files reused.
+- **Search:** across names, types, descriptions and examples, with tabs; `session.search()`.
+- **Sandboxed frames and shadow roots:** inline Blob worker (`api-doc-viewer/worker-inline`), `worker: 'auto'`, adoptable styles.
+- **Host routing:** route adapter, start route, push / replace.
+- **Entry actions, change paths, description links, `embed.setSize()`.**
+- **Accessibility:** WCAG AA contrast, valid roles, keyboard access.
 
 ## 0.2.0 (2026-12-06)
 

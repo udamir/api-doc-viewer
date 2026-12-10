@@ -1880,6 +1880,9 @@ export class LinesView {
         c.div.remove()
         this.exCols.delete(k)
       }
+    // no column in the window: an empty item, hidden from assistive technology
+    if (this.exCols.size) layer.removeAttribute('aria-hidden')
+    else layer.setAttribute('aria-hidden', 'true')
     return changed
   }
 

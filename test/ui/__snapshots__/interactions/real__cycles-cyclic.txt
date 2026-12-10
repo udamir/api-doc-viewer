@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -71,18 +71,15 @@
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Cyclic model (30 mutually recursive types)</>
-          <div.av-ov-stats>
-           <div.av-ov-stat><b>24</><>Endpoints</></>
-#hash lines 76-125 e413b6a7bfb2d8e0
-#hash lines 126-126 98828f3df24cc6fc
+#hash lines 73-122 d7291bbbd6d702ba
+#hash lines 123-126 1152cc6fc4747cb8
 ## step 1: open an entry
 <div.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -147,15 +144,12 @@
       <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=59>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
-         <div.av-ov role=gridcell aria-colspan=6>
-          <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Cyclic model (30 mutually recursive types)</>
-#hash lines 201-250 bdce2d2273c199b7
-#hash lines 251-300 76225f11312ed793
-#hash lines 301-350 35be608818426a05
-#hash lines 351-400 33ab316915d5aa80
-#hash lines 401-450 7f9de1eb6172a6f6
-#hash lines 451-490 c8a73fd0ab45807b
+#hash lines 198-247 1b5c74d667d3e1ae
+#hash lines 248-297 09a352371b9d5cd0
+#hash lines 298-347 62b9e7f35d5133a1
+#hash lines 348-397 4ef327c310a13fee
+#hash lines 398-447 ee562a0a9e9a7c21
+#hash lines 448-490 23d409276f6afdda
 -- every line of .av-lines (scrolled): 337
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/entitys/{id}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get a Entity</></></>
@@ -205,7 +199,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 24 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -271,15 +265,12 @@
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
-          <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Cyclic model (30 mutually recursive types)</>
-          <div.av-ov-stats>
-#hash lines 904-953 1405eaa603c86176
-#hash lines 954-1003 8f76d35a554633f0
-#hash lines 1004-1053 01d8c094187e4b8a
-#hash lines 1054-1103 e40b19b8b653bfd0
-#hash lines 1104-1153 a7bddd53f7782716
-#hash lines 1154-1192 3ef6627d1e574c5c
+#hash lines 901-950 79a15725ed6353d3
+#hash lines 951-1000 435651f7cf0720f9
+#hash lines 1001-1050 e6a7b5000cfc927a
+#hash lines 1051-1100 6cae2191e9e1025d
+#hash lines 1101-1150 df16d7660d2d09b1
+#hash lines 1151-1192 692ed76625a40363
 -- every line of .av-lines (scrolled): 335
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/entitys/{id}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get a Entity</></></>

@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -96,7 +96,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -188,7 +188,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -290,9 +290,7 @@
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>bird</></></></>
            <div.lb-r.lb-r-rem.lb-rfield role=treeitem aria-level=2 data-k=L16><.lb-g aria-label="Removed · non-breaking" data-hint="Removed · non-breaking" style="--s:var(--sev-n)">−</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca.lb-hatch style="padding-left:38px;--d:1"></></>
            <div.lb-r.lb-r-inh.lb-r-inh2.lb-r-rem.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="Removed with its parent" data-hint="Removed with its parent" style="--s:var(--rem-fg)">−</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A free label</></></><.lb-c.lb-ca.lb-hatch style="padding-left:45px;--d:2"></></>
-        <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
-   <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
-#hash lines 110-135 2e28d3ca88bf1d58
+#hash lines 108-135 29370f2b16d9974e
 -- every line of .av-lines (scrolled): 16
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Find a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Find a pet</></></>
@@ -317,7 +315,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -453,10 +451,13 @@
       <div.lb-ly>
        <div.av-stack-list>
         <div.av-stk-w data-i=0>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=events:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet events</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=events:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-del.lb-tk-e>2.0.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-ins.lb-tk-e>2.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>Operations</>
          <section.av-stk-i data-id=events:op:onPetCreated>
@@ -467,6 +468,8 @@
           <button.av-stk-h type=button aria-expanded=false data-i=2><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-send>SEND</><.av-stk-main>pet.adopted</><.av-stk-sub>A pet found a home</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-embed-in (scrolled): 1
+<div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-del.lb-tk-e>2.0.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-ins.lb-tk-e>2.1.0</></></></>
 
 ### shells-multi-file--file-overview
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -474,7 +477,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -559,7 +562,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -641,7 +644,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -720,7 +723,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -818,7 +821,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -900,7 +903,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1042,7 +1045,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1138,7 +1141,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 6 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter.av-sb-on title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1181,7 +1184,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 0 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 0 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1269,7 +1272,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 0 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 0 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1314,10 +1317,13 @@
        <div.av-stack-list>
         <div.av-stk-w data-i=0>
          <div.av-stk-band data-file=openapi><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>openapi.yaml</><.av-stk-band-f title="OpenAPI 3.1.0">OAS</><.av-stk-band-v>3.0.0 → 3.1.0</><.av-stk-band-n>1 entry</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=openapi:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet shop</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=openapi:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <div.av-stk-band data-file=pets><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>pets.yaml</><.av-stk-band-f title="JSON Schema">JSON</><.av-stk-band-n>1 entry</></>
          <h3.av-stk-g>Schema</>
@@ -1349,6 +1355,8 @@
           <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>ROOT</><.av-stk-main>Root schema</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-stackpane (scrolled): 1
+<div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 
 ### shells-multi-file--proto-extend-extensions
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -1356,7 +1364,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1458,7 +1466,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1584,7 +1592,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1670,7 +1678,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1807,7 +1815,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1906,7 +1914,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 4 files · 15 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 4 files · 15 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1994,7 +2002,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 4 files · 15 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 4 files · 15 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2118,7 +2126,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2237,7 +2245,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2332,7 +2340,7 @@
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
         <p.lb-ex-none.lb-xs-none>Open an entry to see its examples.</>
-    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+#hash lines 101-101 98828f3df24cc6fc
 
 ### shells-multi-file--proto-shared-rpc
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -2340,7 +2348,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 15 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2439,8 +2447,7 @@
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L17 data-key=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>total</><.lb-tk-l>Money</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>total</><.lb-tk-l>Money</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L18>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L18>show</></></>
            <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=3 data-k=L23><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>nanos</><.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>nanos</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
-           <div.lb-r.lb-rdet role=treeitem aria-level=4 data-k=L24><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:71px;--d:3"><.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Nano units of the amount (10^-9)</></></><.lb-c.lb-ca style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Nano units of the amount (10^-9)</></></></>
-#hash lines 106-123 0353d79467487490
+#hash lines 105-123 dcf950546bdae2bf
 -- every line of .av-lines (scrolled): 23
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Orders.ListOrders</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Orders.ListOrders</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A page of orders</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A page of orders</></></></>
@@ -2471,28 +2478,32 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=kind></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=kind></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter.av-sb-on title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>3</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>0</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>1</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>2</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>2</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>6</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>3 matches in content · 3 entries</>
+  <div.av-sb-status role=status aria-live=polite>8 matches in content · 7 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="shop.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>shop.proto</><.av-sb-fb title="Protocol Buffers">PROTO</></>
-      <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Inventory\nThe shop's inventory service" aria-expanded=true aria-level=2 data-i=1 data-key=f:F:shop/g:svc:shop.v1.Inventory style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Inventory <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets" aria-level=3 aria-selected=false data-i=2 data-key=e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:36px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</></>
-      <div.av-o-hit role=treeitem title=description aria-level=4 data-i=3 data-key=h:e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Count the pets of a <mark>kind</> in stock</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=4 data-key=f:F:shop/messages style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Messages <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry.av-o-unch role=treeitem title="MESSAGE shop.v1.CountRequest\nCountRequest" aria-level=3 aria-selected=false data-i=5 data-key=e:F:shop/messages:shop:messages:shop.v1.CountRequest style=padding-left:36px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>CountRequest</></>
-      <div.av-o-hit role=treeitem title=kind aria-level=4 data-i=6 data-key=h:e:F:shop/messages:shop:messages:shop.v1.CountRequest:0 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>kind</></></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="common.yaml\nOpenAPI 3.1.0 (shared definitions)\ncommon.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=7 data-key=f:F:common style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>common.yaml</><.av-sb-fb title="OpenAPI 3.1.0 (shared definitions)">LIB</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=8 data-key=f:F:common/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=3 aria-selected=false data-i=9 data-key="e:F:common/schemas:common:schema Pet" style=padding-left:36px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
-      <div.av-o-hit role=treeitem title="category › description · later version" aria-level=4 data-i=10 data-key="h:e:F:common/schemas:common:schema Pet:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=0 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=1 data-key="h:e:petstore:GET /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=3 data-key="h:e:petstore:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=4 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=5 data-key="h:e:petstore:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=6 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=7 data-key=h:e:events:op:onPetCreated:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
+      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets\nshop.proto" aria-level=1 aria-selected=false data-i=8 data-key=e:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</><.av-sb-efile>shop.proto</></>
+      <div.av-o-hit role=treeitem title=description aria-level=2 data-i=9 data-key=h:e:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Count the pets of a <mark>kind</> in stock</></>
+      <div.av-o-hit role=treeitem title="CountRequest › kind" aria-level=2 data-i=10 data-key=h:e:shop:rpc:shop.v1.Inventory/CountPets:1 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>kind</></></>
+      <div.av-o-entry.av-o-unch role=treeitem title="MESSAGE shop.v1.CountRequest\nCountRequest\nshop.proto" aria-level=1 aria-selected=false data-i=11 data-key=e:shop:messages:shop.v1.CountRequest style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>CountRequest</><.av-sb-efile>shop.proto</></>
+      <div.av-o-hit role=treeitem title=kind aria-level=2 data-i=12 data-key=h:e:shop:messages:shop.v1.CountRequest:0 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>kind</></></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet\ncommon.yaml" aria-level=1 aria-selected=false data-i=13 data-key="e:common:schema Pet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-sb-efile>common.yaml</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
+      <div.av-o-hit role=treeitem title="category › description · later version" aria-level=2 data-i=14 data-key="h:e:common:schema Pet:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What <mark>kind</> of pet it is</></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>
 
@@ -2501,46 +2512,47 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>37</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=annotation>Annotation <.av-sb-tn>14</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>45</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=annotation>Annotation <.av-sb-tn>22</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>29 matches in content · 10 entries</>
+  <div.av-sb-status role=status aria-live=polite>37 matches in content · 10 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:f:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
-      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=false data-i=3 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=4 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
-      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=4 data-i=5 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=6 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:2" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
-      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=7 data-key="e:F:petstore/g:tag:pets:petstore:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-added.av-sb-st>Added</></>
-      <div.av-o-hit role=treeitem title="summary · later version" aria-level=4 data-i=8 data-key="h:e:F:petstore/g:tag:pets:petstore:POST /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>Create a <mark>pet</></></>
-      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=9 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=10 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=11 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
-      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=3 aria-selected=false data-i=12 data-key="e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-hit role=treeitem title="summary · earlier version" aria-level=4 data-i=13 data-key="h:e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs>Delete a <mark>pet</></></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=14 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=15 data-key=h:f:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=16 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store" aria-level=3 aria-selected=false data-i=17 data-key=e:F:events/operations:events:op:onPetCreated style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=18 data-key=h:e:F:events/operations:events:op:onPetCreated:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home" aria-level=3 aria-selected=false data-i=19 data-key=e:F:events/operations:events:op:onPetAdopted style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=20 data-key=h:e:F:events/operations:events:op:onPetAdopted:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> found a home</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="shop.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 aria-selected=false data-i=21 data-key=f:F:shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>shop.proto</><.av-sb-fb title="Protocol Buffers">PROTO</></>
-      <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Inventory\nThe shop's inventory service" aria-expanded=true aria-level=2 data-i=22 data-key=f:F:shop/g:svc:shop.v1.Inventory style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Inventory <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets" aria-level=3 aria-selected=false data-i=23 data-key=e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:36px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</></>
-      <div.av-o-hit role=treeitem title=description aria-level=4 data-i=24 data-key=h:e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Count the <mark>pet</>s of a kind in stock</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="common.yaml\nOpenAPI 3.1.0 (shared definitions)\ncommon.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=25 data-key=f:F:common style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>common.yaml</><.av-sb-fb title="OpenAPI 3.1.0 (shared definitions)">LIB</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=26 data-key=f:F:common/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=3 aria-selected=false data-i=27 data-key="e:F:common/schemas:common:schema Pet" style=padding-left:36px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
-      <div.av-o-hit role=treeitem title="name › description" aria-level=4 data-i=28 data-key="h:e:F:common/schemas:common:schema Pet:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-level=1 aria-selected=false data-i=0 data-key=fh:F:petstore style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:fd:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=3 data-key="h:e:petstore:GET /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=2 data-i=4 data-key="h:e:petstore:GET /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=5 data-key="h:e:petstore:GET /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=6 data-key="h:e:petstore:GET /pets:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=7 data-key="h:e:petstore:GET /pets:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=8 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-hit role=treeitem title="summary · later version" aria-level=2 data-i=9 data-key="h:e:petstore:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>Create a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=10 data-key="h:e:petstore:POST /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=11 data-key="h:e:petstore:POST /pets:3" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=12 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=13 data-key="h:e:petstore:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=14 data-key="h:e:petstore:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=15 data-key="h:e:petstore:GET /pets/{petId}:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=16 data-key="h:e:petstore:GET /pets/{petId}:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=17 data-key="e:petstore:DELETE /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-efile>petstore.yaml</><.av-sb-removed.av-sb-st>Removed</></>
+      <div.av-o-hit role=treeitem title="summary · earlier version" aria-level=2 data-i=18 data-key="h:e:petstore:DELETE /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs>Delete a <mark>pet</></></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-level=1 aria-selected=false data-i=19 data-key=fh:F:events style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=20 data-key=h:fd:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=21 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=22 data-key=h:e:events:op:onPetCreated:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=23 data-key=h:e:events:op:onPetCreated:6 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=24 data-key=h:e:events:op:onPetCreated:7 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home\nevents.yaml" aria-level=1 aria-selected=false data-i=25 data-key=e:events:op:onPetAdopted style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=26 data-key=h:e:events:op:onPetAdopted:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> found a home</></>
+      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets\nshop.proto" aria-level=1 aria-selected=false data-i=27 data-key=e:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</><.av-sb-efile>shop.proto</></>
+      <div.av-o-hit role=treeitem title=description aria-level=2 data-i=28 data-key=h:e:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Count the <mark>pet</>s of a kind in stock</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet\ncommon.yaml" aria-level=1 aria-selected=false data-i=29 data-key="e:common:schema Pet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-sb-efile>common.yaml</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>No annotation matches</>
 
@@ -2549,46 +2561,47 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>37</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=annotation>Annotation <.av-sb-tn>14</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>45</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=annotation>Annotation <.av-sb-tn>22</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>29 matches in content · 10 entries</>
+  <div.av-sb-status role=status aria-live=polite>37 matches in content · 10 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:f:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
-      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=false data-i=3 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=4 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
-      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=4 data-i=5 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=6 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:2" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
-      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=7 data-key="e:F:petstore/g:tag:pets:petstore:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-added.av-sb-st>Added</></>
-      <div.av-o-hit role=treeitem title="summary · later version" aria-level=4 data-i=8 data-key="h:e:F:petstore/g:tag:pets:petstore:POST /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>Create a <mark>pet</></></>
-      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=9 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=10 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=11 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
-      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=3 aria-selected=false data-i=12 data-key="e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-hit role=treeitem title="summary · earlier version" aria-level=4 data-i=13 data-key="h:e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs>Delete a <mark>pet</></></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=14 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=15 data-key=h:f:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=16 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store" aria-level=3 aria-selected=false data-i=17 data-key=e:F:events/operations:events:op:onPetCreated style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=18 data-key=h:e:F:events/operations:events:op:onPetCreated:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home" aria-level=3 aria-selected=false data-i=19 data-key=e:F:events/operations:events:op:onPetAdopted style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=20 data-key=h:e:F:events/operations:events:op:onPetAdopted:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> found a home</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="shop.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 aria-selected=false data-i=21 data-key=f:F:shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>shop.proto</><.av-sb-fb title="Protocol Buffers">PROTO</></>
-      <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Inventory\nThe shop's inventory service" aria-expanded=true aria-level=2 data-i=22 data-key=f:F:shop/g:svc:shop.v1.Inventory style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Inventory <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets" aria-level=3 aria-selected=false data-i=23 data-key=e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:36px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</></>
-      <div.av-o-hit role=treeitem title=description aria-level=4 data-i=24 data-key=h:e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Count the <mark>pet</>s of a kind in stock</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="common.yaml\nOpenAPI 3.1.0 (shared definitions)\ncommon.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=25 data-key=f:F:common style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>common.yaml</><.av-sb-fb title="OpenAPI 3.1.0 (shared definitions)">LIB</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=26 data-key=f:F:common/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=3 aria-selected=false data-i=27 data-key="e:F:common/schemas:common:schema Pet" style=padding-left:36px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
-      <div.av-o-hit role=treeitem title="name › description" aria-level=4 data-i=28 data-key="h:e:F:common/schemas:common:schema Pet:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-level=1 aria-selected=false data-i=0 data-key=fh:F:petstore style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:fd:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=3 data-key="h:e:petstore:GET /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=2 data-i=4 data-key="h:e:petstore:GET /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=5 data-key="h:e:petstore:GET /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=6 data-key="h:e:petstore:GET /pets:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=7 data-key="h:e:petstore:GET /pets:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=8 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-hit role=treeitem title="summary · later version" aria-level=2 data-i=9 data-key="h:e:petstore:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>Create a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=10 data-key="h:e:petstore:POST /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=11 data-key="h:e:petstore:POST /pets:3" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=12 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=13 data-key="h:e:petstore:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=14 data-key="h:e:petstore:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=15 data-key="h:e:petstore:GET /pets/{petId}:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=16 data-key="h:e:petstore:GET /pets/{petId}:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=17 data-key="e:petstore:DELETE /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-efile>petstore.yaml</><.av-sb-removed.av-sb-st>Removed</></>
+      <div.av-o-hit role=treeitem title="summary · earlier version" aria-level=2 data-i=18 data-key="h:e:petstore:DELETE /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs>Delete a <mark>pet</></></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-level=1 aria-selected=false data-i=19 data-key=fh:F:events style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=20 data-key=h:fd:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=21 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=22 data-key=h:e:events:op:onPetCreated:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=23 data-key=h:e:events:op:onPetCreated:6 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description · later version" aria-level=2 data-i=24 data-key=h:e:events:op:onPetCreated:7 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home\nevents.yaml" aria-level=1 aria-selected=false data-i=25 data-key=e:events:op:onPetAdopted style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=26 data-key=h:e:events:op:onPetAdopted:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> found a home</></>
+      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets\nshop.proto" aria-level=1 aria-selected=false data-i=27 data-key=e:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</><.av-sb-efile>shop.proto</></>
+      <div.av-o-hit role=treeitem title=description aria-level=2 data-i=28 data-key=h:e:shop:rpc:shop.v1.Inventory/CountPets:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Count the <mark>pet</>s of a kind in stock</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet\ncommon.yaml" aria-level=1 aria-selected=false data-i=29 data-key="e:common:schema Pet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-sb-efile>common.yaml</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>No annotation matches</>
 
@@ -2597,46 +2610,47 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=pet></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>34</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>14</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>13</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>42</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>14</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>21</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>27 matches in content · 9 entries</>
+  <div.av-sb-status role=status aria-live=polite>35 matches in content · 9 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.5.0</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:f:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(3)</></></>
-      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=false data-i=3 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=4 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
-      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=4 data-i=5 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=6 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:2" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
-      <div.av-o-hit role=treeitem title="responses › 200 › application/json › items" aria-level=4 data-i=7 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:3" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=8 data-key="e:F:petstore/g:tag:pets:petstore:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=9 data-key="h:e:F:petstore/g:tag:pets:petstore:POST /pets:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Create a <mark>pet</></></>
-      <div.av-o-hit role=treeitem title="requestBody › application/json" aria-level=4 data-i=10 data-key="h:e:F:petstore/g:tag:pets:petstore:POST /pets:1" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=11 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=12 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:0" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=4 data-i=13 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:1" style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › application/json" aria-level=4 data-i=14 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:2" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name" aria-level=4 data-i=15 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:3" style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=16 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml</><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.1.0</></>
-      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=17 data-key=h:f:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=18 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store" aria-level=3 aria-selected=false data-i=19 data-key=e:F:events/operations:events:op:onPetCreated style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=20 data-key=h:e:F:events/operations:events:op:onPetCreated:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
-      <div.av-o-hit role=treeitem title=channel aria-level=4 data-i=21 data-key=h:e:F:events/operations:events:op:onPetCreated:1 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › address" aria-level=4 data-i=22 data-key=h:e:F:events/operations:events:op:onPetCreated:2 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated" aria-level=4 data-i=23 data-key=h:e:F:events/operations:events:op:onPetCreated:3 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › name" aria-level=4 data-i=24 data-key=h:e:F:events/operations:events:op:onPetCreated:4 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › payload" aria-level=4 data-i=25 data-key=h:e:F:events/operations:events:op:onPetCreated:5 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home" aria-level=3 aria-selected=false data-i=26 data-key=e:F:events/operations:events:op:onPetAdopted style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</></>
-      <div.av-o-hit role=treeitem title=summary aria-level=4 data-i=27 data-key=h:e:F:events/operations:events:op:onPetAdopted:0 style=padding-left:48px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> found a home</></>
-      <div.av-o-hit role=treeitem title=channel aria-level=4 data-i=28 data-key=h:e:F:events/operations:events:op:onPetAdopted:1 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Adopted</></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-level=1 aria-selected=false data-i=0 data-key=fh:F:petstore style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.5.0</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=1 data-key=h:fd:F:petstore:petstore:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> store</></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=3 data-key="h:e:petstore:GET /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>List <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="parameters › 0 › description" aria-level=2 data-i=4 data-key="h:e:petstore:GET /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>How many <mark>pet</>s to return (at most 100)</></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=5 data-key="h:e:petstore:GET /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A page of <mark>pet</>s</></>
+      <div.av-o-hit role=treeitem title="responses › 200 › application/json › items" aria-level=2 data-i=6 data-key="h:e:petstore:GET /pets:3" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=7 data-key="h:e:petstore:GET /pets:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description" aria-level=2 data-i=8 data-key="h:e:petstore:GET /pets:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=9 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=10 data-key="h:e:petstore:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Create a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="requestBody › application/json" aria-level=2 data-i=11 data-key="h:e:petstore:POST /pets:1" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=12 data-key="h:e:petstore:POST /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description" aria-level=2 data-i=13 data-key="h:e:petstore:POST /pets:3" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=14 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=15 data-key="h:e:petstore:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Find a <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › description" aria-level=2 data-i=16 data-key="h:e:petstore:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › application/json" aria-level=2 data-i=17 data-key="h:e:petstore:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name" aria-level=2 data-i=18 data-key="h:e:petstore:GET /pets/{petId}:3" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
+      <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=19 data-key="h:e:petstore:GET /pets/{petId}:4" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The <mark>pet</>'s name</></>
+      <div.av-o-hit role=treeitem title="Pet › category › description" aria-level=2 data-i=20 data-key="h:e:petstore:GET /pets/{petId}:5" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>What kind of <mark>pet</> it is</></>
+      <div.av-o-fhead.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-level=1 aria-selected=false data-i=21 data-key=fh:F:events style=padding-left:6px><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml</><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.1.0</></>
+      <div.av-o-hit role=treeitem title=title aria-level=2 data-i=22 data-key=h:fd:F:events:events:document:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs><mark>Pet</> events</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=23 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</></>
+      <div.av-o-hit role=treeitem title=summary aria-level=2 data-i=24 data-key=h:e:events:op:onPetCreated:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A <mark>pet</> was added to the store</></>
+      <div.av-o-hit role=treeitem title=channel aria-level=2 data-i=25 data-key=h:e:events:op:onPetCreated:1 style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › address" aria-level=2 data-i=26 data-key=h:e:events:op:onPetCreated:2 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated" aria-level=2 data-i=27 data-key=h:e:events:op:onPetCreated:3 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › name" aria-level=2 data-i=28 data-key=h:e:events:op:onPetCreated:4 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › payload" aria-level=2 data-i=29 data-key=h:e:events:op:onPetCreated:5 style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>
 
@@ -2645,42 +2659,38 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>37</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>14</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>45</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>22</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>29 matches in content · 6 entries</>
+  <div.av-sb-status role=status aria-live=polite>37 matches in content · 10 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=1 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
-      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=false data-i=2 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › application/json › items" aria-level=4 data-i=3 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets:3" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=4 data-key="e:F:petstore/g:tag:pets:petstore:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-added.av-sb-st>Added</></>
-      <div.av-o-hit role=treeitem title="requestBody › application/json · later version" aria-level=4 data-i=5 data-key="h:e:F:petstore/g:tag:pets:petstore:POST /pets:1" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=6 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title="responses › 200 › application/json" aria-level=4 data-i=7 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:2" style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name" aria-level=4 data-i=8 data-key="h:e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}:3" style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
-      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=3 aria-selected=false data-i=9 data-key="e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name · earlier version" aria-level=4 data-i=10 data-key="h:e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}:1" style=padding-left:48px><.av-sb-hf>name</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs><mark>pet</>Id</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=11 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=12 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store" aria-level=3 aria-selected=false data-i=13 data-key=e:F:events/operations:events:op:onPetCreated style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=channel aria-level=4 data-i=14 data-key=h:e:F:events/operations:events:op:onPetCreated:1 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › address" aria-level=4 data-i=15 data-key=h:e:F:events/operations:events:op:onPetCreated:2 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated" aria-level=4 data-i=16 data-key=h:e:F:events/operations:events:op:onPetCreated:3 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › name" aria-level=4 data-i=17 data-key=h:e:F:events/operations:events:op:onPetCreated:4 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
-      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › payload" aria-level=4 data-i=18 data-key=h:e:F:events/operations:events:op:onPetCreated:5 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home" aria-level=3 aria-selected=false data-i=19 data-key=e:F:events/operations:events:op:onPetAdopted style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-hit role=treeitem title=channel aria-level=4 data-i=20 data-key=h:e:F:events/operations:events:op:onPetAdopted:1 style=padding-left:48px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Adopted</></>
-      <div.av-o-hit role=treeitem title="channels › petAdopted › address" aria-level=4 data-i=21 data-key=h:e:F:events/operations:events:op:onPetAdopted:2 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.adopted</></>
-      <div.av-o-hit role=treeitem title="channels › petAdopted › messages › petAdopted" aria-level=4 data-i=22 data-key=h:e:F:events/operations:events:op:onPetAdopted:3 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Adopted</></>
-      <div.av-o-hit role=treeitem title="channels › petAdopted › messages › petAdopted › name" aria-level=4 data-i=23 data-key=h:e:F:events/operations:events:op:onPetAdopted:4 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Adopted</></>
-      <div.av-o-hit role=treeitem title="… › petAdopted › messages › petAdopted › payload › petId" aria-level=4 data-i=24 data-key=h:e:F:events/operations:events:op:onPetAdopted:5 style=padding-left:48px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=0 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › application/json › items" aria-level=2 data-i=1 data-key="h:e:petstore:GET /pets:3" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-hit role=treeitem title="requestBody › application/json · later version" aria-level=2 data-i=3 data-key="h:e:petstore:POST /pets:1" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hside.av-sb-hside-after>now</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=4 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title="responses › 200 › application/json" aria-level=2 data-i=5 data-key="h:e:petstore:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name" aria-level=2 data-i=6 data-key="h:e:petstore:GET /pets/{petId}:3" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
+      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=7 data-key="e:petstore:DELETE /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-efile>petstore.yaml</><.av-sb-removed.av-sb-st>Removed</></>
+      <div.av-o-hit role=treeitem title="paths › /pets/{petId} › parameters › 0 › name · earlier version" aria-level=2 data-i=8 data-key="h:e:petstore:DELETE /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hside.av-sb-hside-before>was</><.av-sb-hs><mark>pet</>Id</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=9 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=channel aria-level=2 data-i=10 data-key=h:e:events:op:onPetCreated:1 style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › address" aria-level=2 data-i=11 data-key=h:e:events:op:onPetCreated:2 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated" aria-level=2 data-i=12 data-key=h:e:events:op:onPetCreated:3 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › name" aria-level=2 data-i=13 data-key=h:e:events:op:onPetCreated:4 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Created</></>
+      <div.av-o-hit role=treeitem title="channels › petCreated › messages › petCreated › payload" aria-level=2 data-i=14 data-key=h:e:events:op:onPetCreated:5 style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs>common.<mark>Pet</></></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home\nevents.yaml" aria-level=1 aria-selected=false data-i=15 data-key=e:events:op:onPetAdopted style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-hit role=treeitem title=channel aria-level=2 data-i=16 data-key=h:e:events:op:onPetAdopted:1 style=padding-left:24px><.av-sb-hf>type</><.av-sb-hs><mark>pet</>Adopted</></>
+      <div.av-o-hit role=treeitem title="channels › petAdopted › address" aria-level=2 data-i=17 data-key=h:e:events:op:onPetAdopted:2 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>.adopted</></>
+      <div.av-o-hit role=treeitem title="channels › petAdopted › messages › petAdopted" aria-level=2 data-i=18 data-key=h:e:events:op:onPetAdopted:3 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Adopted</></>
+      <div.av-o-hit role=treeitem title="channels › petAdopted › messages › petAdopted › name" aria-level=2 data-i=19 data-key=h:e:events:op:onPetAdopted:4 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Adopted</></>
+      <div.av-o-hit role=treeitem title="… › petAdopted › messages › petAdopted › payload › petId" aria-level=2 data-i=20 data-key=h:e:events:op:onPetAdopted:5 style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>pet</>Id</></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>No schema matches</>
 
@@ -2689,33 +2699,25 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>37</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>14</></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>45</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=title>Title <.av-sb-tn>8</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>22</></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
-  <div.av-sb-status role=status aria-live=polite>29 matches in content</>
+  <div.av-sb-status role=status aria-live=polite>37 matches in content · 10 entries</>
   <div.av-outline-scroll>
    <div.lb-sc.lb-sc-hover.lb-sc-list>
     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
      <div.av-stack.lb-ly>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="petstore.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=0 data-key=f:F:petstore style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>petstore.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 1.5.0</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=1 data-key=f:F:petstore/g:tag:pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
-      <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=false data-i=2 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=3 data-key="e:F:petstore/g:tag:pets:petstore:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-added.av-sb-st>Added</></>
-      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=4 data-key="e:F:petstore/g:tag:pets:petstore:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=3 aria-selected=false data-i=5 data-key="e:F:petstore/g:tag:pets:petstore:DELETE /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="events.yaml\nAsyncAPI 3.0.0\nPet events" aria-expanded=true aria-level=1 aria-selected=false data-i=6 data-key=f:F:events style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>events.yaml<.av-sb-was>← notify.yaml</></><.av-sb-fb title="AsyncAPI 3.0.0">ASYNC</><.av-sb-ver>2.0.0 → 2.1.0</><.av-sb-renamed.av-sb-st>Renamed</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=7 data-key=f:F:events/operations style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Operations <.av-sb-cnt>(2)</></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store" aria-level=3 aria-selected=false data-i=8 data-key=e:F:events/operations:events:op:onPetCreated style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home" aria-level=3 aria-selected=false data-i=9 data-key=e:F:events/operations:events:op:onPetAdopted style=padding-left:36px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="shop.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 aria-selected=false data-i=10 data-key=f:F:shop style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>shop.proto</><.av-sb-fb title="Protocol Buffers">PROTO</></>
-      <div.av-o-group.av-sb-open role=treeitem title="shop.v1.Inventory\nThe shop's inventory service" aria-expanded=true aria-level=2 data-i=11 data-key=f:F:shop/g:svc:shop.v1.Inventory style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Inventory <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets" aria-level=3 aria-selected=false data-i=12 data-key=e:F:shop/g:svc:shop.v1.Inventory:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:36px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</></>
-      <div.av-o-file.av-o-group.av-sb-open role=treeitem title="common.yaml\nOpenAPI 3.1.0 (shared definitions)\ncommon.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=13 data-key=f:F:common style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>common.yaml</><.av-sb-fb title="OpenAPI 3.1.0 (shared definitions)">LIB</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=14 data-key=f:F:common/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Schemas <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=3 aria-selected=false data-i=15 data-key="e:F:common/schemas:common:schema Pet" style=padding-left:36px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
+      <div.av-o-entry role=treeitem title="GET /pets\nList pets\npetstore.yaml" aria-level=1 aria-selected=false data-i=0 data-key="e:petstore:GET /pets" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=1 data-key="e:petstore:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>petstore.yaml</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=2 data-key="e:petstore:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</><.av-sb-efile>petstore.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet\npetstore.yaml" aria-level=1 aria-selected=false data-i=3 data-key="e:petstore:DELETE /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-efile>petstore.yaml</><.av-sb-removed.av-sb-st>Removed</></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.created\nA pet was added to the store\nevents.yaml" aria-level=1 aria-selected=false data-i=4 data-key=e:events:op:onPetCreated style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet was added to the store</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="SEND OPERATION pet.adopted\nA pet found a home\nevents.yaml" aria-level=1 aria-selected=false data-i=5 data-key=e:events:op:onPetAdopted style=padding-left:10px><.av-sb-m.av-tok-send>SEND</><.av-o-title>A pet found a home</><.av-sb-efile>events.yaml</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry.av-o-unch role=treeitem title="RPC (CountRequest) → CountReply\nCountPets\nshop.proto" aria-level=1 aria-selected=false data-i=6 data-key=e:shop:rpc:shop.v1.Inventory/CountPets style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CountPets</><.av-sb-efile>shop.proto</></>
+      <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet\ncommon.yaml" aria-level=1 aria-selected=false data-i=7 data-key="e:common:schema Pet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-sb-efile>common.yaml</><.av-dot.av-sb-dot.av-t-unclassified title=Unclassified></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>No title matches</>
 
@@ -2725,7 +2727,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2810,7 +2812,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2892,7 +2894,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -2979,12 +2981,163 @@
 <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L1:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
 <div.lb-r.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>yaml</><.lb-tk-err>`schemas/nothing.yaml` (api/schemas/nothing.yaml) not found: it is not one of the files (referenced from api/broken.yaml)</></></>
 
+### shells-multi-file--set-operation-examples
+<div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+ <div.av-body>
+  <aside.av-outline>
+   <div.av-sb-head>
+    <div.av-sb-bar>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 7 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+    <div.av-sb-menu role=menu hidden aria-label="View options"></>
+   <div.av-outline-scroll>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
+     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+      <div.av-stack.lb-ly>
+       <div.av-o-ovw role=treeitem title="2 files (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-file.av-o-group.av-sb-open role=treeitem title="openapi.yaml\nOpenAPI 3.1.0\nPet shop\napi/openapi.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=1 data-key=f:F:api/openapi.yaml style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>openapi.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>3.1.0</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:F:api/openapi.yaml/g:tag:default style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>default <.av-sb-cnt>(5)</></></>
+       <div.av-o-entry.av-o-sel role=treeitem title="GET /pets\nList pets" aria-level=3 aria-selected=true data-i=3 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:GET /pets" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
+       <div.av-o-entry role=treeitem title="POST /pets\nAdd a pet" aria-level=3 aria-selected=false data-i=4 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Add a pet</></>
+       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nFind a pet" aria-level=3 aria-selected=false data-i=5 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:GET /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>Find a pet</></>
+       <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nRemove a pet" aria-level=3 aria-selected=false data-i=6 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:DELETE /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Remove a pet</></>
+       <div.av-o-entry role=treeitem title="PATCH /pets/{petId}\nChange a pet" aria-level=3 aria-selected=false data-i=7 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:PATCH /pets/{petId}" style=padding-left:36px><.av-sb-m.av-tok-patch>PATCH</><.av-o-title>Change a pet</></>
+       <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=8 data-key=f:F:api/openapi.yaml/schemas style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>Schemas <.av-sb-cnt>(3)</></></>
+       <div.av-o-file.av-o-group.av-sb-open role=treeitem title="broken.yaml\nOpenAPI 3.1.0\nBroken references\napi/broken.yaml" aria-expanded=true aria-level=1 aria-selected=false data-i=9 data-key=f:F:api/broken.yaml style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>broken.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1</></>
+       <div.av-o-group role=treeitem title aria-expanded=false aria-level=2 data-i=10 data-key=f:F:api/broken.yaml/g:tag:default style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></></><.av-sb-name>default <.av-sb-cnt>(2)</></></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-sb-empty hidden>Nothing here</>
+   <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
+  <main.av-main>
+   <div.av-entry-head></>
+   <div.av-overview style=display:none>
+    <div.lb-sc.lb-sc-static style=display:none>
+     <div.lb-vp tabindex=0 aria-label=Overview>
+      <div.lb-ly></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-ovt data-facts=1>
+     <div.lb-sc.lb-sc-list>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=19>
+       <div.av-ovt-rows.av-stack.lb-ly>
+        <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
+         <div.av-ov role=gridcell aria-colspan=6>
+          <div.av-ov-kicker>OpenAPI</>
+          <h1>2 API files</>
+          <div.av-ovf-wrap role=region tabindex=0 aria-label=Files>
+           <table.av-ovf>
+            <tbody>
+             <tr><th>File</><th>Format</><th>Version</><th.av-ovf-n>Entries</></>
+             <tr.av-ovf-open tabindex=0 data-file=api/openapi.yaml><td><.av-ovf-name>openapi.yaml</></><td>OpenAPI 3.1.0</><td>3.1.0</><td.av-ovf-n>8</></>
+             <tr.av-ovf-open tabindex=0 data-file=api/broken.yaml><td><.av-ovf-name>broken.yaml</></><td>OpenAPI 3.1.0</><td>1</><td.av-ovf-n>2</></>
+          <div.av-ov-meta>5 referenced files drawn where they are used: <code>api/paths/pets.yaml</>, <code>api/paths/pet.yaml</>, <code>api/schemas/pet.yaml</>, <code>api/schemas/money.yaml</>, <code>shared/schemas/address.yaml</></>
+        <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</></>
+        <div.av-ovt-group.av-ovt-row role=row title="Pet shop\napi/openapi.yaml" aria-level=1 aria-rowindex=3 data-i=2 data-key=g:F:api/openapi.yaml style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></><path></></><b>openapi.yaml</><.av-ovt-n>8</></></>
+        <div.av-ovt-docrow.av-ovt-entry.av-ovt-row role=row aria-level=2 aria-rowindex=4 data-i=3 data-key=e:F:api/openapi.yaml:api/openapi.yaml:document style=--d:1><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Pet shop" href=# data-entry=api/openapi.yaml:document>Pet shop</></>< role=gridcell><.av-sb-m.av-tok-kind title=document>API</></><.av-ovt-path role=gridcell title=3.1.0>3.1.0</><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></></>
+        <div.av-ovt-group.av-ovt-row role=row aria-level=2 aria-rowindex=5 data-i=4 data-key=g:F:api/openapi.yaml/g:tag:default style=--d:1><div.av-ovt-gc role=gridcell aria-colspan=6><svg.av-sb-fi aria-hidden=true><path></></><b>default</><.av-ovt-n>5</></></>
+        <div.av-ovt-entry.av-ovt-row role=row aria-level=3 aria-rowindex=6 data-i=5 data-key="e:F:api/openapi.yaml/g:tag:default:api/openapi.yaml:GET /pets" style=--d:2><.av-ovt-x0 role=gridcell></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open List pets" href=# data-entry="api/openapi.yaml:GET /pets">List pets</></>< role=gridcell><.av-sb-m.av-tok-get title=GET>GET</></><.av-ovt-path role=gridcell title=/pets>/pets</><.av-ovt-qs role=gridcell title=species><.av-ovt-q>species</></><.av-ovt-d role=gridcell></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry>
+    <div.av-lines-in>
+     <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+      <div.lb-main>
+       <div.lb-sc>
+        <div.lb-vp tabindex=0 aria-label=Lines>
+         <div.lb-ly>
+          <div.lb-docs.lb-inl.lb-pane role=tree>
+           <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
+           <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
+           <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>species</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</></></></>
+           <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
+           <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L5:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Pets</></></></>
+           <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L7 data-key=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 64 chars</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>species</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</></></></>
+           <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L14 data-key=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>price</><.lb-tk-l>money</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L16><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A decimal as text: "12.50"</></></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L17><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+           <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L18><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>EUR</><.lb-tk-e>USD</></></></>
+           <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>shelter</><.lb-tk-l>address</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>street</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>city</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+           <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>country</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+        <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
+  <div.av-stackpane aria-label=Entries></>
+  <aside.av-expane aria-label=Examples>
+   <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
+   <div.lb-sc.lb-sc-hover.lb-sc-static>
+    <div.lb-vp tabindex=0 aria-label=Examples>
+     <div.lb-ly>
+      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
+       <div.lb-xs>
+        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>200 OK</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>[</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"species": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"price": </><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"amount": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"currency": </><.lb-xj-s>"EUR"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"shelter": </><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"street": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"city": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"country": </><.lb-xj-s>"string"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-lines (scrolled): 24
+<div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
+<div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
+<div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L2 data-key=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Query parameters</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>species</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</></></></>
+<div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
+<div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L5:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Pets</></></></>
+<div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L7 data-key=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[Pet]</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L11><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 64 chars</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>species</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</></></></>
+<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L14 data-key=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>price</><.lb-tk-l>money</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L16><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A decimal as text: "12.50"</></></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L17><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>currency</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L18><.lb-g></><.lb-c style="padding-left:71px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>EUR</><.lb-tk-e>USD</></></></>
+<div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>shelter</><.lb-tk-l>address</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>street</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>city</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+<div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>country</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+
 ### shells-multi-file--sidebar
 <div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter.av-sb-on title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -3027,7 +3180,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -3058,7 +3211,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 files · 13 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -3105,10 +3258,13 @@
        <div.av-stack-list>
         <div.av-stk-w data-i=0>
          <div.av-stk-band data-file=petstore><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>petstore.yaml</><.av-stk-band-f title="OpenAPI 3.1.0">OAS</><.av-stk-band-v>1.4.0 → 1.5.0</><.av-stk-band-n>5 entries</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=petstore:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet store</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=petstore:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
          <section.av-stk-i data-id="petstore:GET /pets">
@@ -3128,10 +3284,13 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=5>
          <div.av-stk-band data-file=events><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>events.yaml</><.av-stk-band-was>← notify.yaml</><.av-stk-band-f title="AsyncAPI 3.0.0">ASYNC</><.av-stk-band-v>2.0.0 → 2.1.0</><.av-stk-band-n>3 entries</><.av-s-renamed.av-status>renamed</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=events:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet events</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=events:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></><.av-s-changed.av-status>changed</></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-del.lb-tk-e>2.0.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-ins.lb-tk-e>2.1.0</></></></>
         <div.av-stk-w data-i=6>
          <h3.av-stk-g>Operations</>
          <section.av-stk-i data-id=events:op:onPetCreated>
@@ -3143,10 +3302,13 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=8>
          <div.av-stk-band data-file=billing><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>billing.yaml</><.av-stk-band-f title="OpenAPI 3.0.3">OAS</><.av-stk-band-v>1.0.0</><.av-stk-band-n>4 entries</><.av-s-added.av-status>added</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=billing:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Billing</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=billing:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
         <div.av-stk-w data-i=9>
          <h3.av-stk-g>default</>
          <section.av-stk-i data-id="billing:GET /invoices">
@@ -3183,11 +3345,20 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=16>
          <div.av-stk-band data-file=orders><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>orders.yaml</><.av-stk-band-f title="OpenAPI 3.0.3">OAS</><.av-stk-band-v>0.9.0</><.av-stk-band-n>3 entries</><.av-s-removed.av-status>removed</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=orders:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=16><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Orders</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=orders:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=16><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-sub>v1 → v2</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-pane role=tree>
+             <div.lb-cols><></><>v1</><>v2</></>
+             <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-stackpane (scrolled): 5
+<div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
+<div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-del.lb-tk-e>2.0.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Version</><.lb-vals><.lb-ins.lb-tk-e>2.1.0</></></></>
+<div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
+<div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
+<div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 
 ### shells-multi-file--stacked-documentation
 <div.av-root.av-stacked.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -3195,7 +3366,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 10 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -3242,10 +3413,12 @@
        <div.av-stack-list>
         <div.av-stk-w data-i=0>
          <div.av-stk-band data-file=petstore><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>petstore.yaml</><.av-stk-band-f title="OpenAPI 3.1.0">OAS</><.av-stk-band-v>1.5.0</><.av-stk-band-n>4 entries</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=petstore:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet store</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=petstore:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-docs.lb-inl.lb-pane role=tree>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
          <section.av-stk-i data-id="petstore:GET /pets">
@@ -3261,9 +3434,8 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=4>
          <div.av-stk-band data-file=events><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>events.yaml</><.av-stk-band-f title="AsyncAPI 3.0.0">ASYNC</><.av-stk-band-v>2.1.0</><.av-stk-band-n>3 entries</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=events:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Pet events</><.av-stk-prob.lb-theme data-theme=light></></>
+         <section.av-stk-i.av-stk-sec data-id=events:document>
+          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-stk-main>Info</><.av-stk-sub>Pet events</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=5>
          <h3.av-stk-g>Operations</>
@@ -3276,10 +3448,12 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=7>
          <div.av-stk-band data-file=billing><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>billing.yaml</><.av-stk-band-f title="OpenAPI 3.0.3">OAS</><.av-stk-band-v>1.0.0</><.av-stk-band-n>4 entries</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=billing:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>Billing</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=billing:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-docs.lb-inl.lb-pane role=tree>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
         <div.av-stk-w data-i=8>
          <h3.av-stk-g>default</>
          <section.av-stk-i data-id="billing:GET /invoices">
@@ -3316,13 +3490,19 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=15>
          <div.av-stk-band data-file=common><svg.av-stk-band-i aria-hidden=true><path></><path></></><.av-stk-band-t>common.yaml</><.av-stk-band-f title="OpenAPI 3.1.0">LIB</><.av-stk-band-n>3 entries</></>
-         <h3.av-stk-g>Overview</>
-         <section.av-stk-i data-id=common:document>
-          <button.av-stk-h type=button aria-expanded=false data-i=15><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-document>API</><.av-stk-main>common.yaml</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
+         <section.av-stk-i.av-stk-sec data-id=common:document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=15><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-docs.lb-inl.lb-pane role=tree>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=16>
          <h3.av-stk-g>Schemas</>
          <section.av-stk-i data-id="common:schema Pet">
           <button.av-stk-h type=button aria-expanded=false data-i=16><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Pet</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-stackpane (scrolled): 3
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.0.3</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>

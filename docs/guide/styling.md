@@ -168,7 +168,7 @@ ones on `.lb-theme` (the lines' root, which sets its own defaults; `.av-root .lb
 | `--lb-col-divider` | the line between the before and after columns | `--border` at 75% |
 | `--lb-chrome-bg` | the surface of the lines' own examples column | `--av-chrome-bg` |
 | `--lb-ex-border` | the frame around the examples block and its code blocks, the rules between its sections and items | `transparent` |
-| `--lb-code-bg` | an example's code block | `--bg`; in dark `--text` at 5% over `--bg` |
+| `--lb-code-bg` | the code of every example, in every placement (the Examples panel, the examples column, a block, an Example tab, `createExamples`): the lines' own background | `--bg` |
 | `--lb-btn-bg`, `--lb-btn-hover-bg` | the examples block's buttons (Copy) | `--text` at 6% (8% in dark; 14% on hover in dark) |
 | `--lb-seg-on`, `--lb-seg-on-shadow` | the chosen segment of a switch in the lines (a response) | as `--av-seg-on` |
 | `--lb-mm-edge` | the preview scrollbar's left edge | `transparent` |
@@ -199,7 +199,7 @@ marks, on `.lb-theme`:
 
 | Property | What | Default |
 | --- | --- | --- |
-| `--ex-block-bg` | the example's surface: the block after a section, the column beside it, the Example tab's panel, the sidebar's code | `#eef2f8`; dark `#1b2230` |
+| `--ex-block-bg` | the example's surface: the block after a section, the column beside it, the Example tab's panel (around the code, which is on `--lb-code-bg`) | `#eef2f8`; dark `#1b2230` |
 | `--ex-block-head` | a part's label in an example's code (Headers, Payload) | `#5a6479`; dark `#a3adbf` |
 | `--lb-xin` | the left edge inside a block, a column or a tab panel: its heading, title line and code | `18px` |
 | `--lb-xd-add-tok`, `--lb-xd-rem-tok` | the tint of a new and an old value, of a word added or removed | `--add-fg` at 24%, `--rem-fg` at 20% |

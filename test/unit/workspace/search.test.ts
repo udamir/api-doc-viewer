@@ -22,10 +22,10 @@ const petsDiff = async () => {
 }
 
 describe('the index', () => {
-  it('names, types, descriptions, values; a field found once, under the schema that has it', async () => {
+  it('names, types, descriptions, values; a field indexed once, under the schema that has it', async () => {
     const s = await pets()
     const r = await s.search('vaccinated')
-    expect(r.hits.map((h) => [h.entry, h.field, h.pointer])).toEqual([
+    expect(r.hits.filter((h) => !h.via).map((h) => [h.entry, h.field, h.pointer])).toEqual([
       ['schema Pet', 'name', '/components/schemas/Pet/properties/vaccinated'],
     ])
     const d = await s.search('A paged array')
@@ -38,6 +38,61 @@ describe('the index', () => {
     const s = await pets()
     const r = await s.search({ text: 'NewPet', in: ['type'] })
     expect(r.hits.map((h) => h.entry)).toContain('POST /pets')
+  })
+
+  it('an operation lists the matches of the schemas it uses by $ref (response, request body, nested), each once', async () => {
+    const s = await pets()
+    const r = await s.search('vaccinated')
+    // the response body `array[Pet]` of GET /pets: Pet's field, at its pointer in Pet, named through Pet
+    expect(r.hits.find((h) => h.entry === 'GET /pets')).toMatchObject({
+      field: 'name',
+      pointer: '/components/schemas/Pet/properties/vaccinated',
+      path: 'Pet › vaccinated',
+      via: 'Pet',
+    })
+    // the request body of POST /pets (NewPet, which is Pet's base) and every operation that returns a Pet
+    expect(r.hits.map((h) => h.entry)).toEqual(expect.arrayContaining(['GET /pets', 'POST /pets', 'GET /pets/{petId}', 'schema Pet']))
+    // one hit per location within an entry, though Pet is used in several places
+    for (const e of new Set(r.hits.map((h) => h.entry))) expect(r.hits.filter((h) => h.entry === e)).toHaveLength(1)
+    expect(r.entries).toBe(new Set(r.hits.map((h) => h.entry)).size)
+    // nested: Pet uses Owner, so an operation returning a Pet has Owner's fields too
+    const id = await s.search({ text: 'id', in: ['name'] })
+    expect(id.hits.filter((h) => h.entry === 'GET /pets').map((h) => h.path)).toEqual(['Pet › id', 'Owner › id'])
+    // a parameter's schema by $ref, and the request body by $ref
+    const p = await open({
+      document: {
+        openapi: '3.1.0',
+        info: { title: 'T', version: '1' },
+        paths: {
+          '/a': {
+            post: {
+              parameters: [{ name: 'q', in: 'query', schema: { $ref: '#/components/schemas/Filter' } }],
+              requestBody: { content: { 'application/json': { schema: { $ref: '#/components/schemas/Body' } } } },
+              responses: { '200': { description: 'ok' } },
+            },
+          },
+        },
+        components: {
+          schemas: {
+            Filter: { type: 'object', properties: { zebraFilter: { type: 'string' } } },
+            Body: { type: 'object', properties: { zebraBody: { $ref: '#/components/schemas/Body' } } },
+          },
+        },
+      },
+    })
+    const z = await p.search('zebra')
+    expect(z.hits.filter((h) => h.entry === 'POST /a').map((h) => h.path)).toEqual(['Filter › zebraFilter', 'Body › zebraBody'])
+    // a cycle (Body uses itself) is walked once
+    expect(z.hits.filter((h) => h.entry === 'schema Body').map((h) => h.path)).toEqual(['zebraBody'])
+  })
+
+  it('the hits through a $ref are located in the operation’s lines', async () => {
+    const s = await pets()
+    const r = await s.search('vaccinated')
+    const h = r.hits.find((x) => x.entry === 'GET /pets/{petId}')!
+    const at = await s.locate(h.entry, h.pointer)
+    expect(at.key).toMatch(/^L\d+$/)
+    expect(at.how).not.toBe('entry')
   })
 
   it('the kinds searched, whole words, case', async () => {
@@ -119,17 +174,27 @@ describe('a comparison', () => {
 })
 
 describe('a workspace', () => {
-  it('every file searched; hits by entry key with their file; a shared definition found in its own file only', async () => {
+  it('every file searched; hits by entry key with their file; a shared definition in its own file and under the entries that use it', async () => {
     const s = await open({ before: MULTI_BEFORE(), after: MULTI_AFTER(), pairs: MULTI_PAIRS })
     const r = await s.search('category')
-    expect(r.hits.map((h) => [h.entry, h.file, h.side])).toEqual([['common:schema Pet', 'common', 'after']])
+    const own = r.hits.filter((h) => !h.via)
+    expect(own.map((h) => [h.entry, h.file, h.side])).toEqual([['common:schema Pet', 'common', 'after']])
+    // the operations of other files that use common.yaml's Pet: its field through it
+    expect(r.hits.filter((h) => h.via).map((h) => [h.entry, h.file, h.path])).toEqual([
+      ['petstore:GET /pets', 'petstore', 'Pet › category'],
+      ['petstore:POST /pets', 'petstore', 'Pet › category'],
+      ['petstore:GET /pets/{petId}', 'petstore', 'Pet › category'],
+      ['events:op:onPetCreated', 'events', 'Pet › category'],
+    ])
     const e = await s.search('email')
     // a channel no entry owns: its texts are the operation's that uses it
     expect(e.hits.map((h) => h.entry)).toEqual(['events:op:onPetAdopted'])
     const k = await s.search('kind')
-    expect(new Set(k.hits.map((h) => h.file))).toEqual(new Set(['shop', 'common']))
-    // a hit's pointer is located in its entry's lines
-    const at = await s.locate(r.hits[0]!.entry, r.hits[0]!.pointer)
+    expect(new Set(k.hits.map((h) => h.file))).toEqual(new Set(['petstore', 'events', 'shop', 'common']))
+    // a hit's pointer is located in its entry's lines (in its own file, and through the shared definition)
+    const at = await s.locate(own[0]!.entry, own[0]!.pointer)
     expect(at.key).toMatch(/^L\d+$/)
+    const via = r.hits.find((h) => h.entry === 'petstore:POST /pets')!
+    expect((await s.locate(via.entry, via.pointer)).key).toMatch(/^L\d+$/)
   })
 })

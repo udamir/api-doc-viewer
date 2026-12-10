@@ -25,6 +25,7 @@ import {
   type Filtered,
   filterTree,
   type FNode,
+  flatLeaves,
   flatten,
   foldersOf,
   type Leaf,
@@ -145,6 +146,8 @@ const ICON = {
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
   filter:
     '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8.5V19l-4 2v-7.5z"/></svg>',
+  clear:
+    '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   more: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   overview:
     '<svg class="av-sb-oi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>',
@@ -160,7 +163,7 @@ const ICON = {
 }
 
 const HTML = `<div class="av-sb-head">
-          <div class="av-sb-bar"><div class="av-sb-search">${ICON.search}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Search entries" placeholder="Search"></div><button type="button" class="av-sb-btn av-sb-filter" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter changes" title="Filter changes" hidden>${ICON.filter}</button><button type="button" class="av-sb-btn av-sb-more" aria-haspopup="menu" aria-expanded="false" aria-label="View options" title="View options" hidden>${ICON.more}</button></div>
+          <div class="av-sb-bar"><div class="av-sb-search">${ICON.search}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Search entries" placeholder="Search"><button type="button" class="av-sb-clear" aria-label="Clear search" title="Clear search (Esc)" hidden>${ICON.clear}</button></div><button type="button" class="av-sb-btn av-sb-filter" aria-haspopup="dialog" aria-expanded="false" aria-label="Filter changes" title="Filter changes" hidden>${ICON.filter}</button><button type="button" class="av-sb-btn av-sb-more" aria-haspopup="menu" aria-expanded="false" aria-label="View options" title="View options" hidden>${ICON.more}</button></div>
           <div class="av-sb-pop" role="dialog" aria-label="Filter changes" hidden></div>
           <div class="av-sb-menu" role="menu" aria-label="View options" hidden></div>
         </div>
@@ -223,6 +226,8 @@ export class SidebarPart implements Sidebar {
   private listeners = new Map<string, Set<(e: any) => void>>()
   private off: (() => void)[] = []
   private searchEl: HTMLInputElement
+  /** the search field's clear button (shown while it has text) */
+  private clearBtn: HTMLButtonElement
   private moreBtn: HTMLButtonElement
   private menuEl: HTMLElement
   private filterBtn: HTMLButtonElement
@@ -250,10 +255,13 @@ export class SidebarPart implements Sidebar {
   /** the entries whose names match the search (the Title tab's count), for the query and tree it was counted on */
   private titleCount = 0
   private titleKey: unknown[] = []
-  /** the search's tabs (made the first time a query is typed) */
+  /** the search's tabs (made the first time a query is typed), and those shown (a tab without matches is not) */
   private tabsEl: HTMLElement | undefined
-  /** the row of the content match opened last (Enter / Shift + Enter step from it) */
+  private tabsShown: SearchTab[] = ['all']
+  /** the row of the content match opened last (Enter / Shift + Enter step from it; not marked: its entry is selected) */
   private hitAt = -1
+  /** a search's flat list: its entries come from several files (each row then names its file) */
+  private manyFiles = false
 
   constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
     const ctl = o.controller ? implOf(o.controller) : undefined
@@ -284,6 +292,7 @@ export class SidebarPart implements Sidebar {
     host.prepend(this.root)
     const $ = <T extends HTMLElement>(sel: string) => this.root.querySelector(sel) as T
     this.searchEl = $<HTMLInputElement>('.av-search')
+    this.clearBtn = $<HTMLButtonElement>('.av-sb-clear')
     this.moreBtn = $<HTMLButtonElement>('.av-sb-more')
     this.menuEl = $('.av-sb-menu')
     this.menuEl.id = `${this.uid}-menu`
@@ -403,8 +412,22 @@ export class SidebarPart implements Sidebar {
       ev.preventDefault()
       this.searchEl.focus()
     })
+    // the clear button: the query and its results gone, the tree back, the focus in the field
+    this.clearBtn.addEventListener('click', () => {
+      this.setQuery('')
+      this.focusSearch()
+    })
+    this.clearBtn.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return
+      ev.preventDefault()
+      ev.stopPropagation()
+      this.setQuery('')
+      this.focusSearch()
+    })
     this.searchEl.addEventListener('input', () => {
       this.query = this.searchEl.value
+      this.syncClear()
+      if (!this.query.trim()) this.toReveal = this.selected
       this.cur = -1
       this.build()
       this.list.sc.scrollTo(0)
@@ -648,10 +671,11 @@ export class SidebarPart implements Sidebar {
         }
         break
       case 'ArrowLeft':
-        if (r?.k === 'folder' && r.open) this.setOpen(r.n.f.id, false)
+        if (r?.k === 'folder' && r.open && !r.head) this.setOpen(r.n.f.id, false)
         else if (r)
+          // the folder it is in; a match: its entry (a search's list)
           for (let i = this.cur - 1; i >= 0; i--)
-            if (this.rows[i]!.k === 'folder' && this.rows[i]!.depth < r.depth) {
+            if (this.rows[i]!.k !== 'hit' && this.rows[i]!.k !== 'more' && this.rows[i]!.depth < r.depth) {
               this.moveTo(i)
               break
             }
@@ -678,12 +702,13 @@ export class SidebarPart implements Sidebar {
     else if (r.k === 'more') this.pick(r.parent)
     else if (r.k === 'hit') {
       this.hitAt = i
-      this.markHit()
       this.emit('hit', { hit: r.h, query: { text: this.query.trim() } })
     } else if (r.k === 'folder') {
       // a file: its own overview opens (and the file with it); its chevron only opens or closes it
       const ff = r.n.f.file
-      if (ff && ff.info.state === 'ready' && !toggle) {
+      if (ff && r.head) {
+        if (ff.info.state === 'ready') this.emit('select', { entry: undefined, ref: ff.overview?.e, file: ff.info.id })
+      } else if (ff && ff.info.state === 'ready' && !toggle) {
         if (!r.open) this.open.set(r.n.f.id, true)
         this.emit('select', { entry: undefined, ref: ff.overview?.e, file: ff.info.id })
         this.build()
@@ -709,6 +734,9 @@ export class SidebarPart implements Sidebar {
   private setQuery(q: string) {
     this.query = q
     this.searchEl.value = q
+    this.syncClear()
+    // the search left: the tree again, the entry open in view
+    if (!q.trim()) this.toReveal = this.selected
     this.cur = -1
     this.build()
     this.emitFilter()
@@ -746,6 +774,7 @@ export class SidebarPart implements Sidebar {
     clearTimeout(this.searchTimer)
     this.searchFor = key
     this.setStatus('Searching…')
+    this.drawEmpty()
     this.searchTimer = setTimeout(() => {
       this.searching?.cancel()
       const s = (this.searching = this.session.search({ text }, { mode }))
@@ -775,6 +804,7 @@ export class SidebarPart implements Sidebar {
             this.searching = undefined
             this.searchFor = ''
             this.setStatus('')
+            this.drawEmpty()
           }
         },
       )
@@ -796,17 +826,20 @@ export class SidebarPart implements Sidebar {
       const y = i * ROW_H
       this.list.sc.reveal(y, y + ROW_H, 'nearest')
       this.list.sc.flush()
-      this.markHit()
       this.activate(i)
       return
     }
   }
 
-  /** the content match opened last: marked in the list */
-  private markHit(): void {
-    for (const el of this.list.stack.children) el.classList.toggle('av-sb-hcur', Number((el as HTMLElement).dataset.i) === this.hitAt)
+  /** the clear button: shown while the field has text */
+  private syncClear(): void {
+    this.clearBtn.hidden = !this.searchEl.value
   }
 
+  /**
+   * what the search found, for assistive technology only (the tabs show the counts): a live region, not drawn. Made
+   * the first time it says something.
+   */
   private setStatus(text: string): void {
     if (!text && !this.statusEl) return
     if (!this.statusEl) {
@@ -816,28 +849,17 @@ export class SidebarPart implements Sidebar {
       el.setAttribute('aria-live', 'polite')
       this.root.querySelector('.av-outline-scroll')!.before(el)
     }
-    this.statusEl.hidden = !text
     this.statusEl.textContent = text
   }
 
-  /** the content matches drawn: how many, in how many entries (those the filters hide are not counted) */
+  /** the content matches: how many, in how many entries (said to assistive technology) */
   private statusOfHits(): void {
     if (!this.hitsFor) return
-    let n = 0
-    let shown = 0
-    const entries = new Set<string>()
-    for (const r of this.rows)
-      if (r.k === 'hit') {
-        shown++
-        entries.add(r.parent)
-      }
-    const tab = this.tab
-    for (const list of this.hits.values()) for (const h of list) if (tabHas(tab, h.field)) n++
     const all = this.hitTotal
-    const hidden = n - shown
+    const entries = this.hits.size
     this.setStatus(
       all
-        ? `${all.toLocaleString('en-US')} match${all === 1 ? '' : 'es'} in content${entries.size ? ` · ${entries.size} entr${entries.size === 1 ? 'y' : 'ies'}` : ''}${hidden > 0 && tab !== 'title' ? ` · ${hidden} in closed folders` : ''}`
+        ? `${all.toLocaleString('en-US')} match${all === 1 ? '' : 'es'} in content · ${entries} entr${entries === 1 ? 'y' : 'ies'}`
         : 'No matches in content',
     )
   }
@@ -1003,16 +1025,7 @@ export class SidebarPart implements Sidebar {
       this.toReveal = undefined
       const path = reveal !== undefined ? foldersOf(this.filtered, reveal) : undefined
       if (path) for (const id of path) this.open.set(id, true)
-      const files = this.files()
-      // a workspace's documentation: its files open (at most 5 of them), their folders closed
-      const shown = this.filtered.roots.length
-      const byDefault =
-        files && !diff && !this.query.trim()
-          ? (_n: unknown, depth: number) => depth === 0 && shown <= 5
-          : defaultOpen(diff, !!this.query.trim())
-      this.rows = flatten(this.filtered, this.open, byDefault)
-      // the content search's matches under their entries (those of the tab), and how many were left out; a
-      // document-level entry's under its file's row (a workspace) or the overview's (one document)
+      // the content search's matches under their entries (those of the tab), and how many were left out
       const hitsOf = (l: Leaf, depth: number, key: string): Row[] => {
         if (tab === 'title') return []
         const out: Row[] = []
@@ -1025,19 +1038,43 @@ export class SidebarPart implements Sidebar {
         if (n) out.push({ k: 'more', n, depth, key: `m:${key}`, parent: l.id })
         return out
       }
-      if (this.hits.size && searching) {
-        const out: Row[] = []
-        for (const r of this.rows) {
-          out.push(r)
-          if (r.k === 'leaf') out.push(...hitsOf(r.l, r.depth + 1, r.key))
-          else if (r.k === 'folder' && r.open && r.n.docs) for (const l of r.n.docs) out.push(...hitsOf(l, r.depth + 1, `${r.key}:${l.id}`))
+      if (searching) {
+        // a search: a flat list, each entry found (an operation, a schema…) heading its matches, no folders or files;
+        // a document's own matches under the overview (one document) or under their file's row (a workspace)
+        const flat = flatLeaves(this.filtered)
+        const rows: Row[] = []
+        const docHits = (this.filtered.docs ?? []).flatMap((l) => hitsOf(l, 1, `ov:${l.id}`))
+        if (docHits.length) rows.push({ k: 'overview', depth: 0, key: 'ov' }, ...docHits)
+        let f = 0
+        const fileHead = (at: number) => {
+          for (; f < flat.files.length && flat.files[f]!.at <= at; f++) {
+            const n = flat.files[f]!.n
+            const hs = n.docs!.flatMap((l) => hitsOf(l, 1, `fd:${n.f.id}:${l.id}`))
+            if (hs.length) rows.push({ k: 'folder', n, depth: 0, open: true, key: `fh:${n.f.id}`, head: true }, ...hs)
+          }
         }
-        this.rows = out
+        const fileIds = new Set<string | undefined>()
+        flat.leaves.forEach((l, i) => {
+          fileHead(i)
+          fileIds.add(l.e.file)
+          rows.push({ k: 'leaf', l, depth: 0, key: `e:${l.id}` }, ...hitsOf(l, 1, `e:${l.id}`))
+        })
+        fileHead(Number.MAX_SAFE_INTEGER)
+        this.manyFiles = !!this.files() && fileIds.size > 1
+        this.rows = rows
+        if (reveal !== undefined) {
+          const i = rows.findIndex((r) => r.k === 'leaf' && r.l.id === reveal)
+          if (i >= 0) this.revealRow(i)
+        }
+      } else {
+        const files = this.files()
+        // a workspace's documentation: its files open (at most 5 of them), their folders closed
+        const shown = this.filtered.roots.length
+        const byDefault = files && !diff ? (_n: unknown, depth: number) => depth === 0 && shown <= 5 : defaultOpen(diff, false)
+        this.rows = flatten(this.filtered, this.open, byDefault)
+        // the overview: the tree's first row
+        this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
       }
-      const docHits = searching && this.hits.size ? (this.filtered.docs ?? []).flatMap((l) => hitsOf(l, 1, `ov:${l.id}`)) : []
-      // the overview: the tree's first row (while searching: only with matches of the document's own entries)
-      if (docHits.length) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' }, ...docHits)
-      else if (!searching) this.rows.unshift({ k: 'overview', depth: 0, key: 'ov' })
       if (this.revealOverview && this.rows[0]?.k === 'overview') this.revealRow(0)
       this.revealOverview = false
       if (this.revealFile !== undefined) {
@@ -1055,10 +1092,21 @@ export class SidebarPart implements Sidebar {
     this.list.refresh()
     this.markCur()
     this.statusOfHits()
-    const filtered = diff && filterNarrows(this.flt)
-    this.emptyEl.hidden = !tree || this.rows.some((r) => r.k !== 'overview')
-    this.emptyEl.textContent = this.query.trim() ? TAB_EMPTY[this.tab] : filtered ? 'Nothing matches' : 'Nothing here'
+    this.drawEmpty()
     this.renderTabs()
+  }
+
+  /** what an empty list says: a search in flight, nothing in the tab shown, nothing under the filters */
+  private drawEmpty(): void {
+    const filtered = this.diffUi() && filterNarrows(this.flt)
+    this.emptyEl.hidden = !this.tree || this.rows.some((r) => r.k !== 'overview')
+    this.emptyEl.textContent = this.query.trim()
+      ? this.searchFor && this.tab !== 'title'
+        ? 'Searching…'
+        : TAB_EMPTY[this.tab]
+      : filtered
+        ? 'Nothing matches'
+        : 'Nothing here'
   }
 
   /** the entries whose names match the search: the Title tab's count (counted once per query and tree) */
@@ -1092,22 +1140,23 @@ export class SidebarPart implements Sidebar {
       const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-tab]')
       if (b) this.setTab(b.dataset.tab as SearchTab)
     })
-    // a tablist: ← → (Home, End) move to a tab and show it
+    // a tablist: ← → (Home, End) move to a tab shown and show it
     el.addEventListener('keydown', (ev) => {
-      const i = SEARCH_TABS.indexOf(this.tab)
+      const shown = this.tabsShown
+      const i = shown.indexOf(this.tab)
       const to =
         ev.key === 'ArrowRight'
-          ? (i + 1) % SEARCH_TABS.length
+          ? (i + 1) % shown.length
           : ev.key === 'ArrowLeft'
-            ? (i + SEARCH_TABS.length - 1) % SEARCH_TABS.length
+            ? (i + shown.length - 1) % shown.length
             : ev.key === 'Home'
               ? 0
               : ev.key === 'End'
-                ? SEARCH_TABS.length - 1
+                ? shown.length - 1
                 : -1
       if (to < 0) return
       ev.preventDefault()
-      this.setTab(SEARCH_TABS[to]!, true)
+      this.setTab(shown[to]!, true)
     })
     return el
   }
@@ -1134,11 +1183,15 @@ export class SidebarPart implements Sidebar {
             ? this.titleCount + sum('all')
             : sum(t)
     const focused = list.contains(activeIn(list))
-    list.innerHTML = SEARCH_TABS.map((t) => {
-      const sel = t === this.tab
-      const n = count(t)
-      return `<button type="button" role="tab" class="av-sb-tab" data-tab="${t}" id="${this.uid}-tab-${t}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" aria-controls="${this.uid}-tree">${TAB_LABEL[t]}${n !== undefined ? ` <span class="av-sb-tn">${n.toLocaleString('en-US')}</span>` : ''}</button>`
-    }).join('')
+    // All always; another tab while it has matches (and the one chosen, which says it has none)
+    this.tabsShown = SEARCH_TABS.filter((t) => t === 'all' || t === this.tab || (count(t) ?? 0) > 0)
+    list.innerHTML = this.tabsShown
+      .map((t) => {
+        const sel = t === this.tab
+        const n = count(t)
+        return `<button type="button" role="tab" class="av-sb-tab" data-tab="${t}" id="${this.uid}-tab-${t}" aria-selected="${sel}" tabindex="${sel ? 0 : -1}" aria-controls="${this.uid}-tree">${TAB_LABEL[t]}${n !== undefined ? ` <span class="av-sb-tn">${n.toLocaleString('en-US')}</span>` : ''}</button>`
+      })
+      .join('')
     if (focused) list.querySelector<HTMLElement>(`[data-tab="${this.tab}"]`)?.focus()
   }
 
@@ -1168,7 +1221,7 @@ export class SidebarPart implements Sidebar {
     el.setAttribute('role', 'treeitem')
     el.setAttribute('aria-level', String(r.depth + 1))
     if (r.k === 'overview') return this.renderOverviewRow(el, cur)
-    if (r.k === 'hit') return this.renderHitRow(el, r, cur, i === this.hitAt)
+    if (r.k === 'hit') return this.renderHitRow(el, r, cur)
     if (r.k === 'more') {
       el.className = `av-o-hit av-o-more${cur ? ' av-sb-cur' : ''}`
       el.removeAttribute('aria-expanded')
@@ -1205,15 +1258,18 @@ export class SidebarPart implements Sidebar {
     el.setAttribute('aria-selected', String(sel))
     el.style.paddingLeft = `${r.depth > 0 ? 12 + r.depth * 12 : 10}px`
     el.title = `${l.badgeTitle.toUpperCase()} ${l.path}${e.title !== l.path ? `\n${e.title}` : ''}${e.deprecated ? '\n(deprecated)' : ''}`
+    // a search's list over several files: the entry's file, after its title
+    const file = this.manyFiles && r.depth === 0 && e.file !== undefined ? this.session.file(e.file)?.title : undefined
+    if (file) el.title += `\n${file}`
     el.innerHTML = `<span class="av-sb-m av-tok-${esc(l.token)}">${esc(l.badge)}</span><span class="av-o-title">${esc(e.title)}</span>${
-      this.diffUi() ? markHtml(l, this.flt.severities) : ''
-    }`
+      file ? `<span class="av-sb-efile">${esc(file)}</span>` : ''
+    }${this.diffUi() ? markHtml(l, this.flt.severities) : ''}`
   }
 
   /** a match of the content search: what kind of text, the text around the match (marked), its version in a comparison */
-  private renderHitRow(el: HTMLElement, r: Extract<Row, { k: 'hit' }>, cur: boolean, opened: boolean): void {
+  private renderHitRow(el: HTMLElement, r: Extract<Row, { k: 'hit' }>, cur: boolean): void {
     const h = r.h
-    el.className = `av-o-hit${cur ? ' av-sb-cur' : ''}${opened ? ' av-sb-hcur' : ''}`
+    el.className = `av-o-hit${cur ? ' av-sb-cur' : ''}`
     el.removeAttribute('aria-expanded')
     el.removeAttribute('aria-selected')
     el.style.paddingLeft = `${12 + r.depth * 12}px`
@@ -1244,8 +1300,9 @@ export class SidebarPart implements Sidebar {
     const sel =
       (this.selected === undefined && this.selectedFile === f.id) ||
       (this.selected !== undefined && ff.docs.some((l) => l.id === this.selected))
-    el.className = `av-o-group av-o-file${r.open ? ' av-sb-open' : ''}${sel ? ' av-o-sel' : ''}${f.state === 'error' ? ' av-o-failed' : ''}${cur ? ' av-sb-cur' : ''}`
-    el.setAttribute('aria-expanded', String(r.open))
+    el.className = `av-o-group av-o-file${r.open ? ' av-sb-open' : ''}${r.head ? ' av-o-fhead' : ''}${sel ? ' av-o-sel' : ''}${f.state === 'error' ? ' av-o-failed' : ''}${cur ? ' av-sb-cur' : ''}`
+    if (r.head) el.removeAttribute('aria-expanded')
+    else el.setAttribute('aria-expanded', String(r.open))
     if (f.state === 'ready') el.setAttribute('aria-selected', String(sel))
     else el.removeAttribute('aria-selected')
     el.style.paddingLeft = '6px'
@@ -1269,7 +1326,7 @@ export class SidebarPart implements Sidebar {
         mark = `<span class="av-dot av-sb-fdot av-t-${r.n.top}" title="${DIFF_LABEL[r.n.top]}"></span><span class="av-sb-fn">${n}</span>`
       }
     }
-    el.innerHTML = `${ICON.chevron}${ICON.file}<span class="av-sb-name">${esc(f.title)}${was}</span><span class="av-sb-fb" title="${esc(ff.badgeTitle)}">${esc(ff.badge)}</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
+    el.innerHTML = `${r.head ? '' : ICON.chevron}${ICON.file}<span class="av-sb-name">${esc(f.title)}${was}</span><span class="av-sb-fb" title="${esc(ff.badgeTitle)}">${esc(ff.badge)}</span>${version ? `<span class="av-sb-ver">${esc(version)}</span>` : ''}${mark}`
   }
 
   /**

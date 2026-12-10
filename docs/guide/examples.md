@@ -37,7 +37,8 @@ first. Below 900 px of lines the column folds into a block after the section.
 A block or column is laid out as an item of the examples sidebar: the **Examples** heading with the JSON | YAML toggle
 on its right, the title row (its section's title, `Request` or `200 OK`, the name of its only example, and the
 *generated* badge when it is made from the schema), the named examples' dropdown on a row of its own when the section
-has several, then the code, all on one left edge, on a tinted surface rounded as the section bands. It shows the
+has several, then the code, all on one left edge, on a tinted surface rounded as the section bands; the code itself sits on the
+lines' own background, inset from the card's edges (as in every placement). It shows the
 response the lines show and has no response switch of its own.
 
 Beside side-by-side changes, the example is a full-width block after the section's last line: its before half is under
@@ -104,14 +105,14 @@ One small **Examples** heading with the JSON | YAML toggle, then each example as
    *generated* badge when it is made from the schema, and *added* or *removed* when it is on one side only;
 2. its control row, when it has one: the named examples' dropdown on the left (a section with several), a comparison's
    **Before | After | Diff** on the right (a changed example; a change dot on Diff; it opens on Diff);
-3. its code.
+3. its code, on the lines' own background (`--lb-code-bg`, the main body's), in the light and the dark theme.
 
 Before and After show that version as written, pretty-printed. An unchanged example has no control; a renamed one reads
 `old → new`. The sidebar has no response selector: it shows the examples of the response the lines show on their
 switch (when the lines list every response, the one last chosen there, else the first). Copy is an icon in the code's
 corner, on hover or focus. The examples fill the sidebar's height and its own scrollbar (shown on hover, no track)
 scrolls them; code never scrolls inside. In the stacked pane each open entry has the same column beside its lines,
-rounded as the section bands, with the examples of the section at the reading line marked.
+rounded as the section bands, with the titles of the examples of the section at the reading line in the accent colour.
 
 The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narrower (260–720 px; focus it and use ← /
 →, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own
