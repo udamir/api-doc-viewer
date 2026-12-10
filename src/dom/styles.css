@@ -137,6 +137,8 @@
 .av-sb-search:focus-within { border-color: var(--av-accent); }
 .av-sb-search > svg { flex-shrink: 0; }
 .av-search { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--av-text); }
+/* the search box shows the focus (its border), never the input inside it: not even a host's own input rule */
+.av-root .av-search:focus-visible { outline: 0; }
 .av-search::placeholder { color: var(--av-text-faint); }
 /* the search's clear button: shown while the field has text */
 .av-sb-clear { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; margin-right: -4px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--av-text-faint); cursor: pointer; }
@@ -342,7 +344,9 @@
 .av-ovt { flex: 1; min-height: 0; display: flex; flex-direction: column; container-type: inline-size; }
 .av-ovt[hidden] { display: none; }
 .av-ovt .lb-vp:focus-visible { outline: 0; box-shadow: none; }
-.av-ovt-rows > * { max-width: 1240px; margin: 0 auto; box-sizing: border-box; }
+/* --av-overview-max-width: the widest the table's rows are, centred ('none': the whole width); --av-overview-inset: px
+   kept free on each side of them */
+.av-ovt-rows > * { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
 .av-ovt-head .av-ov { max-width: none; padding: 28px 32px 14px; }
 .av-ovt-row {
   --cols: 22px minmax(150px, 1.25fr) 52px minmax(150px, 1.5fr) minmax(90px, 0.8fr) minmax(130px, 1.7fr);
@@ -353,7 +357,7 @@
 .av-ovt-cols { height: 32px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--av-text-faint); border-bottom: 1px solid var(--av-border); }
 .av-ovt-sticky { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--av-bg); }
 .av-ovt-sticky[hidden] { display: none; }
-.av-ovt-sticky > .av-ovt-row { max-width: 1240px; margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
+.av-ovt-sticky > .av-ovt-row { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
 .av-ovt-sort { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .av-ovt-sort:hover { color: var(--av-text); }
 .av-ovt-si { flex-shrink: 0; fill: currentColor; opacity: 0; }
@@ -426,7 +430,8 @@
 .av-stacked .av-stackpane { display: flex; flex-direction: column; }
 /* a stack scrolls itself: its items are placed in the list by transforms (only the items in view are drawn) */
 .av-stk { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-.av-stk > .lb-sc > .lb-vp > .lb-ly { padding: 0 20px; }
+/* --av-stack-inset: the space on each side of the stacked entries (0: flush with the viewer's edges) */
+.av-stk > .lb-sc > .lb-vp > .lb-ly { padding: 0 var(--av-stack-inset, 20px); }
 /* the stack's content: its whole width, or centred within `maxWidth` (`--av-stack-max`) */
 .av-stack-list { position: relative; max-width: var(--av-stack-max, none); margin: 0 auto; padding: 16px 0 48px; }
 .av-stack-list > * { position: absolute; top: 0; left: 0; right: 0; }
@@ -514,6 +519,9 @@
 .av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
 .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
 .av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+/* the examples column while it shows nothing (the overview, an entry without examples): no width of its own */
+.av-ex-panel .av-body:has(> .av-expane[hidden]) { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 0; }
+.av-ex-panel:is(.av-sidebar-off, .av-stacked:not(.av-sidebar-on)) .av-body:has(> .av-expane[hidden]) { grid-template-columns: minmax(0, 1fr) 0; }
 @media (max-width: 860px) {
   .av-ex-panel .av-body, .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr); }
   .av-expane { display: none; }

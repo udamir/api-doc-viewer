@@ -111,10 +111,24 @@ look; set them on the viewer's root or any ancestor:
 
 Controls drawn on the lines themselves (a response's switch on its row) keep the row's height.
 
+### Layout
+
+Three tokens set the room around the content, on the viewer's root or any ancestor:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--av-stack-inset` | the space left and right of the stacked entries (a host that frames the viewer itself sets `0`) | `20px` |
+| `--av-overview-max-width` | the widest the overview's rows grow | `1240px` |
+| `--av-overview-inset` | the space left and right of the overview's rows | `0px` |
+
+An examples column that is hidden (`examples: 'hidden'`, or an entry without examples) takes no room: the lines fill
+its width.
+
 ### A host's tokens
 
 A host with a token system of its own maps it onto a small set: the shell's `--av-*` and the lines' tokens on
-`.lb-theme` (the lines carry their own defaults, so both are set). For a light and a dark set, put the dark mapping
+`.lb-theme`. The lines' `--bg` and `--panel` follow `--av-bg` and `--av-panel`, so a host that sets only those two
+gets one background; the other lines' tokens carry their own defaults, so both sets are mapped. For a light and a dark set, put the dark mapping
 under `[data-theme="dark"]` and pass the theme with `theme` / `setTheme`:
 
 ```css
