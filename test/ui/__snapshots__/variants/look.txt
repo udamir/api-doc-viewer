@@ -1524,7 +1524,7 @@
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L4 data-key=L4><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g></><.lb-c style="padding-left:45px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:45px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vaccinated</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:45px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>vaccinated</><.lb-tk-t>boolean</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 
 ### overview-field-look--changes
 <div.sb-stack>
@@ -2529,7 +2529,7 @@
         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c style="padding-left:78px;--d:2"><.lb-lv1.lb-nbx style=left:36px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:69px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=4 data-k=L21><.lb-g></><.lb-c style="padding-left:85px;--d:3"><.lb-lv1.lb-nbx style=left:36px></><.lb-lv2.lb-nbx style=left:69px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Pattern</><.lb-vals><.lb-tk-c>^\d{15}$</></></></>
         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c style="padding-left:78px;--d:2"><.lb-lv1.lb-nbx style=left:36px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:69px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>implantedAt</><.lb-tk-t>string <date></><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 32-48 6ceecb8a7f81f110
+#hash lines 32-48 206a41ef25b88988
 
 ### whole-operation--side-by-side
 <div.sb-case.wide>
@@ -2556,4 +2556,4 @@
         <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-reqi.lb-tk-right>required</></></>
         <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:45px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
         <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:52px;--d:2"><.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-del.lb-tk-e>≤ 60 chars</></><.lb-c.lb-ca style="padding-left:52px;--d:2"><.lb-lv1.lb-nbx style=left:36px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≥ 1 chars</><.lb-ins.lb-tk-e>≤ 40 chars</></></>
-#hash lines 25-45 477aaae0b92d3a73
+#hash lines 25-45 1d1b577b42ed41f5

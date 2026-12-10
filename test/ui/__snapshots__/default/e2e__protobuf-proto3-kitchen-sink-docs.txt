@@ -378,7 +378,7 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#10</><.lb-tk-n>f_fixed64</><.lb-tk-t>integer <64-bit, unsigned></><.lb-tk-o>fixed width</><.lb-tk-o>string in JSON</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L12><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#11</><.lb-tk-n>f_sfixed32</><.lb-tk-t>integer <32-bit></><.lb-tk-o>fixed width</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#12</><.lb-tk-n>f_sfixed64</><.lb-tk-t>integer <64-bit></><.lb-tk-o>fixed width</><.lb-tk-o>string in JSON</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#13</><.lb-tk-n>f_bool</><.lb-tk-t>yes / no</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#13</><.lb-tk-n>f_bool</><.lb-tk-t>boolean</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#14</><.lb-tk-n>f_string</><.lb-tk-t>string</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L16><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#15</><.lb-tk-n>f_bytes</><.lb-tk-t>bytes</><.lb-tk-o>base64 in JSON</></></>
 
@@ -678,7 +678,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>MessageOptions</><.lb-tk-t>extend</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50001</><.lb-tk-n>cacheable</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50001</><.lb-tk-n>cacheable</><.lb-tk-t>boolean</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
 
 ### e2e-protobuf-proto3-kitchen-sink-documentation--entry-25
 <div.sb-case>
@@ -693,7 +693,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>FieldOptions</><.lb-tk-t>extend</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50002</><.lb-tk-n>sensitive</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50002</><.lb-tk-n>sensitive</><.lb-tk-t>boolean</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Personal data: masked in logs.</></></></>
 
 ### e2e-protobuf-proto3-kitchen-sink-documentation--entry-26
@@ -769,4 +769,4 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>OneofOptions</><.lb-tk-t>extend</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50007</><.lb-tk-n>exclusive_ui</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#50007</><.lb-tk-n>exclusive_ui</><.lb-tk-t>boolean</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>

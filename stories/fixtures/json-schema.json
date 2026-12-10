@@ -62,7 +62,7 @@
       {
        "title": "Boolean",
        "note": "A boolean with its default.",
-       "dsl": "=_0 n:vaccinated | t:yes / no\n=_1 h:Default | c:false",
+       "dsl": "=_0 n:vaccinated | t:boolean\n=_1 h:Default | c:false",
        "source": "vaccinated:\n  type: boolean\n  default: false"
       }
      ]

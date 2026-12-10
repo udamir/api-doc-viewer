@@ -1832,8 +1832,8 @@
              <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
-#hash lines 92-141 88fa37870f6e0c33
-#hash lines 142-150 951ad2a626492157
+#hash lines 92-141 941e4d9dca191de7
+#hash lines 142-151 e46e5feae2aa1c05
 -- every line of .av-stackpane (scrolled): 34
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
@@ -1963,8 +1963,8 @@
              <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
-#hash lines 280-329 d5cce37a03ca78db
-#hash lines 330-350 89a455f0a7902c84
+#hash lines 281-330 d5cce37a03ca78db
+#hash lines 331-351 89a455f0a7902c84
 ## step 3: examples columns
 -- examples column of "POST /pets": below the top of its entry (follows the view)
 

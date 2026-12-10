@@ -298,7 +298,7 @@
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-mutation>MUTATION</><.lb-tk-n>removeBook</><.lb-tk-arg>id</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L2><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>identifier</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-         <div.lb-r.lb-r1.lb-rhline role=treeitem aria-level=1 data-k=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Returns</><.lb-tk-o>yes / no · never null</></></>
+         <div.lb-r.lb-r1.lb-rhline role=treeitem aria-level=1 data-k=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Returns</><.lb-tk-o>boolean · never null</></></>
 
 ### e2e-graphql-2021-10-kitchen-sink-documentation--entry-08
 <div.sb-case>
