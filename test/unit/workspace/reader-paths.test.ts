@@ -57,9 +57,12 @@ describe('paths', () => {
   it('a file read on demand gets a prefix of its own, told apart from those given', () => {
     const prefixes = hoistPrefixes(['specs/common.yaml'])
     expect(prefixOf(prefixes, 'specs/common.yaml')).toBe('common')
-    expect(prefixOf(prefixes, 'specs/a/common.yaml')).toBe('common-2')
-    expect(prefixOf(prefixes, 'specs/a/common.yaml')).toBe('common-2')
-    expect(prefixOf(prefixes, 'specs/b/common.yml')).toBe('common-3')
+    expect(prefixOf(prefixes, 'specs/a/common.yaml')).toBe('a.common')
+    expect(prefixOf(prefixes, 'specs/a/common.yaml')).toBe('a.common')
+    expect(prefixOf(prefixes, 'specs/b/common.yml')).toBe('b.common')
+    // the same folders taken already: numbered
+    expect(prefixOf(prefixes, 'other/b/common.yaml')).toBe('other.b.common')
+    expect(prefixOf(hoistPrefixes(['x/common.yaml', 'common.yaml']), 'common.yml')).toBe('common-2')
   })
 })
 
@@ -112,10 +115,11 @@ describe('reading on demand', () => {
     const { calls, slices } = await run(tree, ['specs/main.yaml'], ['GET /a', 'GET /b', 'GET /c'])
     expect(calls.sort()).toEqual(['specs/a c/common.yaml', 'specs/a/common.yaml', 'specs/b/common.yaml'])
     expect(slices.every((s) => !s.problems?.length)).toBe(true)
-    const names = slices.map((s) => JSON.stringify(s).match(/common(-\d)?\.M/)?.[0])
+    const names = slices.map((s) => JSON.stringify(s).match(/[\w.-]*common(-\d)?\.M/)?.[0])
     expect(new Set(names).size).toBe(3)
+    // the first read takes the stem, the others are told apart by their folders
     expect(names).toContain('common.M')
-    expect(names).toContain('common-2.M')
+    expect(names.filter((n) => /^(a|b|a_c)\.common\.M$/.test(n ?? '')).length).toBe(2)
   })
 })
 

@@ -696,11 +696,40 @@ function fileSummary(
 /** whether a pair changed at all (any change counted, or an entry added, removed or changed) */
 const changedPair = (s: DiffSummaryData) => s.totals.some((n) => n > 0) || s.entries.some(([, e]) => e.status !== 'unchanged')
 
-/** a document's title, version and spec version, from its outline */
-const titleOf = (o: Outline | undefined) => ({
-  ...(o?.title ? { apiTitle: o.title } : {}),
-  ...(o?.specVersion ? { specVersion: o.specVersion } : {}),
-})
+/** a document's title, version and spec version, from its outline (`p`: the file, for the title of its own API) */
+const titleOf = (o: Outline | undefined, p?: Prepared) => {
+  const title = p ? apiTitleOf(p, o) : o?.title
+  return { ...(title ? { apiTitle: title } : {}), ...(o?.specVersion ? { specVersion: o.specVersion } : {}) }
+}
+
+/** a set's `.proto` document: the import path of the file it was built for */
+const protoEntries = new WeakMap<object, string>()
+
+/**
+ * The title of a file's own API: OpenAPI and AsyncAPI `info.title`; Protobuf the single service the file declares,
+ * else its package (none: no title); GraphQL none (SDL has no title)
+ */
+function apiTitleOf(p: Prepared, o: Outline | undefined): string | undefined {
+  if (p.format === 'graphapi') return undefined
+  if (p.format !== 'protoapi') return o?.title
+  const doc = rawDoc(p)
+  if (!isObject(doc)) return undefined
+  const services = isObject(doc.services) ? Object.entries(doc.services) : []
+  if (services.length === 1) {
+    const [fqn, svc] = services[0]!
+    return (isObject(svc) && typeof svc.title === 'string' && svc.title) || fqn.split('.').pop()
+  }
+  const files = isObject(doc.files) ? doc.files : {}
+  const entry = protoEntries.get(doc)
+  const pkgOf = (f: unknown) => (isObject(f) && typeof f.package === 'string' ? f.package : undefined)
+  if (entry !== undefined) return pkgOf(files[entry])
+  const pkgs = new Set(
+    Object.values(files)
+      .filter((f) => !(isObject(f) && f.bundled))
+      .map(pkgOf),
+  )
+  return pkgs.size === 1 ? [...pkgs][0] : undefined
+}
 
 /** the hoisted definitions whose home is a file shown (listed there): the others stay in the files that use them */
 function listedHomes(homes: ReadonlyMap<string, string>, shown: ReadonlySet<string> | undefined): Map<string, string> {
@@ -932,7 +961,7 @@ async function loadFile(
       ok: true,
       format: p.format,
       role: libraryOf(p, !!shown),
-      ...titleOf(after),
+      ...titleOf(after, p),
       ...(after?.version ? { version: after.version } : {}),
       outlines: s.outlines,
       refs: shown ? p.refs.filter((r) => shown.has(r)) : p.refs,
@@ -1070,7 +1099,7 @@ async function comparePair(
       ok: true,
       format,
       role: libraryOf(one, !!shown),
-      ...titleOf(session.outlines.after ?? session.outlines.before),
+      ...titleOf(session.outlines.after ?? session.outlines.before, pa ?? pb),
       ...(vb || va ? { version: version! } : {}),
       outlines: session.outlines,
       summary: fs,
@@ -1148,6 +1177,7 @@ async function parseSetProto(file: WorkerFile, text: string, ctx: SideCtx, t0: n
     const m = await (needsFullProto(texts) ? import('protoapi') : import('protoapi/core'))
     const { document, issues } = await m.buildFromProtoAsync({ [entry]: text }, { entry: [entry], imports: 'referenced', loader })
     out = { file, doc: withProtoIssues(document, issues, entry), imports, ms: performance.now() - t0 }
+    if (isObject(out.doc)) protoEntries.set(out.doc, entry)
   } catch (e) {
     out = { file, error: { kind: 'parse', message: messageOf(e) }, imports, ms: performance.now() - t0 }
   }

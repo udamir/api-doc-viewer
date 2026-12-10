@@ -39,11 +39,21 @@ describe('path ids', () => {
     expect(nameFiles([{ id: 'specs/orders.yaml', source: { text: '' } }])[0]!.id).toBe('specs/orders.yaml')
   })
 
-  it('hoisted prefixes: the stem of the id, collisions numbered in sorted id order', () => {
+  it('hoisted prefixes: the stem of the id; colliding stems told apart by their folders, else numbered in sorted id order', () => {
     expect([...hoistPrefixes(['specs/common.yaml', 'b/common.yaml', 'orders'])]).toEqual([
-      ['b/common.yaml', 'common'],
+      ['b/common.yaml', 'b.common'],
       ['orders', 'orders'],
-      ['specs/common.yaml', 'common-2'],
+      ['specs/common.yaml', 'specs.common'],
+    ])
+    expect([...hoistPrefixes(['api/paths/order.yaml', 'api/schemas/order.yaml', 'v2/paths/order.yaml'])]).toEqual([
+      ['api/paths/order.yaml', 'api.paths.order'],
+      ['api/schemas/order.yaml', 'schemas.order'],
+      ['v2/paths/order.yaml', 'v2.paths.order'],
+    ])
+    // the same path but for the extension: numbered
+    expect([...hoistPrefixes(['a/order.yaml', 'a/order.json'])]).toEqual([
+      ['a/order.json', 'order'],
+      ['a/order.yaml', 'order-2'],
     ])
   })
 

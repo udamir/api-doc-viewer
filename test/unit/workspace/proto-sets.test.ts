@@ -143,6 +143,37 @@ describe('Protobuf files of a set', () => {
   })
 })
 
+describe('titles', () => {
+  it("a .proto file's title is its single service, else its package; a GraphQL schema has none", async () => {
+    const info = await open().load({
+      set: {
+        files: [
+          {
+            path: 'p/orders.proto',
+            text: 'syntax = "proto3";\npackage shop.v1;\nimport "types.proto";\nservice Orders { rpc A(shop.v1.T) returns (shop.v1.T); }\n',
+          },
+          {
+            path: 'p/two.proto',
+            text: 'syntax = "proto3";\npackage shop.v2;\nservice A { rpc X(M) returns (M); }\nservice B { rpc Y(M) returns (M); }\nmessage M {}\n',
+          },
+          { path: 'p/types.proto', text: 'syntax = "proto3";\npackage shop.v1;\nmessage T {}\n' },
+          { path: 'p/lone.proto', text: 'syntax = "proto3";\nmessage L {}\n' },
+          { path: 'p/schema.graphql', text: 'type Query { a: Int }\n' },
+        ],
+        root: 'p',
+        roots: ['p/orders.proto', 'p/two.proto', 'p/types.proto', 'p/lone.proto', 'p/schema.graphql'],
+      },
+    })
+    expect(Object.fromEntries(info.files!.map((f) => [f.id, f.apiTitle]))).toEqual({
+      'p/orders.proto': 'Orders',
+      'p/two.proto': 'shop.v2',
+      'p/types.proto': 'shop.v1',
+      'p/lone.proto': undefined,
+      'p/schema.graphql': undefined,
+    })
+  })
+})
+
 describe('Protobuf sets compared', () => {
   it('pairs by path; a change of a shared import counts in each file and once in the totals', async () => {
     const s = open()
