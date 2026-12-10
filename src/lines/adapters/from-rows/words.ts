@@ -56,13 +56,13 @@ const TYPE_WORD: Record<string, string> = {
   string: 'string',
   integer: 'integer',
   number: 'number',
-  boolean: 'yes / no',
+  boolean: 'boolean',
   object: 'object',
   array: 'list',
   null: 'null',
 }
 
-export const GQL_WORD: Record<string, string> = { Int: 'integer', Float: 'number', String: 'string', Boolean: 'yes / no', ID: 'identifier' }
+export const GQL_WORD: Record<string, string> = { Int: 'integer', Float: 'number', String: 'string', Boolean: 'boolean', ID: 'identifier' }
 
 export const PROTO_WORD: Record<string, string> = {
   double: 'number <double precision>',
@@ -77,7 +77,7 @@ export const PROTO_WORD: Record<string, string> = {
   fixed32: 'integer <32-bit, unsigned>',
   uint64: 'integer <64-bit, unsigned>',
   fixed64: 'integer <64-bit, unsigned>',
-  bool: 'yes / no',
+  bool: 'boolean',
   string: 'string',
   bytes: 'bytes',
 }
@@ -135,7 +135,7 @@ export const statusTitle = (code: string) =>
 function valueWord(v: unknown): string {
   if (typeof v === 'string') return 'string'
   if (typeof v === 'number') return Number.isInteger(v) ? 'integer' : 'number'
-  if (typeof v === 'boolean') return 'yes / no'
+  if (typeof v === 'boolean') return 'boolean'
   if (v === null) return 'null'
   return Array.isArray(v) ? 'list' : 'object'
 }

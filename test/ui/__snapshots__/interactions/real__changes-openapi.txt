@@ -1060,7 +1060,7 @@
 <div.lb-r.lb-r-add.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/owners/{ownerId}/pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List an owner's pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>owners</></></></>
-#hash lines 425-450 ef00f4257976b7fd
+#hash lines 425-450 1523d353bf64f852
 ## step 3: expand all
 <div.av-diff.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
@@ -1138,7 +1138,7 @@
              <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
              <div.lb-r.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L5:sub><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
 #hash lines 527-576 22216d1b5e1f0d5c
-#hash lines 577-625 0e1a89a108741a19
+#hash lines 577-625 14cb96f231ec7646
 -- every line of .av-stackpane (scrolled): 162
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-ins.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
@@ -1159,9 +1159,9 @@
 <div.lb-r.lb-r-add.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/owners/{ownerId}/pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List an owner's pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>owners</></></></>
-#hash lines 646-695 f136208b1993ab71
-#hash lines 696-745 2e590c5112fb9229
-#hash lines 746-788 2fbe56aa7480cff9
+#hash lines 646-695 a465f6534635ba2d
+#hash lines 696-745 01f52908232bbd46
+#hash lines 746-788 75f7cd9ef3af7320
 ## step 4: collapse all
 <div.av-diff.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>

@@ -86,7 +86,7 @@
   {
    "title": "MUTATION removeBook",
    "note": "Boolean!",
-   "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: yes / no · never null",
+   "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: boolean · never null",
    "source": "type LibraryMutation {\n  removeBook(id: ID!): Boolean!\n}"
   },
   {
@@ -299,7 +299,7 @@
       "tone": "method",
       "token": "mutation"
      },
-     "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: yes / no · never null"
+     "dsl": "=_0 m:MUTATION | n:removeBook | a:id\nS_0 Arguments :: 1\n=_0 n:id | t:identifier | P:Required\nS_0 Returns :: boolean · never null"
     },
     {
      "id": "subscriptions:bookAdded",

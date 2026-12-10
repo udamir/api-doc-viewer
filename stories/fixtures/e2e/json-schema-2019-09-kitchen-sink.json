@@ -61,7 +61,7 @@
   {
    "title": "DEF Shipping",
    "note": "",
-   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress becomes required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:boolean\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
    "source": "type: object\nproperties:\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  express:\n    type: boolean\ndependentRequired:\n  creditCard:\n    - billingAddress\ndependentSchemas:\n  express:\n    required:\n      - deadline\n    properties:\n      deadline:\n        type: string\n        format: date-time"
   },
   {

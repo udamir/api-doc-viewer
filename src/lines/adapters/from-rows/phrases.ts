@@ -222,7 +222,7 @@ const WELL_KNOWN: Record<string, [string, string]> = {
   UInt64Value: ['integer <64-bit, unsigned> or null', 'UInt64Value'],
   Int32Value: ['integer <32-bit> or null', 'Int32Value'],
   UInt32Value: ['integer <32-bit, unsigned> or null', 'UInt32Value'],
-  BoolValue: ['yes / no or null', 'BoolValue'],
+  BoolValue: ['boolean or null', 'BoolValue'],
   StringValue: ['string or null', 'StringValue'],
   BytesValue: ['bytes or null', 'BytesValue'],
 }

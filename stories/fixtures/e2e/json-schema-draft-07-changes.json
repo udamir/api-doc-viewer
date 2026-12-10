@@ -50,7 +50,7 @@
   {
    "title": "DEF Settings",
    "note": "",
-   "dsl": "=_0 l:Settings\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:yes / no\n]\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 50\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:country | t:string\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is one of | e:DE | e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 12",
+   "dsl": "=_0 l:Settings\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:boolean\n]\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 50\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:country | t:string\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is one of | e:DE | e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 12",
    "source": "type: object\nproperties:\n  theme:\n    oneOf:\n      - $ref: \"#/definitions/Light\"\n      - $ref: \"#/definitions/Dark\"\n  limit:\n    type: integer\n    exclusiveMinimum: 0\n    maximum: 50\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n  home:\n    $ref: \"#/definitions/Address\"\n    description: Home address (still ignored next to $ref)."
   },
   {
@@ -62,7 +62,7 @@
   {
    "title": "DEF Dark",
    "note": "",
-   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:boolean",
    "source": "title: Dark\ntype: object\nproperties:\n  dim:\n    type: boolean"
   }
  ],
@@ -88,7 +88,7 @@
   {
    "title": "DEF Settings",
    "note": "changed · 3 breaking, 2 non-breaking, 2 annotation",
-   "dsl": "=_0 l:Settings\n~b1 n:theme | -t:any of | +t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:yes / no\n]\n=_1 n:limit | t:integer\n~b2 h:Range | -e:≥ 1 | -e:≤ 100 | +e:> 0 | +e:≤ 50\n=_1 n:roles | t:array[string]\n+b2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address\n=_2 q:Home address (still ignored next to $ref).\n._2 2 fields\n#_2 n:country | t:string\n#_2 n:zip | t:string\n~n2 o:When | n:country | o:is one of | e:DE | +e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n~n4 h:Length | -e:≤ 10 | +e:≤ 12",
+   "dsl": "=_0 l:Settings\n~b1 n:theme | -t:any of | +t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n]\n[ 1\n=_2 n:dim | t:boolean\n]\n=_1 n:limit | t:integer\n~b2 h:Range | -e:≥ 1 | -e:≤ 100 | +e:> 0 | +e:≤ 50\n=_1 n:roles | t:array[string]\n+b2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:home | l:Address\n=_2 q:Home address (still ignored next to $ref).\n._2 2 fields\n#_2 n:country | t:string\n#_2 n:zip | t:string\n~n2 o:When | n:country | o:is one of | e:DE | +e:AT\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n~n4 h:Length | -e:≤ 10 | +e:≤ 12",
    "source": "breaking · [Renamed] combiner `anyOf` to `oneOf` of `theme`\nannotation · [Removed] minimum validator with value `1` from `limit`\nbreaking · [Replaced] maximum validator of `limit` from `100` to `50`\nannotation · [Added] exclusiveMinimum validator with value `0` to `limit`\nbreaking · [Added] schema for contained items to `roles`\nnon-breaking · [Added] possible value `AT` to `home.country` in the `if` condition\nnon-breaking · [Replaced] maxLength validator of `home.zip` in the `else` schema from `10` to `12`"
   },
   {
@@ -100,7 +100,7 @@
   {
    "title": "DEF Dark",
    "note": "unchanged",
-   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:boolean",
    "source": "no changes"
   }
  ],

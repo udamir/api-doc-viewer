@@ -29,25 +29,25 @@
   {
    "title": "QUERY product",
    "note": "Product",
-   "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string\n=_1 n:gtin | t:string\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string\n=_1 n:gtin | t:string\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:boolean | w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
    "source": "type Query {\n  product(by: ProductBy!): Product\n}"
   },
   {
    "title": "QUERY products",
    "note": "[Product!]!",
-   "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n=_1 q:Page size, at most 100.\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use `first` and cursors.\n=_0 n:sort | t:string\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n=_1 q:Page size, at most 100.\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use `first` and cursors.\n=_0 n:sort | t:string\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:boolean | w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
    "source": "type Query {\n  products(\n    \"Page size, at most 100.\"\n    first: Int = 10\n    page: Int @deprecated(reason: \"Use `first` and cursors.\")\n    sort: String\n  ): [Product!]!\n}"
   },
   {
    "title": "MUTATION placeOrder",
    "note": "Order!",
-   "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | t:string\n=_1 n:invoice | t:yes / no\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | e:REFUNDED",
+   "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | t:string\n=_1 n:invoice | t:boolean\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | e:REFUNDED",
    "source": "type Mutation {\n  placeOrder(shipTo: AddressInput!, payment: PaymentInput!, note: String @deprecated): Order!\n}"
   },
   {
    "title": "TYPE Product",
    "note": "",
-   "dsl": "=_0 l:Product\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n=_2 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:yes / no | w:Deprecated\n=_3 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 l:Product\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n=_2 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:boolean | w:Deprecated\n=_3 q:Prices are always in the smallest unit.",
    "source": "type Product {\n  id: ID!\n  name: String!\n  price(\n    \"ISO 4217 currency.\"\n    currency: String = \"EUR\"\n    inCents: Boolean @deprecated(reason: \"Prices are always in the smallest unit.\")\n  ): Int! @cacheControl(maxAge: 300, scope: \"public\")\n}"
   },
   {
@@ -71,7 +71,7 @@
   {
    "title": "INPUT PaymentInput",
    "note": "",
-   "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | t:string\n=_1 n:invoice | t:yes / no\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.",
+   "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | t:string\n=_1 n:invoice | t:boolean\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.",
    "source": "\"How payment is made: one method only.\"\ninput PaymentInput @oneOf {\n  card: String\n  invoice: Boolean\n  wallet: String\n  voucher: String @deprecated(reason: \"Vouchers end in 2026.\")\n}"
   },
   {
@@ -103,7 +103,7 @@
       "token": "query"
      },
      "heading": "Queries",
-     "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string\n=_1 n:gtin | t:string\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Prices are always in the smallest unit."
+     "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n=_0 n:by | l:ProductBy | o:exactly one field | P:Required\n=_1 n:id | t:identifier\n=_1 n:sku | t:string\n=_1 n:gtin | t:string\nS_0 Returns :: Product\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:boolean | w:Deprecated\n=_2 q:Prices are always in the smallest unit."
     },
     {
      "id": "queries:products",
@@ -115,7 +115,7 @@
       "tone": "method",
       "token": "query"
      },
-     "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n=_1 q:Page size, at most 100.\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use `first` and cursors.\n=_0 n:sort | t:string\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:yes / no | w:Deprecated\n=_2 q:Prices are always in the smallest unit."
+     "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n=_1 q:Page size, at most 100.\n=_1 h:Default | c:10\n=_0 N:page | t:integer | w:Deprecated\n=_1 q:Use `first` and cursors.\n=_0 n:sort | t:string\nS_0 Returns :: array[Product] · never null · items never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n=_1 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n=_2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n=_1 N:inCents | t:boolean | w:Deprecated\n=_2 q:Prices are always in the smallest unit."
     },
     {
      "id": "mutations:placeOrder",
@@ -128,7 +128,7 @@
       "token": "mutation"
      },
      "heading": "Mutations",
-     "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | t:string\n=_1 n:invoice | t:yes / no\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | e:REFUNDED"
+     "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n=_1 n:street | t:string | P:Required\n=_1 n:city | t:string | P:Required\n=_1 N:zip | t:string | w:Deprecated\n=_2 q:Use `postalCode`.\n=_1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n=_1 n:card | t:string\n=_1 n:invoice | t:boolean\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026.\n=_0 N:note | t:string | w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n=_1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | e:REFUNDED"
     },
     {
      "id": "type:objects/Product",
@@ -140,7 +140,7 @@
       "token": "objects"
      },
      "heading": "Objects",
-     "dsl": "=_0 l:Product\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n=_2 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:yes / no | w:Deprecated\n=_3 q:Prices are always in the smallest unit."
+     "dsl": "=_0 l:Product\n=_1 n:id | t:identifier | p:never null\n=_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n=_2 h:@cacheControl | c:maxAge: 300 | c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n=_3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n=_2 N:inCents | t:boolean | w:Deprecated\n=_3 q:Prices are always in the smallest unit."
     },
     {
      "id": "type:objects/Order",
@@ -186,7 +186,7 @@
       "tone": "kind",
       "token": "inputObjects"
      },
-     "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | t:string\n=_1 n:invoice | t:yes / no\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026."
+     "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n=_1 n:card | t:string\n=_1 n:invoice | t:boolean\n=_1 n:wallet | t:string\n=_1 N:voucher | t:string | w:Deprecated\n=_2 q:Vouchers end in 2026."
     },
     {
      "id": "type:inputObjects/AddressInput",
@@ -218,25 +218,25 @@
   {
    "title": "QUERY product",
    "note": "changed · 1 breaking, 1 non-breaking, 1 deprecated, 4 annotation",
-   "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n~b0 n:by | l:ProductBy | +o:exactly one field | P:Required\n._1 2 fields\n#_1 n:id | t:identifier\n#_1 n:sku | t:string\n+n1 n:gtin | t:string\nS_0 Returns :: Product\n._0 2 fields\n#_0 n:id | t:identifier | p:never null\n#_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n~a1 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n+a2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n~d1 n:inCents | t:yes / no | +w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 m:QUERY | n:product | a:by\nS_0 Arguments :: 1\n~b0 n:by | l:ProductBy | +o:exactly one field | P:Required\n._1 2 fields\n#_1 n:id | t:identifier\n#_1 n:sku | t:string\n+n1 n:gtin | t:string\nS_0 Returns :: Product\n._0 2 fields\n#_0 n:id | t:identifier | p:never null\n#_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n~a1 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n+a2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n~d1 n:inCents | t:boolean | +w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
    "source": "annotation · [Replaced] description of input type `ProductBy` from `Find a product by one of its keys.` to `Find a product by **exactly one** of its keys.`\nnon-breaking · [Added] input field `gtin` to input type `ProductBy`\nbreaking · [Added] directive `@oneOf` to input type `ProductBy`\nannotation · [Replaced] argument `maxAge` of directive `@cacheControl` on field `Product.price` from `60` to `300`\nannotation · [Added] argument `scope: \"public\"` to directive `@cacheControl` on field `Product.price`\nannotation · [Added] description `ISO 4217 currency.` to argument `currency` of field `Product.price`\ndeprecated · [Added] deprecation with reason `Prices are always in the smallest unit.` to argument `inCents` of field `Product.price`"
   },
   {
    "title": "QUERY products",
    "note": "changed · 3 deprecated, 4 annotation",
-   "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n~a1 -q:Page size. | +q:Page size, at most 100.\n=_1 h:Default | c:10\n~d0 n:page | t:integer | +w:Deprecated\n=_1 q:Use `first` and cursors.\n~d0 n:sort | t:string | -w:Deprecated\n=_1 q:Sorting is fixed.\nS_0 Returns :: array[Product] · never null · items never null\n._0 2 fields\n#_0 n:id | t:identifier | p:never null\n#_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n~a1 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n+a2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n~d1 n:inCents | t:yes / no | +w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 m:QUERY | n:products | a:first | a:page | a:sort\nS_0 Arguments :: 3\n=_0 n:first | t:integer\n~a1 -q:Page size. | +q:Page size, at most 100.\n=_1 h:Default | c:10\n~d0 n:page | t:integer | +w:Deprecated\n=_1 q:Use `first` and cursors.\n~d0 n:sort | t:string | -w:Deprecated\n=_1 q:Sorting is fixed.\nS_0 Returns :: array[Product] · never null · items never null\n._0 2 fields\n#_0 n:id | t:identifier | p:never null\n#_0 n:name | t:string | p:never null\n=_0 n:price | a:currency | a:inCents | t:integer | p:never null\n~a1 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_1 C:Arguments\n=_1 n:currency | t:string\n+a2 q:ISO 4217 currency.\n=_2 h:Default | c:EUR\n~d1 n:inCents | t:boolean | +w:Deprecated\n=_2 q:Prices are always in the smallest unit.",
    "source": "annotation · [Replaced] description of argument `first` of field `Query.products` from `Page size.` to `Page size, at most 100.`\ndeprecated · [Added] deprecation with reason `Use 'first' and cursors.` to argument `page` of field `Query.products`\ndeprecated · [Removed] deprecation with reason `Sorting is fixed.` from argument `sort` of field `Query.products`\nannotation · [Replaced] argument `maxAge` of directive `@cacheControl` on field `Product.price` from `60` to `300`\nannotation · [Added] argument `scope: \"public\"` to directive `@cacheControl` on field `Product.price`\nannotation · [Added] description `ISO 4217 currency.` to argument `currency` of field `Product.price`\ndeprecated · [Added] deprecation with reason `Prices are always in the smallest unit.` to argument `inCents` of field `Product.price`"
   },
   {
    "title": "MUTATION placeOrder",
    "note": "changed · 1 risky, 2 non-breaking, 4 deprecated, 1 annotation",
-   "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n._1 2 fields\n#_1 n:street | t:string | P:Required\n#_1 n:city | t:string | P:Required\n~d1 n:zip | t:string | +w:Deprecated\n=_2 q:Use `postalCode`.\n+n1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n._1 2 fields\n#_1 n:card | t:string\n#_1 n:invoice | t:yes / no\n+n1 n:wallet | t:string\n~d1 n:voucher | t:string | +w:Deprecated\n=_2 q:Vouchers end in 2026.\n~d0 n:note | t:string | +w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n~r1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | +e:REFUNDED",
+   "dsl": "=_0 m:MUTATION | n:placeOrder | a:shipTo | a:payment | a:note\nS_0 Arguments :: 3\n=_0 n:shipTo | l:AddressInput | P:Required\n._1 2 fields\n#_1 n:street | t:string | P:Required\n#_1 n:city | t:string | P:Required\n~d1 n:zip | t:string | +w:Deprecated\n=_2 q:Use `postalCode`.\n+n1 n:postalCode | t:string\n=_0 n:payment | l:PaymentInput | o:exactly one field | P:Required\n._1 2 fields\n#_1 n:card | t:string\n#_1 n:invoice | t:boolean\n+n1 n:wallet | t:string\n~d1 n:voucher | t:string | +w:Deprecated\n=_2 q:Vouchers end in 2026.\n~d0 n:note | t:string | +w:Deprecated\n=_1 q:No longer supported\nS_0 Returns :: Order · never null\n=_0 n:id | t:identifier | p:never null\n=_0 n:status | l:OrderStatus | p:never null\n~r1 h:Allowed | e:OPEN | e:PAID | e:CANCELLED | +e:REFUNDED",
    "source": "deprecated · [Added] deprecation with reason `No longer supported` to argument `note` of field `Mutation.placeOrder`\ndeprecated · [Added] deprecation with reason `Vouchers end in 2026.` to input field `PaymentInput.voucher`\nnon-breaking · [Added] input field `wallet` to input type `PaymentInput`\ndeprecated · [Added] deprecation with reason `Use 'postalCode'.` to input field `AddressInput.zip`\nnon-breaking · [Added] input field `postalCode` to input type `AddressInput`\nannotation · [Added] description `Placed, not paid yet.` to enum value `OrderStatus.OPEN`\ndeprecated · [Added] deprecation with reason `Orders are 'REFUNDED' now.` to enum value `OrderStatus.CANCELLED`\nrisky · [Added] enum value `REFUNDED` to enum `OrderStatus`"
   },
   {
    "title": "TYPE Product",
    "note": "changed · 1 deprecated, 3 annotation",
-   "dsl": "=_0 l:Product\n._1 2 fields\n#_1 n:id | t:identifier | p:never null\n#_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n~a2 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n+a3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n~d2 n:inCents | t:yes / no | +w:Deprecated\n=_3 q:Prices are always in the smallest unit.",
+   "dsl": "=_0 l:Product\n._1 2 fields\n#_1 n:id | t:identifier | p:never null\n#_1 n:name | t:string | p:never null\n=_1 n:price | a:currency | a:inCents | t:integer | p:never null\n~a2 h:@cacheControl | -c:maxAge: 60 | +c:maxAge: 300 | +c:scope: public\n=_2 C:Arguments\n=_2 n:currency | t:string\n+a3 q:ISO 4217 currency.\n=_3 h:Default | c:EUR\n~d2 n:inCents | t:boolean | +w:Deprecated\n=_3 q:Prices are always in the smallest unit.",
    "source": "annotation · [Replaced] argument `maxAge` of directive `@cacheControl` on field `Product.price` from `60` to `300`\nannotation · [Added] argument `scope: \"public\"` to directive `@cacheControl` on field `Product.price`\nannotation · [Added] description `ISO 4217 currency.` to argument `currency` of field `Product.price`\ndeprecated · [Added] deprecation with reason `Prices are always in the smallest unit.` to argument `inCents` of field `Product.price`"
   },
   {
@@ -260,7 +260,7 @@
   {
    "title": "INPUT PaymentInput",
    "note": "changed · 1 non-breaking, 1 deprecated",
-   "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n._1 2 fields\n#_1 n:card | t:string\n#_1 n:invoice | t:yes / no\n+n1 n:wallet | t:string\n~d1 n:voucher | t:string | +w:Deprecated\n=_2 q:Vouchers end in 2026.",
+   "dsl": "=_0 l:PaymentInput | t:input | o:exactly one field\n=_1 q:How payment is made: one method only.\n._1 2 fields\n#_1 n:card | t:string\n#_1 n:invoice | t:boolean\n+n1 n:wallet | t:string\n~d1 n:voucher | t:string | +w:Deprecated\n=_2 q:Vouchers end in 2026.",
    "source": "deprecated · [Added] deprecation with reason `Vouchers end in 2026.` to input field `PaymentInput.voucher`\nnon-breaking · [Added] input field `wallet` to input type `PaymentInput`"
   },
   {

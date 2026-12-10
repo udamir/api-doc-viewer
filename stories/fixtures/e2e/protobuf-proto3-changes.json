@@ -123,7 +123,7 @@
       "token": "extensions"
      },
      "heading": "Extensions",
-     "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:yes / no | p:may be unset"
+     "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:boolean | p:may be unset"
     }
    ]
   },
@@ -362,7 +362,7 @@
   {
    "title": "EXT FieldOptions",
    "note": "extend google.protobuf.FieldOptions in orders.v1",
-   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:yes / no | p:may be unset",
+   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:boolean | p:may be unset",
    "source": "extend google.protobuf.FieldOptions {\n  bool sensitive = 50100;\n}"
   }
  ],
@@ -484,7 +484,7 @@
   {
    "title": "EXT FieldOptions",
    "note": "unchanged",
-   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:yes / no | p:may be unset",
+   "dsl": "=_0 l:FieldOptions | t:extend\n=_1 o:#50100 | n:sensitive | t:boolean | p:may be unset",
    "source": "no changes"
   }
  ],

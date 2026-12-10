@@ -55,7 +55,7 @@
   {
    "title": "DEF Settings",
    "note": "",
-   "dsl": "=_0 l:Settings\n=_1 n:locale | t:string\n=_2 h:Default | c:en\n=_2 h:Examples | c:en | c:de-DE\n=_1 n:apiVersion | t:string\n=_2 h:Always | c:2026-01\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 100\n=_2 h:Default | c:20\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n=_3 h:Range | e:≥ 1 | e:≤ 21\n]\n[ 1\n=_2 n:dim | t:yes / no\n=_3 h:Default | c:false\n]\n=_1 n:backupEmail | t:string <email address>\n=_2 h:Then also | x:backupPhone becomes required\n=_1 n:backupPhone | t:string\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:street | t:string | P:Required\n=_3 h:Length | e:≥ 1\n=_2 n:country | t:string\n=_3 h:Allowed | e:US | e:DE | e:FR\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is | c:DE\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 10\n=_1 n:extra | t:any value",
+   "dsl": "=_0 l:Settings\n=_1 n:locale | t:string\n=_2 h:Default | c:en\n=_2 h:Examples | c:en | c:de-DE\n=_1 n:apiVersion | t:string\n=_2 h:Always | c:2026-01\n=_1 n:limit | t:integer\n=_2 h:Range | e:> 0 | e:≤ 100\n=_2 h:Default | c:20\n=_1 n:roles | t:array[string]\n=_2 h:Must contain | x:at least 1 item equal to | c:owner\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z-]+$\n=_2 e:any key | t:string\n=_1 n:theme | t:one of\nT=2 *Light | Dark\n[ 0\n=_2 n:contrast | t:number\n=_3 h:Range | e:≥ 1 | e:≤ 21\n]\n[ 1\n=_2 n:dim | t:boolean\n=_3 h:Default | c:false\n]\n=_1 n:backupEmail | t:string <email address>\n=_2 h:Then also | x:backupPhone becomes required\n=_1 n:backupPhone | t:string\n=_1 n:home | l:Address | Y:Ignored next to $ref\n=_2 n:street | t:string | P:Required\n=_3 h:Length | e:≥ 1\n=_2 n:country | t:string\n=_3 h:Allowed | e:US | e:DE | e:FR\n=_2 n:zip | t:string\n=_2 o:When | n:country | o:is | c:DE\n=_3 n:zip | t:string\n=_4 h:Pattern | c:^\\d{5}$ | o:e.g. 10423\n=_2 o:Otherwise\n=_3 n:zip | t:string\n=_4 h:Length | e:≤ 10\n=_1 n:extra | t:any value",
    "source": "type: object\nproperties:\n  locale:\n    type: string\n    default: en\n    examples:\n      - en\n      - de-DE\n  apiVersion:\n    const: 2026-01\n  limit:\n    type: integer\n    exclusiveMinimum: 0\n    maximum: 100\n    default: 20\n  roles:\n    type: array\n    items:\n      type: string\n    contains:\n      const: owner\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z-]+$\n    additionalProperties:\n      type: string\n  theme:\n    oneOf:\n      - $ref: \"#/definitions/Light\"\n      - $ref: \"#/definitions/Dark\"\n  backupEmail:\n    type: string\n    format: email\n  backupPhone:\n    type: string\n  home:\n    $ref: \"#/definitions/Address\"\n    description: \"Ignored: draft-07 ignores the siblings of $ref.\"\n  extra: true\ndependencies:\n  backupEmail:\n    - backupPhone"
   },
   {
@@ -67,7 +67,7 @@
   {
    "title": "DEF Dark",
    "note": "",
-   "dsl": "=_0 l:Dark\n=_1 n:dim | t:yes / no\n=_2 h:Default | c:false",
+   "dsl": "=_0 l:Dark\n=_1 n:dim | t:boolean\n=_2 h:Default | c:false",
    "source": "title: Dark\ntype: object\nproperties:\n  dim:\n    type: boolean\n    default: false"
   }
  ],

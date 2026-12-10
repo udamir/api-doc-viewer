@@ -41,7 +41,7 @@
   {
    "title": "DEF Shipping",
    "note": "",
-   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress, cardHolder become required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n=_2 h:Then also | x:billingAddress, cardHolder become required\n=_1 n:billingAddress | t:string\n=_1 n:express | t:boolean\n=_1 o:When | n:express | o:is present\n=_2 n:deadline | t:string <date and time> | P:Required",
    "source": "type: object\nproperties:\n  creditCard:\n    type: string\n  billingAddress:\n    type: string\n  express:\n    type: boolean\ndependentRequired:\n  creditCard:\n    - billingAddress\n    - cardHolder\ndependentSchemas:\n  express:\n    required:\n      - deadline\n    properties:\n      deadline:\n        type: string\n        format: date-time"
   },
   {
@@ -85,7 +85,7 @@
   {
    "title": "DEF Shipping",
    "note": "changed · 3 breaking",
-   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n~b2 h:Then also | -x:billingAddress becomes required | +x:billingAddress, cardHolder become required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:express | t:yes / no\n=_1 o:When | n:express | o:is present\n~b2 n:deadline | t:string | +t:<date and time> | +P:Required",
+   "dsl": "=_0 l:Shipping\n=_1 n:creditCard | t:string\n~b2 h:Then also | -x:billingAddress becomes required | +x:billingAddress, cardHolder become required\n._1 2 fields\n#_1 n:billingAddress | t:string\n#_1 n:express | t:boolean\n=_1 o:When | n:express | o:is present\n~b2 n:deadline | t:string | +t:<date and time> | +P:Required",
    "source": "breaking · [Added] item [1] `cardHolder` to $defs.Shipping.dependentRequired.creditCard\nbreaking · [Added] value format `date-time` to `deadline`\nbreaking · [Added] required status to `deadline`"
   },
   {
