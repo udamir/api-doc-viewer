@@ -1085,6 +1085,82 @@ properties:
   country: { type: string }
 `
 
+// ------------------------------------------------------------------------------------------------ Protobuf: a oneof over imports
+// Only the imported file changes: the rpc of the service file takes a message with a oneof whose member reaches the
+// changed messages through a chain of references (MetricsEvent → AccountMetrics → AccountData, SymbolDirectionShare →
+// SymbolCurrencies); the other members use nothing that changed.
+const metricsSvc = `syntax = "proto3";
+package tmc.v1;
+import "data.proto";
+
+service TraderMetricsService {
+  // Single bidirectional stream.
+  rpc MetricsMessage(stream ClientMessage) returns (stream ServerMessage);
+}
+
+message ClientMessage {
+  string request_id = 1;
+  oneof payload {
+    Auth auth = 2;
+    Closed trading_day_closed = 3;
+    Metrics metrics = 4;
+    MetricsEvent metrics_event = 5;
+    Done metrics_done = 6;
+    Err error = 7;
+  }
+}
+message ServerMessage { string request_id = 1; }
+message Auth { string token = 1; }
+message Closed { int64 at = 1; }
+message Metrics { int64 at = 1; }
+message Done { int64 at = 1; }
+message Err { string text = 1; }
+message MetricsEvent { repeated AccountMetrics account = 1; }
+message AccountMetrics {
+  cbridge.tmc.v1.AccountData account = 1;
+  repeated cbridge.tmc.v1.SymbolDirectionShare direction_share = 2;
+  int64 window_start = 3;
+  int64 window_end = 4;
+}
+`
+
+const metricsData = (v2: boolean) => `syntax = "proto3";
+package cbridge.tmc.v1;
+
+message AccountData {
+  int64 login = 1;
+  string currency = 2;
+  string broker = 3;${
+    v2
+      ? `
+  // one unit of currency in USD
+  optional int64 usd_rate = 13;
+  uint32 usd_rate_digits = 14;`
+      : ''
+  }
+}
+
+message SymbolDirectionShare {
+  string symbol = 1;
+  // ${v2 ? 'required; symbol currencies' : 'required; for USD conversion'}
+  SymbolCurrencies currencies = 2;${
+    v2
+      ? `
+  int64 window_notional_deposit = 9;`
+      : ''
+  }
+}
+
+message SymbolCurrencies {
+  string base = 1;
+  // ${v2 ? 'required; profit currency' : 'required for USD conversion'}
+  string profit = 2;
+}
+`
+
+/** the files of the oneof-over-imports set (path → text) */
+export const oneofImports = (v2: boolean): Record<string, string> => ({ 'svc.proto': metricsSvc, 'data.proto': metricsData(v2) })
+
 // ------------------------------------------------------------------------------------------------ the sets
 
 export const MULTI_SETS: MultiSet[] = [
@@ -1111,6 +1187,12 @@ export const MULTI_SETS: MultiSet[] = [
     label: 'Protobuf: shared common files, one workspace file each',
     before: () => protoEach(SHARED_V1),
     after: () => protoEach(SHARED_V2),
+  },
+  {
+    id: 'multi-proto-oneof-imports',
+    label: 'Protobuf: a oneof member reaching changes of an imported file',
+    before: () => [protoSet('proto', oneofImports(false))],
+    after: () => [protoSet('proto', oneofImports(true))],
   },
   {
     id: 'multi-openapi-shared',

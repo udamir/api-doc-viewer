@@ -350,7 +350,7 @@
   {
    "title": "SCHEMA Appointment",
    "note": "changed · 7 breaking",
-   "dsl": "=_0 l:Appointment\n~b1 n:patientId | -t:integer | +t:string <UUID> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n+b1 n:reason | t:string | P:Required\n=_1 n:kind | t:one of\nT=2 Checkup | Surgery | *+Vaccination\n[ 0\n=_2 n:vaccines | t:array[string]\n]\n[ 1\n=_2 n:surgeon | t:string\n+b2 n:anesthesia | t:yes / no | P:Required\n]\n[ 2\n+_2 n:vaccine | t:string | P:Required\n+_2 n:batch | t:string\n]",
+   "dsl": "=_0 l:Appointment\n~b1 n:patientId | -t:integer | +t:string <UUID> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n+b1 n:reason | t:string | P:Required\n=_1 n:kind | t:one of\nT=2 Checkup | *!b2 Surgery | +Vaccination\n[ 0\n=_2 n:vaccines | t:array[string]\n]\n[ 1\n=_2 n:surgeon | t:string\n+b2 n:anesthesia | t:yes / no | P:Required\n]\n[ 2\n+_2 n:vaccine | t:string | P:Required\n+_2 n:batch | t:string\n]",
    "source": "breaking · [Added] required status to `reason` in schema component `Appointment`\nbreaking · [Replaced] type definition of `patientId` from `integer` to `string` in schema component `Appointment`\nbreaking · [Added] value format `uuid` to `patientId` in schema component `Appointment`\nbreaking · [Added] oneOf schema to `kind` in schema component `Appointment`\nbreaking · [Added] property `reason` in schema component `Appointment`\nbreaking · [Added] property `anesthesia` in schema component `Surgery`\nbreaking · [Added] required status to `anesthesia` in schema component `Surgery`"
   },
   {

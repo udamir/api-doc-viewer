@@ -320,6 +320,8 @@ function oneofLines(c: Ctx, name: string, members: TNode[], depth: number, inh: 
     depth: depth,
     change: inh ? { action: inh, inherited: true } : { action: 'same' },
     tokens: [tok('name', name), tok('type', 'one of'), tok('note', 'or none')],
+    // not a field: it says `or none` itself, no optional word (which would wrap under its member switch)
+    entity: true,
   }
   const strip: Line = { kind: 'choices', depth: depth + 1, change: inh ? { action: inh } : { action: 'same' }, tokens: [], choices }
   const member = (m: TNode) =>

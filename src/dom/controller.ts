@@ -386,6 +386,17 @@ export class ControllerImpl implements Controller {
     return ++this.seq
   }
 
+  /**
+   * @internal the lines drawn changed without new lines (an option picked, a block opened or closed): when that changed
+   * how many stops there are, previous / next starts again
+   */
+  linesShown(): void {
+    const v = this.lines
+    if (!v) return
+    const n = v.changeStops.length
+    if (this.stopped ? this.stopped.total !== n : true) this.restops()
+  }
+
   /** the stops of previous / next changed (other change types kept): it starts again */
   private restops(): void {
     this.stopped = undefined

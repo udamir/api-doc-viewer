@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4 (2026-12-10)
+
+- **Fixes:** changes reached through references (a Protobuf oneof member using messages of an imported file) mark the member and are stepped through by previous / next; the change counter follows a picked option; a oneof no longer says "optional".
+
 ## 0.3.3 (2026-12-10)
 
 - **File paths in file sets:** files are shown under their full path (`protos/v1/orders.proto`), so same-named files in different folders stay apart.

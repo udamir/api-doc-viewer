@@ -105,9 +105,9 @@
   "file": "graphql-2021-10-before-after",
   "view": "changes",
   "case": "UNION SearchResult",
-  "note": "union members whose types changed show their counts on the tab, and the first one is open",
+  "note": "union members whose types changed show their counts on the tab (the changes of the types they reach too: Book and Author use each other), and the first one is open",
   "has": [
-   "T=1 *!b15 Book | !b4 Author | +Shelf | -Magazine",
+   "T=1 *!b23 Book | !b23 Author | +Shelf | -Magazine",
    "~b1 n:title | t:string | -p:never null"
   ]
  },
@@ -1232,7 +1232,7 @@
   "view": "changes",
   "case": "MSG Order",
   "has": [
-   "=_1 n:payment | t:one of | o:or none",
+   "=_1 z:entity | n:payment | t:one of | o:or none",
    "T=2 card_token · #20 | iban · #21 | *+wallet_id · #23 | +comment · #17 | -voucher · #22"
   ]
  },

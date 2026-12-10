@@ -209,6 +209,8 @@ export interface EntryPaneHooks {
   onGroups?(groups: ChangeGroup[]): void
   onChunk?(lines: number, first: boolean): void
   onDone?(lines: number): void
+  /** the lines shown changed without new lines (an option picked, a block opened or closed) */
+  onShown?(): void
 }
 
 /** the lines of one entry in a host element (the entry's lines view or stack scrolls itself) */
@@ -262,7 +264,14 @@ export class EntryPane {
     })
     this.source = src
     this.entry = e
-    this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size, ...this.titleActions(e) })
+    this.view = new LinesView(this.host, src, {
+      ...h.lines(),
+      ...h.size,
+      ...this.titleActions(e),
+      onShown: () => {
+        if (current()) hooks.onShown?.()
+      },
+    })
     // a Protobuf file: what it declares (rpcs by service, messages, enums, extensions) stacked under its lines, in one
     // scroller: the file's lines are the stack's lead
     const format = e.file !== undefined ? h.session.file(e.file)?.format : h.session.info?.format

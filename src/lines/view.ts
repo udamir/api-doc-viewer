@@ -103,6 +103,8 @@ export interface LinesViewOptions {
   onAction?: (id: string, anchor: HTMLElement) => void
   /** lines arrived from the source and were drawn (the view's height may have changed: a host's layout follows) */
   onLines?: () => void
+  /** the lines shown changed without new lines (an option picked, a block opened or closed): the change stops may differ */
+  onShown?: () => void
   /**
    * Examples of bodies, responses and messages (documentation and comparisons alike), never in the lines:
    * - 'style' (default): as the page-wide viewer style says, else 'block';
@@ -806,6 +808,7 @@ export class LinesView {
       this.picks.set(r.key, i)
       p.pick(r.key, i)
       this.render()
+      this.opts.onShown?.()
     }
     return true
   }
@@ -1541,6 +1544,7 @@ export class LinesView {
     this.captureAnchor()
     this.proj?.expandAll(this.streaming)
     this.render()
+    this.opts.onShown?.()
   }
 
   /** close every line that can close (lines still to come arrive closed) */
@@ -1548,6 +1552,7 @@ export class LinesView {
     this.captureAnchor()
     this.proj?.collapseAll(this.streaming)
     this.render()
+    this.opts.onShown?.()
   }
 
   /**
@@ -2126,6 +2131,7 @@ export class LinesView {
       this.picks.set(key, Number(el.dataset.i))
       p?.pick(key, Number(el.dataset.i))
       this.render()
+      this.opts.onShown?.()
       return
     }
     if (act === 'cycle') {
@@ -2163,6 +2169,7 @@ export class LinesView {
       this.full = true
       this.marksV++
       this.redraw(true)
+      this.opts.onShown?.()
     }
   }
 

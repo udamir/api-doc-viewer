@@ -227,6 +227,11 @@ export class EntryViewPart implements LinesTarget {
         if (!c.stopped) c.emit('position', c.change)
         hooks.onDone?.(lines)
       },
+      // an option picked, a block opened or closed: the stops to step through may differ
+      onShown: () => {
+        c.linesShown()
+        hooks.onShown?.()
+      },
     })
     if (drawn) {
       // the examples follow the response the lines show
