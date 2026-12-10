@@ -7,8 +7,8 @@
 // default sidebar, the outline beside one entry; stacked, every entry stacked with no outline; embedded, one entry with
 // no outline, picked in the bar), with the earlier ?pane=stacked and ?sidebar=0 read as stacked and embedded;
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
-// of 'sidebar', is read as it), until the Style popup's Examples picks another; ?hideSchemas=1 lists only what a
-// client calls (?hideSchemas=0 lists the schemas too; without it, the format's default); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
+// of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
+// types and messages too (without it, only what a client calls; the earlier ?hideSchemas=0 is read as it); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length). The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
@@ -55,12 +55,12 @@ const LAYOUTS: [DemoLayout, string, string][] = [
   ['embedded', 'Embedded', 'One entry, no outline: pick it in the bar'],
 ]
 /** a layout as the viewer's axes */
-const AXES: Record<DemoLayout, { pane: 'single' | 'stacked'; sidebar: boolean }> = {
-  sidebar: { pane: 'single', sidebar: true },
-  stacked: { pane: 'stacked', sidebar: false },
-  embedded: { pane: 'single', sidebar: false },
+const AXES: Record<DemoLayout, { pane: 'single' | 'stacked'; hideSidebar: boolean }> = {
+  sidebar: { pane: 'single', hideSidebar: false },
+  stacked: { pane: 'stacked', hideSidebar: true },
+  embedded: { pane: 'single', hideSidebar: true },
 }
-/** the entries that stay with hide schemas on: what a client calls, and the document and its files */
+/** the entries that stay with show schemas off: what a client calls, and the document and its files */
 const CALLABLE = new Set(['operation', 'webhook', 'async-operation', 'rpc', 'graphql-field', 'document', 'file'])
 
 /** the demo's controls at the start of the bar: the example, or your files; the layout and, embedded, the entry */
@@ -75,7 +75,7 @@ const LEAD = `
 
 /** the demo's settings in the Style popup's Viewer section */
 const SETTINGS = `
-  <button type="button" id="hide-schemas" class="avsb-tg" title="List only what a client calls: no entries for schemas and types"><span class="kn" aria-hidden="true"></span>Hide schemas</button>`
+  <button type="button" id="show-schemas" class="avsb-tg" title="List the schemas, types and messages too, not only what a client calls"><span class="kn" aria-hidden="true"></span>Show schemas</button>`
 
 /** mount the demo into `root` (the page's element); it reads and keeps its settings in the URL */
 export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Promise<Demo> {
@@ -96,7 +96,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const filesEl = lead.querySelector<HTMLElement>('.dtb-files')!
   const beforeFile = lead.querySelector<HTMLInputElement>('#before-file')!
   const afterFile = lead.querySelector<HTMLInputElement>('#after-file')!
-  const hideSchemasEl = settings.querySelector<HTMLButtonElement>('#hide-schemas')!
+  const showSchemasEl = settings.querySelector<HTMLButtonElement>('#show-schemas')!
   const host = $('#viewer')
   let theme: Theme = opts.theme ?? 'system'
 
@@ -147,12 +147,13 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const layoutOf = (st: { pane: string; sidebar: boolean }): DemoLayout =>
     st.pane === 'stacked' ? 'stacked' : st.sidebar ? 'sidebar' : 'embedded'
   const examplesOpt = examplesAt(q.get('examples'))
-  const hs = q.get('hideSchemas')
-  /** the option given (the URL), undefined for the format's default */
-  let hideSchemas: boolean | undefined = hs === '1' ? true : hs === '0' ? false : undefined
+  // ?showSchemas=1 (the earlier ?hideSchemas=0 read as it)
+  let showSchemas = q.get('showSchemas') === '1' || q.get('hideSchemas') === '0'
+  setQuery('hideSchemas', undefined)
+  setQuery('showSchemas', showSchemas ? '1' : undefined)
   /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
-  const schemasHidden = () => viewer.outline()?.hideSchemas ?? !!hideSchemas
-  const showHidden = () => hideSchemasEl.setAttribute('aria-pressed', String(schemasHidden()))
+  const schemasHidden = () => !(viewer.outline()?.showSchemas ?? showSchemas)
+  const showHidden = () => showSchemasEl.setAttribute('aria-pressed', String(!schemasHidden()))
 
   let viewer!: Viewer
   let bars: { destroy(): void }[] = []
@@ -166,7 +167,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       routing: 'hash',
       ...AXES[layout],
       examples: examplesOpt,
-      hideSchemas,
+      showSchemas,
       theme,
       // ?scroll=standard|preview: the viewer's own scrollbar; without it the viewer follows the page-wide style (the toolbar's Scrollbar)
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
@@ -215,7 +216,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     const l = ((e.target as HTMLElement).closest('[data-layout]') as HTMLElement | null)?.dataset.layout as DemoLayout | undefined
     if (!l || l === layout) return
     viewer.setPane(AXES[l].pane)
-    viewer.setSidebar(AXES[l].sidebar)
+    viewer.setSidebar(!AXES[l].hideSidebar)
   })
   /**
    * The entry picker: the overview, then the document's entries as the outline groups them (its first grouping, one
@@ -253,11 +254,11 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   entryEl.addEventListener('change', () => viewer.navigate({ entry: entryEl.value || undefined }))
   showLayout()
 
-  // ---- hide schemas, from the popup's Viewer section
-  hideSchemasEl.addEventListener('click', () => {
-    hideSchemas = !schemasHidden()
-    setQuery('hideSchemas', hideSchemas ? '1' : '0')
-    viewer.setHideSchemas(hideSchemas)
+  // ---- show schemas, from the popup's Viewer section
+  showSchemasEl.addEventListener('click', () => {
+    showSchemas = schemasHidden()
+    setQuery('showSchemas', showSchemas ? '1' : undefined)
+    viewer.setShowSchemas(showSchemas)
     showHidden()
   })
 

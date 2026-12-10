@@ -10,12 +10,12 @@ Three independent options; any combination works, and each can change at run tim
 
 | Axis | Option | Values | Method |
 | --- | --- | --- | --- |
-| Sidebar | `sidebar` | `true` (default) / `false` | `viewer.setSidebar(on)` |
+| Sidebar | `hideSidebar` | `false` (default) / `true` | `viewer.setSidebar(on)` |
 | Pane | `pane` | `'single'` (default): one entry at a time; `'stacked'`: every entry a bar that opens in place, like a Swagger page | `viewer.setPane(pane)` |
 | Examples | `examples` | `'style'` (default: as the viewer style says, else `'sidebar'`), `'sidebar'` in a column beside the entry (stacked: in each open entry), `'block'` beside or after each section, `'tab'` behind a Schema \| Example tab ([Examples](/guide/examples)) | `viewer.setExamples(x)` |
 
 ```ts
-createViewer(el, { source, pane: 'stacked', sidebar: true, examples: 'sidebar' })
+createViewer(el, { source, pane: 'stacked', examples: 'sidebar' })
 ```
 
 The **sidebar** is a folder tree: on top a search field (`/` focuses it, Enter opens the first match, the arrows move through the tree) and beside it, as buttons of their own, in a comparison a filter button for Changed only, the statuses and the change types, and a `⋯` view options menu (Group by: Tags, Paths or Flat; AsyncAPI Kinds, Channels or Flat; GraphQL Kinds or Flat; Protocol Buffers Services or Flat — Flat lists the entries without folders, one list per file, the kinds in turn: endpoints, webhooks, schemas…; a section of one kind alone, such as a file of messages only, has no folder around it); its right edge is a handle that resizes it (drag it, or focus it and use the arrow keys; a double click goes back to the default; the width is kept page-wide; option `sidebarWidth`); then the tree: its first row is the **Overview** (an overview icon and, in a comparison, the document's own change mark; a click opens it), then folders with their counts and entries with their method or kind. A folder that only holds one sub-folder is one folder (`core/symbols`). Documentation starts with the first level of folders open, a comparison with the folders that hold changes open and with Changed only on; a closed folder with changes shows a dot in the colour of its most severe change; the open entry's folders open by themselves. The overview row opens the **overview**: the document's head and a table of its entries grouped as the sidebar groups them, each opening to its changes ([The overview](/guide/changes#the-overview)). The same component works on its own: [`createSidebar`](/api/components#sidebar).
@@ -28,7 +28,7 @@ With the sidebar beside a stack, a click in the outline opens that entry in the 
 
 Every entry stacked, without the sidebar:
 
-<LiveViewer example="docs-openapi" pane="stacked" :sidebar="false" height="460px" />
+<LiveViewer example="docs-openapi" pane="stacked" hide-sidebar height="460px" />
 
 One entry with the examples column:
 
@@ -84,7 +84,7 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 
 ## Hiding schemas
 
-`hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used. It is the default for OpenAPI, AsyncAPI and GraphQL (`hideSchemas: false` lists them); JSON Schema and Protobuf list them. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
+By default the sidebar, the stacks and the overview keep only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used. `showSchemas: true` lists them too. A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
 
 ## Buttons on an entry
 

@@ -28,7 +28,7 @@ async function viewerOn(input: Parameters<Session['load']>[0]): Promise<{ el: HT
   await s.whenReady()
   const el = host()
   el.style.height = '600px'
-  const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag', routing: 'none' })
+  const v = createViewer(el, { session: s, showSchemas: true, grouping: 'tag', routing: 'none' })
   cleanups.push(() => v.destroy())
   await until(() => el.querySelectorAll('.av-ovt-entry').length > 0)
   return { el, v, s }
@@ -241,7 +241,7 @@ describe('the overview table', () => {
     await s2.whenReady()
     const el2 = host()
     el2.style.height = '600px'
-    const v2 = createViewer(el2, { session: s2, hideSchemas: false, grouping: 'tag', routing: 'none' })
+    const v2 = createViewer(el2, { session: s2, showSchemas: true, grouping: 'tag', routing: 'none' })
     cleanups.push(() => v2.destroy())
     await until(() => !!el2.querySelector('.av-ovt-head .av-ov-none'))
     expect(el2.querySelector('.av-ovt-head .av-ov-stat')).toBeNull()

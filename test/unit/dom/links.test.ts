@@ -61,7 +61,7 @@ describe('description links', () => {
     const v = createViewer(el, {
       session: s,
       routing: 'none',
-      sidebar: false,
+      hideSidebar: true,
       links: { target: '_self', onClick: () => take },
     })
     cleanups.push(() => v.destroy())
@@ -97,7 +97,7 @@ describe('description links', () => {
     const s = await page({ text: JSON.stringify(DOC) })
     const el = host()
     const seen: LinkContext[] = []
-    const v = createViewer(el, { session: s, routing: 'none', sidebar: false })
+    const v = createViewer(el, { session: s, routing: 'none', hideSidebar: true })
     cleanups.push(() => v.destroy())
     v.on('link', (l) => seen.push(l))
     await until(() => !!anchor(el, 'the guide'))
@@ -118,7 +118,7 @@ describe('description links', () => {
     const s = await page({ files: [{ id: 'pets', source: { text: JSON.stringify(DOC) } }] })
     const el = host()
     const seen: LinkContext[] = []
-    const v = createViewer(el, { session: s, routing: 'none', sidebar: false, pane: 'stacked', expand: 'all' })
+    const v = createViewer(el, { session: s, routing: 'none', hideSidebar: true, pane: 'stacked', expand: 'all' })
     cleanups.push(() => v.destroy())
     v.on('link', (l) => seen.push(l))
     await until(() => !!anchor(el, 'auth'))

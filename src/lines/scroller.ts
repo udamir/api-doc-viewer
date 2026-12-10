@@ -11,6 +11,7 @@
  * sideways when its content is wider). At an edge, a wheel gesture that starts there scrolls the page instead
  * (`chain`).
  */
+import { inverted } from '../core/deprecate'
 import { Minimap, type MinimapSource, type ScrollOption, scrollOptions } from './minimap'
 
 /** what a scroller shows */
@@ -38,11 +39,17 @@ export interface ScrollerOptions {
   scroll?: ScrollOption
   /** what the bar marks (change ticks, problems, entry boundaries) and previews (rows) */
   markers?: MinimapSource
-  /** a wheel gesture that starts at an edge scrolls the page (default true) */
+  /** a wheel gesture that starts at an edge stays here (default false: it scrolls the page) */
+  isolateScroll?: boolean
+  /** @deprecated use `isolateScroll` (the opposite) */
   chain?: boolean
-  /** keys scroll when the focus is in the viewport (default true) */
+  /** no keys scroll while the focus is in the viewport (default false: they do) */
+  disableKeys?: boolean
+  /** @deprecated use `disableKeys` (the opposite) */
   keys?: boolean
-  /** the viewport takes the focus with Tab (default true) */
+  /** the viewport does not take the focus with Tab (default false: it does) */
+  unfocusable?: boolean
+  /** @deprecated use `unfocusable` (the opposite) */
   focusable?: boolean
   /** aria-label of the viewport */
   label?: string
@@ -125,7 +132,12 @@ export class Scroller {
     private content: ScrollContent,
     opts: ScrollerOptions = {},
   ) {
-    this.opts = opts
+    this.opts = {
+      ...opts,
+      chain: !(inverted(opts, 'isolateScroll', 'chain', 'Scroller') ?? false),
+      keys: !(inverted(opts, 'disableKeys', 'keys', 'Scroller') ?? false),
+      focusable: !(inverted(opts, 'unfocusable', 'focusable', 'Scroller') ?? false),
+    }
     this.auto = opts.height === 'auto'
     this.root = document.createElement('div')
     this.root.className = 'lb-sc' + (this.auto ? ' lb-sc-auto' : '') + (opts.className ? ' ' + opts.className : '')
@@ -133,7 +145,7 @@ export class Scroller {
     this.viewport = document.createElement('div')
     this.viewport.className = 'lb-vp'
     this.viewport.id = `lb-vp-${++uid}`
-    if (opts.focusable !== false) this.viewport.tabIndex = 0
+    if (this.opts.focusable !== false) this.viewport.tabIndex = 0
     if (opts.label) this.viewport.setAttribute('aria-label', opts.label)
     this.layer = document.createElement('div')
     this.layer.className = 'lb-ly'

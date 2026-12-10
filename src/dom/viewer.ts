@@ -5,6 +5,7 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
+import { deprecated, inverted } from '../core/deprecate'
 import { messageOf } from '../core/errors'
 import {
   type FileReader,
@@ -86,7 +87,9 @@ export interface ViewerOptions {
    * factory makes the worker; 'auto' the page when the worker cannot start (see SessionOptions)
    */
   worker?: SessionOptions['worker']
-  /** layout axis: the outline beside the entries (default true) */
+  /** layout axis: no outline beside the entries (default false: the outline is there); `setSidebar` */
+  hideSidebar?: boolean
+  /** @deprecated use `hideSidebar` (the opposite) */
   sidebar?: boolean
   /**
    * how the entries are grouped and ordered, in the sidebar, the stacked pane and the overview's table (with the sidebar
@@ -121,6 +124,9 @@ export interface ViewerOptions {
   exampleFormat?: ExampleFormat
   layout?: Layout
   filters?: DiffType[]
+  /** a comparison: unchanged fields shown (default false: folded); `setShowUnchanged` */
+  showUnchanged?: boolean
+  /** @deprecated use `showUnchanged` (the opposite) */
   hideUnchanged?: boolean
   theme?: Theme
   /**
@@ -134,18 +140,23 @@ export interface ViewerOptions {
   /** stacked: entries open at the start (default none) */
   expand?: 'none' | 'all' | 'first'
   /**
-   * hide the entries of schemas and types (OpenAPI and AsyncAPI schemas, AsyncAPI messages, Protobuf messages, enums
-   * and extensions, GraphQL types, JSON Schema definitions) from the outline, the stacks and the outline's search;
-   * operations, rpcs, root fields, files and the document stay. Their content still shows where they are used, and a
-   * link, a route or `navigate` still opens them. Default: hidden for OpenAPI, AsyncAPI and GraphQL, listed for JSON
-   * Schema and Protobuf (a workspace: per file). The reader switches it with "Show schemas" in the sidebar's view
-   * options; `setHideSchemas`, `outline().hideSchemas`.
+   * list the entries of schemas and types (OpenAPI and AsyncAPI schemas, AsyncAPI messages, Protobuf messages, enums
+   * and extensions, GraphQL types) in the outline, the stacks and the outline's search (default false: only what a
+   * client calls is listed — operations, rpcs, root fields, files and the document). Hidden ones still show where they
+   * are used, and a link, a route or `navigate` still opens them. A JSON Schema's definitions are its entries: always
+   * listed. The reader switches it with "Show schemas" ("Show messages" for Protobuf) in the sidebar's view options;
+   * `setShowSchemas`, `outline().showSchemas`.
    */
+  showSchemas?: boolean
+  /** @deprecated use `showSchemas` (the opposite) */
   hideSchemas?: boolean
   /**
-   * the viewer's keys (default true): `n` / `p` next / previous change and `e` / `E` expand / collapse all while the
-   * entry pane or the stack has the focus; `/` and Ctrl / Cmd + F the outline's search while the focus is in the viewer
+   * no viewer keys (default false: the keys work): `n` / `p` next / previous change and `e` / `E` expand / collapse all
+   * while the entry pane or the stack has the focus; `/` and Ctrl / Cmd + F the outline's search while the focus is in
+   * the viewer
    */
+  disableKeys?: boolean
+  /** @deprecated use `disableKeys` (the opposite) */
   keys?: boolean
   /**
    * the scrollbar of every pane of lines: 'preview' a miniature of the lines with the changes highlighted and a box
@@ -156,11 +167,13 @@ export interface ViewerOptions {
    */
   scroll?: ScrollOption
   /**
-   * the changes bar above an open entry's lines in a comparison (default true): its status, a counter per change type
-   * that filters (the change list and the lines' marks, as `setFilters`), the side-by-side / inline switch, previous /
-   * next change with the position, and the change list (expand / collapse, resizable). false: no bar, the lines start
-   * right under the entry's title. `setChangesBar`.
+   * no changes bar above an open entry's lines in a comparison: the lines start right under the entry's title (default
+   * false: the bar is there — its status, a counter per change type that filters (the change list and the lines'
+   * marks, as `setFilters`), the side-by-side / inline switch, previous / next change with the position, and the change
+   * list (expand / collapse, resizable)). `setChangesBar`.
    */
+  hideChangesBar?: boolean
+  /** @deprecated use `hideChangesBar` (the opposite) */
   changesBar?: boolean
   /**
    * where each change of the change lists (the changes bar's, the overview's) is: its JSON path (a workspace: its
@@ -223,10 +236,9 @@ export interface Viewer {
   setSidebar(on: boolean): void
   /** how the entries are grouped and ordered (see the `grouping` option): the sidebar, the stack and the overview follow */
   setGrouping(grouping: string): void
-  /**
-   * schemas and types left out of the sidebar, the stacks and the outline's search (true), listed (false), or as the
-   * format's default (undefined: hidden for OpenAPI, AsyncAPI, GraphQL); see the `hideSchemas` option
-   */
+  /** schemas and types listed in the sidebar, the stacks and the outline's search, or not; see the `showSchemas` option */
+  setShowSchemas(show: boolean): void
+  /** @deprecated use `setShowSchemas` (the opposite) */
   setHideSchemas(hide: boolean | undefined): void
   /**
    * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
@@ -248,7 +260,9 @@ export interface Viewer {
   setChangePath(display: ChangePathDisplay): void
   /** other buttons on each entry (see the `actions` option) */
   setActions(actions: EntryActions | undefined): void
-  /** unchanged fields folded (true) or shown */
+  /** unchanged fields shown (true) or folded */
+  setShowUnchanged(show: boolean): void
+  /** @deprecated use `setShowUnchanged` (the opposite) */
   setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
   /** the panes' scrollbar: 'preview', 'standard' or 'none' (or with its width and ticks); the position stays */
@@ -275,13 +289,25 @@ export interface Viewer {
 export interface ViewerOutline {
   mode: Mode
   grouping: string
-  /** schemas and types are left out of the sidebar and the stacks (some of them, in a workspace of several formats) */
+  /** schemas and types are listed in the sidebar and the stacks (a workspace of several formats: all of them) */
+  showSchemas: boolean
+  /** @deprecated use `showSchemas` (the opposite) */
   hideSchemas: boolean
   groups: readonly Group[]
   entries: ReadonlyMap<string, EntryRef>
 }
 
-export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Viewer {
+export function createViewer(host: HTMLElement, given: ViewerOptions = {}): Viewer {
+  // the options' new names (every boolean defaults to false) over the deprecated ones
+  const showSchemas = inverted(given, 'showSchemas', 'hideSchemas', 'createViewer')
+  const options: ViewerOptions = {
+    ...given,
+    sidebar: !(inverted(given, 'hideSidebar', 'sidebar', 'createViewer') ?? false),
+    hideUnchanged: !(inverted(given, 'showUnchanged', 'hideUnchanged', 'createViewer') ?? false),
+    hideSchemas: showSchemas === undefined ? undefined : !showSchemas,
+    keys: !(inverted(given, 'disableKeys', 'keys', 'createViewer') ?? false),
+    changesBar: !(inverted(given, 'hideChangesBar', 'changesBar', 'createViewer') ?? false),
+  }
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof ViewerEvents>(e: E, v: ViewerEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
   const own = !options.session
@@ -298,7 +324,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
     filters: options.filters ?? [...DIFF_TYPES],
-    hideUnchanged: options.hideUnchanged ?? true,
+    showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
     start: (next) => {
       const r = router.read()
@@ -617,9 +643,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     if (entryView.view && openEntryRef()) head.render()
     changed()
   })
-  ctl.on('hideUnchanged', (e) => {
-    stackPane.update({ showUnchanged: !e.on })
-    entryView.update({ showUnchanged: !e.on })
+  ctl.on('showUnchanged', (e) => {
+    stackPane.update({ showUnchanged: e.show })
+    entryView.update({ showUnchanged: e.show })
     changed()
   })
   ctl.on('theme', (t) => {
@@ -739,6 +765,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     grouping: sidebar.grouping,
     examples: st.examples,
     filters: DIFF_TYPES.filter((t) => st.filters.has(t)),
+    showUnchanged: !st.hideUnchanged,
     hideUnchanged: st.hideUnchanged,
     theme: st.theme,
     scroll: scrollOptions(st.scroll, 'preview', readStyle()).mode,
@@ -1057,6 +1084,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     }
   }
 
+  function setSchemasHidden(h: boolean | undefined): void {
+    if (h === hideSchemas) return
+    sidebar.setHideSchemas(h)
+    sidebar.refresh()
+    applyHideSchemas(h)
+  }
   const api: Viewer = {
     session,
     controller: ctl,
@@ -1099,11 +1132,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       sidebar.build()
       changed()
     },
+    setShowSchemas(show) {
+      setSchemasHidden(!show)
+    },
     setHideSchemas(h) {
-      if (h === hideSchemas) return
-      sidebar.setHideSchemas(h)
-      sidebar.refresh()
-      applyHideSchemas(h)
+      deprecated('viewer.setHideSchemas', 'viewer.setShowSchemas')
+      setSchemasHidden(h)
     },
     setGrouping(g) {
       grouping = g
@@ -1119,7 +1153,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       const o = c.loaded ? session.outline(st.mode) : undefined
       if (!o) return undefined
       const g = outlineGrouping(o, sidebar.grouping)
-      return { mode: st.mode, grouping: g, hideSchemas: sidebar.schemasHidden, groups: o.groups[g] ?? [], entries: o.entries }
+      const hidden = sidebar.schemasHidden
+      return { mode: st.mode, grouping: g, showSchemas: !hidden, hideSchemas: hidden, groups: o.groups[g] ?? [], entries: o.entries }
     },
     setSidebarWidth(w) {
       if (!Number.isFinite(w)) return
@@ -1157,8 +1192,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       head.setShown(on)
       changed()
     },
+    setShowUnchanged(show) {
+      ctl.setShowUnchanged(show)
+    },
     setHideUnchanged(on) {
-      ctl.setHideUnchanged(on)
+      deprecated('viewer.setHideUnchanged', 'viewer.setShowUnchanged')
+      ctl.setShowUnchanged(!on)
     },
     setTheme(t) {
       ctl.setTheme(t)

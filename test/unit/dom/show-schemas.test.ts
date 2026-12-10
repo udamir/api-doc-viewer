@@ -1,7 +1,8 @@
-// "Show schemas" (`hideSchemas`): hidden by default for OpenAPI (AsyncAPI, GraphQL), listed for the other formats; the
-// sidebar's view options switch it, `setHideSchemas` too, and the stack, the outline's search and `outline()` follow. A
-// hidden schema still opens by navigate; in a comparison, the operations keep the changes of the schemas they use.
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+// "Show schemas" (`showSchemas`, default false): schemas, types and Protobuf messages hidden by default, a JSON Schema's
+// definitions always listed (they are its entries); the sidebar's view options switch it, `setShowSchemas` too, and the
+// stack, the outline's search and `outline()` follow. A hidden schema still opens by navigate; in a comparison, the
+// operations keep the changes of the schemas they use. The old `hideSchemas` still works, inverted, with a warning.
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
 import { JSON_SCHEMA } from '../../../docs/.vitepress/examples/jsonschema-example'
 import { multiSet } from '../../../docs/.vitepress/examples/multi-relations'
@@ -62,12 +63,12 @@ const rows = (el: HTMLElement) =>
 const bars = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('.av-stack-list .av-stk-i')].map((x) => x.dataset.id!)
 
 describe('Show schemas', () => {
-  it('OpenAPI: hidden by default; the view options and setHideSchemas list them again, the stack follows', async () => {
+  it('OpenAPI: hidden by default; the view options and setShowSchemas list them again, the stack follows', async () => {
     const { v, el } = await open({ document: doc() }, { pane: 'stacked' })
     await until(() => bars(el).includes('GET /pets'))
     expect(rows(el).some((r) => r.startsWith('Schemas'))).toBe(false)
     expect(bars(el).filter((id) => id.startsWith('schema'))).toEqual([])
-    expect(v.outline()!.hideSchemas).toBe(true)
+    expect(v.outline()!.showSchemas).toBe(false)
     // the reader: "Show schemas" in the view options
     el.querySelector<HTMLButtonElement>('.av-sb-more')!.click()
     const item = el.querySelector<HTMLElement>('.av-sb-menu [role="menuitemcheckbox"]')!
@@ -75,13 +76,12 @@ describe('Show schemas', () => {
     item.click()
     await until(() => bars(el).includes('schema Pet'))
     expect(rows(el).some((r) => r.startsWith('Schemas'))).toBe(true)
-    expect(v.outline()!.hideSchemas).toBe(false)
+    expect(v.outline()!.showSchemas).toBe(true)
     // the host
-    v.setHideSchemas(true)
+    v.setShowSchemas(false)
     await until(() => !bars(el).includes('schema Pet'))
     expect(rows(el).some((r) => r.startsWith('Schemas'))).toBe(false)
-    v.setHideSchemas(undefined)
-    expect(v.outline()!.hideSchemas).toBe(true)
+    expect(v.outline()!.showSchemas).toBe(false)
   })
 
   it('hidden, a schema still opens by navigate; the outline search leaves it out', async () => {
@@ -96,20 +96,40 @@ describe('Show schemas', () => {
     expect(rows(el).some((r) => r === 'OBJ Pet')).toBe(false)
   })
 
-  it('an explicit hideSchemas: false lists them; JSON Schema and Protobuf list them by default', async () => {
-    const shown = await open({ document: doc() }, { hideSchemas: false })
+  it('showSchemas: true lists them; a JSON Schema lists its definitions whatever the option', async () => {
+    const shown = await open({ document: doc() }, { showSchemas: true })
     expect(rows(shown.el).some((r) => r.startsWith('Schemas'))).toBe(true)
-    expect(shown.v.outline()!.hideSchemas).toBe(false)
+    expect(shown.v.outline()!.showSchemas).toBe(true)
     const js = await open({
       document: { $schema: 'https://json-schema.org/draft/2020-12/schema', type: 'object', $defs: { A: { type: 'string' } } },
     })
-    expect(js.v.outline()!.hideSchemas).toBe(false)
+    expect(js.v.outline()!.showSchemas).toBe(true)
     expect(rows(js.el).some((r) => r.includes('A'))).toBe(true)
+  })
+
+  it('the deprecated hideSchemas and setHideSchemas: the opposite value, one warning each', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { v, el } = await open({ document: doc() }, { hideSchemas: false })
+      expect(rows(el).some((r) => r.startsWith('Schemas'))).toBe(true)
+      expect(v.outline()).toMatchObject({ showSchemas: true, hideSchemas: false })
+      v.setHideSchemas(true)
+      v.setHideSchemas(true)
+      expect(v.outline()).toMatchObject({ showSchemas: false, hideSchemas: true })
+      const said = warn.mock.calls.map((c) => String(c[0]))
+      expect(said.filter((m) => m.includes('`createViewer.hideSchemas`'))).toHaveLength(1)
+      expect(said.filter((m) => m.includes('`viewer.setHideSchemas`'))).toHaveLength(1)
+      // the new name wins over the old one
+      const both = await open({ document: doc() }, { showSchemas: false, hideSchemas: false })
+      expect(both.v.outline()!.showSchemas).toBe(false)
+    } finally {
+      warn.mockRestore()
+    }
   })
 
   it('a comparison: the operation keeps the changes of the schemas it uses while they are hidden', async () => {
     const { v, session } = await open({ before: { document: doc() }, after: { document: doc(true) } })
-    expect(v.outline()!.hideSchemas).toBe(true)
+    expect(v.outline()!.showSchemas).toBe(false)
     const groups = (await session.changes(['GET /pets'])).get('GET /pets')!
     expect(groups.map((g) => `${g.type} ${g.path.replace(/^.*\/properties\/tag/, '…/tag')}`)).toEqual([
       'breaking …/tag/properties/label/type',
@@ -162,6 +182,7 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
       outline: (
         await sess({ proto: { 'a.proto': 'syntax = "proto3";\nmessage A { string id = 1; }\nenum E { E_UNSPECIFIED = 0; }\n' } })
       ).outline()!,
+      hideSchemas: false,
     })
     expect(msgs.roots).toEqual([])
     expect(msgs.loose.map((l) => l.badge).sort()).toEqual(['ENUM', 'MSG'])
@@ -176,12 +197,13 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     expect(sch.loose.map((l) => l.e.title)).toEqual(['A'])
   })
 
-  it('Protobuf: "Show messages", listed by default; off, the messages and enums go with their section', async () => {
-    const on = await tree('proto', 'service')
+  it('Protobuf: "Show messages", hidden by default; on, the messages and enums have their section', async () => {
+    const on = await tree('proto', 'service', false)
     expect(on).toMatchObject({ schemasHidden: false, schemasNoun: 'messages' })
     expect(labels(on).at(-1)).toBe('Messages')
     expect(on.roots.at(-1)!.leaves.map((l) => l.badge)).toEqual(expect.arrayContaining(['MSG', 'ENUM']))
-    const off = await tree('proto', 'service', true)
+    const off = await tree('proto', 'service')
+    expect(off.schemasHidden).toBe(true)
     expect(labels(off)).not.toContain('Messages')
     expect(off.all.every((l) => l.e.kind === 'rpc')).toBe(true)
     // the services are the grouping: they stay
@@ -197,10 +219,13 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     el.querySelector<HTMLElement>('.av-sb-more')!.click()
     const item = el.querySelector<HTMLElement>('[data-schemas]')!
     expect(item.textContent).toBe('Show messages')
-    expect(item.getAttribute('aria-checked')).toBe('true')
-    item.click()
-    expect(el.querySelector('[data-schemas]')!.getAttribute('aria-checked')).toBe('false')
+    expect(item.getAttribute('aria-checked')).toBe('false')
     expect([...el.querySelectorAll('.av-o-group')].map((g) => g.textContent)).not.toEqual(
+      expect.arrayContaining([expect.stringContaining('Messages')]),
+    )
+    item.click()
+    expect(el.querySelector('[data-schemas]')!.getAttribute('aria-checked')).toBe('true')
+    expect([...el.querySelectorAll('.av-o-group')].map((g) => g.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('Messages')]),
     )
   })
@@ -214,7 +239,7 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
         outlineOf: (f) => s.outline('after', f),
         ...(hideSchemas !== undefined ? { hideSchemas } : {}),
       })
-    const on = tree()
+    const on = tree(false)
     expect(on.schemasNoun).toBe('messages')
     expect(on.roots.map((f) => f.label)).toEqual(expect.arrayContaining(['money.proto', 'pagination.proto']))
     // a file of messages only: no Messages wrapper, its messages right under the file; a file with services keeps it
@@ -223,12 +248,17 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     expect(money.leaves.map((l) => l.badge)).toEqual(['MSG'])
     expect(on.roots.find((f) => f.label === 'orders.proto')!.folders.map((f) => f.label)).toContain('Messages')
     // Flat: one list per file, no wrapper of any kind
-    const flat = buildWorkspaceTree({ files: s.info!.files!, outlineOf: (f) => s.outline('after', f), grouping: 'flat' })
+    const flat = buildWorkspaceTree({
+      files: s.info!.files!,
+      outlineOf: (f) => s.outline('after', f),
+      grouping: 'flat',
+      hideSchemas: false,
+    })
     for (const f of flat.roots) expect(f.folders).toEqual([])
     const orders = flat.roots.find((f) => f.label === 'orders.proto')!.leaves
     expect(orders[0]!.badge).toBe('RPC')
     expect(orders.map((l) => l.badge)).toContain('MSG')
-    const off = tree(true)
+    const off = tree()
     expect(off.roots.map((f) => f.label)).not.toContain('money.proto')
     expect(off.roots.map((f) => f.label)).not.toContain('pagination.proto')
     expect(off.roots.map((f) => f.label)).toEqual(expect.arrayContaining(['orders.proto', 'billing.proto']))
@@ -249,9 +279,9 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
       )
         .filter((i) => i.band)
         .map((i) => i.band!.title)
-    expect(items()).toEqual(expect.arrayContaining(['money.proto']))
-    expect(items(true)).not.toContain('money.proto')
-    expect(items(true)).toEqual(expect.arrayContaining(['orders.proto', 'billing.proto']))
+    expect(items(false)).toEqual(expect.arrayContaining(['money.proto']))
+    expect(items()).not.toContain('money.proto')
+    expect(items()).toEqual(expect.arrayContaining(['orders.proto', 'billing.proto']))
 
     // OpenAPI files: a library of schemas only goes by default
     const oas = await sess({ files: multiSet('multi-openapi-shared')!.after() })

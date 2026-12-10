@@ -37,7 +37,7 @@ const sidebarOn = (s: Session, o: Partial<Parameters<typeof createSidebar>[1]> =
   const el = host()
   el.style.height = '600px'
   // (OpenAPI by tags, schemas listed: as before 0.3.4, what most of these tests read)
-  const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag', ...o })
+  const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag', ...o })
   cleanups.push(() => sb.destroy())
   return { el, sb }
 }
@@ -273,7 +273,7 @@ describe('the folder tree', () => {
     expect(t).toMatchObject({ schemas: 5, schemasHidden: true })
   })
 
-  it('by default: OpenAPI by paths, AsyncAPI by channels; OpenAPI, AsyncAPI and GraphQL schemas hidden, the others listed', async () => {
+  it('by default: OpenAPI by paths, AsyncAPI by channels; schemas, types and messages hidden, JSON Schema definitions listed', async () => {
     const s = await session({ document: trading() })
     const t = buildTree({ outline: s.outline()! })
     expect(t.grouping).toBe('path')
@@ -286,10 +286,10 @@ describe('the folder tree', () => {
     expect((await by('asyncapi')).roots.map((f) => f.label)).not.toContain('Messages')
     expect((await by('graphql')).roots.map((f) => f.label)).not.toContain('Types')
     expect((await by('graphql')).schemasHidden).toBe(true)
-    expect((await by('proto')).roots.at(-1)!.label).toBe('Messages')
-    expect((await by('proto')).schemasHidden).toBe(false)
+    expect((await by('proto')).roots.map((f) => f.label)).not.toContain('Messages')
+    expect((await by('proto')).schemasHidden).toBe(true)
     expect((await by('jsonschema')).roots).toEqual([])
-    expect((await by('jsonschema')).schemasHidden).toBe(false)
+    expect(await by('jsonschema')).toMatchObject({ schemas: 0, schemasHidden: false })
   })
 })
 
@@ -494,22 +494,16 @@ describe('the sidebar component', () => {
     expect(document.activeElement).toBe(all()[3])
     expect(all()[3]!.getAttribute('aria-checked')).toBe('false')
     expect(folders()).not.toContain('Schemas')
-    expect(filters.at(-1)).toMatchObject({ hideSchemas: true })
+    expect(filters.at(-1)).toMatchObject({ showSchemas: false })
     all()[3]!.click()
     expect(all()[3]!.getAttribute('aria-checked')).toBe('true')
     expect(folders()).toContain('Schemas')
-    expect(filters.at(-1)).toMatchObject({ hideSchemas: false })
+    expect(filters.at(-1)).toMatchObject({ showSchemas: true })
     keydown(all()[3]!, 'Escape')
-    // a format with one grouping (JSON Schema): "Show schemas" alone, no Group by
+    // a format with one grouping whose definitions are its entries (JSON Schema): nothing to choose, no menu button
     const js = await session(await ex('jsonschema').after())
-    const other = sidebarOn(js, { hideSchemas: undefined })
-    const om = other.el.querySelector<HTMLElement>('.av-sb-menu')!
-    other.el.querySelector<HTMLButtonElement>('.av-sb-more')!.click()
-    expect(
-      [...om.querySelectorAll('[role^="menuitem"]')].map((x) => `${x.getAttribute('role')} ${x.getAttribute('aria-checked')}`),
-    ).toEqual(['menuitemcheckbox true'])
-    expect(om.querySelector('.av-sb-pop-h, [role="separator"]')).toBeNull()
-    keydown(om.querySelector('[role="menuitemcheckbox"]')!, 'Escape')
+    const other = sidebarOn(js, { showSchemas: undefined })
+    expect(other.el.querySelector<HTMLButtonElement>('.av-sb-more')!.hidden).toBe(true)
     // opening the filters closes the menu (a comparison)
     const cmp = await session({ before: { document: trading('1.9.0') }, after: { document: trading() } })
     const third = sidebarOn(cmp)

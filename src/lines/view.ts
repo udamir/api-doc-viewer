@@ -10,6 +10,7 @@
  * lines around the position in the frame that shows it, placed by a transform (never every line); the line at the top
  * of the view stays in place while heights become known.
  */
+import { inverted } from '../core/deprecate'
 import { activeIn } from './root'
 import { ClickGuard } from './click-guard'
 import { fitAll, SegPop } from './seg-fit'
@@ -77,7 +78,9 @@ export interface LinesViewOptions {
   scroll?: ScrollOption
   /** @internal the scrollbar when neither `scroll` nor the viewer style sets one (default 'preview'; the embed's 'standard') */
   scrollDefault?: ScrollMode
-  /** a wheel gesture that starts at an edge scrolls the page (default true) */
+  /** a wheel gesture that starts at an edge stays in the view (default false: it scrolls the page) */
+  isolateScroll?: boolean
+  /** @deprecated use `isolateScroll` (the opposite) */
   chain?: boolean
   /** @internal a stack draws the view in its own scroller */
   frame?: LinesFrame
@@ -95,7 +98,9 @@ export interface LinesViewOptions {
    * (`changeStops`, `nextChange`) and the scrollbar follow.
    */
   changeTypes?: readonly MarkType[]
-  /** the entry's error and warning counts on its title line (default true; a stack shows the counts on its bar) */
+  /** no error and warning counts on the entry's title line (default false: they are there; a stack shows them on its bar) */
+  hideProblemSummary?: boolean
+  /** @deprecated use `hideProblemSummary` (the opposite) */
   problemSummary?: boolean
   /** a host's buttons at the right end of the entry's title line (icons; Tab reaches them, Enter or Space presses) */
   titleActions?: readonly TitleAction[]
@@ -300,7 +305,12 @@ export class LinesView {
   private vpWidth = 0
   private destroyed = false
 
-  constructor(host: HTMLElement, lines: LinesInput, opts: LinesViewOptions) {
+  constructor(host: HTMLElement, lines: LinesInput, given: LinesViewOptions) {
+    const opts: LinesViewOptions = {
+      ...given,
+      chain: !(inverted(given, 'isolateScroll', 'chain', 'LinesView') ?? false),
+      problemSummary: !(inverted(given, 'hideProblemSummary', 'problemSummary', 'LinesView') ?? false),
+    }
     this.opts = opts
     this.ownSource = !isSource(lines)
     this.source = isSource(lines) ? lines : localSource(lines)
@@ -326,7 +336,7 @@ export class LinesView {
         {
           scroll: (this.bar = this.scrollNow()),
           markers: this.markSource,
-          chain: opts.chain,
+          isolateScroll: !opts.chain,
           label: 'Lines',
           height: opts.height === 'auto' ? 'auto' : 'fill',
           maxHeight: opts.maxHeight ?? AUTO_MAX,
@@ -463,6 +473,8 @@ export class LinesView {
     if ('valueDiff' in patch && this.ex) this.ex.setDiffer(this.differOf(patch.valueDiff))
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
+    const summary = inverted(patch, 'hideProblemSummary', 'problemSummary', 'LinesView')
+    if (summary !== undefined) this.opts.problemSummary = !summary
     this.render()
   }
 

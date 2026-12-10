@@ -57,7 +57,7 @@ describe('main shell: layout axes', () => {
   it.each(axes)('sidebar %s, pane %s, examples %s', async (sidebar, pane, examples) => {
     const s = await page(await ex('openapi').after())
     const el = host()
-    const v = viewerOn(el, { session: s, sidebar, pane, examples })
+    const v = viewerOn(el, { session: s, hideSidebar: !sidebar, pane, examples })
     await v.ready
     expect(el.classList.contains('av-stacked')).toBe(pane === 'stacked')
     expect(el.classList.contains('av-sidebar-off')).toBe(pane === 'single' && !sidebar)
@@ -245,7 +245,7 @@ describe("main shell: state for a host's bars", () => {
     expect(el.querySelector('.av-entry-head')!.innerHTML).toBe('')
     v.setChangesBar(true)
     expect(el.querySelector('.av-entry-head .av-cb-cnt')).not.toBeNull()
-    const off = viewerOn(host(), { session: v.session, changesBar: false })
+    const off = viewerOn(host(), { session: v.session, hideChangesBar: true })
     await off.ready
     off.navigate({ entry: 'POST /pets', mode: 'diff' })
     await until(() => !!off.session && off.state().entry === 'POST /pets')
@@ -359,7 +359,7 @@ describe("main shell: state for a host's bars", () => {
       entry: undefined,
       pane: 'single',
       layout: 'side-by-side',
-      hideUnchanged: true,
+      showUnchanged: false,
       theme: 'light',
       appliedTheme: 'light',
     })
@@ -373,8 +373,8 @@ describe("main shell: state for a host's bars", () => {
     expect(el.classList.contains('av-inline')).toBe(true)
     v.setFilters(['risky', 'breaking'])
     expect(seen.at(-1)!.filters).toEqual(['breaking', 'risky'])
-    v.setHideUnchanged(false)
-    expect(seen.at(-1)!.hideUnchanged).toBe(false)
+    v.setShowUnchanged(true)
+    expect(seen.at(-1)!.showUnchanged).toBe(true)
     v.setTheme('dark')
     expect(seen.at(-1)).toMatchObject({ theme: 'dark', appliedTheme: 'dark' })
     v.setPane('stacked')
@@ -402,10 +402,10 @@ describe("main shell: state for a host's bars", () => {
     expect(v.stats().change).toEqual(got.at(-1)!.change)
   })
 
-  it('keys: e / n in the entry pane, none with keys: false', async () => {
+  it('keys: e / n in the entry pane, none with disableKeys', async () => {
     for (const keys of [true, false]) {
       const el = host()
-      const v = viewerOn(el, { session: await diffSession(), keys })
+      const v = viewerOn(el, { session: await diffSession(), disableKeys: !keys })
       await v.ready
       v.navigate({ entry: 'GET /pets' })
       await until(() => v.stats().rows > 0)
@@ -683,7 +683,7 @@ describe('standalone components', () => {
     expect(titles()).toEqual(['Request', '200 OK', '404 Not Found'])
     expect(el.querySelector('[data-act="ex-resp"]')).toBeNull()
     // one response at a time: the first, else the host's (the lines' chosen one); one without examples is named
-    b.setPicker(false)
+    b.setOneResponse(true)
     expect(titles()).toEqual(['Request', '200 OK'])
     b.setResponse('404')
     expect(titles()).toEqual(['Request', '404 Not Found'])
@@ -699,7 +699,7 @@ describe('standalone components', () => {
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed'])
     b.setResponse('201')
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-added'])
-    b.setPicker(true)
+    b.setOneResponse(false)
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
     // the changed example: Before | After | Diff
     expect(el.querySelectorAll('.lb-ex-changed .lb-xseg [role="tab"]').length).toBe(3)
@@ -736,14 +736,14 @@ describe('<api-viewer>', () => {
       'theme',
       'filters',
       'pane',
-      'sidebar',
+      'hide-sidebar',
       'examples',
-      'hide-schemas',
+      'show-schemas',
       'expand',
       'routing',
       'worker',
-      'hide-unchanged',
-      'keys',
+      'show-unchanged',
+      'disable-keys',
       'scroll',
       'scroll-width',
       'scroll-zoom',
@@ -752,7 +752,7 @@ describe('<api-viewer>', () => {
       'max-height',
       'sidebar-width',
       'stack-max-width',
-      'changes-bar',
+      'hide-changes-bar',
       'example-format',
     ])
       expect(ApiViewerElement.observedAttributes).toContain(a)
@@ -775,16 +775,16 @@ describe('<api-viewer>', () => {
     await until(() => !!el.querySelector('.av-embed-in .lb-xfmt') && body().includes('"name": "Rex"'))
   })
 
-  it('changes-bar: the main shell with or without its changes bar, changed in place', async () => {
+  it('hide-changes-bar: the main shell with or without its changes bar, changed in place', async () => {
     const s = await page(await ex('openapi').after())
-    const el = make({ 'changes-bar': 'false' })
+    const el = make({ 'hide-changes-bar': '' })
     el.session = s
     document.body.append(el)
     cleanups.push(() => el.remove())
     await until(() => !!el.viewer)
     expect(el.viewer!.state().changesBar).toBe(false)
     const v = el.viewer
-    el.setAttribute('changes-bar', 'true')
+    el.removeAttribute('hide-changes-bar')
     await until(() => el.viewer!.state().changesBar)
     // in place: the same viewer
     expect(el.viewer).toBe(v)

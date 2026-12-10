@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5 (2026-12-11)
+
+- **Every boolean option defaults to `false`:** options that defaulted to `true` take the opposite name: `hideSidebar`, `hideChangesBar`, `disableKeys`, `showUnchanged`, `showSchemas` (attributes `hide-sidebar`, `hide-changes-bar`, `disable-keys`, `show-unchanged`, `show-schemas`).
+- **Components:** `namesOnly` (sidebar), `oneResponse` (examples), `forgetHeight` (changes bar), `isolateScroll`, `hideProblemSummary` and `unfocusable` (lines, scroller).
+- **New methods and fields:** `setShowSchemas()`, `setShowUnchanged()`, `outline().showSchemas`, `state().showUnchanged`, the `showUnchanged` event.
+- **Deprecated:** the old names (`sidebar`, `changesBar`, `keys`, `hideUnchanged`, `hideSchemas`, `setHideSchemas()`, `setHideUnchanged()`, …) still work as the opposite value and warn once in development.
+- **Breaking:** Protobuf messages are hidden by default like other schemas; set `showSchemas: true` to list them. JSON Schema definitions are always listed.
+
 ## 0.3.4 (2026-12-10)
 
 - **Breaking:** OpenAPI is grouped by paths and AsyncAPI by channels by default; set `grouping: 'tag'` / `'kind'` to keep the old grouping.

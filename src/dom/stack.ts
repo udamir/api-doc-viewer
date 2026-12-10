@@ -259,7 +259,7 @@ export class EntryStack {
       {
         scroll: (this.bar = this.scrollNow()),
         markers: { version: () => this.marksVersion(), marks: (r, t, ty) => this.marks(r, t, ty), rows: () => this.previewRows() },
-        chain: opts.chain,
+        isolateScroll: opts.chain === false,
         label: 'Entries',
         height: opts.height === 'auto' ? 'auto' : 'fill',
         maxHeight: opts.maxHeight ?? AUTO_MAX,
@@ -1069,7 +1069,7 @@ export class EntryStack {
     const openPart = isSource(lines) ? undefined : this.opts.openPart
     const view = new LinesView(p.body, lines, {
       ...this.linesOptions(),
-      problemSummary: false,
+      hideProblemSummary: true,
       // lines that arrive later (a source streams them) change the entry's height: the stack follows
       frame: this.frameOf(() => this.indexOf(id) + this.off),
       ...(openPart

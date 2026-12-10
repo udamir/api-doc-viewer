@@ -1,4 +1,5 @@
 import type { ApiInput, DiffType } from '../core/types'
+import { deprecated } from '../core/deprecate'
 import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
 import { zoomOf } from '../lines/preview'
 import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
@@ -12,7 +13,18 @@ import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer, ty
 const input = (v: string): ApiInput => ({ url: v })
 
 /** attributes the shell cannot change in place: the shell is made again */
-const RECREATE = new Set(['routing', 'worker', 'hide-schemas', 'expand', 'hide-unchanged', 'keys', 'example-format'])
+const RECREATE = new Set([
+  'routing',
+  'worker',
+  'show-schemas',
+  'hide-schemas',
+  'expand',
+  'show-unchanged',
+  'hide-unchanged',
+  'disable-keys',
+  'keys',
+  'example-format',
+])
 /** a length attribute: digits are px, anything else a CSS length */
 const lengthOf = (v: string | null): number | string | undefined =>
   v === null || v === '' ? undefined : /^\d+(\.\d+)?$/.test(v) ? Number(v) : v
@@ -31,6 +43,18 @@ const list = (v: string | null) =>
     .map((s) => s.trim())
     .filter(Boolean)
 const flag = (v: string | null, dflt: boolean) => (v === null ? dflt : v !== 'false')
+/**
+ * a boolean attribute renamed to its opposite (every boolean defaults to false): the new one when present (`"false"`
+ * is false), else the deprecated one inverted, else undefined
+ */
+function boolAttr(el: Element, now: string, old: string): boolean | undefined {
+  const v = el.getAttribute(now)
+  if (v !== null) return v !== 'false'
+  const w = el.getAttribute(old)
+  if (w === null) return undefined
+  deprecated(`<api-viewer ${old}>`, `<api-viewer ${now}>`)
+  return w === 'false'
+}
 /**
  * the `scroll` attribute: 'preview', 'standard', 'none' or 'style'; anything else (or none) follows the page-wide
  * viewer style, else the shell's default
@@ -97,14 +121,18 @@ export class ApiViewerElement extends ElementBase {
     'theme',
     'filters',
     'pane',
+    'hide-sidebar',
     'sidebar',
     'examples',
     'example-format',
+    'show-unchanged',
     'hide-unchanged',
+    'show-schemas',
     'hide-schemas',
     'expand',
     'routing',
     'worker',
+    'disable-keys',
     'keys',
     'scroll',
     'scroll-width',
@@ -114,6 +142,7 @@ export class ApiViewerElement extends ElementBase {
     'max-height',
     'sidebar-width',
     'stack-max-width',
+    'hide-changes-bar',
     'changes-bar',
   ]
   /** a listener of one of the element's events gets its `detail` typed (`ApiViewerElementEventMap`) */
@@ -214,14 +243,14 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('theme') && a('theme')) v.setTheme(a('theme') as Theme)
       if (d.has('filters')) v.setFilters((list(a('filters')) ?? []) as DiffType[])
       if (d.has('pane')) v.setPane(a('pane') === 'stacked' ? 'stacked' : 'single')
-      if (d.has('sidebar')) v.setSidebar(flag(a('sidebar'), true))
+      if (d.has('hide-sidebar') || d.has('sidebar')) v.setSidebar(!boolAttr(this, 'hide-sidebar', 'sidebar'))
       if (d.has('examples')) v.setExamples((a('examples') as ExamplesAt) ?? 'style')
       if (d.has('mode') && a('mode')) v.navigate({ mode: a('mode') as Mode })
       if (SCROLL_ATTRS.some((n) => d.has(n))) v.setScroll(scrollAttrs(a) ?? 'style')
       if (d.has('sidebar-width') && typeof lengthOf(a('sidebar-width')) === 'number')
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
-      if (d.has('changes-bar')) v.setChangesBar(flag(a('changes-bar'), true))
+      if (d.has('hide-changes-bar') || d.has('changes-bar')) v.setChangesBar(!boolAttr(this, 'hide-changes-bar', 'changes-bar'))
     }
     if (this.embed) {
       const e = this.embed
@@ -295,11 +324,11 @@ export class ApiViewerElement extends ElementBase {
         ...(mode ? { mode } : {}),
         layout: (a('layout') as Layout) ?? undefined,
         theme,
-        hideUnchanged: flag(a('hide-unchanged'), true),
+        showUnchanged: !!boolAttr(this, 'show-unchanged', 'hide-unchanged'),
         ...(examples ? { examples } : {}),
         ...(exampleFormat ? { exampleFormat } : {}),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
-        ...(a('hide-schemas') !== null ? { hideSchemas: flag(a('hide-schemas'), false) } : {}),
+        showSchemas: !!boolAttr(this, 'show-schemas', 'hide-schemas'),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...sizeAttrs(a),
@@ -318,17 +347,17 @@ export class ApiViewerElement extends ElementBase {
         filters: list(a('filters')) as DiffType[] | undefined,
         routing: (a('routing') as 'hash' | 'none') ?? 'none',
         pane: a('pane') === 'stacked' ? 'stacked' : 'single',
-        sidebar: flag(a('sidebar'), true),
+        hideSidebar: !!boolAttr(this, 'hide-sidebar', 'sidebar'),
         ...(examples ? { examples } : {}),
         ...(exampleFormat ? { exampleFormat } : {}),
-        hideUnchanged: flag(a('hide-unchanged'), true),
+        showUnchanged: !!boolAttr(this, 'show-unchanged', 'hide-unchanged'),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
-        ...(a('hide-schemas') !== null ? { hideSchemas: flag(a('hide-schemas'), false) } : {}),
-        keys: flag(a('keys'), true),
+        showSchemas: !!boolAttr(this, 'show-schemas', 'hide-schemas'),
+        disableKeys: !!boolAttr(this, 'disable-keys', 'keys'),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
-        changesBar: flag(a('changes-bar'), true),
+        hideChangesBar: !!boolAttr(this, 'hide-changes-bar', 'changes-bar'),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
       })

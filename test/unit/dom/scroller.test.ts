@@ -153,7 +153,7 @@ describe('Scroller input', () => {
     await frames(1)
     expect(sc.y).toBe(0)
     // chain off: the pane keeps every gesture
-    const { sc: s2 } = make(10_000, { chain: false })
+    const { sc: s2 } = make(10_000, { isolateScroll: true })
     const e = wheel(-100)
     s2.viewport.dispatchEvent(e)
     expect(e.defaultPrevented).toBe(true)

@@ -207,7 +207,7 @@ describe('the changes bar', () => {
     expect(clampListHeight(1e6)).toBe(LIST_MAX_ROWS * CHANGE_ROW)
   })
 
-  it('the options: listHeight and expanded at the start; remember: false neither reads nor keeps the height', () => {
+  it('the options: listHeight and expanded at the start; forgetHeight neither reads nor keeps the height', () => {
     writeListHeight(10 * CHANGE_ROW)
     const own = createChangesBar(host(), { listHeight: 3 * CHANGE_ROW, expanded: false })
     expect(own.listHeight).toBe(3 * CHANGE_ROW)
@@ -219,7 +219,7 @@ describe('the changes bar', () => {
     expect(own.listHeight).toBe(LIST_MIN_ROWS * CHANGE_ROW)
     expect(readListHeight()).toBe(10 * CHANGE_ROW)
     const h = host()
-    const bar = createChangesBar(h, { remember: false, expanded: true })
+    const bar = createChangesBar(h, { forgetHeight: true, expanded: true })
     expect(bar.listHeight).toBe(LIST_ROWS * CHANGE_ROW)
     bar.update({ groups: GROUPS })
     key(h.querySelector('.av-cb-grip')!, 'ArrowDown')

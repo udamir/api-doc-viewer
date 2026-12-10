@@ -178,7 +178,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     const v = createViewer(host, {
       session,
       routing: 'none',
-      sidebar: o.sidebar,
+      hideSidebar: !o.sidebar,
       pane: o.pane,
       examples: o.examples,
       theme: o.theme ?? themeOf(g),
@@ -186,7 +186,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.scroll ? { scroll: o.scroll } : {}),
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
-      ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
+      ...(o.changesBar !== undefined ? { hideChangesBar: !o.changesBar } : {}),
       ...(o.changePath ? { changePath: o.changePath } : {}),
       ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
@@ -354,7 +354,7 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
   host.append(component(vh, 'Viewer'), component(eh, 'Embed'))
   void (async () => {
     const session = await sessionOf(o.example, true)
-    const v = createViewer(vh, { session, routing: 'none', sidebar: false, theme: themeOf(g), layout: g.layout === 'inline' ? 'inline' : 'side-by-side' })
+    const v = createViewer(vh, { session, routing: 'none', hideSidebar: true, theme: themeOf(g), layout: g.layout === 'inline' ? 'inline' : 'side-by-side' })
     current.push(v)
     v.on('ready', () => v.navigate({ entry: o.entry }))
     const e = createEmbed(eh, { session, pointer: o.pointer, maxHeight: 300, theme: themeOf(g), layout: g.layout === 'inline' ? 'inline' : 'side-by-side' })
@@ -396,7 +396,7 @@ export function changesBarStory(
   let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
   let position = 0
   const bar = createChangesBar(host, {
-    remember: false,
+    forgetHeight: true,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
     ...(o.listHeight !== undefined ? { listHeight: o.listHeight } : {}),
     ...(o.changePath ? { changePath: o.changePath } : {}),

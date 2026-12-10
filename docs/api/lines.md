@@ -29,10 +29,10 @@ view.destroy()
 | `height` | `'fill' \| 'auto'` | `'fill'` (default): the view fills its host, which must give it a height (a view of 0 px logs one console warning); `'auto'`: as tall as its lines up to `maxHeight`, then it scrolls (a snippet in a page, an auto-height parent; while lines stream in it grows as they arrive). Either way only the lines in view are drawn, at any length |
 | `maxHeight` | `number \| string` | `'auto'`: the largest height, px or a CSS length (default `'80vh'`; `'none'`: no limit, for a list that is short by construction) |
 | `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | the scrollbar: a miniature of the lines with the changes highlighted, a thin bar with ticks, or none (the view still scrolls by wheel, keys and touch); `width` in px (default 80 for the preview, 10 for the standard bar), `markers`: `false`, or the change types ticked; the preview's `zoom`: `'auto'` (default), `'fit'` or px per line, and `zoomControls` (default `false`). Default `'style'` (also a missing `mode`): the [viewer style's](/guide/styling#viewer-style) `scroll` (and for the preview its `scrollZoom` and `scrollWidth`), else `'preview'`. See [Scrolling and the scrollbar](#scrolling-and-the-scrollbar) |
-| `chain` | `boolean` | a wheel gesture that starts at an edge scrolls the page (default `true`) |
+| `isolateScroll` | `boolean` | a wheel gesture that starts at an edge does not scroll the page (default `false`) |
 | `showUnchanged` | `boolean` | changes: unchanged lines behind every fold shown |
 | `changeTypes` | [`DiffType`](/api/types#difftype)`[]` | changes: the change types whose lines are shown (default every type). A changed line of another type is hidden with its lines, unless one of them has a change of a type shown; unchanged lines stay. Previous / next change and the scrollbar follow (the viewer's `filters` set it) |
-| `problemSummary` | `boolean` | the entry's error and warning counts on its title line (default `true`) |
+| `hideProblemSummary` | `boolean` | no error and warning counts on the entry's title line (default `false`) |
 | `titleActions` | `TitleAction[]` | a host's buttons at the right end of the entry's title line: `{ id, label, icon? }` (icons, `label` the accessible name); `onAction(id, anchor)` hears a press |
 | `onCycle` | `(rowId, lineKey) => void` | a cycle line was opened: lay the type out one level further and call `showCycle(lines, lineKey)` |
 | `onLines` | `() => void` | lines arrived from a streaming source and were drawn (the view's height may have changed) |
@@ -54,7 +54,7 @@ A view scrolls itself: its viewport has no native vertical scrolling; the view d
 | --- | --- |
 | Wheel, trackpad (and its inertia) | Pixel deltas as they come; a mouse wheel's line or page steps glide (≈ 90 ms) |
 | Shift + wheel, horizontal deltas | Sideways, natively, when the lines are wider than the pane |
-| At an edge | A gesture that starts at an edge it cannot scroll past scrolls the page (`chain: false` keeps it) |
+| At an edge | A gesture that starts at an edge it cannot scroll past scrolls the page (`isolateScroll: true` keeps it) |
 | Touch | Drag, with momentum after a flick |
 | Keys, focus in the pane (not in a field) | ↑ ↓, Page Up / Down, Space / Shift + Space, Home / End |
 | Scrollbar | Drag the thumb (standard) or the box (preview), click to jump there (preview: the clicked line to the middle of the view, animated), the wheel over it; focusable, with the same keys. The preview zooms with Ctrl, Alt or ⌘ and the wheel, its buttons on hover, and `+` `−` `0` on the focused bar |
@@ -73,7 +73,7 @@ The scrollbar is drawn in one of two modes (`scroll`; the component's option, el
 
 In both, only visible lines count (folds and hidden unchanged lines do not) and the viewer's change-type filters choose the standard bar's ticks (and a closed entry's colour in the preview). Both read the entry's columns directly (no line is built to draw them) and draw outside the scroll frames: the preview in tiles of 256 px, cached, drawn ahead of the view (a tile that comes into view undrawn is drawn in that frame, so it never blinks) and again when the lines or the scale change (the old tile stays shown until then); a scroll frame only moves the thumb or the box and the miniature (transforms). They follow the theme, draw with system colours under `forced-colors`, and an animated jump follows `prefers-reduced-motion`. `scroll: 'none'` draws no bar.
 
-The same scroller scrolls the viewer's stack, outline, change list, overview and examples column; those besides the lines always use a thin standard bar. In the sidebars (the navigation and the examples column) that bar shows only while the pointer is over the sidebar, or while it is dragged or focused from the keyboard, and has no track: only its thumb shows. Every standard bar is hidden while its content fits (no room taken, not focusable). `Scroller` is exported (`new Scroller(host, { height(), draw(top, view) }, { scroll, chain, label, height, maxHeight })`: a host's own content, drawn at a position in the frame that shows it, with `scrollTo`, `scrollBy`, `reveal`, `invalidate`, `flush`, `setScroll`; a preview needs rows, so a host's own content gets the standard bar).
+The same scroller scrolls the viewer's stack, outline, change list, overview and examples column; those besides the lines always use a thin standard bar. In the sidebars (the navigation and the examples column) that bar shows only while the pointer is over the sidebar, or while it is dragged or focused from the keyboard, and has no track: only its thumb shows. Every standard bar is hidden while its content fits (no room taken, not focusable). `Scroller` is exported (`new Scroller(host, { height(), draw(top, view) }, { scroll, isolateScroll, label, height, maxHeight })`: a host's own content, drawn at a position in the frame that shows it, with `scrollTo`, `scrollBy`, `reveal`, `invalidate`, `flush`, `setScroll`; a preview needs rows, so a host's own content gets the standard bar).
 
 ## Style
 

@@ -26,15 +26,15 @@ createEmbed(el, { source: { url: '/specs/petstore.yaml' }, pointer: '#/paths/~1p
 
 ## Only what a client calls, in the main viewer
 
-The whole pet store stacked without the sidebar, schemas hidden (`hideSchemas: true`): they still show where they are used.
+The whole pet store stacked without the sidebar, schemas hidden (the default): they still show where they are used.
 
-<LiveViewer example="docs-openapi" pane="stacked" :sidebar="false" :hide-schemas="true" height="520px" />
+<LiveViewer example="docs-openapi" pane="stacked" hide-sidebar height="520px" />
 
 ## The custom element
 
 ```html
 <api-viewer src="/specs/petstore.yaml" pointer="#/paths/~1pets/post"></api-viewer>
-<api-viewer src="/specs/petstore.yaml" pane="stacked" sidebar="false" hide-schemas></api-viewer>
+<api-viewer src="/specs/petstore.yaml" pane="stacked" hide-sidebar></api-viewer>
 ```
 
 `av-link` events carry the pointer of a clicked type name:

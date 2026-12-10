@@ -8,6 +8,7 @@
  * A row of the list: the change's severity dot, its description and ×N when it is seen at several usages; a click (or
  * Enter) asks for its line (each click the next usage). Data in, events out: the host decides what they do.
  */
+import { inverted } from '../core/deprecate'
 import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import { HeightIndex } from '../core/heights'
 import type { ChangeGroup, DiffType } from '../core/types'
@@ -77,7 +78,9 @@ export interface ChangesBarOptions {
   expanded?: boolean
   /** the list's height in px at the start (default: the reader's, kept page-wide; else 8 rows) */
   listHeight?: number
-  /** keep the reader's list height page-wide (default true) */
+  /** do not keep the reader's list height page-wide (default false: it is kept) */
+  forgetHeight?: boolean
+  /** @deprecated use `forgetHeight` (the opposite) */
   remember?: boolean
   /**
    * where each change is (its JSON path; a workspace: its address in the file that declares it): in the row's tooltip
@@ -566,5 +569,5 @@ export function wireBar(bar: ChangesBar, ctl: ControllerImpl): () => void {
  * fed by the controller and acts on it.
  */
 export function createChangesBar(host: HTMLElement, options: ChangesBarOptions = {}): ChangesBar {
-  return new ChangesBarPart(host, options)
+  return new ChangesBarPart(host, { ...options, remember: !(inverted(options, 'forgetHeight', 'remember', 'createChangesBar') ?? false) })
 }

@@ -68,7 +68,7 @@ async function open(of: (v2: boolean) => object = doc) {
   await s.whenReady()
   const el = host()
   el.style.height = '600px'
-  const v = createViewer(el, { session: s, routing: 'none', hideUnchanged: false })
+  const v = createViewer(el, { session: s, routing: 'none', showUnchanged: true })
   cleanups.push(() => v.destroy())
   await until(() => !!el.querySelector('.av-outline .av-o-entry'))
   v.navigate({ entry: 'GET /pets', mode: 'diff' })

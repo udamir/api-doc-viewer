@@ -55,7 +55,7 @@ const page = async (input: Parameters<Session['load']>[0]) => {
 const entryOf = (s: Session, pointer: string, mode: 'after' | 'diff' = 'after', file?: string) =>
   [...s.outline(mode, file)!.entries.values()].find((e) => e.pointer === pointer)!
 const viewerOn = (el: HTMLElement, o: Parameters<typeof createViewer>[1]) => {
-  const v = createViewer(el, { routing: 'none', sidebar: false, ...o })
+  const v = createViewer(el, { routing: 'none', hideSidebar: true, ...o })
   cleanups.push(() => v.destroy())
   return v
 }

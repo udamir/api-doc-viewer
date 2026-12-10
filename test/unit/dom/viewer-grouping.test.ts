@@ -35,7 +35,7 @@ async function stacked(o: Parameters<typeof createViewer>[1] = {}, n = 2) {
   cleanups.push(() => session.destroy())
   const el = host()
   el.style.height = '600px'
-  const v = createViewer(el, { session, sidebar: false, pane: 'stacked', routing: 'none', ...o })
+  const v = createViewer(el, { session, hideSidebar: true, pane: 'stacked', routing: 'none', ...o })
   cleanups.push(() => v.destroy())
   await session.load({ document: doc(n) })
   return { v, el, session }

@@ -77,7 +77,7 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
     const m = pick(e, 'mode')
     if (m) viewer.navigate({ mode: m as Mode })
   })
-  hideEl.addEventListener('click', () => viewer.setHideUnchanged(!viewer.state().hideUnchanged))
+  hideEl.addEventListener('click', () => viewer.setShowUnchanged(!viewer.state().showUnchanged))
   sidebarEl.addEventListener('click', () => viewer.setSidebar(!viewer.state().sidebar))
   cbarEl.addEventListener('click', () => viewer.setChangesBar(!viewer.state().changesBar))
   // the examples sidebar on or off: off puts the examples with each section (a block)
@@ -99,7 +99,7 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
           .join('')
       : ''
     modesEl.style.display = diff ? '' : 'none'
-    hideEl.setAttribute('aria-pressed', String(s.hideUnchanged))
+    hideEl.setAttribute('aria-pressed', String(!s.showUnchanged))
     sidebarEl.setAttribute('aria-pressed', String(s.sidebar))
     cbarEl.setAttribute('aria-pressed', String(s.changesBar))
     exbarEl.setAttribute('aria-pressed', String(examplesNow() === 'sidebar'))

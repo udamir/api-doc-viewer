@@ -4,6 +4,7 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
+import { deprecated, inverted } from '../core/deprecate'
 import { messageOf } from '../core/errors'
 import { activeIn } from '../lines/root'
 import {
@@ -54,9 +55,11 @@ export interface ExamplesOptions {
   diff?: { before: ExampleItem[]; after: ExampleItem[] }
   theme?: Theme
   /**
-   * every response's examples, each item titled by its response (default true); false: the examples of one response,
-   * the one `setResponse` names, else the first (a block that follows lines: theirs)
+   * the examples of one response, the one `setResponse` names, else the first (a block that follows lines: theirs);
+   * default false: every response's examples, each item titled by its response
    */
+  oneResponse?: boolean
+  /** @deprecated use `oneResponse` (the opposite) */
   picker?: boolean
   /** the heading (default "Examples") */
   title?: string
@@ -110,7 +113,9 @@ export interface ExamplesBlock {
    * A place not named shows its own pick.
    */
   pickExamples(picks: Readonly<Record<string, string>>): void
-  /** every response's examples (true), or one response's (false: the one `setResponse` names); default: the `picker` option */
+  /** one response's examples (true: the one `setResponse` names), or every response's; default: the `oneResponse` option */
+  setOneResponse(one: boolean): void
+  /** @deprecated use `setOneResponse` (the opposite) */
   setPicker(on: boolean): void
   /** the response shown (its status) while one response shows, undefined when no response has examples */
   readonly response: string | undefined
@@ -152,7 +157,7 @@ class ExamplesPart implements ExamplesBlock {
     host: HTMLElement,
     private o: ExamplesOptions = {},
   ) {
-    this.picker = o.picker !== false
+    this.picker = !(inverted(o, 'oneResponse', 'picker', 'createExamples') ?? false)
     const ctl0 = o.controller ? implOf(o.controller) : undefined
     const session = o.session ?? ctl0?.session
     this.cache = new ValueDiffCache(
@@ -310,7 +315,16 @@ class ExamplesPart implements ExamplesBlock {
     this.render()
   }
 
+  setOneResponse(one: boolean): void {
+    this.showEvery(!one)
+  }
+
   setPicker(on: boolean): void {
+    deprecated('examples.setPicker', 'examples.setOneResponse')
+    this.showEvery(on)
+  }
+
+  private showEvery(on: boolean): void {
     if (on === this.picker) return
     this.picker = on
     this.render()
