@@ -142,7 +142,7 @@ describe('revealChange', () => {
     await until(() => !el.querySelector('.lb-pane > .lb-flash'), 3000)
   })
 
-  it('a change inside a part not laid out: the part opens first (a GraphQL enum used by a field)', async () => {
+  it('a value added to the GraphQL enum a field uses: the Allowed line under the field shows it', async () => {
     // the e2e spec read by path (happy-dom's URL is not the one node:fs takes)
     const dir = path.join(process.cwd(), 'test/e2e/specs/graphql/2021-10/before-after')
     const sdl = (side: string) => {
@@ -152,7 +152,8 @@ describe('revealChange', () => {
     const { el, v, s } = await viewer({ before: sdl('before'), after: sdl('after') })
     const g = (await s.changes(['queries:books'])).get('queries:books')!.find((x) => x.description.includes('MICROFILM'))!
     const at = await s.locate('queries:books', g.pointers, { mode: 'diff' })
-    expect(at.open).toBeTruthy()
+    // the field's Allowed line stands for each value of the enum: the value added is its line, nothing to open
+    expect(at.how).toBe('exact')
     expect(await v.revealChange('queries:books', g)).toBe(true)
     await until(() => drawn(el).some((x) => lineText(x).includes('MICROFILM')))
   })

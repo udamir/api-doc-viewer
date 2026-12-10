@@ -8,7 +8,7 @@
 // no outline, picked in the bar), with the earlier ?pane=stacked and ?sidebar=0 read as stacked and embedded;
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?hideSchemas=1 lists only what a
-// client calls; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
+// client calls (?hideSchemas=0 lists the schemas too; without it, the format's default); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length). The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
@@ -147,13 +147,17 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const layoutOf = (st: { pane: string; sidebar: boolean }): DemoLayout =>
     st.pane === 'stacked' ? 'stacked' : st.sidebar ? 'sidebar' : 'embedded'
   const examplesOpt = examplesAt(q.get('examples'))
-  let hideSchemas = q.get('hideSchemas') === '1'
-  hideSchemasEl.setAttribute('aria-pressed', String(hideSchemas))
+  const hs = q.get('hideSchemas')
+  /** the option given (the URL), undefined for the format's default */
+  let hideSchemas: boolean | undefined = hs === '1' ? true : hs === '0' ? false : undefined
+  /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
+  const schemasHidden = () => viewer.outline()?.hideSchemas ?? !!hideSchemas
+  const showHidden = () => hideSchemasEl.setAttribute('aria-pressed', String(schemasHidden()))
 
   let viewer!: Viewer
   let bars: { destroy(): void }[] = []
   let started = 0
-  /** the viewer and its bars; made again when an option that has no setter changes (hide schemas) */
+  /** the viewer and its bars */
   function mount(): void {
     for (const b of bars.splice(0)) b.destroy()
     viewer?.destroy()
@@ -181,8 +185,11 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       const l = layoutOf(st)
       if (l !== layout) setQuery('layout', (layout = l) === 'sidebar' ? undefined : l)
       showLayout()
-      if (entriesOf !== st.mode) entriesOf = fillEntries(st.mode) ? st.mode : ''
+      // the mode or Show schemas changed: the picker's entries again
+      const of = `${st.mode}:${schemasHidden()}`
+      if (entriesOf !== of) entriesOf = fillEntries(st.mode) ? of : ''
       entryEl.value = st.entry ?? ''
+      showHidden()
       // the Style popup's Examples handed the placement back to the style: ?examples no longer applies
       if (st.examples === 'style' && new URL(location.href).searchParams.has('examples')) setQuery('examples', undefined)
     })
@@ -191,8 +198,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       status.textContent = `${e.format} loaded in ${(performance.now() - started).toFixed(0)} ms (round trip incl. worker)`
       // another document: its entries
       const st = viewer.state()
-      entriesOf = fillEntries(st.mode) ? st.mode : ''
+      entriesOf = fillEntries(st.mode) ? `${st.mode}:${schemasHidden()}` : ''
       entryEl.value = st.entry ?? ''
+      showHidden()
     })
     ;(window as unknown as { viewer?: Viewer }).viewer = viewer
   }
@@ -221,7 +229,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     const keep = (id: string) => {
       const e = o.entries.get(id)
       const overview = e?.kind === 'document' || (o.format === 'jsonschema' && id === 'root')
-      return !!e && !overview && (!hideSchemas || CALLABLE.has(e.kind))
+      return !!e && !overview && (!schemasHidden() || CALLABLE.has(e.kind))
     }
     const seen = new Set<string>()
     const opt = (id: string) => {
@@ -247,18 +255,14 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
 
   // ---- hide schemas, from the popup's Viewer section
   hideSchemasEl.addEventListener('click', () => {
-    hideSchemas = !hideSchemas
-    hideSchemasEl.setAttribute('aria-pressed', String(hideSchemas))
-    setQuery('hideSchemas', hideSchemas ? '1' : undefined)
-    mount()
-    void reload()
+    hideSchemas = !schemasHidden()
+    setQuery('hideSchemas', hideSchemas ? '1' : '0')
+    viewer.setHideSchemas(hideSchemas)
+    showHidden()
   })
 
   // ---- an example, or the files given
-  /** what is loaded now: an example by id, or the files */
-  let source: 'example' | 'files' = 'example'
   async function load(id: string): Promise<void> {
-    source = 'example'
     const ex = list.find((e) => e.id === id) ?? list[0]!
     status.textContent = 'loading…'
     started = performance.now()
@@ -304,7 +308,6 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const label = (files: FileList) => (files.length > 1 ? `${files.length} files` : files[0]!.name)
   async function loadFiles(): Promise<void> {
     if (!afterFile.files?.length) return
-    source = 'files'
     status.textContent = 'loading files…'
     started = performance.now()
     const after = await filesInput(afterFile.files)
@@ -329,7 +332,6 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     named(afterFile)
     void loadFiles()
   })
-  const reload = () => (source === 'files' ? loadFiles() : load(select.value))
 
   const initial = new URLSearchParams(location.hash.slice(1)).get('example')
   select.value = initial && list.some((e) => e.id === initial) ? initial : list[0]!.id

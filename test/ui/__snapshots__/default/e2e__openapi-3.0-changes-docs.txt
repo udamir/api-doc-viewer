@@ -324,7 +324,7 @@
          <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Surgery</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>surgeon</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>anesthesia</><.lb-tk-star>*</><.lb-tk-t>yes / no</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>anesthesia</><.lb-tk-star>*</><.lb-tk-t>boolean</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
 
 ### e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-13
 <div.sb-case>

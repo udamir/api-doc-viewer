@@ -1,5 +1,6 @@
 /** AsyncAPI: the document, operations, messages, bindings, servers and security. (Part of the rows → lines converter, see ./index.ts.) */
 import { append, replaceRange } from '../../../core/array'
+import { topType, total } from '../../../core/diff-types'
 import { get, isObject, join, keysOf, parent, refToPointer } from '../../../core/pointer'
 import { type MarkMeta, type Pointer } from '../../../core/types'
 import type { ChoiceOption, Line, Token } from '../../model'
@@ -549,30 +550,7 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
   const msgs = secs.filter((x) => x.section.id.startsWith('msg-'))
   if (msgs.length > 1) {
     out.push(sectionLine('Messages', `one of ${msgs.length}`, undefined))
-    const choices: ChoiceOption[] = msgs.map((m) => {
-      const o: ChoiceOption = { label: m.section.title.replace(/^Message ?/, '') || 'Message' }
-      if (c.diff && !c.whole) {
-        const mk = m.row.mark ?? containerMark(c, m.section.pointer!)
-        if (mk?.action === 'add' || mk?.action === 'remove') o.mark = mk.action
-        else {
-          const cnt = c.in.diff ? [...c.marks.keys()].filter((p) => p.startsWith(m.section.pointer! + '/')).length : 0
-          if (cnt) {
-            o.changes = cnt
-            o.severity = sevUnder(c, m.section.pointer!)
-          }
-        }
-      }
-      return o
-    })
-    const first = choices.findIndex((o) => o.mark === 'add' || o.changes)
-    const sel =
-      first >= 0
-        ? first
-        : Math.max(
-            0,
-            choices.findIndex((o) => o.mark !== 'remove'),
-          )
-    choices[sel]!.selected = true
+    const choices = messageChoices(c, msgs, (m) => m.section.title.replace(/^Message ?/, '') || 'Message')
     append(
       out,
       withOptions(
@@ -629,7 +607,7 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
         depth: 1,
         change: { action: 'same' },
         tokens: [],
-        choices: rmsgs.map((x, i) => ({ label: x.section.title, ...(i === 0 ? { selected: true } : {}) })),
+        choices: messageChoices(c, rmsgs, (x) => x.section.title),
       }
       if (rmsgs.length > 1)
         append(
@@ -654,6 +632,35 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
     }
   }
   return out
+}
+
+/**
+ * The options of a switch of messages: each added or removed as a whole, else marked with its changes, those of the
+ * declarations it reaches included (a payload that is a reference); the first one that changed is chosen
+ */
+function messageChoices(c: Ctx, msgs: readonly TSection[], label: (m: TSection) => string): ChoiceOption[] {
+  const choices: ChoiceOption[] = msgs.map((m) => {
+    const o: ChoiceOption = { label: label(m) }
+    if (c.diff && !c.whole) {
+      const mk = m.row.mark ?? containerMark(c, m.section.pointer!)
+      if (mk?.action === 'add' || mk?.action === 'remove') o.mark = mk.action
+      else if (total(m.row.counts)) {
+        o.changes = total(m.row.counts)
+        o.severity = topType(m.row.counts)
+      }
+    }
+    return o
+  })
+  const first = choices.findIndex((o) => o.mark === 'add' || o.changes)
+  const sel =
+    first >= 0
+      ? first
+      : Math.max(
+          0,
+          choices.findIndex((o) => o.mark !== 'remove'),
+        )
+  if (choices[sel]) choices[sel].selected = true
+  return choices
 }
 
 /** a message: its bar, summary and description, id, correlation, headers and payload, examples, docs */

@@ -150,6 +150,14 @@ export class ExampleHost {
     return this.cache.get(pair)
   }
 
+  /** show a section's example of that title (the lines' chosen member: see `LinesView.examplePicks`); false: none */
+  pickTitle(where: string, title: string): boolean {
+    const v = this.bySection.get(where)?.views.find((x) => x.title === title)
+    if (!v) return false
+    this.picked.set(where, v.id)
+    return true
+  }
+
   /** the example a section shows: the reader's pick, else (a comparison) the first that changed, else the first */
   current(s: ExampleSection): ExView | undefined {
     const id = this.picked.get(s.where)

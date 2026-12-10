@@ -47,6 +47,8 @@ const PICK: Record<string, number> = {
   'docs-openapi': CAP,
   'docs-graphql': CAP,
   'docs-proto': CAP,
+  grpc: CAP,
+  'docs-grpc': CAP,
   cyclic: 3,
   'cyclic-graphql': 3,
 }

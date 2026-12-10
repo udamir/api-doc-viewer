@@ -1,6 +1,6 @@
-import { emptyCounts, topType, total, typeIndex } from './diff-types'
+import { addCounts, emptyCounts, topType, total, typeIndex } from './diff-types'
 import { HeightIndex } from './heights'
-import { escape, get, lastKey, parent as parentPointer, refToPointer, resolveRef, setOwn } from './pointer'
+import { META, escape, get, isObject, lastKey, parent as parentPointer, refToPointer, resolveRef, setOwn } from './pointer'
 import { hasStubMember, isStub } from './slice'
 import type {
   ChildRef,
@@ -87,6 +87,8 @@ interface RowState {
   expandDepth?: number
   /** cycle rows whose referenced type is shown anyway, one level (its own repeats stay cycles) */
   unroll?: ReadonlySet<string>
+  /** keys whose references only name a type (the adapter's `nameOnlyRefKeys`): its changes are not reached through them */
+  nameOnlyRefKeys?: ReadonlySet<string>
 }
 
 const EST = { section: 34, node: 24, detail: 22, more: 22, keyvalue: 22 }
@@ -107,6 +109,19 @@ const withoutStubs = (v: Record<string, unknown>) => {
   const o: Record<string, unknown> = {}
   for (const k of Object.keys(v)) if (!isStub(v[k])) setOwn(o, k, v[k])
   return o
+}
+
+/** the counts of the subtrees at some pointers, each mark once (a pointer below another one is counted with it) */
+function countsOnce(subtree: Map<Pointer, Counts>, pointers: Pointer[]): Counts | undefined {
+  let out: Counts | undefined
+  let last: Pointer | undefined
+  for (const q of [...pointers].sort()) {
+    if (last !== undefined && (last === '' || q === last || q.startsWith(last + '/'))) continue
+    last = q
+    const c = subtree.get(q)
+    if (c && total(c) > 0) out = addCounts(out ?? emptyCounts(), c)
+  }
+  return out
 }
 
 /** rows produced by one generator run go here: the model's own arrays, or a splice buffer */
@@ -203,6 +218,8 @@ export class RowModel {
   }
 
   begin(): void {
+    this.reached.clear()
+    this.declRefs.clear()
     this.ctx.root = this.root
     this.budget = RowModel.MAX_ROWS
     this.created = 0
@@ -274,7 +291,7 @@ export class RowModel {
         text: s.subtitle,
         section: s,
         mark: sectionMark,
-        counts: s.pointer ? this.countsAt(s.pointer) : undefined,
+        counts: s.pointer ? this.countsReached(s.pointer, s.pointer, true) : undefined,
         change: sectionMark && this.inFilter(sectionMark.type) ? sectionMark.type : undefined,
         expandable: false,
         expanded: true,
@@ -326,6 +343,70 @@ export class RowModel {
     return this.state.diff?.subtree.get(p)
   }
 
+  /** counts of a node with the declarations it reaches (memo), the references inside each declaration (memo) */
+  private reached = new Map<string, Counts | undefined>()
+  private declRefs = new Map<Pointer, Pointer[]>()
+
+  /** the targets of the local references inside the value at a pointer (its whole subtree; name-only keys skipped) */
+  private refsIn(t: Pointer): Pointer[] {
+    let out = this.declRefs.get(t)
+    if (out) return out
+    const found = new Set<Pointer>()
+    const skip = this.state.nameOnlyRefKeys
+    const stack: unknown[] = [get(this.root, t)]
+    while (stack.length) {
+      const v = stack.pop()
+      if (typeof v !== 'object' || v === null || isStub(v)) continue
+      if (Array.isArray(v)) {
+        for (const x of v) if (typeof x === 'object' && x !== null) stack.push(x)
+        continue
+      }
+      const r = (v as any).$ref
+      if (typeof r === 'string' && r.startsWith('#')) {
+        const q = refToPointer(r)
+        if (q !== undefined) found.add(q)
+      }
+      for (const k in v) {
+        if (k === META || skip?.has(k)) continue
+        const x = (v as any)[k]
+        if (typeof x === 'object' && x !== null) stack.push(x)
+      }
+    }
+    out = [...found]
+    this.declRefs.set(t, out)
+    return out
+  }
+
+  /**
+   * The changes a node shows: its own subtree's, and, when it refers to a declaration (a field's message, a schema's
+   * `$ref`), those of that declaration and of every declaration it reaches through references, directly or through
+   * chains of them (a oneof member whose message has a field of an imported message that changed), each subtree once.
+   */
+  private countsReached(p: Pointer, target: Pointer | undefined, within = false): Counts | undefined {
+    const subtree = this.state.diff?.subtree
+    if (!subtree) return undefined
+    if (target === undefined || (target === p && !within)) return subtree.get(p)
+    // within: the references inside the node itself are followed (a section: a message whose payload is a reference)
+    const key = `${p}\n${target}${within ? '\n*' : ''}`
+    if (this.reached.has(key)) return this.reached.get(key)
+    const seen = new Set<Pointer>([target])
+    const queue = [target]
+    while (queue.length) for (const x of this.refsIn(queue.pop()!)) if (!seen.has(x)) (seen.add(x), queue.push(x))
+    const out = countsOnce(subtree, [p, ...seen])
+    this.reached.set(key, out)
+    return out
+  }
+
+  /** the declaration a child value refers to: its `$ref`, or that of its items, values or schema (an rpc side) */
+  private targetOf(value: unknown): Pointer | undefined {
+    let v: any = value
+    for (let i = 0; i < 3 && isObject(v); i++) {
+      if (typeof v.$ref === 'string') return v.$ref.startsWith('#') ? refToPointer(v.$ref) : undefined
+      v = isObject(v.items) ? v.items : isObject(v.additionalProperties) ? v.additionalProperties : v.schema
+    }
+    return undefined
+  }
+
   private inFilter(t: DiffType): boolean {
     return this.state.filters.has(t)
   }
@@ -333,7 +414,7 @@ export class RowModel {
   private isChanged(c: ChildRef, inherited?: 'add' | 'remove'): boolean {
     if (!this.state.diff) return true
     if (inherited) return true
-    return total(this.countsAt(c.pointer), this.state.filters) > 0
+    return total(this.countsReached(c.pointer, this.targetOf(c.value)), this.state.filters) > 0
   }
 
   private *genChildren(
@@ -463,9 +544,11 @@ export class RowModel {
       if (isStub(t) || hasStubMember(t)) stub = shape.through
     }
     const mark = this.markAt(c.pointer)
-    // changes reached through an unchanged reference belong to the referenced declaration: count them only one
-    // reference level deep (proto/GraphQL types used by an rpc / field), never through chains of references
-    const counts = this.countsAt(c.pointer) ?? (dataPtr !== c.pointer && refs.length === 0 ? this.countsAt(dataPtr) : undefined)
+    // changes reached through references (a field's message, the messages that one's fields use, ...): the node shows
+    // them, as the entry counts them (a oneof member reads as changed, a collapsed node carries their badge)
+    const counts = cycle
+      ? this.countsAt(c.pointer)
+      : this.countsReached(c.pointer, shape.through ?? (dataPtr !== c.pointer ? dataPtr : undefined))
     const row: Row = {
       key: id,
       kind: 'node',
@@ -660,6 +743,8 @@ export class RowModel {
   /** rebuilds the node at row i (and its children) after its subtree was grafted into the document */
   reload(i: number, expand: boolean): void {
     this.finish()
+    this.reached.clear()
+    this.declRefs.clear()
     const row = this.rows[i]
     if (!row?.origin) return
     const end = this.bodyEnd(i)
@@ -693,6 +778,8 @@ export class RowModel {
    */
   reloadResolved(grafted: Iterable<Pointer>, resolved: (p: Pointer) => boolean, expandId?: string): number {
     this.finish()
+    this.reached.clear()
+    this.declRefs.clear()
     // only rows waiting for one of the grafted roots (the requested stubs and the references sent with them)
     const index = this.indexes().stubIndex!
     const set = new Set<number>()

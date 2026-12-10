@@ -5,7 +5,7 @@ import { DIFF_TYPES, topType } from '../core/diff-types'
 import type { FileInfo } from '../core/files'
 import type { DocHit } from '../worker/search'
 import type { DiffType, EntryRef, EntrySummary, FormatId, Group, Outline, SchemaShape } from '../core/types'
-import { distinctOf, listed } from './viewer/filters'
+import { distinctOf, listed, schemasHidden } from './viewer/filters'
 
 /** an entry's status in a comparison (renamed counts as changed) */
 export type SidebarStatus = 'added' | 'removed' | 'changed' | 'unchanged'
@@ -84,6 +84,12 @@ export interface SidebarTree {
   count: number
   /** every leaf once */
   all: Leaf[]
+  /** schema and type entries (what "Show schemas" shows or hides): how many there are, listed or not */
+  schemas: number
+  /** some of them are hidden (`hideSchemas`, else the format's default) */
+  schemasHidden: boolean
+  /** what the toggle calls them: Protobuf's are messages (and enums), the others' schemas */
+  schemasNoun: 'schemas' | 'messages'
 }
 
 interface TreeInput {
@@ -256,7 +262,7 @@ function fromGroups(groups: Group[], leafOf: (id: string) => Leaf | undefined, s
   })
 }
 
-/** Flat: no folders of tags, paths, channels or services, only one section per kind of entry */
+/** Flat: no folders at all, one list (a workspace: one per file), the kinds of entry in turn */
 const FLAT = { id: 'flat', label: 'Flat' }
 
 /**
@@ -269,6 +275,13 @@ const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]>> = {
   graphapi: [{ id: 'kind', label: 'Kinds' }, FLAT],
   protoapi: [{ id: 'service', label: 'Services' }, FLAT],
 }
+
+/** the grouping a format starts with: paths (OpenAPI), channels (AsyncAPI); the others their first */
+const DEFAULT_GROUPING: Partial<Record<FormatId, string>> = { openapi: 'path', asyncapi: 'channel' }
+
+/** the grouping a format starts with */
+export const defaultGrouping = (fmt: FormatId | undefined): string | undefined =>
+  fmt ? (DEFAULT_GROUPING[fmt] ?? GROUPINGS[fmt]?.[0]?.id) : undefined
 
 /** the document's own entry: the title of the sidebar, not a row */
 const OVERVIEW_IDS = ['document', 'schema', 'root']
@@ -283,14 +296,16 @@ export function buildTree(input: TreeInput): SidebarTree {
   const { outline, summaries, hideSchemas } = input
   const fmt = outline.format
   const groupings = GROUPINGS[fmt] ?? []
-  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? outline.groupings[0] ?? ''
+  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? defaultGrouping(fmt) ?? outline.groupings[0] ?? ''
   const leaves = new Map<string, Leaf>()
   const docs: Leaf[] = []
+  let schemas = 0
   for (const e of outline.entries.values()) {
     // a workspace's entry ids are entry keys: the id in its file decides
     const lid = e.file !== undefined ? e.id.slice(e.file.length + 1) : e.id
     const isOverview = isDocLevel(e, lid, fmt)
-    if (!isOverview && !listed(e.kind, hideSchemas)) continue
+    if (!isOverview && !listed(e.kind, true, fmt)) schemas++
+    if (!isOverview && !listed(e.kind, hideSchemas, fmt)) continue
     const s = summaries?.get(e.id)
     const [badge, token, badgeTitle] = badgeOf(e)
     const path =
@@ -323,13 +338,24 @@ export function buildTree(input: TreeInput): SidebarTree {
   let loose: Leaf[] = []
   let noun = 'entries'
   let counted = (_l: Leaf) => true
+  // A section of one kind of entry (Endpoints, Webhooks, Schemas, Messages…): none in Flat (one list, the kinds in
+  // order); with schemas hidden none for what a client calls (it is all there is); and one alone at the top is dropped
+  const bare = schemas > 0 && schemasHidden(hideSchemas, fmt)
+  const sections = new Set<string>()
+  const section = (id: string, label: string, ls: Leaf[], callable = false) => {
+    if (!ls.length) return
+    if (grouping === 'flat' || (callable && bare)) loose.push(...ls)
+    else {
+      sections.add(id)
+      roots.push(folder(id, label, ls))
+    }
+  }
 
   if (fmt === 'openapi') {
     noun = 'endpoints'
     counted = (l) => l.e.kind === 'operation' || l.e.kind === 'webhook'
     if (grouping === 'flat') {
-      const ops = byKind('operation').sort(byPath)
-      if (ops.length) roots.push(folder('endpoints', 'Endpoints', ops))
+      section('endpoints', 'Endpoints', byKind('operation').sort(byPath), true)
     } else if (grouping === 'tag') {
       roots.push(
         ...fromGroups(
@@ -343,10 +369,8 @@ export function buildTree(input: TreeInput): SidebarTree {
       roots.push(...t.folders)
       loose = t.loose
     }
-    const hooks = byKind('webhook')
-    if (hooks.length) roots.push(folder('webhooks', 'Webhooks', hooks.sort(byTitle)))
-    const schemas = byKind('schema')
-    if (schemas.length) roots.push(folder('schemas', 'Schemas', schemas.sort(byTitle)))
+    section('webhooks', 'Webhooks', byKind('webhook').sort(byTitle))
+    section('schemas', 'Schemas', byKind('schema').sort(byTitle))
   } else if (fmt === 'asyncapi') {
     noun = 'operations'
     counted = (l) => l.e.kind === 'async-operation'
@@ -355,18 +379,15 @@ export function buildTree(input: TreeInput): SidebarTree {
       const t = literalTree('ch:', ops.sort(byPath), (l) => l.path.split(/[/.]/).filter(Boolean))
       roots.push(...t.folders)
       loose = t.loose
-    } else if (ops.length) roots.push(folder('operations', 'Operations', grouping === 'flat' ? ops.sort(byTitle) : ops))
-    const msgs = byKind('message')
-    if (msgs.length) roots.push(folder('messages', 'Messages', msgs.sort(byTitle)))
-    const schemas = byKind('schema')
-    if (schemas.length) roots.push(folder('schemas', 'Schemas', schemas.sort(byTitle)))
+    } else section('operations', 'Operations', grouping === 'flat' ? ops.sort(byTitle) : ops, true)
+    section('messages', 'Messages', byKind('message').sort(byTitle))
+    section('schemas', 'Schemas', byKind('schema').sort(byTitle))
   } else if (fmt === 'graphapi') {
     noun = 'fields and types'
     const rootIds = ['queries', 'mutations', 'subscriptions']
     if (grouping === 'flat') {
       // the root fields in one section (the badge says query, mutation or subscription)
-      const fields = byKind('graphql-field').sort(byTitle)
-      if (fields.length) roots.push(folder('fields', 'Fields', fields))
+      section('fields', 'Fields', byKind('graphql-field').sort(byTitle), true)
     } else
       roots.push(
         ...fromGroups(
@@ -374,8 +395,7 @@ export function buildTree(input: TreeInput): SidebarTree {
           leafOf,
         ),
       )
-    const types = byKind('type').sort(byTitle)
-    if (types.length) roots.push(folder('types', 'Types', types))
+    section('types', 'Types', byKind('type').sort(byTitle))
   } else if (fmt === 'protoapi') {
     noun = 'rpcs and messages'
     // services without the package every one of them shares (shop.v1.Shop → Shop), the full name in the tooltip
@@ -383,8 +403,7 @@ export function buildTree(input: TreeInput): SidebarTree {
     const pkgs = svcs.map((g) => g.label.split('.').slice(0, -1).join('.'))
     const shared = pkgs.length > 0 && pkgs.every((p) => p === pkgs[0])
     if (grouping === 'flat') {
-      const rpcs = byKind('rpc').sort(byTitle)
-      if (rpcs.length) roots.push(folder('rpcs', 'RPCs', rpcs))
+      section('rpcs', 'RPCs', byKind('rpc').sort(byTitle), true)
     } else
       for (const f of fromGroups(svcs, leafOf)) {
         const full = f.label
@@ -392,23 +411,45 @@ export function buildTree(input: TreeInput): SidebarTree {
         f.title = f.title ? `${full}\n${f.title}` : full
         roots.push(f)
       }
-    const decls = byKind('messages', 'enums', 'extensions').sort(byTitle)
-    if (decls.length) roots.push(folder('messages', 'Messages', decls))
+    section('messages', 'Messages', byKind('messages', 'enums', 'extensions').sort(byTitle))
     // its files are the document level (`docs`): the overview lists them
   } else {
     // JSON Schema: the root schema is the title, the outline's other groups are folders
     noun = 'definitions'
     const groups = (outline.groups[outline.groupings[0] ?? ''] ?? []).filter((g) => !g.entries.every((id) => id === overview?.id))
-    roots.push(...fromGroups(groups, leafOf, byTitle))
+    for (const f of fromGroups(groups, leafOf, byTitle)) {
+      sections.add(f.id)
+      roots.push(f)
+    }
   }
   const prune = (fs: Folder[]): Folder[] =>
     fs.filter((f) => {
       f.folders = prune(f.folders)
       return f.leaves.length + f.folders.length > 0
     })
+  let kept = prune(roots)
+  // one section alone (only messages, only schemas): its entries at the top level, no wrapper around them
+  if (kept.length === 1 && !loose.length && sections.has(kept[0]!.id) && !kept[0]!.folders.length) {
+    loose = kept[0]!.leaves
+    kept = []
+  }
   let count = 0
   for (const l of all) if (counted(l)) count++
-  return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, docs, noun, count, all }
+  return {
+    format: fmt,
+    roots: mergeChains(kept),
+    loose,
+    groupings,
+    grouping,
+    overview,
+    docs,
+    noun,
+    count,
+    all,
+    schemas,
+    schemasHidden: bare,
+    schemasNoun: fmt === 'protoapi' ? 'messages' : 'schemas',
+  }
 }
 
 /** the badge of a format in a file's row */
@@ -448,10 +489,15 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
     )
     groupings.push(FLAT)
   }
-  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? ''
+  // the default: the first file's format's that offers a choice
+  const first = input.files.find((f) => f.format && GROUPINGS[f.format])?.format
+  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? defaultGrouping(first) ?? groupings[0]?.id ?? ''
   const roots: Folder[] = []
   const all: Leaf[] = []
   let count = 0
+  let schemas = 0
+  let hidden = false
+  const nouns = new Set<SidebarTree['schemasNoun']>()
   for (const f of input.files) {
     const o = f.state === 'ready' ? input.outlineOf(f.id) : undefined
     if (f.state === 'ready' && !o) continue
@@ -478,6 +524,11 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
       grouping: own?.some((g) => g.id === grouping) ? grouping : undefined,
       hideSchemas: input.hideSchemas,
     })
+    schemas += t.schemas
+    hidden ||= t.schemasHidden
+    if (t.schemas) nouns.add(t.schemasNoun)
+    // every entry of the file hidden ("Show schemas" off): the file goes too
+    if (t.schemasHidden && !t.all.length) continue
     const prefix = (fs: Folder[]): Folder[] => fs.map((x) => ({ ...x, id: `${id}/${x.id}`, folders: prefix(x.folders) }))
     const tip = [f.apiTitle, f.path && f.path !== f.title ? f.path : undefined].filter(Boolean).join('\n')
     roots.push({
@@ -501,6 +552,10 @@ export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
     noun: 'entries',
     count,
     all,
+    schemas,
+    schemasHidden: hidden,
+    // a workspace of Protobuf files only: messages
+    schemasNoun: nouns.size === 1 && nouns.has('messages') ? 'messages' : 'schemas',
   }
 }
 

@@ -135,6 +135,7 @@ export function readerRows(
     revealed: new Set<string>(),
     expandDepth: o.expandDepth ?? 8,
     unroll: o.opened,
+    ...(adapter.nameOnlyRefKeys ? { nameOnlyRefKeys: new Set(adapter.nameOnlyRefKeys) } : {}),
   }
   const m = new RowModel(view, doc, adapter.dialect, state, progressive)
   // static output: repeated types open in place, a few rounds (each round can reveal more repeats)

@@ -92,13 +92,13 @@
       {
        "title": "Every scalar type",
        "note": "The 15 scalar types as words. 64-bit integers are strings in JSON and bytes are base64, as in Message fields. The words do not say how a number is encoded (varint, zigzag, fixed width): sint32 and sfixed32 read like int32.",
-       "dsl": "=_0 z:▾ | l:Scalars\n=_1 f:#1 | n:f_double | t:number <double precision>\n=_1 f:#2 | n:f_float | t:number <single precision>\n=_1 f:#3 | n:f_int32 | t:integer <32-bit>\n=_1 f:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 f:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#7 | n:f_sint32 | t:integer <32-bit>\n=_1 f:#8 | n:f_sint64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#9 | n:f_fixed32 | t:integer <32-bit, unsigned>\n=_1 f:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#11 | n:f_sfixed32 | t:integer <32-bit>\n=_1 f:#12 | n:f_sfixed64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#13 | n:f_bool | t:yes / no\n=_1 f:#14 | n:f_string | t:string\n=_1 f:#15 | n:f_bytes | t:bytes | o:base64 in JSON",
+       "dsl": "=_0 z:▾ | l:Scalars\n=_1 f:#1 | n:f_double | t:number <double precision>\n=_1 f:#2 | n:f_float | t:number <single precision>\n=_1 f:#3 | n:f_int32 | t:integer <32-bit>\n=_1 f:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 f:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#7 | n:f_sint32 | t:integer <32-bit>\n=_1 f:#8 | n:f_sint64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#9 | n:f_fixed32 | t:integer <32-bit, unsigned>\n=_1 f:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 f:#11 | n:f_sfixed32 | t:integer <32-bit>\n=_1 f:#12 | n:f_sfixed64 | t:integer <64-bit> | o:string in JSON\n=_1 f:#13 | n:f_bool | t:boolean\n=_1 f:#14 | n:f_string | t:string\n=_1 f:#15 | n:f_bytes | t:bytes | o:base64 in JSON",
        "source": "message Scalars {\n  double f_double = 1;     float f_float = 2;\n  int32 f_int32 = 3;       int64 f_int64 = 4;\n  uint32 f_uint32 = 5;     uint64 f_uint64 = 6;\n  sint32 f_sint32 = 7;     sint64 f_sint64 = 8;\n  fixed32 f_fixed32 = 9;   fixed64 f_fixed64 = 10;\n  sfixed32 f_sfixed32 = 11; sfixed64 f_sfixed64 = 12;\n  bool f_bool = 13;        string f_string = 14;\n  bytes f_bytes = 15;\n}"
       },
       {
        "title": "proto2 labels and defaults",
        "note": "A wire-level required field reads like every Required field. optional reads as \"may be unset\"; a [default = …] is a Default detail under its field, the value as written (enum values by name).",
-       "dsl": "=_0 z:▾ | l:Book\n=_1 f:#1 | n:isbn | t:string | P:Required\n=_1 f:#2 | n:title | t:string | p:may be unset\n=_2 h:Default | c:Untitled\n=_1 f:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:100\n=_1 f:#5 | n:in_print | t:yes / no | p:may be unset\n=_2 h:Default | c:true\n=_1 f:#6 | n:format | l:Format | p:may be unset\n=_2 h:Default | c:PAPERBACK\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK\n=_1 f:#11 | n:authors | t:array[string]",
+       "dsl": "=_0 z:▾ | l:Book\n=_1 f:#1 | n:isbn | t:string | P:Required\n=_1 f:#2 | n:title | t:string | p:may be unset\n=_2 h:Default | c:Untitled\n=_1 f:#3 | n:pages | t:integer <32-bit> | p:may be unset\n=_2 h:Default | c:100\n=_1 f:#5 | n:in_print | t:boolean | p:may be unset\n=_2 h:Default | c:true\n=_1 f:#6 | n:format | l:Format | p:may be unset\n=_2 h:Default | c:PAPERBACK\n=_2 h:Allowed | e:HARDCOVER | e:PAPERBACK | e:EBOOK\n=_1 f:#11 | n:authors | t:array[string]",
        "source": "syntax = \"proto2\";\nmessage Book {\n  required string isbn = 1;\n  optional string title = 2 [default = \"Untitled\"];\n  optional int32 pages = 3 [default = 100];\n  optional bool in_print = 5 [default = true];\n  optional Format format = 6 [default = PAPERBACK];\n  repeated string authors = 11;\n}"
       },
       {
@@ -112,6 +112,12 @@
        "note": "option deprecated = true on a message strikes its name and adds the Deprecated badge, as on fields, enum values and rpcs.",
        "dsl": "=_0 z:▾ | N:LegacyOrder | w:Deprecated\n=_1 q:Use Order.\n=_1 f:#1 | n:id | t:string\n=_1 f:#2 | n:total_cents | t:integer <32-bit>",
        "source": "// Use Order.\nmessage LegacyOrder {\n  option deprecated = true;\n  string id = 1;\n  int32 total_cents = 2;\n}"
+      },
+      {
+       "title": "Long enum value names",
+       "note": "Allowed and default values with long names wrap inside their column.",
+       "dsl": "=_0 z:▾ | l:OrderFilterUpdateEvent\n=_1 f:#1 | n:payloadType | l:OrderEventKind | p:may be unset | p:closed\n=_2 h:Default | c:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT\n=_2 h:Allowed | e:ORDER_EVENT_KIND_UNSPECIFIED | e:ORDER_EVENT_KIND_ITEM_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_LIST_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_REQ | e:ORDER_EVENT_KIND_FILTER_UPDATE_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_RES | e:ORDER_EVENT_KIND_ITEM_LIGHT_BY_ID_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQUEST_FOR_EVERY_SHARED_ACCOUNT_IN_THE_GROUP | e:orderEventKindCamelCaseVeryLongIdentifierForWrapping",
+       "source": ""
       }
      ]
     },
@@ -432,6 +438,12 @@
        "note": "The same rule as Streaming changed, on the request side: a unary call becomes client streaming (or back), clients need a different call.",
        "dsl": "=_0 m:RPC | n:Orders.Export\nS_0 Request\n~b0 h:Type | +t:a stream of | l:ListOrdersRequest\n=_0 f:#1 | n:page_size | t:integer <32-bit>\nS_0 Returns :: a stream of ExportChunk\n=_0 f:#1 | n:data | t:bytes | o:base64 in JSON",
        "source": "before: rpc Export(ListOrdersRequest) returns (stream ExportChunk);\nafter:  rpc Export(stream ListOrdersRequest) returns (stream ExportChunk);"
+      },
+      {
+       "title": "Long enum value names",
+       "note": "Allowed and default values with long names wrap inside their column, on both sides.",
+       "dsl": "=_0 z:▾ | l:OrderFilterUpdateEvent\n=_1 f:#1 | n:payloadType | l:OrderEventKind | p:may be unset | p:closed\n=_2 h:Default | c:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT\n~n2 h:Allowed | e:ORDER_EVENT_KIND_UNSPECIFIED | e:ORDER_EVENT_KIND_ITEM_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_LIST_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_REQ | e:ORDER_EVENT_KIND_FILTER_UPDATE_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_RES | e:ORDER_EVENT_KIND_ITEM_LIGHT_BY_ID_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQUEST_FOR_EVERY_SHARED_ACCOUNT_IN_THE_GROUP | e:orderEventKindCamelCaseVeryLongIdentifierForWrapping | +e:ORDER_EVENT_KIND_V1_BADGE_GET_REQ | +e:ORDER_EVENT_KIND_V1_BADGE_RESET_REQ | +e:ORDER_EVENT_KIND_V1_BADGE_UPDATE_EVENT",
+       "source": ""
       }
      ]
     },

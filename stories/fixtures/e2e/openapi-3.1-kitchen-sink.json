@@ -72,7 +72,7 @@
   {
    "title": "GET /books/{isbn}/reviews",
    "note": "Reviews of a book",
-   "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no",
+   "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean",
    "source": "tags:\n  - books/reviews\nsummary: Reviews of a book\noperationId: listReviews\nparameters:\n  - name: isbn\n    in: path\n    required: true\n    schema:\n      $ref: \"#/components/schemas/Isbn\"\nresponses:\n  \"200\":\n    description: Reviews\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Review\"\n          contains:\n            properties:\n              featured:\n                const: true\n          minContains: 0\n          maxContains: 1"
   },
   {
@@ -120,7 +120,7 @@
   {
    "title": "SCHEMA Review",
    "note": "",
-   "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no",
+   "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean",
    "source": "type: object\nproperties:\n  stars:\n    type: integer\n    minimum: 1\n    maximum: 5\n  text:\n    type: string\n    deprecated: true\n  body:\n    type: string\n    contentMediaType: text/markdown\n  featured:\n    type: boolean"
   },
   {
@@ -219,7 +219,7 @@
       "token": "get"
      },
      "heading": "books · reviews",
-     "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no"
+     "dsl": "=_0 m:GET | n:/books/{isbn}/reviews\n=_1 h:Summary | x:Reviews of a book\n=_1 h:Operation | c:listReviews\n=_1 h:Tags | e:books/reviews\n=_1 h:Access | x:OAuth 2 with | c:books:read | o:or | x:client certificate | o:or | x:API key in header | c:X-Partner-Key | x:with | c:partner\nS_0 Path :: 1 parameter\n=_0 n:isbn | t:string | l:Isbn | P:Required\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\nR=_ 200 OK\n=_0 q:Reviews\n=_0 t:Body | c:application/json | t:array[Review]\n=_1 z:example | h:Example | o:generated | c:[{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}]\n=_1 h:Must contain | x:at most 1 item matching | t:object\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean"
     },
     {
      "id": "POST /orders",
@@ -313,7 +313,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:yes / no"
+     "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean"
     },
     {
      "id": "schema Tree",

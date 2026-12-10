@@ -127,7 +127,7 @@
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-err.lb-tk-pcount.lb-tk-right>1 error</><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ "20" chars</><.lb-tk-e>maxLength must be a number chars</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ "20" chars</><.lb-tk-e>max<wbr></>Length must be a number chars</></></>
 
 ### edge-cases-documentation-invalid-documents-errors-and-warnings--case-09
 <div.sb-case>

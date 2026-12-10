@@ -430,5 +430,9 @@ export function allowedLine(c: Ctx, kids: TNode[], depth: number, inh: Whole | u
         .filter((k) => (!gone(k.row, s) || (c.family === 'proto' && renumbered(c, k.row) !== undefined)) && !impossible(k.row))
         .map((k) => tok('chip', k.row.mark?.action === 'rename' && s === 'before' ? String(k.row.mark.replaced) : k.row.label)),
     )
-  return lineOf(depth, side, { inh, sev: worst(...kids.map((k) => worst(k.row.change, k.row.mark?.type))) })
+  // it stands for each value (a value added or removed is shown here)
+  return tagLine(
+    lineOf(depth, side, { inh, sev: worst(...kids.map((k) => worst(k.row.change, k.row.mark?.type))) }),
+    ...kids.map((k) => k.row.ptr),
+  )
 }

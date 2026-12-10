@@ -59,20 +59,14 @@ export function overviewHeadHtml(v: OverviewHeadInput): string {
 }
 
 /**
- * A file set's notes: a listing that stopped early (what is shown may be part of the folder), how many files are drawn
- * inline in the files that use them, and the files that could not be read
+ * A file set's notes: a listing that stopped early (what is shown may be part of the folder) and the files that could
+ * not be read
  */
 function setNotesHtml(v: OverviewHeadInput): string {
   if (v.file) return ''
   let html = ''
   if (v.complete === false)
     html += `<div class="av-ov-errors av-ov-partial"><b>The list of files is incomplete</b>: the files shown may be part of the folder, and references to files not listed are reported missing.</div>`
-  const inline = (v.sources ?? []).filter((x) => x.role === 'inline' && !x.error)
-  if (inline.length)
-    html += `<div class="av-ov-meta">${inline.length} referenced file${inline.length === 1 ? '' : 's'} drawn where ${inline.length === 1 ? 'it is' : 'they are'} used: ${inline
-      .slice(0, 8)
-      .map((x) => `<code>${esc(x.path)}</code>`)
-      .join(', ')}${inline.length > 8 ? ', …' : ''}</div>`
   const bad = (v.sources ?? []).filter((x) => x.error)
   if (bad.length)
     html += `<div class="av-ov-errors"><b>${bad.length} file${bad.length === 1 ? '' : 's'} could not be read</b><ul>${bad

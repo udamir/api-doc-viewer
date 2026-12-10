@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -21,12 +21,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</><.av-sb-added.av-sb-st>Added</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing matches</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -39,7 +33,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt.av-ovt-diff data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=15>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=9>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=7>
@@ -58,14 +52,17 @@
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:queries:queries:author style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open author: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open author" href=# data-entry=queries:author>author</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Author>Author</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=7 data-i=6 data-key=e:g:queries:queries:search style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open search: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open search" href=# data-entry=queries:search>search</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[SearchResult!]!">[SearchResult!]!</><.av-ovt-qs role=gridcell title="text (required)"><.av-ovt-q.av-ovt-req title=required>text<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-sb-added.av-sb-st>Added</></></>
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=8 data-i=7 data-key=g:g:mutations style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Mutations</><.av-ovt-n>1</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
-#hash lines 60-83 4c84288e925998b0
+        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=9 data-i=8 data-key=e:g:mutations:mutations:addBook style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open addBook: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open addBook" href=# data-entry=mutations:addBook>addBook</></>< role=gridcell><.av-sb-m.av-tok-mutation title=mutation>MUT</></><.av-ovt-path role=gridcell title="Book!">Book!</><.av-ovt-qs role=gridcell title="input (required)"><.av-ovt-q.av-ovt-req title=required>input<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>5</></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
+#hash lines 57-71 e771f5641d4d77bc
 ## step 1: open an entry
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -82,12 +79,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</><.av-sb-added.av-sb-st>Added</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing matches</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -99,7 +90,7 @@
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
-       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 7</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -107,7 +98,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt.av-ovt-diff data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=15>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=9>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=7>
@@ -123,7 +114,19 @@
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 148-187 c3e014af64307500
+        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:queries:queries:author style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open author: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open author" href=# data-entry=queries:author>author</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Author>Author</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry>
+    <div.av-lines-in>
+     <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+      <div.lb-main>
+       <div.lb-sc>
+        <div.lb-vp tabindex=0 aria-label=Lines>
+         <div.lb-ly>
+          <div.lb-pane role=tree>
+#hash lines 142-169 f6b569157132bf71
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
@@ -144,7 +147,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -161,12 +164,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</><.av-sb-added.av-sb-st>Added</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing matches</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -178,7 +175,7 @@
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
-       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 7</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -186,7 +183,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt.av-ovt-diff data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=15>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=9>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=7>
@@ -202,7 +199,19 @@
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 266-305 15b19af1723bac07
+        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:queries:queries:author style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open author: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open author" href=# data-entry=queries:author>author</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Author>Author</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry>
+    <div.av-lines-in>
+     <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+      <div.lb-main>
+       <div.lb-sc>
+        <div.lb-vp tabindex=0 aria-label=Lines>
+         <div.lb-ly>
+          <div.lb-pane role=tree>
+#hash lines 254-281 5f7a14a9dc068a4d
 -- every line of .av-lines (scrolled): 13
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
@@ -223,7 +232,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -240,12 +249,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</><.av-sb-added.av-sb-st>Added</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Author" aria-level=2 aria-selected=false data-i=9 data-key=e:types:type:objects/Author style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Author</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="OBJECT TYPE Book" aria-level=2 aria-selected=false data-i=10 data-key=e:types:type:objects/Book style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Book</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="INPUT TYPE BookInput" aria-level=2 aria-selected=false data-i=11 data-key=e:types:type:inputObjects/BookInput style=padding-left:24px><.av-sb-m.av-tok-kind>INPUT</><.av-o-title>BookInput</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="ENUM Genre" aria-level=2 aria-selected=false data-i=12 data-key=e:types:type:enums/Genre style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Genre</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="UNION SearchResult" aria-level=2 aria-selected=false data-i=13 data-key=e:types:type:unions/SearchResult style=padding-left:24px><.av-sb-m.av-tok-kind>UNION</><.av-o-title>SearchResult</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing matches</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -257,7 +260,7 @@
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>4</></>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
-       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 5</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 7</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>
@@ -265,7 +268,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt.av-ovt-diff data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=15>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=9>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=7>
@@ -281,7 +284,20 @@
         <div.av-ovt-group.av-ovt-row role=row aria-level=1 aria-rowindex=3 data-i=2 data-key=g:g:queries style=--d:0><div.av-ovt-gc role=gridcell aria-colspan=7><svg.av-sb-fi aria-hidden=true><path></></><b>Queries</><.av-ovt-n>4</><.av-dot.av-t-breaking title="Most severe change: breaking"></></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=4 data-i=3 data-key=e:g:queries:queries:books style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open books: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open books" href=# data-entry=queries:books>books</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title="[Book!]!">[Book!]!</><.av-ovt-qs role=gridcell title="limit, after, genre (required)"><.av-ovt-q>limit</><.av-ovt-q>after</><.av-ovt-q.av-ovt-req title=required>genre<i aria-label=required>*</></></><.av-ovt-d role=gridcell title="Books in the catalog">Books in the catalog</><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>3</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
         <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=5 data-i=4 data-key=e:g:queries:queries:book style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open book: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open book" href=# data-entry=queries:book>book</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Book>Book</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
-#hash lines 384-424 3297d37d25b3c1d0
+        <div.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=2 aria-rowindex=6 data-i=5 data-key=e:g:queries:queries:author style=--d:1><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open author: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open author" href=# data-entry=queries:author>author</></>< role=gridcell><.av-sb-m.av-tok-query title=query>QUERY</></><.av-ovt-path role=gridcell title=Author>Author</><.av-ovt-qs role=gridcell title="id (required)"><.av-ovt-q.av-ovt-req title=required>id<i aria-label=required>*</></></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>2</><.av-cnt title=Risky><.av-dot.av-t-risky></>1</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>4</></></>
+       <div.av-ovt-sticky hidden aria-hidden=true>
+        <div.av-ovt-cols.av-ovt-row><.av-ovt-x0><.av-hidden>Open</></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd>Description</>< data-s=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry>
+    <div.av-lines-in>
+     <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+      <div.lb-main>
+       <div.lb-sc>
+        <div.lb-vp tabindex=0 aria-label=Lines>
+         <div.lb-ly>
+          <div.lb-pane role=tree>
+           <div.lb-cols><></><>main</><>feature</></>
+#hash lines 367-394 ad3ad44df0a8ae7c
 -- every line of .av-lines (scrolled): 14
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>book</><.lb-tk-arg>id</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
@@ -304,7 +320,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -321,7 +337,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing here</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -371,30 +386,6 @@
          <section.av-stk-i data-id=mutations:addBook>
           <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-mutation>MUTATION</><.av-stk-main>addBook</><.av-stk-sub>Book!</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=5>
-         <h3.av-stk-g>Objects</>
-         <section.av-stk-i data-id=type:objects/Book>
-          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-objects>TYPE</><.av-stk-main>Book</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=6>
-         <section.av-stk-i data-id=type:objects/Author>
-          <button.av-stk-h type=button aria-expanded=false data-i=6><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-objects>TYPE</><.av-stk-main>Author</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=7>
-         <h3.av-stk-g>Unions</>
-         <section.av-stk-i data-id=type:unions/SearchResult>
-          <button.av-stk-h type=button aria-expanded=false data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-unions>UNION</><.av-stk-main>SearchResult</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=8>
-         <h3.av-stk-g>Enums</>
-         <section.av-stk-i data-id=type:enums/Genre>
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-enums>ENUM</><.av-stk-main>Genre</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=9>
-         <h3.av-stk-g>Inputs</>
-         <section.av-stk-i data-id=type:inputObjects/BookInput>
-          <button.av-stk-h type=button aria-expanded=false data-i=9><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-inputObjects>INPUT</><.av-stk-main>BookInput</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
 ## step 1: open a stacked entry
 <div.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
@@ -402,7 +393,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -419,7 +410,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing here</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -486,7 +476,8 @@
           <div.av-stk-b hidden></>
         <div.av-stk-w data-i=4>
          <h3.av-stk-g>Mutations</>
-#hash lines 188-216 03c7cbf7efde093f
+         <section.av-stk-i data-id=mutations:addBook>
+#hash lines 163-166 d1200e7906013762
 -- every line of .av-stackpane (scrolled): 18
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>books</><.lb-tk-arg>limit</><.lb-tk-arg>after</><.lb-tk-arg>genre</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Books in the catalog</></></></>
@@ -512,7 +503,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 fields and types" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -529,7 +520,6 @@
        <div.av-o-entry role=treeitem title="QUERY [SearchResult!]!\nsearch" aria-level=2 aria-selected=false data-i=5 data-key=e:g:queries:queries:search style=padding-left:24px><.av-sb-m.av-tok-query>QUERY</><.av-o-title>search</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=6 data-key=f:g:mutations style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Mutations <.av-sb-cnt>(1)</></></>
        <div.av-o-entry role=treeitem title="MUTATION Book!\naddBook" aria-level=2 aria-selected=false data-i=7 data-key=e:g:mutations:mutations:addBook style=padding-left:24px><.av-sb-m.av-tok-mutation>MUT</><.av-o-title>addBook</></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=8 data-key=f:types style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Types <.av-sb-cnt>(5)</></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing here</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -593,7 +583,8 @@
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
              <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>author</><.lb-tk-arg>id</></></>
-#hash lines 323-342 97a4f55e8147e289
+             <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Arguments</><.lb-tk-o>1</></></>
+#hash lines 273-291 cb360b06d47d2d86
 -- every line of .av-stackpane (scrolled): 35
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-query>QUERY</><.lb-tk-n>books</><.lb-tk-arg>limit</><.lb-tk-arg>after</><.lb-tk-arg>genre</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Books in the catalog</></></></>

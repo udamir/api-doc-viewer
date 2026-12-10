@@ -361,6 +361,11 @@ export class Projection {
     return g ? { title: g.title, subtitle: g.subtitle } : undefined
   }
 
+  /** the option a strip of options shows (picks applied); undefined: no such strip, or its options listed */
+  chosen(group: number): number | undefined {
+    return this.chosenOf.get(group)
+  }
+
   /** run ids of the store are the order of their descriptors: run k is the k-th run descriptor */
   private runIds: number[] = []
 

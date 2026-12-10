@@ -54,6 +54,8 @@ const STK = (nth = 0) => ({ name: 'open a stacked entry', click: '.av-stk-h[aria
 // the stacked bars' placement (page.js overlaps()): each bar where the one before it ends
 const BARS = { name: 'bars in place', check: 'overlaps' }
 // where each stacked entry's examples column is (page.js exColumns()): fixed at its entry's top, or following the view
+// every value chip inside its line's column (page.js chipsInColumn()): long enum names wrap, never cross the divider
+const CHIPS = { name: 'chips in their column', check: 'chipsInColumn' }
 const EXCOL = { name: 'examples columns', check: 'exColumns' }
 // the examples panels' sections, response selector and titles, and the lines' responses switch (page.js exState())
 const EXST = { name: 'examples and responses', check: 'exState' }
@@ -129,6 +131,8 @@ export const SCENARIOS = [
   { id: 'graphql-changes-coverage-additions--case-09', steps: [PICK, T(0)] },
   { id: 'protobuf-documentation-messages-and-fields--case-03', steps: [PICK, T(0)] },
   { id: 'protobuf-changes-coverage-additions--case-05', steps: [PICK, T(0)] },
+  { id: 'protobuf-changes-coverage-additions--case-07', globals: 'layout:side-by-side', steps: [CHIPS, MORE, CHIPS] },
+  { id: 'protobuf-documentation-coverage-additions--case-05', steps: [MORE, CHIPS] },
   { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
   // e2e entries (the engine's own output): changes with folds, documents as one stack
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
@@ -147,6 +151,25 @@ export const SCENARIOS = [
   { id: 'e2e-json-schema-draft-06-order-v1-to-v2-changes--entry-04', steps: [FOLD, PICK, T(0)] },
   { id: 'e2e-protobuf-proto3-changes-of-every-kind-changes--entry-01', steps: [FOLD, PICK, T(1)] },
   { id: 'e2e-protobuf-proto3-kitchen-sink-documentation--entry-08', steps: [STK(0), STK(0), T(0)] },
+  // a oneof member reaching changes of an imported file: marked and picked, its changes counted (– / 5); the members'
+  // list has the changed ones first, each marker in its most severe type; a member without changes picked in it leaves
+  // none to step through (– / 0)
+  {
+    id: 'shells-multi-file--proto-oneof-imports-rpc',
+    steps: [
+      { name: 'open the member list', focus: '.lb-pane .lb-swmore', key: 'Enter' },
+      { name: 'pick a member without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]:has(.lb-mk:empty)', key: 'Enter' },
+    ],
+  },
+  // AsyncAPI messages reaching the changes of an imported file: the message switch's list, Changed first; a message
+  // without changes: none to step through
+  {
+    id: 'shells-multi-file--async-api-message-imports',
+    steps: [
+      { name: 'open the message list', focus: '.lb-pane .lb-swmore', key: 'Enter' },
+      { name: 'pick a message without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]:has(.lb-mk:empty)', key: 'Enter' },
+    ],
+  },
   // the live viewer (worker, own scroll, virtual lines): single display
   { id: 'real-documents-changes-pet-store-openapi-3-1--changes', steps: [ENTRY_T('List photos of a pet'), NEXT, NEXT, EXPAND, COLLAPSE] },
   {

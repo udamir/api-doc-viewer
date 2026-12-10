@@ -95,6 +95,23 @@ describe('session', () => {
     expect(diff.pairs?.length).toBeGreaterThan(0)
   })
 
+  it('examples in diff mode: each side read on its own, paired by place and title (an example added before others)', async () => {
+    const e = ex('grpc')
+    const s = track(createSession({ before: await e.before!(), after: await e.after() }, { worker: false }))
+    await s.whenReady()
+    const diff = await s.examples('rpc:transport.v1.TransportService/DeliveryMessage', 'diff')
+    // the request's cancel member is new: the response's members still pair with themselves
+    expect(diff.pairs!.map((p) => [p.before?.title, p.after?.title, p.status])).toEqual([
+      ['auth', 'auth', 'unchanged'],
+      ['ping', 'ping', 'unchanged'],
+      ['subscribe', 'subscribe', 'unchanged'],
+      [undefined, 'cancel', 'added'],
+      ['auth', 'auth', 'unchanged'],
+      ['quote', 'quote', 'changed'],
+      ['error', 'error', 'unchanged'],
+    ])
+  })
+
   it('destroy: state, event, no more loads', async () => {
     const s = createSession(await ex('openapi').after(), { worker: false })
     await s.whenReady()

@@ -90,7 +90,7 @@ export interface ViewerOptions {
   sidebar?: boolean
   /**
    * how the entries are grouped and ordered, in the sidebar, the stacked pane and the overview's table (with the sidebar
-   * off too): OpenAPI 'tag' (default), 'path' or 'flat'; AsyncAPI 'kind' (default), 'channel' or 'flat'; GraphQL 'kind'
+   * off too): OpenAPI 'path' (default), 'tag' or 'flat'; AsyncAPI 'channel' (default), 'kind' or 'flat'; GraphQL 'kind'
    * or 'flat'; Protobuf 'service' or 'flat'. Kept across loads; the reader can change it in the sidebar's view options.
    * `setGrouping`; `outline()` gives the groups as the stack follows them.
    */
@@ -135,8 +135,11 @@ export interface ViewerOptions {
   expand?: 'none' | 'all' | 'first'
   /**
    * hide the entries of schemas and types (OpenAPI and AsyncAPI schemas, AsyncAPI messages, Protobuf messages, enums
-   * and extensions, GraphQL types) from the outline and the stacks; operations, rpcs, root fields, files and the
-   * document stay. Their content still shows where they are used.
+   * and extensions, GraphQL types, JSON Schema definitions) from the outline, the stacks and the outline's search;
+   * operations, rpcs, root fields, files and the document stay. Their content still shows where they are used, and a
+   * link, a route or `navigate` still opens them. Default: hidden for OpenAPI, AsyncAPI and GraphQL, listed for JSON
+   * Schema and Protobuf (a workspace: per file). The reader switches it with "Show schemas" in the sidebar's view
+   * options; `setHideSchemas`, `outline().hideSchemas`.
    */
   hideSchemas?: boolean
   /**
@@ -221,6 +224,11 @@ export interface Viewer {
   /** how the entries are grouped and ordered (see the `grouping` option): the sidebar, the stack and the overview follow */
   setGrouping(grouping: string): void
   /**
+   * schemas and types left out of the sidebar, the stacks and the outline's search (true), listed (false), or as the
+   * format's default (undefined: hidden for OpenAPI, AsyncAPI, GraphQL); see the `hideSchemas` option
+   */
+  setHideSchemas(hide: boolean | undefined): void
+  /**
    * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
    * use (a grouping the outline does not have, 'flat', is its first), `groups` its groups (a workspace: each file a
    * group at the top), `entries` every entry by id; undefined before a load
@@ -267,6 +275,8 @@ export interface Viewer {
 export interface ViewerOutline {
   mode: Mode
   grouping: string
+  /** schemas and types are left out of the sidebar and the stacks (some of them, in a workspace of several formats) */
+  hideSchemas: boolean
   groups: readonly Group[]
   entries: ReadonlyMap<string, EntryRef>
 }
@@ -443,6 +453,8 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     // the overview's table follows the sidebar's grouping and change filters (not its search)
     const k = `${f.grouping}|${f.changedOnly}|${f.statuses}|${f.severities}`
     if (f.grouping !== (grouping ?? '')) grouping = f.grouping
+    // "Show schemas" switched in the view options: the stacks and the overview follow
+    if (f.hideSchemas !== hideSchemas) applyHideSchemas(f.hideSchemas)
     if (k !== tableFilter) {
       tableFilter = k
       if (!st.entryId && st.pane === 'single' && c.loaded) renderOverview()
@@ -450,6 +462,22 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     // the stack follows the grouping
     if (st.pane === 'stacked' && c.loaded && stackGrouping !== undefined && stackGrouping !== sidebar.grouping) showStack()
   })
+
+  /** schemas hidden or listed (the option, `setHideSchemas` or the reader's "Show schemas"; undefined: as the format says) */
+  let hideSchemas = options.hideSchemas
+  /** the stacks and the overview follow schemas hidden or listed (the sidebar has them already) */
+  function applyHideSchemas(h: boolean | undefined): void {
+    hideSchemas = c.hideSchemas = paneHost.hideSchemas = entryView.paneHost.hideSchemas = h
+    if (!c.loaded) return changed()
+    if (st.pane === 'stacked') showStack()
+    else if (!st.entryId) renderOverview()
+    else {
+      // a document's (a Protobuf file's) stack of its entries
+      const e = session.entry(st.entryId, st.mode)
+      if (e && (e.kind === 'document' || e.kind === 'file')) void guarded('lines', () => openLines(e))
+    }
+    changed()
+  }
 
   let stackMaxWidth = options.stackMaxWidth
   const stackExtras = () => ({
@@ -1071,6 +1099,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       sidebar.build()
       changed()
     },
+    setHideSchemas(h) {
+      if (h === hideSchemas) return
+      sidebar.setHideSchemas(h)
+      sidebar.refresh()
+      applyHideSchemas(h)
+    },
     setGrouping(g) {
       grouping = g
       if (g === sidebar.grouping) return
@@ -1085,7 +1119,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       const o = c.loaded ? session.outline(st.mode) : undefined
       if (!o) return undefined
       const g = outlineGrouping(o, sidebar.grouping)
-      return { mode: st.mode, grouping: g, groups: o.groups[g] ?? [], entries: o.entries }
+      return { mode: st.mode, grouping: g, hideSchemas: sidebar.schemasHidden, groups: o.groups[g] ?? [], entries: o.entries }
     },
     setSidebarWidth(w) {
       if (!Number.isFinite(w)) return

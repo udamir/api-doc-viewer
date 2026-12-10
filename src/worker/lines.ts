@@ -476,15 +476,20 @@ export async function handleLocate(
     }
   const parts = p.parts ?? [{ lines: p.lines }]
   type Hit = { part: number; i: number; len: number; q: string; inside: { part: number; i: number } | undefined }
+  const quiet = (h: Hit) => h.i >= 0 && parts[h.part]!.lines[h.i]!.change.action === 'same'
   const find = (ptr: string): Hit => {
     let hit: Hit = { part: -1, i: -1, len: -1, q: '', inside: undefined }
     parts.forEach((x, k) => {
       const lines = x.lines
       for (let i = 0; i < lines.length; i++) {
-        const ptrs = LINE_PTRS.get(lines[i]!)
+        // an example line is never drawn in the lines (the examples' own place shows it): what holds it is its line
+        const ptrs = lines[i]!.example ? undefined : LINE_PTRS.get(lines[i]!)
         if (!ptrs) continue
         for (const q of ptrs) {
-          if (q.length > hit.len && holds(q, ptr)) hit = { ...hit, part: k, i, len: q.length, q }
+          // the deepest line; of lines as deep, the first that shows a change (a line made after reading the value
+          // of another detail stands for it too, e.g. a description line before the Length line)
+          if (holds(q, ptr) && (q.length > hit.len || (q.length === hit.len && quiet(hit) && lines[i]!.change.action !== 'same')))
+            hit = { ...hit, part: k, i, len: q.length, q }
           else if (!hit.inside && q.length > ptr.length && holds(ptr, q)) hit.inside = { part: k, i }
         }
       }
@@ -502,7 +507,8 @@ export async function handleLocate(
       key: 'L' + (p.parts ? i : p.keys[i]!),
       ...(p.parts ? { part } : {}),
     }
-    if (line.cycle && how !== 'exact' && how !== 'inside') res.open = line.cycle
+    // a part not laid out yet opens (once: a part already opened that still does not draw the change is its line)
+    if (line.cycle && how !== 'exact' && how !== 'inside' && !req.opened.includes(line.cycle)) res.open = line.cycle
     return res
   }
   // a required item: the field it names first

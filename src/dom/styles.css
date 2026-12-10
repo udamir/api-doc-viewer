@@ -159,6 +159,7 @@
 .av-sb-mi:hover, .av-sb-mi:focus { background: var(--av-bg-sunken); outline: 0; }
 .av-sb-mi .av-sb-ck { flex-shrink: 0; visibility: hidden; color: var(--av-accent); }
 .av-sb-mi[aria-checked="true"] .av-sb-ck { visibility: visible; }
+.av-sb-sep { height: 1px; margin: 4px 2px; background: var(--av-border); }
 .av-sb-pop-h { margin: 6px 6px 2px; color: var(--av-text-faint); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
 .av-sb-opt { display: flex; align-items: center; gap: 7px; padding: 3px 6px; border-radius: 4px; cursor: pointer; }
 .av-sb-opt:hover { background: var(--av-bg-sunken); }

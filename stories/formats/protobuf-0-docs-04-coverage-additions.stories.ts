@@ -11,3 +11,4 @@ export const Case01: StoryObj = { name: "Every scalar type", render: (_args, { g
 export const Case02: StoryObj = { name: "proto2 labels and defaults", render: (_args, { globals }) => renderCase(group.cases[1]!, 'docs', globals) }
 export const Case03: StoryObj = { name: "Editions: presence from features", render: (_args, { globals }) => renderCase(group.cases[2]!, 'docs', globals) }
 export const Case04: StoryObj = { name: "Deprecated message", render: (_args, { globals }) => renderCase(group.cases[3]!, 'docs', globals) }
+export const Case05: StoryObj = { name: "Long enum value names", render: (_args, { globals }) => renderCase(group.cases[4]!, 'docs', globals) }

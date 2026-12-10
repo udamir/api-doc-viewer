@@ -31,14 +31,14 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:yes / no"
+     "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:boolean"
     }
    ]
   },
   {
    "title": "MSG Settings",
    "note": "settings.v1.Settings",
-   "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:yes / no",
+   "dsl": "=_0 l:Settings\n=_1 o:#1 | n:theme | t:string\n=_1 o:#2 | n:font_size | t:integer <32-bit>\n=_1 o:#3 | n:dark_mode | t:boolean",
    "source": "message Settings {\n  string theme = 1;\n  int32 font_size = 2;\n  bool dark_mode = 3;\n}"
   }
  ],
@@ -52,7 +52,7 @@
   {
    "title": "MSG Settings",
    "note": "changed · 3 risky",
-   "dsl": "=_0 l:Settings\n~r1 o:#1 | n:theme | t:string | -p:may be unset\n~r1 o:#2 | n:font_size | t:integer <32-bit> | -p:may be unset\n~r1 o:#3 | n:dark_mode | t:yes / no | -p:may be unset",
+   "dsl": "=_0 l:Settings\n~r1 o:#1 | n:theme | t:string | -p:may be unset\n~r1 o:#2 | n:font_size | t:integer <32-bit> | -p:may be unset\n~r1 o:#3 | n:dark_mode | t:boolean | -p:may be unset",
    "source": "risky · [Removed] explicit presence from field `theme` (1) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)\nrisky · [Removed] explicit presence from field `font_size` (2) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)\nrisky · [Removed] explicit presence from field `dark_mode` (3) in message `settings.v1.Settings` (`features.field_presence = EXPLICIT`)"
   }
  ],

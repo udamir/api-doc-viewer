@@ -35,11 +35,16 @@ const session = async (input: Parameters<Session['load']>[0]) => {
 }
 const docs = () => session({ files: MULTI_AFTER() })
 const compared = () => session({ before: MULTI_BEFORE(), after: MULTI_AFTER(), pairs: MULTI_PAIRS, labels: ['v1', 'v2'] })
-const treeOf = (s: Session, mode: 'diff' | 'after') =>
+const treeOf = (
+  s: Session,
+  mode: 'diff' | 'after',
+  o: { grouping?: string; hideSchemas?: boolean } = { grouping: 'tag', hideSchemas: false },
+) =>
   buildWorkspaceTree({
     files: s.info!.files!,
     outlineOf: (id) => s.outline(mode, id),
     summaries: mode === 'diff' ? s.info!.summary!.entries : undefined,
+    ...o,
   })
 
 describe('sidebar: the file level', () => {
@@ -56,6 +61,14 @@ describe('sidebar: the file level', () => {
     expect(t.groupings.map((g) => g.id)).toEqual(['tag', 'path', 'kind', 'channel', 'service', 'flat'])
     expect(t.roots[0]!.folders.map((f) => f.id)).toEqual(['F:petstore/g:tag:pets'])
     expect(t.roots[0]!.file?.overview?.id).toBe('petstore:document')
+    // by default: by paths (the first file's format's default; AsyncAPI files by channels), the schemas of OpenAPI and
+    // AsyncAPI files hidden (a library of schemas only: no file left), Protobuf messages listed
+    const d = treeOf(s, 'after', {})
+    expect(d.grouping).toBe('path')
+    expect(d.schemasHidden).toBe(true)
+    expect(d.roots[0]!.folders.map((f) => f.id)).toEqual(['F:petstore/p:/pets'])
+    expect(d.roots.find((f) => f.id === 'F:common')).toBeUndefined()
+    expect(d.roots.find((f) => f.id === 'F:shop')!.folders.map((f) => f.label)).toContain('Messages')
     // search: a file's name narrows to its entries
     const f = filterTree(t, 'billing list', undefined)
     expect(f.roots.map((n) => n.f.id)).toEqual(['F:billing'])
@@ -80,7 +93,7 @@ describe('sidebar: the file level', () => {
     const s = await compared()
     const el = host()
     el.style.height = '700px'
-    const sb = createSidebar(el, { session: s })
+    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     const picked: (string | undefined)[] = []
     sb.on('select', (e) => picked.push(e.entry ?? `file ${e.file}`))
@@ -121,7 +134,7 @@ describe('sidebar: the file level', () => {
     const s = await session({ files: [{ source: (await e.after()) as never, path: 'pets.yaml' }] })
     const el = host()
     el.style.height = '600px'
-    const sb = createSidebar(el, { session: s })
+    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => el.querySelectorAll('.av-o-entry').length > 0)
     expect(el.querySelector('.av-o-file')).toBeNull()
@@ -139,6 +152,7 @@ describe('stack: file bands', () => {
         opened: () => new Set(),
         grouping: () => 'tag',
         onError: () => {},
+        hideSchemas: false,
       },
       s.outline('diff'),
     )
@@ -154,6 +168,25 @@ describe('stack: file bands', () => {
     // every entry of a file after its band, in the file's order
     const firstOfEvents = items.findIndex((i) => i.band?.file === 'events')
     expect(items.slice(0, firstOfEvents).every((i) => i.e.file === 'petstore')).toBe(true)
+    // schemas hidden (the default for OpenAPI): the library of schemas only has nothing left, no band
+    const hidden = stackItems(
+      {
+        session: s,
+        mode: () => 'diff',
+        lines: () => ({ view: 'side-by-side' }),
+        opened: () => new Set(),
+        grouping: () => 'tag',
+        onError: () => {},
+      },
+      s.outline('diff'),
+    )
+    expect(hidden.filter((i) => i.band).map((i) => i.band!.title)).toEqual([
+      'petstore.yaml',
+      'events.yaml',
+      'billing.yaml',
+      'shop.proto',
+      'orders.yaml',
+    ])
   })
 })
 
@@ -162,7 +195,7 @@ describe('viewer', () => {
     const s = await compared()
     const el = host()
     el.style.height = '800px'
-    const v = createViewer(el, { session: s })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => v.destroy())
     await until(() => !!el.querySelector('.av-ovf'))
     const names = [...el.querySelectorAll('.av-ovf .av-ovf-name')].map((x) => x.textContent)
@@ -200,7 +233,7 @@ describe('viewer', () => {
     const s = await compared()
     const el = host()
     el.style.height = '800px'
-    const v = createViewer(el, { session: s })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => v.destroy())
     await until(() => v.state().entry !== undefined)
     expect(v.state().entry).toBe('events:op:onPetAdopted')
@@ -221,7 +254,8 @@ describe('embed and element', () => {
     expect(r).toMatchObject({ kind: 'entry', entry: 'common:schema Pet', file: 'common' })
     const all = await e.setPointer('#')
     expect(all).toEqual({ kind: 'document', pointer: '' })
-    await until(() => el.querySelectorAll('.av-stk-band').length === 6)
+    // the library of schemas only is left out (schemas hidden by default)
+    await until(() => el.querySelectorAll('.av-stk-band').length === 5)
   })
 
   it('<api-viewer src="a b">: several files, one workspace', async () => {
@@ -252,7 +286,7 @@ describe('a file’s overview', () => {
   const viewerOf = async (s: Session) => {
     const el = host()
     el.style.height = '800px'
-    const v = createViewer(el, { session: s })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => v.destroy())
     await until(() => !!el.querySelector('.av-ovf'))
     return { el, v }
@@ -363,7 +397,7 @@ describe('a file’s overview', () => {
     const s = await compared()
     const el = host()
     el.style.height = '800px'
-    const v = createViewer(el, { session: s })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => v.destroy())
     await until(() => head(el)?.querySelector('.av-ov-file .av-ovf-name')?.textContent === 'common.yaml')
     expect(v.state()).toMatchObject({ entry: undefined, file: 'common' })
@@ -412,7 +446,7 @@ describe('a file set: each file under the name the host gives, else its full pat
     ])
     const el = host()
     el.style.height = '900px'
-    const v = createViewer(el, { session: s, routing: 'none' })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag', routing: 'none' })
     cleanups.push(() => v.destroy())
     await until(() => !!el.querySelector('.av-ovf') && el.querySelectorAll('.av-o-file').length === 2)
     expect(sidebarNames(el)).toEqual(['protos/v1/orders.yaml', 'protos/v2/orders.yaml'])
@@ -454,7 +488,7 @@ describe('a file set: each file under the name the host gives, else its full pat
     ])
     const el = host()
     el.style.height = '700px'
-    const sb = createSidebar(el, { session: s })
+    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => el.querySelectorAll('.av-o-file').length === 2)
     expect(sidebarNames(el)).toEqual(['Orders v1 (legacy)', 'protos/v2/orders.yaml'])
@@ -470,7 +504,7 @@ describe('a file set: each file under the name the host gives, else its full pat
     ])
     const el = host()
     el.style.height = '900px'
-    const v = createViewer(el, { session: s, routing: 'none', pane: 'stacked' })
+    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag', routing: 'none', pane: 'stacked' })
     cleanups.push(() => v.destroy())
     await until(() => el.querySelectorAll('.av-o-file').length > 0)
     expect(sidebarNames(el)).toContain('protos/v2/orders.yaml')

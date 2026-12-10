@@ -31,7 +31,7 @@ leaves the session as it is; the components connected stop following it.
 | `setLayout(layout)` | side by side or inline |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setHideUnchanged(on)`, `setTheme(theme)` | |
-| `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's lines; returns `{ position, total }` (undefined: no lines) |
+| `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's change list (of the types kept, in the list's order), revealed at its line as a click on the list does; returns `{ position, total }` (undefined: no lines) |
 | `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown (`false` too when a reload or `destroy()` comes first; it never rejects) |
 | `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown (never rejects) |
 | `revealHit(hit, query?)` | open a [search](/api/session#search)'s hit at its line (showing a version: the one its text is in) and mark the query in the lines |
@@ -95,7 +95,7 @@ empty. The main viewer's single pane is one.
 | `examples` | where examples go, in documentation and in a comparison ([Examples](/guide/examples)): `'style'` (default) as the [viewer style](/guide/styling#viewer-style) says (unset there: `'block'`), `'block'` beside or after each section, `'tab'` behind a Schema \| Example tab on each section, `'sidebar'` in the view's own panel beside the lines, `'external'` out of the lines with no panel (an examples block on the controller shows them: `createExamples(host, { controller })`); `'panel'` is the deprecated earlier name of `'sidebar'`; an earlier `'inline'` is read as `'block'` |
 | `exampleFormat` | `'json'` / `'yaml'` (always, no toggle) or `'json-yaml'` / `'yaml-json'` (a JSON \| YAML toggle that starts on JSON / on YAML); default: the style's `exampleFormat`, else `'json-yaml'` ([JSON or YAML](/guide/examples#json-or-yaml)) |
 | `height`, `maxHeight` | `'fill'` (default): it fills its host, which gives it a height; `'auto'`: as tall as its lines up to `maxHeight` |
-| `hideSchemas` | a document entry's stack lists only what a client calls |
+| `hideSchemas` | a document entry's stack lists only what a client calls (default: for OpenAPI, AsyncAPI and GraphQL) |
 | `grouping` | a document entry's stack is grouped as this outline grouping (default the outline's first) |
 
 Members: `root` (the host), `lines` (the open entry's `LinesView`), `setScroll(scroll)`, `setExamples(examples)`,

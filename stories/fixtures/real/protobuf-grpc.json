@@ -1,0 +1,331 @@
+{
+ "format": "Protobuf",
+ "example": "grpc",
+ "label": "Transport (gRPC streams)",
+ "labels": [
+  "v1",
+  "v1-next"
+ ],
+ "entries": 15,
+ "docs": [
+  {
+   "title": "RPC DeliveryMessage",
+   "note": "(stream ClientMessage) → stream ServerMessage",
+   "dsl": "=_0 m:RPC | n:TransportService.DeliveryMessage\n=_1 q:One stream each way: the client's requests, the server's replies and events.\nS_0 Request :: a stream of ClientMessage\n=_0 o:#1 | n:request_id | t:string\n=_1 q:required; max len 40; unique (like UUID)\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 *auth · #2 | ping · #3 | subscribe · #4 | cancel · #5\n[ 0\n=_1 o:#2 | n:auth | l:AuthReq\n=_2 o:#1 | n:client_id | t:string\n=_2 o:#2 | n:client_secret | t:string\n=_2 o:#3 | n:require_trading | t:boolean\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"clientId\":\"string\",\"clientSecret\":\"string\",\"requireTrading\":true}}\n]\n[ 1\n=_1 o:#3 | n:ping | l:PingReq\n=_2 o:#1 | n:sent_at | t:date and time | o:Timestamp\n=_1 z:example | h:Example | o:generated | x:ping | c:{\"requestId\":\"string\",\"ping\":{\"sentAt\":\"2024-01-15T09:30:00Z\"}}\n]\n[ 2\n=_1 o:#4 | n:subscribe | l:SubscribeReq\n=_2 o:#1 | n:symbols | t:array[string]\n=_2 o:#2 | n:depth | l:Depth\n=_3 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n=_1 z:example | h:Example | o:generated | x:subscribe | c:{\"requestId\":\"string\",\"subscribe\":{\"symbols\":[\"string\"],\"depth\":\"DEPTH_TOP\"}}\n]\n[ 3\n=_1 o:#5 | n:cancel | l:CancelReq\n=_2 o:#1 | n:subscription_id | t:string\n=_1 z:example | h:Example | o:generated | x:cancel | c:{\"requestId\":\"string\",\"cancel\":{\"subscriptionId\":\"string\"}}\n]\nS_0 Returns :: a stream of ServerMessage\n=_0 o:#1 | n:request_id | t:string\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 *auth · #2 | quote · #3 | error · #4\n[ 0\n=_1 o:#2 | n:auth | l:AuthRes\n=_2 o:#1 | n:trading_enabled | t:boolean\n=_2 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"tradingEnabled\":true,\"expiresIn\":\"3.5s\"}}\n]\n[ 1\n=_1 o:#3 | n:quote | l:Quote\n=_2 o:#1 | n:symbol | t:string\n=_2 o:#2 | n:bid | t:number <double precision>\n=_2 o:#3 | n:ask | t:number <double precision>\n=_2 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_2 o:#6 | n:at | t:date and time | o:Timestamp\n=_2 o:#5 | n:raw | t:bytes | o:base64 in JSON\n=_1 z:example | h:Example | o:generated | x:quote | c:{\"requestId\":\"string\",\"quote\":{\"symbol\":\"string\",\"bid\":0,\"ask\":0,\"volume\":\"0\",\"at\":\"2024-01-15T09:30:00Z\",\"raw\":\"U3dhZ2dlciByb2Nrcw==\"}}\n]\n[ 2\n=_1 o:#4 | n:error | l:Error\n=_2 o:#1 | n:code | t:integer <32-bit>\n=_2 o:#2 | n:message | t:string\n=_1 z:example | h:Example | o:generated | x:error | c:{\"requestId\":\"string\",\"error\":{\"code\":0,\"message\":\"string\"}}\n]",
+   "source": "// The transport between a client and the bridge.\nservice TransportService {\n  // One stream each way: the client's requests, the server's replies and events.\n  rpc DeliveryMessage(stream ClientMessage) returns (stream ServerMessage);\n}\n\nmessage ClientMessage {\n  // required; max len 40; unique (like UUID)\n  string request_id = 1;\n  oneof payload {\n    AuthReq auth = 2;\n    PingReq ping = 3;\n    SubscribeReq subscribe = 4;\n    CancelReq cancel = 5;\n  }\n}\n\nmessage ServerMessage {\n  string request_id = 1;\n  oneof payload {\n    AuthRes auth = 2;\n    Quote quote = 3;\n    Error error = 4;\n  }\n}"
+  },
+  {
+   "title": "RPC GetSession",
+   "note": "(GetSessionRequest) → Session",
+   "dsl": "=_0 m:RPC | n:TransportService.GetSession\n=_1 q:Read a session.\nS_0 Request :: GetSessionRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\"}\n=_0 o:#1 | n:id | t:string\nS_0 Returns :: Session\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"labels\":{\"key\":\"string\"},\"children\":[]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#3 | n:children | t:array[Session] | p:recursive",
+   "source": "// The transport between a client and the bridge.\nservice TransportService {\n  // Read a session.\n  rpc GetSession(GetSessionRequest) returns (Session);\n}\n\nmessage GetSessionRequest {\n  string id = 1;\n}\n\nmessage Session {\n  string id = 1;\n  map<string, string> labels = 2;\n  repeated Session children = 3;\n}"
+  },
+  {
+   "title": "FILE transport/v1/transport.proto",
+   "note": "transport.v1",
+   "dsl": "=_0 l:transport/v1/transport.proto | t:proto3 | c:transport.v1\n=_1 h:import | c:google/protobuf/timestamp.proto\n=_1 h:import | c:google/protobuf/duration.proto",
+   "source": "syntax = \"proto3\";\npackage transport.v1;\n\nimport \"google/protobuf/timestamp.proto\";\nimport \"google/protobuf/duration.proto\";\n\n// The transport between a client and the bridge.\nservice TransportService {\n  // One stream each way: the client's requests, the server's replies and events.\n  rpc DeliveryMessage(stream ClientMessage) returns (stream ServerMessage);\n  // Read a session.\n  rpc GetSession(GetSessionRequest) returns (Session);\n}\n\nmessage ClientMessage {\n  // required; max len 40; unique (like UUID)\n  string request_id = 1;\n  oneof payload {\n    AuthReq auth = 2;\n    PingReq ping = 3;\n    SubscribeReq subscribe = 4;\n    CancelReq cancel = 5;\n  }\n}\n\nmessage CancelReq {\n  string subscription_id = 1;\n}\n\nmessage AuthReq {\n  string client_id = 1;\n  string client_secret = 2;\n  bool require_trading = 3;\n}\n\nmessage PingReq {\n  google.protobuf.Timestamp sent_at = 1;\n}\n\nmessage SubscribeReq {\n  repeated string symbols = 1;\n  Depth depth = 2;\n}\n\nenum Depth {\n  DEPTH_TOP = 0;\n  DEPTH_FULL = 1;\n}\n\nmessage ServerMessage {\n  string request_id = 1;\n  oneof payload {\n    AuthRes auth = 2;\n    Quote quote = 3;\n    Error error = 4;\n  }\n}\n\nmessage AuthRes {\n  bool trading_enabled = 1;\n  google.protobuf.Duration expires_in = 2;\n}\n\nmessage Quote {\n  string symbol = 1;\n  double bid = 2;\n  double ask = 3;\n  int64 volume = 4;\n  google.protobuf.Timestamp at = 6;\n  bytes raw = 5;\n}\n\nmessage Error {\n  int32 code = 1;\n  string message = 2;\n}\n\nmessage GetSessionRequest {\n  string id = 1;\n}\n\nmessage Session {\n  string id = 1;\n  map<string, string> labels = 2;\n  repeated Session children = 3;\n}",
+   "stack": [
+    {
+     "id": "rpc:transport.v1.TransportService/DeliveryMessage",
+     "kind": "rpc",
+     "title": "DeliveryMessage",
+     "subtitle": "(stream ClientMessage) → stream ServerMessage",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "heading": "Service TransportService",
+     "dsl": "=_0 m:RPC | n:TransportService.DeliveryMessage\n=_1 q:One stream each way: the client's requests, the server's replies and events.\nS_0 Request :: a stream of ClientMessage\n=_0 o:#1 | n:request_id | t:string\n=_1 q:required; max len 40; unique (like UUID)\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 *auth · #2 | ping · #3 | subscribe · #4 | cancel · #5\n[ 0\n=_1 o:#2 | n:auth | l:AuthReq\n=_2 o:#1 | n:client_id | t:string\n=_2 o:#2 | n:client_secret | t:string\n=_2 o:#3 | n:require_trading | t:boolean\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"clientId\":\"string\",\"clientSecret\":\"string\",\"requireTrading\":true}}\n]\n[ 1\n=_1 o:#3 | n:ping | l:PingReq\n=_2 o:#1 | n:sent_at | t:date and time | o:Timestamp\n=_1 z:example | h:Example | o:generated | x:ping | c:{\"requestId\":\"string\",\"ping\":{\"sentAt\":\"2024-01-15T09:30:00Z\"}}\n]\n[ 2\n=_1 o:#4 | n:subscribe | l:SubscribeReq\n=_2 o:#1 | n:symbols | t:array[string]\n=_2 o:#2 | n:depth | l:Depth\n=_3 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n=_1 z:example | h:Example | o:generated | x:subscribe | c:{\"requestId\":\"string\",\"subscribe\":{\"symbols\":[\"string\"],\"depth\":\"DEPTH_TOP\"}}\n]\n[ 3\n=_1 o:#5 | n:cancel | l:CancelReq\n=_2 o:#1 | n:subscription_id | t:string\n=_1 z:example | h:Example | o:generated | x:cancel | c:{\"requestId\":\"string\",\"cancel\":{\"subscriptionId\":\"string\"}}\n]\nS_0 Returns :: a stream of ServerMessage\n=_0 o:#1 | n:request_id | t:string\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 *auth · #2 | quote · #3 | error · #4\n[ 0\n=_1 o:#2 | n:auth | l:AuthRes\n=_2 o:#1 | n:trading_enabled | t:boolean\n=_2 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"tradingEnabled\":true,\"expiresIn\":\"3.5s\"}}\n]\n[ 1\n=_1 o:#3 | n:quote | l:Quote\n=_2 o:#1 | n:symbol | t:string\n=_2 o:#2 | n:bid | t:number <double precision>\n=_2 o:#3 | n:ask | t:number <double precision>\n=_2 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_2 o:#6 | n:at | t:date and time | o:Timestamp\n=_2 o:#5 | n:raw | t:bytes | o:base64 in JSON\n=_1 z:example | h:Example | o:generated | x:quote | c:{\"requestId\":\"string\",\"quote\":{\"symbol\":\"string\",\"bid\":0,\"ask\":0,\"volume\":\"0\",\"at\":\"2024-01-15T09:30:00Z\",\"raw\":\"U3dhZ2dlciByb2Nrcw==\"}}\n]\n[ 2\n=_1 o:#4 | n:error | l:Error\n=_2 o:#1 | n:code | t:integer <32-bit>\n=_2 o:#2 | n:message | t:string\n=_1 z:example | h:Example | o:generated | x:error | c:{\"requestId\":\"string\",\"error\":{\"code\":0,\"message\":\"string\"}}\n]"
+    },
+    {
+     "id": "rpc:transport.v1.TransportService/GetSession",
+     "kind": "rpc",
+     "title": "GetSession",
+     "subtitle": "(GetSessionRequest) → Session",
+     "badge": {
+      "text": "RPC",
+      "tone": "method",
+      "token": "rpc"
+     },
+     "dsl": "=_0 m:RPC | n:TransportService.GetSession\n=_1 q:Read a session.\nS_0 Request :: GetSessionRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\"}\n=_0 o:#1 | n:id | t:string\nS_0 Returns :: Session\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"labels\":{\"key\":\"string\"},\"children\":[]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#3 | n:children | t:array[Session] | p:recursive"
+    },
+    {
+     "id": "messages:transport.v1.ClientMessage",
+     "kind": "messages",
+     "title": "ClientMessage",
+     "subtitle": "transport.v1.ClientMessage",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "heading": "Messages",
+     "dsl": "=_0 l:ClientMessage\n=_1 o:#1 | n:request_id | t:string\n=_2 q:required; max len 40; unique (like UUID)\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 *auth · #2 | ping · #3 | subscribe · #4 | cancel · #5\n[ 0\n=_2 o:#2 | n:auth | l:AuthReq\n=_3 o:#1 | n:client_id | t:string\n=_3 o:#2 | n:client_secret | t:string\n=_3 o:#3 | n:require_trading | t:boolean\n]\n[ 1\n=_2 o:#3 | n:ping | l:PingReq\n=_3 o:#1 | n:sent_at | t:date and time | o:Timestamp\n]\n[ 2\n=_2 o:#4 | n:subscribe | l:SubscribeReq\n=_3 o:#1 | n:symbols | t:array[string]\n=_3 o:#2 | n:depth | l:Depth\n=_4 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n]\n[ 3\n=_2 o:#5 | n:cancel | l:CancelReq\n=_3 o:#1 | n:subscription_id | t:string\n]"
+    },
+    {
+     "id": "messages:transport.v1.CancelReq",
+     "kind": "messages",
+     "title": "CancelReq",
+     "subtitle": "transport.v1.CancelReq",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:CancelReq\n=_1 o:#1 | n:subscription_id | t:string"
+    },
+    {
+     "id": "messages:transport.v1.AuthReq",
+     "kind": "messages",
+     "title": "AuthReq",
+     "subtitle": "transport.v1.AuthReq",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:AuthReq\n=_1 o:#1 | n:client_id | t:string\n=_1 o:#2 | n:client_secret | t:string\n=_1 o:#3 | n:require_trading | t:boolean"
+    },
+    {
+     "id": "messages:transport.v1.PingReq",
+     "kind": "messages",
+     "title": "PingReq",
+     "subtitle": "transport.v1.PingReq",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:PingReq\n=_1 o:#1 | n:sent_at | t:date and time | o:Timestamp"
+    },
+    {
+     "id": "messages:transport.v1.SubscribeReq",
+     "kind": "messages",
+     "title": "SubscribeReq",
+     "subtitle": "transport.v1.SubscribeReq",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:SubscribeReq\n=_1 o:#1 | n:symbols | t:array[string]\n=_1 o:#2 | n:depth | l:Depth\n=_2 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL"
+    },
+    {
+     "id": "messages:transport.v1.ServerMessage",
+     "kind": "messages",
+     "title": "ServerMessage",
+     "subtitle": "transport.v1.ServerMessage",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:ServerMessage\n=_1 o:#1 | n:request_id | t:string\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 *auth · #2 | quote · #3 | error · #4\n[ 0\n=_2 o:#2 | n:auth | l:AuthRes\n=_3 o:#1 | n:trading_enabled | t:boolean\n=_3 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n]\n[ 1\n=_2 o:#3 | n:quote | l:Quote\n=_3 o:#1 | n:symbol | t:string\n=_3 o:#2 | n:bid | t:number <double precision>\n=_3 o:#3 | n:ask | t:number <double precision>\n=_3 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_3 o:#6 | n:at | t:date and time | o:Timestamp\n=_3 o:#5 | n:raw | t:bytes | o:base64 in JSON\n]\n[ 2\n=_2 o:#4 | n:error | l:Error\n=_3 o:#1 | n:code | t:integer <32-bit>\n=_3 o:#2 | n:message | t:string\n]"
+    },
+    {
+     "id": "messages:transport.v1.AuthRes",
+     "kind": "messages",
+     "title": "AuthRes",
+     "subtitle": "transport.v1.AuthRes",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:AuthRes\n=_1 o:#1 | n:trading_enabled | t:boolean\n=_1 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\""
+    },
+    {
+     "id": "messages:transport.v1.Quote",
+     "kind": "messages",
+     "title": "Quote",
+     "subtitle": "transport.v1.Quote",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Quote\n=_1 o:#1 | n:symbol | t:string\n=_1 o:#2 | n:bid | t:number <double precision>\n=_1 o:#3 | n:ask | t:number <double precision>\n=_1 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_1 o:#6 | n:at | t:date and time | o:Timestamp\n=_1 o:#5 | n:raw | t:bytes | o:base64 in JSON"
+    },
+    {
+     "id": "messages:transport.v1.Error",
+     "kind": "messages",
+     "title": "Error",
+     "subtitle": "transport.v1.Error",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Error\n=_1 o:#1 | n:code | t:integer <32-bit>\n=_1 o:#2 | n:message | t:string"
+    },
+    {
+     "id": "messages:transport.v1.GetSessionRequest",
+     "kind": "messages",
+     "title": "GetSessionRequest",
+     "subtitle": "transport.v1.GetSessionRequest",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:GetSessionRequest\n=_1 o:#1 | n:id | t:string"
+    },
+    {
+     "id": "messages:transport.v1.Session",
+     "kind": "messages",
+     "title": "Session",
+     "subtitle": "transport.v1.Session",
+     "badge": {
+      "text": "MSG",
+      "tone": "kind",
+      "token": "messages"
+     },
+     "dsl": "=_0 l:Session\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#3 | n:children | t:array[Session]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:labels | t:map\n=_3 e:key: string | t:string\n=_2 o:#3 | n:children | t:array[Session] | p:recursive"
+    },
+    {
+     "id": "enums:transport.v1.Depth",
+     "kind": "enums",
+     "title": "Depth",
+     "subtitle": "transport.v1.Depth",
+     "badge": {
+      "text": "ENUM",
+      "tone": "kind",
+      "token": "enums"
+     },
+     "heading": "Enums",
+     "dsl": "=_0 l:Depth | t:enum\n=_1 o:0 | e:DEPTH_TOP | p:Default\n=_1 o:1 | e:DEPTH_FULL"
+    }
+   ]
+  },
+  {
+   "title": "MSG ClientMessage",
+   "note": "transport.v1.ClientMessage",
+   "dsl": "=_0 l:ClientMessage\n=_1 o:#1 | n:request_id | t:string\n=_2 q:required; max len 40; unique (like UUID)\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 *auth · #2 | ping · #3 | subscribe · #4 | cancel · #5\n[ 0\n=_2 o:#2 | n:auth | l:AuthReq\n=_3 o:#1 | n:client_id | t:string\n=_3 o:#2 | n:client_secret | t:string\n=_3 o:#3 | n:require_trading | t:boolean\n]\n[ 1\n=_2 o:#3 | n:ping | l:PingReq\n=_3 o:#1 | n:sent_at | t:date and time | o:Timestamp\n]\n[ 2\n=_2 o:#4 | n:subscribe | l:SubscribeReq\n=_3 o:#1 | n:symbols | t:array[string]\n=_3 o:#2 | n:depth | l:Depth\n=_4 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n]\n[ 3\n=_2 o:#5 | n:cancel | l:CancelReq\n=_3 o:#1 | n:subscription_id | t:string\n]",
+   "source": "message ClientMessage {\n  // required; max len 40; unique (like UUID)\n  string request_id = 1;\n  oneof payload {\n    AuthReq auth = 2;\n    PingReq ping = 3;\n    SubscribeReq subscribe = 4;\n    CancelReq cancel = 5;\n  }\n}"
+  },
+  {
+   "title": "MSG CancelReq",
+   "note": "transport.v1.CancelReq",
+   "dsl": "=_0 l:CancelReq\n=_1 o:#1 | n:subscription_id | t:string",
+   "source": "message CancelReq {\n  string subscription_id = 1;\n}"
+  },
+  {
+   "title": "MSG AuthReq",
+   "note": "transport.v1.AuthReq",
+   "dsl": "=_0 l:AuthReq\n=_1 o:#1 | n:client_id | t:string\n=_1 o:#2 | n:client_secret | t:string\n=_1 o:#3 | n:require_trading | t:boolean",
+   "source": "message AuthReq {\n  string client_id = 1;\n  string client_secret = 2;\n  bool require_trading = 3;\n}"
+  },
+  {
+   "title": "MSG PingReq",
+   "note": "transport.v1.PingReq",
+   "dsl": "=_0 l:PingReq\n=_1 o:#1 | n:sent_at | t:date and time | o:Timestamp",
+   "source": "message PingReq {\n  google.protobuf.Timestamp sent_at = 1;\n}"
+  },
+  {
+   "title": "MSG SubscribeReq",
+   "note": "transport.v1.SubscribeReq",
+   "dsl": "=_0 l:SubscribeReq\n=_1 o:#1 | n:symbols | t:array[string]\n=_1 o:#2 | n:depth | l:Depth\n=_2 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL",
+   "source": "message SubscribeReq {\n  repeated string symbols = 1;\n  Depth depth = 2;\n}"
+  },
+  {
+   "title": "MSG ServerMessage",
+   "note": "transport.v1.ServerMessage",
+   "dsl": "=_0 l:ServerMessage\n=_1 o:#1 | n:request_id | t:string\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 *auth · #2 | quote · #3 | error · #4\n[ 0\n=_2 o:#2 | n:auth | l:AuthRes\n=_3 o:#1 | n:trading_enabled | t:boolean\n=_3 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n]\n[ 1\n=_2 o:#3 | n:quote | l:Quote\n=_3 o:#1 | n:symbol | t:string\n=_3 o:#2 | n:bid | t:number <double precision>\n=_3 o:#3 | n:ask | t:number <double precision>\n=_3 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_3 o:#6 | n:at | t:date and time | o:Timestamp\n=_3 o:#5 | n:raw | t:bytes | o:base64 in JSON\n]\n[ 2\n=_2 o:#4 | n:error | l:Error\n=_3 o:#1 | n:code | t:integer <32-bit>\n=_3 o:#2 | n:message | t:string\n]",
+   "source": "message ServerMessage {\n  string request_id = 1;\n  oneof payload {\n    AuthRes auth = 2;\n    Quote quote = 3;\n    Error error = 4;\n  }\n}"
+  },
+  {
+   "title": "MSG AuthRes",
+   "note": "transport.v1.AuthRes",
+   "dsl": "=_0 l:AuthRes\n=_1 o:#1 | n:trading_enabled | t:boolean\n=_1 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"",
+   "source": "message AuthRes {\n  bool trading_enabled = 1;\n  google.protobuf.Duration expires_in = 2;\n}"
+  },
+  {
+   "title": "MSG Quote",
+   "note": "transport.v1.Quote",
+   "dsl": "=_0 l:Quote\n=_1 o:#1 | n:symbol | t:string\n=_1 o:#2 | n:bid | t:number <double precision>\n=_1 o:#3 | n:ask | t:number <double precision>\n=_1 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n=_1 o:#6 | n:at | t:date and time | o:Timestamp\n=_1 o:#5 | n:raw | t:bytes | o:base64 in JSON",
+   "source": "message Quote {\n  string symbol = 1;\n  double bid = 2;\n  double ask = 3;\n  int64 volume = 4;\n  google.protobuf.Timestamp at = 6;\n  bytes raw = 5;\n}"
+  },
+  {
+   "title": "MSG Error",
+   "note": "transport.v1.Error",
+   "dsl": "=_0 l:Error\n=_1 o:#1 | n:code | t:integer <32-bit>\n=_1 o:#2 | n:message | t:string",
+   "source": "message Error {\n  int32 code = 1;\n  string message = 2;\n}"
+  }
+ ],
+ "changes": [
+  {
+   "title": "RPC DeliveryMessage",
+   "note": "changed · 2 non-breaking",
+   "dsl": "=_0 m:RPC | n:TransportService.DeliveryMessage\n=_1 q:One stream each way: the client's requests, the server's replies and events.\nS_0 Request :: a stream of ClientMessage\n=_0 o:#1 | n:request_id | t:string\n=_1 q:required; max len 40; unique (like UUID)\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 auth · #2 | ping · #3 | subscribe · #4 | *+cancel · #5\n[ 0\n=_1 o:#2 | n:auth | l:AuthReq\n._2 3 fields\n#_2 o:#1 | n:client_id | t:string\n#_2 o:#2 | n:client_secret | t:string\n#_2 o:#3 | n:require_trading | t:boolean\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"clientId\":\"string\",\"clientSecret\":\"string\",\"requireTrading\":true}}\n]\n[ 1\n=_1 o:#3 | n:ping | l:PingReq\n=_2 o:#1 | n:sent_at | t:date and time | o:Timestamp\n=_1 z:example | h:Example | o:generated | x:ping | c:{\"requestId\":\"string\",\"ping\":{\"sentAt\":\"2024-01-15T09:30:00Z\"}}\n]\n[ 2\n=_1 o:#4 | n:subscribe | l:SubscribeReq\n._2 2 fields\n#_2 o:#1 | n:symbols | t:array[string]\n#_2 o:#2 | n:depth | l:Depth\n#_3 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n=_1 z:example | h:Example | o:generated | x:subscribe | c:{\"requestId\":\"string\",\"subscribe\":{\"symbols\":[\"string\"],\"depth\":\"DEPTH_TOP\"}}\n]\n[ 3\n+n1 o:#5 | n:cancel | l:CancelReq\n+_2 o:#1 | n:subscription_id | t:string\n+u1 z:example | h:Example | o:generated | x:cancel | c:{\"requestId\":\"string\",\"cancel\":{\"subscriptionId\":\"string\"}}\n]\nS_0 Returns :: a stream of ServerMessage\n=_0 o:#1 | n:request_id | t:string\n=_0 z:entity | n:payload | t:one of | o:or none\nT=1 auth · #2 | *!n1 quote · #3 | error · #4\n[ 0\n=_1 o:#2 | n:auth | l:AuthRes\n._2 2 fields\n#_2 o:#1 | n:trading_enabled | t:boolean\n#_2 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n=_1 z:example | h:Example | o:generated | x:auth | c:{\"requestId\":\"string\",\"auth\":{\"tradingEnabled\":true,\"expiresIn\":\"3.5s\"}}\n]\n[ 1\n=_1 o:#3 | n:quote | l:Quote\n._2 4 fields\n#_2 o:#1 | n:symbol | t:string\n#_2 o:#2 | n:bid | t:number <double precision>\n#_2 o:#3 | n:ask | t:number <double precision>\n#_2 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n+n2 o:#6 | n:at | t:date and time | o:Timestamp\n=_2 o:#5 | n:raw | t:bytes | o:base64 in JSON\n=_1 z:example | h:Example | o:generated | x:quote | -c:{\"requestId\":\"string\",\"quote\":{\"symbol\":\"string\",\"bid\":0,\"ask\":0,\"volume\":\"0\",\"raw\":\"U3dhZ2dlciByb2Nrcw==\"}} | +c:{\"requestId\":\"string\",\"quote\":{\"symbol\":\"string\",\"bid\":0,\"ask\":0,\"volume\":\"0\",\"at\":\"2024-01-15T09:30:00Z\",\"raw\":\"U3dhZ2dlciByb2Nrcw==\"}}\n]\n[ 2\n=_1 o:#4 | n:error | l:Error\n._2 2 fields\n#_2 o:#1 | n:code | t:integer <32-bit>\n#_2 o:#2 | n:message | t:string\n=_1 z:example | h:Example | o:generated | x:error | c:{\"requestId\":\"string\",\"error\":{\"code\":0,\"message\":\"string\"}}\n]",
+   "source": "non-breaking · [Added] field `cancel` (5) to message `transport.v1.ClientMessage`\nnon-breaking · [Added] field `at` (6) to message `transport.v1.Quote`"
+  },
+  {
+   "title": "RPC GetSession",
+   "note": "unchanged",
+   "dsl": "=_0 m:RPC | n:TransportService.GetSession\n=_1 q:Read a session.\nS_0 Request :: GetSessionRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\"}\n=_0 o:#1 | n:id | t:string\nS_0 Returns :: Session\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"labels\":{\"key\":\"string\"},\"children\":[]}\n._0 3 fields\n#_0 o:#1 | n:id | t:string\n#_0 o:#2 | n:labels | t:map\n#_1 e:key: string | t:string\n#_0 o:#3 | n:children | t:array[Session] | p:recursive",
+   "source": "no changes"
+  },
+  {
+   "title": "FILE transport/v1/transport.proto",
+   "note": "unchanged",
+   "dsl": "=_0 l:transport/v1/transport.proto | t:proto3 | c:transport.v1\n=_1 h:import | c:google/protobuf/timestamp.proto\n=_1 h:import | c:google/protobuf/duration.proto",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG ClientMessage",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:ClientMessage\n=_1 o:#1 | n:request_id | t:string\n=_2 q:required; max len 40; unique (like UUID)\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 auth · #2 | ping · #3 | subscribe · #4 | *+cancel · #5\n[ 0\n=_2 o:#2 | n:auth | l:AuthReq\n._3 3 fields\n#_3 o:#1 | n:client_id | t:string\n#_3 o:#2 | n:client_secret | t:string\n#_3 o:#3 | n:require_trading | t:boolean\n]\n[ 1\n=_2 o:#3 | n:ping | l:PingReq\n=_3 o:#1 | n:sent_at | t:date and time | o:Timestamp\n]\n[ 2\n=_2 o:#4 | n:subscribe | l:SubscribeReq\n._3 2 fields\n#_3 o:#1 | n:symbols | t:array[string]\n#_3 o:#2 | n:depth | l:Depth\n#_4 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL\n]\n[ 3\n+n2 o:#5 | n:cancel | l:CancelReq\n+_3 o:#1 | n:subscription_id | t:string\n]",
+   "source": "non-breaking · [Added] field `cancel` (5) to message `transport.v1.ClientMessage`"
+  },
+  {
+   "title": "MSG CancelReq",
+   "note": "added · 1 non-breaking",
+   "dsl": "+n0 l:CancelReq\n+_1 o:#1 | n:subscription_id | t:string",
+   "source": "non-breaking · [Added] message `transport.v1.CancelReq` to file `transport/v1/transport.proto`"
+  },
+  {
+   "title": "MSG AuthReq",
+   "note": "unchanged",
+   "dsl": "=_0 l:AuthReq\n._1 3 fields\n#_1 o:#1 | n:client_id | t:string\n#_1 o:#2 | n:client_secret | t:string\n#_1 o:#3 | n:require_trading | t:boolean",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG PingReq",
+   "note": "unchanged",
+   "dsl": "=_0 l:PingReq\n=_1 o:#1 | n:sent_at | t:date and time | o:Timestamp",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG SubscribeReq",
+   "note": "unchanged",
+   "dsl": "=_0 l:SubscribeReq\n._1 2 fields\n#_1 o:#1 | n:symbols | t:array[string]\n#_1 o:#2 | n:depth | l:Depth\n#_2 h:Allowed | e:DEPTH_TOP | e:DEPTH_FULL",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG ServerMessage",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:ServerMessage\n=_1 o:#1 | n:request_id | t:string\n=_1 z:entity | n:payload | t:one of | o:or none\nT=2 auth · #2 | *!n1 quote · #3 | error · #4\n[ 0\n=_2 o:#2 | n:auth | l:AuthRes\n._3 2 fields\n#_3 o:#1 | n:trading_enabled | t:boolean\n#_3 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"\n]\n[ 1\n=_2 o:#3 | n:quote | l:Quote\n._3 4 fields\n#_3 o:#1 | n:symbol | t:string\n#_3 o:#2 | n:bid | t:number <double precision>\n#_3 o:#3 | n:ask | t:number <double precision>\n#_3 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n+n3 o:#6 | n:at | t:date and time | o:Timestamp\n=_3 o:#5 | n:raw | t:bytes | o:base64 in JSON\n]\n[ 2\n=_2 o:#4 | n:error | l:Error\n._3 2 fields\n#_3 o:#1 | n:code | t:integer <32-bit>\n#_3 o:#2 | n:message | t:string\n]",
+   "source": "non-breaking · [Added] field `at` (6) to message `transport.v1.Quote`"
+  },
+  {
+   "title": "MSG AuthRes",
+   "note": "unchanged",
+   "dsl": "=_0 l:AuthRes\n._1 2 fields\n#_1 o:#1 | n:trading_enabled | t:boolean\n#_1 o:#2 | n:expires_in | t:duration | o:e.g. \"3.5s\"",
+   "source": "no changes"
+  },
+  {
+   "title": "MSG Quote",
+   "note": "changed · 1 non-breaking",
+   "dsl": "=_0 l:Quote\n._1 4 fields\n#_1 o:#1 | n:symbol | t:string\n#_1 o:#2 | n:bid | t:number <double precision>\n#_1 o:#3 | n:ask | t:number <double precision>\n#_1 o:#4 | n:volume | t:integer <64-bit> | o:string in JSON\n+n1 o:#6 | n:at | t:date and time | o:Timestamp\n=_1 o:#5 | n:raw | t:bytes | o:base64 in JSON",
+   "source": "non-breaking · [Added] field `at` (6) to message `transport.v1.Quote`"
+  },
+  {
+   "title": "MSG Error",
+   "note": "unchanged",
+   "dsl": "=_0 l:Error\n._1 2 fields\n#_1 o:#1 | n:code | t:integer <32-bit>\n#_1 o:#2 | n:message | t:string",
+   "source": "no changes"
+  }
+ ]
+}

@@ -1,5 +1,5 @@
 import { addCounts, emptyCounts, total, typeIndex } from './diff-types'
-import { META, isObject, join, parent, refToPointer, toPointer } from './pointer'
+import { META, get, isObject, join, parent, refToPointer, toPointer } from './pointer'
 import type {
   ChangeGroup,
   ChangeRecord,
@@ -138,6 +138,61 @@ function translatePath(diff: AsdDiff, merged: unknown, before: unknown, adapter:
   return ptr
 }
 
+/**
+ * api-smart-diff reports an annotation change of a declaration (a schema's description) at the declaration only, not at
+ * the usages where it compares the declaration's content (its POLICY-57), and its merged document inlines a usage that
+ * has other changes: such a usage no longer reaches the declaration through a `$ref`, so the entry that shows it would
+ * not count the change, and its line would not mark it. Each `$ref` a change reported at a usage crosses (its path read
+ * in the before document) maps that inlined usage to its declaration; the declaration's annotation changes are copied
+ * to each such usage, as the other changes are reported there.
+ */
+function annotationsAtUsages(diffs: readonly AsdDiff[], before: unknown, merged: unknown): AsdDiff[] {
+  const usages = new Map<Pointer, (string | number)[][]>()
+  const seenUsage = new Set<string>()
+  const inline = (path: (string | number)[]): boolean => {
+    let v: any = merged
+    for (const seg of path) {
+      v = v?.[seg as any]
+      if (v === undefined) return false
+    }
+    return isObject(v) && typeof v.$ref !== 'string'
+  }
+  for (const d of diffs) {
+    if (!d.origin) continue
+    let cur: any = before
+    for (let i = 0; i <= d.path.length && cur !== undefined; i++) {
+      for (let hops = 0; isObject(cur) && typeof cur.$ref === 'string' && hops < 32; hops++) {
+        const t = cur.$ref.startsWith('#') ? refToPointer(cur.$ref) : undefined
+        if (t === undefined) break
+        const at = d.path.slice(0, i)
+        const key = `${t}\n${toPointer(at)}`
+        if (at.length && !seenUsage.has(key) && inline(at)) {
+          seenUsage.add(key)
+          ;(usages.get(t) ?? usages.set(t, []).get(t)!).push(at)
+        }
+        cur = get(before, t)
+      }
+      if (i < d.path.length) cur = cur?.[d.path[i] as any]
+    }
+  }
+  if (!usages.size) return []
+  const reported = new Set(diffs.map((d) => `${d.action} ${toPointer(d.path)}`))
+  const out: AsdDiff[] = []
+  for (const d of diffs) {
+    if (d.type !== 'annotation' || d.origin) continue
+    const p = toPointer(d.path)
+    for (let q = parent(p), n = d.path.length - 1; q; q = parent(q), n--)
+      for (const at of usages.get(q) ?? []) {
+        const path = [...at, ...d.path.slice(n)]
+        const key = `${d.action} ${toPointer(path)}`
+        if (reported.has(key)) continue
+        reported.add(key)
+        out.push({ ...d, path, origin: { before: d.path, after: d.path } })
+      }
+  }
+  return out
+}
+
 interface BuildIndexInput {
   merged: unknown
   before: unknown
@@ -174,12 +229,12 @@ export function buildDiffIndex({ merged, before, after, diffs: all, errors = [],
   const t0 = performance.now()
   const ignoreSiblings = refSiblingsIgnored(before)
   // the diff path is a before-document path; the merged document inlines changed references
-  const diffs = all
-    .filter((d) => !invisible(d, before, ignoreSiblings))
-    .map((d) => {
-      const t = reclassify(adapter.id, d as any, before, after ?? merged)
-      return t && t !== d.type ? { ...d, type: t } : d
-    })
+  const shown = all.filter((d) => !invisible(d, before, ignoreSiblings))
+  // (a copy at a usage crosses a `$ref`: not a sibling of one, which `invisible` reads its before path as)
+  const diffs = [...shown, ...annotationsAtUsages(shown, before, merged)].map((d) => {
+    const t = reclassify(adapter.id, d as any, before, after ?? merged)
+    return t && t !== d.type ? { ...d, type: t } : d
+  })
   let unresolved = 0
   const changes: ChangeRecord[] = diffs.map((d, id) => {
     let mergedPointer = translatePath(d, merged, before, adapter)

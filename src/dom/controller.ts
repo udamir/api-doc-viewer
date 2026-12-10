@@ -85,7 +85,7 @@ export interface ControllerEvents {
   theme: { theme: Theme; applied: 'light' | 'dark'; system: boolean }
   /** the open entry's change list (in a comparison it comes with the entry's lines) */
   changes: { entry: string; groups: readonly ChangeGroup[] }
-  /** where previous / next stopped (or how many stops there are, once the lines are in) */
+  /** where previous / next stopped (or how many changes it steps through: the open entry's list, of the types kept) */
   position: { position: number; total: number } | undefined
   /** the open entry's lines were drawn (or closed: undefined) */
   lines: { view: LinesView | undefined }
@@ -112,7 +112,10 @@ export interface Controller {
   setFilters(types: DiffType[]): void
   setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
-  /** move to the next (1) or previous (-1) change of the open entry's lines; returns where it stopped */
+  /**
+   * move to the next (1) or previous (-1) change of the open entry's change list (of the types kept), in the list's
+   * order: its line is revealed as a click on the list reveals it; returns where it stopped
+   */
   nextChange(dir?: 1 | -1): { position: number; total: number } | undefined
   /**
    * A comparison: open an entry at one of its changes (a change of its list, `usage`: which of its usages, or a merged
@@ -176,6 +179,10 @@ export class ControllerImpl implements Controller {
   /** the change list of `groupsFor` */
   groups: readonly ChangeGroup[] = []
   groupsFor: string | undefined
+  /** a change revealed before its entry's list arrived: previous / next starts from it once it does */
+  private pendingStep: string | undefined
+  /** bumped by every reveal: an older one stops */
+  private revealSeq = 0
   /** the lines whose responses are followed (an entry view's, once drawn) */
   followed: LinesView | undefined
   responses: ResponsesState | undefined
@@ -263,11 +270,21 @@ export class ControllerImpl implements Controller {
     return DIFF_TYPES.filter((t) => this.filters.has(t))
   }
 
-  /** where previous / next stopped, else the stops of the lines drawn (undefined: no lines) */
+  /** where previous / next stopped, else how many changes it steps through (undefined: nothing shows the lines) */
   get change(): { position: number; total: number } | undefined {
     if (this.stopped) return this.stopped
-    const v = this.lines
-    return v ? { position: 0, total: v.changeStops.length } : undefined
+    return this.targetOf() ? { position: 0, total: this.steps().length } : undefined
+  }
+
+  /**
+   * The changes previous / next steps through: the open entry's change list, of the change types kept, in the list's
+   * order. The counter counts them, so it always agrees with the list; each is revealed as a click on the list reveals
+   * it (what hides its line opens). Several changes on one line are each a step that highlights that line.
+   */
+  steps(): readonly ChangeGroup[] {
+    const id = this.entry
+    if (this.mode !== 'diff' || id === undefined || id !== this.groupsFor) return []
+    return this.groups.filter((g) => this.filters.has(g.type))
   }
 
   /** the change list of an entry, once known (else none) */
@@ -353,6 +370,7 @@ export class ControllerImpl implements Controller {
     this.lastNav = t
     this.seq++
     this.stopped = undefined
+    this.pendingStep = undefined
     this.emit('navigate', { entry: this.entry, mode: this.mode, ...(this.file !== undefined ? { file: this.file } : {}), previous })
     this.changed()
     this.fetchChanges()
@@ -371,11 +389,17 @@ export class ControllerImpl implements Controller {
     )
   }
 
-  /** @internal the open entry's change list arrived */
+  /** @internal the open entry's change list arrived: previous / next counts it */
   setGroups(entry: string, groups: readonly ChangeGroup[]): void {
     this.groups = groups
     this.groupsFor = entry
+    this.stopped = undefined
+    const pending = this.pendingStep
+    this.pendingStep = undefined
+    const k = pending !== undefined && entry === this.entry ? this.steps().findIndex((g) => g.key === pending) : -1
+    if (k >= 0) this.stopped = { position: k + 1, total: this.steps().length }
     this.emit('changes', { entry, groups })
+    if (entry === this.entry) this.emit('position', this.change)
   }
 
   /** @internal the lines of the open entry are being drawn again: no change list, no position yet */
@@ -386,7 +410,15 @@ export class ControllerImpl implements Controller {
     return ++this.seq
   }
 
-  /** the stops of previous / next changed (other change types kept): it starts again */
+  /**
+   * @internal the lines drawn changed without new lines (an option picked, a block opened or closed): previous / next
+   * steps through the change list, which stays, so it goes on from where it stopped (a reveal opens what it needs)
+   */
+  linesShown(): void {
+    if (!this.stopped && this.targetOf()) this.emit('position', this.change)
+  }
+
+  /** the changes previous / next steps through changed (other change types kept): it starts again */
   private restops(): void {
     this.stopped = undefined
     this.emit('position', this.change)
@@ -426,13 +458,33 @@ export class ControllerImpl implements Controller {
   }
 
   nextChange(dir: 1 | -1 = 1): { position: number; total: number } | undefined {
-    const v = this.lines
-    if (!v) return undefined
-    const r = v.nextChange(dir)
-    this.stopped = { position: r.total ? r.pos + 1 : 0, total: r.total }
+    const id = this.entry
+    if (!this.targetOf() || id === undefined) return undefined
+    const list = this.steps()
+    const n = list.length
+    const at = this.stopped && this.stopped.total === n ? this.stopped.position : 0
+    const k = !n ? -1 : at ? (at - 1 + dir + n) % n : dir === 1 ? 0 : n - 1
+    this.stopped = { position: k + 1, total: n }
     this.emit('position', this.stopped)
     this.changed()
+    if (k >= 0) void this.revealChange(id, list[k]!)
     return this.stopped
+  }
+
+  /** a change of the open entry's list revealed (a click on the list, a step): previous / next goes on from it */
+  private stepTo(entry: string, change: ChangeGroup | string): void {
+    if (typeof change === 'string' || entry !== this.entry) return
+    // the list not here yet (the entry is opening): its position once it arrives
+    if (entry !== this.groupsFor) {
+      this.pendingStep = change.key
+      return
+    }
+    const list = this.steps()
+    const k = list.findIndex((g) => g.key === change.key)
+    if (k < 0 || this.stopped?.position === k + 1) return
+    this.stopped = { position: k + 1, total: list.length }
+    this.emit('position', this.stopped)
+    this.changed()
   }
 
   async reveal(entry: string, pointer: string | string[]): Promise<boolean> {
@@ -478,6 +530,7 @@ export class ControllerImpl implements Controller {
     if (u > 0 && u < pointers.length) pointers = [...pointers.slice(u), ...pointers.slice(0, u)]
     if (!pointers.length) return false
     if (this.entry !== entry || this.mode !== 'diff') this.navigate({ entry, mode: 'diff' })
+    this.stepTo(entry, change)
     const seq = this.seq
     const current = () => seq === this.seq && this.entry === entry && this.mode === 'diff' && this.loaded === l
     return this.locateAndReveal(entry, pointers, 'diff', current)
@@ -488,7 +541,10 @@ export class ControllerImpl implements Controller {
    * opened first, then it is asked again). False when it draws nothing, the view moved on meanwhile, or the session
    * could not answer (a reload or destroy in flight): a reveal never rejects.
    */
-  private async locateAndReveal(entry: string, pointers: string[], mode: Mode, current: () => boolean): Promise<boolean> {
+  private async locateAndReveal(entry: string, pointers: string[], mode: Mode, live: () => boolean): Promise<boolean> {
+    // a later reveal (the next step, another click) wins: this one stops
+    const rev = ++this.revealSeq
+    const current = () => rev === this.revealSeq && live()
     const opened = this.opened(entry)
     try {
       for (let tries = 0; tries < 8; tries++) {

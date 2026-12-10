@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.4 (2026-12-10)
+
+- **Breaking:** OpenAPI is grouped by paths and AsyncAPI by channels by default; set `grouping: 'tag'` / `'kind'` to keep the old grouping.
+- **Breaking:** schemas are hidden by default for OpenAPI, AsyncAPI and GraphQL; set `hideSchemas: false` (`hide-schemas="false"`) to list them.
+- **Show schemas:** a toggle in the sidebar's view options ("Show messages" for Protobuf), `setHideSchemas()`, `outline().hideSchemas`; Flat is one list per file, and a lone section or an emptied file has no folder.
+- **gRPC examples:** every rpc's request and response gets a generated example (Protobuf JSON mapping), one per member of a top-level oneof, following the member picked.
+- **Changes:** previous / next steps through every change in the entry's list (the counter equals the list) and reveals it; changes reached through references (oneof members, AsyncAPI message switches) are marked; option markers take their most severe colour.
+- **Display:** booleans read `boolean`; long enum values wrap inside their column; inline mode puts a replaced description above the new one; the overview drops the referenced-files line.
+
 ## 0.3.3 (2026-12-10)
 
 - **File paths in file sets:** files are shown under their full path (`protos/v1/orders.proto`), so same-named files in different folders stay apart.

@@ -146,6 +146,8 @@
 .lb-sec.lb-s-rem{box-shadow:inset 3px 0 var(--rem-fg)}
 .lb-cap{padding:8px 12px;color:var(--faint);font-size:12px}
 .lb-mk{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,var(--muted));white-space:nowrap}
+/* a change count's marker takes the colour of the most severe change it counts */
+.lb-sev-b{--s:var(--sev-b)}.lb-sev-r{--s:var(--sev-r)}.lb-sev-d{--s:var(--sev-d)}.lb-sev-n{--s:var(--sev-n)}.lb-sev-a{--s:var(--sev-a)}.lb-sev-u{--s:var(--sev-u)}
 .lb-mk-add{color:var(--add-fg)}
 .lb-mk-rem{color:var(--rem-fg)}
 .lb-sw{position:relative;display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}
@@ -247,6 +249,9 @@
 .lb-rdet .lb-c{flex-wrap:nowrap;align-items:baseline}
 .lb-vals{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;flex:1 1 auto;min-width:0}
 .lb-vals .lb-tk-right{margin-left:auto}
+/* a long chip or value (an enum name) stays inside its column: it wraps at its <wbr> points (after _ . / - :, between
+   camelCase words), and mid-word only when one part is wider than the column */
+.lb-tk-e,.lb-vals>.lb-tk-c{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
 /* descriptions and long code: three lines, then Show more; one state per line for both sides */
 .lb-clamp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 220px;min-width:0;cursor:pointer}
 .lb-clamp>.lb-tk-q,.lb-clamp>.lb-tk-c{flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
@@ -452,8 +457,12 @@
 .lb-md th,.lb-md td{overflow-wrap:normal;word-break:normal}
 .lb-md td:first-child,.lb-md th:first-child{white-space:nowrap}
 /* inline changes: an old and a new value share one Show more / Show pretty (closed: under the first, at the left; open: after the last) */
-.lb-inl .lb-c .lb-clamp:not(.lb-open)~.lb-clamp>.lb-more{display:none}
-.lb-inl .lb-c .lb-clamp.lb-open:has(~ .lb-clamp.lb-open)>.lb-more{display:none}
+.lb-inl .lb-c .lb-clamp:not(.lb-open):not(.lb-qrep>*)~.lb-clamp>.lb-more{display:none}
+.lb-inl .lb-c .lb-clamp.lb-open:not(.lb-qrep>*):has(~ .lb-clamp.lb-open)>.lb-more{display:none}
+/* inline changes: a replaced description, the old one above the new one, each the line's whole width with its own Show more */
+.lb-qrep{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.lb-qrep>.lb-md,.lb-qrep>.lb-clamp{flex:none;max-width:100%}
+.lb-qrep>.lb-clamp>.lb-md{align-self:stretch}
 /* inline list of responses: one line per response (code, name, description) over its headers and body */
 .lb-nb .lb-r.lb-rdet .lb-c>.lb-tk-s{font:600 12.5px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 7px}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c>.lb-tk-rn{font-size:14px}

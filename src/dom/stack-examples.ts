@@ -133,6 +133,18 @@ export class EntryColumn {
     this.sc.changed()
   }
 
+  /** the picks last given (none at first: nothing to tell the block) */
+  private pickSig = '{}'
+
+  /** the examples the lines pick (a oneof member chosen there: place → title): the column shows them */
+  pickExamples(picks: Readonly<Record<string, string>>): void {
+    const sig = JSON.stringify(picks)
+    if (sig === this.pickSig) return
+    this.pickSig = sig
+    this.block.pickExamples(picks)
+    this.sc.changed()
+  }
+
   /** shown again at the next placement (new examples) */
   stale(): void {
     this.where = NONE

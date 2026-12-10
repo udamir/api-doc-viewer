@@ -50,7 +50,7 @@
       {
        "title": "Choice of plain types",
        "note": "A oneOf / anyOf of plain types is a choice like any other: options named by their type.",
-       "dsl": "=_0 n:value | t:one of\n=_1 V:string | v:number | v:yes / no\n=_0 n:ids | t:any of\n=_1 V:string | v:array[string]",
+       "dsl": "=_0 n:value | t:one of\n=_1 V:string | v:number | v:boolean\n=_0 n:ids | t:any of\n=_1 V:string | v:array[string]",
        "source": "value: { oneOf: [ { type: string }, { type: number }, { type: boolean } ] }\nids:   { anyOf: [ { type: string }, { type: array, items: { type: string } } ] }"
       },
       {
@@ -104,7 +104,7 @@
       {
        "title": "Empty value and reserved characters",
        "note": "allowEmptyValue and allowReserved are rare; they read as short notes.",
-       "dsl": "S_0 Query :: 2 parameters\n=_0 n:draft | t:yes / no | o:may be sent empty: ?draft=\n=_0 n:redirect | t:string <URL> | o:sent as is, / ? # not encoded",
+       "dsl": "S_0 Query :: 2 parameters\n=_0 n:draft | t:boolean | o:may be sent empty: ?draft=\n=_0 n:redirect | t:string <URL> | o:sent as is, / ? # not encoded",
        "source": "- { name: draft, in: query, allowEmptyValue: true, schema: { type: boolean } }\n- { name: redirect, in: query, allowReserved: true, schema: { format: uri } }"
       },
       {
@@ -326,7 +326,7 @@
       {
        "title": "Discriminator pointing nowhere",
        "note": "One mapping value names a schema that does not exist; that segment has no fields.",
-       "dsl": "=_0 z:▾ | n:pet | t:one of\n=_1 V:Dog | v:Cat | v:Bird\n=_1 h:Chosen by | n:petType | o:bird → | c:#/components/schemas/Bird | X:Reference not found\n[ 0\n=_1 n:petType | t:string | P:Required\n=_1 n:breed | t:string\n]\n[ 1\n=_1 n:petType | t:string | P:Required\n=_1 n:indoor | t:yes / no\n]",
+       "dsl": "=_0 z:▾ | n:pet | t:one of\n=_1 V:Dog | v:Cat | v:Bird\n=_1 h:Chosen by | n:petType | o:bird → | c:#/components/schemas/Bird | X:Reference not found\n[ 0\n=_1 n:petType | t:string | P:Required\n=_1 n:breed | t:string\n]\n[ 1\n=_1 n:petType | t:string | P:Required\n=_1 n:indoor | t:boolean\n]",
        "source": "pet:\n  oneOf: [ $ref: Dog, $ref: Cat ]\n  discriminator:\n    propertyName: petType\n    mapping:\n      bird: '#/components/schemas/Bird'"
       },
       {
@@ -454,7 +454,7 @@
       {
        "title": "Empty value no longer allowed",
        "note": "",
-       "dsl": "S_0 Query\n~b0 n:draft | t:yes / no | -o:may be sent empty",
+       "dsl": "S_0 Query\n~b0 n:draft | t:boolean | -o:may be sent empty",
        "source": ""
       },
       {

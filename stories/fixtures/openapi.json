@@ -92,7 +92,7 @@
       {
        "title": "Success with headers and body",
        "note": "The status code has its standard name and the description. Headers and body are two folds under it.",
-       "dsl": "S_0 200 OK :: Pet found\n=_0 z:▾ | t:Headers\n=_1 n:X-Rate-Limit-Remaining | t:integer\n=_1 n:ETag | t:string | P:Always sent\n=_0 z:▾ | t:Body | c:application/json | l:Pet\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:name | t:string | P:Required\n=_1 n:vaccinated | t:yes / no",
+       "dsl": "S_0 200 OK :: Pet found\n=_0 z:▾ | t:Headers\n=_1 n:X-Rate-Limit-Remaining | t:integer\n=_1 n:ETag | t:string | P:Always sent\n=_0 z:▾ | t:Body | c:application/json | l:Pet\n=_1 n:id | t:string <UUID> | P:Required\n=_1 n:name | t:string | P:Required\n=_1 n:vaccinated | t:boolean",
        "source": "responses:\n  '200':\n    description: Pet found\n    headers:\n      X-Rate-Limit-Remaining: { schema: { type: integer } }\n      ETag: { required: true, schema: { type: string } }\n    content:\n      application/json:\n        schema: { $ref: '#/components/schemas/Pet' }"
       },
       {
