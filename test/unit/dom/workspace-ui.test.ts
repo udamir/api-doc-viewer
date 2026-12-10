@@ -294,7 +294,7 @@ describe('a file’s overview', () => {
   const head = (el: HTMLElement) => el.querySelector<HTMLElement>('.av-ovt-head')!
   const entryRows = (el: HTMLElement) =>
     [...el.querySelectorAll<HTMLElement>('.av-ovt-entry')].map((r) => [
-      r.classList.contains('av-ovt-docrow') ? 'doc' : 'entry',
+      'entry',
       r.querySelector('.av-ovt-name')!.getAttribute('data-entry'),
     ])
 
@@ -328,10 +328,10 @@ describe('a file’s overview', () => {
     v.navigate({ file: 'billing' })
     await until(() => head(el).querySelector('.av-ov-file .av-ovf-name')?.textContent === 'billing.yaml')
     expect(head(el).querySelector('.av-ovf-st')!.textContent).toBe('added')
-    // the document's own entry is the table's first row (its changes reachable from there)
+    // no row for the document's own entry: the head links it when it changed
     v.navigate({ file: 'petstore' })
-    await until(() => entryRows(el)[0]?.[1] === 'petstore:document')
-    expect(entryRows(el)[0]).toEqual(['doc', 'petstore:document'])
+    await until(() => head(el).querySelector('.av-ov-file .av-ovf-name')?.textContent === 'petstore.yaml')
+    expect(entryRows(el).map(([, id]) => id)).not.toContain('petstore:document')
   })
 
   it('Protobuf: no Files folder; package, syntax and imports in the head; the overview of a .proto in the documentation', async () => {
@@ -347,14 +347,10 @@ describe('a file’s overview', () => {
     expect(head(el).querySelector('h1')!.textContent).toBe('shop.v1')
     const kv = [...head(el).querySelectorAll('.av-ov-kv dt')].map((d) => `${d.textContent}=${d.nextElementSibling!.textContent}`)
     expect(kv).toEqual(['syntax=proto3', 'package=shop.v1'])
-    // its stats, its entries: the file first, then its rpcs and messages
+    // its stats, its entries: its rpcs, no row for the file itself (its facts are in the head)
     expect(head(el).querySelectorAll('.av-ov-stat').length).toBeGreaterThan(0)
-    expect(entryRows(el)[0]).toEqual(['doc', 'shop:file:shop.proto'])
-    expect(
-      entryRows(el)
-        .slice(1)
-        .map(([k]) => k),
-    ).toEqual(['entry', 'entry', 'entry'])
+    expect(entryRows(el).map(([, id]) => id)).not.toContain('shop:file:shop.proto')
+    expect(entryRows(el).length).toBeGreaterThan(0)
   })
 
   it('Protobuf file-level changes: counted on the file, listed in its overview with their values, reachable at their lines', async () => {
@@ -382,11 +378,13 @@ describe('a file’s overview', () => {
     await until(() => !!head(el).querySelector('.av-ov-kv .av-ov-ins'))
     const added = [...head(el).querySelectorAll('.av-ov-kv .av-ov-ins')].map((x) => x.textContent)
     expect(added).toEqual(expect.arrayContaining(['google/protobuf/empty.proto', 'example.com/shop']))
-    // the changes per type, and the file entry with its changes as the table's first row
+    // the changes per type; no row for the file entry: the head links it with its changes
     expect(head(el).querySelectorAll('.av-ov-stat').length).toBeGreaterThan(0)
-    await until(() => entryRows(el)[0]?.[1] === key)
+    expect(entryRows(el).map(([, id]) => id)).not.toContain(key)
+    const link = head(el).querySelector<HTMLElement>(`.av-ov-docopen[data-entry="${key}"]`)!
+    expect(link.nextElementSibling!.textContent).toMatch(/^\d+ changes?$/)
     // open: its lines, where previous / next steps through its changes
-    el.querySelector<HTMLElement>('.av-ovt-docrow .av-ovt-name')!.click()
+    link.click()
     await until(() => v.state().entry === key)
     await until(() => (v.controller.state().change?.total ?? 0) > 0)
     expect(v.controller.state().change!.total).toBeGreaterThan(0)

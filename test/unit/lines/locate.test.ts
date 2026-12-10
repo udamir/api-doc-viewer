@@ -199,36 +199,22 @@ describe("the overview table's requests", () => {
     components: { parameters: { Expand: { name: 'expand', in: 'query', required: true } } },
   }
 
-  it("facts: a description as text, the query parameters (required first, references followed, the path item's too)", async () => {
+  it("facts: a description as text (an operation without one: its path item's); nothing else", async () => {
     await handle({ id: ++seq, type: 'load', input: { document: doc } })
-    const r = await ask<{ facts: [string, { d?: string; q?: [string, boolean][] }][] }>({ type: 'facts', doc: 'after' })
+    const r = await ask<{ facts: [string, { d?: string }][] }>({ type: 'facts', doc: 'after' })
     const f = new Map(r.facts)
-    expect(f.get('GET /items/{id}')).toEqual({
-      d: 'Reads one item, see the docs. GET /items/1',
-      q: [
-        ['expand', true],
-        ['fields', false],
-        ['trace', false],
-      ],
-    })
-    // no description of its own: the path item's; its own header `trace` is another parameter than the query `trace`
-    expect(f.get('PUT /items/{id}')).toEqual({ d: 'The path item says this.', q: [['trace', false]] })
+    expect(f.get('GET /items/{id}')).toEqual({ d: 'Reads one item, see the docs. GET /items/1' })
+    expect(f.get('PUT /items/{id}')).toEqual({ d: 'The path item says this.' })
   })
 
-  it('facts: GraphQL arguments (non-null without a default are required)', async () => {
+  it('facts: a GraphQL field description', async () => {
     await handle({
       id: ++seq,
       type: 'load',
       input: { graphql: 'type Query {\n  "Find books"\n  books(first: Int!, after: String, sort: String! = "title"): [String]\n}' },
     })
-    const r = await ask<{ facts: [string, { d?: string; q?: [string, boolean][] }][] }>({ type: 'facts', doc: 'after' })
-    const books = r.facts.find(([id]) => id.endsWith('books'))![1]
-    expect(books.d).toBe('Find books')
-    expect(books.q).toEqual([
-      ['first', true],
-      ['after', false],
-      ['sort', false],
-    ])
+    const r = await ask<{ facts: [string, { d?: string }][] }>({ type: 'facts', doc: 'after' })
+    expect(r.facts.find(([id]) => id.endsWith('books'))![1]).toEqual({ d: 'Find books' })
   })
 
   it('changes: the change list of entries without building their lines', async () => {

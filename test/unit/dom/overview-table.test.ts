@@ -111,7 +111,7 @@ describe('the overview table', () => {
     const grid = el.querySelector('.av-ovt [role="treegrid"]')!
     expect(grid.getAttribute('aria-label')).toBe('Endpoints')
     const head = rows(el, '.av-ovt-cols')[0]!
-    expect(cells(head).map(text)).toEqual(['Open', 'Name', 'Method', 'Path', 'Query', 'Description'])
+    expect(cells(head).map(text)).toEqual(['Open', 'Name', 'Method', 'Path', 'Description'])
     expect(cells(head).every((c) => c.getAttribute('role') === 'columnheader')).toBe(true)
     // the head row: the document's title
     expect(text(rows(el, '.av-ovt-head')[0]!)).toContain('Shop')
@@ -123,12 +123,11 @@ describe('the overview table', () => {
     expect(c[3]!.innerHTML).toBe('/orders')
     expect(cells(entryRow(el, 'getOrder')!)[3]!.querySelector('.av-ovt-param')!.textContent).toBe('{orderId}')
     await until(() => text(cells(entryRow(el, 'List orders')!)[4]!) !== '')
-    // query parameters: the required one first and marked
-    const q = cells(entryRow(el, 'List orders')!)[4]!
-    expect([...q.querySelectorAll('.av-ovt-q')].map(text)).toEqual(['status*', 'limit'])
-    expect(q.querySelector('.av-ovt-req')!.textContent).toBe('status*')
+    // no document-level row (the document's own entry), no query column
+    expect(rows(el, '.av-ovt-entry').map((r) => r.querySelector('.av-ovt-name')!.getAttribute('data-entry'))).not.toContain('document')
+    expect(el.querySelector('.av-ovt-q, .av-ovt-qs')).toBeNull()
     // the description as text, cut, the whole of it in the tooltip
-    const d = cells(entryRow(el, 'List orders')!)[5]!
+    const d = cells(entryRow(el, 'List orders')!)[4]!
     expect(text(d)).toMatch(/^Lists orders, newest first\. .*…$/)
     expect(d.title).toContain('More words about paging')
     expect(d.innerHTML).not.toContain('**')
@@ -170,7 +169,14 @@ describe('the overview table', () => {
     const { el, v } = await viewerOn({ before: { document: shop() }, after: { document: shop('2.0.0', true) }, labels: ['1', '2'] })
     expect(cells(rows(el, '.av-ovt-cols')[0]!).map(text).at(-1)).toBe('Changes')
     // changed only: the unchanged entries are not listed
-    expect(rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))).toEqual(['Create order', 'getOrder'])
+    expect(rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))).toEqual(['Create order', 'getOrder'])
+    // the document's own entry changed (its version): no row, a link in the head that opens it at its lines
+    const doc = el.querySelector<HTMLElement>('.av-ovt-head .av-ov-docopen[data-entry="document"]')!
+    expect(doc.nextElementSibling!.textContent).toMatch(/^\d+ changes?$/)
+    doc.click()
+    expect(v.state().entry).toBe('document')
+    v.navigate({ entry: undefined })
+    await until(() => !!entryRow(el, 'getOrder'))
     const get = entryRow(el, 'getOrder')!
     expect(get.querySelector('.av-ovt-ch .av-dot.av-t-breaking')).toBeTruthy()
     // opened: its changes, asked for when it opens
@@ -187,8 +193,8 @@ describe('the overview table', () => {
     v.navigate({ entry: undefined })
     await until(() => !!entryRow(el, 'getOrder'))
     v.setFilters(['deprecated'])
-    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').every((r) => !r.querySelector('.av-ovt-ch .av-t-breaking')))
-    expect(rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))).toEqual(['Create order'])
+    await until(() => rows(el, '.av-ovt-entry').every((r) => !r.querySelector('.av-ovt-ch .av-t-breaking')))
+    expect(rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))).toEqual(['Create order'])
   })
 
   it('each change once: a change in a recursive type reached through several usages is one row, counted once', async () => {
@@ -256,9 +262,9 @@ describe('the overview table', () => {
     // the filter popover: every entry, then only the deprecated
     el.querySelector<HTMLButtonElement>('.av-sb-filter')!.click()
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="only"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 4)
+    await until(() => rows(el, '.av-ovt-entry').length === 4)
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="severity"][value="deprecated"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 1)
+    await until(() => rows(el, '.av-ovt-entry').length === 1)
   })
 
   it('Flat grouping: no group rows, endpoints by path then method', async () => {
@@ -267,21 +273,19 @@ describe('the overview table', () => {
     const flat = [...el.querySelectorAll<HTMLButtonElement>('.av-sb-menu [role="menuitemradio"]')].find((b) => b.textContent === 'Flat')!
     flat.click()
     await until(() => rows(el, '.av-ovt-group').length === 0)
-    const paths = rows(el, '.av-ovt-entry:not(.av-ovt-docrow)')
+    const paths = rows(el, '.av-ovt-entry')
       .filter((r) => ['GET', 'POST', 'PUT', 'PATCH', 'DEL'].includes(text(cells(r)[2]!)))
       .map((r) => text(cells(r)[3] ?? r))
     expect(paths).toEqual([...paths].sort())
   })
 
-  it('every format: its entries, badges, paths and query columns', async () => {
+  it('every format: its entries, badges and paths; no document or file rows', async () => {
     const gql = await viewerOn(await ex('graphql').after())
     expect(rows(gql.el, '.av-ovt-group').map((r) => text(r.querySelector('b')!))).toEqual(
       expect.arrayContaining(['Queries', 'Mutations', 'Types']),
     )
     const q = rows(gql.el, '.av-ovt-entry').find((r) => text(cells(r)[2]!) === 'QUERY')!
     expect(q).toBeTruthy()
-    // GraphQL arguments in the query column
-    await until(() => rows(gql.el, '.av-ovt-entry').some((r) => !!r.querySelector('.av-ovt-q')))
     cleanups
       .splice(0)
       .reverse()
@@ -295,6 +299,7 @@ describe('the overview table', () => {
       .forEach((f) => f())
     const proto = await viewerOn(await ex('proto').after())
     expect(rows(proto.el, '.av-ovt-entry').some((r) => text(cells(r)[2]!) === 'RPC')).toBe(true)
+    expect(rows(proto.el, '.av-ovt-entry').some((r) => text(cells(r)[2]!) === 'FILE')).toBe(false)
     cleanups
       .splice(0)
       .reverse()
@@ -310,7 +315,7 @@ describe('the overview table', () => {
     for (let i = 0; i < 2000; i++)
       paths[`/v1/res${i % 40}/items${i}`] = { get: { tags: [`T${i % 40}`], summary: `Item ${i}`, description: `Item number ${i}.` } }
     const { el } = await viewerOn({ document: { openapi: '3.1.0', info: { title: 'Big', version: '1' }, paths } })
-    expect(el.querySelector('.av-ovt [role="treegrid"]')!.getAttribute('aria-rowcount')).toBe(String(2 + 1 + 40 + 2000))
+    expect(el.querySelector('.av-ovt [role="treegrid"]')!.getAttribute('aria-rowcount')).toBe(String(2 + 40 + 2000))
     expect(rows(el).length).toBeLessThan(80)
   })
 
@@ -318,8 +323,8 @@ describe('the overview table', () => {
     const { el } = await viewerOn({ before: { document: shop() }, after: { document: shop('2.0.0', true) }, labels: ['1', '2'] })
     el.querySelector<HTMLButtonElement>('.av-sb-filter')!.click()
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="only"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 4)
-    const names = () => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))
+    await until(() => rows(el, '.av-ovt-entry').length === 4)
+    const names = () => rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))
     const sortOf = (col: string) =>
       rows(el, '.av-ovt-cols')[0]!.querySelector(`[data-sort="${col}"]`)!.closest('[role="columnheader"]')!.getAttribute('aria-sort')
     const click = (col: string) => rows(el, '.av-ovt-cols')[0]!.querySelector<HTMLElement>(`[data-sort="${col}"]`)!.click()
@@ -370,7 +375,7 @@ describe('the overview table', () => {
     sc.scrollTo(3000)
     sc.flush()
     expect(sticky.hidden).toBe(false)
-    expect([...sticky.querySelectorAll('[data-sort]')].map((b) => b.getAttribute('data-sort'))).toEqual(['name', 'method', 'path', 'query'])
+    expect([...sticky.querySelectorAll('[data-sort]')].map((b) => b.getAttribute('data-sort'))).toEqual(['name', 'method', 'path'])
     // a sort from the sticky headers
     sticky.querySelector<HTMLElement>('[data-sort="name"]')!.click()
     expect(sticky.querySelector('[data-s="ascending"] [data-sort="name"]')).toBeTruthy()

@@ -18,7 +18,8 @@ import {
 } from '../core/sets'
 import { activeIn, setPortal } from '../lines/root'
 import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
-import type { ApiInput, ChangeGroup, DiffType, EntryRef, Group, Outline } from '../core/types'
+import type { ApiInput, ChangeGroup, DiffSummary, DiffType, EntryRef, Group, Outline } from '../core/types'
+import { distinctOf } from './viewer/filters'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
@@ -368,6 +369,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
           mode: st.mode,
           file,
           docs: docDetails(fo, file.id),
+          ...(diff ? { docChanges: docChanges(fo, diff) } : {}),
         })
       return overviewHeadHtml({
         format: l.format,
@@ -385,7 +387,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
                 .filter((f) => f.state === 'error' || (!!session.outline(st.mode, f.id) && fileShown(f, st.mode)))
                 .map((f) => ({ info: f, outline: session.outline(st.mode, f.id) })),
             }
-          : { docs: docDetails(o) }),
+          : { docs: docDetails(o), ...(diff ? { docChanges: docChanges(o, diff) } : {}) }),
       })
     },
     open: (entry) => navigate({ entry }),
@@ -723,6 +725,18 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       const b = before?.entries.get(e.id)?.details
       const a = after?.entries.get(e.id)?.details
       if (b || a) out.push({ entry: e.id, title: e.title, ...(b ? { before: b } : {}), ...(a ? { after: a } : {}) })
+    }
+    return out
+  }
+
+  /** a comparison: the document-level entries that changed (the overview's head links them: the table has no row) */
+  function docChanges(o: Outline, summary: DiffSummary): { entry: string; title: string; changes: number }[] {
+    const out: { entry: string; title: string; changes: number }[] = []
+    for (const e of o.entries.values()) {
+      if (e.kind !== 'document' && e.kind !== 'file') continue
+      const s = summary.entries.get(e.id)
+      if (!s || s.status === 'unchanged') continue
+      out.push({ entry: e.id, title: e.title, changes: distinctOf(s).reduce((a, b) => a + b, 0) })
     }
     return out
   }

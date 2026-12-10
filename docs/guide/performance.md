@@ -28,6 +28,6 @@ Chrome on a laptop at normal CPU speed, the harnesses in `test/perf/`.
 | Fling through it (2,000 px per frame) | every frame on time, about 2.6 ms of script and layout per frame, no frame without its lines |
 | Overview of the generated 6,000-operation comparison | 27 rows in the DOM; open again in about 35 ms; scrolling it every frame on time (p95 17.6 ms), no long task; an entry's changes open in about 60 ms; a click on a change draws its line in about 110 ms |
 | A file set of 200 files, 9.8 M characters (20 OpenAPI roots, 180 fragments; `test/perf/file-sets.ts`, in Node) | first load 990 ms; the same contents again 7 ms; with 20 fragments changed 121 ms (8× faster: only those parsed and their roots bundled again); a comparison of two versions 2.0 s, again 22 ms |
-| The overview's requests in the worker (6,000 operations) | the descriptions and query parameters of every entry in 13 ms (185 kB); a change's line (`locate`) in 0.1 ms once the entry's lines are built (p95 14 ms, the first of an entry builds them) |
+| The overview's requests in the worker (6,000 operations) | the descriptions of every entry in 13 ms (185 kB); a change's line (`locate`) in 0.1 ms once the entry's lines are built (p95 14 ms, the first of an entry builds them) |
 
 Try them in the [large documents examples](/examples/large) or the [demo](/demo).

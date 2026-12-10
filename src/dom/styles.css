@@ -350,10 +350,10 @@
 .av-ovt-rows > * { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
 .av-ovt-head .av-ov { max-width: none; padding: 28px 32px 14px; }
 .av-ovt-row {
-  --cols: 22px minmax(150px, 1.25fr) 52px minmax(150px, 1.5fr) minmax(90px, 0.8fr) minmax(130px, 1.7fr);
+  --cols: 22px minmax(150px, 1.25fr) 52px minmax(150px, 1.6fr) minmax(130px, 2fr);
   display: grid; grid-template-columns: var(--cols); column-gap: 12px; align-items: center; padding: 0 32px; font-size: 13px;
 }
-.av-ovt-diff .av-ovt-row { --cols: 22px minmax(150px, 1.2fr) 52px minmax(150px, 1.4fr) minmax(90px, 0.7fr) minmax(120px, 1.5fr) 128px; }
+.av-ovt-diff .av-ovt-row { --cols: 22px minmax(150px, 1.2fr) 52px minmax(150px, 1.5fr) minmax(120px, 1.8fr) 128px; }
 .av-ovt-row > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .av-ovt-cols { height: 32px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--av-text-faint); border-bottom: 1px solid var(--av-border); }
 .av-ovt-sticky { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--av-bg); }
@@ -385,10 +385,6 @@
 .av-ovt-x[aria-expanded="true"] svg { transform: rotate(90deg); }
 .av-ovt-path { font: 12px var(--av-font-mono); color: var(--av-text-muted); }
 .av-ovt-param { color: var(--av-accent); }
-.av-ovt-qs { font: 12px var(--av-font-mono); color: var(--av-text-muted); }
-.av-ovt-q + .av-ovt-q::before { content: ", "; color: var(--av-text-faint); }
-.av-ovt-req { color: var(--av-text); font-weight: 600; }
-.av-ovt-req i { font-style: normal; color: var(--av-remove-fg); }
 .av-ovt-d { color: var(--av-text-muted); }
 .av-ovt-ch { display: flex; align-items: center; gap: 8px; }
 .av-ovt-sub { font-size: 12px; }
@@ -402,11 +398,10 @@
 .av-ovt-full { white-space: normal; color: var(--av-text-muted); line-height: 1.45; }
 .av-ovt-note { height: 28px; color: var(--av-text-faint); font-style: italic; }
 .av-ovt-cur { box-shadow: inset 0 0 0 1px var(--av-accent); }
-/* a narrow overview: the query column goes, then the description (the tooltip of the name keeps the entry's title) */
+/* a narrow overview: the columns narrow, then the description goes (the tooltip of the name keeps the entry's title) */
 @container (max-width: 900px) {
   .av-ovt-row { --cols: 22px minmax(140px, 1.3fr) 52px minmax(140px, 1.5fr) minmax(110px, 1.6fr); padding: 0 16px; column-gap: 10px; }
   .av-ovt-diff .av-ovt-row { --cols: 22px minmax(140px, 1.3fr) 52px minmax(140px, 1.4fr) minmax(100px, 1.2fr) 120px; }
-  .av-ovt-qs, .av-ovt-hq { display: none; }
   .av-ovt-head .av-ov { padding: 20px 16px 10px; }
 }
 @container (max-width: 640px) {
@@ -598,6 +593,9 @@
 .av-ov-file { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 13px; }
 .av-ov-fi { color: var(--av-text-faint); flex-shrink: 0; }
 .av-ov-ver { font: 12px var(--av-font-mono); color: var(--av-text-faint); }
+.av-ov-docchg { margin: 8px 0 2px; font-size: 13px; color: var(--av-text-muted); }
+.av-ov-docopen { color: var(--av-accent); font-weight: 600; }
+.av-ov-docn { color: var(--av-text-faint); }
 .av-ov-docs { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 14px 0 4px; }
 .av-ov-doch { font-size: 12px; font-weight: 600; color: var(--av-text-muted); margin-bottom: 4px; }
 .av-ov-kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 3px 14px; margin: 0; font-size: 12.5px; }
