@@ -318,11 +318,26 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
     const html = Token(t, line.key, i, ctx, line.parent, example)
     return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
   }
+  /**
+   * tokens from `from` on; inline changes stack a replaced description: the old one above the new one, each the
+   * line's whole width with its own Show more (the old one's state apart from the new one's)
+   */
+  const run = (from: number) => {
+    let out = ''
+    for (let i = from; i < toks.length; i++) {
+      const t = toks[i]!
+      const n = toks[i + 1]
+      if (ctx.view === 'inline' && t.kind === 'description' && n?.kind === 'description' && t.mark && n.mark && t.mark !== n.mark) {
+        const [o, ni] = t.mark === 'remove' ? [i, i + 1] : [i + 1, i]
+        const old = Token(toks[o]!, line.key + ':old', o, ctx, line.parent, example)
+        out += `<div class="lb-qrep">${old}${tok(toks[ni]!, ni)}</div>`
+        i++
+      } else out += tok(t, i)
+    }
+    return out
+  }
   if (line.role === 'detail' && toks[0]?.kind === 'detailLabel') {
-    const vals = toks
-      .slice(1)
-      .map((t, i) => tok(t, i + 1))
-      .join('')
+    const vals = run(1)
     // many badges (allowed values, examples): two rows, then Show more; the button shows only when they overflow (view.ts)
     if (toks.filter((t) => t.kind === 'chip' || t.kind === 'code').length > 3) {
       const key = line.key + ':vals'
@@ -331,7 +346,7 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
         tok(toks[0], 0) +
         `<span class="lb-vwrap"><span class="lb-vals lb-vc${open ? ' lb-open' : ''}${VALUE_LABELS.has(String(toks[0].text)) ? ' lb-vv' : ''}">${vals}</span><span class="lb-more lb-vmore" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}" hidden>${open ? 'Show less' : 'Show more'}</span></span>`
     } else body = tok(toks[0], 0) + `<span class="lb-vals${VALUE_LABELS.has(String(toks[0].text)) ? ' lb-vv' : ''}">${vals}</span>`
-  } else body = toks.map(tok).join('')
+  } else body = run(0)
   // a field that is not required says optional (not parts, positions, conditions or notes)
   if (
     line.role === 'field' &&

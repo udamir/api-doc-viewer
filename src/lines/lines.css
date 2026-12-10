@@ -454,8 +454,12 @@
 .lb-md th,.lb-md td{overflow-wrap:normal;word-break:normal}
 .lb-md td:first-child,.lb-md th:first-child{white-space:nowrap}
 /* inline changes: an old and a new value share one Show more / Show pretty (closed: under the first, at the left; open: after the last) */
-.lb-inl .lb-c .lb-clamp:not(.lb-open)~.lb-clamp>.lb-more{display:none}
-.lb-inl .lb-c .lb-clamp.lb-open:has(~ .lb-clamp.lb-open)>.lb-more{display:none}
+.lb-inl .lb-c .lb-clamp:not(.lb-open):not(.lb-qrep>*)~.lb-clamp>.lb-more{display:none}
+.lb-inl .lb-c .lb-clamp.lb-open:not(.lb-qrep>*):has(~ .lb-clamp.lb-open)>.lb-more{display:none}
+/* inline changes: a replaced description, the old one above the new one, each the line's whole width with its own Show more */
+.lb-qrep{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.lb-qrep>.lb-md,.lb-qrep>.lb-clamp{flex:none;max-width:100%}
+.lb-qrep>.lb-clamp>.lb-md{align-self:stretch}
 /* inline list of responses: one line per response (code, name, description) over its headers and body */
 .lb-nb .lb-r.lb-rdet .lb-c>.lb-tk-s{font:600 12.5px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 7px}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c>.lb-tk-rn{font-size:14px}
