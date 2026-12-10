@@ -32,8 +32,11 @@ export interface HandlerSession {
   gen: number
   /** a workspace: the file's id (the lines cache keeps the productions of several files) */
   file?: string
-  /** a workspace: pointers of definitions hoisted from other files (the search leaves them to their own file) */
-  hoisted?: string[]
+  /**
+   * a workspace: the definitions hoisted from other files, pointer → home (`common#/components/schemas/Pet`); the
+   * search lists their own matches in their home file, and in this file under the entries that use them
+   */
+  hoisted?: ReadonlyMap<string, string>
 }
 
 /** one document: its outline */

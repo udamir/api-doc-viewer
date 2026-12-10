@@ -892,7 +892,7 @@ async function loadFile(
     s.problems.after = problemsOf(p.doc)
     s.file = f.id
     const listedHere = listedHomes(p.homes, shown)
-    if (listedHere.size) s.hoisted = [...listedHere.keys()]
+    if (listedHere.size) s.hoisted = listedHere
     const after = s.outlines.after ? dropHoisted(s.outlines.after, listedHere) : undefined
     s.outlines = after ? { after } : {}
     sessions.set(f.id, s)
@@ -1013,7 +1013,7 @@ async function comparePair(
       ? sameSession(afterDoc, format, adapter, env.gen)
       : await compareSession(beforeDoc, afterDoc, format, adapter, env.gen)
     session.file = id
-    if (listed.size) session.hoisted = [...listed.keys()]
+    if (listed.size) session.hoisted = listed
     session.problems = { before: problemsOf(beforeDoc), after: problemsOf(afterDoc), merged: problemsOf(afterDoc) }
     const drop = (x: Outline | undefined) => (x ? dropHoisted(x, listed) : x)
     session.outlines = { merged: drop(session.outlines.merged), before: drop(session.outlines.before), after: drop(session.outlines.after) }
