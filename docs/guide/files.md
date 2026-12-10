@@ -77,7 +77,7 @@ Two sets compare with `compare: { before: set, after: set, labels }` (or `setCom
 
 ### Reading on demand
 
-A reader reads a file by its repository path: `read(path, { side, from, ref, signal })` returns the text (or `{ text, content }`), `null` for no such file, or throws a `FileReadError` (`forbidden`, `outside-scope`, `remote`, `too-large`, `unavailable`) whose message is shown on the reference's line. With a set it reads the references that leave the set. Without a set it lets an embed show one operation of a large folder without loading the folder:
+A reader reads a file by its repository path: `read(path, { side, from, ref, signal })` returns the text (or `{ text, content }`), `null` for no such file, or throws a `FileReadError` (`forbidden`, `outside-scope`, `remote`, `too-large`, `unavailable`) whose message is shown on the reference's line. With a set it reads the references that leave the set. Without a set it lets an embed show one operation of a large folder without loading the folder (the entry file and the files its references reach are read, the whole file's closure, not only what that operation uses):
 
 ```ts
 import { createEmbed, FileReadError } from 'api-doc-viewer'
