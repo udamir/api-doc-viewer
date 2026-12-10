@@ -23,7 +23,11 @@ export interface FileSet {
   files: readonly SetFile[]
   /** the folder the set covers (a path, no trailing `/`): a ref that leaves it is a miss (read by `read`, else a problem) */
   root?: string
-  /** the spec files to show; default: every file with a format marker that no other such file references */
+  /**
+   * the spec files to show; default: every file with a format marker that no other such file references. In a
+   * comparison a root may be absent from one side (named by the other side's files): that side shows nothing for it,
+   * and the file is added or removed
+   */
   roots?: readonly string[]
   /** false: the host's listing stopped early (the files shown may be part of the folder) */
   complete?: boolean
@@ -126,8 +130,9 @@ export const isEntryInput = (x: unknown): x is FileEntryInput => isObj(x) && typ
 const underRoot = (path: string, root: string | undefined): boolean => !root || path.startsWith(root + '/')
 
 /**
- * A set checked before it is sent: every path valid and once, under its root, `roots` among its paths, within the
- * limits. Returns the error's text, or undefined.
+ * A set checked before it is sent: every path valid and once, under its root, `roots` among its paths (a side of a
+ * comparison: valid paths, checked against both sides with `checkRoots`), within the limits. Returns the error's
+ * text, or undefined.
  */
 export function checkSet(
   set: FileSet,
@@ -150,10 +155,28 @@ export function checkSet(
     seen.add(f.path)
     bytes += f.text?.length ?? 0
   }
-  for (const r of set.roots ?? []) if (!seen.has(r)) return { kind: 'input', message: `root "${r}"${where} is not one of the set's files` }
+  for (const r of set.roots ?? []) {
+    if (!validFileId(r)) return { kind: 'input', message: `root "${r}"${where}: not a repository path` }
+    if (!side && !seen.has(r)) return { kind: 'input', message: `root "${r}"${where} is not one of the set's files` }
+  }
   if (set.files.length > limits.maxFiles)
     return { kind: 'too-large', message: `${set.files.length} files${where}: more than the limit of ${limits.maxFiles} (limits.maxFiles)` }
   if (bytes > limits.maxBytes)
     return { kind: 'too-large', message: `${bytes} characters${where}: more than the limit of ${limits.maxBytes} (limits.maxBytes)` }
+  return undefined
+}
+
+/**
+ * The roots of two sets compared: each root a file of either side (a root absent from one side is a file added or
+ * removed). Returns the error's text, or undefined.
+ */
+export function checkRoots(before: FileSet, after: FileSet): { kind: string; message: string } | undefined {
+  const paths = new Set([...before.files, ...after.files].map((f) => f.path))
+  for (const [set, side] of [
+    [before, 'before'],
+    [after, 'after'],
+  ] as const)
+    for (const r of set.roots ?? [])
+      if (!paths.has(r)) return { kind: 'input', message: `root "${r}" (${side}) is a file of neither version` }
   return undefined
 }

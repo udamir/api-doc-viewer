@@ -8,6 +8,7 @@ import { messageOf } from '../core/errors'
 import { hydrateSummary } from '../core/diff-index'
 import { baseName, entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
 import {
+  checkRoots,
   checkSet,
   DEFAULT_LIMITS,
   type FileEntryInput,
@@ -507,6 +508,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     } else {
       check(inp.before, 'before')
       check(inp.after, 'after')
+      const bad = checkRoots(inp.before, inp.after)
+      if (bad) throw new SessionError(bad.kind, bad.message)
       if (inp.before.complete === false || inp.after.complete === false) complete = false
       diff = true
       labels = inp.labels ?? labels

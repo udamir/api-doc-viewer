@@ -99,6 +99,35 @@ describe('roots', () => {
   })
 })
 
+describe('compared roots absent from one side', () => {
+  const orders = (v: string) => file('specs/orders.yaml', api({ '/o': op({ type: v }) }))
+  const other = file('specs/other.yaml', api({ '/x': op({ type: 'string' }) }))
+
+  it('a root only in the after version is added, only in the before version removed; the other files are not shown', async () => {
+    const s = open()
+    const added = await s.load({
+      before: { files: [other], roots: ['specs/orders.yaml'] },
+      after: { files: [orders('number'), other], roots: ['specs/orders.yaml'] },
+    })
+    expect(added.files!.map((f) => [f.id, f.diff?.status])).toEqual([['specs/orders.yaml', 'added']])
+    expect(added.summary!.entries.get('specs/orders.yaml:GET /o')?.status).toBe('added')
+    const removed = await s.load({
+      before: { files: [orders('number'), other], roots: ['specs/orders.yaml'] },
+      after: { files: [other], roots: ['specs/orders.yaml'] },
+    })
+    expect(removed.files!.map((f) => [f.id, f.diff?.status])).toEqual([['specs/orders.yaml', 'removed']])
+  })
+
+  it('a root of neither version, or not a repository path, is an input error', async () => {
+    await expect(
+      open().load({ before: { files: [other], roots: ['specs/none.yaml'] }, after: { files: [other], roots: ['specs/none.yaml'] } }),
+    ).rejects.toMatchObject({ kind: 'input', message: expect.stringContaining('neither version') })
+    await expect(open().load({ before: { files: [other], roots: ['../x.yaml'] }, after: { files: [other] } })).rejects.toMatchObject({
+      kind: 'input',
+    })
+  })
+})
+
 describe('checks and limits', () => {
   it('bad paths, files outside the root and unknown roots are input errors', async () => {
     await expect(open().load({ set: { files: [file('../a.yaml', api({}))] } })).rejects.toMatchObject({ kind: 'input' })

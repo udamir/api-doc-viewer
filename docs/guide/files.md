@@ -72,7 +72,7 @@ createViewer(el, {
 - **Reused by content.** Equal `content` ids mean equal texts: the worker keeps parsed documents and bundles by content id across loads, the page sends each content to the worker once, and in a comparison a root whose files all have the same contents on both sides is unchanged without being diffed. Loading version B after A, or comparing A with B after viewing A, does again only what changed.
 - `complete: false` says the host's listing stopped early: the overview says the list may be incomplete. `session.info.sources` lists the files read but not shown (inline or unused, with their errors).
 
-Two sets compare with `compare: { before: set, after: set, labels }` (or `setCompare({ before, after, labels })`); files pair by path (`pairs: 'path'` is the default for sets).
+Two sets compare with `compare: { before: set, after: set, labels }` (or `setCompare({ before, after, labels })`); files pair by path (`pairs: 'path'` is the default for sets). In a comparison a side's `roots` may name a path that only the other side has: that side shows nothing for it, so a file added or removed as a whole is compared with an empty document (`roots: ['specs/orders.yaml']` on both sides shows one article's diff whether it was added, removed or changed); a root of neither side is an input error.
 
 ### Reading on demand
 
