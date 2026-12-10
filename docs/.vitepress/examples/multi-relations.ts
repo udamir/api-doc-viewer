@@ -1178,6 +1178,131 @@ message ErrorInfo {
 /** the files of the oneof-over-imports set (path → text) */
 export const oneofImports = (v2: boolean): Record<string, string> => ({ 'svc.proto': metricsSvc, 'data.proto': metricsData(v2) })
 
+// ------------------------------------------------------------------------------------------------ AsyncAPI: messages over imports
+
+// The trader metrics stream of the Protobuf set above as AsyncAPI: a 2.6 operation whose message is one of the messages
+// of messages.yaml, and a 3.0 channel with those messages and a reply on another channel. Each message's payload is a
+// schema of payloads.yaml whose fields use the schemas of data.yaml, the only file that changes: the messages reach its
+// changes two and three references deep.
+const METRIC_MESSAGES = ['auth', 'tradingDayClosed', 'metrics', 'metricsEvent', 'metricsDone', 'error'] as const
+const METRIC_PAYLOADS: Record<(typeof METRIC_MESSAGES)[number], [string, string, string]> = {
+  auth: ['AuthResult', 'login', '{ type: integer, format: int64 }'],
+  tradingDayClosed: ['TradingDayClosed', 'day', '{ type: string, format: date }'],
+  metrics: ['Metrics', 'snapshot', '{ type: string }'],
+  metricsEvent: ['MetricsEvent', 'account', "{ type: array, items: { $ref: './data.yaml#/components/schemas/AccountMetrics' } }"],
+  metricsDone: ['Done', 'summary', "{ $ref: './data.yaml#/components/schemas/WindowSummary' }"],
+  error: ['Err', 'info', "{ $ref: './data.yaml#/components/schemas/ErrorInfo' }"],
+}
+
+const metricsEventsV2 = `asyncapi: 2.6.0
+info:
+  title: Trader metrics
+  version: 1.0.0
+channels:
+  trader.metrics:
+    subscribe:
+      operationId: onMetricsMessage
+      summary: Every message of the metrics stream
+      message:
+        oneOf:
+${METRIC_MESSAGES.map((m) => `          - $ref: './messages.yaml#/components/messages/${m}'`).join('\n')}
+`
+
+const metricsEventsV3 = `asyncapi: 3.0.0
+info:
+  title: Trader metrics (3.0)
+  version: 1.0.0
+channels:
+  metrics:
+    address: trader.metrics
+    messages:
+${METRIC_MESSAGES.map((m) => `      ${m}: { $ref: './messages.yaml#/components/messages/${m}' }`).join('\n')}
+  replies:
+    address: trader.metrics.replies
+    messages:
+${METRIC_MESSAGES.map((m) => `      ${m}: { $ref: './messages.yaml#/components/messages/${m}' }`).join('\n')}
+operations:
+  receiveMetrics:
+    action: receive
+    summary: Every message of the metrics stream, answered on the replies channel
+    channel: { $ref: '#/channels/metrics' }
+    reply:
+      channel: { $ref: '#/channels/replies' }
+`
+
+const metricsMessages = `components:
+  messages:
+${METRIC_MESSAGES.map((m) => `    ${m}:\n      name: ${METRIC_PAYLOADS[m][0]}\n      payload: { $ref: './payloads.yaml#/components/schemas/${METRIC_PAYLOADS[m][0]}' }`).join('\n')}
+`
+
+const metricsPayloads = `components:
+  schemas:
+${METRIC_MESSAGES.map((m) => `    ${METRIC_PAYLOADS[m][0]}:\n      type: object\n      properties:\n        ${METRIC_PAYLOADS[m][1]}: ${METRIC_PAYLOADS[m][2]}`).join('\n')}
+`
+
+const metricsDataYaml = (v2: boolean) => `components:
+  schemas:
+    AccountMetrics:
+      type: object
+      properties:
+        account: { $ref: '#/components/schemas/AccountData' }
+        directionShare:
+          type: array
+          items: { $ref: '#/components/schemas/SymbolDirectionShare' }
+        windowStart: { type: integer, format: int64 }
+    AccountData:
+      type: object
+      properties:
+        login: { type: integer, format: int64 }
+        currency: { type: string }${
+          v2
+            ? `
+        usdRate:
+          description: One unit of currency in USD
+          type: integer
+          format: int64
+        usdRateDigits: { type: integer }`
+            : ''
+        }
+    SymbolDirectionShare:
+      type: object
+      properties:
+        symbol:
+          description: ${v2 ? 'Required; the symbol traded' : 'Required for USD conversion'}
+          type: string
+        currencies: { $ref: '#/components/schemas/SymbolCurrencies' }
+    SymbolCurrencies:
+      type: object
+      properties:
+        base: { type: string }
+        profit:
+          description: ${v2 ? 'Required; profit currency' : 'Required for USD conversion'}
+          type: string
+    WindowSummary:
+      type: object
+      properties:
+        windowStart: { type: integer, format: int64 }
+        total: { type: ${v2 ? 'string' : 'integer'} }
+    ErrorInfo:
+      type: object
+      description: ${v2 ? 'Why the request failed, in English' : 'Why the request failed'}
+      properties:
+        text: { type: string }${
+          v2
+            ? `
+        code: { type: integer }`
+            : ''
+        }
+`
+
+const asyncapiImports = (v2: boolean): ApiFile[] => [
+  text('events.yaml', metricsEventsV2),
+  text('events-v3.yaml', metricsEventsV3),
+  text('messages.yaml', metricsMessages),
+  text('payloads.yaml', metricsPayloads),
+  text('data.yaml', metricsDataYaml(v2)),
+]
+
 // ------------------------------------------------------------------------------------------------ the sets
 
 export const MULTI_SETS: MultiSet[] = [
@@ -1210,6 +1335,12 @@ export const MULTI_SETS: MultiSet[] = [
     label: 'Protobuf: a oneof member reaching changes of an imported file',
     before: () => [protoSet('proto', oneofImports(false))],
     after: () => [protoSet('proto', oneofImports(true))],
+  },
+  {
+    id: 'multi-asyncapi-imports',
+    label: 'AsyncAPI: messages reaching changes of an imported file',
+    before: () => asyncapiImports(false),
+    after: () => asyncapiImports(true),
   },
   {
     id: 'multi-openapi-shared',

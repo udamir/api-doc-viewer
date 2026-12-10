@@ -3,6 +3,7 @@
 ## 0.3.4 (2026-12-10)
 
 - **Fixes:** changes reached through references (a Protobuf oneof member using messages of an imported file) mark the member and are stepped through by previous / next; option change markers take the colour of their most severe change; the change counter follows a picked option; a oneof no longer says "optional".
+- **Fixes:** AsyncAPI message switches (a 2.x message oneOf, a 3.0 reply) mark the messages that reach changes through references; a description change of a schema used by an operation is listed and marked there too.
 
 ## 0.3.3 (2026-12-10)
 

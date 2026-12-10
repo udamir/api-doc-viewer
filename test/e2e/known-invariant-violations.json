@@ -7,5 +7,6 @@
  "json-schema-2020-12-changes › DEF Carrier: counts annotation but no line has that severity",
  "json-schema-draft-07-changes › DEF Settings: counts annotation but no line has that severity",
  "openapi-3.1-changes › SCHEMA Price: counts annotation but no line has that severity",
+ "openapi-3.2-changes › GET /articles/{id}: counts annotation but no line has that severity",
  "openapi-3.2-changes › SCHEMA Article: counts annotation but no line has that severity"
 ]

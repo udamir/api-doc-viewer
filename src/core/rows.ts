@@ -291,7 +291,7 @@ export class RowModel {
         text: s.subtitle,
         section: s,
         mark: sectionMark,
-        counts: s.pointer ? this.countsAt(s.pointer) : undefined,
+        counts: s.pointer ? this.countsReached(s.pointer, s.pointer, true) : undefined,
         change: sectionMark && this.inFilter(sectionMark.type) ? sectionMark.type : undefined,
         expandable: false,
         expanded: true,
@@ -382,11 +382,12 @@ export class RowModel {
    * `$ref`), those of that declaration and of every declaration it reaches through references, directly or through
    * chains of them (a oneof member whose message has a field of an imported message that changed), each subtree once.
    */
-  private countsReached(p: Pointer, target: Pointer | undefined): Counts | undefined {
+  private countsReached(p: Pointer, target: Pointer | undefined, within = false): Counts | undefined {
     const subtree = this.state.diff?.subtree
     if (!subtree) return undefined
-    if (target === undefined || target === p) return subtree.get(p)
-    const key = `${p}\n${target}`
+    if (target === undefined || (target === p && !within)) return subtree.get(p)
+    // within: the references inside the node itself are followed (a section: a message whose payload is a reference)
+    const key = `${p}\n${target}${within ? '\n*' : ''}`
     if (this.reached.has(key)) return this.reached.get(key)
     const seen = new Set<Pointer>([target])
     const queue = [target]

@@ -82,6 +82,9 @@ export const ProtoSeparateOverview: StoryObj = { render: (_a, { globals }) => ov
 export const ProtoSeparateRpc = rel('multi-proto-separate', { entry: 'orders:rpc:acme.orders.v1.Orders/ListOrders' })
 /** Protobuf: only an imported file changed; a oneof member of the rpc's message reaches those changes through references */
 export const ProtoOneofImportsRpc = rel('multi-proto-oneof-imports', { entry: 'proto:rpc:tmc.v1.TraderMetricsService/MetricsMessage' })
+/** AsyncAPI messages whose payloads reach the changes of an imported file: a 2.6 message oneOf, 3.0 channel messages and a reply */
+export const AsyncApiMessageImports = rel('multi-asyncapi-imports', { entry: 'events:subscribe:trader.metrics' })
+export const AsyncApiMessageImportsReply = rel('multi-asyncapi-imports', { entry: 'events-v3:op:receiveMetrics' })
 /** OpenAPI and AsyncAPI files sharing common.yaml (schemas) and responses.yaml (parameters, responses) */
 export const OpenApiSharedOverview: StoryObj = { render: (_a, { globals }) => overviewStory({ example: 'multi-openapi-shared', diff: true }, globals) }
 export const OpenApiSharedDocumentation: StoryObj = {

@@ -896,7 +896,7 @@
   "view": "changes",
   "case": "RECEIVE orders/events",
   "has": [
-   "re:^T=0 \\*!b13 OrderCreated \\| !b9 OrderChanged"
+   "re:^T=0 \\*!b13 OrderCreated \\| !b10 OrderChanged \\| !b3 OrderRefunded"
   ]
  },
  {

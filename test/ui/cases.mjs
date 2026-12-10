@@ -157,6 +157,15 @@ export const SCENARIOS = [
       { name: 'pick a member without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]:has(.lb-mk:empty)', key: 'Enter' },
     ],
   },
+  // AsyncAPI messages reaching the changes of an imported file: the message switch's list, Changed first; a message
+  // without changes: none to step through
+  {
+    id: 'shells-multi-file--async-api-message-imports',
+    steps: [
+      { name: 'open the message list', focus: '.lb-pane .lb-swmore', key: 'Enter' },
+      { name: 'pick a message without changes', focus: '#lb-layer .lb-swo[aria-selected="false"]:has(.lb-mk:empty)', key: 'Enter' },
+    ],
+  },
   // the live viewer (worker, own scroll, virtual lines): single display
   { id: 'real-documents-changes-pet-store-openapi-3-1--changes', steps: [ENTRY_T('List photos of a pet'), NEXT, NEXT, EXPAND, COLLAPSE] },
   {
