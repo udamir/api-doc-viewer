@@ -8,19 +8,19 @@
   {
    "title": "RPC GetOrder",
    "note": "(GetOrderRequest) → Order",
-   "dsl": "=_0 m:RPC | n:Shop.GetOrder\n=_1 q:Get one order.\nS_0 Request :: GetOrderRequest\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:include_items | t:boolean\nS_0 Returns :: Order\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset",
+   "dsl": "=_0 m:RPC | n:Shop.GetOrder\n=_1 q:Get one order.\nS_0 Request :: GetOrderRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"includeItems\":true}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:include_items | t:yes / no\nS_0 Returns :: Order\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset",
    "source": "// The shop service.\nservice Shop {\n  // Get one order.\n  rpc GetOrder(GetOrderRequest) returns (Order);\n}\n\nmessage GetOrderRequest {\n  string id = 1;\n  bool include_items = 2;\n}\n\n// An order.\nmessage Order {\n  string id = 1;\n  string customer_id = 2;\n  int64 total_cents = 3;\n  Status status = 4;\n  map<string, string> labels = 5;\n  repeated Item items = 6;\n}"
   },
   {
    "title": "RPC ListOrders",
    "note": "(ListOrdersRequest) → stream ListOrdersResponse",
-   "dsl": "=_0 m:RPC | n:Shop.ListOrders\nS_0 Request :: ListOrdersRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ListOrdersResponse\n=_0 o:#1 | n:orders | t:array[Order]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:customer_id | t:string\n=_1 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_1 o:#4 | n:status | l:Status\n=_2 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_1 o:#5 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#6 | n:items | t:array[Item]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:quantity | t:integer <32-bit>\n=_2 o:#3 | n:note | t:string | p:may be unset\n=_0 o:#2 | n:next_page_token | t:string",
+   "dsl": "=_0 m:RPC | n:Shop.ListOrders\nS_0 Request :: ListOrdersRequest\n=_0 z:example | h:Example | o:generated | c:{\"pageSize\":0,\"pageToken\":\"string\"}\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ListOrdersResponse\n=_0 z:example | h:Example | o:generated | c:{\"orders\":[{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}],\"nextPageToken\":\"string\"}\n=_0 o:#1 | n:orders | t:array[Order]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:customer_id | t:string\n=_1 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_1 o:#4 | n:status | l:Status\n=_2 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_1 o:#5 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#6 | n:items | t:array[Item]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:quantity | t:integer <32-bit>\n=_2 o:#3 | n:note | t:string | p:may be unset\n=_0 o:#2 | n:next_page_token | t:string",
    "source": "// The shop service.\nservice Shop {\n  rpc ListOrders(ListOrdersRequest) returns (stream ListOrdersResponse);\n}\n\nmessage ListOrdersRequest {\n  int32 page_size = 1;\n  string page_token = 2;\n}\n\nmessage ListOrdersResponse {\n  repeated Order orders = 1;\n  string next_page_token = 2;\n}"
   },
   {
    "title": "RPC CancelOrder",
    "note": "(CancelOrderRequest) → Order",
-   "dsl": "=_0 m:RPC | n:Shop.CancelOrder\nS_0 Request :: CancelOrderRequest\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:reason | t:string\nS_0 Returns :: Order\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset",
+   "dsl": "=_0 m:RPC | n:Shop.CancelOrder\nS_0 Request :: CancelOrderRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:reason | t:string\nS_0 Returns :: Order\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset",
    "source": "// The shop service.\nservice Shop {\n  rpc CancelOrder(CancelOrderRequest) returns (Order);\n}\n\nmessage CancelOrderRequest {\n  string id = 1;\n  string reason = 2;\n}\n\n// An order.\nmessage Order {\n  string id = 1;\n  string customer_id = 2;\n  int64 total_cents = 3;\n  Status status = 4;\n  map<string, string> labels = 5;\n  repeated Item items = 6;\n}"
   },
   {
@@ -40,7 +40,7 @@
       "token": "rpc"
      },
      "heading": "Service Shop",
-     "dsl": "=_0 m:RPC | n:Shop.GetOrder\n=_1 q:Get one order.\nS_0 Request :: GetOrderRequest\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:include_items | t:boolean\nS_0 Returns :: Order\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset"
+     "dsl": "=_0 m:RPC | n:Shop.GetOrder\n=_1 q:Get one order.\nS_0 Request :: GetOrderRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"includeItems\":true}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:include_items | t:yes / no\nS_0 Returns :: Order\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset"
     },
     {
      "id": "rpc:shop.v1.Shop/ListOrders",
@@ -52,7 +52,7 @@
       "tone": "method",
       "token": "rpc"
      },
-     "dsl": "=_0 m:RPC | n:Shop.ListOrders\nS_0 Request :: ListOrdersRequest\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ListOrdersResponse\n=_0 o:#1 | n:orders | t:array[Order]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:customer_id | t:string\n=_1 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_1 o:#4 | n:status | l:Status\n=_2 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_1 o:#5 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#6 | n:items | t:array[Item]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:quantity | t:integer <32-bit>\n=_2 o:#3 | n:note | t:string | p:may be unset\n=_0 o:#2 | n:next_page_token | t:string"
+     "dsl": "=_0 m:RPC | n:Shop.ListOrders\nS_0 Request :: ListOrdersRequest\n=_0 z:example | h:Example | o:generated | c:{\"pageSize\":0,\"pageToken\":\"string\"}\n=_0 o:#1 | n:page_size | t:integer <32-bit>\n=_0 o:#2 | n:page_token | t:string\nS_0 Returns :: a stream of ListOrdersResponse\n=_0 z:example | h:Example | o:generated | c:{\"orders\":[{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}],\"nextPageToken\":\"string\"}\n=_0 o:#1 | n:orders | t:array[Order]\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:customer_id | t:string\n=_1 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_1 o:#4 | n:status | l:Status\n=_2 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_1 o:#5 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#6 | n:items | t:array[Item]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:quantity | t:integer <32-bit>\n=_2 o:#3 | n:note | t:string | p:may be unset\n=_0 o:#2 | n:next_page_token | t:string"
     },
     {
      "id": "rpc:shop.v1.Shop/CancelOrder",
@@ -64,7 +64,7 @@
       "tone": "method",
       "token": "rpc"
      },
-     "dsl": "=_0 m:RPC | n:Shop.CancelOrder\nS_0 Request :: CancelOrderRequest\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:reason | t:string\nS_0 Returns :: Order\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset"
+     "dsl": "=_0 m:RPC | n:Shop.CancelOrder\nS_0 Request :: CancelOrderRequest\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"reason\":\"string\"}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:reason | t:string\nS_0 Returns :: Order\n=_0 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"customerId\":\"string\",\"totalCents\":\"0\",\"status\":\"STATUS_UNSPECIFIED\",\"labels\":{\"key\":\"string\"},\"items\":[{\"sku\":\"string\",\"quantity\":0,\"note\":\"string\"}]}\n=_0 o:#1 | n:id | t:string\n=_0 o:#2 | n:customer_id | t:string\n=_0 o:#3 | n:total_cents | t:integer <64-bit> | o:string in JSON\n=_0 o:#4 | n:status | l:Status\n=_1 h:Allowed | e:STATUS_UNSPECIFIED | e:STATUS_OPEN | e:STATUS_SHIPPED | e:STATUS_CANCELLED\n=_0 o:#5 | n:labels | t:map\n=_1 e:key: string | t:string\n=_0 o:#6 | n:items | t:array[Item]\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:quantity | t:integer <32-bit>\n=_1 o:#3 | n:note | t:string | p:may be unset"
     },
     {
      "id": "messages:shop.v1.GetOrderRequest",
@@ -77,7 +77,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:GetOrderRequest\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:include_items | t:boolean"
+     "dsl": "=_0 l:GetOrderRequest\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:include_items | t:yes / no"
     },
     {
      "id": "messages:shop.v1.ListOrdersRequest",
@@ -157,7 +157,7 @@
   {
    "title": "MSG GetOrderRequest",
    "note": "shop.v1.GetOrderRequest",
-   "dsl": "=_0 l:GetOrderRequest\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:include_items | t:boolean",
+   "dsl": "=_0 l:GetOrderRequest\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:include_items | t:yes / no",
    "source": "message GetOrderRequest {\n  string id = 1;\n  bool include_items = 2;\n}"
   },
   {

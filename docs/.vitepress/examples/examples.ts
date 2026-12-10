@@ -572,6 +572,93 @@ enum Status {
 }
 `
 
+// ---- gRPC streams: a bidirectional stream whose messages carry a top-level oneof (examples per member)
+const grpcBefore = `syntax = "proto3";
+package transport.v1;
+
+import "google/protobuf/timestamp.proto";
+import "google/protobuf/duration.proto";
+
+// The transport between a client and the bridge.
+service TransportService {
+  // One stream each way: the client's requests, the server's replies and events.
+  rpc DeliveryMessage(stream ClientMessage) returns (stream ServerMessage);
+  // Read a session.
+  rpc GetSession(GetSessionRequest) returns (Session);
+}
+
+message ClientMessage {
+  // required; max len 40; unique (like UUID)
+  string request_id = 1;
+  oneof payload {
+    AuthReq auth = 2;
+    PingReq ping = 3;
+    SubscribeReq subscribe = 4;
+  }
+}
+
+message AuthReq {
+  string client_id = 1;
+  string client_secret = 2;
+  bool require_trading = 3;
+}
+
+message PingReq {
+  google.protobuf.Timestamp sent_at = 1;
+}
+
+message SubscribeReq {
+  repeated string symbols = 1;
+  Depth depth = 2;
+}
+
+enum Depth {
+  DEPTH_TOP = 0;
+  DEPTH_FULL = 1;
+}
+
+message ServerMessage {
+  string request_id = 1;
+  oneof payload {
+    AuthRes auth = 2;
+    Quote quote = 3;
+    Error error = 4;
+  }
+}
+
+message AuthRes {
+  bool trading_enabled = 1;
+  google.protobuf.Duration expires_in = 2;
+}
+
+message Quote {
+  string symbol = 1;
+  double bid = 2;
+  double ask = 3;
+  int64 volume = 4;
+  bytes raw = 5;
+}
+
+message Error {
+  int32 code = 1;
+  string message = 2;
+}
+
+message GetSessionRequest {
+  string id = 1;
+}
+
+message Session {
+  string id = 1;
+  map<string, string> labels = 2;
+  repeated Session children = 3;
+}
+`
+const grpcAfter = grpcBefore
+  .replace('    SubscribeReq subscribe = 4;\n', '    SubscribeReq subscribe = 4;\n    CancelReq cancel = 5;\n')
+  .replace('message AuthReq {', 'message CancelReq {\n  string subscription_id = 1;\n}\n\nmessage AuthReq {')
+  .replace('  int64 volume = 4;\n', '  int64 volume = 4;\n  google.protobuf.Timestamp at = 6;\n')
+
 // ---- the pet store with examples: the same two versions, with a request example, response examples and named
 // examples that change between them (a value edited, a property added, an item moved, a named example renamed)
 const GET_PET = `      summary: Info for a specific pet
@@ -680,6 +767,14 @@ export const EXAMPLES: Example[] = [
     after: () => ({ proto: { 'shop/v1/shop.proto': protoAfter } }),
     labels: ['v1', 'v1-next'],
   },
+  {
+    id: 'grpc',
+    label: 'Transport (gRPC streams)',
+    group: 'Changes',
+    before: () => ({ proto: { 'transport/v1/transport.proto': grpcBefore } }),
+    after: () => ({ proto: { 'transport/v1/transport.proto': grpcAfter } }),
+    labels: ['v1', 'v1-next'],
+  },
   ...[300, 2000, 6000].map((n) => ({
     id: `big-${n}`,
     label: `Generated OpenAPI, ${n.toLocaleString()} operations`,
@@ -726,6 +821,12 @@ export const EXAMPLES: Example[] = [
   { id: 'docs-openapi', label: 'Pet store, docs only', group: 'Documentation', after: () => ({ text: petsAfter }) },
   { id: 'docs-graphql', label: 'Library, docs only', group: 'Documentation', after: () => ({ graphql: gqlAfter }) },
   { id: 'docs-proto', label: 'Shop, docs only', group: 'Documentation', after: () => ({ proto: { 'shop/v1/shop.proto': protoAfter } }) },
+  {
+    id: 'docs-grpc',
+    label: 'Transport (gRPC streams), docs only',
+    group: 'Documentation',
+    after: () => ({ proto: { 'transport/v1/transport.proto': grpcAfter } }),
+  },
   {
     id: 'docs-big',
     label: 'Generated OpenAPI 6,000 operations, docs only',

@@ -1,6 +1,7 @@
 /** Protobuf: files, messages, enums, extensions and rpcs. (Part of the rows → lines converter, see ./index.ts.) */
 import { append } from '../../../core/array'
-import { get, isObject, join, keysOf } from '../../../core/pointer'
+import { get, isObject, join, keysOf, lastKey, parent, refToPointer } from '../../../core/pointer'
+import { protoOneofs, protoSampleOf } from '../../../core/sample'
 import { type Pointer } from '../../../core/types'
 import type { Line, Token } from '../../model'
 import { bodyLines, bodyLinesGen, contentOf, deferLines, partLine } from './children'
@@ -8,8 +9,9 @@ import { type Ctx, refShort, type Side, type TNode, tok, type TSection, type Who
 import { capital, labelled } from './details'
 import { descriptionLine, keyvalue, operationLine, sectionLine, sectionOf } from './entries'
 import { ownerDef, syntaxOf } from './phrases'
+import { examples, generatedLine } from './openapi'
 import { lineOf, push } from './tokens'
-import { at, sevAt, sevUnder } from './values'
+import { at, remapped, sevAt, sevUnder } from './values'
 import { valueText } from './words'
 
 /** whether a declaration is local to its file (edition 2024): `local`, or by the file's default_symbol_visibility */
@@ -247,6 +249,9 @@ export function protoRpc(c: Ctx, secs: TSection[]): Line[] {
       ),
     )
     if (!same) out.push(part!)
+    const inh0 =
+      node.row.inherited ?? (node.row.mark?.action === 'add' || node.row.mark?.action === 'remove' ? node.row.mark.action : undefined)
+    append(out, rpcExampleLines(c, node, inh0))
     const inh =
       node.row.inherited ?? (node.row.mark?.action === 'add' || node.row.mark?.action === 'remove' ? node.row.mark.action : undefined)
     append(
@@ -259,4 +264,60 @@ export function protoRpc(c: Ctx, secs: TSection[]): Line[] {
     )
   }
   return out
+}
+
+/** the protoapi document an example is made from on one side: documentation, the entry's slice; a comparison, that side's own */
+const protoDocAt = (c: Ctx, s: Side): unknown => (c.diff ? c.in.sideDocs?.(s) : c.doc)
+/** a pointer of the merged document on one side (the before side's may have moved) */
+const sidePtr = (c: Ctx, p: Pointer, s: Side): Pointer => (c.diff && s === 'before' ? (remapped(p) ?? p) : p)
+
+/** the message an rpc's request or response names on one side (its pointer in that side's document) */
+function rpcMessage(c: Ctx, node: TNode, s: Side): { doc: unknown; ptr: Pointer } | undefined {
+  const doc = protoDocAt(c, s)
+  if (doc === undefined) return undefined
+  const ref = (get(doc, sidePtr(c, node.row.ptr, s)) as any)?.schema?.$ref
+  const ptr = typeof ref === 'string' ? refToPointer(ref) : undefined
+  return ptr !== undefined ? { doc, ptr } : undefined
+}
+
+const exampleTokens = (v: unknown, name?: string): Token[] => [
+  tok('detailLabel', 'Example'),
+  tok('note', 'generated'),
+  ...(name !== undefined ? [tok('text', name)] : []),
+  tok('code', valueText(v)),
+]
+
+/**
+ * The example of an rpc's request or response, made from its message in the Protobuf JSON mapping (one message of a
+ * stream: its place says so). A message with a oneof has an example per member of its first oneof instead, each under
+ * its member's option (see `protoMemberExample`).
+ */
+function rpcExampleLines(c: Ctx, node: TNode, inh: Whole | undefined): Line[] {
+  const l = generatedLine(c, 0, inh, (s) => {
+    const m = rpcMessage(c, node, s)
+    if (!m || protoOneofs(m.doc, m.ptr).length) return []
+    return exampleTokens(protoSampleOf(m.doc, m.ptr))
+  })
+  return l ? examples([l]) : []
+}
+
+/**
+ * A member of the first oneof of an rpc's request or response message: the message's example with that member set,
+ * titled by the member's name. Its line goes under the member's option, so the examples follow the member chosen in
+ * the lines (empty for any other oneof, and outside an rpc's message).
+ */
+export function protoMemberExample(c: Ctx, oneof: string, m: TNode, depth: number, inh: Whole | undefined): Line[] {
+  if (!c.in.view.ref.id.startsWith('rpc:') || !/^(request|response)\/\1\/f:[^/]+$/.test(m.row.id)) return []
+  const fp = m.row.dataPtr ?? m.row.ptr
+  const field = lastKey(fp)
+  const owner = parent(parent(fp))
+  const l = generatedLine(c, depth, inh, (s) => {
+    const doc = protoDocAt(c, s)
+    if (doc === undefined) return []
+    const msg = sidePtr(c, owner, s)
+    const first = protoOneofs(doc, msg)[0]
+    if (first?.name !== oneof || !first.members.includes(field)) return []
+    return exampleTokens(protoSampleOf(doc, msg, undefined, undefined, { [oneof]: field }), field)
+  })
+  return l ? examples([l]) : []
 }

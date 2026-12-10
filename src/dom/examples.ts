@@ -32,6 +32,7 @@ import {
 import { SegPop } from '../lines/seg-fit'
 import { type ExampleFormat, exampleShown, onStyle, readStyle, writeStyle } from '../lines/style'
 import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
+import type { LinesView } from '../lines/view'
 import type { Mode, Session } from '../session/session'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
@@ -103,6 +104,12 @@ export interface ExamplesBlock {
    * examples
    */
   setResponse(status: string | undefined): void
+  /**
+   * the example each place shows, by its title (place → title): where a choice has an example per member (the oneof
+   * of an rpc's message), the member chosen in a host's lines (`LinesView.examplePicks`); kept for examples shown later.
+   * A place not named shows its own pick.
+   */
+  pickExamples(picks: Readonly<Record<string, string>>): void
   /** every response's examples (true), or one response's (false: the one `setResponse` names); default: the `picker` option */
   setPicker(on: boolean): void
   /** the response shown (its status) while one response shows, undefined when no response has examples */
@@ -136,6 +143,8 @@ class ExamplesPart implements ExamplesBlock {
   private cache: ValueDiffCache
   /** the named example picked per place (its where: the row's view id) */
   private picked = new Map<string, string>()
+  /** the examples a host's lines pick (place → title) */
+  private follows: Readonly<Record<string, string>> = {}
   private pop = new SegPop({ theme: () => this.root, pick: (o) => this.pick(o) })
   private offStyle: () => void
 
@@ -251,7 +260,27 @@ class ExamplesPart implements ExamplesBlock {
     this.sideTabs.clear()
     this.open.clear()
     this.picked.clear()
+    this.applyFollows()
     this.render()
+  }
+
+  pickExamples(picks: Readonly<Record<string, string>>): void {
+    this.follows = picks
+    if (this.applyFollows()) this.render()
+  }
+
+  /** the examples the host's lines pick, picked; whether one changed */
+  private applyFollows(): boolean {
+    let changed = false
+    for (const [where, title] of Object.entries(this.follows)) {
+      const r = this.rows.find((x) => x.item.where === where && x.view.title === title)
+      if (!r) continue
+      const key = `${where}\u0000${r.item.media ?? ''}`
+      if (this.picked.get(key) === r.view.id) continue
+      this.picked.set(key, r.view.id)
+      changed = true
+    }
+    return changed
   }
 
   /** how a JSON value shows: the option, else the page-wide style */
@@ -507,8 +536,18 @@ export class ExamplesLink {
       if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
     }
     block.setPicker(false)
-    this.offs = [ctl.on('response', apply)]
-    if (ctl.followed) apply(ctl.responses)
+    // the examples the followed lines pick (a oneof member chosen there)
+    let offPicks: (() => void) | undefined
+    const lines = (view: LinesView | undefined) => {
+      offPicks?.()
+      offPicks = view?.onExamplePicks((p) => block.pickExamples(p))
+      if (view) block.pickExamples(view.examplePicks())
+    }
+    this.offs = [ctl.on('response', apply), ctl.on('lines', (e) => lines(e.view)), () => offPicks?.()]
+    if (ctl.followed) {
+      apply(ctl.responses)
+      lines(ctl.followed)
+    }
   }
 
   /** show the open entry's examples (again when the document was reloaded: `force`); `entry`: another one */
@@ -516,7 +555,10 @@ export class ExamplesLink {
     const mode = this.ctl.mode
     if (!force && this.shown.entry === entry && this.shown.mode === mode) return
     // another entry: its first response, until the lines say which one they show
-    if (entry !== this.shown.entry) this.block.setResponse(undefined)
+    if (entry !== this.shown.entry) {
+      this.block.setResponse(undefined)
+      this.block.pickExamples({})
+    }
     this.shown = { entry, mode }
     void this.block.show(entry, mode)
   }

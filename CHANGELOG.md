@@ -8,6 +8,7 @@
 - **Flat grouping:** one list per file with no section folders; a lone section (a file of messages only) has no folder either.
 - **Type names:** booleans read `boolean` (was `yes / no`) in every format.
 - **Overview:** a file set's overview no longer lists the referenced files under the stats.
+- **gRPC examples:** every rpc's request and response gets a generated example in the Protobuf JSON mapping, one per member of a top-level oneof, following the member picked in the lines.
 - **Fixes:** changes reached through references (a Protobuf oneof member using messages of an imported file) mark the member and are stepped through by previous / next; option change markers take the colour of their most severe change; the change counter follows a picked option; a oneof no longer says "optional".
 - **Fixes:** previous / next steps through every change of the entry's list (the counter equals the list), opening what hides each; Protobuf and GraphQL fields show the enum values and the type description whose descriptions changed.
 - **Fixes:** AsyncAPI message switches (a 2.x message oneOf, a 3.0 reply) mark the messages that reach changes through references; a description change of a schema used by an operation is listed and marked there too.

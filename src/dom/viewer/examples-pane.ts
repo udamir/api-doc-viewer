@@ -9,7 +9,8 @@ import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
 
 /**
  * An examples block beside an entry's lines: it shows one response's examples, the one the lines show on their switch
- * (lines that list every response: the one last chosen there, else the first). Returns the unlink.
+ * (lines that list every response: the one last chosen there, else the first), and the example of the member they
+ * choose where a choice has one per member. Returns the unlink.
  */
 export function linkResponses(block: ExamplesBlock, view: LinesView): () => void {
   const apply = (r: ResponsesState | undefined) => {
@@ -18,7 +19,13 @@ export function linkResponses(block: ExamplesBlock, view: LinesView): () => void
   block.setPicker(false)
   const off = view.onResponses(apply)
   apply(view.responses())
-  return off
+  // the example of the member the lines choose (a oneof of an rpc's message)
+  const offPicks = view.onExamplePicks((p) => block.pickExamples(p))
+  block.pickExamples(view.examplePicks())
+  return () => {
+    off()
+    offPicks()
+  }
 }
 
 /**

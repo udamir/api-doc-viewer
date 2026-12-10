@@ -39,6 +39,12 @@ export interface ExampleItem {
   description?: string
   /** made from the schema: the document has no example */
   generated: boolean
+  /**
+   * collected from lines: a member's example of a choice the lines switch (a Protobuf oneof of an rpc's message), the
+   * option it is under (`[strip group, option index]`, the lines' numbers): the place shows it while that option is
+   * chosen there (see `LinesView.examplePicks`)
+   */
+  choice?: [number, number]
   parts: ExamplePart[]
   /**
    * collected from a comparison's lines: the side the item is (each example is collected once per side it is on; see
@@ -143,6 +149,8 @@ class SideCollector {
     if (l.kind === 'section') {
       this.where = [l.title, l.subtitle].filter(Boolean).join(' · ')
       this.place = sectionPlace(l.title ?? '', !!l.response)
+      // a stream (an rpc's): its example is one message of it
+      if (/^a stream of\b/.test(l.subtitle ?? '')) this.place = { ...this.place, label: `${this.place.label} · one stream message` }
       this.cur = undefined
       return false
     }
@@ -176,6 +184,9 @@ class SideCollector {
       }
       const title = name ?? text(l.tokens, 'text')
       if (title) cur.title = title
+      // a generated example titled under an option of the lines' own switch: that option's example
+      const own = l.opts?.[l.opts.length - 1]
+      if (!opt && own && cur.generated && title && !this.exStrips.has(own[0])) cur.choice = [own[0], own[1]]
       this.top = l.depth
       this.all.push(cur)
       this.cur = cur

@@ -178,6 +178,8 @@ interface ExGroup {
   a: number
   b: number
   lastKey: string
+  /** a part (its Example tab can replace its lines); a section that is no part keeps its example under it, as a block */
+  part: boolean
   /** the Example tab shows: the section's lines are replaced */
   replaced: boolean
 }
@@ -287,6 +289,10 @@ export class LinesView {
   /** listeners of the responses state, and its last signature */
   private respListeners = new Set<(r: ResponsesState | undefined) => void>()
   private respSig = ''
+  /** listeners of the examples the lines pick, the last picks and the examples they were applied to */
+  private pickListeners = new Set<(picks: Readonly<Record<string, string>>) => void>()
+  private pickSig = ''
+  private pickSrc: unknown
   /** bumped whenever the minimap's marks may have moved */
   private marksV = 0
   private width = 0
@@ -560,6 +566,7 @@ export class LinesView {
     if (this.opts.theme && this.opts.theme !== 'system') this.root.setAttribute('data-theme', this.opts.theme)
     else this.root.removeAttribute('data-theme')
     this.responsesChanged()
+    this.picksChanged()
     if (this.mode === 'own') this.panelColumn()
     this.estimateBlocks()
     this.full = true
@@ -714,8 +721,9 @@ export class LinesView {
     this.redraw(false)
     // responses that arrived with the chunk: the listeners and the panel follow
     if (this.responsesChanged() && this.exItems && this.mode === 'own') this.panelColumn()
-    // examples that arrived with it: placed
+    // examples that arrived with it: placed (the examples the lines pick among them too)
     if (this.exPlace && this.ex && st.examples.length && this.ex.setItems(st.examples, this.opts.view === 'docs')) this.render()
+    else this.picksChanged()
     this.opts.onLines?.()
   }
 
@@ -819,6 +827,41 @@ export class LinesView {
     return () => this.respListeners.delete(cb)
   }
 
+  /**
+   * The example each place shows as the lines choose it: where a choice has an example per member (the oneof of an
+   * rpc's message), the chosen member's (place → the example's title). Places not named: none chosen in the lines.
+   */
+  examplePicks(): Record<string, string> {
+    const p = this.proj
+    const out: Record<string, string> = {}
+    if (!p) return out
+    for (const x of this.stream?.examples ?? []) {
+      if (!x.choice || x.title === undefined || Object.hasOwn(out, x.where)) continue
+      if (p.chosen(x.choice[0]) === x.choice[1]) out[x.where] = x.title
+    }
+    return out
+  }
+
+  /** follow the examples the lines pick (another member chosen, examples that arrived); returns the unsubscribe */
+  onExamplePicks(cb: (picks: Readonly<Record<string, string>>) => void): () => void {
+    this.pickListeners.add(cb)
+    return () => this.pickListeners.delete(cb)
+  }
+
+  /** the examples the lines pick changed since last told (or arrived anew): the view's own places and the listeners follow */
+  private picksChanged(): boolean {
+    const picks = this.examplePicks()
+    const sig = JSON.stringify(picks)
+    const src = this.stream?.examples
+    if (sig === this.pickSig && src === this.pickSrc) return false
+    const told = sig !== this.pickSig
+    this.pickSig = sig
+    this.pickSrc = src
+    if (this.ex) for (const [w, t] of Object.entries(picks)) this.ex.pickTitle(w, t)
+    if (told) for (const cb of [...this.pickListeners]) cb(picks)
+    return true
+  }
+
   /** the responses state changed since last told: the listeners and the view's own panel follow */
   private responsesChanged(): boolean {
     const r = this.responses()
@@ -912,10 +955,11 @@ export class LinesView {
     for (const g of this.exGroups()) {
       const p = this.proj
       // a tab's panel while its part is open (as exExtra draws it)
-      if (this.exPlace === 'tab' && (!g.replaced || (p.expandable(g.anchor) && !p.openOf(g.anchor)))) continue
-      const k = this.exPlace === 'tab' ? g.a : g.b
+      const tab = this.exPlace === 'tab' && g.part
+      if (tab && (!g.replaced || (p.expandable(g.anchor) && !p.openOf(g.anchor)))) continue
+      const k = tab ? g.a : g.b
       if (only && !only(k)) continue
-      out.set(k, ex.blockRows(g.s, body, !!this.opts.showUnchanged, this.exPlace !== 'tab'))
+      out.set(k, ex.blockRows(g.s, body, !!this.opts.showUnchanged, !tab))
     }
     return out.size ? out : undefined
   }
@@ -1715,7 +1759,7 @@ export class LinesView {
       // a closed part hides its example with its lines (a tab: its line keeps the Schema | Example tabs, see exExtra)
       if (this.exPlace !== 'tab' && !replaced && g.part && p.expandable(g.anchor) && !p.openOf(g.anchor)) continue
       const b = Math.max(a, p.lowerBound(g.end) - 1)
-      groups.push({ s, anchor: g.anchor, key: p.keyOf(g.anchor), a, b, lastKey: p.keyOf(p.visible[b]!), replaced })
+      groups.push({ s, anchor: g.anchor, key: p.keyOf(g.anchor), a, b, lastKey: p.keyOf(p.visible[b]!), replaced, part: g.part })
     }
     this.exGroupsOf = { p, v: p.version, ex: this.exV, count: p.count, groups }
     return groups
@@ -1777,7 +1821,8 @@ export class LinesView {
     const body = this.opts.view === 'side-by-side' ? 'sbs' : 'inline'
     const unch = !!this.opts.showUnchanged
     const mode = this.exBlock()
-    if (this.exPlace === 'tab') {
+    // a section that is no part (an rpc's request): its example under it, as a block
+    if (this.exPlace === 'tab' && g.part) {
       // the Example tab's panel, while its part is open (closed: hidden as its schema lines are)
       const p = this.proj!
       if (!g.replaced || k !== g.a || (p.expandable(g.anchor) && !p.openOf(g.anchor))) return ''

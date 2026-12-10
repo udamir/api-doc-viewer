@@ -45,13 +45,14 @@ export function generateExample(schema: unknown, options: GenerateExampleOptions
 
 /**
  * An example of a Protobuf message in its JSON mapping, from a protoapi document (the normalized form of `.proto`
- * files): lowerCamelCase or json_name keys, 64-bit integers as strings, enums by their first value's name.
+ * files): lowerCamelCase or json_name keys, 64-bit integers as strings, enums by their first value's name. A oneof
+ * sets its first member; `options.oneofs` picks another one in the message itself (oneof name → field name).
  */
 export function generateProtoExample(
   document: unknown,
   messagePointer: string,
-  options: { maxDepth?: number; maxValues?: number } = {},
+  options: { maxDepth?: number; maxValues?: number; oneofs?: Readonly<Record<string, string>> } = {},
 ): unknown {
   const p = messagePointer.startsWith('#') ? messagePointer.slice(1) : messagePointer
-  return protoSampleOf(document, p, options.maxDepth, options.maxValues)
+  return protoSampleOf(document, p, options.maxDepth, options.maxValues, options.oneofs)
 }

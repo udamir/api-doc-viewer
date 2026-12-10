@@ -10,7 +10,7 @@ import { allowedLine, closedLine, detailLines } from './details'
 import { protoBody } from './embed'
 import { acceptsLine, chainSeverity, fieldLine, ownAct, rowNotes, sentLine } from './fields'
 import { gqlType, jsType, kid, labelOf, mapBody, protoMapRow, renumbered, schemaOf, typeOf } from './phrases'
-import { enumOptionLines, protoFieldDetails } from './protobuf'
+import { enumOptionLines, protoFieldDetails, protoMemberExample } from './protobuf'
 import { type Act, innerSeverity, lineOf, push } from './tokens'
 import { at, gone, marksFrom, sevAt, sevBelow, sevUnder, shared, sideOf } from './values'
 import { combinerRenamed, impossible, plainChoice, plainWords, valueText } from './words'
@@ -338,7 +338,14 @@ function oneofLines(c: Ctx, name: string, members: TNode[], depth: number, inh: 
       depth + 1,
       inh,
     )
-  return [head, ...withOptions(strip, members.map(member))]
+  // an rpc's message: each member's example under its option (the examples follow the member chosen)
+  return [
+    head,
+    ...withOptions(
+      strip,
+      members.map((m) => [...member(m), ...protoMemberExample(c, name, m, depth + 1, inh)]),
+    ),
+  ]
 }
 
 /** the condition of an if as words: `When | country | is | US`, `When | billing | is present` */

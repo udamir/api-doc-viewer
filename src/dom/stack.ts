@@ -605,6 +605,8 @@ export class EntryStack {
       const where = placeFor(v.sectionPlaces(), at, c.places())
       if (where !== c.where) c.show(where)
       if (rs && !rs.list) c.follow(rs.selected)
+      // a oneof member chosen in the lines: its example
+      c.pickExamples(v.examplePicks())
       // sticky: within the view (at its top while the entry spans it); fixed: at the entry's top, as tall as the entry
       const sticky = this.opts.stickyExamples !== false
       const h = Math.min(c.contentHeight, Math.max(0, (sticky ? Math.min(view, h0) : h0) - 2 * STICK))

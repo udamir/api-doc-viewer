@@ -707,8 +707,10 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
         }
         return res.items
       }
+      // each side's examples from its own documentation: their pair numbers say nothing about the other side's
+      const unpaired = (xs: ExampleItem[]) => xs.map(({ pair: _p, ...x }) => x)
       if (m !== 'diff' || !i.diff) return { entry: key, mode: m, items: await side(docKey(m)) }
-      const [before, after] = await Promise.all([side('before'), side('after')])
+      const [before, after] = (await Promise.all([side('before'), side('after')])).map(unpaired) as [ExampleItem[], ExampleItem[]]
       return { entry: key, mode: m, items: after, before, pairs: pairExamples(before, after) }
     },
     async valueDiffs(pairs, options) {

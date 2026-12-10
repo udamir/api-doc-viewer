@@ -206,9 +206,16 @@ const lowerCamel = (s: string) => s.replace(/_([a-z0-9])/g, (_m, c: string) => c
 /**
  * An example of a Protobuf message in its JSON mapping, from a protoapi document: lowerCamelCase (or json_name) keys,
  * 64-bit integers as strings, enums by the name of their first value, well-known types as their JSON form, repeated
- * fields as one item, maps as one entry. A message met again on the way down (a cycle) is left out.
+ * fields as one item, maps as one entry. A message met again on the way down (a cycle) is left out. A oneof sets its
+ * first member, or, in the message itself, the member `pick` names (oneof name → field name).
  */
-export function protoSampleOf(doc: unknown, messagePtr: string, maxDepth = 6, maxValues = 200): unknown {
+export function protoSampleOf(
+  doc: unknown,
+  messagePtr: string,
+  maxDepth = 6,
+  maxValues = 200,
+  pick?: Readonly<Record<string, string>>,
+): unknown {
   let budget = maxValues
   const get = (p: string): any =>
     p
@@ -248,9 +255,10 @@ export function protoSampleOf(doc: unknown, messagePtr: string, maxDepth = 6, ma
     const out: Record<string, unknown> = {}
     const oneofs = new Set<string>()
     for (const [k, f] of Object.entries(isObj(def.properties) ? def.properties : {})) {
-      // a oneof: only its first member is set
+      // a oneof: only its first member is set (the one picked, in the message itself)
       if (isObj(f) && typeof f.oneof === 'string') {
-        if (oneofs.has(f.oneof)) continue
+        const want = depth === 0 ? pick?.[f.oneof] : undefined
+        if (want !== undefined ? k !== want : oneofs.has(f.oneof)) continue
         oneofs.add(f.oneof)
       }
       const v = field(f, depth)
@@ -260,4 +268,21 @@ export function protoSampleOf(doc: unknown, messagePtr: string, maxDepth = 6, ma
     return out
   }
   return message(messagePtr, 0) ?? {}
+}
+
+/** the oneofs of a Protobuf message in a protoapi document, in the order of their first member: each with its members' field names */
+export function protoOneofs(doc: unknown, messagePtr: string): { name: string; members: string[] }[] {
+  const def = messagePtr
+    .split('/')
+    .slice(1)
+    .reduce((v: any, k) => (v == null ? undefined : v[k.replace(/~1/g, '/').replace(/~0/g, '~')]), doc)
+  const out: { name: string; members: string[] }[] = []
+  if (!isObj(def) || !isObj(def.properties)) return out
+  for (const [k, f] of Object.entries(def.properties)) {
+    if (!isObj(f) || typeof f.oneof !== 'string') continue
+    const o = out.find((x) => x.name === f.oneof)
+    if (o) o.members.push(k)
+    else out.push({ name: f.oneof, members: [k] })
+  }
+  return out
 }
