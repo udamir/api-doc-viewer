@@ -31,6 +31,12 @@ export interface FileSet {
   roots?: readonly string[]
   /** false: the host's listing stopped early (the files shown may be part of the folder) */
   complete?: boolean
+  /**
+   * Protobuf: the folders `.proto` import paths are relative to (protoc's `-I`), repository paths, first match wins;
+   * default `[root]` (the repository root without one). Each `.proto` file is a file of its own, built with the files it
+   * imports; an import that is not one of the set's files is read under each folder in turn through the reader.
+   */
+  proto?: { importRoots?: readonly string[] }
 }
 
 /** how much one side of a set or an embed's closure may hold */
@@ -142,6 +148,10 @@ export function checkSet(
   const where = side ? ` (${side})` : ''
   const root = set.root?.replace(/\/+$/, '') || undefined
   if (root !== undefined && !validFileId(root)) return { kind: 'input', message: `set root "${set.root}"${where}: not a repository path` }
+  for (const r of set.proto?.importRoots ?? []) {
+    const p = r.replace(/\/+$/, '')
+    if (p !== '' && !validFileId(p)) return { kind: 'input', message: `proto import root "${r}"${where}: not a repository path` }
+  }
   const seen = new Set<string>()
   let bytes = 0
   for (const f of set.files) {
