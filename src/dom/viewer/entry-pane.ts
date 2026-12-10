@@ -125,6 +125,64 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
   return out
 }
 
+/**
+ * A stack of every entry with each document entry (its Info, Security, Servers) drawn as its parts: the parts are the
+ * stack's items at its top (the first, Info, open and with the document's change summary), without a band or a
+ * heading of their own; `parts` the part ids of each document entry (as `session.locate` numbers them: index → id).
+ */
+export async function withDocumentParts(
+  h: EntryPaneHost,
+  items: StackItem[],
+): Promise<{ items: StackItem[]; parts: Map<string, string[]> }> {
+  const parts = new Map<string, string[]>()
+  const out: StackItem[] = []
+  for (const it of items) {
+    if (it.e.kind !== 'document') {
+      out.push(it)
+      continue
+    }
+    const e = it.e
+    let ps: StackItem[] = []
+    let title = e.title
+    try {
+      const info = await h.session.entryInfo(e.id, h.mode())
+      if (info.title) title = info.title.version ? `${info.title.text} · ${info.title.version}` : info.title.text
+      ps = (info.parts ?? []).map((p, i) => ({
+        e: {
+          id: `${e.id}#${p.n}`,
+          kind: 'section',
+          title: p.title,
+          subtitle: p.subtitle || undefined,
+          pointer: '',
+          ...(e.file !== undefined ? { file: e.file } : {}),
+        },
+        source: entrySource(h, e, i),
+      }))
+    } catch {
+      // its parts could not be read: the document's bar, as before
+    }
+    if (!ps.length) {
+      // nothing in parts (an Info with only the title, or parts that could not be read): an Info bar in its place,
+      // without the document's heading
+      const { heading: _h, ...bar } = it
+      out.push({ ...bar, e: { ...e, kind: 'section', title: 'Info', subtitle: e.subtitle ?? title, badge: undefined } })
+      continue
+    }
+    // the first part (Info) carries what the document's bar did: the file's band, the change summary, open at the start
+    const { heading: _h, e: _e, lines: _l, source: _s, ...rest } = it
+    // and its label (the versions compared) when the part has no subtitle of its own
+    const first = ps[0]!
+    const sub = first.e.subtitle ?? e.subtitle
+    ps[0] = { ...first, ...rest, e: { ...first.e, ...(sub ? { subtitle: sub } : {}) }, open: true }
+    parts.set(
+      e.id,
+      ps.map((p) => p.e.id),
+    )
+    out.push(...ps)
+  }
+  return { items: out, parts }
+}
+
 const BAND_FORMAT: Record<string, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
 
 /** a file's band in a workspace's stack: its name, format, version, entries and, in a comparison, its status */

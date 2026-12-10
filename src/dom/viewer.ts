@@ -480,12 +480,15 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     view: undefined,
     async openPart(entry, rowId, current) {
       const s = stackPane.stack
-      if (!s || !(await until(() => !current() || !!s.viewOf(entry) || !s.has(entry)))) return false
-      await s.viewOf(entry)?.openPart(rowId)
+      const id = stackPane.itemOf(entry) ?? entry
+      if (!s || !(await until(() => !current() || !!s.viewOf(id) || !s.has(id)))) return false
+      await s.viewOf(id)?.openPart(rowId)
       return true
     },
-    async revealLine(entry, key) {
-      return !!stackPane.stack && stackPane.stack.revealLine(entry, key)
+    async revealLine(entry, key, part) {
+      // a document entry: the line of one of its parts (each a stack item)
+      const id = stackPane.itemOf(entry, part) ?? entry
+      return !!stackPane.stack && stackPane.stack.revealLine(id, key)
     },
   }
   ctl.targetOf = () => (st.pane === 'stacked' ? stackTarget : entryView)
@@ -915,8 +918,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
 
   function showStack(): void {
-    stackPane.show()
-    if (st.entryId) stackPane.reveal(st.entryId)
+    void stackPane.show().then((ok) => {
+      if (ok && st.entryId) stackPane.reveal(st.entryId)
+    })
   }
 
   function navigate(t: { entry?: string; mode?: Mode; file?: string }): void {

@@ -1,11 +1,15 @@
 // The stacked pane: every entry one under another (grouped as the outline), each a bar that opens in place to its
-// lines; with the sidebar beside it, a click there reveals the entry in the stack.
+// lines; the document's own parts (Info open, Security, Servers) first, each a section of the stack; with the sidebar
+// beside it, a click there reveals the entry in the stack.
 import type { LinesViewOptions } from '../../lines/view'
 import { EntryStack } from '../stack'
-import { type EntryPaneHost, stackActions, stackItems, stackOptions } from './entry-pane'
+import { type EntryPaneHost, stackActions, stackItems, stackOptions, withDocumentParts } from './entry-pane'
 
 export class StackPane {
   stack: EntryStack | undefined
+  /** each document entry's parts (index → stack item id): the document is revealed at its first */
+  private parts = new Map<string, string[]>()
+  private seq = 0
 
   constructor(
     private h: EntryPaneHost,
@@ -13,17 +17,30 @@ export class StackPane {
     private expand?: 'none' | 'all' | 'first',
   ) {}
 
-  /** draw the stack of the document drawn (again) */
-  show(): void {
+  /** draw the stack of the document drawn (again); false: another `show` or `destroy` came meanwhile */
+  async show(): Promise<boolean> {
     this.destroy()
-    if (!this.h.session.info) return
-    this.stack = new EntryStack(this.el, stackOptions(this.h, stackItems(this.h, this.h.session.outline(this.h.mode())), this.expand))
+    const my = this.seq
+    if (!this.h.session.info) return false
+    const { items, parts } = await withDocumentParts(this.h, stackItems(this.h, this.h.session.outline(this.h.mode())))
+    if (my !== this.seq || !this.h.session.info) return false
+    this.parts = parts
+    this.stack = new EntryStack(this.el, stackOptions(this.h, items, this.expand))
+    return true
+  }
+
+  /** the stack item an entry is drawn as (a document entry: its first part; `part`: that part) */
+  itemOf(id: string, part?: number): string | undefined {
+    const ps = this.parts.get(id)
+    if (ps) return ps[part ?? 0]
+    return this.stack?.has(id) ? id : undefined
   }
 
   /** open an entry and scroll to it; false when the stack does not list it */
   reveal(id: string): boolean {
-    if (!this.stack?.has(id)) return false
-    this.stack.reveal(id)
+    const it = this.itemOf(id)
+    if (!it || !this.stack?.has(it)) return false
+    this.stack.reveal(it)
     return true
   }
 
@@ -45,6 +62,8 @@ export class StackPane {
   }
 
   destroy(): void {
+    this.seq++
+    this.parts = new Map()
     this.stack?.destroy()
     this.stack = undefined
   }

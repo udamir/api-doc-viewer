@@ -18,7 +18,7 @@ import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
-import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, entrySource } from './viewer/entry-pane'
+import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, withDocumentParts, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
 import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
@@ -328,7 +328,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     emit('ready', { resolution: r })
     if (r.kind === 'document') {
       // a workspace: `file#` that file's stack; `#` every file's, each after its band
-      const so = stackOptions(paneHost, stackItems(paneHost, session.outline(currentMode(), r.file)), options.expand)
+      // the document's own parts (Info open, Security, Servers) at the top, each a section of the stack
+      const { items } = await withDocumentParts(paneHost, stackItems(paneHost, session.outline(currentMode(), r.file)))
+      if (!current()) return undefined
+      const so = stackOptions(paneHost, items, options.expand)
       if (options.stackMaxWidth !== undefined) so.maxWidth = options.stackMaxWidth
       // examples 'sidebar': the stack's column in each open entry (the lines of one entry keep the column beside them),
       // fixed at the top of its entry: an embed scrolls with its page, the column does not follow the reading line

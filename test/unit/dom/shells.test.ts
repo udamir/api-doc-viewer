@@ -315,10 +315,11 @@ describe("main shell: state for a host's bars", () => {
     v2.navigate({ entry: 'document' })
     await until(() => !!el2.querySelector('.av-stk-title'))
     expect(text(el2.querySelector('.av-stk-title .av-stk-ver'))).toBe('abc1234 → main')
-    // stacked: the document's bar reads its title and the label
+    // stacked: no document bar; its first part (Info) reads the label
     v2.setPane('stacked')
-    await until(() => !!el2.querySelector('.av-stackpane .av-stk-i[data-id="document"]'))
-    expect(text(el2.querySelector('.av-stackpane .av-stk-i[data-id="document"] .av-stk-sub'))).toBe('abc1234 → main')
+    await until(() => !!el2.querySelector('.av-stackpane .av-stk-i[data-id^="document#"]'))
+    expect(el2.querySelector('.av-stackpane .av-stk-i[data-id="document"]')).toBeNull()
+    expect(text(el2.querySelector('.av-stackpane .av-stk-i[data-id^="document#"] .av-stk-sub'))).toBe('abc1234 → main')
     // one document: no version label at all
     const el3 = host()
     const v3 = viewerOn(el3, { session: await page(await e.after()) })
@@ -815,7 +816,14 @@ describe('<api-viewer>', () => {
 
   it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {
     const s = await page(await ex('openapi').after())
-    const el = make({ pointer: '#/paths/~1pets/get', height: 'fill', scroll: 'preview', 'scroll-width': '100', 'scroll-zoom': '2' })
+    const el = make({
+      pointer: '#/paths/~1pets/get',
+      height: 'fill',
+      scroll: 'preview',
+      'scroll-width': '100',
+      'scroll-zoom': '2',
+      'scroll-zoom-controls': '',
+    })
     el.style.height = '600px'
     el.session = s
     document.body.append(el)
