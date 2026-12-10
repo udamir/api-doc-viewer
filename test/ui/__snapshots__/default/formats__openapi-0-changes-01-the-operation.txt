@@ -21,7 +21,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets/{petId}/photos</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Upload a photo</></></>
@@ -50,7 +50,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-rem.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Removed · breaking" data-hint="Removed · breaking" style="--s:var(--sev-b)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-delete>DELETE</><.lb-tk-n>/pets/{petId}/tags</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Remove tags</></></>
@@ -78,7 +78,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/search</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Search pets</></></>
@@ -105,7 +105,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Renamed · non-breaking" data-hint="Renamed · non-breaking" style="--s:var(--sev-n)">→</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-del.lb-tk-n>/pets/{id}</><.lb-ins.lb-tk-n>/pets/{petId}</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get a pet</></></>
@@ -132,7 +132,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-del.lb-tk-n>/pets/{petId}/owner</><.lb-ins.lb-tk-n>/owners/by-pet/{petId}</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Get the owner</></></>
@@ -159,7 +159,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-del.lb-tk-m.lb-tk-m-put>PUT</><.lb-ins.lb-tk-m.lb-tk-m-patch>PATCH</><.lb-tk-n>/pets/{petId}</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Update a pet</></></>
@@ -186,7 +186,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</><.lb-tk-x>List</><.lb-ins.lb-tk-x>all</><.lb-tk-x>pets</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Operation</><.lb-vals><.lb-del.lb-tk-c>listPets</><.lb-ins.lb-tk-c>getPets</></></></>

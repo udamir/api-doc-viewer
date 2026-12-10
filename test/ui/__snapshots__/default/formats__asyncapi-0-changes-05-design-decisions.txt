@@ -21,7 +21,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Info</><.lb-tk-o>Shop events · 1.3.0</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Contact</><.lb-vals><.lb-tk-x>Shop platform team</><.lb-del.lb-tk-c>platform@example.com</><.lb-ins.lb-tk-c>events@example.com</></></></>
@@ -51,7 +51,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Servers</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>production</><.lb-tk-c>kafka.example.com:9092</><.lb-tk-o>Kafka 3.6</></></>
@@ -83,7 +83,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>
@@ -116,7 +116,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Security</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>broker</><.lb-del.lb-tk-x>SASL / PLAIN</><.lb-ins.lb-tk-x>SASL / SCRAM-SHA-512</></></>
@@ -146,7 +146,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>
@@ -174,7 +174,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>Order created</><.lb-tk-o>application/json</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-t>Sent once per order.</><.lb-ins.lb-tk-t>Sent once per paid order.</></></>
@@ -201,7 +201,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>PaymentAuthorised</><.lb-tk-o>application/json</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Renamed · risky" data-hint="Renamed · risky" style="--s:var(--sev-r)">→</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Message id</><.lb-vals><.lb-del.lb-tk-c>paymentAuthorised</><.lb-ins.lb-tk-c>paymentApproved</></></></>
@@ -254,7 +254,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Info</><.lb-tk-o>Shop events</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Content type</><.lb-vals><.lb-del.lb-tk-c>application/json</><.lb-ins.lb-tk-c>application/cloudevents+json</></></></>
@@ -284,7 +284,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>
@@ -313,7 +313,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-del.lb-tk-n>pings.replies</><.lb-ins.lb-tk-o>address set at runtime</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Answer a ping</></></>
@@ -340,7 +340,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>orders.requests</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-x>Place an order</><.lb-ins.lb-tk-x>Submit an order</></></>
@@ -369,7 +369,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Channel parameters</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>paymentId</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -400,7 +400,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>WebSocket</></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-t>Query</></></>
@@ -429,7 +429,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Google Pub/Sub</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Keep for</><.lb-vals><.lb-del.lb-tk-x>7 days</><.lb-ins.lb-tk-x>14 days</></></></>
@@ -456,7 +456,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>RefundRequested</><.lb-tk-o>application/json</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</><.lb-tk-c>RAML 1.0</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</></></>
@@ -484,7 +484,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Message</><.lb-tk-rn>orderClosed</><.lb-tk-o>application/json</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Payload</></></>
@@ -513,7 +513,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-del.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-ins.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>orders/{orderId}/shipped</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order shipped</></></>
@@ -541,7 +541,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="Renamed · risky" data-hint="Renamed · risky" style="--s:var(--sev-r)">→</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n.lb-tk-par>orders/{region}/created</><.lb-tk-h>Operation</><.lb-del.lb-tk-c>onOrderCreated</><.lb-ins.lb-tk-c>handleOrderCreated</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:5px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-t>Order created</></></>
@@ -568,7 +568,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-del.lb-tk-n>orders/created</><.lb-ins.lb-tk-n>shop/orders/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>
@@ -597,7 +597,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-rem.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Removed · breaking" data-hint="Removed · breaking" style="--s:var(--sev-b)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/archived</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order archived</></></>
@@ -627,7 +627,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>orders/{region}/created</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Order created</></></>

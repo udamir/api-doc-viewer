@@ -4,7 +4,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -96,8 +96,7 @@
            <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r-chg.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-e>≤ 100 chars</><.lb-ins.lb-tk-e>≤ 60 chars</></></>
-           <div.lb-r.lb-r-chg.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L18><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 99-114 06b42e1c654e9e5a
+#hash lines 98-114 8f5b88d338a7bd2c
 -- every line of .av-lines (scrolled): 29
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -135,7 +134,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -276,7 +275,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -368,8 +367,7 @@
            <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r-chg.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-e>≤ 100 chars</><.lb-ins.lb-tk-e>≤ 60 chars</></></>
-           <div.lb-r.lb-r-chg.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L18><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-ins.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
-#hash lines 99-114 06b42e1c654e9e5a
+#hash lines 98-114 8f5b88d338a7bd2c
 -- every line of .av-lines (scrolled): 29
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -407,7 +405,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -546,7 +544,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -677,7 +675,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -818,7 +816,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -948,7 +946,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1117,7 +1115,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1253,7 +1251,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1400,7 +1398,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1530,7 +1528,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1660,7 +1658,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1768,7 +1766,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1870,7 +1868,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -1981,7 +1979,7 @@
   <aside.av-outline>
    <div.av-sb-head>
     <div.av-sb-bar>
-     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></></>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 7 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
      <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
      <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
     <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>

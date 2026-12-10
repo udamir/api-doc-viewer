@@ -21,7 +21,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>cursor</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-rem.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="Removed · breaking" data-hint="Removed · breaking" style="--s:var(--sev-b)">−</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>offset</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
@@ -49,7 +49,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vwrap><.lb-vals.lb-vc.lb-vv><.lb-tk-e>placed</><.lb-del.lb-tk-e>approved</><.lb-ins.lb-tk-e>confirmed</><.lb-tk-e>shipped</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L1:vals>Show more</></></></>

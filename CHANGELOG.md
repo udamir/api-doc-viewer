@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+
+- **Search finds fields through `$ref`.** An operation now lists the matches in the schemas it uses, in its request body, parameters and responses, through nested references and across files: `id` lists `GET /pets` with `Pet › id`.
+- **Simpler search results.** A flat list of operations and schemas (no tag folders or file groups; the file's name beside an entry when results span several files), no summary line, and tabs without matches hidden.
+
+### New
+
+- A clear button in the sidebar's search field (also Escape); it shows while there is text.
+- `DocHit.via`: the name of the definition a hit was found in when the entry uses it through a `$ref`; `path` then starts with it (`Pet › id`).
+
+### Changes
+
+- The preview scrollbar's zoom controls (Auto, Fit, 2px, − +, Ctrl / Alt / ⌘ + wheel, `+ − 0`) are now off by default; turn them on with `scroll: { mode: 'preview', zoomControls: true }` or the element's `scroll-zoom-controls` attribute. The preview still zooms by itself (`zoom: 'auto'`).
+- The stacked pane starts with the document's sections (Info open) instead of an "Overview" heading and a document bar; the file band, the change summary and the version labels are on Info.
+- Example code sits on the page's own background, inset in its card, in every placement (sidebar, stacked column, block, tab), light and dark.
+- `session.search()`: `total` and `entries` also count the matches an entry has through its `$ref`s.
+
+### Fixes
+
+- A search match is no longer highlighted as a second selection: only its operation or schema shows as selected, with a focus ring on the row the keyboard is on while the list has focus.
+- The stacked examples column marks the examples of the section being read by their title colour instead of a blue left-edge bar.
+- An entry's lines without an examples column in view no longer expose an empty tree item to screen readers.
+
 ## 0.3.0 (2026-12-09)
 
 ### Highlights

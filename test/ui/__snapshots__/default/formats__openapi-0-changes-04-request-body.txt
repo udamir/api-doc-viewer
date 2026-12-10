@@ -24,7 +24,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</></></>
          <div.lb-r.lb-r-add.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="Added · breaking" data-hint="Added · breaking" style="--s:var(--sev-b)">+</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o>Request body</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -54,7 +54,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o>Request body</><.lb-tk-t>application/json</><.lb-lead aria-hidden=true></><.lb-ins.lb-tk-reqi.lb-tk-right>required</></></>
 
@@ -84,7 +84,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=JSON aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-label>JSON</><.lb-mk.lb-sev-u></></><.lb-swi role=tab title=Form aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-label>Form</><.lb-mk.lb-sev-u></></><.lb-add.lb-swi role=tab title=XML aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-label>XML</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=2 data-key=ch:L1><.lb-ck></><.lb-label>XML</><.lb-mk.lb-mk-add>+</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L1><.lb-ck>✓</><.lb-label>JSON</><.lb-mk.lb-sev-u></></><div.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L1><.lb-ck></><.lb-label>Form</><.lb-mk.lb-sev-u></></></></><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title=JSON aria-selected=true data-act=pick data-i=0 data-key=ch:L8><.lb-label>JSON</><.lb-mk.lb-sev-u></></><.lb-rem.lb-swi role=tab title=Form aria-selected=false data-act=pick data-i=1 data-key=ch:L8><.lb-label>Form</><.lb-mk.lb-mk-rem>−</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Removed</><div.lb-rem.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L8><.lb-ck></><.lb-label>Form</><.lb-mk.lb-mk-rem>−</></><div.lb-swg>No changes</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L8><.lb-ck>✓</><.lb-label>JSON</><.lb-mk.lb-sev-u></></></></><.lb-tk-t>one of</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-rem.lb-swi role=tab title=application/xml aria-selected=true data-act=pick data-i=0 data-key=ch:L13><.lb-label>application/xml</><.lb-mk.lb-mk-rem>−</></><.lb-add.lb-swi role=tab title=text/xml aria-selected=false data-act=pick data-i=1 data-key=ch:L13><.lb-label>text/xml</><.lb-mk.lb-mk-add>+</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Added</><div.lb-add.lb-swo role=option tabindex=-1 aria-selected=false data-act=pick data-i=1 data-key=ch:L13><.lb-ck></><.lb-label>text/xml</><.lb-mk.lb-mk-add>+</></><div.lb-swg>Removed</><div.lb-on.lb-rem.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=ch:L13><.lb-ck>✓</><.lb-label>application/xml</><.lb-mk.lb-mk-rem>−</></></></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -116,7 +116,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl role=treeitem aria-level=1></>
+         <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-o>multipart form</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>photo</><.lb-tk-star>*</><.lb-tk-t>file</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
