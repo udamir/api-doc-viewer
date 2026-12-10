@@ -563,7 +563,7 @@
        <div.lb-ly>
         <div.lb-docs.lb-inl.lb-pane role=tree>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-err.lb-tk-pcount.lb-tk-right>1 error</><.lb-tk-opt>optional</></></>
-         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ "20" chars</><.lb-tk-e>maxLength must be a number chars</></></>
+         <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ "20" chars</><.lb-tk-e>max<wbr></>Length must be a number chars</></></>
 
 ### edge-cases-documentation-parameters-edge-cases--case-06
 <div.sb-case>
@@ -1097,7 +1097,7 @@
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="4 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>4</><button.av-cb-cnt.av-cnt title="Risky: show only these (Shift+click: add or remove)" type=button aria-label="1 Risky" aria-pressed=true data-type=risky><.av-dot.av-t-risky></>1</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="5 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>5</><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="3 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>3</><button.av-cb-cnt.av-cnt title="Unclassified: show only these (Shift+click: add or remove)" type=button aria-label="1 Unclassified" aria-pressed=true data-type=unclassified><.av-dot.av-t-unclassified></>1</></>
       <.av-cb-tools>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
-       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 2</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 14</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
      <div.lb-vp tabindex=0 aria-label=Overview>

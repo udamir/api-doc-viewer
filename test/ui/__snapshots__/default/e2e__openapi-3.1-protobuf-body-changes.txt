@@ -55,7 +55,7 @@
          <div.lb-r.lb-r-add.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g aria-label="Added · unclassified" data-hint="Added · unclassified" style="--s:var(--sev-u)">+</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>tags</><.lb-tk-t>array[string]</></></>
          <div.lb-r.lb-r1.lb-rexc.lb-rfield role=treeitem aria-level=2 data-k=L10><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#4</><.lb-tk-n>kind</><.lb-tk-l>Kind</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L11><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>KIND_UNSPECIFIED</><.lb-tk-e>INDOOR</><.lb-ins.lb-tk-e>OUTDOOR</></></></>
-#hash lines 57-68 ae97a217df6d4152
+#hash lines 57-68 9f8adb85599b2c88
 
 ### e2e-openapi-3-1-protobuf-body-changes--entry-02
 <div.sb-case.wide>
@@ -87,7 +87,7 @@
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A reading as it was stored.</></></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>id</><.lb-tk-t>string</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-del.lb-tk-n>stored_at</><.lb-ins.lb-tk-n>stored_at_ms</><.lb-del.lb-tk-t>integer <32-bit></><.lb-ins.lb-tk-t>integer <64-bit></><.lb-ins.lb-tk-o>string in JSON</></></>
-         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>When the reading was stored, in seconds since the epoch.</></><div.lb-ins.lb-md.lb-tk-q><p>When the reading was stored, in milliseconds since the epoch.</></></></>
+         <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · unclassified" data-hint="Changed · unclassified" style="--s:var(--sev-u)">~</><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-qrep><div.lb-del.lb-md.lb-tk-q><p>When the reading was stored, in seconds since the epoch.</></><div.lb-ins.lb-md.lb-tk-q><p>When the reading was stored, in milliseconds since the epoch.</></></></></>
 
 ### e2e-openapi-3-1-protobuf-body-changes--entry-03
 <div.sb-case.wide>

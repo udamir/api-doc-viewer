@@ -64,7 +64,7 @@
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>payload</><.lb-tk-t>object</><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>not expanded</><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L12><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>Status</><.lb-tk-t>enum</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>closed</><.lb-tk-p>local</></></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L13><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-l>@cacheControl</><.lb-tk-t>directive</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>repeatable</></></>
-         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L14><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>STATUS_UNSPECIFIED</><.lb-tk-o>0</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>Default</></></>
+         <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L14><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>STATUS_<wbr></>UNSPECIFIED</><.lb-tk-o>0</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>Default</></></>
 
 ### components-badges--s-04
 <div.sb-case.wide>
