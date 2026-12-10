@@ -67,16 +67,17 @@ createViewer(el, {
 ```
 
 - **Ids are paths.** A file's id is its `path` (`specs/openapi.yaml:GET /pets`, `specs/openapi.yaml#/paths/~1pets/get`), so links and routes are the repository's.
-- **Spec files are shown, the files they use are not.** A file with a format marker (`openapi:`, `asyncapi:`, a GraphQL schema, a `.proto` file, a JSON Schema with `$schema`) that no other such file references is a **root**: a group in the sidebar, a row in the files table. A file a root references (a paths file, a folder of schemas) is drawn **inline** where it is used: its definitions are listed in each root that uses them, its changes count in each root and once in the totals. A file of shared definitions that nothing references is shown as a library. `roots: [...]` names the roots instead. Other files (a `.md` description, a `.proto` imported by another) are read only where a document references them. The `.proto` files of a set are read together as one Protobuf input (imports between them resolve against `root`).
+- **Spec files are shown, the files they use are not.** A file with a format marker (`openapi:`, `asyncapi:`, a GraphQL schema, a `.proto` file, a JSON Schema with `$schema`) that no other such file references is a **root**: a group in the sidebar, a row in the files table. A file a root references (a paths file, a folder of schemas) is drawn **inline** where it is used: its definitions are listed in each root that uses them, its changes count in each root and once in the totals. A file of shared definitions that nothing references is shown as a library. `roots: [...]` names the roots instead. Other files (a `.md` description) are read only where a document references them.
+- **Protobuf files are files of their own.** Each `.proto` file is built with its import path (its path under `root`, or under the first of `proto: { importRoots: [...] }` that holds it, as protoc's `-I`): its own declarations in full, and of the files it imports only what it uses. A `.proto` file that declares a service, or that no other one imports, is a root; an imported one is inline. An import that is not one of the set's files is read through the reader under each import root in turn (the well-known types and the common googleapis files are bundled, never read). A change in a shared import counts in each file that uses it and once in the totals, and a file whose build has the same contents on both sides is unchanged without a diff.
 - **Strict and bounded.** Paths are validated (`..` segments and leading `/` are errors), every file must be under `root`, `roots` must be files of the set. A reference that leaves `root` is `outside` unless a reader reads it. Limits (`limits: { maxFiles, maxBytes, maxDepth }`, default `DEFAULT_LIMITS`: 200 files, 10,000,000 characters and 32 levels of references) reject a larger set with a `too-large` error; a root whose references nest deeper fails on its own.
 - **Reused by content.** Equal `content` ids mean equal texts: the worker keeps parsed documents and bundles by content id across loads, the page sends each content to the worker once, and in a comparison a root whose files all have the same contents on both sides is unchanged without being diffed. Loading version B after A, or comparing A with B after viewing A, does again only what changed.
 - `complete: false` says the host's listing stopped early: the overview says the list may be incomplete. `session.info.sources` lists the files read but not shown (inline or unused, with their errors).
 
-Two sets compare with `compare: { before: set, after: set, labels }` (or `setCompare({ before, after, labels })`); files pair by path (`pairs: 'path'` is the default for sets).
+Two sets compare with `compare: { before: set, after: set, labels }` (or `setCompare({ before, after, labels })`); files pair by path (`pairs: 'path'` is the default for sets). In a comparison a side's `roots` may name a path that only the other side has: that side shows nothing for it, so a file added or removed as a whole is compared with an empty document (`roots: ['specs/orders.yaml']` on both sides shows one article's diff whether it was added, removed or changed); a root of neither side is an input error.
 
 ### Reading on demand
 
-A reader reads a file by its repository path: `read(path, { side, from, ref, signal })` returns the text (or `{ text, content }`), `null` for no such file, or throws a `FileReadError` (`forbidden`, `outside-scope`, `remote`, `too-large`, `unavailable`) whose message is shown on the reference's line. With a set it reads the references that leave the set. Without a set it lets an embed show one operation of a large folder without loading the folder:
+A reader reads a file by its repository path: `read(path, { side, from, ref, signal })` returns the text (or `{ text, content }`), `null` for no such file, or throws a `FileReadError` (`forbidden`, `outside-scope`, `remote`, `too-large`, `unavailable`) whose message is shown on the reference's line. With a set it reads the references that leave the set. Without a set it lets an embed show one operation of a large folder without loading the folder (the entry file and the files its references reach are read, the whole file's closure, not only what that operation uses):
 
 ```ts
 import { createEmbed, FileReadError } from 'api-doc-viewer'
@@ -94,6 +95,22 @@ createEmbed(el, {
 ```
 
 The entry is read first, then the files its references need, each path once, in the worker's order (in parallel where it can); a new load or `destroy()` aborts the reads in flight (`signal`). Paths are named as api-ref-bundler names documents: `.` and `..` resolved and `%` escapes decoded (a reference to `a%20b.yaml` reads `a b.yaml`); a path with `?`, `#`, `:` or `\` is not a repository path, so the reader is never asked for it and the reference is `unreadable`, with the path named. A file whose reference has a malformed `%` escape (`100%.yaml`) is an error naming it; a reference to that file is `unreadable`, and so is a file read on demand that has one. A file read on demand hoists its definitions under its stem as the listed files do, told apart from theirs (`common-2.Pet`), within its version in a comparison.
+
+### Detecting API files without a session
+
+`api-doc-viewer/detect` decides which files are API documents with the same rules, without a session, a worker or the DOM: plain ECMAScript that runs in Node (an index build in CI), in a browser and in a sandboxed host without Node APIs.
+
+```ts
+import { apiRoots, closureOf, describeFile } from 'api-doc-viewer/detect'
+
+const facts = await Promise.all(files.map((f) => describeFile(f.path, f.text, { protoRoot: 'proto' })))
+for (const root of apiRoots(facts)) {
+  const f = facts.find((x) => x.path === root)!
+  console.log(root, f.format, f.title, closureOf(root, facts)) // the files a set for this root needs
+}
+```
+
+`describeFile(path, text, { protoRoot })` parses the file once and returns its `format` (`openapi`, `asyncapi`, `protoapi`, `graphapi`, or undefined for anything else, a JSON Schema or a `$schema` config included), `specVersion`, `title` (`info.title`; a `.proto` file's single service, else its package), `version`, `unsupported` (Swagger 2.0), `refs` (the files it references as repository paths: `$ref` targets, `.proto` imports under `protoRoot`, without the imports protoapi bundles), `standalone` (a `.proto` file that declares a service, a GraphQL file that builds a schema on its own) and parse `problems`. `apiRoots(facts)` is the rule a set uses without `roots`: OpenAPI and AsyncAPI documents no other API document references, `.proto` files that declare a service or that no other `.proto` file imports, GraphQL files that build alone. `closureOf(root, facts)` is the root and every path its references reach, read or not.
 
 ## Navigating
 

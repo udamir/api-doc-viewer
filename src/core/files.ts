@@ -275,22 +275,58 @@ export function pairFiles(before: readonly NamedFile[], after: readonly NamedFil
 
 /**
  * The prefix of the definitions hoisted from each file (`common` in `#/components/schemas/common.Money`): the file
- * id's last segment without its extension, so a path id gives a short name (`specs/common.yaml` → `common`); files
- * whose stems collide get `-2`, `-3` in the order of their ids (sorted, so both versions of a comparison, which share
- * the pair ids, hoist under the same names whatever order the host lists the files in).
+ * id's last segment without its extension, so a path id gives a short name (`specs/common.yaml` → `common`). Files
+ * whose stems collide are told apart by their folders, as few as tell them apart (`paths/order.yaml` and
+ * `schemas/order.yaml` → `paths.order`, `schemas.order`), else `-2`, `-3`, in the order of their ids (sorted, so both
+ * versions of a comparison, which share the pair ids, hoist under the same names whatever order the host lists the
+ * files in).
  */
 export function hoistPrefixes(ids: Iterable<string>): Map<string, string> {
+  const all = [...new Set(ids)].sort()
+  const byStem = new Map<string, string[]>()
+  for (const id of all) {
+    const st = stemOf(id)
+    byStem.set(st, [...(byStem.get(st) ?? []), id])
+  }
   const out = new Map<string, string>()
   const used = new Set<string>()
-  for (const id of [...new Set(ids)].sort()) out.set(id, freePrefix(id, used))
+  for (const id of all) {
+    const same = byStem.get(stemOf(id))!
+    out.set(id, freePrefix(id, used, same.length > 1 ? same : undefined))
+  }
   return out
 }
 
-/** a file's prefix not yet in `used` (`common`, else `common-2`, `common-3`), added to it */
-function freePrefix(id: string, used: Set<string>): string {
-  const base = stem(baseName(id)) || id
+/** a file id's stem: its last segment without the extension */
+const stemOf = (id: string): string => stem(baseName(id)) || id
+
+/** a path's segments, the last without its extension, reduced to what a name holds */
+const segmentsOf = (id: string): string[] => {
+  const parts = id.split('/').filter((x) => x && x !== '.' && x !== '..')
+  if (parts.length) parts[parts.length - 1] = stem(parts[parts.length - 1]!)
+  return parts.map((x) => x.replace(/[^A-Za-z0-9_-]+/g, '_')).filter(Boolean)
+}
+
+/**
+ * A file's prefix not yet in `used`, added to it: its stem; with `rivals` (the other files of the same stem) or a stem
+ * taken, the fewest of its last path segments that no rival and no name taken has (`paths.order`), else `-2`, `-3`
+ */
+function freePrefix(id: string, used: Set<string>, rivals?: readonly string[]): string {
+  const base = stemOf(id)
+  const segs = segmentsOf(id)
+  const others = (rivals ?? []).filter((r) => r !== id).map(segmentsOf)
+  const tail = (xs: string[], n: number) => xs.slice(-n).join('.')
   let name = base
-  for (let n = 2; used.has(name); n++) name = `${base}-${n}`
+  if (rivals || used.has(name))
+    for (let n = 2; n <= segs.length; n++) {
+      const cand = tail(segs, n)
+      if (!used.has(cand) && !others.some((o) => tail(o, n) === cand)) {
+        name = cand
+        break
+      }
+    }
+  const first = name
+  for (let n = 2; used.has(name); n++) name = `${first}-${n}`
   used.add(name)
   return name
 }

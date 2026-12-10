@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2 (2026-12-10)
+
+- **Detection without a browser:** `api-doc-viewer/detect` (`describeFile`, `apiRoots`, `closureOf`) tells which files are APIs, which are roots and what each root references; pure, runs in Node and sandboxes.
+- **Added and removed files in compare:** a side's `roots` may name a file that side does not have.
+- **Protobuf in file sets:** each `.proto` file is built on its own, imports resolved from `set.root` or `proto.importRoots`.
+- **Grouping without the sidebar:** `grouping` option, `setGrouping()` and `outline()`; the stack follows the grouping, and `entryInView` reports the entry at the top of the stack.
+- **Styling tokens:** `--av-stack-inset`, `--av-overview-max-width`, `--av-overview-inset`; the lines follow `--av-bg`/`--av-panel`; a hidden examples column takes no width.
+- **Names:** Protobuf APIs are titled by package or service, and schemas from same-named files get distinct names (`schemas.order`).
+
 ## 0.3.1 (2026-12-10)
 
 - **Search through `$ref`:** an operation lists matches in the schemas it uses (`id` finds `GET /pets` via `Pet › id`).

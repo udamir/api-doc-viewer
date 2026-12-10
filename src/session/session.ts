@@ -8,6 +8,7 @@ import { messageOf } from '../core/errors'
 import { hydrateSummary } from '../core/diff-index'
 import { baseName, entryKey, type FileInfo, inputOf, type NamedFile, nameFiles, pairFiles, parseAddress } from '../core/files'
 import {
+  checkRoots,
   checkSet,
   DEFAULT_LIMITS,
   type FileEntryInput,
@@ -258,9 +259,6 @@ const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
 const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
   !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
-/** the Protobuf files of a set are one input (imports between them resolve), named by the first one's path */
-const PROTO = /\.proto$/i
-
 /** a reader's answer in the protocol's terms (a `FileReadError`'s kind kept; anything else thrown: unavailable) */
 async function answerOf(read: FileReader, path: string, ctx: Parameters<FileReader>[1]): Promise<ReadAnswer> {
   try {
@@ -274,25 +272,17 @@ async function answerOf(read: FileReader, path: string, ctx: Parameters<FileRead
 }
 
 /**
- * A set's files as the worker gets them: one worker file per path (the .proto files one input); a content the worker
- * was sent (`sent`, marked unless `mark` is false) goes as `{ path, content }` only, unless `resend` names it.
+ * A set's files as the worker gets them: one worker file per path; a content the worker was sent (`sent`, marked
+ * unless `mark` is false) goes as `{ path, content }` only, unless `resend` names it.
  */
 function setFiles(set: FileSet, sent: Set<string>, resend: ReadonlySet<string>, mark = true): { named: NamedFile[]; files: WorkerFile[] } {
   const named: NamedFile[] = []
   const files: WorkerFile[] = []
-  const protos = set.files.filter((f) => PROTO.test(f.path) && f.text !== undefined && !f.error)
-  const prefix = set.root ? set.root.replace(/\/+$/, '') + '/' : ''
   for (const f of set.files) {
-    if (protos.includes(f) && f !== protos[0]) continue
     const nf: NamedFile = { id: f.path, title: baseName(f.path), path: f.path }
     named.push(nf)
     if (f.error) {
       files.push({ id: f.path, title: nf.title, path: f.path, error: f.error })
-      continue
-    }
-    if (f === protos[0]) {
-      const proto = Object.fromEntries(protos.map((x) => [x.path.startsWith(prefix) ? x.path.slice(prefix.length) : x.path, x.text!]))
-      files.push({ id: f.path, title: nf.title, path: f.path, input: { proto } })
       continue
     }
     const text = f.text ?? ''
@@ -314,6 +304,7 @@ function setFiles(set: FileSet, sent: Set<string>, resend: ReadonlySet<string>, 
 const setOf = (set: FileSet | undefined, read: boolean, limits: Required<WorkspaceLimits>): WorkerSet => ({
   ...(set?.root ? { root: set.root.replace(/\/+$/, '') } : {}),
   ...(set?.roots ? { roots: [...set.roots] } : {}),
+  ...(set?.proto?.importRoots ? { importRoots: set.proto.importRoots.map((r) => r.replace(/\/+$/, '')) } : {}),
   read,
   limits,
 })
@@ -507,6 +498,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     } else {
       check(inp.before, 'before')
       check(inp.after, 'after')
+      const bad = checkRoots(inp.before, inp.after)
+      if (bad) throw new SessionError(bad.kind, bad.message)
       if (inp.before.complete === false || inp.after.complete === false) complete = false
       diff = true
       labels = inp.labels ?? labels

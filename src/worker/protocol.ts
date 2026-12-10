@@ -32,6 +32,8 @@ export interface WorkerSet {
   read?: boolean
   /** an embed's entry: the one file shown, read first */
   entry?: string
+  /** Protobuf: the folders import paths are relative to, without trailing `/` (default `[root ?? '']`) */
+  importRoots?: string[]
   limits: { maxFiles: number; maxBytes: number; maxDepth: number }
 }
 

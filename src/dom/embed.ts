@@ -39,8 +39,9 @@ export interface EmbedOptions {
   /** every file of a folder at one version (`pointer` takes addresses: `specs/orders.yaml#/paths/~1orders/get`) */
   set?: FileSet
   /**
-   * one file of a split spec by its path, its references read on demand with `read` (only the files the pointer's
-   * entry needs are read: one operation of a large folder without loading the folder)
+   * one file of a split spec by its path, its references read on demand with `read`: the entry file and every file
+   * its references reach (the whole file's closure, not only what the pointer's entry uses), never the rest of the
+   * folder
    */
   entry?: string
   /** with `entry`: reads a file by its path; with `set`: the files its references need outside it */

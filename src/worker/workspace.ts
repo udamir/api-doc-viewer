@@ -17,7 +17,7 @@ import { baseName, hoistPrefixes, normPath, prefixOf, resolvePath } from '../cor
 import type { ChangeRecord, Counts, DiffSummaryData, FormatId, Group, Outline, Problem, RefProblem } from '../core/types'
 import { detectFormat, loadAdapter } from '../formats/registry'
 import { isUnsupported, messageOf } from '../core/errors'
-import { type InPlaceLookup, problemsOf, setProblems, toDocument } from './convert'
+import { type InPlaceLookup, needsFullProto, problemsOf, setProblems, toDocument, withProtoIssues } from './convert'
 import { compareSession, docSession, sameSession, type HandlerSession } from './docs'
 import type {
   NeedResponse,
@@ -44,6 +44,17 @@ interface Parsed {
   /** its document depends on other files (`.md` / `.proto` read in place): not kept by content id */
   volatile?: boolean
   /** read through the host's reader (not one of the set's files) */
+  read?: boolean
+  /** a set's `.proto` file: the files its build imported (directly or not), by repository path */
+  imports?: ProtoImport[]
+}
+
+/** a file a `.proto` build imported: its repository path and content id; `read` through the host's reader */
+interface ProtoImport {
+  path: string
+  /** the import path it was asked for */
+  imp: string
+  content?: string
   read?: boolean
 }
 
@@ -73,8 +84,12 @@ interface SideCtx {
   read?: (ask: ReadAsk) => Promise<ReadAnswer>
   /** reads of this load by path (a file read once) */
   reads: Map<string, Promise<Parsed | RefFail>>
-  /** the set's texts by path (`.md` and `.proto` references read in place) */
+  /** the set's texts by path (`.md` and `.proto` references read in place, `.proto` imports) */
   texts: Map<string, string>
+  /** the set's content ids by path */
+  contents: Map<string, string>
+  /** files a `.proto` build read through the reader (sources only) */
+  protoReads: Map<string, Parsed>
   /** the set's files used in place by a document */
   inPlace: Set<string>
   /** files counted against `maxFiles` (the set's and those read) */
@@ -165,8 +180,9 @@ async function parse(file: WorkerFile, ctx?: SideCtx): Promise<Parsed> {
   const t0 = performance.now()
   if (file.error) return { file, error: file.error, ms: 0 }
   const input = file.input!
-  const keep = file.content !== undefined && 'text' in input && !input.files ? file.content : undefined
   const kind = 'text' in input ? kindOf(input.name) : 'doc'
+  if (ctx?.set && kind === 'proto' && 'text' in input) return parseSetProto(file, input.text, ctx, t0)
+  const keep = file.content !== undefined && 'text' in input && !input.files ? file.content : undefined
   if (keep !== undefined) {
     const hit = store.parsed(keep, kind)
     if (hit) return { file, ...hit, ms: 0 }
@@ -421,6 +437,7 @@ async function bundleFile(p: Parsed, f: FormatOf, foreign: boolean, env: BundleE
   const from = normal(p.file.path)
   const own = p.file.content !== undefined && !p.volatile ? `${from}=${p.file.content}` : undefined
   const problems: Problem[] = [...problemsOf(p.doc)]
+  if (p.imports) return finish(p, f, protoBundled(p, own, problems, env), ctx.side, t0)
   if (!foreign)
     return finish(p, f, { doc: p.doc, problems, homes: new Map(), refs: [], ...(own ? { sig: own } : {}), depth: 0 }, ctx.side, t0)
   // a bundle kept from an earlier load: the same file, format and contents of every file it uses, the same names
@@ -679,11 +696,40 @@ function fileSummary(
 /** whether a pair changed at all (any change counted, or an entry added, removed or changed) */
 const changedPair = (s: DiffSummaryData) => s.totals.some((n) => n > 0) || s.entries.some(([, e]) => e.status !== 'unchanged')
 
-/** a document's title, version and spec version, from its outline */
-const titleOf = (o: Outline | undefined) => ({
-  ...(o?.title ? { apiTitle: o.title } : {}),
-  ...(o?.specVersion ? { specVersion: o.specVersion } : {}),
-})
+/** a document's title, version and spec version, from its outline (`p`: the file, for the title of its own API) */
+const titleOf = (o: Outline | undefined, p?: Prepared) => {
+  const title = p ? apiTitleOf(p, o) : o?.title
+  return { ...(title ? { apiTitle: title } : {}), ...(o?.specVersion ? { specVersion: o.specVersion } : {}) }
+}
+
+/** a set's `.proto` document: the import path of the file it was built for */
+const protoEntries = new WeakMap<object, string>()
+
+/**
+ * The title of a file's own API: OpenAPI and AsyncAPI `info.title`; Protobuf the single service the file declares,
+ * else its package (none: no title); GraphQL none (SDL has no title)
+ */
+function apiTitleOf(p: Prepared, o: Outline | undefined): string | undefined {
+  if (p.format === 'graphapi') return undefined
+  if (p.format !== 'protoapi') return o?.title
+  const doc = rawDoc(p)
+  if (!isObject(doc)) return undefined
+  const services = isObject(doc.services) ? Object.entries(doc.services) : []
+  if (services.length === 1) {
+    const [fqn, svc] = services[0]!
+    return (isObject(svc) && typeof svc.title === 'string' && svc.title) || fqn.split('.').pop()
+  }
+  const files = isObject(doc.files) ? doc.files : {}
+  const entry = protoEntries.get(doc)
+  const pkgOf = (f: unknown) => (isObject(f) && typeof f.package === 'string' ? f.package : undefined)
+  if (entry !== undefined) return pkgOf(files[entry])
+  const pkgs = new Set(
+    Object.values(files)
+      .filter((f) => !(isObject(f) && f.bundled))
+      .map(pkgOf),
+  )
+  return pkgs.size === 1 ? [...pkgs][0] : undefined
+}
 
 /** the hoisted definitions whose home is a file shown (listed there): the others stay in the files that use them */
 function listedHomes(homes: ReadonlyMap<string, string>, shown: ReadonlySet<string> | undefined): Map<string, string> {
@@ -727,7 +773,11 @@ function rootsOf(
     }
     for (const p of all) {
       const id = p.file.id
-      if (marked(p) ? !usedByMarked.has(id) : !usedByAny.has(id) && (!('format' in p) || isFragment(rawDoc(p))) && !ctx.inPlace.has(id))
+      if (
+        marked(p)
+          ? !usedByMarked.has(id) || declaresService(p)
+          : !usedByAny.has(id) && (!('format' in p) || isFragment(rawDoc(p))) && !ctx.inPlace.has(id)
+      )
         shown.add(id)
     }
   }
@@ -753,6 +803,10 @@ function rootsOf(
   return { shown, sources }
 }
 
+/** a set's `.proto` file that declares a service: shown even when another file imports it */
+const declaresService = (p: Prepared | Parsed): boolean =>
+  'format' in p && p.format === 'protoapi' && isObject(p.doc) && isObject(p.doc.services) && Object.keys(p.doc.services).length > 0
+
 /** a set's fragment shown on its own (nothing references it) is a library, though no file gave it a format */
 const libraryOf = (p: Prepared, set: boolean): 'api' | 'library' =>
   set && !marked(p) && p.role === 'api' && isFragment(rawDoc(p)) ? 'library' : p.role
@@ -777,6 +831,8 @@ function sideOf(
     ...(set?.read && read ? { read } : {}),
     reads: new Map(),
     texts: new Map(),
+    contents: new Map(),
+    protoReads: new Map(),
     inPlace: new Set(),
     count: files.length,
   }
@@ -786,6 +842,7 @@ function sideOf(
     const input = f.input ?? (held !== undefined ? { text: held, name: f.path } : undefined)
     const file: WorkerFile = input ? { ...f, input } : { ...f, error: f.error ?? { kind: 'unavailable', message: 'the text was not kept' } }
     if (set && input && 'text' in input) ctx.texts.set(normal(f.path), input.text)
+    if (set && f.content !== undefined) ctx.contents.set(normal(f.path), f.content)
     // a set's .proto files are one input, by their paths under the set's root: each can be read in place too
     if (set && input && 'proto' in input)
       for (const [rel, text] of Object.entries(input.proto)) ctx.texts.set(normal(set.root ? `${set.root}/${rel}` : rel), text)
@@ -833,7 +890,10 @@ export async function loadWorkspace(req: WorkspaceRequest, gen: number, o: LoadO
 const failed = (id: string, kind: string, message: string): WorkspaceFileResult => ({ id, ok: false, kind, message })
 
 /** the files read for a set on demand (its sources only) */
-const readFiles = async (c: SideCtx) => (await Promise.all(c.reads.values())).filter((r): r is Parsed => !(r instanceof RefFail))
+const readFiles = async (c: SideCtx) => [
+  ...(await Promise.all(c.reads.values())).filter((r): r is Parsed => !(r instanceof RefFail)),
+  ...c.protoReads.values(),
+]
 
 /** the prepared files' parsed documents, before a library's format was put around them */
 function keepRaw(parsed: readonly Parsed[], ready: ReadonlyMap<string, Prepared | Parsed>): void {
@@ -901,7 +961,7 @@ async function loadFile(
       ok: true,
       format: p.format,
       role: libraryOf(p, !!shown),
-      ...titleOf(after),
+      ...titleOf(after, p),
       ...(after?.version ? { version: after.version } : {}),
       outlines: s.outlines,
       refs: shown ? p.refs.filter((r) => shown.has(r)) : p.refs,
@@ -1039,7 +1099,7 @@ async function comparePair(
       ok: true,
       format,
       role: libraryOf(one, !!shown),
-      ...titleOf(session.outlines.after ?? session.outlines.before),
+      ...titleOf(session.outlines.after ?? session.outlines.before, pa ?? pb),
       ...(vb || va ? { version: version! } : {}),
       outlines: session.outlines,
       summary: fs,
@@ -1051,4 +1111,116 @@ async function comparePair(
   } catch (e) {
     return { result: failed(id, 'compare', messageOf(e)) }
   }
+}
+
+// ------------------------------------------------------------------------------------------------ Protobuf in a set
+
+/** the folders a set's `.proto` import paths are relative to */
+const importRootsOf = (set: WorkerSet): string[] => set.importRoots ?? [set.root ?? '']
+
+/** a file's import path: relative to the first import root that holds it (protoc's `-I`), else its path */
+function importPathOf(path: string, roots: readonly string[]): string {
+  for (const r of roots) {
+    if (r === '') return path
+    if (path.startsWith(r + '/')) return path.slice(r.length + 1)
+  }
+  return path
+}
+
+/** a `.proto` build kept by its file's content: valid while every file it imported has the same content */
+interface KeptProto {
+  doc?: unknown
+  error?: { kind: string; message: string }
+  imports: ProtoImport[]
+}
+
+/**
+ * A set's `.proto` file built on its own: its declarations in full, and of the files it imports only what it uses
+ * (protoapi's `imports: 'referenced'`). Imports are the set's files under the import roots, else read through the
+ * host's reader under each root in turn; protoapi's bundle (well-known types, googleapis) is consulted first. The files
+ * imported are its `imports` (a file's own content id and theirs say when the build can be reused).
+ */
+async function parseSetProto(file: WorkerFile, text: string, ctx: SideCtx, t0: number): Promise<Parsed> {
+  const set = ctx.set!
+  const roots = importRootsOf(set)
+  const entry = importPathOf(file.path, roots)
+  const key = file.content !== undefined ? `proto\0${file.content}\0${entry}\0${roots.join('\0')}` : undefined
+  const kept = key ? store.bundle<KeptProto>(key) : undefined
+  if (kept && kept.imports.every((i) => !i.read && i.content !== undefined && ctx.contents.get(i.path) === i.content)) {
+    const { imports } = kept
+    return { file, ...(kept.error ? { error: kept.error } : { doc: kept.doc }), imports, ms: 0 }
+  }
+  const imports: ProtoImport[] = []
+  const loader = async (imp: string): Promise<string | undefined> => {
+    for (const r of roots) {
+      const path = normal(r ? `${r}/${imp}` : imp)
+      const given = ctx.texts.get(path)
+      if (given !== undefined) {
+        imports.push({ path, imp, ...(ctx.contents.has(path) ? { content: ctx.contents.get(path)! } : {}) })
+        return given
+      }
+      if (!ctx.read) continue
+      const got = await readText(path, ctx, file.path, imp)
+      if (got instanceof RefFail) {
+        if (got.kind === 'missing') continue
+        return undefined
+      }
+      imports.push({ path, imp, ...(got.content !== undefined ? { content: got.content } : {}), read: true })
+      if (!ctx.protoReads.has(path)) ctx.protoReads.set(path, { file: { id: path, title: baseName(path), path }, ms: 0, read: true })
+      return got.text
+    }
+    return undefined
+  }
+  let out: Parsed
+  try {
+    const texts = [text, ...[...ctx.texts].filter(([p]) => /\.proto$/i.test(p)).map(([, t]) => t)]
+    const m = await (needsFullProto(texts) ? import('protoapi') : import('protoapi/core'))
+    const { document, issues } = await m.buildFromProtoAsync({ [entry]: text }, { entry: [entry], imports: 'referenced', loader })
+    out = { file, doc: withProtoIssues(document, issues, entry), imports, ms: performance.now() - t0 }
+    if (isObject(out.doc)) protoEntries.set(out.doc, entry)
+  } catch (e) {
+    out = { file, error: { kind: 'parse', message: messageOf(e) }, imports, ms: performance.now() - t0 }
+  }
+  if (key && imports.every((i) => !i.read && i.content !== undefined))
+    store.setBundle(key, { ...(out.error ? { error: out.error } : { doc: out.doc }), imports } satisfies KeptProto)
+  return out
+}
+
+/** the component kinds of a ProtoApi document whose declarations carry the file that declares them */
+const PROTO_COMPONENTS = ['messages', 'enums', 'extensions']
+
+/**
+ * A set's `.proto` file made ready: its document as built (no `$ref` to other files), the set's files it imported as
+ * its references, the declarations of imported files homed in those files (so a change of a shared message counts
+ * once in the totals), and the contents of every file of the build as its closure's signature (when every one has an
+ * id and none was read through the reader)
+ */
+function protoBundled(p: Parsed, own: string | undefined, problems: Problem[], env: BundleEnv): Bundled {
+  const imports = p.imports ?? []
+  const refs = [
+    ...new Set(
+      imports
+        .map((i) => env.find(i.path)?.file.id ?? (i.read ? i.path : undefined))
+        .filter((x): x is string => x !== undefined && x !== p.file.id),
+    ),
+  ]
+  const sig =
+    own && imports.every((i) => i.content !== undefined && !i.read)
+      ? [own, ...imports.map((i) => `${i.path}=${i.content}`).sort()].join('\n')
+      : undefined
+  const homes = new Map<string, string>()
+  const byImport = new Map(imports.map((i) => [i.imp, i.path]))
+  const comps = isObject(p.doc) && isObject(p.doc.components) ? p.doc.components : {}
+  for (const kind of PROTO_COMPONENTS) {
+    const list = (comps as Record<string, unknown>)[kind]
+    if (!isObject(list)) continue
+    for (const [name, el] of Object.entries(list)) {
+      const from = isObject(el) && typeof el.file === 'string' ? byImport.get(el.file) : undefined
+      if (from === undefined) continue
+      const t = env.find(from)
+      const ptr = toPointer(['components', kind, name])
+      homes.set(ptr, `${t ? env.idOf(t.file) : from}#${ptr}`)
+    }
+  }
+  return { doc: p.doc, problems, homes, refs, ...(sig ? { sig } : {}), depth: imports.length ? 1 : 0 }
 }

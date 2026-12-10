@@ -52,16 +52,7 @@ export async function toDocument(input: ApiInput, base?: string, lookup?: InPlac
     const full = Object.values(input.proto).some((t) => NEEDS_FULL.test(t))
     const { buildFromProto } = await (full ? import('protoapi') : import('protoapi/core'))
     const { document, issues } = buildFromProto(input.proto, { imports: 'user' })
-    const fatal = issues.filter((i) => FATAL.has(i.code))
-    if (fatal.length || !document)
-      throw new Error(`.proto: ${(fatal.length ? fatal : issues).map((i) => `${i.file ?? ''} ${i.message}`).join('; ')}`)
-    const list: Problem[] = []
-    for (const i of issues) {
-      const pointer = typeof i.pointer === 'string' ? (refToPointer(i.pointer.startsWith('#') ? i.pointer : '#' + i.pointer) ?? '') : ''
-      list.push({ pointer, level: WARNING.has(i.code) ? 'warning' : 'error', message: i.message })
-    }
-    if (list.length) problems.set(document as object, list)
-    return document
+    return withProtoIssues(document, issues)
   }
   const name = input.name ?? ''
   if (/\.(graphql|gql|graphqls)$/i.test(name)) return toDocument({ graphql: input.text })
@@ -84,6 +75,41 @@ export async function toDocument(input: ApiInput, base?: string, lookup?: InPlac
     return toDocument({ proto: { [name || 'input.proto']: input.text } })
   const { parse } = await import('yaml')
   return externalFiles(decycle(parse(input.text, { maxAliasCount: -1 })).doc, files, base, lookup)
+}
+
+/** a protoapi build issue as protoapi gives it */
+export interface ProtoIssue {
+  code: string
+  message: string
+  file?: string
+  pointer?: string
+}
+
+/**
+ * A protoapi build's document with its issues as problems; a syntax error (in `fatalIn`, when given: in that file
+ * only) or no document at all is the document's error
+ */
+export function withProtoIssues(document: unknown, issues: readonly ProtoIssue[], fatalIn?: string): unknown {
+  const fatal = issues.filter((i) => FATAL.has(i.code) && (fatalIn === undefined || i.file === undefined || i.file === fatalIn))
+  if (fatal.length || !document)
+    throw new Error(`.proto: ${(fatal.length ? fatal : issues).map((i) => `${i.file ?? ''} ${i.message}`).join('; ')}`)
+  const list: Problem[] = []
+  for (const i of issues) {
+    const pointer = typeof i.pointer === 'string' ? (refToPointer(i.pointer.startsWith('#') ? i.pointer : '#' + i.pointer) ?? '') : ''
+    list.push({
+      pointer,
+      level: WARNING.has(i.code) ? 'warning' : 'error',
+      message: fatalIn && i.file && i.file !== fatalIn ? `${i.file}: ${i.message}` : i.message,
+    })
+  }
+  if (list.length) problems.set(document as object, list)
+  return document
+}
+
+/** whether `.proto` texts import files only protoapi's full bundle carries (well-known types, googleapis, protovalidate) */
+export const needsFullProto = (texts: Iterable<string>): boolean => {
+  for (const t of texts) if (NEEDS_FULL.test(t)) return true
+  return false
 }
 
 /**

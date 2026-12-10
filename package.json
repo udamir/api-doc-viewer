@@ -1,6 +1,6 @@
 {
   "name": "api-doc-viewer",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Light, framework-free viewer for OpenAPI, AsyncAPI, GraphQL, Protocol Buffers and JSON Schema: documentation and changes (side by side or inline) on api-smart-diff 2.0, one reading vocabulary for every format",
   "keywords": [
     "openapi",
@@ -37,6 +37,11 @@
       "types": "./dist/api-doc-viewer.d.ts",
       "import": "./dist/api-doc-viewer.js",
       "default": "./dist/api-doc-viewer.js"
+    },
+    "./detect": {
+      "types": "./dist/api-doc-viewer.detect.d.ts",
+      "import": "./dist/api-doc-viewer.detect.js",
+      "default": "./dist/api-doc-viewer.detect.js"
     },
     "./worker-inline": {
       "types": "./dist/api-doc-viewer.worker-inline.d.ts",

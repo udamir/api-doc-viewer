@@ -1,6 +1,7 @@
 // The stacked pane: every entry one under another (grouped as the outline), each a bar that opens in place to its
 // lines; the document's own parts (Info open, Security, Servers) first, each a section of the stack; with the sidebar
 // beside it, a click there reveals the entry in the stack.
+import type { EntryRef } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import { EntryStack } from '../stack'
 import { type EntryPaneHost, stackActions, stackItems, stackOptions, withDocumentParts } from './entry-pane'
@@ -15,6 +16,8 @@ export class StackPane {
     private h: EntryPaneHost,
     readonly el: HTMLElement,
     private expand?: 'none' | 'all' | 'first',
+    /** the entry at the top of the stack changed: its id (a document's part: the document entry's), its file */
+    private onTop?: (entry: string | undefined, e: EntryRef | undefined) => void,
   ) {}
 
   /** draw the stack of the document drawn (again); false: another `show` or `destroy` came meanwhile */
@@ -25,7 +28,13 @@ export class StackPane {
     const { items, parts } = await withDocumentParts(this.h, stackItems(this.h, this.h.session.outline(this.h.mode())))
     if (my !== this.seq || !this.h.session.info) return false
     this.parts = parts
-    this.stack = new EntryStack(this.el, stackOptions(this.h, items, this.expand))
+    const docOf = new Map<string, string>()
+    for (const [doc, ids] of parts) for (const id of ids) docOf.set(id, doc)
+    const onTop = this.onTop
+    this.stack = new EntryStack(this.el, {
+      ...stackOptions(this.h, items, this.expand),
+      ...(onTop ? { onTop: (e: EntryRef | undefined) => onTop(e ? (docOf.get(e.id) ?? e.id) : undefined, e) } : {}),
+    })
     return true
   }
 

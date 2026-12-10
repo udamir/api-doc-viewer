@@ -17,7 +17,7 @@ import {
 } from '../core/sets'
 import { activeIn, setPortal } from '../lines/root'
 import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
-import type { ApiInput, ChangeGroup, DiffType, EntryRef, Outline } from '../core/types'
+import type { ApiInput, ChangeGroup, DiffType, EntryRef, Group, Outline } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
@@ -52,7 +52,7 @@ import {
   type ViewerStats,
 } from './viewer/context'
 import { EntryHead } from './viewer/entry-head'
-import type { EntryPaneHost } from './viewer/entry-pane'
+import { type EntryPaneHost, outlineGrouping } from './viewer/entry-pane'
 import { ExamplesPane } from './viewer/examples-pane'
 import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
@@ -88,6 +88,13 @@ export interface ViewerOptions {
   worker?: SessionOptions['worker']
   /** layout axis: the outline beside the entries (default true) */
   sidebar?: boolean
+  /**
+   * how the entries are grouped and ordered, in the sidebar, the stacked pane and the overview's table (with the sidebar
+   * off too): OpenAPI 'tag' (default), 'path' or 'flat'; AsyncAPI 'kind' (default), 'channel' or 'flat'; GraphQL 'kind'
+   * or 'flat'; Protobuf 'service' or 'flat'. Kept across loads; the reader can change it in the sidebar's view options.
+   * `setGrouping`; `outline()` gives the groups as the stack follows them.
+   */
+  grouping?: string
   /**
    * the sidebar's width in px (default 300; 180 to 640): the width it starts with until the reader resizes it. The
    * reader drags the handle on its right edge (or moves it with the arrow keys; a double click goes back to this
@@ -211,6 +218,14 @@ export interface Viewer {
   setPane(pane: Pane): void
   /** the outline beside the entries, or not */
   setSidebar(on: boolean): void
+  /** how the entries are grouped and ordered (see the `grouping` option): the sidebar, the stack and the overview follow */
+  setGrouping(grouping: string): void
+  /**
+   * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
+   * use (a grouping the outline does not have, 'flat', is its first), `groups` its groups (a workspace: each file a
+   * group at the top), `entries` every entry by id; undefined before a load
+   */
+  outline(): ViewerOutline | undefined
   /** the sidebar's width in px (180 to 640); not kept as the reader's width */
   setSidebarWidth(width: number): void
   /** examples as the viewer style says, beside or after each section, behind a tab, or in a column */
@@ -246,6 +261,14 @@ export interface Viewer {
   stats(): ViewerStats
   on<E extends keyof ViewerEvents>(event: E, cb: (e: ViewerEvents[E]) => void): () => void
   destroy(): void
+}
+
+/** the outline as a viewer groups it (`viewer.outline()`) */
+export interface ViewerOutline {
+  mode: Mode
+  grouping: string
+  groups: readonly Group[]
+  entries: ReadonlyMap<string, EntryRef>
 }
 
 export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Viewer {
@@ -391,7 +414,12 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   // change types: the sidebar's severity filter is the controller's filters (none checked: all)
   const sidebar = (c.sidebar = new SidebarPart(
     body,
-    { session, filter: { severities: severitiesOf(st.filters) }, hideSchemas: options.hideSchemas },
+    {
+      session,
+      filter: { severities: severitiesOf(st.filters) },
+      hideSchemas: options.hideSchemas,
+      ...(options.grouping !== undefined ? { grouping: options.grouping } : {}),
+    },
     true,
   ))
   // a pick opens the entry, the severity filter filters: as a connected sidebar does
@@ -407,13 +435,20 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     },
   })
   let tableFilter = ''
+  /** the grouping chosen (the option, `setGrouping` or the reader's): kept across loads */
+  let grouping = options.grouping
+  /** the grouping the stack was drawn with */
+  let stackGrouping: string | undefined
   sidebar.on('filter', (f) => {
     // the overview's table follows the sidebar's grouping and change filters (not its search)
     const k = `${f.grouping}|${f.changedOnly}|${f.statuses}|${f.severities}`
+    if (f.grouping !== (grouping ?? '')) grouping = f.grouping
     if (k !== tableFilter) {
       tableFilter = k
       if (!st.entryId && st.pane === 'single' && c.loaded) renderOverview()
     }
+    // the stack follows the grouping
+    if (st.pane === 'stacked' && c.loaded && stackGrouping !== undefined && stackGrouping !== sidebar.grouping) showStack()
   })
 
   let stackMaxWidth = options.stackMaxWidth
@@ -472,7 +507,9 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     (e) => emit('copyPath', e),
   )
   head.setShown(st.changesBar)
-  const stackPane = new StackPane(paneHost, stackEl, options.expand)
+  const stackPane = new StackPane(paneHost, stackEl, options.expand, (entry, e) =>
+    emit('entryInView', { entry, ...(e?.file !== undefined ? { file: e.file } : {}), mode: st.mode }),
+  )
   let examplesPane: ExamplesPane | undefined
   const keys = options.keys ?? true
   // previous / next and a change revealed act on the pane shown: the entry view, or the stack
@@ -671,6 +708,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     sidebar: st.sidebar,
     sidebarWidth: resize.width,
     changesBar: st.changesBar,
+    grouping: sidebar.grouping,
     examples: st.examples,
     filters: DIFF_TYPES.filter((t) => st.filters.has(t)),
     hideUnchanged: st.hideUnchanged,
@@ -918,6 +956,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   }
 
   function showStack(): void {
+    stackGrouping = sidebar.grouping
     void stackPane.show().then((ok) => {
       if (ok && st.entryId) stackPane.reveal(st.entryId)
     })
@@ -958,7 +997,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   function finishLoad(next: SessionInfo): void {
     loaded = next
     if (next.hydrateMs !== undefined) c.stats.hydrateMs = next.hydrateMs
-    sidebar.reset()
+    sidebar.reset(grouping)
     examplesPane?.reset()
     setLoading()
     cause = 'load'
@@ -1031,6 +1070,22 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       applyAxes()
       sidebar.build()
       changed()
+    },
+    setGrouping(g) {
+      grouping = g
+      if (g === sidebar.grouping) return
+      sidebar.setGrouping(g)
+      const f = sidebar.filter
+      tableFilter = `${sidebar.grouping}|${f.changedOnly}|${f.statuses}|${f.severities}`
+      if (c.loaded && st.pane === 'single' && !st.entryId) renderOverview()
+      if (c.loaded && st.pane === 'stacked') showStack()
+      changed()
+    },
+    outline() {
+      const o = c.loaded ? session.outline(st.mode) : undefined
+      if (!o) return undefined
+      const g = outlineGrouping(o, sidebar.grouping)
+      return { mode: st.mode, grouping: g, groups: o.groups[g] ?? [], entries: o.entries }
     },
     setSidebarWidth(w) {
       if (!Number.isFinite(w)) return

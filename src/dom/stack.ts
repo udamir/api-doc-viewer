@@ -148,6 +148,11 @@ export interface StackOptions {
   openElsewhere?: (e: EntryRef) => void
   /** an entry's lines failed to load or build: the bar says so, and this hears why */
   onError?: (e: EntryRef, error: unknown) => void
+  /**
+   * the entry at the top of the view changed (scrolled to, revealed, or moved by heights that became known): the item
+   * whose slot holds the view's top line; undefined above the first item (the stack's title or lead lines)
+   */
+  onTop?: (e: EntryRef | undefined) => void
   /** the reader opened an entry (its bar clicked, or `reveal`) */
   onOpen?: (e: EntryRef) => void
   /** a host's buttons at the right end of each bar */
@@ -429,6 +434,7 @@ export class EntryStack {
     this.place(top)
     this.drawing = false
     this.track()
+    this.spy(top)
     if (this.again) {
       this.again = false
       this.scroller.invalidate()
@@ -617,6 +623,20 @@ export class EntryStack {
   }
 
   /** which open entries are in view; the views of entries long out of view are released (they load again) */
+  /** the item at the top of the view (the slot under the view's top line), told when it changed */
+  private topItem: string | null = null
+  private spy(top: number) {
+    if (!this.opts.onTop || !this.heights.length) return
+    const it = this.opts.items[this.at(top - this.pad.top + 1) - this.off]
+    const id = it?.e.id ?? ''
+    if (id === this.topItem) return
+    this.topItem = id
+    // after the frame's drawing: the host may draw (an outline's mark, its route) without nesting in this one
+    queueMicrotask(() => {
+      if (!this.destroyed && this.topItem === id) this.opts.onTop?.(it?.e)
+    })
+  }
+
   private track() {
     const [a, b] = this.drawn
     for (const id of this.views.keys()) {
