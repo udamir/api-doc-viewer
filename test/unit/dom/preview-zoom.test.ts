@@ -133,7 +133,7 @@ describe('a lines view zooms its preview', () => {
   })
 
   it('a fixed zoom: the miniature at its scale scrolls itself; the box drags like a thumb', async () => {
-    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoom: 2 } })
+    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoom: 2, zoomControls: true } })
     await settle(v)
     expect(mm(v).zoom).toBe(2)
     expect(mm(v).scale).toBe(2)
@@ -255,9 +255,12 @@ describe('painting', () => {
 })
 
 describe('zoom controls', () => {
-  it('on by default: Auto, Fit, 2px, − and + over the bar; off with zoomControls false; none on the standard bar', async () => {
+  it('off by default; on with zoomControls: Auto, Fit, 2px, − and + over the bar; none on the standard bar', async () => {
     const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs' })
     await settle(v)
+    expect(v.root.querySelector('.lb-mm-preview')).not.toBeNull()
+    expect(v.root.querySelector('.lb-mm-zc')).toBeNull()
+    v.setScroll({ mode: 'preview', zoomControls: true })
     const zc = v.root.querySelector('.lb-mm-preview .lb-mm-zc')!
     expect(zc.getAttribute('aria-hidden')).toBe('true')
     expect([...zc.querySelectorAll<HTMLElement>('[data-z]')].map((b) => b.dataset.z)).toEqual(['auto', 'fit', '2', 'out', 'in'])
@@ -265,13 +268,13 @@ describe('zoom controls', () => {
     expect(zc.querySelector('[data-z="auto"]')!.classList.contains('lb-mm-zon')).toBe(true)
     v.setScroll({ mode: 'preview', zoomControls: false })
     expect(v.root.querySelector('.lb-mm-zc')).toBeNull()
-    v.setScroll('standard')
+    v.setScroll({ mode: 'standard', zoomControls: true })
     expect(v.root.querySelector('.lb-mm-zc')).toBeNull()
     v.destroy()
   })
 
   it('buttons zoom; the position and the ARIA values stay; the bar does not jump under a button', async () => {
-    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs' })
+    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoomControls: true } })
     await settle(v)
     v.scrollTo({ px: 4_000 })
     v.scroller!.flush()
@@ -310,7 +313,7 @@ describe('zoom controls', () => {
   })
 
   it('Ctrl, Alt or ⌘ with the wheel zooms; the plain wheel scrolls; the keys + − 0 zoom', async () => {
-    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoom: 2 } })
+    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoom: 2, zoomControls: true } })
     await settle(v)
     const bar = v.root.querySelector<HTMLElement>('.lb-mm')!
     const wheel = (deltaY: number, mod: Partial<Record<'ctrlKey' | 'altKey' | 'metaKey', boolean>> = {}) => {
@@ -341,8 +344,8 @@ describe('zoom controls', () => {
     v.destroy()
   })
 
-  it('without controls, Ctrl + wheel is left to the browser and the keys only scroll', async () => {
-    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: { mode: 'preview', zoomControls: false } })
+  it('without controls (the default), Ctrl + wheel is left to the browser and the keys only scroll', async () => {
+    const v = new LinesView(host(), parseLines(fields(999)), { view: 'docs', scroll: 'preview' })
     await settle(v)
     const bar = v.root.querySelector<HTMLElement>('.lb-mm')!
     const e = new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })
@@ -370,7 +373,8 @@ describe('precedence: the option > the page-wide style > the default', () => {
     // a zoom or its controls changed: another bar
     expect(sameBar({ mode: 'preview' }, { mode: 'preview', zoom: 'auto' })).toBe(true)
     expect(sameBar({ mode: 'preview' }, { mode: 'preview', zoom: 2 })).toBe(false)
-    expect(sameBar({ mode: 'preview' }, { mode: 'preview', zoomControls: false })).toBe(false)
+    expect(sameBar({ mode: 'preview' }, { mode: 'preview', zoomControls: true })).toBe(false)
+    expect(sameBar({ mode: 'preview' }, { mode: 'preview', zoomControls: false })).toBe(true)
   })
 
   it('the style keeps a zoom other than auto and a width; undefined clears them', () => {

@@ -35,7 +35,8 @@ each change in its severity's colour, so the breaking ones stand out at any leng
 - **It zooms by itself.** A short entry is drawn large (up to 6 px per line) to fill the bar; a long one is fitted
   whole, every line aggregated into the bar's pixel rows (each row the most severe change of its lines), so you see
   where all the changes are and jump there with one click.
-- **Zoom it yourself.** Hover the bar for **Auto**, **Fit**, **2px**, **−** and **+** (the label says the scale:
+- **Zoom it yourself** (with `zoomControls: true`, or the element's `scroll-zoom-controls`; off by default). Hover the
+  bar for **Auto**, **Fit**, **2px**, **−** and **+** (the label says the scale:
   `4.6px`, or `1:143` when many lines share a pixel row), use Ctrl, Alt or ⌘ with the wheel over it, or `+`, `−` and
   `0` on the focused bar. Zoomed in past the bar's height, the miniature scrolls itself and the box drags like a
   scrollbar thumb, as in VS Code.
@@ -43,5 +44,5 @@ each change in its severity's colour, so the breaking ones stand out at any leng
   lines; the arrow keys, Page Up / Down and Home / End work on the focused bar.
 
 The zoom, width and controls are options (`scroll: { mode: 'preview', zoom, width, zoomControls }`, the element's
-`scroll-zoom` and `scroll-width`) and page-wide [style](/guide/styling#viewer-style) parameters (`scrollZoom`,
+`scroll-zoom`, `scroll-width` and `scroll-zoom-controls`) and page-wide [style](/guide/styling#viewer-style) parameters (`scrollZoom`,
 `scrollWidth`); see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar).

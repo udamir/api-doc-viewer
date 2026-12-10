@@ -10,7 +10,7 @@
  * - 'preview': a miniature of the lines (./preview.ts) at a zoom (`zoom`: 'auto' by default, 'fit', or px per line)
  *   with a box over the part in view, and a severity gutter. No ticks: the miniature itself shows the changes (added,
  *   removed and changed lines coloured as in the lines, every change marked in its severity's colour in the gutter).
- *   With `zoomControls` (default true) the reader zooms it: buttons over the bar's foot on hover (Auto, Fit, 2px, −,
+ *   With `zoomControls: true` (default off) the reader zooms it: buttons over the bar's foot on hover (Auto, Fit, 2px, −,
  *   +), Ctrl, Alt or ⌘ with the wheel over the bar, and the keys + − 0 on the focused bar; the choice is kept by the bar
  *   (in memory) until its options change.
  *
@@ -69,7 +69,7 @@ export interface ScrollOptions {
    * and go); a number that many px per line (2: VS Code's minimap), between the fit scale and 6
    */
   zoom?: Zoom
-  /** the preview's zoom controls: buttons on hover, Ctrl / Alt / ⌘ + wheel, the keys + − 0 (default true) */
+  /** the preview's zoom controls: buttons on hover, Ctrl / Alt / ⌘ + wheel, the keys + − 0 (default false: none) */
   zoomControls?: boolean
 }
 
@@ -111,7 +111,7 @@ export const sameBar = (a: ScrollOptions & { mode: ScrollMode }, b: ScrollOption
   a.width === b.width &&
   (a.markers === false) === (b.markers === false) &&
   (a.zoom ?? 'auto') === (b.zoom ?? 'auto') &&
-  (a.zoomControls !== false) === (b.zoomControls !== false)
+  (a.zoomControls === true) === (b.zoomControls === true)
 
 /** the scroll modes (the element's `scroll` attribute) */
 export const SCROLL_MODES: readonly ScrollMode[] = ['preview', 'standard', 'none']
@@ -246,7 +246,7 @@ export class Minimap {
     this.thumb.className = 'lb-mm-th'
     if (this.mode === 'standard') this.el.append(this.canvas)
     this.el.append(this.thumb)
-    if (this.mode === 'preview' && o.zoomControls !== false) this.controls()
+    if (this.mode === 'preview' && o.zoomControls === true) this.controls()
     host.appendChild(this.el)
     this.el.addEventListener('pointerdown', this.onDown)
     this.el.addEventListener('pointermove', this.onMove)

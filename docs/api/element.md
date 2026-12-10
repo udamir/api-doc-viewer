@@ -38,7 +38,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
 | `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
-| `scroll-zoom-controls` | both | `false`: no zoom controls on the preview (buttons on hover, Ctrl / Alt / ⌘ + wheel, `+` `−` `0`); default on |
+| `scroll-zoom-controls` | both | present (or `true`): the preview's zoom controls (buttons on hover, Ctrl / Alt / ⌘ + wheel, `+` `−` `0`); default off |
 | `height` | embed | `auto` (default): as tall as the lines up to `max-height`; `fill`: fills the element (give it a height) |
 | `max-height` | embed | the largest height with `height="auto"`: px (`max-height="400"`) or a CSS length (`60vh`, `30rem`; default `80vh`) |
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
