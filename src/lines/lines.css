@@ -6,8 +6,8 @@
    back by setting its token (e.g. --lb-pane-border:var(--border); --lb-pane-radius:9px) */
 .lb-theme{--lb-pane-border:transparent;--lb-pane-radius:0;--lb-band-radius:var(--av-band-radius,6px);--lb-band-bg:color-mix(in srgb,var(--text) 3.5%,var(--bg));--lb-rule:transparent;--lb-col-divider:color-mix(in srgb,var(--border) 75%,transparent);--lb-chrome-bg:var(--av-chrome-bg,color-mix(in srgb,var(--text) 3%,var(--bg)));--lb-ex-border:transparent;--lb-mm-edge:transparent;--lb-code-bg:var(--bg);--lb-btn-bg:color-mix(in srgb,var(--text) 6%,transparent);--lb-btn-hover-bg:var(--lb-btn-bg);--lb-seg-on:var(--bg);--lb-seg-on-shadow:0 1px 2px rgb(0 0 0 / .08)}
 /* dark: lifted code blocks and raised pressed segments (a lighter fill, not a hole) */
-@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--lb-code-bg:color-mix(in srgb,var(--text) 5%,var(--bg));--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}}
-.lb-theme[data-theme="dark"]{--lb-code-bg:color-mix(in srgb,var(--text) 5%,var(--bg));--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}}
+.lb-theme[data-theme="dark"]{--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}
 .lb-pane{border:1px solid var(--lb-pane-border);border-radius:var(--lb-pane-radius);overflow:hidden;background:var(--bg);min-width:0}
 .lb-cols{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--lb-rule)}
 .lb-cols1{grid-template-columns:22px minmax(0,1fr)}
@@ -547,7 +547,8 @@
 .lb-ex-go:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
 .lb-ex-go:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px}
 .lb-ex-i[data-i]{cursor:pointer}
-.lb-ex-i.lb-ex-on{box-shadow:inset 3px 0 0 var(--accent);padding-left:12px;margin-left:-12px}
+/* the examples of the section at the reading line: their title in the accent colour (no edge marker) */
+.lb-ex-on .lb-xs-t{color:var(--accent)}
 /* ---- examples in their own place (LinesView examples 'block' | 'tab' | 'sidebar', createExamples): the example on
    its own surface, --ex-block-bg (a calm cool tint, distinct from the lines and from the section bands), borderless,
    rounded as the section bands (--lb-band-radius); --ex-block-head a part's label (Headers, Payload). Inside, every
@@ -641,7 +642,9 @@
 .lb-resizing-y,.lb-resizing-y *{cursor:ns-resize!important;user-select:none!important}
 .lb-resizing-x,.lb-resizing-x *{cursor:col-resize!important;user-select:none!important}
 .lb-xb.lb-xtp{margin:4px 10px 14px;padding-top:6px}
-.lb-xb>.lb-xcode>.lb-xbody,.lb-xcol .lb-xcode>.lb-xbody{padding-top:2px}
+/* the code inside a block, a tab's panel or a column: its own area on the lines' background, inset from the card's
+   edges; the text inside keeps the card's left edge (the area's inset + its own) */
+.lb-xb>.lb-xcode,.lb-xcol .lb-xcode{margin:0 10px;--lb-xin:8px}
 .lb-xsp{display:block;pointer-events:none}
 /* the column beside a section (block, inline lines and documentation): the section's rows leave its room; placed in
    the pane by the view in each frame, sticky while its section scrolls by */
@@ -685,7 +688,9 @@
 .lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a title that leads to its line (a button): the title's font, not the shell's button font (.av-root button) */
 .lb-xs-h>button.lb-xs-t{font:600 13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
-.lb-xs-i .lb-xbody{border-radius:var(--lb-band-radius);background:var(--ex-block-bg);padding:8px 0}
+/* an example's code, in every placement (block, tab, column, sidebar, panel, stacked column): the lines' own
+   background (--lb-code-bg), rounded, with room around the text */
+.lb-xbody{border-radius:var(--lb-band-radius);background:var(--lb-code-bg);padding:8px 0}
 .lb-xseg{display:inline-flex;gap:1px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent);flex:none}
 .lb-xsg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;font:11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .lb-xsg:hover{color:var(--text)}
