@@ -13,3 +13,4 @@ export const Case03: StoryObj = { name: "Default value changed, added, removed",
 export const Case04: StoryObj = { name: "Enum value renumbered", render: (_args, { globals }) => renderCase(group.cases[3]!, 'changes', globals) }
 export const Case05: StoryObj = { name: "oneof member added and removed", render: (_args, { globals }) => renderCase(group.cases[4]!, 'changes', globals) }
 export const Case06: StoryObj = { name: "Request starts streaming", render: (_args, { globals }) => renderCase(group.cases[5]!, 'changes', globals) }
+export const Case07: StoryObj = { name: "Long enum value names", render: (_args, { globals }) => renderCase(group.cases[6]!, 'changes', globals) }

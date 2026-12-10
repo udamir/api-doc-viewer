@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vite-plus/test'
 import { capLines, diffTokens } from '../../../src/lines/adapters/from-rows'
 import { linesToDsl, parseLines, toDsl } from '../../helpers/dsl'
 import type { Line } from '../../../src/lines/model'
-import { prettyJson } from '../../../src/lines/render'
+import { breakable, prettyJson } from '../../../src/lines/render'
 
 const fixtures = new URL('../../../stories/fixtures/e2e/', import.meta.url)
 
@@ -67,5 +67,14 @@ describe('examples', () => {
   it('prettifies JSON and leaves other text alone', () => {
     expect(prettyJson('{"a":1}', true)).toBe('{\n  "a": 1\n}')
     expect(prettyJson('not json', true)).toBeUndefined()
+  })
+})
+
+describe('long values', () => {
+  it('break after _ . / - : and between camelCase words, never inside a word', () => {
+    expect(breakable('PROTO_BLOTTER_FILTER_UPDATE_EVENT')).toBe('PROTO_<wbr>BLOTTER_<wbr>FILTER_<wbr>UPDATE_<wbr>EVENT')
+    expect(breakable('orderEventKindCamelCase')).toBe('order<wbr>Event<wbr>Kind<wbr>Camel<wbr>Case')
+    expect(breakable('example.com/a-b<c>/d')).toBe('example.<wbr>com/<wbr>a-<wbr>b&lt;c&gt;/<wbr>d')
+    expect(breakable('SHORT_VALUE')).toBe('SHORT_VALUE')
   })
 })

@@ -249,6 +249,9 @@
 .lb-rdet .lb-c{flex-wrap:nowrap;align-items:baseline}
 .lb-vals{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 7px;flex:1 1 auto;min-width:0}
 .lb-vals .lb-tk-right{margin-left:auto}
+/* a long chip or value (an enum name) stays inside its column: it wraps at its <wbr> points (after _ . / - :, between
+   camelCase words), and mid-word only when one part is wider than the column */
+.lb-tk-e,.lb-vals>.lb-tk-c{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:break-word}
 /* descriptions and long code: three lines, then Show more; one state per line for both sides */
 .lb-clamp{display:flex;flex-direction:column;align-items:flex-start;gap:2px;flex:1 1 220px;min-width:0;cursor:pointer}
 .lb-clamp>.lb-tk-q,.lb-clamp>.lb-tk-c{flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;max-width:100%}

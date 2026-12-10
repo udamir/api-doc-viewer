@@ -316,6 +316,26 @@
   }
 
   /**
+   * Every value chip (an allowed value, a default) inside its line's column: none reaches past the right edge of its
+   * cell (in side by side: over the divider into the other side, or clipped at the panel's edge). Positions differ
+   * between machines: only the verdict and the chips that cross are written.
+   */
+  function chipsInColumn() {
+    const chips = [...document.querySelectorAll('.lb-pane .lb-c .lb-tk-e, .lb-pane .lb-vals > .lb-tk-c')]
+    const bad = []
+    for (const ch of chips) {
+      const a = ch.getBoundingClientRect()
+      const c = ch.closest('.lb-c').getBoundingClientRect()
+      if (a.width && (a.right > c.right + 0.5 || a.left < c.left - 0.5))
+        bad.push(`! chip ${q(ch.textContent.slice(0, 60))} crosses its column`)
+    }
+    return [
+      `-- value chips: ${chips.length}, ${bad.length ? bad.length + (bad.length === 1 ? ' crosses its' : ' cross their') + ' column' : 'each inside its column'}`,
+      ...bad,
+    ]
+  }
+
+  /**
    * Each stacked entry's examples column: at the top of its entry (fixed: the embed's) or further down (sticky: it
    * follows the view). Positions differ between machines: only where it is, in words.
    */
@@ -387,5 +407,5 @@
     ]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, exColumns, exState, highlights }
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, chipsInColumn, exColumns, exState, highlights }
 })()

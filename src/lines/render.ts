@@ -103,6 +103,8 @@ export function Token(
   parent: boolean,
   /** a value of an Example detail (a parameter's or a schema's example) */
   example = false,
+  /** a value of a value detail (Default, Allowed, Example): a long one wraps at its <wbr> points */
+  value = false,
 ): string {
   if (t.kind === 'switch') return Switch(t.switch, ctx)
   if (t.kind === 'exampleTabs') return ExampleTabs(t.tabs)
@@ -150,7 +152,14 @@ export function Token(
     return `<span class="lb-clamp lb-jc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${open ? `<span class="${c} lb-tk-json">${esc(json)}</span>` : `<span class="${c} lb-tk-json1">${esc(text.trim())}</span>`}<span class="lb-more">${open ? 'Show less' : 'Show pretty'}</span></span>`
   }
   if (t.kind === 'code' && text.length > LONG_CODE) return Clamp(c + ' lb-cx', text, lineKey + ':c', ctx)
-  return `<span class="${c}">${esc(text)}</span>`
+  return `<span class="${c}">${t.kind === 'chip' || t.kind === 'badge' || (t.kind === 'code' && value) ? breakable(text) : esc(text)}</span>`
+}
+
+/** a value longer than a short word: escaped, with break points (<wbr>) after `_ . / - :` and between camelCase words */
+const WRAP_AT = /(?<=[_./:-])(?=[^_./:-])|(?<=[a-z0-9])(?=[A-Z])/
+export function breakable(text: string): string {
+  if (text.length <= 16) return esc(text)
+  return text.split(WRAP_AT).map(esc).join('<wbr>')
 }
 
 /** a JSON object or list longer than a short value, indented (undefined when the text is not one) */
@@ -314,8 +323,9 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
   // a field's line to its required / optional word, drawn on hover (CSS)
   const lead = line.role === 'field' ? '<span class="lb-lead" aria-hidden="true"></span>' : ''
   const example = line.role === 'detail' && toks[0]?.kind === 'detailLabel' && EXAMPLE_LABELS.has(String(toks[0].text))
+  const value = line.role === 'detail' && toks[0]?.kind === 'detailLabel' && VALUE_LABELS.has(String(toks[0].text))
   const tok = (t: ViewToken, i: number) => {
-    const html = Token(t, line.key, i, ctx, line.parent, example)
+    const html = Token(t, line.key, i, ctx, line.parent, example, value)
     return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
   }
   /**

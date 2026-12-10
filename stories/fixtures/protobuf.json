@@ -112,6 +112,12 @@
        "note": "option deprecated = true on a message strikes its name and adds the Deprecated badge, as on fields, enum values and rpcs.",
        "dsl": "=_0 z:▾ | N:LegacyOrder | w:Deprecated\n=_1 q:Use Order.\n=_1 f:#1 | n:id | t:string\n=_1 f:#2 | n:total_cents | t:integer <32-bit>",
        "source": "// Use Order.\nmessage LegacyOrder {\n  option deprecated = true;\n  string id = 1;\n  int32 total_cents = 2;\n}"
+      },
+      {
+       "title": "Long enum value names",
+       "note": "Allowed and default values with long names wrap inside their column.",
+       "dsl": "=_0 z:▾ | l:OrderFilterUpdateEvent\n=_1 f:#1 | n:payloadType | l:OrderEventKind | p:may be unset | p:closed\n=_2 h:Default | c:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT\n=_2 h:Allowed | e:ORDER_EVENT_KIND_UNSPECIFIED | e:ORDER_EVENT_KIND_ITEM_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_LIST_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_REQ | e:ORDER_EVENT_KIND_FILTER_UPDATE_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_RES | e:ORDER_EVENT_KIND_ITEM_LIGHT_BY_ID_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQUEST_FOR_EVERY_SHARED_ACCOUNT_IN_THE_GROUP | e:orderEventKindCamelCaseVeryLongIdentifierForWrapping",
+       "source": ""
       }
      ]
     },
@@ -432,6 +438,12 @@
        "note": "The same rule as Streaming changed, on the request side: a unary call becomes client streaming (or back), clients need a different call.",
        "dsl": "=_0 m:RPC | n:Orders.Export\nS_0 Request\n~b0 h:Type | +t:a stream of | l:ListOrdersRequest\n=_0 f:#1 | n:page_size | t:integer <32-bit>\nS_0 Returns :: a stream of ExportChunk\n=_0 f:#1 | n:data | t:bytes | o:base64 in JSON",
        "source": "before: rpc Export(ListOrdersRequest) returns (stream ExportChunk);\nafter:  rpc Export(stream ListOrdersRequest) returns (stream ExportChunk);"
+      },
+      {
+       "title": "Long enum value names",
+       "note": "Allowed and default values with long names wrap inside their column, on both sides.",
+       "dsl": "=_0 z:▾ | l:OrderFilterUpdateEvent\n=_1 f:#1 | n:payloadType | l:OrderEventKind | p:may be unset | p:closed\n=_2 h:Default | c:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT\n~n2 h:Allowed | e:ORDER_EVENT_KIND_UNSPECIFIED | e:ORDER_EVENT_KIND_ITEM_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_LIST_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_REQ | e:ORDER_EVENT_KIND_FILTER_UPDATE_RES | e:ORDER_EVENT_KIND_FILTER_UPDATE_EVENT | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_RES | e:ORDER_EVENT_KIND_ITEM_LIGHT_BY_ID_REQ | e:ORDER_EVENT_KIND_ITEM_UPDATE_TIME_LIST_REQUEST_FOR_EVERY_SHARED_ACCOUNT_IN_THE_GROUP | e:orderEventKindCamelCaseVeryLongIdentifierForWrapping | +e:ORDER_EVENT_KIND_V1_BADGE_GET_REQ | +e:ORDER_EVENT_KIND_V1_BADGE_RESET_REQ | +e:ORDER_EVENT_KIND_V1_BADGE_UPDATE_EVENT",
+       "source": ""
       }
      ]
     },
