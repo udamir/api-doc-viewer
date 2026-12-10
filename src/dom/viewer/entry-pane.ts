@@ -33,6 +33,9 @@ export interface EntryPaneHost {
   onAction?(e: EntryRef, id: string, anchor: HTMLElement): void
 }
 
+/** the outline's grouping a chosen grouping stands for: itself when the outline has it, else its first ('flat') */
+export const outlineGrouping = (o: Outline, chosen: string): string => (o.groupings.includes(chosen) ? chosen : (o.groupings[0] ?? ''))
+
 /** a stack's buttons on its bars: the entries' (a document's parts have none) */
 export const stackActions = (h: EntryPaneHost): Pick<StackOptions, 'actions' | 'onAction'> =>
   h.actions
@@ -119,7 +122,7 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
       walk(g.children, [...path, g.label])
     }
   }
-  const grouping = o.groupings.includes(h.grouping()) ? h.grouping() : (o.groupings[0] ?? '')
+  const grouping = outlineGrouping(o, h.grouping())
   walk(o.groups[grouping] ?? [], [])
   for (const e of o.entries.values()) if (!seen.has(e.id) && keep(e)) out.push({ e: asItem(e), s: sums?.get(e.id) })
   return out

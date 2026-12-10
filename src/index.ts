@@ -71,6 +71,7 @@ export type {
   ViewerInfo,
   ViewerMode,
   ViewerOptions,
+  ViewerOutline,
   ViewerRoute,
   ViewerState,
   ViewerStats,

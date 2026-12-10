@@ -1346,15 +1346,15 @@ export class SidebarPart implements Sidebar {
     el.innerHTML = `${ICON.overview}<span class="av-o-title">Overview</span>${mark}`
   }
 
-  /** a new document: the grouping is chosen again, folders start as the mode says */
-  reset(): void {
+  /** a new document: the grouping is chosen again (`grouping`: the one to keep), folders start as the mode says */
+  reset(grouping?: string): void {
     this.searching?.cancel()
     this.searching = undefined
     this.searchFor = ''
     this.hits = new Map()
     this.found = undefined
     this.hitsFor = ''
-    this.group = ''
+    this.group = grouping ?? ''
     this.open.clear()
     this.cur = -1
     this.toReveal = this.selected

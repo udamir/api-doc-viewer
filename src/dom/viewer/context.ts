@@ -73,6 +73,11 @@ export interface ViewerState {
   appliedTheme: 'light' | 'dark'
   /** the changes bar above an entry's lines in a comparison (shown, or left out of the layout) */
   changesBar: boolean
+  /**
+   * the grouping the outline, the stack and the overview follow, as chosen (`grouping`, `setGrouping`, or the sidebar's
+   * view options): 'tag', 'path', 'kind', 'channel', 'service', 'flat'; '' the format's own
+   */
+  grouping: string
 }
 
 /** a mode the document drawn has, with the label a switch shows ('Changes', or the label of a version) */
@@ -111,6 +116,12 @@ export interface ViewerEvents {
   state: ViewerState
   error: { kind: string; message: string }
   stats: ViewerStats
+  /**
+   * the stacked pane: the entry at the top of the view changed (the reader scrolled, an entry was revealed, or the
+   * lines above it moved). `entry` the entry's id (a workspace: its entry key; a document's Info, Servers…: the document
+   * entry's id), undefined above the first entry. Not a navigation: the route and `state().entry` stay.
+   */
+  entryInView: { entry: string | undefined; file?: string; mode: Mode }
   /** a link in a description was clicked (see the `links` option) */
   link: LinkContext
   /** one of a host's buttons on an entry was pressed (see the `actions` option) */

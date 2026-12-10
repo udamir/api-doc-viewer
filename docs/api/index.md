@@ -23,6 +23,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `worker` | `boolean \| 'auto' \| (() => Worker)` | `true` | own session: parse, compare and build the entries' lines in a Web Worker (`false`: on the page, in short tasks; a function makes the worker; `'auto'`: the page when the worker cannot start) |
 | `sidebar` | `boolean` | `true` | layout axis: the outline beside the entries |
 | `sidebarWidth` | `number` | `300` | the sidebar's width in px (180 to 640) until the reader resizes it: a handle on its right edge (a focusable `separator` with `aria-valuenow`) is dragged, or moved with ← → (Shift: more), Home and End; a double click goes back to this width. The reader's width is kept page-wide (localStorage, as the viewer style is) and wins on the next load; `setSidebarWidth` sets it from a host |
+| `grouping` | `string` | the format's own | how the entries are grouped and ordered in the sidebar, the stacked pane and the overview's table, with the sidebar off too: OpenAPI `'tag'` (default), `'path'` or `'flat'`; AsyncAPI `'kind'`, `'channel'` or `'flat'`; GraphQL `'kind'` or `'flat'`; Protobuf `'service'` or `'flat'`. Kept across loads; the reader may change it in the sidebar's view options; `setGrouping`, `outline()`, `state().grouping` |
 | `pane` | `'single' \| 'stacked'` | `'single'` | layout axis: one entry at a time, or every entry stacked |
 | `stackMaxWidth` | `number \| string` | the whole width | the widest a stack's content is — its title, bars, open entries and their examples columns — centred in the pane: px or a CSS length (`'960px'`, `'70rem'`, `'90%'`); the stacked pane and a document's stack in the single pane |
 | `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value, in blocks, tabs, the examples column and the stacked entries' columns: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |
@@ -52,6 +53,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `navigate({ entry?, mode?, file? })` | open an entry (its id; `undefined` for the overview) and/or switch `'diff' \| 'before' \| 'after'`. A workspace: `entry` an entry key (`petstore:GET /pets`), or `file` with the entry's id in it; `file` alone opens that file's own overview |
 | `setPane('single' \| 'stacked')` | one entry at a time, or every entry stacked |
 | `setSidebar(on)` | show or hide the outline |
+| `setGrouping(grouping)` | how the entries are grouped and ordered (see `grouping`): the sidebar, the stack (drawn again) and the overview's table follow |
+| `outline(): ViewerOutline \| undefined` | the outline of the mode shown as the stack and the sidebar group it: `{ mode, grouping, groups, entries }` (`grouping` the outline's grouping in use: `'flat'` or one the format does not have is its first), for a host's own table of contents |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
 | `setExamples(examples)` | where examples go: `'style'`, `'block'`, `'tab'` or `'sidebar'` (`state().examples`) |
@@ -82,6 +85,7 @@ A failed load or draw does not throw: the viewer shows the message and emits `er
 | `error` | `{ kind: string; message: string }` | loading, comparing or drawing failed (`kind`: `parse`, `unsupported`, `compare`, `worker`, `slice`, `lines`, `load`) |
 | `stats` | `ViewerStats` | the stats changed (an entry opened, its lines arrived, `n` / `p`) |
 | `action` | `EntryActionContext & { id; anchor }` | one of the `actions` was pressed: on which entry (`entry`, `file?`, `mode`, `pointer`, `address`), its `id`, and the button (`anchor`, to place a popover or a toast by it) |
+| `entryInView` | `{ entry: string \| undefined; file?: string; mode: Mode }` | the stacked pane: the entry at the top of the view changed, as the reader scrolls (or an entry was revealed, or the lines above moved); a document's Info, Servers… stand for the document entry, `undefined` above the first entry. Not a navigation: the route and `state().entry` stay (a host that wants its URL to follow writes it with replace) |
 | `link` | `LinkContext` `{ href, text, entry?, file? }` | a link in a description was clicked (before `links.onClick`); `entry` the entry it belongs to (none in an overview), `file` its file in a workspace |
 | `copyPath` | `{ group: ChangeGroup; path: string }` | `c` on a change of the changes bar's list: where the change is (its JSON path, in a workspace its address), copied where the page may write the clipboard; a frame without clipboard access copies `path` itself (`av-copy-path` on the element) |
 
@@ -116,6 +120,7 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | `scroll` | `'preview' \| 'standard' \| 'none'` | the panes' scrollbar as drawn (the option, else the style's, else `'preview'`) |
 | `sidebarWidth` | `number` | the sidebar's width, px |
 | `changesBar` | `boolean` | the changes bar shown above an entry's lines in a comparison |
+| `grouping` | `string` | the grouping chosen (`grouping`, `setGrouping`, the sidebar's view options): `'tag'`, `'path'`, `'kind'`, `'channel'`, `'service'`, `'flat'` |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | the change types listed, in severity order |
 | `hideUnchanged` | `boolean` | unchanged fields folded |
 | `theme` | `'light' \| 'dark' \| 'system'` | as set |
