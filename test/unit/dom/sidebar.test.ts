@@ -770,7 +770,9 @@ describe('the Flat grouping', () => {
     const sortedRuns = (t: SidebarTree, kinds: string[][]) => {
       let at = 0
       for (const ks of kinds) {
-        const run = t.loose.slice(at).filter((l, i, a) => a.slice(0, i + 1).every((x) => ks.includes(x.e.kind)))
+        const rest = t.loose.slice(at)
+        const end = rest.findIndex((x) => !ks.includes(x.e.kind))
+        const run = end < 0 ? rest : rest.slice(0, end)
         const titles = run.map((l) => l.e.title)
         expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })))
         at += run.length
