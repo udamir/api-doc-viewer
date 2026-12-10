@@ -22,3 +22,6 @@ roadmap/
 
 # local, third-party material (never committed or published): see private/*/README.md
 private/
+
+# perf run output (test/perf/perf.mjs)
+results-*.json
