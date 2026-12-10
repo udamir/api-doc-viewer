@@ -630,7 +630,8 @@ export function filterTree(
 // ------------------------------------------------------------------------------------------------ rows
 
 export type Row =
-  | { k: 'folder'; n: FNode; depth: number; open: boolean; key: string }
+  /** `head`: a search's flat list, a file's row heading its document-level matches (no folder to open or close) */
+  | { k: 'folder'; n: FNode; depth: number; open: boolean; key: string; head?: boolean }
   /** a match of the content search, under its entry */
   | { k: 'hit'; h: DocHit; depth: number; key: string; parent: string }
   /** the matches of an entry not listed (the search's limit per entry): how many */
@@ -665,6 +666,31 @@ export function flatten(t: Filtered, open: ReadonlyMap<string, boolean>, openByD
   add(t.roots, 0)
   for (const l of t.loose) rows.push({ k: 'leaf', l, depth: 0, key: `e::${l.id}` })
   return rows
+}
+
+/**
+ * A search's results as a flat list: every entry kept, once, in the tree's order (a workspace: file by file), without
+ * its folders; `files` the workspace's files whose document-level entries were kept (their rows head those matches).
+ */
+export function flatLeaves(t: Filtered): { files: { n: FNode; at: number }[]; leaves: Leaf[] } {
+  const leaves: Leaf[] = []
+  const files: { n: FNode; at: number }[] = []
+  const seen = new Set<string>()
+  const add = (l: Leaf) => {
+    if (seen.has(l.id)) return
+    seen.add(l.id)
+    leaves.push(l)
+  }
+  const walk = (ns: FNode[]) => {
+    for (const n of ns) {
+      if (n.f.file && n.docs?.length) files.push({ n, at: leaves.length })
+      walk(n.folders)
+      for (const l of n.leaves) add(l)
+    }
+  }
+  walk(t.roots)
+  for (const l of t.loose) add(l)
+  return { files, leaves }
 }
 
 /** the ids of the folders that hold an entry (its first place), outermost first; undefined: not in the tree */

@@ -484,7 +484,8 @@ describe('the sidebar component', () => {
     keydown(tree, '/')
     expect(document.activeElement).toBe(input)
     typeIn(input, 'lps symbol')
-    expect(rows(el).map(rowText)).toEqual(['LPs (2)', 'Symbols (2)', 'GET Get LP symbols', 'PUT Bulk update LP symbols'])
+    // a search's list is flat: the entries found, without their folders (`LPs › Symbols` matched by its names)
+    expect(rows(el).map(rowText)).toEqual(['GET Get LP symbols', 'PUT Bulk update LP symbols'])
     keydown(input, 'Enter')
     expect(picked).toEqual(['GET /api/v1/lps/{lpId}/symbols'])
     // ↓ into the tree: the cursor on the match Enter opened, its id as the active descendant
@@ -495,24 +496,18 @@ describe('the sidebar component', () => {
     expect(tree.getAttribute('aria-activedescendant')).toBe(el.querySelector('.av-sb-cur')!.id)
     keydown(tree, 'End')
     expect(cur()).toBe('PUT Bulk update LP symbols')
-    keydown(tree, 'ArrowLeft')
-    expect(cur()).toBe('Symbols (2)')
-    keydown(tree, 'ArrowLeft')
-    expect(rows(el).map(rowText)).toEqual(['LPs (2)', 'Symbols (2)'])
-    keydown(tree, 'ArrowRight')
-    expect(rows(el).length).toBe(4)
     keydown(tree, 'Home')
-    expect(cur()).toBe('LPs (2)')
-    keydown(tree, 'ArrowDown')
+    expect(cur()).toBe('GET Get LP symbols')
     keydown(tree, 'ArrowDown')
     keydown(tree, ' ')
-    expect(picked.at(-1)).toBe('GET /api/v1/lps/{lpId}/symbols')
+    expect(picked.at(-1)).toBe('PUT /api/v1/lps/{lpId}/symbols')
     // Esc in the tree: the search is cleared, the focus back in the field; Esc there again leaves it
     keydown(tree, 'Escape')
     expect(input.value).toBe('')
     expect(document.activeElement).toBe(input)
     typeIn(input, 'zzz')
-    expect(el.querySelector('.av-sb-empty')!.textContent).toBe('Nothing matches')
+    // no entry's name has it; the content search is in flight
+    expect(el.querySelector('.av-sb-empty')!.textContent).toBe('Searching…')
     expect(el.querySelector('.av-sb-empty')!.hasAttribute('hidden')).toBe(false)
     keydown(input, 'Escape')
     expect(input.value).toBe('')
@@ -755,7 +750,8 @@ describe('the search line', () => {
     const { el } = sidebarOn(s)
     const bar = el.querySelector<HTMLElement>('.av-sb-bar')!
     const field = bar.querySelector<HTMLElement>('.av-sb-search')!
-    expect(field.querySelector('button')).toBeNull()
+    // in the field: the input and its clear button (shown while it has text), nothing else
+    expect([...field.querySelectorAll('button')].map((b) => b.className)).toEqual(['av-sb-clear'])
     expect(field.querySelector('input.av-search')).toBeTruthy()
     const kids = [...bar.children].map((c) => c.className)
     expect(kids).toEqual(['av-sb-search', 'av-sb-btn av-sb-filter', 'av-sb-btn av-sb-more'])
