@@ -5,27 +5,27 @@
 A light, framework-free viewer for API documents and their changes: **OpenAPI 3.x, AsyncAPI 2.x–3.x, GraphQL, gRPC Protobuf and JSON Schema**, read in one vocabulary. 
 It shows the documentation of one version, or the changes between two — side by side or inline, classified by [api-smart-diff](https://github.com/udamir/api-smart-diff) as breaking, risky, non-breaking, deprecated or annotation.
 
+**[Documentation](https://udamir.github.io/api-doc-viewer/)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)**
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/public/screenshots/changes-dark.webp">
   <img alt="The changes between two versions of the Pet store OpenAPI document, side by side: the sidebar with the changed endpoints and schemas, POST /pets open with its changes bar and its changed words marked, its examples in a column" src="docs/public/screenshots/changes-light.webp">
 </picture>
 
-**[Documentation](https://udamir.github.io/api-doc-viewer/)** · **[Storybook](https://udamir.github.io/api-doc-viewer/storybook/)** · **[Demo](https://udamir.github.io/api-doc-viewer/demo)**
-
 ## Features
 
-- Five formats, one reading vocabulary: fields with their types, rules and examples, requests and responses, choices, problems in the document.
-- Documentation and changes: every change classified and marked on the words that changed, with next / previous change navigation.
-- Combinable layouts: side by side or inline changes, one entry or every entry stacked, sidebar on or off, examples with each section, behind a tab or in a column.
-- Examples in JSON or YAML, generated from the schema where the document has none; in a comparison, what changed inside each example.
-- An overview of every document and a navigation sidebar with change filters and a search through every entry's names, types, descriptions, values and examples.
-- Several documents in one viewer, formats mixed, `$ref`s between them resolved; two sets of files compared file by file.
-- Split specifications: every file of a folder passed as a file set, `$ref`s resolved by exact path, unchanged files reused on the next load.
-- Large documents: a Web Worker, lines drawn on demand, the viewer's own scrolling with a preview scrollbar.
-- Embeddable: the full viewer, an embed of one operation, schema or field by JSON pointer, or the `<api-viewer>` custom element.
-- Fits the host: sandboxed frames (an inline worker), shadow roots (an adoptable stylesheet), the host's router, its own actions on each entry and its handling of description links.
-- Your own shell: the sidebar, the changes bar, an entry's lines and the examples as components on one controller, placed where your layout wants them.
-- No framework, one stylesheet that never reaches the host page, light and dark themes.
+- **Five formats** - OpenAPI, AsyncAPI, GraphQL, Protobuf and JSON Schema, shown the same way.
+- **Changes** - every change classified, changed words marked, next / previous navigation.
+- **Layouts** - side by side or inline, one entry or stacked, sidebar on or off.
+- **Examples** - JSON or YAML, generated from the schema when missing, diffed in comparisons.
+- **Search** - names, types, descriptions and examples, including fields reached through `$ref`.
+- **Several files** - mixed formats, `$ref`s between files resolved, compared file by file.
+- **Split specs** - a whole folder as a file set, unchanged files reused on reload.
+- **Large documents** - Web Worker, lines drawn on demand, preview scrollbar.
+- **Embedding** - full viewer, one operation or schema by JSON pointer, or `<api-viewer>`.
+- **Host integration** - sandboxed frames, shadow roots, host routing, entry actions, link handling.
+- **Custom shells** - sidebar, changes bar, lines and examples as separate components.
+- **No framework** - one scoped stylesheet, light and dark themes.
 
 ## Install
 
