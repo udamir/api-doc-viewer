@@ -34,7 +34,7 @@
   {
    "title": "FILE annotations.proto",
    "note": "media.annotations",
-   "dsl": "=_0 l:annotations.proto | t:edition 2024 | c:media.annotations",
+   "dsl": "=_0 l:annotations.proto | t:edition 2024 | c:media.annotations\n=_1 h:import | c:google/protobuf/descriptor.proto",
    "source": "// Custom options only: imported with `import option`, so its messages are not visible to importers.\nedition = \"2024\";\n\npackage media.annotations;\n\nimport \"google/protobuf/descriptor.proto\";\n\nextend google.protobuf.FieldOptions {\n  string redact = 52000;\n}\nextend google.protobuf.MessageOptions {\n  string owner_team = 52001;\n}",
    "stack": [
     {
@@ -149,7 +149,7 @@
   {
    "title": "FILE media.proto",
    "note": "media.v1",
-   "dsl": "=_0 l:media.proto | t:edition 2024 | c:media.v1",
+   "dsl": "=_0 l:media.proto | t:edition 2024 | c:media.v1\n=_1 h:import | c:types.proto\n=_1 h:import | c:google/protobuf/cpp_features.proto\n=_1 h:import | c:annotations.proto\n=_1 h:option java_package | c:com.example.media.v1\n=_1 h:option features.default_symbol_visibility | c:LOCAL_ALL",
    "source": "// The media API, edition 2024 kitchen sink.\nedition = \"2024\";\n\npackage media.v1;\n\nimport \"types.proto\";\nimport \"google/protobuf/cpp_features.proto\";\nimport option \"annotations.proto\";\n\n// Edition 2024 feature with no 2023 equivalent: symbols are local unless exported.\noption features.default_symbol_visibility = LOCAL_ALL;\noption java_package = \"com.example.media.v1\";\n\n// A video. Exported, because the file default is LOCAL_ALL.\nexport message Video {\n  option (media.annotations.owner_team) = \"video-platform\";\n\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  string title = 2;\n  media.types.Duration length = 3;\n  media.types.Codec codec = 4;\n  media.types.Holder.Visible ref = 5;\n  string uploader_email = 6 [(media.annotations.redact) = \"email\"];\n  string description = 7 [features.(pb.cpp).string_type = CORD];\n  repeated string tags = 8;\n  int32 views = 9 [features.field_presence = IMPLICIT];\n  reserved 20;\n  reserved draft_title;\n}\n\n// Local to this file.\nlocal message Thumbnail {\n  bytes jpeg = 1;\n}\n\nexport message GetVideoRequest {\n  string id = 1;\n}\n\nexport enum Visibility {\n  VISIBILITY_UNSPECIFIED = 0;\n  VISIBILITY_PUBLIC = 1;\n  VISIBILITY_PRIVATE = 2;\n}\n\nservice Videos {\n  rpc GetVideo(GetVideoRequest) returns (Video);\n  rpc StreamVideo(GetVideoRequest) returns (stream Video);\n}",
    "stack": [
     {

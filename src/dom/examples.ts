@@ -4,6 +4,8 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
+import { messageOf } from '../core/errors'
+import { activeIn } from '../lines/root'
 import {
   copied,
   copyText,
@@ -150,7 +152,10 @@ class ExamplesPart implements ExamplesBlock {
         : (o.valueDiff ?? (session ? (pairs) => session.valueDiffs(pairs) : pageDiffer)),
       () => this.render(),
     )
-    this.root = document.createElement('aside')
+    // a landmark of its own, unless it sits in one already (the examples column): a group there
+    const inLandmark = !!host.closest('aside')
+    this.root = document.createElement(inLandmark ? 'div' : 'aside')
+    if (inLandmark) this.root.setAttribute('role', 'group')
     this.root.className = 'lb-ex av-examples'
     this.root.setAttribute('aria-label', 'Examples')
     if (!host.closest('.av-root')) {
@@ -224,7 +229,7 @@ class ExamplesPart implements ExamplesBlock {
       else this.setItems(ex.items)
     } catch (e) {
       if (seq !== this.seq) return
-      this.empty = `Examples could not be read: ${String((e as Error)?.message ?? e)}`
+      this.empty = `Examples could not be read: ${messageOf(e)}`
       this.setItems([])
     } finally {
       if (seq === this.seq) this.root.classList.remove('av-ex-loading')
@@ -356,7 +361,7 @@ class ExamplesPart implements ExamplesBlock {
   /** JSON | YAML: this block's option follows the reader (it comes first), every component on the page through the style */
   private setFormat(f: ExFormat, from: HTMLElement) {
     if (f === this.format) return
-    const focused = document.activeElement === from
+    const focused = activeIn(from) === from
     writeStyle({ exampleFormatPick: f })
     this.render()
     if (focused)
@@ -405,7 +410,7 @@ class ExamplesPart implements ExamplesBlock {
       }
       const tab = (side.dataset.tab as SideTab) ?? 'diff'
       this.sideTabs.set(side.dataset.ex ?? '', tab)
-      const focused = document.activeElement === side
+      const focused = activeIn(side) === side
       this.render()
       if (focused)
         this.root

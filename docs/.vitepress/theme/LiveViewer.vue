@@ -3,10 +3,11 @@
 // (`createEmbed`, with `pointer`), the navigation sidebar on its own (`createSidebar`, with `component="sidebar"`) or a
 // custom shell (`component="custom-shell"`: a controller and the sidebar, changes bar, entry view and examples in a grid),
 // on a session of an example of the demo (by id) or of a document written in the page (`source`, `before` / `after` as
-// YAML or JSON text). Only the options the page passes are set; a caption above it shows the call. No demo bars: the
+// YAML or JSON text). Only the options the page passes are set. No demo bars: the
 // full demo is the /demo page. The component follows the portal's light / dark theme.
 import { useData } from 'vitepress'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import type { ApiFile } from '../../../src/core/files'
 import type { ApiInput } from '../../../src/core/types'
 import type { Controller, Embed, Sidebar, Viewer, ViewerOptions } from '../../../src'
 import { example } from './examples'
@@ -38,8 +39,6 @@ const props = withDefaults(
     pointer?: string
     /** the main shell's height; the embed's largest height (it is as tall as its lines up to it) */
     height?: string
-    /** no caption with the call above the component */
-    bare?: boolean
   }>(),
   { mode: 'docs', component: 'viewer', height: '640px', sidebar: undefined, hideSchemas: undefined },
 )
@@ -77,13 +76,6 @@ const given = computed(() => {
   }
   return o
 })
-const call = computed(() => {
-  if (props.component === 'custom-shell')
-    return `createController(session${props.entry ? `, { entry: '${props.entry}' }` : ''}) + createSidebar, createChangesBar, createEntryView, createExamples`
-  const fn = props.pointer !== undefined ? 'createEmbed' : props.component === 'sidebar' ? 'createSidebar' : 'createViewer'
-  const opts = Object.entries(given.value).map(([k, v]) => `${k}: ${typeof v === 'string' ? `'${v}'` : String(v)}`)
-  return `${fn}(el, { session${opts.length ? ', ' + opts.join(', ') : ''} })`
-})
 
 const text = (t: string): ApiInput => ({ text: t, name: 'document.yaml' })
 
@@ -114,14 +106,23 @@ onMounted(async () => {
   } else viewer = createViewer(host.value, { session, routing: 'none', theme, ...(o as ViewerOptions) })
   owned = session
   const load = (i: Parameters<typeof session.load>[0]) => session.load(i).catch(() => undefined)
+  // an example of several files: a workspace
+  const one = (x: ApiInput | ApiFile[]) => (Array.isArray(x) ? { files: x } : x)
   if (props.source) return void load(text(props.source))
   if (props.before && props.after) return void load({ before: text(props.before), after: text(props.after) })
   const ex = props.example ? await example(props.example) : undefined
   if (!ex) return void (error.value = `No example "${props.example}"`)
   if (props.mode === 'changes' && ex.before) {
     const [b, a] = await Promise.all([ex.before(), ex.after()])
-    await load({ before: b, after: a, labels: ex.labels })
-  } else await load(await ex.after())
+    if (Array.isArray(b) || Array.isArray(a))
+      await load({
+        before: Array.isArray(b) ? b : [{ source: b }],
+        after: Array.isArray(a) ? a : [{ source: a }],
+        labels: ex.labels,
+        ...(ex.pairs ? { pairs: ex.pairs } : {}),
+      })
+    else await load({ before: b, after: a, labels: ex.labels })
+  } else await load(one(await ex.after()))
 })
 
 watch(isDark, (dark) => {
@@ -141,7 +142,6 @@ onBeforeUnmount(() => {
 </script>
 <template>
   <figure class="live">
-    <figcaption v-if="!bare" class="live-call"><code>{{ call }}</code></figcaption>
     <div class="live-viewer" :class="{ 'live-auto': pointer !== undefined, 'live-side': component === 'sidebar' }" :style="{ height: pointer === undefined ? height : 'auto' }">
       <div ref="host" class="live-viewer-host"></div>
       <p v-if="error" class="live-viewer-error">{{ error }}</p>

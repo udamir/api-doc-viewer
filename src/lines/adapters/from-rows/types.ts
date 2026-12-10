@@ -17,7 +17,7 @@ import { protoFile, protoLocal, protoMessageDetails } from './protobuf'
 import { lineOf, push } from './tokens'
 import { at, gone, sevAt, sevUnder } from './values'
 
-export const KIND_WORD: Record<string, string> = {
+const KIND_WORD: Record<string, string> = {
   unions: 'one of',
   enums: 'enum',
   inputObjects: 'input',

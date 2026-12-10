@@ -19,7 +19,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>pin</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-e>4 chars</><.lb-ins.lb-tk-e>≥ 4 chars</><.lb-ins.lb-tk-e>≤ 6 chars</></></>
@@ -45,7 +45,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>limit</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · risky" data-hint="Changed · risky" style="--s:var(--sev-r)">~</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Default</><.lb-vals.lb-vv><.lb-del.lb-tk-c>"10"</><.lb-ins.lb-tk-c>10</></></></>
@@ -71,7 +71,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>legacyId</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-ins.lb-tk-p.lb-tk-warn>Deprecated</><.lb-tk-reqi>required</></></>
          <div.lb-r.lb-r-add.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added · annotation" data-hint="Added · annotation" style="--s:var(--sev-a)">+</><.lb-c style="padding-left:19px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Use id instead.</></></></>

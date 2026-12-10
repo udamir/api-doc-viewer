@@ -2,6 +2,8 @@
 // tree under the search and the change filters, and the flat rows of its virtual list. Pure: no DOM, read only from the
 // outline the session holds (the worker made it), never from documents.
 import { DIFF_TYPES, topType } from '../core/diff-types'
+import type { FileInfo } from '../core/files'
+import type { DocHit } from '../worker/search'
 import type { DiffType, EntryRef, EntrySummary, FormatId, Group, Outline, SchemaShape } from '../core/types'
 import { distinctOf, listed } from './viewer/filters'
 
@@ -41,6 +43,23 @@ export interface Folder {
   title?: string
   folders: Folder[]
   leaves: Leaf[]
+  /** a workspace of several files: the folder is a file (the tree's first level) */
+  file?: FileFolder
+}
+
+/** a file's folder in a workspace: the file, its format's badge, its document-level entries */
+interface FileFolder {
+  info: FileInfo
+  /** the format's short name in the badge column (OAS, ASYNC, GQL, PROTO, JSON; `lib` for a library file) */
+  badge: string
+  /** the format and spec version (tooltip) */
+  badgeTitle: string
+  /** the file's first document-level entry (see `docs`) */
+  overview?: Leaf
+  /** the file's document-level entries (see `SidebarTree.docs`): listed by the file's overview, not as rows */
+  docs: Leaf[]
+  /** entries counted (the search placeholder) */
+  count: number
 }
 
 export interface SidebarTree {
@@ -51,8 +70,14 @@ export interface SidebarTree {
   /** the groupings the header switches between (none: one natural grouping) */
   groupings: { id: string; label: string }[]
   grouping: string
-  /** the document's own entry, shown as the title (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON Schema `root`) */
+  /** the first document-level entry (see `docs`) */
   overview?: Leaf
+  /**
+   * the document-level entries: the document's own entry (OpenAPI and AsyncAPI `document`, GraphQL `schema`, JSON
+   * Schema `root`), or a Protobuf document's files (`file:<name>`, its syntax, package, imports and options). Not rows
+   * of the tree: the overview's head and the first rows of its table list them.
+   */
+  docs: Leaf[]
   /** what the search placeholder counts: "endpoints", "operations"… */
   noun: string
   /** how many of those (an entry under two tags counts once) */
@@ -61,7 +86,7 @@ export interface SidebarTree {
   all: Leaf[]
 }
 
-export interface TreeInput {
+interface TreeInput {
   outline: Outline
   /** a comparison's entry summaries (diff mode) */
   summaries?: ReadonlyMap<string, EntrySummary>
@@ -103,7 +128,7 @@ const SHAPE: Record<SchemaShape, string> = {
 }
 
 /** [badge text, color token, meaning] of an entry, all the same width in the sidebar's badge column */
-export function badgeOf(e: EntryRef): [string, string, string] {
+function badgeOf(e: EntryRef): [string, string, string] {
   const tok = e.badge?.token ?? ''
   const text = (e.badge?.text ?? '').toUpperCase()
   switch (e.kind) {
@@ -142,7 +167,7 @@ export function badgeOf(e: EntryRef): [string, string, string] {
   }
 }
 
-export function statusOf(s?: EntrySummary): SidebarStatus {
+function statusOf(s?: EntrySummary): SidebarStatus {
   if (!s) return 'unchanged'
   if (s.status === 'added' || s.status === 'removed') return s.status
   if (s.status === 'renamed' || s.status === 'changed') return 'changed'
@@ -177,7 +202,7 @@ const isParam = (seg: string) => seg.includes('{') || seg.startsWith(':')
  * the literal segments every path starts with (`/api/v1`) are dropped. A top-level segment is always a folder, a deeper
  * one only when it holds at least two entries; otherwise its entries stay in the parent folder.
  */
-export function literalTree(idPrefix: string, leaves: Leaf[], split: (l: Leaf) => string[]): { folders: Folder[]; loose: Leaf[] } {
+function literalTree(idPrefix: string, leaves: Leaf[], split: (l: Leaf) => string[]): { folders: Folder[]; loose: Leaf[] } {
   const segs = leaves.map(split)
   let common = 0
   while (segs.length && segs.every((s) => s.length > common + 1 && s[common] === segs[0]![common] && !isParam(s[common]!))) common++
@@ -232,13 +257,13 @@ function fromGroups(groups: Group[], leafOf: (id: string) => Leaf | undefined, s
 }
 
 /** Flat: no folders of tags, paths, channels or services, only one section per kind of entry */
-export const FLAT = { id: 'flat', label: 'Flat' }
+const FLAT = { id: 'flat', label: 'Flat' }
 
 /**
  * The groupings the view options menu offers per format, the format's own first (the default). JSON Schema has one
  * section of definitions already: nothing to choose.
  */
-export const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]>> = {
+const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]>> = {
   openapi: [{ id: 'tag', label: 'Tags' }, { id: 'path', label: 'Paths' }, FLAT],
   asyncapi: [{ id: 'kind', label: 'Kinds' }, { id: 'channel', label: 'Channels' }, FLAT],
   graphapi: [{ id: 'kind', label: 'Kinds' }, FLAT],
@@ -248,15 +273,23 @@ export const GROUPINGS: Partial<Record<FormatId, { id: string; label: string }[]
 /** the document's own entry: the title of the sidebar, not a row */
 const OVERVIEW_IDS = ['document', 'schema', 'root']
 
+/** whether an entry is of the document level (see `SidebarTree.docs`); `lid`: its id in its file */
+function isDocLevel(e: EntryRef, lid: string, fmt: FormatId): boolean {
+  if (fmt === 'protoapi') return e.kind === 'file'
+  return OVERVIEW_IDS.includes(lid) && (e.kind === 'document' || (fmt === 'jsonschema' && lid === 'root'))
+}
+
 export function buildTree(input: TreeInput): SidebarTree {
   const { outline, summaries, hideSchemas } = input
   const fmt = outline.format
   const groupings = GROUPINGS[fmt] ?? []
   const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? outline.groupings[0] ?? ''
   const leaves = new Map<string, Leaf>()
-  let overview: Leaf | undefined
+  const docs: Leaf[] = []
   for (const e of outline.entries.values()) {
-    const isOverview = OVERVIEW_IDS.includes(e.id) && (e.kind === 'document' || (fmt === 'jsonschema' && e.id === 'root'))
+    // a workspace's entry ids are entry keys: the id in its file decides
+    const lid = e.file !== undefined ? e.id.slice(e.file.length + 1) : e.id
+    const isOverview = isDocLevel(e, lid, fmt)
     if (!isOverview && !listed(e.kind, hideSchemas)) continue
     const s = summaries?.get(e.id)
     const [badge, token, badgeTitle] = badgeOf(e)
@@ -279,9 +312,10 @@ export function buildTree(input: TreeInput): SidebarTree {
       summary: s,
       hay: `${badge} ${badgeTitle} ${e.title} ${e.subtitle ?? ''} ${e.id}`.toLowerCase(),
     }
-    if (isOverview) overview ??= l
+    if (isOverview) docs.push(l)
     else leaves.set(e.id, l)
   }
+  const overview = docs[0]
   const leafOf = (id: string) => leaves.get(id)
   const all = [...leaves.values()]
   const byKind = (...kinds: string[]) => all.filter((l) => kinds.includes(l.e.kind))
@@ -360,8 +394,7 @@ export function buildTree(input: TreeInput): SidebarTree {
       }
     const decls = byKind('messages', 'enums', 'extensions').sort(byTitle)
     if (decls.length) roots.push(folder('messages', 'Messages', decls))
-    const files = byKind('file')
-    if (files.length) roots.push(folder('files', 'Files', files))
+    // its files are the document level (`docs`): the overview lists them
   } else {
     // JSON Schema: the root schema is the title, the outline's other groups are folders
     noun = 'definitions'
@@ -375,7 +408,100 @@ export function buildTree(input: TreeInput): SidebarTree {
     })
   let count = 0
   for (const l of all) if (counted(l)) count++
-  return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, noun, count, all }
+  return { format: fmt, roots: mergeChains(prune(roots)), loose, groupings, grouping, overview, docs, noun, count, all }
+}
+
+/** the badge of a format in a file's row */
+const FORMAT_BADGE: Record<FormatId, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
+const FORMAT_NAME: Record<FormatId, string> = {
+  openapi: 'OpenAPI',
+  asyncapi: 'AsyncAPI',
+  graphapi: 'GraphQL',
+  protoapi: 'Protocol Buffers',
+  jsonschema: 'JSON Schema',
+}
+
+interface WorkspaceTreeInput {
+  /** the workspace's files (a comparison: its pairs), in order */
+  files: readonly FileInfo[]
+  /** a file's outline in the mode drawn (undefined: the file has none in it, a file added has no before) */
+  outlineOf: (file: string) => Outline | undefined
+  summaries?: ReadonlyMap<string, EntrySummary>
+  grouping?: string
+  hideSchemas?: boolean
+}
+
+/**
+ * A workspace's tree: a folder per file (its title, its format's badge; a file that failed has no content), the
+ * file's own tree inside (each file grouped by the grouping when its format has it, else by its own first). The
+ * groupings offered are those of every format present.
+ */
+export function buildWorkspaceTree(input: WorkspaceTreeInput): SidebarTree {
+  const groupings: { id: string; label: string }[] = []
+  for (const f of input.files)
+    for (const g of (f.format && GROUPINGS[f.format]) || []) if (!groupings.some((x) => x.id === g.id)) groupings.push(g)
+  if (groupings.length && groupings[groupings.length - 1]!.id !== FLAT.id && groupings.some((g) => g.id === FLAT.id)) {
+    // Flat last
+    groupings.splice(
+      groupings.findIndex((g) => g.id === FLAT.id),
+      1,
+    )
+    groupings.push(FLAT)
+  }
+  const grouping = groupings.find((g) => g.id === input.grouping)?.id ?? groupings[0]?.id ?? ''
+  const roots: Folder[] = []
+  const all: Leaf[] = []
+  let count = 0
+  for (const f of input.files) {
+    const o = f.state === 'ready' ? input.outlineOf(f.id) : undefined
+    if (f.state === 'ready' && !o) continue
+    const fmt = f.format
+    const badge = f.role === 'library' ? 'LIB' : fmt ? FORMAT_BADGE[fmt] : '!'
+    const spec = fmt === 'graphapi' || fmt === 'protoapi' ? undefined : f.specVersion
+    const badgeTitle = fmt ? `${spec ?? FORMAT_NAME[fmt]}${f.role === 'library' ? ' (shared definitions)' : ''}` : 'not read'
+    const id = `F:${f.id}`
+    if (!o) {
+      roots.push({
+        id,
+        label: f.title,
+        title: f.error?.message,
+        folders: [],
+        leaves: [],
+        file: { info: f, badge, badgeTitle, docs: [], count: 0 },
+      })
+      continue
+    }
+    const own = fmt ? GROUPINGS[fmt] : undefined
+    const t = buildTree({
+      outline: o,
+      summaries: input.summaries,
+      grouping: own?.some((g) => g.id === grouping) ? grouping : undefined,
+      hideSchemas: input.hideSchemas,
+    })
+    const prefix = (fs: Folder[]): Folder[] => fs.map((x) => ({ ...x, id: `${id}/${x.id}`, folders: prefix(x.folders) }))
+    const tip = [f.apiTitle, f.path && f.path !== f.title ? f.path : undefined].filter(Boolean).join('\n')
+    roots.push({
+      id,
+      label: f.title,
+      ...(tip ? { title: tip } : {}),
+      folders: prefix(t.roots),
+      leaves: t.loose,
+      file: { info: f, badge, badgeTitle, ...(t.overview ? { overview: t.overview } : {}), docs: t.docs, count: t.count },
+    })
+    all.push(...t.all)
+    count += t.count
+  }
+  return {
+    format: input.files.find((f) => f.format)?.format ?? 'openapi',
+    roots,
+    loose: [],
+    groupings,
+    grouping,
+    docs: [],
+    noun: 'entries',
+    count,
+    all,
+  }
 }
 
 /** folders that never merge with what they hold: "Other tags" collects undeclared tags, it is not a tag of its own */
@@ -387,7 +513,7 @@ const UNMERGED = new Set(['g:tag:Other tags'])
  * innermost folder's id (its open state, the reveal of its entries) and both tooltips. Done once on the whole tree: a
  * search or a filter that leaves a folder with one sub-folder does not merge it (the tree keeps its shape).
  */
-export function mergeChains(fs: Folder[]): Folder[] {
+function mergeChains(fs: Folder[]): Folder[] {
   return fs.map((f) => {
     let m = f
     while (m.leaves.length === 0 && m.folders.length === 1 && !UNMERGED.has(m.id)) {
@@ -412,14 +538,16 @@ export interface FNode {
   changed: boolean
   /** a comparison: the most severe change under it (added and removed entries count by their own severity) */
   top?: DiffType
+  /** a workspace's file: its document-level entries kept (see `SidebarTree.docs`) */
+  docs?: Leaf[]
 }
 
 export interface Filtered {
   roots: FNode[]
   loose: Leaf[]
+  /** the document-level entries kept (one document; a workspace's are on its files' nodes) */
+  docs?: Leaf[]
 }
-
-export const NO_FILTER: SidebarFilter = { changedOnly: false, statuses: [], severities: [] }
 
 /** the change filters a comparison starts with (and Reset returns to): changed only, every status and change type */
 export const DEFAULT_FILTER: SidebarFilter = { changedOnly: true, statuses: [], severities: [] }
@@ -433,8 +561,17 @@ export const filterNarrows = (f: SidebarFilter): boolean => f.changedOnly || f.s
 /**
  * The tree under the search (every word must be in the entry's text or in the name of one of its folders, so
  * `lps symbol` finds everything under LPs › Symbols) and, in a comparison, the change filters. Empty folders go.
+ * `found`: entries whose content matched the search, kept whatever their names; `only` 'found': only those (a tab of
+ * content matches), 'title': only the entries whose names matched. A document-level entry (not a row) is kept by its
+ * content's matches only while searching.
  */
-export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilter | undefined): Filtered {
+export function filterTree(
+  tree: SidebarTree,
+  query: string,
+  filter: SidebarFilter | undefined,
+  found?: ReadonlySet<string>,
+  only?: 'found' | 'title',
+): Filtered {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)
   const diff = !!filter
   const stat = new Set<string>(filter?.statuses ?? [])
@@ -448,21 +585,31 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
       // the change types of its change list (each change once, at its most severe type)
       if (sevIdx.length && !sevIdx.some((i) => (l.summary ? distinctOf(l.summary)[i]! : 0) > 0)) return false
     }
+    // an entry whose content matched the search (the sidebar's content search) stays whatever its name
+    if (only !== 'title' && found?.has(l.id)) return true
+    if (only === 'found') return false
     for (const w of words) if (!l.hay.includes(w) && !ctx.includes(w)) return false
     return true
   }
+  // the document level: by its content while searching (its name is the file's, or the overview's)
+  const keepDoc = (l: Leaf, ctx: string) => (words.length ? only !== 'title' && !!found?.has(l.id) && keep(l, ctx) : keep(l, ctx))
   const walk = (fs: Folder[], ctx: string): FNode[] => {
     const out: FNode[] = []
     for (const f of fs) {
       const c = words.length ? `${ctx} ${f.label.toLowerCase()}` : ''
       const folders = walk(f.folders, c)
       const leaves = f.leaves.filter((l) => keep(l, c))
+      // a file's document level: kept as its entries are (its file stays for them)
+      const docs = f.file ? f.file.docs.filter((l) => keepDoc(l, c)) : undefined
       let total = leaves.length
       for (const n of folders) total += n.total
-      if (!total) continue
+      // a file that failed stays (its error is news), unless a search leaves it out
+      const failed = f.file?.info.state === 'error' && words.every((w) => c.includes(w))
+      if (!total && !failed && !docs?.length) continue
       let top = -1
+      const own = docs ? [...docs, ...leaves] : leaves
       if (diff) {
-        for (const l of leaves) if (l.status !== 'unchanged') top = worse(top, DIFF_TYPES.indexOf(topOf(l, sevs) ?? 'unclassified'))
+        for (const l of own) if (l.status !== 'unchanged') top = worse(top, DIFF_TYPES.indexOf(topOf(l, sevs) ?? 'unclassified'))
         for (const n of folders) if (n.top) top = worse(top, DIFF_TYPES.indexOf(n.top))
       }
       out.push({
@@ -470,25 +617,30 @@ export function filterTree(tree: SidebarTree, query: string, filter: SidebarFilt
         folders,
         leaves,
         total,
-        changed: diff && (leaves.some((l) => l.status !== 'unchanged') || folders.some((n) => n.changed)),
+        changed: diff && (own.some((l) => l.status !== 'unchanged') || folders.some((n) => n.changed)),
         ...(top >= 0 ? { top: DIFF_TYPES[top] } : {}),
+        ...(docs ? { docs } : {}),
       })
     }
     return out
   }
-  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')) }
+  return { roots: walk(tree.roots, ''), loose: tree.loose.filter((l) => keep(l, '')), docs: tree.docs.filter((l) => keepDoc(l, '')) }
 }
 
 // ------------------------------------------------------------------------------------------------ rows
 
 export type Row =
   | { k: 'folder'; n: FNode; depth: number; open: boolean; key: string }
+  /** a match of the content search, under its entry */
+  | { k: 'hit'; h: DocHit; depth: number; key: string; parent: string }
+  /** the matches of an entry not listed (the search's limit per entry): how many */
+  | { k: 'more'; n: number; depth: number; key: string; parent: string }
   | { k: 'leaf'; l: Leaf; depth: number; key: string; parent?: string }
   /** the overview: the sidebar's first row (the document's own entry, its head and table) */
   | { k: 'overview'; depth: 0; key: string }
 
 /** whether a folder starts open: a search opens every folder, a comparison those with changes, documentation the first level */
-export type OpenByDefault = boolean | ((n: FNode, depth: number) => boolean)
+type OpenByDefault = boolean | ((n: FNode, depth: number) => boolean)
 
 /** the folders open at the start: a search every folder, a comparison those with changes, documentation the first level */
 export const defaultOpen = (diff: boolean, search: boolean): OpenByDefault =>

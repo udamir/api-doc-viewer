@@ -244,7 +244,7 @@ export function blockRows(
 
 // ---- folds ------------------------------------------------------------------------------------------------------------
 
-export interface FoldRun {
+interface FoldRun {
   /** the first and the last + 1 row folded */
   from: number
   to: number
@@ -255,13 +255,13 @@ export interface FoldRun {
 }
 
 /** a display list of a value's rows: rows, and folds of unchanged runs */
-export type FoldItem = { row: JsonDiffRow; i: number } | { fold: FoldRun }
+type FoldItem = { row: JsonDiffRow; i: number } | { fold: FoldRun }
 
 /** a row that is the same on both sides and did not move */
 const plain = (r: JsonDiffRow) => !r.mark && r.moved === undefined
 
 /** where a pointer is, read as a path: `/items/22/name` → `items[22].name` */
-export function pathOf(p: string): string {
+function pathOf(p: string): string {
   return p
     .split('/')
     .slice(1)

@@ -14,7 +14,7 @@
          <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</></></>
          <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Type</><.lb-vals><.lb-tk-l>ListPetsResponse</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Type</><.lb-vals><.lb-ins.lb-tk-t>a stream of</><.lb-tk-l>ListPetsResponse</></></></>
          <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n.lb-tk-par>pets</><.lb-tk-t>array[Pet]</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n.lb-tk-par>pets</><.lb-tk-t>array[Pet]</></></>
-         <div.lb-r.lb-rfold data-k=L4><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</></>
+         <div.lb-r.lb-rfold role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</></>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
@@ -22,13 +22,13 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>PetService.ListPets</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Returns</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L2><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Type</><.lb-vals><.lb-ins.lb-tk-t>a stream of</><.lb-tk-l>ListPetsResponse</></></></>
          <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n.lb-tk-par>pets</><.lb-tk-t>array[Pet]</></></>
-         <div.lb-r.lb-r1.lb-rfold data-k=L4><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</></>
+         <div.lb-r.lb-r1.lb-rfold role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 10 fields unchanged</></>
 
 ### protobuf-changes-calls-and-messages--case-02
 <div.sb-case.wide>
@@ -54,7 +54,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>PetService.GetPet</></></>
          <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
@@ -85,7 +85,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-add.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>PetService.AdoptPet</></></>
          <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Adopt a pet</></></>
@@ -113,7 +113,7 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>PetService.GetPet</></></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>HTTP</><.lb-vwrap><.lb-vals.lb-vc><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-c>/</><.lb-del.lb-tk-c>v1</><.lb-ins.lb-tk-c>v2</><.lb-tk-c>/{name=shelters/*/pets/*}</></><.lb-more.lb-vmore role=button tabindex=0 title hidden aria-expanded=false data-act=more data-key=L1:vals>Show more</></></></>
@@ -131,7 +131,7 @@
         <div.lb-pane role=tree>
          <div.lb-cols><></><>Before</><>After</></>
          <div.lb-r.lb-r-chg.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="Renamed · risky" data-hint="Renamed · risky" style="--s:var(--sev-r)">→</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-del.lb-tk-l>PetPhoto</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-ins.lb-tk-l>Photo</></></>
-         <div.lb-r.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</></>
+         <div.lb-r.lb-rfold role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</></>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
     <div.lb-main>
@@ -139,10 +139,10 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="Renamed · risky" data-hint="Renamed · risky" style="--s:var(--sev-r)">→</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-del.lb-tk-l>PetPhoto</><.lb-ins.lb-tk-l>Photo</></></>
-         <div.lb-r.lb-r1.lb-rfold data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</></>
+         <div.lb-r.lb-r1.lb-rfold role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c.lb-foldc style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 6 fields unchanged</></>
 
 ### protobuf-changes-calls-and-messages--case-06
 <div.sb-case.wide>
@@ -164,6 +164,6 @@
       <div.lb-vp tabindex=0 aria-label=Lines>
        <div.lb-ly>
         <div.lb-inl.lb-pane role=tree>
-         <div.lb-xcl></>
+         <div.lb-xcl role=treeitem aria-level=1></>
          <div.lb-cols.lb-cols1><></><>Inline changes</></>
          <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Package</><.lb-vals><.lb-del.lb-tk-c>shop.pets.v1</><.lb-ins.lb-tk-c>shop.pets.v2</></></></>

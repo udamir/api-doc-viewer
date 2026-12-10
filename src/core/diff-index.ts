@@ -71,7 +71,7 @@ function collectMarks(merged: unknown): Map<Pointer, MarkMeta> {
 }
 
 /** counts of marks at and below every pointer that has any (sparse) */
-export function subtreeCounts(marks: Map<Pointer, MarkMeta>): Map<Pointer, Counts> {
+function subtreeCounts(marks: Map<Pointer, MarkMeta>): Map<Pointer, Counts> {
   const out = new Map<Pointer, Counts>()
   for (const [ptr, m] of marks) {
     const t = typeIndex(m.type)
@@ -95,7 +95,7 @@ const sameJson = (a: unknown, b: string) => JSON.stringify(a, withoutMeta) === b
  * Translates `diff.path` (a before-document path) into a pointer of the merged document: follows renames through the
  * `$diff` rename meta and re-matches array items by the adapter's identity, then by value (docs/architecture/03 §3.6.4).
  */
-export function translatePath(diff: AsdDiff, merged: unknown, before: unknown, adapter: FormatAdapter): Pointer | undefined {
+function translatePath(diff: AsdDiff, merged: unknown, before: unknown, adapter: FormatAdapter): Pointer | undefined {
   let cur: any = merged
   let bcur: any = before
   let ptr: Pointer = ''
@@ -138,7 +138,7 @@ export function translatePath(diff: AsdDiff, merged: unknown, before: unknown, a
   return ptr
 }
 
-export interface BuildIndexInput {
+interface BuildIndexInput {
   merged: unknown
   before: unknown
   /** the after document (classification rules that read it: an enum's openness) */
@@ -338,7 +338,7 @@ export function buildDiffIndex({ merged, before, after, diffs: all, errors = [],
  * `ignore(location)`: a reference that does not carry its target's changes (one inside a node added or removed as a
  * whole, where the target reads as part of that change).
  */
-export function changedThroughRefs(
+function changedThroughRefs(
   merged: unknown,
   entryPointers: Pointer[],
   subtree: Map<Pointer, Counts>,
@@ -448,7 +448,7 @@ export class MarkLookup {
 }
 
 /** changes per type, each change once at its most severe type (the types of `groupChanges`' groups) */
-export function distinctCounts(changes: readonly ChangeRecord[]): Counts {
+function distinctCounts(changes: readonly ChangeRecord[]): Counts {
   const type = new Map<string, DiffType>()
   for (const c of changes) {
     const t = type.get(c.dedupeKey)
@@ -472,6 +472,8 @@ export function groupChanges(changes: ChangeRecord[], maxPointers = 25): ChangeG
         description: c.description,
         scope: c.scope,
         origin: c.origin,
+        path: c.path,
+        ...(c.address !== undefined ? { address: c.address } : {}),
         count: 0,
         pointers: [],
       }
@@ -563,9 +565,4 @@ export function mergeEntryDiff(into: DiffMarks, d: EntryDiffData, grafted: Itera
     into.stubs.set(p, c)
     addAlong(into.subtree, p, c)
   }
-}
-
-/** the full index as one DiffMarks (headless use and tests) */
-export function hydrateIndex(d: DiffIndexData): DiffMarks & DiffSummary {
-  return { ...hydrateSummary(d), marks: new Map(d.marks), stubs: new Map(), subtree: new Map(d.subtree), groups: groupChanges(d.changes) }
 }

@@ -64,7 +64,7 @@ export const DEFAULT_STYLE: ViewerStyle = {
 
 /** how examples show a JSON value: always JSON, always YAML, or a toggle that starts on JSON / on YAML */
 export type ExampleFormat = 'json' | 'yaml' | 'json-yaml' | 'yaml-json'
-export const EXAMPLE_FORMATS: readonly ExampleFormat[] = ['json', 'yaml', 'json-yaml', 'yaml-json']
+const EXAMPLE_FORMATS: readonly ExampleFormat[] = ['json', 'yaml', 'json-yaml', 'yaml-json']
 /** a value read as an example format (undefined: not one) */
 export const exampleFormatOf = (v: unknown): ExampleFormat | undefined =>
   EXAMPLE_FORMATS.includes(v as ExampleFormat) ? (v as ExampleFormat) : undefined

@@ -29,7 +29,7 @@ import type { Line } from './model'
 export type DocKey = 'merged' | 'before' | 'after'
 
 /** an entry's slice: its part of the document, its change marks (merged document) and its converter problems */
-export interface EntrySlice {
+interface EntrySlice {
   doc: unknown
   diff?: DiffMarks
   problems?: Problem[]
@@ -84,7 +84,7 @@ function nodeStatus(diff: DiffMarks | undefined, p: Pointer): 'added' | 'removed
   }
 }
 
-export interface EntryLinesOptions {
+interface EntryLinesOptions {
   /** the document: 'merged' draws the changes */
   key: DocKey
   /** rows the reader opened on demand (cycles, repeats, deeper levels): laid out in place */
@@ -265,7 +265,7 @@ export async function buildEntryLines(src: EntrySource, entry: EntryRef, o: Entr
 }
 
 /** the lines of an entry as chunks in document order (option C: the first lines can be drawn before the rest exist) */
-export interface EntryLineStream {
+interface EntryLineStream {
   slice: EntrySlice
   view: EntryView
   /** lines expected in all (the entry's rows: rows and lines are within a few percent of each other), for a scroll height */
@@ -285,12 +285,12 @@ export interface EntryLineStream {
  * structure built chunk by chunk: the response sections in order (which one the Responses switch shows first) and
  * whether the entry has problems (the Problems line goes in the first chunk).
  */
-export interface StreamFacts {
+interface StreamFacts {
   responses: { changed: boolean; removed: boolean }[]
   problems: boolean
 }
 
-export function streamFacts(input: RowsInput): StreamFacts {
+function streamFacts(input: RowsInput): StreamFacts {
   const whole = !!input.diff && (input.status === 'added' || input.status === 'removed')
   const responses: StreamFacts['responses'] = []
   for (const r of input.rows) {

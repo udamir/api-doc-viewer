@@ -1,28 +1,27 @@
 import type { ApiInput, DiffType } from '../core/types'
 import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } from '../lines/minimap'
 import { zoomOf } from '../lines/preview'
+import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
 import { exampleFormatOf } from '../lines/style'
+import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
-import { createEmbed, type Embed } from './embed'
-import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer } from './viewer'
+import { createEmbed, type Embed, type EmbedEvents } from './embed'
+import type { EntryActions } from './actions'
+import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer, type ViewerEvents } from './viewer'
 
 const input = (v: string): ApiInput => ({ url: v })
 
 /** attributes the shell cannot change in place: the shell is made again */
-const RECREATE = new Set([
-  'routing',
-  'worker',
-  'hide-schemas',
-  'expand',
-  'hide-unchanged',
-  'keys',
-  'height',
-  'max-height',
-  'example-format',
-])
+const RECREATE = new Set(['routing', 'worker', 'hide-schemas', 'expand', 'hide-unchanged', 'keys', 'example-format'])
 /** a length attribute: digits are px, anything else a CSS length */
 const lengthOf = (v: string | null): number | string | undefined =>
   v === null || v === '' ? undefined : /^\d+(\.\d+)?$/.test(v) ? Number(v) : v
+/** the embed's `height` ('auto' or 'fill') and `max-height` (digits are px) attributes */
+const sizeAttrs = (a: (n: string) => string | null): { height?: ScrollHeight; maxHeight?: number | string } => {
+  const h = a('height')
+  const m = lengthOf(a('max-height'))
+  return { ...(h === 'fill' || h === 'auto' ? { height: h } : {}), ...(m !== undefined ? { maxHeight: m } : {}) }
+}
 /** attributes that load the document again */
 const RELOAD = new Set(['src', 'before', 'after', 'before-label', 'after-label'])
 
@@ -62,12 +61,28 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
  * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
  * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
  * `changes-bar="false"`: the main shell without the changes bar above an entry's lines (the embed has none).
- * Attributes take URLs; the `session` property shares a session between elements (and takes objects, SDL or `.proto`
- * sources through `createSession`). Every attribute is observed; changes are applied once per microtask.
+ * Attributes take URLs; several whitespace-separated URLs are several files, one workspace
+ * (`<api-viewer src="petstore.yaml common.yaml">`; `before` / `after` two sets compared file by file, `pointer` an
+ * address such as `petstore#/paths/~1pets/get`). The `session` property shares a session between elements (and takes
+ * objects, SDL or `.proto` sources through `createSession`). Every attribute is observed; changes are applied once
+ * per microtask.
  */
 // Importing the package must not need a DOM (server rendering, Node scripts that use the headless session): without
 // HTMLElement the class extends a placeholder, and defineApiViewer() is the only thing that needs the real one.
 const ElementBase = (typeof HTMLElement === 'undefined' ? class {} : HTMLElement) as typeof HTMLElement
+
+/** the element's events: the shell's event as `detail` */
+export interface ApiViewerElementEventMap extends HTMLElementEventMap {
+  'av-ready': CustomEvent<ViewerEvents['ready'] | EmbedEvents['ready']>
+  'av-error': CustomEvent<ViewerEvents['error'] | EmbedEvents['error']>
+  /** the viewer moved (the viewer only) */
+  'av-navigate': CustomEvent<ViewerEvents['navigate']>
+  'av-action': CustomEvent<ViewerEvents['action'] | EmbedEvents['action']>
+  /** cancelable: `preventDefault()` on a description link keeps the browser from following it */
+  'av-link': CustomEvent<ViewerEvents['link'] | EmbedEvents['link']>
+  /** `c` on a change of the changes bar's list: where it is (the viewer only) */
+  'av-copy-path': CustomEvent<ViewerEvents['copyPath']>
+}
 
 export class ApiViewerElement extends ElementBase {
   static observedAttributes = [
@@ -101,6 +116,26 @@ export class ApiViewerElement extends ElementBase {
     'stack-max-width',
     'changes-bar',
   ]
+  /** a listener of one of the element's events gets its `detail` typed (`ApiViewerElementEventMap`) */
+  override addEventListener<K extends keyof ApiViewerElementEventMap>(
+    type: K,
+    listener: (this: ApiViewerElement, ev: ApiViewerElementEventMap[K]) => unknown,
+    options?: boolean | AddEventListenerOptions,
+  ): void
+  override addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void
+  override addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
+    super.addEventListener(type, listener, options)
+  }
+  override removeEventListener<K extends keyof ApiViewerElementEventMap>(
+    type: K,
+    listener: (this: ApiViewerElement, ev: ApiViewerElementEventMap[K]) => unknown,
+    options?: boolean | EventListenerOptions,
+  ): void
+  override removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void
+  override removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
+    super.removeEventListener(type, listener, options)
+  }
+
   /** the main shell (no `pointer` attribute) */
   viewer?: Viewer
   /** the embedded shell (a `pointer` attribute) */
@@ -119,6 +154,33 @@ export class ApiViewerElement extends ElementBase {
     if (s === this.shared) return
     this.shared = s
     if (this.isConnected) this.recreate()
+  }
+
+  private given?: FileSetInput | FileSetCompareInput | FileEntryInput
+  private givenSeq = 0
+  /**
+   * File sets as data (they cannot be attributes): `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or
+   * an embed's `{ entry, read }`; wins over `src` / `before` / `after`. Loaded into the element's own session.
+   */
+  get set(): FileSetInput | FileSetCompareInput | FileEntryInput | undefined {
+    return this.given
+  }
+  set set(v: FileSetInput | FileSetCompareInput | FileEntryInput | undefined) {
+    if (v === this.given) return
+    this.given = v
+    this.givenSeq++
+    if (this.viewer || this.embed) this.load()
+  }
+
+  private acts?: EntryActions
+  /** a host's buttons on each entry (data: they cannot be attributes); a press is the `av-action` event */
+  get actions(): EntryActions | undefined {
+    return this.acts
+  }
+  set actions(v: EntryActions | undefined) {
+    this.acts = v
+    this.viewer?.setActions(v)
+    this.embed?.setActions(v)
   }
 
   connectedCallback(): void {
@@ -167,6 +229,7 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
+      if (d.has('height') || d.has('max-height')) e.setSize({ height: 'auto', maxHeight: AUTO_MAX, ...sizeAttrs(a) })
       if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
       if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
         this.recreate()
@@ -178,16 +241,22 @@ export class ApiViewerElement extends ElementBase {
 
   /** the input the attributes name */
   private inputOf(): SessionInput | undefined {
+    if (this.given) return this.given
     const before = this.getAttribute('before')
     const after = this.getAttribute('after')
     const src = this.getAttribute('src')
-    if (before && after)
-      return {
-        before: input(before),
-        after: input(after),
-        labels: [this.getAttribute('before-label') ?? 'before', this.getAttribute('after-label') ?? 'after'],
-      }
-    if (src) return input(src)
+    const labels: [string, string] = [this.getAttribute('before-label') ?? 'before', this.getAttribute('after-label') ?? 'after']
+    // whitespace-separated URLs: several files, one workspace (a comparison of two sets of files)
+    const urls = (v: string) => v.trim().split(/\s+/)
+    if (before && after) {
+      const [b, a] = [urls(before), urls(after)]
+      if (b.length > 1 || a.length > 1) return { before: b.map((url) => ({ url })), after: a.map((url) => ({ url })), labels }
+      return { before: input(before), after: input(after), labels }
+    }
+    if (src) {
+      const u = urls(src)
+      return u.length > 1 ? { files: u.map((url) => ({ url })) } : input(src)
+    }
     return undefined
   }
 
@@ -195,7 +264,7 @@ export class ApiViewerElement extends ElementBase {
   private load(): void {
     if (this.shared || !this.ownSession) return
     const inp = this.inputOf()
-    const key = JSON.stringify(inp ?? null)
+    const key = this.given ? `set ${this.givenSeq}` : JSON.stringify(inp ?? null)
     if (!inp || key === this.loadedKey) return
     this.loadedKey = key
     void this.ownSession.load(inp).catch(() => undefined)
@@ -206,7 +275,8 @@ export class ApiViewerElement extends ElementBase {
     this.teardown(newWorker)
     const a = (n: string) => this.getAttribute(n)
     if (!this.shared && !this.ownSession) {
-      this.ownSession = createSession(undefined, { worker: flag(a('worker'), true) })
+      // worker="auto": the page when the worker cannot start; a factory comes from setWorkerFactory
+      this.ownSession = createSession(undefined, { worker: a('worker') === 'auto' ? 'auto' : flag(a('worker'), true) })
       this.loadedKey = ''
     }
     const session = this.session!
@@ -215,6 +285,9 @@ export class ApiViewerElement extends ElementBase {
     const examples = (a('examples') as ExamplesAt) ?? undefined
     // an unknown value is ignored (the style's, else the default)
     const exampleFormat = exampleFormatOf(a('example-format'))
+    // a description link: `av-link` (cancelable) first; preventDefault() on it keeps the browser from following it
+    let linkTaken = false
+    const links = { onClick: () => linkTaken }
     if (this.hasAttribute('pointer')) {
       this.embed = createEmbed(this, {
         session,
@@ -229,12 +302,14 @@ export class ApiViewerElement extends ElementBase {
         hideSchemas: flag(a('hide-schemas'), false),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
-        ...(a('height') === 'fill' || a('height') === 'auto' ? { height: a('height') as 'fill' | 'auto' } : {}),
-        ...(a('max-height') ? { maxHeight: /^\d+(\.\d+)?$/.test(a('max-height')!) ? Number(a('max-height')) : a('max-height')! } : {}),
+        ...sizeAttrs(a),
+        links,
+        ...(this.acts ? { actions: this.acts } : {}),
       })
       this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
-      this.embed.on('link', (e) => this.dispatchEvent(new CustomEvent('av-link', { detail: e })))
+      this.embed.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
+      this.embed.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
     } else {
       this.viewer = createViewer(this, {
         session,
@@ -254,10 +329,15 @@ export class ApiViewerElement extends ElementBase {
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         changesBar: flag(a('changes-bar'), true),
+        links,
+        ...(this.acts ? { actions: this.acts } : {}),
       })
       this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
+      this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
       this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
+      this.viewer.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.viewer.on('copyPath', (e) => this.dispatchEvent(new CustomEvent('av-copy-path', { detail: e })))
       if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
     }
     this.load()

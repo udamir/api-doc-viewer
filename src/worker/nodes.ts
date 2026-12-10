@@ -7,11 +7,11 @@ import { get, isObject, lastKey } from '../core/pointer'
 import type { EntryRef, Outline, Pointer } from '../core/types'
 import type { Resolution } from './protocol'
 
-export const NODE_PREFIX = 'node:'
-export const NODE_KIND = 'node'
+const NODE_PREFIX = 'node:'
+const NODE_KIND = 'node'
 
 export const isNodeId = (id: string): boolean => id.startsWith(NODE_PREFIX)
-export const nodeId = (p: Pointer): string => NODE_PREFIX + p
+const nodeId = (p: Pointer): string => NODE_PREFIX + p
 
 /** `''`, `#`, `/a/b`, `#/a/b` (percent-decoded) → an RFC 6901 pointer (`''` for the root) */
 export function normalizePointer(p: string): Pointer {
@@ -68,7 +68,7 @@ function entryWithin(o: Outline | undefined, p: Pointer): EntryRef | undefined {
   return best
 }
 
-export interface ResolveSide {
+interface ResolveSide {
   side?: 'before' | 'after'
   doc: unknown
   outline: Outline | undefined

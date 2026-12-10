@@ -59,6 +59,15 @@ A type name in the lines that is an entry of the document (a schema, a type, a m
 
 <LiveViewer example="openapi" mode="changes" pointer="#/components/schemas/Pet" height="420px" />
 
+### Height
+
+An embed is as tall as its lines up to `maxHeight` (default `'80vh'`), then they scroll: it fits a page's flow. With `height: 'fill'` it fills its host, which gives it a height. `embed.setSize({ height?, maxHeight? })` changes either at run time (a panel resized, a page that grows the embed): the lines, the scroll position and what is open stay, nothing is loaded again. On the custom element the `height` and `max-height` attributes do the same.
+
+```ts
+const embed = createEmbed(el, { session, pointer: '#/paths/~1pets/get', maxHeight: 400 })
+expandButton.onclick = () => embed.setSize({ maxHeight: 'none' })
+```
+
 ## Several shells, one session
 
 ```ts
@@ -75,6 +84,59 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 
 `hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used.
 
+## Buttons on an entry
+
+`actions` puts a host's buttons on each entry: icons at the right end of its title line (in a stack, beside its bar), the same for every entry or chosen per entry by a function. The viewer draws them and emits `action`; what a button does is the host's (copy a link, open the file in an editor):
+
+```ts
+const viewer = createViewer(el, {
+  files,
+  actions: ({ file }) => [
+    { id: 'link', label: 'Copy link', icon: 'link' },
+    ...(file ? [{ id: 'open', label: `Open ${file.path}`, icon: 'external' as const }] : []),
+  ],
+})
+viewer.on('action', ({ id, address, file, anchor }) => {
+  if (id === 'link') navigator.clipboard.writeText(`${location.origin}/api#${address}`)
+  if (id === 'open') openInEditor(file!.path)
+})
+```
+
+The context names the entry (`entry`, its `EntryRef`), its `file` in a workspace, the `mode`, its `pointer` and its `address` (`orders#/paths/~1orders/post`); the event adds the button's `id` and the button itself (`anchor`, to place a popover by it). `setActions` changes them; the embed takes the same option, and the custom element an `actions` property (its event is `av-action`).
+
+## Links in descriptions
+
+Links in descriptions are drawn as links: external ones open in a new tab (`links: { target: '_self' }` in the same one), relative, `#` and `mailto:` links in the page that shows the viewer, a link with a scheme other than http(s) or mailto goes nowhere. Every click is the `link` event (`{ href, text, entry?, file? }`, `href` as written, so a relative link to another file of a repository stays relative), and `links.onClick` returns `true` when the host handled the click, which the browser then leaves alone:
+
+```ts
+createViewer(el, {
+  set,
+  links: {
+    onClick: ({ href, file }, e) => {
+      if (/^[a-z]+:/i.test(href)) return false        // absolute: let the browser open it
+      router.open(resolvePath(file, href))            // a repository path: the host's own page
+      return true
+    },
+  },
+})
+```
+
+The custom element dispatches `av-link` (cancelable): `preventDefault()` keeps the browser from following the link.
+
 ## Routing
 
 With `routing: 'hash'` (the default) the open entry and mode live in `location.hash` (`#mode=diff&entry=GET%20%2Fpets`), so back / forward and links work; other hash parameters are kept.
+
+A host with its own router passes an adapter: `read()` gives the route each load starts at, `write(route, how)` gets every move, `'push'` when the entry, file or mode changed and `'replace'` when it did not (where a load landed, a layout switched), and `listen(cb)`, when given, delivers the router's back / forward moves (opened, not written back).
+
+```ts
+createViewer(el, {
+  set,
+  routing: {
+    read: () => parseSub(ctx.sub),                   // { entry?, file?, mode? }
+    write: (route, how) => ctx.setSub(subOf(route), how),
+  },
+})
+```
+
+With `routing: 'none'` nothing is read or written and no `popstate` listener is installed: the host follows the `navigate` event (`cause` says whether the reader, the host's own `navigate()` or a load moved the viewer, `how` whether the route changed) and gives `initial` for the first load (`{ entry: 'GET /pets' }`, `{ file: 'specs/orders.yaml' }`), which then opens without drawing the overview first; later loads keep what is open.

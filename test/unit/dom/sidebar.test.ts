@@ -242,8 +242,16 @@ describe('the folder tree', () => {
     expect(svc.label).not.toContain('.')
     expect(svc.title).toContain('.')
     expect(svc.leaves.every((l) => l.badge === 'RPC')).toBe(true)
-    expect(proto.roots.map((f) => f.label).slice(-2)).toEqual(['Messages', 'Files'])
-    expect(proto.roots.at(-1)!.leaves.every((l) => l.badge === 'FILE')).toBe(true)
+    // no Files folder: a .proto file is the document level, its overview lists it (syntax, package, imports, options)
+    expect(proto.roots.at(-1)!.label).toBe('Messages')
+    expect(proto.all.some((l) => l.e.kind === 'file')).toBe(false)
+    expect(proto.docs.map((l) => l.id)).toEqual(['file:shop/v1/shop.proto'])
+    expect(proto.overview?.id).toBe('file:shop/v1/shop.proto')
+    expect(proto.docs[0]!.e.details).toEqual([
+      { key: 'syntax', value: 'proto3' },
+      { key: 'package', value: 'shop.v1' },
+      ...(proto.docs[0]!.e.details ?? []).slice(2),
+    ])
 
     const js = await treeOf(await ex('jsonschema').after())
     expect(js.overview?.id).toBe('root')
@@ -719,7 +727,7 @@ describe('the Flat grouping', () => {
     const fields = gql.roots[0]!.leaves.map((l) => l.e.title)
     expect(fields).toEqual([...fields].sort())
     const proto = await treeOf(await ex('proto').after(), 'flat')
-    expect(proto.roots.map((f) => f.label)).toEqual(['RPCs', 'Messages', 'Files'])
+    expect(proto.roots.map((f) => f.label)).toEqual(['RPCs', 'Messages'])
     expect(proto.roots[0]!.leaves.every((l) => l.badge === 'RPC')).toBe(true)
     for (const t of [asy, gql, proto]) expect(t.roots.every((f) => f.folders.length === 0)).toBe(true)
   })

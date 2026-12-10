@@ -2,7 +2,8 @@
 // the root's elements, and a few derived values. Each part (entry head, entry pane, stack pane, examples column, stats)
 // is a function or class of this context.
 import type { ScrollMode, ScrollOption } from '../../lines/minimap'
-import type { DiffType, FormatId, Outline } from '../../core/types'
+import type { FileInfo } from '../../core/files'
+import type { ChangeGroup, DiffType, FormatId, Outline } from '../../core/types'
 import type { LinesViewOptions } from '../../lines/view'
 import type { ViewMode } from '../../lines/model'
 import type { Mode, Session, SessionInfo } from '../../session/session'
@@ -10,6 +11,8 @@ import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/styl
 import type { SidebarPart } from '../sidebar'
 
 import type { Layout, Theme } from '../controller'
+import type { LinkContext } from '../links'
+import type { EntryActionEvent } from '../actions'
 
 export type { Layout, Theme }
 /** one entry beside the outline, or every entry stacked */
@@ -21,7 +24,7 @@ export type Pane = 'single' | 'stacked'
  */
 export type ExamplesAt = 'style' | 'block' | 'tab' | 'sidebar' | 'panel'
 /** where examples are: an axis value resolved (the style's when 'style', else `dflt`) */
-export type ExamplesPlaceAt = ExamplesPlace
+type ExamplesPlaceAt = ExamplesPlace
 
 export function resolveExamples(at: ExamplesAt | undefined, dflt: ExamplesPlaceAt): ExamplesPlaceAt {
   return (!at || at === 'style' ? undefined : examplesPlaceOf(at)) ?? readStyle().examples ?? dflt
@@ -50,8 +53,10 @@ export interface ViewerStats {
 export interface ViewerState {
   /** 'diff' (the changes), 'before' or 'after' (the documentation of one version); 'after' for one document */
   mode: Mode
-  /** the open entry (single) or the one revealed (stacked); undefined: the overview */
+  /** the open entry (single) or the one revealed (stacked); undefined: the overview. A workspace: an entry key */
   entry: string | undefined
+  /** a workspace of several files: the open entry's file (undefined: the workspace's overview, or one document) */
+  file?: string
   pane: Pane
   layout: Layout
   sidebar: boolean
@@ -91,18 +96,33 @@ export interface ViewerInfo {
   modes: ViewerMode[]
   /** a comparison: its changes per type over the whole document, each change once (the same in every mode) */
   counts?: Record<DiffType, number>
+  /** a workspace of several files: its files (a comparison: its pairs); `title` then says how many */
+  files?: FileInfo[]
 }
 
 export interface ViewerEvents {
   ready: { format: FormatId }
-  navigate: { entry?: string; mode: Mode }
+  /**
+   * the viewer moved: `cause` 'user' (the reader), 'api' (the host's `navigate()`), 'load' (where a load landed);
+   * `how` 'push' when the route (entry, file, mode) changed, else 'replace'
+   */
+  navigate: { entry?: string; mode: Mode; file?: string; cause: 'user' | 'api' | 'load'; how: 'push' | 'replace' }
   /** after any change of the state: navigation, a setter, a load, the system theme */
   state: ViewerState
   error: { kind: string; message: string }
   stats: ViewerStats
+  /** a link in a description was clicked (see the `links` option) */
+  link: LinkContext
+  /** one of a host's buttons on an entry was pressed (see the `actions` option) */
+  action: EntryActionEvent
+  /**
+   * `c` on a change of the changes bar's list: where the change is (its path or address), copied where the page may
+   * write the clipboard (a frame without clipboard access copies it itself)
+   */
+  copyPath: { group: ChangeGroup; path: string }
 }
 
-export interface ViewState {
+interface ViewState {
   mode: Mode
   entryId: string | undefined
   layout: Layout

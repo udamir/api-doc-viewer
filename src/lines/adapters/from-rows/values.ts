@@ -6,7 +6,7 @@ import type { Severity } from '../../model'
 import { type Ctx, type Side, worst } from './context'
 
 /** containers that rows already walk: never copied per side */
-export const STRUCT = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'methods', 'values', 'args'])
+const STRUCT = new Set(['properties', 'patternProperties', '$defs', 'definitions', 'methods', 'values', 'args'])
 
 /**
  * A replaced response status (a removed response paired with an added one) is drawn as one response: while its lines
@@ -83,7 +83,7 @@ export function at(c: Ctx, p: Pointer | undefined, side: Side): unknown {
 }
 
 /** marks by pointer, sorted, so the marks at and below a pointer are one binary-searched range */
-export const sortedMarks = new WeakMap<Map<Pointer, MarkMeta>, Pointer[]>()
+const sortedMarks = new WeakMap<Map<Pointer, MarkMeta>, Pointer[]>()
 
 export function marksFrom(c: Ctx, prefix: string): Pointer[] {
   let keys = sortedMarks.get(c.marks)

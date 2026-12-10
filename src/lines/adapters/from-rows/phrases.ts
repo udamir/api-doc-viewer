@@ -137,7 +137,7 @@ export function jsType(c: Ctx, n: TNode, side: Side, noLabel = false): Token[] {
 }
 
 /** the type words of the owner's field a conditional part's field refines (`then: { properties: { zip: { pattern } } }`) */
-export function ownerField(c: Ctx, r: Row, side: Side): Token[] | undefined {
+function ownerField(c: Ctx, r: Row, side: Side): Token[] | undefined {
   const m = r.id.match(/\/(if-then|if-else|ds:[^/]+)\/p:([^/]+)$/)
   if (!m) return undefined
   const cond = c.byId.get(r.origin?.parentId ?? '')
@@ -206,7 +206,7 @@ export function gqlType(c: Ctx, n: TNode, side: Side): { type: Token[]; badges: 
 }
 
 /** well-known types read as the value they stand for (their JSON mapping), the type name as a note */
-export const WELL_KNOWN: Record<string, [string, string]> = {
+const WELL_KNOWN: Record<string, [string, string]> = {
   Timestamp: ['date and time', 'Timestamp'],
   Duration: ['duration', 'e.g. "3.5s"'],
   FieldMask: ['array[field path]', 'FieldMask'],
@@ -227,13 +227,13 @@ export const WELL_KNOWN: Record<string, [string, string]> = {
   BytesValue: ['bytes or null', 'BytesValue'],
 }
 
-export const wellKnown = (ref: string): Token[] | undefined => {
+const wellKnown = (ref: string): Token[] | undefined => {
   const m = ref.match(/[/.]google\.protobuf\.([A-Za-z0-9]+)$/)
   const w = m ? WELL_KNOWN[m[1]!] : undefined
   return w ? [tok('type', w[0]), tok('note', w[1])] : undefined
 }
 
-export function protoField(f: unknown): Token[] {
+function protoField(f: unknown): Token[] {
   if (typeof f === 'string') {
     const map = f.match(/^map<\s*([\w.]+)\s*,\s*([\w.]+)\s*>$/)
     if (map) return [tok('type', 'map')]
@@ -306,11 +306,11 @@ export const ownerDef = (c: Ctx, r: Row): unknown => {
   return p ? get(c.doc, p) : undefined
 }
 
-export const ZIGZAG = new Set(['sint32', 'sint64'])
+const ZIGZAG = new Set(['sint32', 'sint64'])
 
-export const FIXED = new Set(['fixed32', 'fixed64', 'sfixed32', 'sfixed64'])
+const FIXED = new Set(['fixed32', 'fixed64', 'sfixed32', 'sfixed64'])
 
-export const JSON_STRING = new Set(['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'])
+const JSON_STRING = new Set(['int64', 'uint64', 'sint64', 'fixed64', 'sfixed64'])
 
 /** the after number of a field or value that was renumbered (removed under its old number, added under a new one) */
 export function renumbered(c: Ctx, r: Row): number | undefined {

@@ -24,7 +24,8 @@ import {
   scrollOptions,
 } from '../lines/minimap'
 import { K, type PreviewLine, type PreviewRows, pushToken, resetLine, C as PC } from '../lines/preview'
-import type { Line } from '../lines/model'
+import type { Line, TitleAction } from '../lines/model'
+import { ActionsHtml } from '../lines/render'
 import { documentTitle as titleOfParts, problemCounts, type ProblemCounts, sectionParts } from '../lines/parts'
 import { AUTO_MAX, type ScrollHeight, Scroller } from '../lines/scroller'
 import { isSource, type LinesSource } from '../lines/source'
@@ -32,10 +33,30 @@ import { LinesView, type LinesFrame, type LinesViewOptions } from '../lines/view
 import { DEFAULT_STYLE, examplesPlaceOf, onStyle, readStyle } from '../lines/style'
 import { EntryColumn, EX_MIN_WIDTH, placeFor, STICK, stickTop } from './stack-examples'
 
-export { problemCounts, type ProblemCounts } from '../lines/parts'
+export { problemCounts } from '../lines/parts'
+
+/** a file's band in a workspace's stack: drawn above the file's first item */
+export interface StackBand {
+  file: string
+  title: string
+  /** the format's short name (OAS, ASYNC, GQL, PROTO, JSON; LIB a library file) */
+  badge: string
+  /** the spec version (the badge's tooltip) */
+  badgeTitle?: string
+  /** the document's own version (a comparison: `1.4.0 → 1.5.0` when it changed) */
+  version?: string
+  /** a comparison: the file added, removed, renamed or changed */
+  status?: string
+  /** a renamed file: its earlier name */
+  was?: string
+  /** entries listed */
+  count: number
+}
 
 export interface StackItem {
   e: EntryRef
+  /** a workspace: the band of the file this item starts */
+  band?: StackBand
   /** changes of the entry (a comparison) */
   s?: EntrySummary
   /** a heading before this item (the group it starts) */
@@ -129,16 +150,29 @@ export interface StackOptions {
   onError?: (e: EntryRef, error: unknown) => void
   /** the reader opened an entry (its bar clicked, or `reveal`) */
   onOpen?: (e: EntryRef) => void
+  /** a host's buttons at the right end of each bar */
+  actions?: (e: EntryRef) => readonly TitleAction[]
+  /** one of an entry's buttons was pressed */
+  onAction?: (e: EntryRef, id: string, anchor: HTMLElement) => void
 }
 
 const STATUS: Record<string, string> = { added: 'added', removed: 'removed', changed: 'changed', unchanged: '' }
 
 /** a width option as CSS: a number is px, a string is used as it is ('960px', '70rem', '90%'); none, 'none' or '': none */
-export function cssLength(w: number | string | undefined): string | undefined {
+function cssLength(w: number | string | undefined): string | undefined {
   if (typeof w === 'number') return Number.isFinite(w) && w > 0 ? `${w}px` : undefined
   const s = w?.trim()
   if (!s || s === 'none') return undefined
   return /^\d+(\.\d+)?$/.test(s) ? `${s}px` : s
+}
+
+const FILE_ICON =
+  '<svg class="av-stk-band-i" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>'
+
+/** a file's band: its icon, name, format, version, entries and status */
+function bandHtml(b: StackBand): string {
+  const st = b.status && b.status !== 'changed' ? `<span class="av-status av-s-${esc(b.status)}">${esc(b.status)}</span>` : ''
+  return `<div class="av-stk-band" data-file="${esc(b.file)}">${FILE_ICON}<span class="av-stk-band-t">${esc(b.title)}</span>${b.was ? `<span class="av-stk-band-was">← ${esc(b.was)}</span>` : ''}<span class="av-stk-band-f"${b.badgeTitle ? ` title="${esc(b.badgeTitle)}"` : ''}>${esc(b.badge)}</span>${b.version ? `<span class="av-stk-band-v">${esc(b.version)}</span>` : ''}<span class="av-stk-band-n">${b.count} ${b.count === 1 ? 'entry' : 'entries'}</span>${st}</div>`
 }
 
 /** px drawn above and below the visible part */
@@ -808,12 +842,33 @@ export class EntryStack {
       it.s && it.s.status !== 'unchanged'
         ? `<span class="av-status av-s-${esc(it.s.status)}">${esc(STATUS[it.s.status] ?? it.s.status)}</span>`
         : ''
+    const acts = this.opts.actions?.(e) ?? []
     const wrap = document.createElement('div')
     wrap.className = 'av-stk-w'
     wrap.dataset.i = String(i)
-    wrap.innerHTML = `${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button><div class="av-stk-b" hidden></div></section>`
+    wrap.innerHTML = `${it.band ? bandHtml(it.band) : ''}${it.heading ? `<h3 class="av-stk-g">${esc(it.heading)}</h3>` : ''}<section class="av-stk-i${e.deprecated ? ' av-stk-dep' : ''}${e.kind === 'section' ? ' av-stk-sec' : ''}" data-id="${esc(e.id)}"${acts.length ? ` style="--n: ${acts.length}"` : ''}><button type="button" class="av-stk-h" aria-expanded="false" data-i="${i}"><span class="lb-theme lb-nb av-stk-tw ${this.lookClass()}"${this.themeAttr()} aria-hidden="true"><span class="lb-nbc"></span></span>${badge}<span class="av-stk-main">${esc(main)}</span>${sub ? `<span class="av-stk-sub">${esc(sub)}</span>` : ''}<span class="lb-theme av-stk-prob"${this.themeAttr()}>${this.countsHtml(it.problems)}</span>${st}</button>${this.actsHtml(acts)}<div class="av-stk-b" hidden></div></section>`
     this.els.set(s, wrap)
     return wrap
+  }
+
+  /** a host's buttons beside a bar (not in it: a button holds no buttons) */
+  private actsHtml(acts: readonly TitleAction[]): string {
+    return acts.length ? `<span class="lb-theme av-stk-acts"${this.themeAttr()}>${ActionsHtml(acts)}</span>` : ''
+  }
+
+  /** other buttons on every bar (the bars drawn now, and the ones drawn later) */
+  setActions(actions: StackOptions['actions']): void {
+    this.opts.actions = actions
+    for (const wrap of this.els.values()) {
+      const sec = wrap.querySelector<HTMLElement>('.av-stk-i')
+      const it = this.opts.items[Number(wrap.dataset.i)]
+      if (!sec || !it) continue
+      const acts = actions?.(it.e) ?? []
+      sec.querySelector(':scope > .av-stk-acts')?.remove()
+      sec.querySelector(':scope > .av-stk-h')!.insertAdjacentHTML('afterend', this.actsHtml(acts))
+      if (acts.length) sec.style.setProperty('--n', String(acts.length))
+      else sec.style.removeProperty('--n')
+    }
   }
 
   private lookClass() {
@@ -843,6 +898,13 @@ export class EntryStack {
   }
 
   private onClick = (ev: MouseEvent) => {
+    // a host's button beside a bar
+    const act = (ev.target as HTMLElement).closest<HTMLElement>('.av-stk-acts [data-act="action"]')
+    if (act && this.root.contains(act)) {
+      const it = this.opts.items[Number(act.closest<HTMLElement>('.av-stk-w')?.dataset.i)]
+      if (it) this.opts.onAction?.(it.e, act.dataset.id ?? '', act)
+      return
+    }
     // selecting text over a bar opens or closes nothing
     if (!this.guard.allow(ev)) return
     const b = (ev.target as HTMLElement).closest<HTMLButtonElement>('.av-stk-h')
@@ -1059,6 +1121,12 @@ export class EntryStack {
     const v = cssLength(w)
     if (v) this.root.style.setProperty('--av-stack-max', v)
     else this.root.style.removeProperty('--av-stack-max')
+  }
+
+  /** 'auto' (as tall as its items up to `maxHeight`) or 'fill' (as its host); the items stay */
+  setSize(height: ScrollHeight, maxHeight?: number | string): void {
+    this.root.classList.toggle('av-stk-auto', height === 'auto')
+    this.scroller.setHeight(height, maxHeight)
   }
 
   update(patch: Partial<LinesViewOptions>): void {

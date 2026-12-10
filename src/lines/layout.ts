@@ -29,7 +29,6 @@ import {
   hintOf,
 } from './passes'
 
-export { BASE, DETAIL_ALIGN, METRICS, STEP, glyphOf, hintOf, sideTokens } from './passes'
 import type {
   Cell,
   Change,
@@ -41,7 +40,6 @@ import type {
   Severity,
   SwitchModel,
   SwitchOption,
-  Token,
   ViewMode,
   ViewToken,
 } from './model'
@@ -75,7 +73,7 @@ export interface LayoutOptions {
 }
 
 /** working item: a line plus what layout adds */
-export interface Item {
+interface Item {
   key: string
   line: Line
   role: LineRole
@@ -506,7 +504,7 @@ function problemSummary(items: Item[], view: ViewMode) {
  * badges, roles, blocks). Cached per lines, view, options, chosen options and open folds, so opening or closing a line
  * re-runs only the projection below.
  */
-export interface Structure {
+interface Structure {
   vis: Item[]
   parentOf: number[]
   isParent: boolean[]
@@ -851,5 +849,3 @@ function project(st: Structure, view: ViewMode, state: LayoutState, opts: Layout
   }
   return views
 }
-
-export const tokensOf = (l: Line): Token[] => l.tokens

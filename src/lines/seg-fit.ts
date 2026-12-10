@@ -3,12 +3,14 @@
  * markup `.lb-swseg` holding `.lb-swi` segments (`data-i`), a `.lb-swmore` "+N more" button and a `.lb-swpop` list of
  * `.lb-swo` options (`data-i`). Fitted after render: the segments that do not fit on their line (after what precedes
  * the control, before what follows it) hide behind "+N more", whose list shows only them; the chosen segment always
- * stays. The list opens in one layer above the page (`#lb-layer`), so no line or column paints over it.
+ * stays. The list opens in one layer above the page (`#lb-layer`, in the component's root node: the document or its
+ * shadow root; or in a `portal`), so no line or column paints over it.
  *
  * Keyboard: ← / → / Home / End move between the shown segments and "+N more" (a segment is chosen as it is reached);
  * Enter, Space or ↓ on "+N more" opens its list; in the list ↑ / ↓ / Home / End move, Enter or Space chooses, Escape
  * closes it (back to "+N more"), Tab closes it.
  */
+import { activeIn, inPath, portalOf, rootOf } from './root'
 
 /** what precedes and follows a control on its line, and whether it fits (measured without changing anything) */
 function space(sw: HTMLElement) {
@@ -49,7 +51,7 @@ function space(sw: HTMLElement) {
 }
 
 /** whether a control fits its line as drawn; undefined when it is not laid out (fitted before: measured again) */
-export function segFits(sw: HTMLElement): boolean | undefined {
+function segFits(sw: HTMLElement): boolean | undefined {
   const more = sw.querySelector<HTMLElement>(':scope > .lb-swmore')
   if (!more) return undefined
   if (!more.hidden || sw.querySelector(':scope > .lb-swi[hidden]')) return false
@@ -152,23 +154,18 @@ export function fitAll(roots: readonly Element[], sel = '.lb-swseg'): void {
   for (const sw of tight) fitSegments(sw)
 }
 
-/** ← / → / Home / End on a segment or "+N more": the element to go to (shown segments, then "+N more"), or undefined */
-export function segKey(e: KeyboardEvent, el: HTMLElement): HTMLElement | undefined {
-  const sw = el.closest<HTMLElement>('.lb-swseg')
-  if (!sw) return undefined
-  const stops = [...sw.querySelectorAll<HTMLElement>(':scope > .lb-swi[role="tab"]:not([hidden]), :scope > .lb-swmore:not([hidden])')]
-  const i = stops.indexOf(el)
-  if (i < 0) return undefined
-  if (e.key === 'ArrowRight') return stops[(i + 1) % stops.length]
-  if (e.key === 'ArrowLeft') return stops[(i - 1 + stops.length) % stops.length]
-  if (e.key === 'Home') return stops[0]
-  if (e.key === 'End') return stops[stops.length - 1]
-  return undefined
-}
-
-/** the layer above the page the lists open in (one per page) */
-function layer(): HTMLElement {
-  return document.getElementById('lb-layer') ?? document.body.appendChild(Object.assign(document.createElement('div'), { id: 'lb-layer' }))
+/**
+ * The layer above the page the lists open in: one per root node (the document's body, or the shadow root the component
+ * is in, so the component's stylesheet applies to it), or in the component's `portal`. Only a direct child is the
+ * layer (a portal element inside the page keeps its own); it is removed once no list is open in it.
+ */
+function layerFor(el: HTMLElement): HTMLElement {
+  const host = portalOf(el) ?? rootOf(el)
+  // the document: its body; a shadow root or a portal element: itself
+  const parent: ParentNode = (host as Document).body ?? host
+  const found = [...parent.children].find((c): c is HTMLElement => c.id === 'lb-layer')
+  if (found) return found
+  return parent.appendChild(Object.assign((el.ownerDocument ?? document).createElement('div'), { id: 'lb-layer' }))
 }
 
 /**
@@ -191,6 +188,9 @@ export class SegPop {
     window.addEventListener('scroll', this.onScroll, { passive: true, capture: true })
   }
 
+  /** the layer the open list is in */
+  private layerEl: HTMLElement | null = null
+
   /** the button whose list is open */
   get button(): HTMLElement | null {
     return this.from
@@ -204,8 +204,9 @@ export class SegPop {
     this.close()
     const src = btn.parentElement?.querySelector<HTMLElement>(':scope > .lb-swpop')
     if (!src) return
-    const l = layer()
     const t = this.o.theme()
+    const l = layerFor(t)
+    this.layerEl = l
     l.className = t.className
     if (t.hasAttribute('data-theme')) l.setAttribute('data-theme', t.getAttribute('data-theme')!)
     else l.removeAttribute('data-theme')
@@ -241,6 +242,9 @@ export class SegPop {
       this.pop.remove()
       this.pop = null
     }
+    // the layer goes with its last list (another component's list open in it keeps it)
+    if (this.layerEl && !this.layerEl.firstElementChild) this.layerEl.remove()
+    this.layerEl = null
     if (focus && btn?.isConnected) btn.focus({ preventScroll: true })
   }
 
@@ -253,7 +257,7 @@ export class SegPop {
     const pop = this.pop
     if (!pop) return
     const opts = [...pop.querySelectorAll<HTMLElement>('.lb-swo:not([hidden])')]
-    const i = opts.indexOf(document.activeElement as HTMLElement)
+    const i = opts.indexOf(activeIn(pop) as HTMLElement)
     let to: HTMLElement | undefined
     switch (e.key) {
       case 'ArrowDown':
@@ -291,8 +295,10 @@ export class SegPop {
   }
 
   private onOutside = (e: MouseEvent) => {
-    const t = e.target as HTMLElement
-    if (!this.from || t.closest?.('#lb-layer') || t.closest?.('[data-act="pop"]')) return
+    if (!this.from) return
+    // a click in the list's layer, or on a button that opens a list (it toggles its own): the path across shadow roots
+    if (inPath(e, this.layerEl)) return
+    if (e.composedPath().some((n) => n instanceof Element && n.getAttribute('data-act') === 'pop')) return
     this.close()
   }
 

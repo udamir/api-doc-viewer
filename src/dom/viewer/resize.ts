@@ -14,8 +14,7 @@ const MAIN_MIN = 320
 const STEP = 16
 const KEY = 'avSidebarWidth'
 
-export const clampWidth = (w: number, max = SIDEBAR_MAX): number =>
-  Math.round(Math.min(Math.max(SIDEBAR_MIN, max), Math.max(SIDEBAR_MIN, w)))
+const clampWidth = (w: number, max = SIDEBAR_MAX): number => Math.round(Math.min(Math.max(SIDEBAR_MIN, max), Math.max(SIDEBAR_MIN, w)))
 
 /** the width the reader gave the sidebar on this site (undefined: none, or no storage) */
 export function readSidebarWidth(): number | undefined {
@@ -39,7 +38,7 @@ export function writeSidebarWidth(w: number | undefined): void {
 
 let uid = 0
 
-export interface SidebarResizeOptions {
+interface SidebarResizeOptions {
   /** the width at the start */
   width: number
   /** the width a double click goes back to */

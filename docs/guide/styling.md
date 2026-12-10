@@ -42,7 +42,8 @@ Style menu (**Scrollbar**), and the Storybook toolbar's **Scrollbar**, set it.
 
 The preview's zoom and width follow the same order, parameter by parameter: `scroll.zoom` / `scroll.width` of the
 component, else the style's `scrollZoom` / `scrollWidth`, else `'auto'` and 80 px. They apply to the preview only (a
-standard bar keeps its 10 px). `writeStyle({ scrollZoom: 2, scrollWidth: 120 })` gives every preview on the page VS
+standard bar keeps its 10 px). The preview always shows, even for an entry that fits the pane (the auto zoom draws it
+large); a standard bar shows only while there is something to scroll. `writeStyle({ scrollZoom: 2, scrollWidth: 120 })` gives every preview on the page VS
 Code's 2 px per line in a 120 px bar; a reader's zoom on one bar (its buttons, Ctrl + wheel) stays with that bar, in
 memory, until the options or the style change. The demo's Style menu (**Preview zoom**: Auto, Fit, 2px, 4px;
 **Preview width**) and the Storybook toolbar's **Zoom** and **Preview width** set them.
@@ -89,11 +90,59 @@ Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--a
 `--av-text`, `--av-text-muted`, `--av-text-faint`, `--av-border`, `--av-accent`, `--av-accent-soft`, the change colours
 (`--av-add-bg`, `--av-add-fg`, `--av-remove-bg`, `--av-remove-fg`, `--av-change-bg`), the severities
 (`--av-sev-breaking`, `--av-sev-risky`, `--av-sev-non-breaking`, `--av-sev-deprecated`, `--av-sev-annotation`,
-`--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
+`--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`), a search's matches `--av-find-bg`, `--av-find-fg` (in the sidebar, and in the lines as `::highlight(av-find)`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
 `--panel`, `--border`, `--text`, `--muted`, `--faint`, `--accent`, `--sev-b`, `--sev-r`, `--sev-n`, `--sev-d`, `--sev-a`,
 `--sev-u`, `--add-bg`, `--add-fg`, `--rem-bg`, `--rem-fg`, `--chg-bg`, `--m-get`, … and the field look `--fl-name`,
 `--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the
 system's dark mode with `theme: 'system'`).
+
+### Controls
+
+The viewer's own controls (the changes bar's switch and buttons, the examples' JSON | YAML toggle, a switch drawn as
+segments above the lines) take four tokens, so they can look like a host's controls. Unset, each control keeps its own
+look; set them on the viewer's root or any ancestor:
+
+| Property | What | Default |
+| --- | --- | --- |
+| `--av-ctl-h` | the height of a control group and a button (the changes bar's switch, its previous / next buttons) | as tall as its text; previous / next `22px` |
+| `--av-ctl-radius` | the corners of a control group; the segments inside take it less their padding | `7px` the changes bar's switch, `6px` a button and the JSON \| YAML toggle, `8px` a segments switch |
+| `--av-ctl-border` | the border of a control group | none; a segments switch `1px solid` its border colour |
+| `--av-focus-ring` | the outline of a focused control, row or bar | `2px solid` the accent |
+
+Controls drawn on the lines themselves (a response's switch on its row) keep the row's height.
+
+### A host's tokens
+
+A host with a token system of its own maps it onto a small set: the shell's `--av-*` and the lines' tokens on
+`.lb-theme` (the lines carry their own defaults, so both are set). For a light and a dark set, put the dark mapping
+under `[data-theme="dark"]` and pass the theme with `theme` / `setTheme`:
+
+```css
+.av-root, .av-root .lb-theme, #lb-layer {
+  /* type */
+  --av-font: var(--host-font);
+  --av-font-mono: var(--host-font-mono);
+  /* surfaces and text */
+  --av-bg: var(--host-bg);           --bg: var(--host-bg);
+  --av-panel: var(--host-surface);   --panel: var(--host-surface);
+  --av-bg-sunken: var(--host-sunken); --sunken: var(--host-sunken);
+  --av-text: var(--host-text);       --text: var(--host-text);
+  --av-text-muted: var(--host-text-2); --muted: var(--host-text-2);
+  --av-text-faint: var(--host-text-3); --faint: var(--host-text-3);
+  --av-border: var(--host-border);   --border: var(--host-border);
+  --av-accent: var(--host-accent);   --accent: var(--host-accent);
+  --av-accent-soft: var(--host-accent-soft); --accent-soft: var(--host-accent-soft);
+  /* controls */
+  --av-ctl-h: 28px;
+  --av-ctl-radius: 4px;
+  --av-ctl-border: 1px solid var(--host-border);
+  --av-focus-ring: 2px solid var(--host-focus);
+}
+```
+
+The severities (`--av-sev-*`, `--sev-*`), the change colours and the methods (`--av-method-*`, `--m-*`) keep their
+defaults unless the host has its own. `#lb-layer` is the layer a dropdown's list opens in (in the shadow root, or the
+portal given).
 
 ### Edges
 
@@ -132,8 +181,11 @@ For example, the framed look of 0.1.0:
 ```
 
 Tree guides are drawn at half strength (`--fl-line`) and at full strength while the pointer or the keyboard is in the
-lines. A thin scrollbar's thumb shows only while the pointer is over its pane (or it is dragged or focused), and never
-when there is nothing to scroll.
+lines. A thin scrollbar's thumb shows only while the pointer is over its pane (or it is dragged or focused). When the
+content fits its pane there is nothing to scroll and the thin bar is not there at all: no thumb, no track, no room
+kept for it (the content takes the full width) and nothing to focus; it comes back in the frame the content grows taller
+than the pane (an entry opened, folds expanded, the window made smaller) and goes again when the content fits. The
+lines' preview stays: it is the entry's outline as well as its scrollbar.
 
 ### Examples in a comparison
 
@@ -181,3 +233,29 @@ any ancestor of the panes); each falls back to the token named:
 
 A `--mm-*` value is used as it is (at full opacity); the token it falls back to is drawn with the opacity listed. Under
 `forced-colors: active` both bars draw with system colours (`CanvasText`, `Highlight`, `GrayText`).
+
+### In a shadow root
+
+A stylesheet linked in the document does not reach into a shadow root. Adopt the viewer's stylesheet in the root instead, with `api-doc-viewer/styles` (the same CSS as `api-doc-viewer/style.css`, as text and as one constructable sheet shared by every root), and give the shell the root as its `portal`, so its dropdowns, menus and tooltips open inside the root, where the adopted sheet styles them:
+
+```ts
+import { createViewer } from 'api-doc-viewer'
+import { adoptStyles } from 'api-doc-viewer/styles'
+
+const root = host.attachShadow({ mode: 'open' })
+adoptStyles(root)
+const mount = root.appendChild(document.createElement('div'))
+createViewer(mount, { session, portal: root })
+```
+
+`api-doc-viewer/styles` exports three things:
+
+| Export | What |
+| --- | --- |
+| `styleText` | the stylesheet as a string (a `<style>` element, a bundler that injects imported CSS into the document) |
+| `styleSheet()` | the stylesheet as one `CSSStyleSheet`, made on the first call and shared by every root |
+| `adoptStyles(root)` | adds `styleSheet()` to a shadow root's (or a document's) `adoptedStyleSheets`, once; its other adopted sheets stay |
+
+Without a `portal` the popup layer goes to the shell's own root node: the shadow root when the shell is in one, the document body otherwise. Focus, outside clicks and keys are read through the shadow boundary (`composedPath`, the root's `activeElement`).
+
+A search's matches are marked with the CSS Custom Highlight API, `::highlight(av-find)`; the rule is in the stylesheet, so it applies in the root once the sheet is adopted. Where the API is missing, each line with a match gets a `data-av-find` attribute and is shaded as a whole (`--av-find-bg`).

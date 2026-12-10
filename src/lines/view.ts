@@ -10,6 +10,7 @@
  * lines around the position in the frame that shows it, placed by a transform (never every line); the line at the top
  * of the view stays in place while heights become known.
  */
+import { activeIn } from './root'
 import { ClickGuard } from './click-guard'
 import { fitAll, SegPop } from './seg-fit'
 import { ExampleHost, type ExampleSection, type ExamplesPlace, type ExampleTab, SHARE, stickTo } from './example-host'
@@ -26,7 +27,7 @@ import {
   scrollOptions,
 } from './minimap'
 import { C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
-import type { Line, LineView, Severity, ViewMode, ViewToken } from './model'
+import type { Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
@@ -96,12 +97,17 @@ export interface LinesViewOptions {
   changeTypes?: readonly MarkType[]
   /** the entry's error and warning counts on its title line (default true; a stack shows the counts on its bar) */
   problemSummary?: boolean
+  /** a host's buttons at the right end of the entry's title line (icons; Tab reaches them, Enter or Space presses) */
+  titleActions?: readonly TitleAction[]
+  /** one of `titleActions` was pressed: its id, and the button (a host places a popover or a toast by it) */
+  onAction?: (id: string, anchor: HTMLElement) => void
   /** lines arrived from the source and were drawn (the view's height may have changed: a host's layout follows) */
   onLines?: () => void
   /**
    * Examples of bodies, responses and messages (documentation and comparisons alike), never in the lines:
    * - 'style' (default): as the page-wide viewer style says, else 'block';
-   * - 'block': beside each section, in a column with a draggable width and sticky while the section scrolls by
+   * - 'block': beside each section, in a column with a draggable width and sticky while the section scrolls by (taller
+   *   than the view: it scrolls with the lines until its end is in view)
    *   (documentation, inline changes; under 900 px: a block after the section), or a block after the section's last
    *   line, its before | after halves under the lines' columns (side by side);
    * - 'tab': a Schema | Example tab on each section's Body / Payload line; Example shows the same block in place of
@@ -267,8 +273,8 @@ export class LinesView {
   private exSpacer = new Map<string, number>()
   /** the px of the example block each line holds as last measured (by item), for the preview's rows */
   private exPx = new Map<number, number>()
-  /** the columns drawn (by anchor key) and their HTML */
-  private exCols = new Map<string, { el: HTMLElement; html: string; div: HTMLElement }>()
+  /** the columns drawn (by anchor key): their HTML and where their example sits (px down) */
+  private exCols = new Map<string, { el: HTMLElement; html: string; div: HTMLElement; y?: number }>()
   private exLayer: HTMLElement | undefined
   /** the column's divider is being dragged (its share is the reader's until the gesture ends) */
   private exDragging = false
@@ -282,6 +288,8 @@ export class LinesView {
   /** bumped whenever the minimap's marks may have moved */
   private marksV = 0
   private width = 0
+  /** a view that scrolls itself: its viewport's width (narrower by its bar while the bar shows) */
+  private vpWidth = 0
   private destroyed = false
 
   constructor(host: HTMLElement, lines: LinesInput, opts: LinesViewOptions) {
@@ -333,12 +341,30 @@ export class LinesView {
       this.render()
     })
     if (typeof ResizeObserver !== 'undefined') {
-      this.ro = new ResizeObserver((e) => {
+      this.ro = new ResizeObserver((es) => {
+        const vp = this.sc?.viewport
+        const e = es.filter((x) => x.target !== vp)
+        // the viewport alone narrowed or widened (its standard bar shown or hidden as the content outgrew or fitted
+        // the view): the lines drawn rewrap in this frame
+        const v = es.find((x) => x.target === vp)
+        if (v) {
+          const was = this.vpWidth
+          this.vpWidth = Math.round(v.contentRect.width)
+          if (!e.length && was && was !== this.vpWidth && this.proj && this.width) this.rewrap()
+        }
+        if (!e.length) return
         const nw = Math.round(e[0]!.contentRect.width)
         if (nw !== this.width) {
           const first = !this.width
+          const fold = this.exBlock()
           this.width = nw
           fitSwitches(this.root)
+          // the examples' columns fold into blocks after their sections (or back): drawn again, the line at the top kept
+          if (!first && this.proj && this.exBlock() !== fold) {
+            this.captureAnchor()
+            this.render()
+            return
+          }
           // lines rewrap at another width. A view that scrolls itself: the lines drawn measured again in this frame
           // (a ResizeObserver runs before the paint), the others keep their heights until they are drawn. A stack's
           // entry: its heights are estimates again (its stack lays its entries out again)
@@ -356,6 +382,7 @@ export class LinesView {
       })
       // the lines' own width: a sidebar beside them takes its width from them (its handle resizes the lines)
       this.ro.observe(this.main ?? this.root)
+      if (this.sc) this.ro.observe(this.sc.viewport)
     }
     // a dropdown's list is placed under its switch: it closes when the lines move
     this.root.addEventListener('wheel', this.onWheelPop, { passive: true })
@@ -431,6 +458,12 @@ export class LinesView {
     this.render()
   }
 
+  /** a view that scrolls itself: 'auto' (as tall as its lines up to `maxHeight`) or 'fill' (as its host); the lines stay */
+  setSize(height: ScrollHeight, maxHeight?: number | string): void {
+    this.opts = { ...this.opts, height, ...(maxHeight !== undefined ? { maxHeight } : {}) }
+    this.sc?.setHeight(height, maxHeight)
+  }
+
   private setSource(lines: LinesInput) {
     if (this.ownSource) this.source.close()
     this.ownSource = !isSource(lines)
@@ -488,6 +521,7 @@ export class LinesView {
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
       types: typesMask(this.opts.changeTypes),
+      actions: this.opts.titleActions ?? [],
     })
     const at = this.examplesAt(ctx.style)
     const place = ctx.style.annotations && (at === 'block' || at === 'tab' || at === 'sidebar') ? at : undefined
@@ -638,6 +672,7 @@ export class LinesView {
       unchanged: !!this.opts.showUnchanged,
       problemSummary: this.opts.problemSummary !== false,
       types: typesMask(this.opts.changeTypes),
+      actions: this.opts.titleActions ?? [],
     })
     for (const [k, v] of this.picks) p.picks.set(k, v)
     for (const [k, v] of open) {
@@ -1038,7 +1073,7 @@ export class LinesView {
       this.skip = this.win && p.count ? p.sums[this.win.from]! : 0
       // the columns beside their sections, placed in this frame; a section that grew to its example moves the lines
       // under it, the line at the top of the view stays where it was
-      if (this.exBlock() !== 'column' || !this.placeColumns(top)) break
+      if (this.exBlock() !== 'column' || !this.placeColumns(top, view)) break
       if (anchor >= 0 && anchor < p.count) top = this.chromeTop + p.sums[anchor]! - off
     }
     this.drawnTop = top
@@ -1742,23 +1777,24 @@ export class LinesView {
       const p = this.proj!
       if (!g.replaced || k !== g.a || (p.expandable(g.anchor) && !p.openOf(g.anchor))) return ''
       const id = `${this.uid}-xt${hashKey(g.s.where)}`
-      return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}</div></div>`
+      return `<div class="lb-xr" role="treeitem" aria-level="${v.depth + 1}" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb lb-xtp" role="tabpanel" id="${id}-p" aria-labelledby="${id}-e">${ex.cardHtml(g.s, body, unch, false)}</div></div>`
     }
     if (k !== g.b) return ''
     if (mode === 'column') {
       const h = this.exSpacer.get(g.key) ?? 0
       return `<div class="lb-xr lb-xsp" data-k="${esc(v.key)}:ex" style="height: ${h}px" aria-hidden="true"></div>`
     }
-    return `<div class="lb-xr" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}</div></div>`
+    return `<div class="lb-xr" role="treeitem" aria-level="${v.depth + 1}" data-k="${esc(v.key)}:ex">${ex.gutterHtml(g.s, this.keepsType)}<div class="lb-xb" role="group" aria-label="Example · ${esc(g.s.label)}">${ex.cardHtml(g.s, body, unch, true)}</div></div>`
   }
 
   /**
    * The columns beside their sections (examples 'block', documentation and inline changes), in this frame: each over
    * its section from the Body line to its last line, its example sticky (at the view's top while the section passes
-   * under it, pushed up by its end); a section shorter than its example grows by a spacer after its last line (a
+   * under it, pushed up by its end; one taller than the view moves with the lines until its far end is in view, see
+   * stickTo); a section shorter than its example grows by a spacer after its last line (a
    * measured row). Returns whether a spacer changed (the heights after it moved).
    */
-  private placeColumns(top: number): boolean {
+  private placeColumns(top: number, view: number): boolean {
     const p = this.proj
     const w = this.win
     const ex = this.ex
@@ -1768,11 +1804,15 @@ export class LinesView {
     if (!layer || layer !== this.exLayer) {
       layer = document.createElement('div')
       layer.className = 'lb-xcl'
+      // in the lines' tree: an item of its own (a tree owns only items and groups of items)
+      layer.setAttribute('role', 'treeitem')
+      layer.setAttribute('aria-level', '1')
       pane.prepend(layer)
       this.exLayer = layer
       this.exCols.clear()
     }
-    const paneTop = pane.getBoundingClientRect().top - this.block.getBoundingClientRect().top
+    // the layer's top: the pane's padding box (inside its border)
+    const paneTop = pane.getBoundingClientRect().top + pane.clientTop - this.block.getBoundingClientRect().top
     const base = this.chromeTop - this.skip - paneTop
     const viewTop = top - this.skip - paneTop
     const seen = new Set<string>()
@@ -1806,7 +1846,8 @@ export class LinesView {
         ? `<div class="lb-xcin lb-xcg">${mark}<div class="lb-xcc">${card}</div></div>`
         : `<div class="lb-xcin">${card}</div>`
       if (c.html !== html) {
-        const focus = c.el.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : undefined
+        const active = activeIn(c.el)
+        const focus = c.el.contains(active) ? focusKey(active as HTMLElement) : undefined
         c.el.innerHTML = html
         c.html = html
         if (focus) c.el.querySelector<HTMLElement>(focus)?.focus({ preventScroll: true })
@@ -1829,7 +1870,9 @@ export class LinesView {
       const h = p.sums[g.b + 1]! - p.sums[g.a]!
       c.el.style.top = c.div.style.top = `${gTop}px`
       c.el.style.height = c.div.style.height = `${h}px`
-      inner.style.transform = `translateY(${stickTo(viewTop, gTop, h, colH)}px)`
+      // a column taller than the view keeps its place while it covers the view (where it was is the start)
+      c.y = stickTo(viewTop, gTop, h, colH, view, c.y)
+      inner.style.transform = `translateY(${c.y}px)`
     }
     for (const [k, c] of this.exCols)
       if (!seen.has(k)) {
@@ -1907,7 +1950,7 @@ export class LinesView {
     const f: ExFormat = el.dataset.fmt === 'yaml' ? 'yaml' : 'json'
     if (this.exFormat?.format === f) return
     const sel = `[data-act="ex-fmt"][data-ex="${CSS.escape(el.dataset.ex ?? '')}"][data-fmt="${f}"]`
-    const focused = document.activeElement === el
+    const focused = activeIn(el) === el
     writeStyle({ exampleFormatPick: f })
     // the style's event drew this view again; its sidebar's column too
     if (this.exItems && this.mode === 'own') this.panelColumn()
@@ -2072,6 +2115,10 @@ export class LinesView {
       this.pop.toggle(el)
       return
     }
+    if (act === 'action') {
+      this.opts.onAction?.(el.dataset.id ?? '', el)
+      return
+    }
     if (act === 'pick') {
       this.picks.set(key, Number(el.dataset.i))
       p?.pick(key, Number(el.dataset.i))
@@ -2186,7 +2233,7 @@ export function fitSwitches(scope: HTMLElement | readonly Element[]) {
 }
 
 /** a detail's badges past two rows: Show more appears only when they do not fit; an open list keeps Show less */
-export function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
+function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
   const vs: readonly HTMLElement[] = Array.isArray(lists) ? lists : [...(lists as HTMLElement).querySelectorAll<HTMLElement>('.lb-vc')]
   // reads
   const seen = vs.map((v) => {

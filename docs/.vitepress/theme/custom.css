@@ -23,19 +23,9 @@
   max-width: 100%;
   overflow-x: auto;
 }
-/* a live component: the call that made it, then the component in a framed box */
+/* a live component */
 .live {
   margin: 16px 0;
-}
-.live-call {
-  margin-bottom: 6px;
-  font-size: 12px;
-  color: var(--vp-c-text-2);
-  overflow-x: auto;
-  white-space: nowrap;
-}
-.live-call code {
-  font-size: 12px;
 }
 .live-viewer {
   display: flex;

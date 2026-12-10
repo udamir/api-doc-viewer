@@ -1,7 +1,7 @@
 /* Line components (docs/architecture/05). Colour tokens live on the viewer root (.av), light by default, dark by the system setting or data-theme. */
-.lb-theme{--bg:#ffffff;--subtle:#f6f7f9;--sunken:#eceef3;--panel:#ffffff;--border:#dfe3ea;--border2:#c9ced8;--text:#1b2230;--muted:#525c6e;--faint:#646e82;--accent:#2f6fe0;--accent-soft:#e6eefc;--guide:#e4e7ee;--hatch:#eceef3;--sev-b:#c22f3c;--sev-r:#b35612;--sev-n:#1d7a46;--sev-d:#806400;--sev-a:#8645b5;--sev-u:#2c6cb5;--add-bg:#e6f5ec;--add-fg:#17703f;--rem-bg:#fcebed;--rem-fg:#ad2a36;--chg-bg:#fff4d4;--m-get:#2560c4;--m-post:#17703f;--m-put:#975706;--m-patch:#7044bd;--m-delete:#b92c39;--m-rpc:#0a6f82;--m-query:#2560c4;--m-mutation:#975706;--m-subscription:#7044bd;--m-send:#17703f;--m-receive:#2560c4;}
-@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
-.lb-theme[data-theme="dark"]{--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#5b9cff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
+.lb-theme{--bg:#ffffff;--subtle:#f6f7f9;--sunken:#eceef3;--panel:#ffffff;--border:#dfe3ea;--border2:#c9ced8;--text:#1b2230;--muted:#525c6e;--faint:#646e82;--accent:#2b66ce;--accent-soft:#e6eefc;--guide:#e4e7ee;--hatch:#eceef3;--sev-b:#c22f3c;--sev-r:#b35612;--sev-n:#1d7a46;--sev-d:#806400;--sev-a:#8645b5;--sev-u:#2c6cb5;--add-bg:#e6f5ec;--add-fg:#166a3c;--rem-bg:#fcebed;--rem-fg:#ad2a36;--chg-bg:#fff4d4;--m-get:#2560c4;--m-post:#17703f;--m-put:#975706;--m-patch:#7044bd;--m-delete:#b92c39;--m-rpc:#0a6f82;--m-query:#2560c4;--m-mutation:#975706;--m-subscription:#7044bd;--m-send:#17703f;--m-receive:#2560c4;}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
+.lb-theme[data-theme="dark"]{--bg:#12151b;--subtle:#171b22;--sunken:#1f242d;--panel:#171b22;--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#122219;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#24151a;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#1a1916;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
 /* the borderless look: no frame around the lines or the examples, no rules on the section bands; a host brings an edge
    back by setting its token (e.g. --lb-pane-border:var(--border); --lb-pane-radius:9px) */
 .lb-theme{--lb-pane-border:transparent;--lb-pane-radius:0;--lb-band-radius:var(--av-band-radius,6px);--lb-band-bg:color-mix(in srgb,var(--text) 3.5%,var(--bg));--lb-rule:transparent;--lb-col-divider:color-mix(in srgb,var(--border) 75%,transparent);--lb-chrome-bg:var(--av-chrome-bg,color-mix(in srgb,var(--text) 3%,var(--bg)));--lb-ex-border:transparent;--lb-mm-edge:transparent;--lb-code-bg:var(--bg);--lb-btn-bg:color-mix(in srgb,var(--text) 6%,transparent);--lb-btn-hover-bg:var(--lb-btn-bg);--lb-seg-on:var(--bg);--lb-seg-on-shadow:0 1px 2px rgb(0 0 0 / .08)}
@@ -82,6 +82,12 @@
 /* required: * after the name, the pill at the right end of the row */
 .lb-tk-star{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--rem-fg);margin-left:-6px}
 .lb-tk-right{margin-left:auto}
+/* a host's buttons on the title line (and a stack's bar, the embed's) */
+.lb-acts{display:inline-flex;flex:none;align-items:center;gap:2px}
+.lb-tk-pcount+.lb-acts{margin-left:6px}
+.lb-act{all:unset;box-sizing:border-box;display:inline-grid;place-items:center;width:24px;height:24px;border-radius:calc(var(--av-ctl-radius,6px) - 1px);color:var(--muted);cursor:pointer}
+.lb-act:hover{background:var(--lb-btn-bg,color-mix(in srgb,var(--text) 6%,transparent));color:var(--text)}
+.lb-act:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:0}
 /* severity as a hint on the left gutter instead of a pill on the row */
 .lb-r .lb-g,.lb-xr>.lb-g,.lb-xcg>.lb-g{position:relative}
 .lb-r .lb-g[data-hint]:not([data-hint=""]),.lb-xr>.lb-g[data-hint]:not([data-hint=""]),.lb-xcg>.lb-g[data-hint]:not([data-hint=""]){cursor:help}
@@ -143,7 +149,7 @@
 .lb-mk-add{color:var(--add-fg)}
 .lb-mk-rem{color:var(--rem-fg)}
 .lb-sw{position:relative;display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;min-width:0;max-width:100%}
-.lb-sw-seg{display:inline-flex;flex-wrap:nowrap;overflow:hidden;border:1px solid var(--border2);border-radius:8px;background:var(--bg)}
+.lb-sw-seg{display:inline-flex;flex-wrap:nowrap;overflow:hidden;border:var(--av-ctl-border,1px solid var(--border2));border-radius:var(--av-ctl-radius,8px);background:var(--bg)}
 .lb-sw-seg button{display:inline-flex;align-items:center;gap:5px;border:0;border-right:1px solid var(--border);background:transparent;color:var(--muted);font:500 12px system-ui,-apple-system,"Segoe UI",sans-serif;padding:3px 9px;cursor:pointer;white-space:nowrap}
 .lb-sw-seg button:last-child{border-right:0}
 .lb-sw-seg button.lb-on{background:var(--accent-soft);color:var(--accent);font-weight:650}
@@ -169,7 +175,7 @@
 .lb-docs .lb-g{visibility:hidden;overflow:hidden;padding:0}
 /* a focus ring for what the keyboard reached, in the viewer's roots only (never the host page's); :where keeps the
    specificity of a bare :focus-visible, so a part's own focus style still wins */
-:where(.lb-theme,.av-root,#lb-layer) :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:where(.lb-theme,.av-root,#lb-layer) :focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px}
 /* captions over a group of lines inside a block (Arguments, Returns); they start at the frame's edge */
 .lb-tk-cap{margin-left:6px;font-size:10.5px;font-weight:650;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
 /* a signature: argument names in brackets after the field name; brackets and commas follow what is shown on each side */
@@ -213,6 +219,7 @@
 .lb-swdd-b.lb-rem{background:var(--rem-bg)}
 .lb-swdd-b .lb-swn{font-weight:500;color:var(--muted)}
 .lb-swdd-b .lb-swn:empty{display:none}
+.lb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lb-swdd-b .lb-cv{width:6px;height:6px;border-right:1.6px solid currentColor;border-bottom:1.6px solid currentColor;transform:translateY(-2px) rotate(45deg);margin-left:2px}
 /* the list for both looks */
 .lb-swpop{position:fixed;z-index:80;min-width:220px;max-width:min(420px,calc(100vw - 16px));max-height:min(360px,70vh);overflow:auto;background:var(--panel);border:1px solid var(--border2);border-radius:10px;box-shadow:0 10px 30px rgb(0 0 0 / .18);padding:4px;font:500 12.5px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
@@ -245,7 +252,7 @@
 .lb-clamp>.lb-tk-q,.lb-clamp>.lb-tk-c{flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
 .lb-clamp.lb-open>.lb-tk-q,.lb-clamp.lb-open>.lb-tk-c{display:block;-webkit-line-clamp:unset}
 .lb-more{font-size:12px;font-weight:600;color:var(--accent)}
-.lb-clamp:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.lb-clamp:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px;border-radius:4px}
 /* the legend over a changes pane */
 .lb-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--subtle);font-size:12px;color:var(--muted)}
 .lb-legend b{color:var(--text);font-weight:600}
@@ -266,7 +273,7 @@
 /* fields in every block style (the reference field-list look): a small triangle, the name as a tinted pill, the type
    muted, required / optional on the right; a field and its own details form a tight group, groups are 38px apart; the
    block line runs at the name's text with a 9px elbow to each child (tree) */
-.lb-theme{--fl-name:#2f6fe0;--fl-name-bg:color-mix(in srgb,#2f6fe0 11%,transparent);--fl-type:#6b7280;--fl-desc:#5f6673;--fl-req:#d9730d;--fl-opt:#8b919c;--fl-chip:#eef0f3;--fl-chip-fg:#5f6673;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}
+.lb-theme{--fl-name:#275dbc;--fl-name-bg:color-mix(in srgb,#275dbc 11%,transparent);--fl-type:#656b78;--fl-desc:#5f6673;--fl-req:#a3560a;--fl-opt:#676b73;--fl-chip:#eef0f3;--fl-chip-fg:#5f6673;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}
 @media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}}
 .lb-theme[data-theme="dark"]{--fl-name:#5b9cff;--fl-name-bg:#1f2b44;--fl-type:#a1a6b3;--fl-desc:#a0a5b0;--fl-req:#f4952f;--fl-opt:#8c91a0;--fl-chip:#282a31;--fl-chip-fg:#9a9fab;--fl-line:color-mix(in srgb,var(--border2) 45%,transparent)}
 /* tree guides at half strength; full while the pointer or the keyboard is in the lines */
@@ -379,7 +386,7 @@
 .lb-vc:not(.lb-open){max-height:43px;overflow:hidden}
 .lb-vmore{cursor:pointer}
 .lb-vmore[hidden]{display:none}
-.lb-vmore:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.lb-vmore:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px;border-radius:4px}
 /* Show more that hides changes: a tinted button with the counts of added and removed values */
 .lb-vmore.lb-mchg{padding:1px 8px;border-radius:5px;background:var(--chg-bg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sev-d) 40%,transparent)}
 .lb-vmore .lb-mk-add{color:var(--add-fg);font-weight:700}
@@ -402,7 +409,7 @@
 /* a fold's action: show / hide the unchanged lines it stands for (no chevron: chevrons are for sub-items) */
 .lb-fact{margin-left:8px;color:var(--accent);font-weight:600;cursor:pointer}
 .lb-fact:hover{text-decoration:underline}
-.lb-fact:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.lb-fact:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px;border-radius:3px}
 /* an option's caption in an inline list: the option's name as written, over its own lines */
 .lb-nb .lb-r.lb-rcap .lb-c>.lb-tk-l{font-weight:650;font-size:13px;color:var(--text)}
 /* fixed segments: alternative types, and options without fields of their own (nothing to select) */
@@ -484,7 +491,7 @@
 /* a bar folds its content: the whole bar is the toggle */
 .lb-sec.lb-tg{cursor:pointer;user-select:none}
 .lb-sec.lb-tg:hover{background:var(--sunken)}
-.lb-sec.lb-tg:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lb-sec.lb-tg:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:-2px}
 .lb-nb .lb-sec .lb-nbc{align-self:center;margin-right:0}
 /* the component's own scrolling: a viewport that shows the drawn block at a virtual
    position (overflow hidden: no native vertical scrolling), and the minimap in place of a scrollbar */
@@ -496,7 +503,7 @@
 .lb-mm-c{position:absolute;top:0;right:0;width:100%;height:100%;display:block;pointer-events:none}
 .lb-mm-th{position:absolute;top:0;left:0;right:0}
 .lb-mm:focus-visible{box-shadow:inset 0 0 0 2px var(--accent,#2f6fe0)}
-.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
+.lb-mm-standard.lb-mm-none{display:none}
 .lb-mm-standard{width:10px;background:transparent}
 .lb-mm-standard:hover,.lb-mm-standard.lb-mm-drag{background:var(--sb-track,rgb(127 127 127 / .1))}
 .lb-mm-standard .lb-mm-th{left:3px;right:3px;min-height:18px;border-radius:4px;background:var(--sb-thumb,rgb(127 127 127 / .42));transition:opacity .15s,left .12s,right .12s,background-color .12s}
@@ -526,7 +533,6 @@
 /* a sidebar's scrollbar (navigation, examples): shown only while the pointer is over the sidebar, or the bar is dragged or focused by keyboard */
 .lb-sc-hover>.lb-mm-standard .lb-mm-th{opacity:0;transition:opacity .15s,left .12s,right .12s,background-color .12s}
 .lb-sc-hover:hover>.lb-mm-standard .lb-mm-th,.lb-sc-hover>.lb-mm-standard.lb-mm-drag .lb-mm-th,.lb-sc-hover>.lb-mm-standard:focus-visible .lb-mm-th{opacity:1}
-.lb-sc>.lb-mm-standard.lb-mm-none .lb-mm-th{opacity:0}
 @media (prefers-reduced-motion:reduce){.lb-mm-standard .lb-mm-th,.lb-mm-preview .lb-mm-th{transition:none}}
 @media (forced-colors:active){.lb-mm{background:Canvas}.lb-mm-standard,.lb-mm-preview{border-left:1px solid CanvasText}.lb-mm-th{background:transparent;box-shadow:none;border:2px solid Highlight}.lb-mm-zc{background:Canvas;border-color:CanvasText;color:CanvasText}.lb-mm-zb{color:ButtonText;background:ButtonFace}.lb-mm-zb.lb-mm-zon{color:HighlightText;background:Highlight}}
 /* a view that fills its host ('fill') or is as tall as its lines up to a maximum ('auto'): the lines' scroller, and
@@ -539,7 +545,7 @@
 /* an examples column that follows a stack: the place label leads to the example's line; the section read is marked */
 .lb-ex-go{all:unset;box-sizing:border-box;font-weight:600;cursor:pointer;align-self:flex-start;border-radius:4px}
 .lb-ex-go:hover{color:var(--accent);text-decoration:underline;text-underline-offset:2px}
-.lb-ex-go:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.lb-ex-go:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px}
 .lb-ex-i[data-i]{cursor:pointer}
 .lb-ex-i.lb-ex-on{box-shadow:inset 3px 0 0 var(--accent);padding-left:12px;margin-left:-12px}
 /* ---- examples in their own place (LinesView examples 'block' | 'tab' | 'sidebar', createExamples): the example on
@@ -575,9 +581,9 @@
 .lb-xd-mv{margin-left:10px;font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--accent);background:var(--accent-soft);padding:0 6px;border-radius:999px;white-space:nowrap}
 .lb-xd-fold{all:unset;box-sizing:border-box;display:block;width:100%;padding:1px 0 1px 18px;cursor:pointer;color:var(--faint);font:11.5px/1.7 system-ui,-apple-system,"Segoe UI",sans-serif;background:color-mix(in srgb,var(--text) 3%,transparent)}
 .lb-xd-fold:hover{color:var(--accent);background:var(--accent-soft)}
-.lb-xd-fold:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.lb-xd-fold:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:-2px}
 .lb-xd-fold-i{letter-spacing:.1em}
-.lb-xd-fold-at{margin-left:10px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--faint);opacity:.85}
+.lb-xd-fold-at{margin-left:10px;font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
 .lb-xd-fold-at::before{content:"next: ";font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .lb-xj-k{color:var(--fl-name)}
 .lb-xj-s{color:color-mix(in srgb,var(--text) 82%,var(--add-fg))}
@@ -598,16 +604,16 @@
 .lb-xpick{flex:0 1 auto;min-width:0;max-width:100%}
 .lb-xpick>.lb-swdd-b{max-width:100%;box-sizing:border-box;min-width:0}
 .lb-xpick>.lb-swdd-b>.lb-label{min-width:0;overflow:hidden;text-overflow:ellipsis}
-.lb-xpick>.lb-swdd-b:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xpick>.lb-swdd-b:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:1px}
 .lb-xpick .lb-xdot,.lb-swpop .lb-xdot{margin-left:0;flex:none}
 .lb-xmk{display:inline-flex;align-items:center;gap:4px;font:600 11px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted)}
 .lb-xmk .lb-xdot{margin-left:0}
 /* JSON | YAML: small and quiet, the header's last control */
-.lb-xfmt{display:inline-flex;flex:none;gap:1px;padding:1px;border-radius:6px;background:color-mix(in srgb,var(--text) 4%,transparent)}
-.lb-xfm{all:unset;box-sizing:border-box;padding:0 6px;border-radius:5px;font:600 10px/17px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;color:var(--faint);cursor:pointer;white-space:nowrap}
+.lb-xfmt{display:inline-flex;flex:none;gap:1px;padding:1px;border:var(--av-ctl-border,0);border-radius:var(--av-ctl-radius,6px);background:color-mix(in srgb,var(--text) 4%,transparent)}
+.lb-xfm{all:unset;box-sizing:border-box;padding:0 6px;border-radius:calc(var(--av-ctl-radius,6px) - 1px);font:600 10px/17px system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.04em;color:var(--faint);cursor:pointer;white-space:nowrap}
 .lb-xfm:hover{color:var(--text)}
 .lb-xfm[aria-checked="true"]{background:var(--bg);color:var(--muted);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
-.lb-xfm:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xfm:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:1px}
 .lb-xdot{display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;vertical-align:1px;background:var(--lb-xdot-chg)}
 .lb-xdot-add{background:var(--add-fg)}.lb-xdot-rem{background:var(--rem-fg)}
 .lb-xdotw{display:inline-flex;align-items:center}
@@ -622,7 +628,7 @@
 .lb-xcp{all:unset;box-sizing:border-box;position:absolute;top:6px;right:8px;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;color:var(--muted);background:color-mix(in srgb,var(--bg) 85%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 10%,transparent);cursor:pointer;opacity:0;transition:opacity .12s}
 .lb-xcode:hover>.lb-xcp,.lb-xcode:focus-within>.lb-xcp,.lb-xcp:focus-visible,.lb-xcp[data-done]{opacity:1}
 .lb-xcp:hover{color:var(--text)}
-.lb-xcp:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xcp:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:1px}
 .lb-xcp[data-done]{color:var(--add-fg)}
 .lb-xcp[data-done] svg{display:none}
 .lb-xcp[data-done]::after{content:"✓";font:600 13px system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -663,7 +669,7 @@
 .lb-xtab{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 1px 3px;cursor:pointer;color:var(--muted);box-shadow:inset 0 -2px transparent;white-space:nowrap}
 .lb-xtab:hover{color:var(--text)}
 .lb-xtab[aria-selected="true"]{color:var(--text);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
-.lb-xtab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.lb-xtab:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px;border-radius:3px}
 .lb-xtab .lb-xdot{margin-left:5px}
 /* sidebar: one small heading, then per example one header row (title, Before | After | Diff) and its code */
 .lb-xs{display:flex;flex-direction:column;gap:22px;padding:14px 16px 24px;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text)}
@@ -684,7 +690,7 @@
 .lb-xsg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;font:11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .lb-xsg:hover{color:var(--text)}
 .lb-xsg[aria-selected="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
-.lb-xsg:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.lb-xsg:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:1px}
 .lb-xsg .lb-xdot{margin-left:5px}
 .lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:var(--lb-exs-w,380px);position:relative}
 /* the examples sidebar's width: a handle on its inner edge (the reader's width, page-wide) */

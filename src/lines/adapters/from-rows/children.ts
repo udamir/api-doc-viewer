@@ -14,7 +14,7 @@ import { type Act, innerSeverity, lineOf, push } from './tokens'
 import { at, gone, marksFrom, sevAt, sevBelow, sevUnder, shared, sideOf } from './values'
 import { combinerRenamed, impossible, plainChoice, plainWords, valueText } from './words'
 
-export const unchanged = (l: Line) =>
+const unchanged = (l: Line) =>
   l.change.action === 'same' && !l.tokens.some((t) => t.mark) && !(l.choices ?? []).some((o) => o.mark || o.changes)
 
 /** runs of two or more unchanged fields fold into one line in changes; their lines stay for documentation */
@@ -101,7 +101,7 @@ function foldRun(run: Line[][], depth: number, out: Line[]): void {
   }
 }
 
-export function optionLabel(c: Ctx, k: TNode, i: number): string {
+function optionLabel(c: Ctx, k: TNode, i: number): string {
   const s: Side = gone(k.row, 'after') ? 'before' : 'after'
   if (c.family === 'graphql') return refShort((sideOf(c, k.row.value, k.row.dataPtr ?? k.row.ptr, s) as any)?.$ref) || k.row.label
   const sch = schemaOf(c, k.row, s)
@@ -283,10 +283,10 @@ export function* kidGroupsGen(
 }
 
 /** the oneof a Protobuf field belongs to (from its flag) */
-export const oneofOf = (r: Row): string | undefined => r.shape?.flags.find((f) => f.text.startsWith('oneof '))?.text.slice(6)
+const oneofOf = (r: Row): string | undefined => r.shape?.flags.find((f) => f.text.startsWith('oneof '))?.text.slice(6)
 
 /** a oneof: `n:<name> | t:one of | o:or none`, a switch of its members (`name · #n`), the chosen member's line and body */
-export function oneofLines(c: Ctx, name: string, members: TNode[], depth: number, inh: Whole | undefined): Line[] {
+function oneofLines(c: Ctx, name: string, members: TNode[], depth: number, inh: Whole | undefined): Line[] {
   const label = (m: TNode) => {
     const no = at(c, join(m.row.dataPtr ?? m.row.ptr, 'number'), gone(m.row, 'after') ? 'before' : 'after')
     return `${m.row.label}${typeof no === 'number' ? ' · #' + no : ''}`
@@ -339,7 +339,7 @@ export function oneofLines(c: Ctx, name: string, members: TNode[], depth: number
 }
 
 /** the condition of an if as words: `When | country | is | US`, `When | billing | is present` */
-export function conditionWords(
+function conditionWords(
   cond: unknown,
   prop: (k: string) => unknown = (k) => (isObject(cond) ? (cond.properties as any)?.[k] : undefined),
 ): Token[] {
@@ -360,7 +360,7 @@ export function conditionWords(
 }
 
 /** then / else / dependentSchemas: a When or Otherwise line, the part's fields and rules one step in */
-export function conditionalLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
+function conditionalLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
   const key = keyOf(k.row)
   const parentRow = c.byId.get(k.row.origin?.parentId ?? '')
   const ownerPtr = parentRow ? (parentRow.dataPtr ?? parentRow.ptr) : k.row.ptr.slice(0, k.row.ptr.lastIndexOf('/'))
@@ -408,7 +408,7 @@ export function conditionalLines(c: Ctx, k: TNode, depth: number, inh: Whole | u
 }
 
 /** contentSchema: a Content caption, the decoded content's fields one step in */
-export function contentLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
+function contentLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
   const l = lineOf(
     depth,
     (s) =>
@@ -420,7 +420,7 @@ export function contentLines(c: Ctx, k: TNode, depth: number, inh: Whole | undef
 }
 
 /** not: `Must not be` with the values, or with the type phrase and its details one step in */
-export function notLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
+function notLines(c: Ctx, k: TNode, depth: number, inh: Whole | undefined): Line[] {
   const words = (s: Side): Token[] => {
     if (gone(k.row, s)) return []
     const v = schemaOf(c, k.row, s).s as any
@@ -457,7 +457,7 @@ export function contentOf(n: TNode): TNode {
 const DEFERRED = Symbol('deferred lines')
 
 /** a placeholder line the streaming producer expands where it stands, one piece at a time */
-export interface DeferredLine extends Line {
+interface DeferredLine extends Line {
   [DEFERRED]: () => Iterable<Line[]>
 }
 
@@ -620,7 +620,8 @@ export function partLine(c: Ctx, n: TNode, depth: number, head: (s: Side) => Tok
     const t = s === 'before' ? rb : ra
     if (!t) return []
     const type = keepObject ? t : t.filter((x) => !isObj(x))
-    return [...head(s), ...type, ...rowNotes(c, n.row)]
+    // the problems placed on this row (a body whose schema is a reference that could not be followed)
+    return [...head(s), ...type, ...rowNotes(c, n.row), ...(c.problems.get(n.row.id) ?? [])]
   }
   const l = tagLine(lineOf(depth, side, act ?? ownAct(n.row, chainSeverity(n))), n.row.ptr, n.row.dataPtr)
   if (l && l.change.severity === 'unclassified' && !act?.own)

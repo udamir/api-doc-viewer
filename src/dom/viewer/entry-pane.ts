@@ -1,12 +1,15 @@
 // One entry's lines, as the main shell's single pane and the embed draw them: its lines streamed from the session; a
 // document entry as one stack (its parts, Info open, then every entry of the API, grouped as the outline); a Protobuf
 // file with what it declares stacked under its line.
+import { messageOf } from '../../core/errors'
 import type { ChangeGroup, EntryRef, EntrySummary, Group, Outline } from '../../core/types'
 import type { LinesSource } from '../../lines/source'
+import type { TitleAction } from '../../lines/model'
 import type { ScrollHeight } from '../../lines/scroller'
 import { LinesView, type LinesViewOptions } from '../../lines/view'
 import { type LinesSourceHooks, type Mode, type Session, versionLabel } from '../../session/session'
-import { EntryStack, type StackItem, type StackOptions } from '../stack'
+import { type FileInfo, fileShown, fileVersion } from '../../core/files'
+import { EntryStack, type StackBand, type StackItem, type StackOptions } from '../stack'
 import { listed } from './filters'
 
 export interface EntryPaneHost {
@@ -24,7 +27,20 @@ export interface EntryPaneHost {
   /** a stack's options besides its items (open elsewhere) */
   stackExtras?(): Partial<StackOptions>
   onError(message: string): void
+  /** a host's buttons on an entry: on its title line, beside a stack's bars */
+  actions?(e: EntryRef): readonly TitleAction[]
+  /** one of an entry's buttons was pressed */
+  onAction?(e: EntryRef, id: string, anchor: HTMLElement): void
 }
+
+/** a stack's buttons on its bars: the entries' (a document's parts have none) */
+export const stackActions = (h: EntryPaneHost): Pick<StackOptions, 'actions' | 'onAction'> =>
+  h.actions
+    ? {
+        actions: (e) => (e.kind === 'section' ? [] : h.actions!(e)),
+        onAction: (e, id, anchor) => h.onAction?.(e, id, anchor),
+      }
+    : {}
 
 /** a stack's title: a document's title and its version label */
 const titled = (text: string, label: string | undefined): { text: string; version?: string } =>
@@ -55,8 +71,9 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
     load: async (e: EntryRef) => (h.session.info ? entrySource(h, e) : undefined),
     lines: () => h.lines(),
     ...h.size,
+    ...stackActions(h),
     expand,
-    onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${String((err as Error)?.message ?? err)}`),
+    onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${messageOf(err)}`),
     ...h.stackExtras?.(),
   }
 }
@@ -67,6 +84,20 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
  */
 export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = false, filter?: (e: EntryRef) => boolean): StackItem[] {
   if (!o || !h.session.info) return []
+  // a workspace's outline: each file's entries after a band with the file's name
+  const files = h.session.info.files
+  if (files && files.length > 1 && o === h.session.outline(h.mode())) {
+    const out: StackItem[] = []
+    for (const f of files) {
+      const fo = f.state === 'ready' && fileShown(f, h.mode()) ? h.session.outline(h.mode(), f.id) : undefined
+      if (!fo) continue
+      const items = stackItems(h, fo, whole, filter)
+      if (!items.length) continue
+      items[0] = { ...items[0]!, band: fileBand(f, h.mode(), items.length) }
+      out.push(...items)
+    }
+    return out
+  }
   const sums = summariesOf(h)
   const keep = (e: EntryRef) => (!whole || e.kind !== 'document') && listed(e.kind, h.hideSchemas) && (filter ? filter(e) : true)
   // the document's bar reads its title and the version label, not the document's own version
@@ -94,6 +125,24 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
   return out
 }
 
+const BAND_FORMAT: Record<string, string> = { openapi: 'OAS', asyncapi: 'ASYNC', graphapi: 'GQL', protoapi: 'PROTO', jsonschema: 'JSON' }
+
+/** a file's band in a workspace's stack: its name, format, version, entries and, in a comparison, its status */
+function fileBand(f: FileInfo, mode: Mode, count: number): StackBand {
+  const version = fileVersion(f, mode)
+  const st = mode === 'diff' ? f.diff?.status : undefined
+  return {
+    file: f.id,
+    title: f.title,
+    badge: f.role === 'library' ? 'LIB' : f.format ? BAND_FORMAT[f.format]! : '',
+    ...(f.specVersion && f.format !== 'graphapi' && f.format !== 'protoapi' ? { badgeTitle: f.specVersion } : {}),
+    ...(version ? { version } : {}),
+    ...(st && st !== 'unchanged' ? { status: st } : {}),
+    ...(st === 'renamed' && f.diff?.before && f.diff.before.title !== f.title ? { was: f.diff.before.title } : {}),
+    count,
+  }
+}
+
 export interface EntryPaneHooks {
   /** the entry's change list (a document's from its info, any other's with its first chunk) */
   onGroups?(groups: ChangeGroup[]): void
@@ -108,6 +157,8 @@ export class EntryPane {
   source: LinesSource | undefined
   /** a document entry: the stack item id of each of its parts (`session.locate` names a part by its index) */
   partIds: string[] = []
+  /** the entry whose lines the view draws */
+  private entry: EntryRef | undefined
 
   constructor(
     private h: EntryPaneHost,
@@ -130,7 +181,8 @@ export class EntryPane {
       if (parts[0]) parts[0].open = true
       this.partIds = parts.map((p) => p.e.id)
       this.stack = new EntryStack(this.host, {
-        ...stackOptions(h, [...parts, ...stackItems(h, h.session.outline(h.mode()), true)]),
+        // a workspace: the file's own entries
+        ...stackOptions(h, [...parts, ...stackItems(h, h.session.outline(h.mode(), e.file), true)]),
         // the document's title with the version label as the host gave it, not the document's own version
         ...(info.title ? { title: titled(info.title.text, versionLabel(h.session.info, h.mode())) } : {}),
       })
@@ -148,10 +200,12 @@ export class EntryPane {
       },
     })
     this.source = src
-    this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size })
+    this.entry = e
+    this.view = new LinesView(this.host, src, { ...h.lines(), ...h.size, ...this.titleActions(e) })
     // a Protobuf file: what it declares (rpcs by service, messages, enums, extensions) stacked under its lines, in one
     // scroller: the file's lines are the stack's lead
-    if (h.session.info?.format === 'protoapi' && e.kind === 'file') {
+    const format = e.file !== undefined ? h.session.file(e.file)?.format : h.session.info?.format
+    if (format === 'protoapi' && e.kind === 'file') {
       const info = await h.session.entryInfo(e.id, h.mode())
       if (!current()) return false
       const o = h.session.outline(h.mode())
@@ -178,6 +232,25 @@ export class EntryPane {
       }
     }
     return true
+  }
+
+  /** the entry's buttons on its title line */
+  private titleActions(e: EntryRef): Pick<LinesViewOptions, 'titleActions' | 'onAction'> {
+    const h = this.h
+    return h.actions ? { titleActions: h.actions(e), onAction: (id, anchor) => h.onAction?.(e, id, anchor) } : {}
+  }
+
+  /** the host's buttons changed: drawn again on the title line and on the stack's bars */
+  refreshActions(): void {
+    if (this.stack) this.stack.setActions(stackActions(this.h).actions)
+    if (this.entry && this.view && this.view !== this.stack?.leadView) this.view.update(this.titleActions(this.entry))
+  }
+
+  /** the size the entry's lines (or stack) scroll at: kept for the next entry drawn */
+  setSize(size: { height: ScrollHeight; maxHeight?: number | string }): void {
+    this.h.size = size
+    this.stack?.setSize(size.height, size.maxHeight)
+    if (this.view !== this.stack?.leadView) this.view?.setSize(size.height, size.maxHeight)
   }
 
   update(patch: Partial<LinesViewOptions>): void {

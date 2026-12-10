@@ -3,21 +3,50 @@ import './lines/lines.css'
 
 // ---- the session: parse, normalize, compare, outlines, lines sources, pointers, examples (headless) -----------------------
 export { createSession, SessionError } from './session/session'
+export { setWorkerFactory } from './worker/factory'
 export type {
   EntryExamples,
   EntryFacts,
+  DocHit,
+  DocSearch,
+  DocSearchOptions,
+  DocSearchResult,
   EntryInfo,
+  FilesCompareInput,
+  FilesInput,
   LinesSourceHooks,
   Located,
   Mode,
   Resolution,
+  SearchField,
+  SearchQuery,
   Session,
   SessionEvents,
   SessionInfo,
   SessionInput,
+  SessionNotice,
   SessionOptions,
   SessionState,
+  WorkerFactory,
 } from './session/session'
+
+// ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------
+export { entryKey, parseAddress, parseEntryKey } from './core/files'
+export { type SearchTab, tabOfField } from './core/search'
+export type { ApiFile, FileInfo, FilePairing } from './core/files'
+export { DEFAULT_LIMITS, FileReadError } from './core/sets'
+export type {
+  FileContent,
+  FileEntryInput,
+  FileReadContext,
+  FileReader,
+  FileSet,
+  FileSetCompareInput,
+  FileSetInput,
+  SetFile,
+  SourceInfo,
+  WorkspaceLimits,
+} from './core/sets'
 
 // ---- the controller: the state the components share (open entry, mode, layout, filters, previous / next, response) ------
 export {
@@ -35,17 +64,22 @@ export type {
   ExamplesAt,
   Layout,
   Pane,
+  RouteAdapter,
   Theme,
   Viewer,
   ViewerEvents,
   ViewerInfo,
   ViewerMode,
   ViewerOptions,
+  ViewerRoute,
   ViewerState,
   ViewerStats,
 } from './dom/viewer'
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
+export type { LinkContext, LinkOptions } from './dom/links'
+export type { EntryAction, EntryActionContext, EntryActionEvent, EntryActions } from './dom/actions'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
+export type { ApiViewerElementEventMap } from './dom/element'
 
 // ---- components: the navigation sidebar, the examples block, the changes bar, the entry view -------------------------------------------
 export {
@@ -65,6 +99,7 @@ export {
   type ChangesBarEvents,
   type ChangesBarOptions,
   type ChangesLayout,
+  type ChangePathDisplay,
 } from './dom/changes-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
@@ -93,6 +128,7 @@ export type {
   Group,
   Outline,
   Problem,
+  RefProblem,
   SchemaShape,
 } from './core/types'
 

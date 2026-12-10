@@ -143,7 +143,7 @@ function buildOutline(doc: any): Outline {
 }
 
 /** an Avro schema as the JSON-Schema-like value the rows read: records become objects, unions with null nullable */
-export function avroToSchema(a: unknown, named = new Map<string, unknown>()): unknown {
+function avroToSchema(a: unknown, named = new Map<string, unknown>()): unknown {
   if (typeof a === 'string') {
     const P: Record<string, any> = {
       string: { type: 'string' },
@@ -195,7 +195,7 @@ export function avroToSchema(a: unknown, named = new Map<string, unknown>()): un
 /** the schema language of a payload in words: `Avro 1.9.0`, `RAML 1.0`, `OpenAPI 3.0`, `Protobuf 3` */
 
 /** the traits of an operation or message, resolved, with the pointer each one lives at (applied in order) */
-export function traitsOf(doc: any, v: any, base: Pointer): { value: any; pointer: Pointer }[] {
+function traitsOf(doc: any, v: any, base: Pointer): { value: any; pointer: Pointer }[] {
   if (!isObject(v) || !Array.isArray(v.traits)) return []
   return v.traits.map((t: unknown, i: number) => deref(doc, t, join(join(base, 'traits'), i))).filter((t: any) => isObject(t.value))
 }

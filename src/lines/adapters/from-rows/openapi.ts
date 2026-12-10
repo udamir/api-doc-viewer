@@ -19,7 +19,7 @@ import { at, gone, remapped, sevAt, sevUnder, shared } from './values'
 import { statusTitle, valueText } from './words'
 
 /** one security requirement in words: every scheme it needs, joined with `and` */
-export function requirementWords(c: Ctx, req: unknown, s: Side): Token[] {
+function requirementWords(c: Ctx, req: unknown, s: Side): Token[] {
   if (!isObject(req)) return []
   const names = keysOf(req)
   if (!names.length) return [tok('text', 'no sign-in')]
@@ -31,7 +31,7 @@ export function requirementWords(c: Ctx, req: unknown, s: Side): Token[] {
 }
 
 /** a security scheme as a phrase: `API key in header | c:X-Api-Key`, `OAuth 2 with | c:pets:read`, `client certificate` */
-export function schemeWords(scheme: any, name: string, scopes: string[]): Token[] {
+function schemeWords(scheme: any, name: string, scopes: string[]): Token[] {
   const chips = scopes.map((x) => tok('code', x))
   const dep = isObject(scheme) && scheme.deprecated === true
   const words = (text: string, ...rest: Token[]): Token[] => [
@@ -64,7 +64,7 @@ export function schemeWords(scheme: any, name: string, scopes: string[]): Token[
 }
 
 /** the Access line of an operation: its own requirements, else the document's (never for webhooks) */
-export function accessLine(c: Ctx, sec: TSection | undefined, opPtr: Pointer, webhook: boolean): Line | undefined {
+function accessLine(c: Ctx, sec: TSection | undefined, opPtr: Pointer, webhook: boolean): Line | undefined {
   const own = join(opPtr, 'security')
   const side = (s: Side): Token[] => {
     let list = at(c, own, s)
@@ -89,7 +89,7 @@ export function accessLine(c: Ctx, sec: TSection | undefined, opPtr: Pointer, we
 }
 
 /** `h:Server | c:url | o:name | o:or | …`, then each variable as a field one step in */
-export function serverLines(c: Ctx, ptr: Pointer, depth: number): Line[] {
+function serverLines(c: Ctx, ptr: Pointer, depth: number): Line[] {
   const out: Line[] = []
   const list = (s: Side) => at(c, ptr, s)
   const sev = sevUnder(c, ptr)
@@ -409,7 +409,7 @@ export function openapiDocument(c: Ctx): Line[] {
  * every member the removed response had is still a member of the added one (object keys, outside references), so
  * drawing the added response's rows with the removed one as their before side loses nothing
  */
-export function keeps(a: unknown, b: unknown): boolean {
+function keeps(a: unknown, b: unknown): boolean {
   if (!isObject(a)) return true
   if (!isObject(b)) return false
   if (typeof a.$ref === 'string' || typeof b.$ref === 'string') return a.$ref === b.$ref
@@ -616,10 +616,10 @@ export function* openapiOperationGen(c: Ctx, secs: TSection[], stream: boolean):
   if (out.length) yield out
 }
 
-export const mediaOf = (s: TSection) => s.nodes.filter((n) => roleOf(n.row) === 'media')
+const mediaOf = (s: TSection) => s.nodes.filter((n) => roleOf(n.row) === 'media')
 
 /** media types in words for section subtitles */
-export const MEDIA_WORD: Record<string, string> = {
+const MEDIA_WORD: Record<string, string> = {
   'multipart/form-data': 'multipart form',
   'multipart/mixed': 'multipart mixed',
   'application/x-www-form-urlencoded': 'URL-encoded form',
@@ -629,10 +629,10 @@ export const MEDIA_WORD: Record<string, string> = {
 export const mediaWord = (mt: string) => MEDIA_WORD[mt.split(';')[0]!.trim()] ?? mt
 
 /** the media type object a media node belongs to (the parent of its schema / itemSchema pointer) */
-export const mediaBase = (m: TNode) => parent(m.row.ptr)
+const mediaBase = (m: TNode) => parent(m.row.ptr)
 
 /** the words after `Body | c:<media type>`: a stream of items, or any content when there is no schema */
-export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
+function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
   if (m.row.prefix === 'noschema') return [tok('type', 'any content of this type')]
   if (m.row.prefix === 'proto') return []
   const t = typeOf(c, m, s).filter((x) => !(x.kind === 'type' && x.text === 'object'))
@@ -649,7 +649,7 @@ export function mediaWords(c: Ctx, m: TNode, s: Side): Token[] {
  * another one has an example of the document (that one is the body's example; no generated one beside it). Every
  * line is an example line: the viewer reads them out of the lines into their own place.
  */
-export function exampleLines(
+function exampleLines(
   c: Ctx,
   base: Pointer,
   depth: number,
@@ -826,7 +826,7 @@ export function namedExamples(out: Line[], depth: number, inh: Whole | undefined
 }
 
 /** whether a media type (or a parameter) has an example of the document: `example`, or at least one of `examples` */
-export function documentsExample(c: Ctx, base: Pointer, side: Side = 'after'): boolean {
+function documentsExample(c: Ctx, base: Pointer, side: Side = 'after'): boolean {
   if (at(c, join(base, 'example'), side) !== undefined) return true
   const named = at(c, join(base, 'examples'), side)
   return isObject(named) && keysOf(named).length > 0
@@ -878,19 +878,14 @@ export function containerMark(c: Ctx, ...ps: Pointer[]): MarkMeta | undefined {
   return undefined
 }
 
-export function requestBody(c: Ctx, s: TSection): Line[] {
-  const p = requestBodyParts(c, s)
-  return p.body ? append(p.out, bodyLines(c, p.body.n, p.body.depth, p.body.inh)) : p.out
-}
-
 /** the body's fields, drawn last in a request body or a response (the streaming producer draws them in pieces) */
-export interface BodyPart {
+interface BodyPart {
   n: TNode
   depth: number
   inh: Whole | undefined
 }
 
-export function requestBodyParts(c: Ctx, s: TSection): { out: Line[]; body?: BodyPart } {
+function requestBodyParts(c: Ctx, s: TSection): { out: Line[]; body?: BodyPart } {
   const out: Line[] = []
   const inh = sectionInh(s.row)
   const p = s.section.pointer!
@@ -947,7 +942,7 @@ export function requestBodyParts(c: Ctx, s: TSection): { out: Line[]; body?: Bod
 }
 
 /** several media types: a switch of media types, then the chosen one's fields */
-export function mediaChoice(c: Ctx, media: TNode[], depth: number, inh: Whole | undefined): Line[] {
+function mediaChoice(c: Ctx, media: TNode[], depth: number, inh: Whole | undefined): Line[] {
   const choices: ChoiceOption[] = media.map((m) => {
     const o: ChoiceOption = { label: m.row.label }
     if (c.diff && !inh && !c.whole) {
@@ -979,12 +974,12 @@ export function mediaChoice(c: Ctx, media: TNode[], depth: number, inh: Whole | 
   return withOptions({ kind: 'choices', depth, change: inh ? { action: inh } : { action: 'same' }, tokens: [], choices }, lines)
 }
 
-export function response(c: Ctx, s: TSection): Line[] {
+function response(c: Ctx, s: TSection): Line[] {
   const p = responseParts(c, s)
   return p.body ? append(p.out, bodyLines(c, p.body.n, p.body.depth, p.body.inh)) : p.out
 }
 
-export function responseParts(c: Ctx, s: TSection): { out: Line[]; body?: BodyPart } {
+function responseParts(c: Ctx, s: TSection): { out: Line[]; body?: BodyPart } {
   const out: Line[] = []
   const code = s.section.id.slice('response-'.length)
   const inh = sectionInh(s.row)
@@ -1117,7 +1112,7 @@ export const runtimeWords = (e: unknown) =>
     .replace(/\//g, '.')
 
 /** links of a response: `h:Next calls | x:<what> | c:<operation> | x:with | n:<param> | o:= | c:<value>` */
-export function linkLines(c: Ctx, base: Pointer, depth: number, inh: Whole | undefined): Line[] {
+function linkLines(c: Ctx, base: Pointer, depth: number, inh: Whole | undefined): Line[] {
   const out: Line[] = []
   const links = (s: Side) => {
     const v = at(c, join(base, 'links'), s)
@@ -1179,7 +1174,7 @@ export function linkLines(c: Ctx, base: Pointer, depth: number, inh: Whole | und
 }
 
 /** a callback: a caption, the operation the API calls, its body, the reply it expects */
-export function callbackLines(c: Ctx, s: TSection): Line[] {
+function callbackLines(c: Ctx, s: TSection): Line[] {
   const out: Line[] = []
   const opPtr = s.section.pointer!
   const expr = String(s.section.subtitle ?? '')

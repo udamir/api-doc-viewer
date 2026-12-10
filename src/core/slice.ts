@@ -21,8 +21,8 @@ const BIG = new Set([
  * A subtree that was not copied: `{ "$stub": 1 }`, loaded on demand. Its pointer is where it sits in the document, so
  * the marker carries nothing else (a frontier of a huge entity can hold thousands of them).
  */
-export const STUB = '$stub'
-export type Stub = { [STUB]: 1 }
+const STUB = '$stub'
+type Stub = { [STUB]: 1 }
 export const isStub = (v: unknown): v is Stub => isObject(v) && v[STUB] === 1
 /** an object with a stubbed member (its own scalar keywords are present, some containers are not) */
 export const hasStubMember = (v: unknown): boolean => {
@@ -32,7 +32,7 @@ export const hasStubMember = (v: unknown): boolean => {
 }
 
 /** containers copied per slice: about 1,500-3,000 schema nodes, a few hundred KB */
-export const SLICE_BUDGET = 4_000
+const SLICE_BUDGET = 4_000
 
 export interface SliceResult {
   doc: unknown

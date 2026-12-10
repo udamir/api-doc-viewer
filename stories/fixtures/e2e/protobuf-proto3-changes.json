@@ -83,7 +83,7 @@
   {
    "title": "FILE types.proto",
    "note": "orders.v1",
-   "dsl": "=_0 l:types.proto | t:proto3 | c:orders.v1",
+   "dsl": "=_0 l:types.proto | t:proto3 | c:orders.v1\n=_1 h:import | c:google/protobuf/descriptor.proto",
    "source": "syntax = \"proto3\";\n\npackage orders.v1;\n\nimport \"google/protobuf/descriptor.proto\";\n\nextend google.protobuf.FieldOptions {\n  bool sensitive = 50100;\n}\n\n// Status of an order.\nenum Status {\n  option allow_alias = true;\n  STATUS_UNSPECIFIED = 0;\n  OPEN = 6;\n  SETTLED = 2;\n  DISPATCHED = 3;\n  SHIPPED = 3;\n  CANCELLED = 5;\n  reserved 4;\n  reserved \"RETURNED\";\n}\n\n// A line of an order.\nmessage Line {\n  string sku = 1;\n  int64 quantity = 2;\n  string note = 3;\n}",
    "stack": [
     {
@@ -130,7 +130,7 @@
   {
    "title": "FILE orders.proto",
    "note": "orders.v1",
-   "dsl": "=_0 l:orders.proto | t:proto3 | c:orders.v1",
+   "dsl": "=_0 l:orders.proto | t:proto3 | c:orders.v1\n=_1 h:import | c:types.proto",
    "source": "syntax = \"proto3\";\n\npackage orders.v1;\n\nimport \"types.proto\";\n\n// An order.\nmessage Order {\n  string id = 1;\n  string customer_id = 2;\n  int64 total_cents = 3;\n  int32 code = 4;\n  int32 balance = 5;\n  optional string nickname = 6;\n  repeated string tag = 9;\n  int32 priority = 18;\n  map<string, string> counters = 11;\n  map<int64, string> labels = 12;\n  Status status = 13;\n  repeated Line lines = 14;\n  string email = 15 [(sensitive) = false, json_name = \"emailAddress\"];\n  string legacy_ref = 16 [deprecated = true];\n  string gift_message = 19;\n  oneof payment {\n    string card_token = 20;\n    string iban = 21;\n    string wallet_id = 23;\n    string comment = 17;\n  }\n  reserved 8, 30;\n  reserved \"color\";\n}\n\nmessage GetOrderRequest { string id = 1; }\nmessage ListOrdersRequest { int32 page_size = 1; }\nmessage ListOrdersResponse { repeated Order orders = 1; }\nmessage ExportChunk { bytes data = 1; }\nmessage ExportSummary { int32 rows = 1; }\nmessage OrderLookup { string id = 1; string customer_id = 2; }\n\nservice Orders {\n  rpc GetOrder(OrderLookup) returns (Order) {\n    option idempotency_level = NO_SIDE_EFFECTS;\n  }\n  rpc ListOrders(ListOrdersRequest) returns (stream ListOrdersResponse);\n  rpc ImportOrders(Order) returns (ExportSummary);\n  rpc Export(stream ListOrdersRequest) returns (stream ExportChunk);\n  rpc PurgeOrders(ListOrdersRequest) returns (ExportSummary) {\n    option deprecated = true;\n  }\n  rpc SearchOrders(GetOrderRequest) returns (Order);\n  rpc CancelOrder(GetOrderRequest) returns (Order);\n}",
    "stack": [
     {
@@ -418,13 +418,13 @@
   {
    "title": "FILE types.proto",
    "note": "unchanged",
-   "dsl": "=_0 l:types.proto | t:proto3 | c:orders.v1",
+   "dsl": "=_0 l:types.proto | t:proto3 | c:orders.v1\n=_1 h:import | c:google/protobuf/descriptor.proto",
    "source": "no changes"
   },
   {
    "title": "FILE orders.proto",
    "note": "unchanged",
-   "dsl": "=_0 l:orders.proto | t:proto3 | c:orders.v1",
+   "dsl": "=_0 l:orders.proto | t:proto3 | c:orders.v1\n=_1 h:import | c:types.proto",
    "source": "no changes"
   },
   {

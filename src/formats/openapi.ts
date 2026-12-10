@@ -29,7 +29,7 @@ const OTHER_TAGS = 'Other tags'
 const opId = (method: string, path: string) => `${method.toUpperCase()} ${path}`
 
 /** the operations of a path item: the fixed methods, then 3.2 additionalOperations (LINK, PURGE, ...) */
-export function opsOf(item: any, itemPtr: Pointer): { method: string; pointer: Pointer; op: any }[] {
+function opsOf(item: any, itemPtr: Pointer): { method: string; pointer: Pointer; op: any }[] {
   const out: { method: string; pointer: Pointer; op: any }[] = []
   if (!isObject(item)) return out
   for (const m of METHODS) if (isObject(item[m])) out.push({ method: m, pointer: join(itemPtr, m), op: item[m] })
@@ -40,7 +40,7 @@ export function opsOf(item: any, itemPtr: Pointer): { method: string; pointer: P
   return out
 }
 /** the path item that holds an operation pointer */
-export const itemOf = (opPtr: Pointer) => (parent(opPtr).endsWith('/additionalOperations') ? parent(parent(opPtr)) : parent(opPtr))
+const itemOf = (opPtr: Pointer) => (parent(opPtr).endsWith('/additionalOperations') ? parent(parent(opPtr)) : parent(opPtr))
 
 function deref(doc: any, v: any): { value: any; pointer?: Pointer } {
   const ref = localRef(v)
@@ -142,7 +142,7 @@ function mediaNode(doc: any, contentPtr: Pointer, mt: string, raw: any): ChildRe
 }
 
 /** tags that are not navigation (3.2 `kind` other than nav: badge, audience, …): chips on the operation line */
-export const badgeTags = (doc: any): Set<string> =>
+const badgeTags = (doc: any): Set<string> =>
   new Set(
     (Array.isArray(doc?.tags) ? doc.tags : [])
       .filter((t: any) => isObject(t) && typeof t.kind === 'string' && t.kind !== 'nav')

@@ -13,7 +13,7 @@ import { glyphOf, hintOf, worse } from './passes'
 import { esc, Gutter } from './render'
 
 /** one value of an example (its only one, or Headers / Payload / Value / Sent as), on each side it has */
-export interface ExPart {
+interface ExPart {
   label: string
   before?: string
   after?: string
@@ -206,7 +206,7 @@ function foldHtml(f: { from: number; to: number; id: string; at?: string }, exId
 }
 
 /** side by side: before | after, one grid row per row, the missing side hatched */
-export function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
+function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
   const cell = (r: JsonDiffRow | undefined, s: 0 | 1) => {
     const right = s === 1 ? ' lb-xd-cr' : ''
     if (!r || r.side === (s === 0 ? 'after' : 'before')) return `<div class="lb-xd-c${right} lb-xd-hatch" aria-hidden="true"></div>`
@@ -216,7 +216,7 @@ export function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, 
     return `<div class="lb-xd-c${right}${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${code(r, s, lang, r.mark === 'replace' ? (s === 0 ? 'was' : 'now') : undefined)}${s === 1 ? moved(r) : ''}</span></div>`
   }
   const list = foldRows(rows, CONTEXT, (id) => d.open.has(exId + ':' + id), d.showUnchanged)
-  let h = '<div class="lb-xd lb-xd-sbs" role="table" aria-label="Before and after">'
+  let h = '<div class="lb-xd lb-xd-sbs" role="group" aria-label="Before and after">'
   for (let k = 0; k < list.length; k++) {
     const it = list[k]!
     if ('fold' in it) {
@@ -245,7 +245,7 @@ export function sbsBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, 
 }
 
 /** inline: one column, `old → new` on one row (a long string: its words marked and the old text on a row under it) */
-export function inlineBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
+function inlineBody(rows: readonly JsonDiffRow[], lang: Lang, exId: string, d: Pick<ExDraw, 'showUnchanged' | 'open'>): string {
   let h = '<div class="lb-xd lb-xd-u">'
   const line = (cls: string, sign: string, body: string) =>
     `<div class="lb-xd-l${cls}"><span class="lb-xd-s" aria-hidden="true">${sign}</span><span class="lb-xd-code">${body}</span></div>`
@@ -328,7 +328,7 @@ const shownParts = (x: ExView, d: ExDraw): ExPart[] =>
   x.parts.filter((p) => (d.docs || d.body === 'after' ? p.after !== undefined : d.body === 'before' ? p.before !== undefined : true))
 
 /** the body of an example: each part (with its label when there are several) */
-export function exampleBody(x: ExView, d: ExDraw): string {
+function exampleBody(x: ExView, d: ExDraw): string {
   const parts = shownParts(x, d)
   // one value: no label (a named example's `Value` is its value)
   if (parts.length === 1) return partBody(x, parts[0]!, x.parts.indexOf(parts[0]!), d)
@@ -429,7 +429,7 @@ export function changeCounts(
 }
 
 /** whether an example of a comparison has something to compare (a Diff to show) */
-export const hasDiff = (x: ExView): boolean => x.status === 'changed'
+const hasDiff = (x: ExView): boolean => x.status === 'changed'
 
 /**
  * Whether an example's change is a change of its own: never for one made from the schema on both sides (its value
@@ -448,7 +448,7 @@ export function changeKind(x: ExView, diffOf: DiffOf): 'add' | 'rem' | 'chg' | u
 }
 
 /** the change, in words (a dot's tooltip) */
-export function changeTitle(x: ExView, diffOf: DiffOf): string {
+function changeTitle(x: ExView, diffOf: DiffOf): string {
   const c = changeCounts(x, diffOf)
   if (!c) return 'Changed'
   const t = [c.replace && `${c.replace} changed`, c.add && `${c.add} added`, c.remove && `${c.remove} removed`, c.move && `${c.move} moved`]
@@ -463,7 +463,7 @@ export function changeTitle(x: ExView, diffOf: DiffOf): string {
  * or removed parent and takes its tint, as its lines do); undefined when unchanged or made from the schema (not a
  * change of its own: see `ownChange`)
  */
-export function exampleChange(x: ExView): Change | undefined {
+function exampleChange(x: ExView): Change | undefined {
   if (!ownChange(x)) return undefined
   if (x.status === 'added' || x.status === 'removed')
     return x.severity
@@ -490,13 +490,13 @@ export function exampleGutter(x: ExView | undefined, keeps: (s: Severity) => boo
 }
 
 /** a change dot (add / remove / change colour) */
-export const dot = (k: 'add' | 'rem' | 'chg') => `<span class="lb-xdot lb-xdot-${k}" aria-hidden="true"></span>`
+const dot = (k: 'add' | 'rem' | 'chg') => `<span class="lb-xdot lb-xdot-${k}" aria-hidden="true"></span>`
 
 /**
  * What the code cannot say: made from the schema (a badge), renamed, formatting only in quiet words (no media type:
  * the reader does not need it)
  */
-export function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs?: boolean } = {}): string {
+function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs?: boolean } = {}): string {
   const n: string[] = []
   const w = (t: string, title = '', cls = '') => `<span class="lb-xw${cls}"${title ? ` title="${esc(title)}"` : ''}>${esc(t)}</span>`
   // made from the schema: a badge
@@ -519,7 +519,7 @@ export function notesHtml(x: ExView, diffOf: DiffOf, o: { rename?: boolean; docs
 }
 
 /** an example's state in a header: a dot (changed), a word (added / removed), nothing (unchanged) */
-export function stateHtml(x: ExView, diffOf: DiffOf): string {
+function stateHtml(x: ExView, diffOf: DiffOf): string {
   if (x.status === 'added') return `<span class="lb-xw lb-xw-add">added</span>`
   if (x.status === 'removed') return `<span class="lb-xw lb-xw-rem">removed</span>`
   const k = changeKind(x, diffOf)
@@ -534,11 +534,11 @@ const COPY_SVG =
   '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M10.5 3.5v-.5A1.5 1.5 0 0 0 9 1.5H4A1.5 1.5 0 0 0 2.5 3v5A1.5 1.5 0 0 0 4 9.5h.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>'
 
 /** the side Copy copies: the value shown; a diff copies the after value (a removed example: its before) */
-export const copySide = (x: ExView, body: ExBody): 'before' | 'after' =>
+const copySide = (x: ExView, body: ExBody): 'before' | 'after' =>
   body === 'before' || x.parts.every((p) => p.after === undefined) ? 'before' : 'after'
 
 /** the code on its surface, a hover / focus Copy in its top-right corner (it copies in the format shown) */
-export function codeHtml(x: ExView, inner: string, side: 'before' | 'after', format?: ExFormat): string {
+function codeHtml(x: ExView, inner: string, side: 'before' | 'after', format?: ExFormat): string {
   const as = format === 'yaml' && formatsOf(x) ? ' as YAML' : ''
   const t = (side === 'before' ? 'Copy the before value' : 'Copy the value') + as
   return `<div class="lb-xcode"><button type="button" class="lb-xcp" data-act="ex-copy" data-ex="${esc(x.id)}" data-side="${side}" title="${t}" aria-label="${t}">${COPY_SVG}</button><div class="lb-xbody">${inner}</div></div>`
@@ -584,7 +584,7 @@ export function nameOf(x: ExView, docs: boolean): string | undefined {
  * dots the changed ones (the shown one's dot on the button, the others' count beside it); a renamed one reads
  * `old → new`.
  */
-export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d: Pick<ExDraw, 'docs' | 'diffOf'>): string {
+function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d: Pick<ExDraw, 'docs' | 'diffOf'>): string {
   if (xs.length < 2) return ''
   let opts = ''
   const others: ('add' | 'rem' | 'chg')[] = []
@@ -603,7 +603,7 @@ export function pickerHtml(xs: readonly ExView[], cur: ExView, where: string, d:
   const mk = others.length
     ? `<span class="lb-mk lb-xmk" title="${others.length} other${others.length === 1 ? '' : 's'} changed">${dot(kinds.size === 1 ? others[0]! : 'chg')}${others.length}</span>`
     : ''
-  return `<span class="lb-tk-sw lb-swdd lb-xpick" data-key="${esc(where)}"><span class="lb-swdd-b" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" aria-label="Example: ${name} (${xs.length} examples)" data-act="pop"><span class="lb-label">${name}</span>${k ? dot(k) : ''}<span class="lb-swn">${xs.length - 1} more</span>${mk}<span class="lb-cv" aria-hidden="true"></span></span><div class="lb-swpop" role="listbox" aria-label="Examples" hidden>${opts}</div></span>`
+  return `<span class="lb-tk-sw lb-swdd lb-xpick" data-key="${esc(where)}"><span class="lb-swdd-b" role="button" tabindex="0" aria-haspopup="listbox" aria-expanded="false" data-act="pop"><span class="lb-sr">Example: </span><span class="lb-label">${name}</span>${k ? dot(k) : ''}<span class="lb-sr">, </span><span class="lb-swn">${xs.length - 1} more</span>${mk}<span class="lb-cv" aria-hidden="true"></span></span><div class="lb-swpop" role="listbox" aria-label="Examples" hidden>${opts}</div></span>`
 }
 
 /**
@@ -664,7 +664,7 @@ export function sectionCardHtml(
 export type SideTab = 'before' | 'after' | 'diff'
 
 /** the tab an example of the sidebar shows: the reader's, else Diff when it changed, else After */
-export function sideTabOf(x: ExView, picked: SideTab | undefined): SideTab {
+function sideTabOf(x: ExView, picked: SideTab | undefined): SideTab {
   const t = picked ?? (hasDiff(x) ? 'diff' : 'after')
   return t === 'before' && x.parts.every((p) => p.before === undefined)
     ? 'diff'

@@ -166,3 +166,13 @@ describe('revealChange', () => {
     )
   })
 })
+
+describe('a reveal the session cannot answer', () => {
+  it('resolves false instead of rejecting (a reload or destroy in flight)', async () => {
+    const { v, s } = await viewer()
+    const entry = [...s.outline('diff')!.entries.keys()][0]!
+    s.locate = () => Promise.reject(new Error('superseded'))
+    await expect(v.revealChange(entry, '/paths/~1orders/post')).resolves.toBe(false)
+    await expect(v.controller.reveal(entry, '/paths/~1orders/post')).resolves.toBe(false)
+  })
+})

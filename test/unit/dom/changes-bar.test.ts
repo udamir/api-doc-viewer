@@ -28,6 +28,7 @@ const g = (i: number, type: DiffType, o: Partial<ChangeGroup> = {}): ChangeGroup
   description: `change ${i}`,
   scope: '',
   count: 1,
+  path: '/p/' + i,
   pointers: ['/p/' + i],
   ...o,
 })
@@ -73,8 +74,7 @@ describe('the changes bar', () => {
     // opened by the option (closed by default)
     expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-expanded')).toBe('true')
     // the status and the number of changes are one badge that opens and closes the list
-    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('changed4▾')
-    expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-label')).toBe('changed: 4 changes')
+    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('changed: 4 changes▾')
   })
 
   it('a row per change: its dot, its description, ×N; no "via", where it is declared in the tooltip', async () => {
@@ -84,7 +84,50 @@ describe('the changes bar', () => {
     expect(rows.map((r) => r.textContent)).toEqual(['change 0', 'change 1×3', 'change 2', 'change 3'])
     expect(rows[1]!.querySelector('.av-dot.av-t-breaking')).not.toBeNull()
     expect(h.textContent).not.toMatch(/\bvia\b/)
-    expect(rows[1]!.title).toBe('Show this change · declared at /components/schemas/Pet')
+    expect(rows[1]!.title).toBe('Show this change · declared at /components/schemas/Pet\n/p/1')
+  })
+
+  it("where a change is: its path in the tooltip (default), on a second line from the entry ('inline'), or not at all", async () => {
+    const at = '/paths/~1pets/post/requestBody/content/application~1json/schema/properties/name'
+    const groups = [
+      g(0, 'breaking', { path: at, pointers: [at] }),
+      g(1, 'annotation', {
+        path: '/components/schemas/Pet/properties/tag',
+        address: 'common#/components/schemas/Pet/properties/tag',
+        pointers: [],
+      }),
+    ]
+    const { h, bar } = make()
+    const draw = () => bar.update({ groups, base: '/paths/~1pets/post' })
+    draw()
+    await frames()
+    const rows = () => [...h.querySelectorAll<HTMLElement>('.av-glist .av-group')]
+    expect(rows()[0]!.title).toBe(`Show this change\n${at}`)
+    // a workspace: the address in the file that declares it
+    expect(rows()[1]!.title).toBe('Not located in the document\ncommon#/components/schemas/Pet/properties/tag')
+    expect(h.querySelector('.av-cpath')).toBeNull()
+    bar.setChangePath('inline')
+    await frames()
+    expect(rows().map((r) => r.querySelector('.av-cpath')?.textContent)).toEqual([
+      'requestBody › content › application/json › schema › properties › name',
+      'components › schemas › Pet › properties › tag',
+    ])
+    expect(rows()[0]!.classList.contains('av-group-path')).toBe(true)
+    // two rows high: the list's height follows
+    expect(h.querySelector<HTMLElement>('.av-glist')!.style.height).toBe(`${2 * 2 * CHANGE_ROW + 2}px`)
+    bar.setChangePath('none')
+    await frames()
+    expect(rows()[0]!.title).toBe('Show this change')
+    expect(h.querySelector('.av-cpath')).toBeNull()
+  })
+
+  it('c on a change: its path for the host (the copyPath event)', async () => {
+    const { h, bar } = make()
+    const copied: string[] = []
+    bar.on('copyPath', (c) => copied.push(c.path))
+    await frames()
+    key(h.querySelector('.av-glist .av-group[data-i="2"]')!, 'c')
+    expect(copied).toEqual(['/p/2'])
   })
 
   it('counters filter: one type only, again every type; Shift+click adds or removes one', () => {
@@ -94,7 +137,7 @@ describe('the changes bar', () => {
     // the host applies it: the counters show what is kept, the list lists it
     bar.update({ counts: [2, 0, 1, 0, 1, 0], groups: GROUPS, filters: ['non-breaking'] })
     expect([...h.querySelectorAll('.av-cb-cnt')].map((x) => x.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false'])
-    expect(h.querySelector('.av-cb-exp')!.getAttribute('aria-label')).toBe('1 change')
+    expect(h.querySelector('.av-cb-exp')!.textContent).toMatch(/^1 change[▸▾]$/)
     click(h.querySelector('.av-cb-cnt[data-type="non-breaking"]')!)
     expect(ev.filters!.at(-1)!.types).toEqual(['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'])
     click(h.querySelector('.av-cb-cnt[data-type="breaking"]')!, { shiftKey: true })
@@ -190,7 +233,7 @@ describe('the changes bar', () => {
     bar.update({ groups: GROUPS, counts: [2, 0, 1, 0, 1, 0] })
     expect(bar.expanded).toBe(false)
     expect(h.querySelector('.av-cb-list')).toBeNull()
-    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('4▸')
+    expect(h.querySelector('.av-cb-exp')!.textContent).toBe('4 changes▸')
     click(h.querySelector('.av-cb-exp')!)
     expect(bar.expanded).toBe(true)
     expect(h.querySelector('.av-cb-list')).not.toBeNull()

@@ -1,19 +1,40 @@
-// The examples of the portal: the examples of docs/.vitepress/examples/examples.ts and the JSON Schema one, by id.
+// The examples of the portal: the examples of docs/.vitepress/examples/examples.ts, the JSON Schema one and the
+// workspace of several files, by id.
+import type { ApiFile, FilePairing } from '../../../src/core/files'
 import type { ApiInput } from '../../../src/core/types'
 
 export interface PortalExample {
   id: string
   label: string
   group: string
-  before?: () => ApiInput | Promise<ApiInput>
-  after: () => ApiInput | Promise<ApiInput>
+  /** one document, or several files (a workspace) */
+  before?: () => ApiInput | ApiFile[] | Promise<ApiInput | ApiFile[]>
+  after: () => ApiInput | ApiFile[] | Promise<ApiInput | ApiFile[]>
   labels?: [string, string]
+  /** several files compared: how their files pair */
+  pairs?: FilePairing
 }
 
 /** every example, loaded on demand (the generated ones are large) */
 export async function examples(): Promise<PortalExample[]> {
-  const [{ EXAMPLES }, { JSON_SCHEMA }] = await Promise.all([import('../examples/examples'), import('../examples/jsonschema-example')])
-  return [...EXAMPLES, ...JSON_SCHEMA]
+  const [{ EXAMPLES }, { JSON_SCHEMA }, multi, { MULTI_SETS }] = await Promise.all([
+    import('../examples/examples'),
+    import('../examples/jsonschema-example'),
+    import('../examples/multi-example'),
+    import('../examples/multi-relations'),
+  ])
+  const files: PortalExample = {
+    id: 'multi',
+    label: 'Pet store, events, billing, shop (5 files)',
+    group: 'Several files',
+    before: multi.MULTI_BEFORE,
+    after: multi.MULTI_AFTER,
+    labels: ['v1', 'v2'],
+    pairs: multi.MULTI_PAIRS,
+  }
+  // the workspaces whose files relate to each other: shared, imported, extended, split
+  const related: PortalExample[] = MULTI_SETS.map((m) => ({ ...m, group: 'Several files', labels: ['v1', 'v2'] }))
+  return [...EXAMPLES, ...JSON_SCHEMA, files, ...related]
 }
 
 export async function example(id: string): Promise<PortalExample | undefined> {

@@ -72,6 +72,20 @@ describe('main shell: layout axes', () => {
     else expect(el.querySelector('.av-ov h1')?.textContent).toContain('Pet')
   })
 
+  it('the examples sidebar is hidden on the overview and shown with an entry', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    const v = viewerOn(el, { session: s, examples: 'sidebar' })
+    await v.ready
+    const pane = () => el.querySelector<HTMLElement>('.av-expane')!
+    expect(pane().hidden).toBe(true)
+    v.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-expane .lb-ex-i'))
+    expect(pane().hidden).toBe(false)
+    v.navigate({ entry: undefined })
+    await until(() => pane().hidden === true)
+  })
+
   it('switches the axes in place', async () => {
     const s = await page(await ex('openapi').after())
     const el = host()
@@ -517,6 +531,43 @@ describe('embed by pointer', () => {
     expect(fill.querySelector('.av-embed-in .lb-sc')!.classList.contains('lb-sc-auto')).toBe(false)
   })
 
+  it('setSize: the height changes in place; the lines stay and the session is not asked again', async () => {
+    const s = await page(await ex('openapi').after())
+    const el = host()
+    el.style.height = ''
+    const e = embedOn(el, { session: s, pointer: '#/paths/~1pets/get', maxHeight: 400 })
+    await until(() => !!el.querySelector('.av-embed-in .lb-pane > [data-k]'))
+    const sc = el.querySelector<HTMLElement>('.av-embed-in .lb-sc')!
+    const pane = el.querySelector('.av-embed-in .lb-pane')!
+    let asked = 0
+    const lines = s.lines.bind(s)
+    s.lines = ((...a: Parameters<typeof s.lines>) => {
+      asked++
+      return lines(...a)
+    }) as typeof s.lines
+    e.setSize({ maxHeight: '20rem' })
+    expect(sc.style.maxHeight).toBe('20rem')
+    e.setSize({ height: 'fill' })
+    expect(el.classList.contains('av-embed-auto')).toBe(false)
+    expect(sc.classList.contains('lb-sc-auto')).toBe(false)
+    expect(sc.style.maxHeight).toBe('')
+    e.setSize({ height: 'auto' })
+    expect(el.classList.contains('av-embed-auto')).toBe(true)
+    expect(sc.style.maxHeight).toBe('20rem')
+    // the same lines view: nothing drawn again from the session
+    expect(el.querySelector('.av-embed-in .lb-sc')).toBe(sc)
+    expect(el.querySelector('.av-embed-in .lb-pane')).toBe(pane)
+    expect(asked).toBe(0)
+    // the whole document's stack follows too
+    const doc = host()
+    const d = embedOn(doc, { session: s, pointer: '#', maxHeight: '50vh' })
+    await until(() => !!doc.querySelector('.av-stk-h'))
+    d.setSize({ maxHeight: 300 })
+    expect(doc.querySelector<HTMLElement>('.av-stk > .lb-sc')!.style.maxHeight).toBe('300px')
+    d.setSize({ height: 'fill' })
+    expect(doc.querySelector('.av-stk')!.classList.contains('av-stk-auto')).toBe(false)
+  })
+
   it('diff mode: a removed operation resolves in the before version', async () => {
     const e = ex('openapi')
     const s = await page({ before: await e.before!(), after: await e.after() })
@@ -548,6 +599,48 @@ describe('embed by pointer', () => {
       own.dispatchEvent(new MouseEvent('click', { bubbles: true }))
       expect(links.length).toBe(1)
     }
+  })
+})
+
+describe('embed type links across a set', () => {
+  it("a definition of another file, named after that file's stem where it is used, links to its entry in that file", async () => {
+    const pet = { type: 'object', properties: { owner: { $ref: '#/components/schemas/Owner' } } }
+    const a = {
+      openapi: '3.0.3',
+      info: { title: 'A', version: '1' },
+      paths: {
+        '/p': {
+          get: {
+            responses: {
+              200: {
+                description: 'ok',
+                content: { 'application/json': { schema: { $ref: 'models/pet.store.yaml#/components/schemas/Pet' } } },
+              },
+            },
+          },
+        },
+      },
+    }
+    const b = {
+      openapi: '3.0.3',
+      info: { title: 'B', version: '1' },
+      paths: {},
+      components: { schemas: { Pet: pet, Owner: { type: 'string' } } },
+    }
+    const files = [
+      { path: 'specs/a.yaml', text: JSON.stringify(a), content: 'a1' },
+      { path: 'specs/models/pet.store.yaml', text: JSON.stringify(b), content: 'b1' },
+    ]
+    const s = await page({ set: { files, roots: ['specs/a.yaml', 'specs/models/pet.store.yaml'] } })
+    const el = host()
+    const e = embedOn(el, { session: s, pointer: 'specs/a.yaml#/paths/~1p/get' })
+    await until(() => !!el.querySelector('.lb-pane > [data-k]'))
+    const links: string[] = []
+    e.on('link', (l) => links.push(l.pointer))
+    const label = [...el.querySelectorAll<HTMLElement>('.lb-tk-l, .lb-tk-t')].find((x) => x.textContent?.includes('pet.store.Pet'))
+    expect(label).toBeTruthy()
+    label!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(links).toEqual(['specs/models/pet.store.yaml#/components/schemas/Pet'])
   })
 })
 
@@ -696,6 +789,30 @@ describe('<api-viewer>', () => {
     expect(el.viewer).toBe(v)
   })
 
+  it('av-copy-path: `c` on a change of the changes bar, where it is, as the viewer emits it', async () => {
+    const e = ex('openapi')
+    const s = await page({ before: await e.before!(), after: await e.after() })
+    const el = make({})
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => !!el.viewer?.info()?.counts)
+    const fromViewer: string[] = []
+    el.viewer!.on('copyPath', (c) => fromViewer.push(c.path))
+    const copied: string[] = []
+    el.addEventListener('av-copy-path', (ev) => copied.push(ev.detail.path))
+    el.viewer!.navigate({ entry: 'POST /pets' })
+    await until(() => !!el.querySelector('.av-entry-head .av-cb-exp'))
+    el.querySelector<HTMLElement>('.av-entry-head .av-cb-exp')!.click()
+    await until(() => !!el.querySelector('.av-entry-head .av-glist .av-group'))
+    el.querySelector('.av-entry-head .av-glist .av-group')!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'c', bubbles: true, cancelable: true }),
+    )
+    expect(copied.length).toBe(1)
+    expect(copied[0]).toMatch(/^\//)
+    expect(fromViewer).toEqual(copied)
+  })
+
   it('scroll-width, scroll-zoom and scroll-zoom-controls: the preview scrollbar, changed in place', async () => {
     const s = await page(await ex('openapi').after())
     const el = make({ pointer: '#/paths/~1pets/get', height: 'fill', scroll: 'preview', 'scroll-width': '100', 'scroll-zoom': '2' })
@@ -753,8 +870,11 @@ describe('<api-viewer>', () => {
     expect(el.querySelector<HTMLElement>('.av-embed-in .lb-sc')!.style.maxHeight).toBe('320px')
     el.setAttribute('max-height', '20rem')
     await until(() => el.querySelector<HTMLElement>('.av-embed-in .lb-sc')?.style.maxHeight === '20rem')
+    const embed = el.embed
     el.setAttribute('height', 'fill')
     await until(() => !!el.querySelector('.av-embed-in .lb-sc') && !el.classList.contains('av-embed-auto'))
+    // in place: the same embed
+    expect(el.embed).toBe(embed)
   })
 
   it('a shared session: the main shell, then the embed with a pointer, and back; the session is not destroyed', async () => {

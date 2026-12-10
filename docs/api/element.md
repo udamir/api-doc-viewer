@@ -17,8 +17,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 
 | Attribute | Applies to | Meaning |
 | --- | --- | --- |
-| `src` | both | URL of the document to show |
-| `before`, `after`, `before-label`, `after-label` | both | two versions to compare and their names |
+| `src` | both | URL of the document to show; several whitespace-separated URLs: several files, one workspace ([Several files](/guide/files)) |
+| `before`, `after`, `before-label`, `after-label` | both | two versions to compare and their names; several URLs each: two sets of files, paired by name |
 | `pointer` | embed | the JSON pointer shown |
 | `mode` | both | `diff`, `before` or `after` |
 | `layout` | both | `side-by-side` or `inline` |
@@ -42,16 +42,18 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `height` | embed | `auto` (default): as tall as the lines up to `max-height`; `fill`: fills the element (give it a height) |
 | `max-height` | embed | the largest height with `height="auto"`: px (`max-height="400"`) or a CSS length (`60vh`, `30rem`; default `80vh`) |
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
-| `worker` | both | `false`: parse and build on the page |
+| `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `height`, `max-height`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |
 | `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
+| `set` | a [file set](/guide/files#file-sets) as data: `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or an embed's `{ entry, read }`; wins over `src` / `before` / `after` (loaded into the element's own session) |
+| `actions` | a host's buttons on each entry, as the shells' [`actions`](/api/#vieweroptions) (an array, or a function of the entry); a press is `av-action` |
 | `viewer` / `embed` | the shell's API |
 
-Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-link` (embed), with the shell's event as `detail`.
+Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-action`, `av-link`, `av-copy-path` (viewer), with the shell's event as `detail`, typed by `ApiViewerElementEventMap` (`el.addEventListener('av-copy-path', (e) => e.detail.path)`). `av-link` is a click on a link in a description (both shells) or on a type name (embed); it is cancelable: `preventDefault()` on a description link keeps the browser from following it, so a host routes it itself. `av-copy-path` is `c` on a change of the changes bar's list, the viewer's `copyPath` event (`{ group, path }`): where the change is, for a host that copies it itself (a frame without clipboard access).
 
 ```ts
 const session = createSession({ graphql: sdl })

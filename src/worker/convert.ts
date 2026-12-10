@@ -1,3 +1,4 @@
+import { normPath } from '../core/files'
 import { own, refToPointer, setOwn } from '../core/pointer'
 import type { ApiInput, Problem } from '../core/types'
 import { decycle } from './decycle'
@@ -9,6 +10,8 @@ const WARNING = new Set(['unknown-option'])
 /** problems found while converting a document, by document */
 const problems = new WeakMap<object, Problem[]>()
 export const problemsOf = (doc: unknown): Problem[] => (typeof doc === 'object' && doc !== null ? (problems.get(doc) ?? []) : [])
+/** the problems of a document made from others (a workspace file bundled, a fragment read with a format) */
+export const setProblems = (doc: object, list: Problem[]): void => void problems.set(doc, list)
 
 /** an import of a file the core bundle does not carry (well-known types, googleapis, protovalidate) */
 const NEEDS_FULL = /^\s*import\s+(public\s+|weak\s+)?"(google|buf|validate)\//m
@@ -32,9 +35,9 @@ export async function loadGraphql(imports = () => Promise.all([import('graphql')
  * Turns any supported input into the document api-smart-diff compares and the viewer renders. Converters are imported
  * on demand: YAML, graphql + gqlapi and protoapi only load when an input needs them.
  */
-export async function toDocument(input: ApiInput, base?: string): Promise<unknown> {
+export async function toDocument(input: ApiInput, base?: string, lookup?: InPlaceLookup): Promise<unknown> {
   // objects (dereferenced documents) and YAML (anchors) can share objects and contain real cycles
-  if ('document' in input) return externalFiles(decycle(input.document).doc, input.files, base)
+  if ('document' in input) return externalFiles(decycle(input.document).doc, input.files, base, lookup)
   if ('url' in input) {
     const r = await fetch(input.url)
     if (!r.ok) throw new Error(`${input.url}: HTTP ${r.status}`)
@@ -67,7 +70,7 @@ export async function toDocument(input: ApiInput, base?: string): Promise<unknow
   const t = input.text.trimStart()
   if (t.startsWith('{') || t.startsWith('[')) {
     try {
-      return await externalFiles(JSON.parse(input.text), files, base)
+      return await externalFiles(JSON.parse(input.text), files, base, lookup)
     } catch {
       // not JSON after all: fall through to YAML
     }
@@ -80,12 +83,17 @@ export async function toDocument(input: ApiInput, base?: string): Promise<unknow
   if (!yaml && (/^\s*syntax\s*=\s*"proto/m.test(t) || /^\s*(message|service)\s+\w+\s*\{/m.test(t)))
     return toDocument({ proto: { [name || 'input.proto']: input.text } })
   const { parse } = await import('yaml')
-  return externalFiles(decycle(parse(input.text, { maxAliasCount: -1 })).doc, files, base)
+  return externalFiles(decycle(parse(input.text, { maxAliasCount: -1 })).doc, files, base, lookup)
 }
+
+/**
+ * Where a file set reads the `.proto` and `.md` files its documents reference in place: by the reference as written
+ * (the set resolves it against the referring file), a text or the problem of the reference
+ */
+export type InPlaceLookup = (ref: string) => Promise<{ text: string } | { problem: Omit<Problem, 'pointer'> }>
 
 /** a `$ref` to a file this viewer reads in place: a `.proto` (a schema in Protobuf) or a `.md` (a description) */
 const FILE_REF = /^(?!#)([^#]+\.(proto|md|markdown))(#.*)?$/i
-const normal = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
 
 /**
  * References to `.proto` and `.md` files, read as a bundler would: a `.md` becomes the description text; a `.proto`
@@ -93,7 +101,12 @@ const normal = (p: string) => p.replace(/^\.\//, '').replace(/\/\.\//g, '/')
  * a Multi Format Schema Object { schemaFormat, schema } in a schema's place). Files come from `files`, or are fetched
  * relative to the document's URL; a file that cannot be read keeps its `$ref` and is a problem on that line.
  */
-async function externalFiles(doc: unknown, files: Record<string, string> | undefined, base: string | undefined): Promise<unknown> {
+async function externalFiles(
+  doc: unknown,
+  files: Record<string, string> | undefined,
+  base: string | undefined,
+  lookup?: InPlaceLookup,
+): Promise<unknown> {
   if (typeof doc !== 'object' || doc === null) return doc
   const refs: { parent: any; key: string | number; path: string; kind: 'proto' | 'md'; ptr: string }[] = []
   const seen = new Set<object>()
@@ -111,8 +124,15 @@ async function externalFiles(doc: unknown, files: Record<string, string> | undef
   walk(doc, '', 0)
   if (!refs.length) return doc
   const texts = new Map<string, string | undefined>()
+  const failed = new Map<string, Omit<Problem, 'pointer'>>()
   const read = async (path: string): Promise<string | undefined> => {
-    const given = own(files, path) ?? own(files, normal(path))
+    if (lookup) {
+      const r = await lookup(path)
+      if ('text' in r) return r.text
+      failed.set(path, r.problem)
+      return undefined
+    }
+    const given = own(files, path) ?? own(files, normPath(path))
     if (given !== undefined) return given
     let url: URL | undefined
     try {
@@ -133,7 +153,8 @@ async function externalFiles(doc: unknown, files: Record<string, string> | undef
   for (const r of refs) {
     const text = texts.get(r.path)
     if (text === undefined) {
-      list.push({ pointer: r.ptr, level: 'warning', message: `${r.path} could not be read` })
+      const f = failed.get(r.path)
+      list.push(f ? { ...f, pointer: r.ptr } : { pointer: r.ptr, level: 'warning', message: `${r.path} could not be read` })
       continue
     }
     if (r.kind === 'md') {

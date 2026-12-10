@@ -59,7 +59,7 @@ export function entryValue(c: Ctx, key: string, s: Side): unknown {
   return at(c, join(c.in.view.ref.pointer, key), s)
 }
 
-export const deprecatedOn = (c: Ctx, s: Side) => {
+const deprecatedOn = (c: Ctx, s: Side) => {
   const v = entryValue(c, 'deprecated', s) ?? entryValue(c, 'deprecation', s)
   return v === true || isObject(v)
 }

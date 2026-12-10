@@ -6,7 +6,7 @@ export const fmt = (v: unknown): string => {
   const s = typeof v === 'string' ? JSON.stringify(v) : JSON.stringify(v)
   return s === undefined ? String(v) : s.length > 120 ? `${s.slice(0, 117)}…` : s
 }
-export const fmtType = (v: unknown): string => (Array.isArray(v) ? v.join(' | ') : String(v ?? ''))
+const fmtType = (v: unknown): string => (Array.isArray(v) ? v.join(' | ') : String(v ?? ''))
 
 const CONSTRAINTS: [string, string][] = [
   ['minLength', 'min length'],
@@ -27,7 +27,7 @@ const CONSTRAINTS: [string, string][] = [
 
 const COMBINATORS = ['allOf', 'oneOf', 'anyOf'] as const
 
-export function inferType(v: Record<string, any>): string {
+function inferType(v: Record<string, any>): string {
   if (v.type !== undefined) return fmtType(v.type)
   if (v.properties || v.additionalProperties || v.patternProperties) return 'object'
   if (v.items || v.prefixItems) return 'array'
@@ -156,7 +156,7 @@ export function schemaTypeParts(v: Record<string, any>, ptr: Pointer): TypePart[
   return parts
 }
 
-export function schemaFlags(v: Record<string, any>, ptr: Pointer): Flag[] {
+function schemaFlags(v: Record<string, any>, ptr: Pointer): Flag[] {
   const f: Flag[] = []
   if (v.deprecated) f.push({ text: 'deprecated', pointer: join(ptr, 'deprecated'), tone: 'deprecated' })
   if (v.readOnly) f.push({ text: 'read-only', pointer: join(ptr, 'readOnly'), tone: 'muted' })
@@ -274,7 +274,7 @@ export const localRef = (v: unknown): string | undefined =>
   isObject(v) && typeof v.$ref === 'string' && v.$ref.startsWith('#') ? v.$ref : undefined
 
 /** whether keywords next to `$ref` apply: 2019-09 and later, OpenAPI 3.1+, AsyncAPI 3 (draft-07 based: no) */
-export function siblingsApply(root: unknown): boolean {
+function siblingsApply(root: unknown): boolean {
   if (!isObject(root)) return true
   if (typeof root.openapi === 'string') return !root.openapi.startsWith('3.0')
   if (root.asyncapi !== undefined) return false

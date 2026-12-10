@@ -38,3 +38,42 @@ export const StackedWithMaxWidth = story({ example: 'openapi', diff: true, sideb
 // changes bar's list and the sidebar's marks under the same filter
 export const SingleChangeTypeFilters = story({ example: 'openapi', diff: true, sidebar: true, pane: 'single', examples: 'style', entry: 'POST /pets', filters: ['breaking'] })
 export const StackedExamplesRequestAndResponse = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'stacked', examples: 'sidebar', entry: 'POST /pets', examplesDrawn: 2 })
+
+/** a host's control tokens: the changes bar's switch and buttons, the JSON | YAML toggle, the focus ring */
+export const ControlTokens = story({
+  example: 'openapi',
+  diff: true,
+  sidebar: false,
+  pane: 'single',
+  examples: 'block',
+  entry: 'GET /pets',
+  tokens: { '--av-ctl-h': '30px', '--av-ctl-radius': '4px', '--av-ctl-border': '1px solid #8a93a5', '--av-focus-ring': '2px dashed #d93a49' },
+})
+
+/** each change's JSON path on its row, from the entry (the full path in the tooltip) */
+export const SingleWithChangePaths = story({
+  example: 'openapi',
+  diff: true,
+  sidebar: false,
+  pane: 'single',
+  examples: 'style',
+  entry: 'GET /pets',
+  changePath: 'inline',
+})
+
+const ACTIONS = [
+  { id: 'copy-link', label: 'Copy link', icon: 'link' as const },
+  { id: 'copy-md', label: 'Copy Markdown link', icon: 'copy' as const },
+]
+/** a host's buttons on the entry's title line (Copy link, Copy Markdown link) */
+export const SingleWithActions = story({
+  example: 'docs-openapi',
+  diff: false,
+  sidebar: false,
+  pane: 'single',
+  examples: 'style',
+  entry: 'POST /pets',
+  actions: ACTIONS,
+})
+/** a host's buttons beside each bar of the stack */
+export const StackedWithActions = story({ example: 'openapi', diff: true, sidebar: false, pane: 'stacked', examples: 'style', actions: ACTIONS })

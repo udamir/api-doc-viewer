@@ -6,7 +6,9 @@
  * a host lays out itself; the built-in viewer runs on one too (`viewer.controller`).
  */
 import { DIFF_TYPES } from '../core/diff-types'
+import type { SearchQuery } from '../core/search'
 import type { ChangeGroup, DiffType } from '../core/types'
+import type { DocHit } from '../worker/search'
 import type { ViewMode } from '../lines/model'
 import type { LinesView, ResponsesState } from '../lines/view'
 import type { Mode, Session, SessionInfo } from '../session/session'
@@ -27,21 +29,25 @@ export interface ControllerOptions {
   theme?: Theme
   /** the entry open at the first load (default none: no entry) */
   entry?: string
+  /** a workspace of several files: the file whose overview is shown at the first load (no `entry`) */
+  file?: string
   /** the mode of the first load (default: 'diff' for a comparison, else 'after') */
   mode?: Mode
   /**
    * where each load starts: its mode and open entry (default: the options' `mode` and `entry` at the first load, then
    * the mode and entry open before when the new document has them). An entry the document does not have is none.
    */
-  start?(info: SessionInfo): { mode?: Mode; entry?: string }
+  start?(info: SessionInfo): { mode?: Mode; entry?: string; file?: string }
 }
 
 /** the reader's state (a copy) */
 export interface ControllerState {
   /** 'diff' (the changes), 'before' or 'after' (the documentation of one version); 'after' for one document */
   mode: Mode
-  /** the open entry; undefined: none */
+  /** the open entry; undefined: none. A workspace of several files: an entry key (`petstore:GET /pets`) */
   entry: string | undefined
+  /** a workspace: the open entry's file; no entry open: the file whose overview is shown (undefined: the workspace's) */
+  file?: string
   layout: Layout
   /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
   view: ViewMode
@@ -62,8 +68,16 @@ export interface ControllerEvents {
   load: SessionInfo
   /** the session was destroyed: nothing to show */
   unload: Record<string, never>
-  /** an entry was opened and / or the mode switched (`previous`: before it) */
-  navigate: { entry: string | undefined; mode: Mode; previous: { entry: string | undefined; mode: Mode } }
+  /**
+   * an entry was opened and / or the mode switched (`previous`: before it); `file`: no entry open, the workspace's file
+   * whose overview is shown
+   */
+  navigate: {
+    entry: string | undefined
+    mode: Mode
+    file?: string
+    previous: { entry: string | undefined; mode: Mode; file?: string }
+  }
   filters: { types: DiffType[] }
   layout: { layout: Layout }
   hideUnchanged: { on: boolean }
@@ -77,6 +91,8 @@ export interface ControllerEvents {
   lines: { view: LinesView | undefined }
   /** the responses the lines show changed (another one chosen, responses arrived) */
   response: ResponsesState | undefined
+  /** the text marked in the lines drawn (a search's query; undefined: none) */
+  highlight: SearchQuery | undefined
   /** after any of the above */
   state: ControllerState
 }
@@ -86,8 +102,11 @@ export interface Controller {
   /** the load drawn (undefined before the first, after the session was destroyed) */
   readonly info: SessionInfo | undefined
   state(): ControllerState
-  /** open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays */
-  navigate(target: { entry?: string; mode?: Mode }): void
+  /**
+   * open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays. A workspace of several
+   * files: `file` without an entry shows that file's overview (an entry opened, or `entry: undefined` alone, leaves it)
+   */
+  navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
   /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
   setFilters(types: DiffType[]): void
@@ -101,6 +120,18 @@ export interface Controller {
    * on the controller. Resolves whether a line was shown.
    */
   revealChange(entry: string, change: ChangeGroup | string, o?: { usage?: number }): Promise<boolean>
+  /**
+   * Open an entry at a document pointer (a search's hit, any value inside the entry), in the mode shown: its line
+   * scrolls into view and is highlighted, what hides it opens first. Resolves whether a line was shown.
+   */
+  reveal(entry: string, pointer: string | string[]): Promise<boolean>
+  /**
+   * Open a search's hit (`session.search`): its entry, at the line of its value (a comparison: the changes, or the
+   * version the text is only in when a version is shown); the query is marked in the lines (`setHighlight`)
+   */
+  revealHit(hit: DocHit, query?: SearchQuery | string): Promise<boolean>
+  /** mark a text in the lines drawn (every pane of the viewer; undefined: none) */
+  setHighlight(query: SearchQuery | string | undefined): void
   /** show a response in the open entry's lines (a switch: its option picked); false when they have none of that status */
   pickResponse(status: string): boolean
   /** the open entry's lines view (an entry view on the controller draws it), undefined when none */
@@ -134,6 +165,8 @@ export class ControllerImpl implements Controller {
   loaded: SessionInfo | undefined
   mode: Mode
   entry: string | undefined
+  /** a workspace: the file whose overview is shown (no entry open) */
+  file: string | undefined
   layout: Layout
   filters: Set<DiffType>
   hideUnchanged: boolean
@@ -146,11 +179,13 @@ export class ControllerImpl implements Controller {
   /** the lines whose responses are followed (an entry view's, once drawn) */
   followed: LinesView | undefined
   responses: ResponsesState | undefined
+  /** the text marked in the lines (a search's query) */
+  highlight: SearchQuery | undefined
   /** what shows the open entry's lines (an entry view connected, or a shell's own) */
   targetOf: () => LinesTarget | undefined = () => this.targets[0]
   readonly targets: LinesTarget[] = []
   /** the last navigation asked for */
-  lastNav: { entry?: string; mode?: Mode } = {}
+  lastNav: { entry?: string; mode?: Mode; file?: string } = {}
   /** bumped by every navigation and every entry opened: work for an older one stops */
   seq = 0
   private first = true
@@ -166,6 +201,7 @@ export class ControllerImpl implements Controller {
   ) {
     this.mode = o.mode ?? 'after'
     this.entry = undefined
+    this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = o.hideUnchanged ?? true
@@ -240,9 +276,11 @@ export class ControllerImpl implements Controller {
   }
 
   state(): ControllerState {
+    const file = this.entry !== undefined && this.loaded?.files ? this.session.entry(this.entry, this.mode)?.file : this.file
     return {
       mode: this.mode,
       entry: this.entry,
+      ...(file !== undefined ? { file } : {}),
       layout: this.layout,
       view: this.view,
       filters: this.types,
@@ -274,11 +312,12 @@ export class ControllerImpl implements Controller {
     const s = this.o.start
       ? this.o.start(info)
       : this.first
-        ? { mode: this.o.mode, entry: this.o.entry }
-        : { mode: this.mode, entry: this.entry }
+        ? { mode: this.o.mode, entry: this.o.entry, file: this.o.file }
+        : { mode: this.mode, entry: this.entry, file: this.file }
     this.first = false
     this.mode = info.summary ? (s.mode ?? 'diff') : 'after'
     this.entry = s.entry !== undefined && this.session.outline(this.mode)?.entries.has(s.entry) ? s.entry : undefined
+    this.file = this.entry === undefined ? this.overviewFile(s.file) : undefined
     this.seq++
   }
 
@@ -290,16 +329,31 @@ export class ControllerImpl implements Controller {
 
   // ------------------------------------------------------------------------------------------------ navigation
 
-  navigate(t: { entry?: string; mode?: Mode }): void {
+  /** a file whose overview can be shown: a ready file of a workspace of several files, in the mode shown */
+  private overviewFile(file: string | undefined): string | undefined {
+    const files = this.loaded?.files
+    if (file === undefined || !files || files.length < 2) return undefined
+    const f = files.find((x) => x.id === file)
+    return f?.state === 'ready' && this.session.outline(this.mode, f.id) ? f.id : undefined
+  }
+
+  navigate(t: { entry?: string; mode?: Mode; file?: string }): void {
     const l = this.loaded
     if (!l) return
-    const previous = { entry: this.entry, mode: this.mode }
+    const previous = { entry: this.entry, mode: this.mode, ...(this.file !== undefined ? { file: this.file } : {}) }
     if (t.mode && (t.mode === 'after' || l.summary)) this.mode = t.mode
     if ('entry' in t) this.entry = t.entry
+    // a file's overview: no entry; an entry opened, or the overview asked for without a file, leaves it
+    if (t.file !== undefined && t.entry === undefined) {
+      this.entry = undefined
+      this.file = this.overviewFile(t.file)
+    } else if ('entry' in t) this.file = undefined
+    // a file the version shown does not have: the workspace's overview
+    else if (this.file !== undefined) this.file = this.overviewFile(this.file)
     this.lastNav = t
     this.seq++
     this.stopped = undefined
-    this.emit('navigate', { entry: this.entry, mode: this.mode, previous })
+    this.emit('navigate', { entry: this.entry, mode: this.mode, ...(this.file !== undefined ? { file: this.file } : {}), previous })
     this.changed()
     this.fetchChanges()
   }
@@ -381,6 +435,40 @@ export class ControllerImpl implements Controller {
     return this.stopped
   }
 
+  async reveal(entry: string, pointer: string | string[]): Promise<boolean> {
+    const l = this.loaded
+    const pointers = typeof pointer === 'string' ? [pointer] : pointer
+    if (!l || !pointers.length || !this.session.outline(this.mode)?.entries.has(entry)) return false
+    if (this.entry !== entry) this.navigate({ entry })
+    const seq = this.seq
+    const mode = this.mode
+    const current = () => seq === this.seq && this.entry === entry && this.mode === mode && this.loaded === l
+    return this.locateAndReveal(entry, pointers, mode, current)
+  }
+
+  async revealHit(hit: DocHit, query?: SearchQuery | string): Promise<boolean> {
+    if (query !== undefined) this.setHighlight(query)
+    // a text only the earlier version has, while a version is shown: that version
+    if (this.loaded?.summary && this.mode !== 'diff') {
+      const want = hit.side === 'before' ? 'before' : hit.side === 'after' ? 'after' : this.mode
+      if (want !== this.mode) this.navigate({ mode: want, entry: hit.entry })
+    }
+    if (!this.session.outline(this.mode)?.entries.has(hit.entry)) return false
+    return this.reveal(hit.entry, hit.pointer)
+  }
+
+  setHighlight(query: SearchQuery | string | undefined): void {
+    const q = typeof query === 'string' ? (query.trim() ? { text: query.trim() } : undefined) : query?.text.trim() ? query : undefined
+    if (
+      q?.text === this.highlight?.text &&
+      q?.caseSensitive === this.highlight?.caseSensitive &&
+      q?.wholeWord === this.highlight?.wholeWord
+    )
+      return
+    this.highlight = q
+    this.emit('highlight', q)
+  }
+
   async revealChange(entry: string, change: ChangeGroup | string, o: { usage?: number } = {}): Promise<boolean> {
     const l = this.loaded
     if (!l?.summary || !this.session.outline('diff')?.entries.has(entry)) return false
@@ -392,19 +480,31 @@ export class ControllerImpl implements Controller {
     if (this.entry !== entry || this.mode !== 'diff') this.navigate({ entry, mode: 'diff' })
     const seq = this.seq
     const current = () => seq === this.seq && this.entry === entry && this.mode === 'diff' && this.loaded === l
+    return this.locateAndReveal(entry, pointers, 'diff', current)
+  }
+
+  /**
+   * The line of the first pointer drawn, located in the worker and scrolled to (a part not laid out that holds it is
+   * opened first, then it is asked again). False when it draws nothing, the view moved on meanwhile, or the session
+   * could not answer (a reload or destroy in flight): a reveal never rejects.
+   */
+  private async locateAndReveal(entry: string, pointers: string[], mode: Mode, current: () => boolean): Promise<boolean> {
     const opened = this.opened(entry)
-    for (let tries = 0; tries < 8; tries++) {
-      const r = await this.session.locate(entry, pointers, { mode: 'diff', opened })
-      if (!current() || !r.key) return false
-      const t = this.targetOf()
-      if (!t) return false
-      if (r.open) {
-        // a part not laid out holds it: open it (the lines come again with it), then ask again
-        if (!(await t.openPart(entry, r.open, current))) return false
-        if (!current()) return false
-        continue
+    try {
+      for (let tries = 0; tries < 8; tries++) {
+        const r = await this.session.locate(entry, pointers, { mode, opened })
+        if (!current() || !r.key) return false
+        const t = this.targetOf()
+        if (!t) return false
+        if (r.open) {
+          if (!(await t.openPart(entry, r.open, current))) return false
+          if (!current()) return false
+          continue
+        }
+        return await t.revealLine(entry, r.key, r.part, current)
       }
-      return t.revealLine(entry, r.key, r.part, current)
+    } catch {
+      return false
     }
     return false
   }

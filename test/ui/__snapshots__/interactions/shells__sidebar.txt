@@ -300,6 +300,7 @@
     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=p></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema</><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation</></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -327,6 +328,7 @@
     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=p></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema</><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation</></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -354,6 +356,7 @@
     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=p></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema</><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation</></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>
@@ -381,6 +384,7 @@
     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-tabs role=tablist hidden aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema</><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation</></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
   <div.av-outline-scroll>

@@ -5,10 +5,18 @@
 // was before any scroll once the pane is back at the top.
 //
 // Also: every scrollbar of the page spans its pane's viewport (track height == viewport height), before and after.
+// A thin ('standard') bar shows exactly while its content overflows the view, and takes no room while hidden (every
+// frame); a short entry's bar is hidden, shown when the entry is expanded past the view, hidden when it is collapsed.
 // Stacked with examples per entry (examples=sidebar; documentation and comparisons, whose columns show the examples
 // made from the schema too): in every frame each examples column in view is inside its entry's
 // lines (8 px in) and at the top of the viewport (8 px down) while its entry spans it, within 1 px of where the lines
 // drawn in that frame put it.
+// Examples 'block' beside each section (documentation and inline changes): in every frame each column in view spans
+// its section (its top on the first line of its section, its bottom on the section's end) and its example is inside it:
+// at the top of the viewport while the section spans it, at the section's top above, pushed up by its end; an example
+// taller than the viewport covers the viewport while the section does (it moves with the lines until its end is in
+// view). Those scenarios also step through the changes (n / p), drag the column's divider, resize the window and fold
+// unchanged fields while the monitor runs.
 //
 // usage: node test/perf/scroll-check.mjs [dir=docs/.vitepress/dist] [only=<scenario name part>] [tolerance=40] [docs=1]
 //                                          [scroll=preview|standard]
@@ -33,7 +41,7 @@ const TOL = Number(arg.tolerance ?? 40)
 /** installed in every page: a frame monitor that samples the pane's viewport after every frame */
 function monitor() {
   const LINE = '[data-k], .ph, .lb-cols, .av-stk-h, .av-stk-g, .av-stk-title, .lb-legend, .av-stk-wait, .lb-ph, .av-stk-sp'
-  const m = (window.__cov = { on: false, frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', sel: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '' })
+  const m = (window.__cov = { on: false, frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', sel: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' })
   /**
    * The examples columns of the open entries in view: inside their entry's lines and at the top of the view while the
    * entry spans it (STICK px), in the frame that placed the lines. The lines' top and bottom are the lines view's root
@@ -61,6 +69,61 @@ function monitor() {
           m.colAt = `${m.phase}: ${col.dataset.id} ${off.toFixed(1)}px off (column ${c.top.toFixed(1)}, want ${want.toFixed(1)})`
         }
       }
+    }
+  }
+  /**
+   * The examples columns beside their sections (examples 'block'): each spans its section (its top on a line's top, the
+   * first of its section; its bottom on the section's end), its example inside it, at the viewport's top while the
+   * section spans it (an example taller than the viewport: covering the viewport), in the frame that placed the lines
+   */
+  const prev = new WeakMap()
+  function blockCheck(vp, r) {
+    const bad = (off, what) => {
+      m.colBad++
+      if (window.__debugBlank && (m.colList ??= []).length < 20) m.colList.push(`${m.phase}: ${what}`)
+      if (off > m.colWorst) {
+        m.colWorst = off
+        m.colAt = `${m.phase}: ${what}`
+      }
+    }
+    for (const col of vp.querySelectorAll('.lb-xcol')) {
+      const c = col.getBoundingClientRect()
+      const inner = col.firstElementChild
+      if (!inner || !c.height || c.bottom < r.top || c.top > r.bottom) continue
+      const i = inner.getBoundingClientRect()
+      const name = col.getAttribute('aria-label')
+      m.col++
+      // the section's first line starts where the column does, the line before it is not in the column's group
+      if (c.top >= r.top && c.top < r.bottom) {
+        const rows = [...col.closest('.lb-pane').querySelectorAll(':scope > [data-k]')]
+        const at = rows.findIndex((e) => Math.abs(e.getBoundingClientRect().top - c.top) <= 1)
+        if (at < 0) bad(99, `${name} top ${c.top.toFixed(1)} is on no line's top`)
+        else if (at > 0 && rows[at - 1].classList.contains('lb-rexc') && rows[at].classList.contains('lb-rexc'))
+          bad(98, `${name} starts inside its section (${rows[at].dataset.k})`)
+      }
+      if (i.top < c.top - 1 || i.bottom > c.bottom + 1)
+        bad(Math.max(c.top - i.top, i.bottom - c.bottom), `${name} out of its section (${i.top.toFixed(1)}..${i.bottom.toFixed(1)} in ${c.top.toFixed(1)}..${c.bottom.toFixed(1)})`)
+      else if (i.height <= r.height + 1) {
+        const want = Math.max(c.top, Math.min(r.top, c.bottom - i.height))
+        const off = Math.abs(i.top - want)
+        if (off > 1) bad(off, `${name} ${off.toFixed(1)}px off (example ${i.top.toFixed(1)}, ${i.height.toFixed(1)} px tall; want ${want.toFixed(1)}; viewport ${r.height.toFixed(1)} px)`)
+      } else {
+        // taller than the viewport: no gap between it and the viewport's edges inside the section
+        const gap = Math.max(i.top - Math.max(r.top, c.top), Math.min(r.bottom, c.bottom) - i.bottom)
+        if (gap > 1) bad(gap, `${name} leaves ${gap.toFixed(1)}px of the viewport (example ${i.top.toFixed(1)}..${i.bottom.toFixed(1)})`)
+        // … and it moves with the lines until its far end is in view: when it moved in its section (the section and
+        // the example the same height as in the last frame), it did so at the viewport's edge it is scrolled towards
+        const was = prev.get(col)
+        if (was && Math.abs(was.h - c.height) <= 1 && Math.abs(was.ih - i.height) <= 1) {
+          const moved = i.top - c.top - was.off
+          const dc = c.top - was.top
+          if (Math.abs(moved) > 1 && dc < -1 && Math.abs(i.bottom - Math.min(r.bottom, c.bottom)) > 1)
+            bad(Math.abs(moved), `${name} moved ${moved.toFixed(1)}px in its section scrolling down, its end not at the viewport's bottom (${i.bottom.toFixed(1)})`)
+          if (Math.abs(moved) > 1 && dc > 1 && Math.abs(i.top - Math.max(r.top, c.top)) > 1)
+            bad(Math.abs(moved), `${name} moved ${moved.toFixed(1)}px in its section scrolling up, its top not at the viewport's top (${i.top.toFixed(1)})`)
+        }
+      }
+      prev.set(col, { top: c.top, h: c.height, ih: i.height, off: i.top - c.top })
     }
   }
   /**
@@ -100,6 +163,16 @@ function monitor() {
     const vp = viewport()
     if (!vp) return
     const r = vp.getBoundingClientRect()
+    // a standard bar shows exactly while the content overflows the view, and takes no room while hidden
+    const sc = vp.__scroller
+    const bar = sc?.minimap
+    if (bar?.mode === 'standard' && bar.hidden !== undefined) {
+      const over = sc.max > 0.5
+      if (over === bar.hidden || (bar.hidden && bar.el.getClientRects().length)) {
+        m.fitBad++
+        if (!m.fitAt) m.fitAt = `${m.phase}: max ${Math.round(sc.max)}, bar ${bar.hidden ? 'hidden' : 'shown'}`
+      }
+    }
     // how far the pane got (the check is only worth something if it scrolled)
     m.maxY = Math.max(m.maxY, vp.__scroller ? vp.__scroller.y : vp.scrollTop)
     const top = Math.max(0, r.top)
@@ -116,6 +189,8 @@ function monitor() {
     const lastItem = bars[bars.length - 1]
     if (st && lastItem && Number(lastItem.dataset.i) === st.opts.items.length - 1) hi = Math.min(hi, lastItem.getBoundingClientRect().bottom)
     const x = r.left + Math.min(r.width * 0.4, 360)
+    // examples 'block': a section grown to its example's height ends in a spacer (no pointer events: not hit)
+    const spacers = [...vp.querySelectorAll('.lb-xsp')].map((e) => e.getBoundingClientRect()).filter((q) => q.height && q.bottom > r.top && q.top < r.bottom)
     let run = 0
     let worst = 0
     let what = ''
@@ -123,7 +198,7 @@ function monitor() {
       const el = document.elementFromPoint(x, y)
       // a stack item's own spacing (around its group heading, under its bar) is drawn content, not a gap; inside its
       // body only lines count
-      if (el && (el.closest(LINE) || el.matches('.av-stk-w'))) run = 0
+      if (el && (el.closest(LINE) || el.matches('.av-stk-w') || spacers.some((q) => q.top <= y && q.bottom >= y))) run = 0
       else {
         run += 6
         if (run > worst) {
@@ -139,6 +214,7 @@ function monitor() {
     m.frames++
     previewCheck(vp.closest('.lb-sc') ?? vp)
     columnCheck(vp, r)
+    blockCheck(vp, r)
     // stacked: the items drawn follow one another (an item placed at a stale height would cover the next)
     const items = [...vp.querySelectorAll('.av-stack-list > .av-stk-w')].map((e) => e.getBoundingClientRect())
     for (let i = 1; i < items.length; i++)
@@ -185,9 +261,22 @@ const SCEN = [
   { name: 'big-6000 stacked worker:false', ex: 'big-6000', entry: '/', pane: 'stacked', q: 'worker=0' },
   { name: 'big-6000 single', ex: 'big-6000', entry: '/', pane: 'single' },
   { name: 'huge-op-100k single', ex: 'huge-op-100k', entry: 'PUT ', pane: 'single' },
+  // examples 'block': a column beside each section, sticky in it (inline changes and documentation; an example that
+  // fits the viewport, and one taller than it)
+  { name: 'huge-op-20k GET inline examples block', ex: 'huge-op-20k', entry: 'GET ', pane: 'single', q: 'examples=block', layout: 'inline', block: true },
+  { name: 'huge-op-20k PUT inline examples block (taller than the view)', ex: 'huge-op-20k', entry: 'PUT ', pane: 'single', q: 'examples=block', layout: 'inline', block: true },
+  { name: 'huge-op-20k GET documentation examples block', ex: 'huge-op-20k', entry: 'GET ', pane: 'single', q: 'examples=block', mode: 'after', block: true },
+  { name: 'huge-op-20k PUT documentation examples block (taller than the view)', ex: 'huge-op-20k', entry: 'PUT ', pane: 'single', q: 'examples=block', mode: 'after', block: true },
+  // a section taller than the viewport, its example shorter than it (a low window)
+  { name: 'pet store docs GET /pets examples block', ex: 'docs-openapi', entry: 'List pets', pane: 'single', q: 'examples=block', expandAll: true, block: true, height: 640 },
   // a short entry: its scrollbar still spans the pane (it was drawn as a short strip at the top)
   { name: 'pet store single POST /pets', ex: 'openapi', entry: 'Create a pet', pane: 'single' },
 ].filter((s) => !arg.only || s.name.includes(arg.only))
+
+/** a short entry's thin bar: hidden while it fits, shown when expanded past the view, hidden when collapsed */
+const FIT = [{ name: 'pet store short entry: standard bar hidden, then shown when expanded', ex: 'openapi', entry: 'Create a pet' }].filter(
+  (s) => !arg.only || s.name.includes(arg.only),
+)
 
 const DOCS = [
   { name: 'docs: huge-op-20k live viewer', page: 'examples/large', nth: 1, entry: 'PUT ', pane: 'single' },
@@ -202,6 +291,8 @@ const settle = (page, ms = 250) => page.waitForTimeout(ms)
 const bars = (page) =>
   page.evaluate(() =>
     [...document.querySelectorAll('.lb-mm')]
+      // a hidden bar (a standard one whose content fits) has no track
+      .filter((m) => m.getClientRects().length)
       .map((m) => {
         const vp = m.parentElement.querySelector(':scope > .lb-vp')
         const a = m.getBoundingClientRect()
@@ -238,7 +329,7 @@ const setScroll = (page, sel) =>
   )
 
 /** scroll the pane by real input, phase by phase; the monitor counts blank frames */
-async function exercise(page, sel, out, columns = false) {
+async function exercise(page, sel, out, columns = false, block = false) {
   const box = await page.evaluate((sel) => {
     const pane = document.querySelector(sel)
     const vp = pane.querySelector('.lb-vp') ?? pane
@@ -261,7 +352,7 @@ async function exercise(page, sel, out, columns = false) {
   await settle(page)
   const short = await bars(page)
   const before = await firstTop()
-  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'at the start', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '' }), [TOL, sel])
+  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'at the start', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' }), [TOL, sel])
   await page.mouse.move(box.x, box.y)
   await phase('wheel down fast')
   for (let i = 0; i < 60; i++) await page.mouse.wheel(0, 2400)
@@ -294,7 +385,7 @@ async function exercise(page, sel, out, columns = false) {
   await phase('scrollbar drag')
   const th = await page.evaluate((sel) => {
     const t = document.querySelector(sel)?.querySelector('.lb-mm-th')
-    if (!t) return undefined
+    if (!t?.getClientRects().length) return undefined
     const r = t.getBoundingClientRect()
     const mm = t.parentElement.getBoundingClientRect()
     return { x: r.left + r.width / 2, y: r.top + Math.min(4, r.height / 2), bottom: mm.bottom }
@@ -319,6 +410,7 @@ async function exercise(page, sel, out, columns = false) {
       }
     }, sel)
   await settle(page)
+  if (block) await blockPhases(page, sel, box, phase)
   await phase('wheel to the top')
   await page.mouse.move(box.x, box.y)
   for (let i = 0; i < 40; i++) await page.mouse.wheel(0, -100000)
@@ -357,6 +449,7 @@ async function exercise(page, sel, out, columns = false) {
     out.columnChecks = res.col
     out.columnBad = res.colBad
     if (res.colBad) out.columnWorst = res.colAt
+    if (res.colList) out.columnList = res.colList
   }
   // the preview's auto zoom: the entry fills the track (min(6 px per line, track ÷ lines)): a short entry zoomed in to
   // at most 6 px per line, a long one (huge-op-100k) fitted whole, nothing scrolled in the bar
@@ -371,13 +464,81 @@ async function exercise(page, sel, out, columns = false) {
     return { zoom: m.zoom, scale: +g.scale.toPrecision(4), rows: g.rows, track: Math.round(track), content: Math.round(g.content), fills: m.zoom !== 'auto' || (Math.abs(g.scale - want) <= want * 0.025 && g.scroll === 0) }
   }, sel)
   if (out.zoom && !out.zoom.fills) out.zoomBad = true
+  out.barFitBad = res.fitBad
+  if (res.fitBad) out.barFitAt = res.fitAt
   out.previewBlankFrames = res.mmBlank
   if (res.mmBlank) out.previewWorst = `${res.mmWorst}px in ${res.mmAt}`
-  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!columns || res.col > 0) && !out.zoomBad
+  out.ok = out.blankFrames === 0 && out.overlapFrames === 0 && out.topOffset === 0 && out.maxScrolledPx > 0 && short.length === 0 && res.mmBlank === 0 && out.previewPainted !== false && !res.colBad && (!(columns || block) || res.col > 0) && !out.zoomBad && !res.fitBad
+}
+
+/**
+ * Examples 'block': what moves the columns besides scrolling, with the monitor on: the changes stepped through (n / p),
+ * the column's divider dragged, the window resized, unchanged fields folded and shown (a comparison)
+ */
+async function blockPhases(page, sel, box, phase) {
+  await page.evaluate((sel) => document.querySelector(sel).querySelector('.lb-vp')?.focus({ preventScroll: true }), sel)
+  await phase('n / p')
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('n')
+    await settle(page, 60)
+  }
+  for (let i = 0; i < 4; i++) {
+    await page.keyboard.press('p')
+    await settle(page, 60)
+  }
+  await settle(page)
+  // into a section, its column in view
+  await phase('wheel into a section')
+  await page.keyboard.press('Home')
+  await settle(page, 300)
+  await page.mouse.move(box.x, box.y)
+  for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 240)
+  await settle(page)
+  await phase('divider drag')
+  const div = await page.evaluate((sel) => {
+    const r = document.querySelector(sel).getBoundingClientRect()
+    for (const d of document.querySelector(sel).querySelectorAll('.lb-xdiv')) {
+      const q = d.getBoundingClientRect()
+      const y = Math.max(q.top, r.top) + 40
+      if (y < Math.min(q.bottom, r.bottom) - 10) return { x: q.left + q.width / 2, y }
+    }
+  }, sel)
+  if (div) {
+    await page.mouse.move(div.x, div.y)
+    await page.mouse.down()
+    for (let k = 1; k <= 15; k++) await page.mouse.move(div.x - k * 10, div.y)
+    for (let k = 14; k >= 0; k--) await page.mouse.move(div.x - k * 10, div.y)
+    await page.mouse.up()
+  }
+  await settle(page)
+  await phase('window resize')
+  const vs = page.viewportSize()
+  for (const w of [1300, 1180, 1300, vs.width]) {
+    await page.setViewportSize({ width: w, height: vs.height })
+    await settle(page, 150)
+  }
+  for (const h of [760, vs.height]) {
+    await page.setViewportSize({ width: vs.width, height: h })
+    await settle(page, 150)
+  }
+  await phase('hide unchanged')
+  await page.evaluate(async () => {
+    const v = window.viewer
+    if (v.state().mode !== 'diff') return
+    const was = !!v.state().hideUnchanged
+    v.setHideUnchanged(!was)
+    await new Promise((r) => setTimeout(r, 300))
+    v.setHideUnchanged(was)
+  })
+  await settle(page)
+  await phase('wheel through the section')
+  await page.mouse.move(box.x, box.y)
+  for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 120)
+  await settle(page)
 }
 
 async function demoScenario(browser, base, s) {
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  const page = await browser.newPage({ viewport: { width: 1440, height: s.height ?? 900 } })
   await page.addInitScript(monitor)
   if (process.env.DEBUG_BLANK) await page.addInitScript(() => (window.__debugBlank = 1))
   const errors = []
@@ -392,7 +553,12 @@ async function demoScenario(browser, base, s) {
       const items = [...document.querySelectorAll('[data-entry]')].filter((e) => e.textContent.includes(text) || e.dataset.entry.includes(text))
       return items[nth ?? 0]?.dataset.entry
     }, { text: s.entry, nth: s.nth })
-    await page.evaluate((id) => window.viewer.navigate({ entry: id }), id)
+    if (s.layout) await page.evaluate((l) => window.viewer.setLayout(l), s.layout)
+    await page.evaluate(([entry, mode]) => window.viewer.navigate(mode ? { entry, mode } : { entry }), [id, s.mode])
+    if (s.expandAll) {
+      await page.waitForFunction(() => document.querySelector('.av-lines [role="tree"] > [data-k]'), null, { timeout: 300000 })
+      await page.evaluate(() => window.viewer.expandAll())
+    }
     sel = '.av-lines'
   } else {
     sel = '.av-stackpane'
@@ -405,9 +571,63 @@ async function demoScenario(browser, base, s) {
       }, { text: s.entry, nth: s.nth })
   }
   await waitDrawn(page, sel)
-  await exercise(page, sel, out, !!s.columns)
+  await exercise(page, sel, out, !!s.columns, !!s.block)
   out.pageErrors = errors.length
   if (errors.length) out.ok = false
+  await page.close()
+  return out
+}
+
+/**
+ * The thin bar of a short entry: hidden while the entry fits (no thumb, no track, no room: the viewport spans the pane),
+ * shown in the frame it is expanded past the view, hidden again when it is collapsed; every frame between drawn (no
+ * blank band) with the bar matching the overflow. The preview stays shown for the same short entry.
+ */
+async function fitScenario(browser, base, s) {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } })
+  await page.addInitScript(monitor)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.goto(`${base}?scroll=standard#example=${s.ex}`)
+  await page.waitForFunction(() => /loaded in/.test(document.querySelector('#status')?.textContent ?? ''), null, { timeout: 300000 })
+  const out = { scenario: s.name }
+  const sel = '.av-lines'
+  const id = await page.evaluate((text) => [...document.querySelectorAll('[data-entry]')].find((e) => e.textContent.includes(text))?.dataset.entry, s.entry)
+  await page.evaluate((entry) => window.viewer.navigate({ entry }), id)
+  await page.waitForFunction(() => document.querySelector('.av-lines [role="tree"] > [data-k]'), null, { timeout: 300000 })
+  await page.evaluate(() => window.viewer.collapseAll())
+  await settle(page, 500)
+  const state = () =>
+    page.evaluate((sel) => {
+      const vp = document.querySelector(sel).querySelector('.lb-vp')
+      const sc = vp.__scroller
+      const mm = sc.minimap
+      const shown = mm.el.getClientRects().length > 0
+      return { mode: mm.mode, max: Math.round(sc.max), shown, barWidth: shown ? Math.round(mm.el.getBoundingClientRect().width) : 0, fullWidth: Math.abs(vp.getBoundingClientRect().width - sc.root.getBoundingClientRect().width) < 1 }
+    }, sel)
+  const fits = await state()
+  await page.evaluate(([tol, sel]) => Object.assign(window.__cov, { on: true, tol, sel, phase: 'expand all', frames: 0, blank: 0, overlap: 0, worst: 0, worstAt: '', maxY: 0, mmBlank: 0, mmWorst: 0, mmAt: '', col: 0, colBad: 0, colWorst: 0, colAt: '', fitBad: 0, fitAt: '' }), [TOL, sel])
+  await page.evaluate(() => window.viewer.expandAll())
+  await settle(page, 600)
+  const grown = await state()
+  await page.evaluate(() => (window.__cov.phase = 'collapse all'))
+  await page.evaluate(() => window.viewer.collapseAll())
+  await settle(page, 600)
+  const shrunk = await state()
+  const res = await page.evaluate(() => ({ ...window.__cov }))
+  await page.evaluate(() => (window.__cov.on = false))
+  // the preview for the same short entry: shown (its miniature is the entry's outline)
+  await page.evaluate(() => window.viewer.setScroll('preview'))
+  await settle(page, 400)
+  const preview = await state()
+  Object.assign(out, { fits, grown, shrunk, preview, frames: res.frames, blankFrames: res.blank, worstBlankPx: res.worst, barFitBad: res.fitBad, pageErrors: errors.length })
+  if (res.fitBad) out.barFitAt = res.fitAt
+  out.ok =
+    fits.mode === 'standard' && fits.max === 0 && !fits.shown && fits.fullWidth &&
+    grown.max > 0 && grown.shown && !grown.fullWidth &&
+    shrunk.max === 0 && !shrunk.shown && shrunk.fullWidth &&
+    preview.mode === 'preview' && preview.shown && preview.barWidth > 0 &&
+    res.frames > 0 && res.blank === 0 && res.fitBad === 0 && !errors.length
   await page.close()
   return out
 }
@@ -482,6 +702,11 @@ try {
   const base = process.env.BASE ?? `${await built()}demo`
   for (const s of SCEN) {
     const r = await demoScenario(browser, base, s).catch((e) => ({ scenario: s.name, ok: false, error: String(e.message).split('\n')[0] }))
+    results.push(r)
+    console.log(JSON.stringify(r))
+  }
+  for (const s of FIT) {
+    const r = await fitScenario(browser, base, s).catch((e) => ({ scenario: s.name, ok: false, error: String(e.message).split('\n')[0] }))
     results.push(r)
     console.log(JSON.stringify(r))
   }

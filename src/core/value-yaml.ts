@@ -120,7 +120,7 @@ function omit(r: JsonDiffRow): JsonDiffRow {
 }
 
 /** a YAML row as text: its indent, dashes, key and value */
-export const yamlLine = (r: JsonDiffRow): string => '  '.repeat(r.depth) + (r.lead ?? '') + (r.key ?? '') + r.text
+const yamlLine = (r: JsonDiffRow): string => '  '.repeat(r.depth) + (r.lead ?? '') + (r.key ?? '') + r.text
 
 /** a value as YAML text (what Copy copies in YAML): the same rows the view draws */
 export function yamlText(v: unknown): string {

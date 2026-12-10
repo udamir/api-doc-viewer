@@ -554,7 +554,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 11 rpcs and messages" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -583,7 +583,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 11 rpcs and messages" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -605,8 +605,6 @@
       <div.av-o-entry role=treeitem title="MESSAGE shop.v1.ListOrdersResponse\nListOrdersResponse" aria-level=2 aria-selected=false data-i=10 data-key=e:messages:messages:shop.v1.ListOrdersResponse style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>ListOrdersResponse</></>
       <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Order\nOrder" aria-level=2 aria-selected=false data-i=11 data-key=e:messages:messages:shop.v1.Order style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Order</></>
       <div.av-o-entry role=treeitem title="ENUM shop.v1.Status\nStatus" aria-level=2 aria-selected=false data-i=12 data-key=e:messages:enums:shop.v1.Status style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Status</></>
-      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=13 data-key=f:files style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Files <.av-sb-cnt>(1)</></></>
-      <div.av-o-entry role=treeitem title="FILE shop.v1\nshop/v1/shop.proto" aria-level=2 aria-selected=false data-i=14 data-key=e:files:file:shop/v1/shop.proto style=padding-left:24px><.av-sb-m.av-tok-kind>FILE</><.av-o-title>shop/v1/shop.proto</></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing here</>
 
@@ -615,7 +613,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 11 rpcs and messages" aria-label="Search entries" value=""></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>

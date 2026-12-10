@@ -6,7 +6,7 @@
  * `maxDepth` stop the descent, and an example stops growing after `maxValues` values (mutually recursive types fan out
  * to thousands of lines within a few levels).
  */
-export interface SampleOptions {
+interface SampleOptions {
   /** resolve a `$ref` object to its schema (or return the value unchanged) */
   resolve?: (v: unknown) => unknown
   /** how deep objects and arrays nest (default 6) */

@@ -27,12 +27,15 @@ leaves the session as it is; the components connected stop following it.
 | --- | --- |
 | `session`, `info` | the session, the load drawn (`undefined` before the first) |
 | `state(): ControllerState` | the state (a copy; also the `state` event) |
-| `navigate({ entry?, mode? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays |
+| `navigate({ entry?, mode?, file? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays. A workspace of several files: `file` without an entry shows that file's overview |
 | `setLayout(layout)` | side by side or inline |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setHideUnchanged(on)`, `setTheme(theme)` | |
 | `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's lines; returns `{ position, total }` (undefined: no lines) |
-| `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown |
+| `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown (`false` too when a reload or `destroy()` comes first; it never rejects) |
+| `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown (never rejects) |
+| `revealHit(hit, query?)` | open a [search](/api/session#search)'s hit at its line (showing a version: the one its text is in) and mark the query in the lines |
+| `setHighlight(query)` | mark a text in every line drawn (`undefined`: none; the `highlight` event); the matches are drawn with the CSS Custom Highlight API as `::highlight(av-find)` |
 | `pickResponse(status)` | show a response in the open entry's lines (a switch: its option picked); `false` when they have none of that status |
 | `lines` | the open entry's `LinesView` (an entry view draws it), `undefined` when none |
 | `on(event, cb)`, `destroy()` | |
@@ -40,7 +43,8 @@ leaves the session as it is; the components connected stop following it.
 ```ts
 interface ControllerState {
   mode: 'diff' | 'before' | 'after'
-  entry: string | undefined
+  entry: string | undefined                      // a workspace of several files: an entry key ('petstore:GET /pets')
+  file?: string                                  // a workspace: the open entry's file, or the file whose overview is shown
   layout: 'side-by-side' | 'inline'
   view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
   filters: DiffType[]                            // in severity order

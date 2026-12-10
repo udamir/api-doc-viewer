@@ -10,9 +10,9 @@ import { line, lineOf, push } from './tokens'
 import { at, gone, sevBelow, sevUnder } from './values'
 import { FORMAT_WORD, impossible, num, patternSample, plainWords, valueText } from './words'
 
-export type Vals = Record<string, unknown>
+type Vals = Record<string, unknown>
 
-export function detailValue(c: Ctx, r: Row, side: Side): unknown {
+function detailValue(c: Ctx, r: Row, side: Side): unknown {
   const d = r.detail!
   if (gone(r, side)) return undefined
   if (d.kind === 'list') {
@@ -39,7 +39,7 @@ export function detailValue(c: Ctx, r: Row, side: Side): unknown {
   return d.pointer && own !== undefined ? own : d.value
 }
 
-export const bound = (v: Vals, lo: string, hi: string, xlo?: string, xhi?: string): Token[] => {
+const bound = (v: Vals, lo: string, hi: string, xlo?: string, xhi?: string): Token[] => {
   const out: Token[] = []
   const min = v[lo]
   const max = v[hi]
@@ -53,7 +53,7 @@ export const bound = (v: Vals, lo: string, hi: string, xlo?: string, xhi?: strin
   return out
 }
 
-export const count = (v: Vals, lo: string, hi: string, unique: string | undefined, unit: string): Token[] => {
+const count = (v: Vals, lo: string, hi: string, unique: string | undefined, unit: string): Token[] => {
   const u = (x: unknown) => `${num(x)} ${x === 1 ? unit : unit + 's'}`
   const min = v[lo]
   const max = v[hi]
@@ -72,7 +72,7 @@ export const count = (v: Vals, lo: string, hi: string, unique: string | undefine
 }
 
 /** propertyNames: `1 to 40 characters` and the pattern */
-export function keyNames(v: unknown): Token[] {
+function keyNames(v: unknown): Token[] {
   if (!isObject(v)) return []
   const len = count(v as Vals, 'minLength', 'maxLength', undefined, 'character')
   const out: Token[] = [...len]
@@ -87,7 +87,7 @@ export function keyNames(v: unknown): Token[] {
 }
 
 /** contains with its bounds: `at least 1 item equal to | c:owner`, `1 to 2 items matching | t:string` */
-export function containsWords(v: Vals): Token[] {
+function containsWords(v: Vals): Token[] {
   const cs = v.contains as any
   if (cs === undefined) return []
   const min = typeof v.minContains === 'number' ? v.minContains : 1
@@ -117,7 +117,7 @@ export function containsWords(v: Vals): Token[] {
   return [tok('text', `${range} matching`), tok('type', isObject(parsed) ? plainWords(parsed) : 'any value')]
 }
 
-export interface Spec {
+interface Spec {
   keys: string[]
   build: (v: Vals) => Token[]
 }
@@ -125,12 +125,12 @@ export interface Spec {
 /** a scalar example (a string, number, boolean or null, or its text): objects and lists are not inline examples */
 export const isScalarExample = (x: unknown) => (typeof x === 'string' ? !/^\s*[[{]/.test(x) : x === null || typeof x !== 'object')
 
-export const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : v === undefined ? [] : [String(v)])
+const list = (v: unknown) => (Array.isArray(v) ? (v as string[]) : v === undefined ? [] : [String(v)])
 
 export const labelled = (label: string, values: Token[]) => (values.length ? [tok('detailLabel', label), ...values] : [])
 
 /** the details a field shows, in reading order; several keywords can share one line (Range, Length, Size) */
-export const SPECS: Spec[] = [
+const SPECS: Spec[] = [
   {
     keys: ['description'],
     build: (v) => (typeof v.description === 'string' && v.description.trim() ? [tok('description', v.description.trim())] : []),
@@ -247,12 +247,12 @@ export const SPECS: Spec[] = [
   { keys: ['raw'], build: (v) => labelled('Schema', v.raw !== undefined ? [tok('code', valueText(v.raw))] : []) },
 ]
 
-export const KNOWN = new Set([...SPECS.flatMap((s) => s.keys), 'additionalProperties', 'closedItems', 'xml'])
+const KNOWN = new Set([...SPECS.flatMap((s) => s.keys), 'additionalProperties', 'closedItems', 'xml'])
 
 export const capital = (s: string) => (s.startsWith('x-') ? s : s.charAt(0).toUpperCase() + s.slice(1))
 
 /** a bytes default (canonical base64) as the escaped string it was written as: `"\x89PNG"` */
-export function protoBytes(b64: string): RawText {
+function protoBytes(b64: string): RawText {
   try {
     const bin = atob(b64)
     return rawText(
@@ -271,16 +271,16 @@ export function protoBytes(b64: string): RawText {
 }
 
 /** text shown as is in a code chip (not quoted by valueText) */
-export interface RawText {
+interface RawText {
   raw: string
 }
 
-export const rawText = (raw: string): RawText => ({ raw })
+const rawText = (raw: string): RawText => ({ raw })
 
-export const rawNumber = (d: string): RawText => ({ raw: d })
+const rawNumber = (d: string): RawText => ({ raw: d })
 
 /** a GraphQL value literal: `{formats: [PRINT]}`, `[PRINT, EBOOK]`, enum values bare */
-export function gqlLiteral(v: unknown): string {
+function gqlLiteral(v: unknown): string {
   if (Array.isArray(v)) return `[${v.map(gqlLiteral).join(', ')}]`
   if (isObject(v))
     return `{${keysOf(v)
@@ -291,7 +291,7 @@ export function gqlLiteral(v: unknown): string {
 }
 
 /** a directive usage as a line: `h:@auth | x:requires role | c:READER`, unknown ones `h:@cost | c:weight: 3` */
-export function directiveTokens(d: any): Token[] {
+function directiveTokens(d: any): Token[] {
   if (!isObject(d) || typeof d.$ref !== 'string') return []
   const name = refShort(d.$ref)
   const meta = isObject(d.meta) ? Object.fromEntries(keysOf(d.meta).map((k) => [k, (d.meta as any)[k]])) : {}

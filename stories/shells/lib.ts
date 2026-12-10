@@ -3,6 +3,8 @@
 // worker with it). The host carries `data-ui-ready` for the UI runner: 1 once what the story is about is drawn.
 import {
   type ChangeGroup,
+  type ChangePathDisplay,
+  type EntryAction,
   createChangesBar,
   createController,
   createEmbed,
@@ -53,8 +55,46 @@ function readyWhen(host: HTMLElement, sel: string) {
   current.push({ destroy: () => mo.disconnect() })
 }
 
-/** a session of a demo example: its comparison, or its after document */
+/** a session of a demo example: its comparison, or its after document ('multi': the workspace of several files) */
 async function sessionOf(id: string, diff: boolean): Promise<Session> {
+  if (id === 'multi') {
+    const s = createSession()
+    current.push(s)
+    const m = await import('../../docs/.vitepress/examples/multi-example')
+    const input = diff ? { before: m.MULTI_BEFORE(), after: m.MULTI_AFTER(), pairs: m.MULTI_PAIRS, labels: ['v1', 'v2'] as [string, string] } : { files: m.MULTI_AFTER() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  // a file set: the split OpenAPI files by path, content ids, a second root whose references are missing or leave the root
+  if (id === 'set-split') {
+    const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
+    const m = multiSet('multi-openapi-split')!
+    const toSet = (files: ReturnType<typeof m.after>) => ({
+      files: [
+        ...files.map((f) => {
+          const t = (f.source as { text: string }).text
+          return { path: f.path!, text: t, content: `${f.path}:${t.length}:${t.slice(-40)}` }
+        }),
+        { path: 'api/broken.yaml', text: BROKEN, content: 'broken' },
+        { path: 'api/README.md', text: '# Pet store API', content: 'readme' },
+      ],
+    })
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: toSet(m.before()), after: toSet(m.after()), labels: ['v1', 'v2'] as [string, string] } : { set: toSet(m.after()) }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  if (id.startsWith('multi-')) {
+    const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
+    const m = multiSet(id)
+    if (!m) throw new Error(`no example ${id}`)
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: m.before(), after: m.after(), ...(m.pairs ? { pairs: m.pairs } : {}), labels: ['v1', 'v2'] as [string, string] } : { files: m.after() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
   const ex = LIVE_EXAMPLES.find((e) => e.id === id)
   if (!ex) throw new Error(`no example ${id}`)
   const s = createSession()
@@ -65,6 +105,28 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
   } else void s.load(await ex.after()).catch(() => undefined)
   return s
 }
+
+/** a root of the `set-split` story: references to a file not in the set and above the repository's root */
+const BROKEN = `openapi: 3.1.0
+info: { title: Broken references, version: '1' }
+paths:
+  /missing:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: 'schemas/nothing.yaml' }
+  /outside:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '../../outside.yaml#/Thing' }
+`
 
 const themeOf = (g: Record<string, string>) => (g.theme === 'dark' ? 'dark' : 'light')
 
@@ -80,6 +142,8 @@ export interface LayoutStory {
   filters?: DiffType[]
   /** the entry opened (single) or revealed (stacked) once loaded */
   entry?: string
+  /** a workspace: the file whose overview is opened once loaded (no `entry`) */
+  file?: string
   /** the panes' scrollbar (default: the viewer's, 'preview'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
   /** a layout or theme of its own instead of the toolbar's */
@@ -95,6 +159,12 @@ export interface LayoutStory {
   stackMaxWidth?: number | string
   /** the sections of the revealed entry's column whose examples must be drawn (stacked, examples 'sidebar'; default 1) */
   examplesDrawn?: number
+  /** custom properties set on the shell's root (a host's tokens) */
+  tokens?: Record<string, string>
+  /** where each change of the change lists is */
+  changePath?: ChangePathDisplay
+  /** a host's buttons on each entry */
+  actions?: EntryAction[]
 }
 
 /** the main shell in one combination of its layout axes */
@@ -102,6 +172,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
   reset()
   const host = hostOf()
   if (o.width) host.style.width = o.width
+  for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const v = createViewer(host, {
@@ -116,12 +187,15 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.sidebarWidth ? { sidebarWidth: o.sidebarWidth } : {}),
       ...(o.stackMaxWidth !== undefined ? { stackMaxWidth: o.stackMaxWidth } : {}),
       ...(o.changesBar !== undefined ? { changesBar: o.changesBar } : {}),
+      ...(o.changePath ? { changePath: o.changePath } : {}),
+      ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
     })
     current.push(v)
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
+      else if (o.file) v.navigate({ file: o.file })
     })
     const sels = [
       o.pane === 'stacked'
@@ -130,7 +204,9 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
           : '.av-stk-h'
         : o.entry
           ? '.av-lines .lb-pane > [data-k]'
-          : '.av-ovt[data-facts="1"] .av-ov h1',
+          : o.file
+            ? '.av-ovt[data-facts="1"] .av-ov .av-ov-file'
+            : '.av-ovt[data-facts="1"] .av-ov h1',
     ]
     // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
     // below the minimum width)
@@ -205,6 +281,10 @@ export interface SidebarStory {
   filter?: Partial<SidebarFilter>
   /** the theme, whatever the toolbar says */
   theme?: 'light' | 'dark'
+  /** a search typed in its field once loaded (two characters or more: the content's matches are listed too) */
+  query?: string
+  /** the search's tab shown ('title', 'schema', 'annotation'; default all) */
+  tab?: 'title' | 'schema' | 'annotation'
 }
 
 /** the sidebar on its own (ready once its title and first rows are drawn) */
@@ -222,7 +302,37 @@ export function sidebarStory(o: SidebarStory, g: Record<string, string>): HTMLEl
       ...(o.filter ? { filter: o.filter } : {}),
     })
     current.push(sb)
-    readyWhen(host, '.av-o-group, .av-o-entry')
+    if (o.query) {
+      const q = o.query
+      const typed = () => {
+        const input = host.querySelector<HTMLInputElement>('.av-search')
+        if (!input || !host.querySelector('.av-o-group, .av-o-entry')) return false
+        input.value = q
+        input.dispatchEvent(new Event('input', { bubbles: true }))
+        return true
+      }
+      if (!typed()) {
+        const mo = new MutationObserver(() => typed() && mo.disconnect())
+        mo.observe(host, { childList: true, subtree: true })
+        current.push({ destroy: () => mo.disconnect() })
+      }
+      if (o.tab) {
+        // the tab picked once the content's matches are in
+        const tab = o.tab
+        const pick = () => {
+          const b = host.querySelector<HTMLElement>(`.av-sb-tab[data-tab="${tab}"]`)
+          if (!b || !host.querySelector('.av-o-hit')) return false
+          b.click()
+          return true
+        }
+        if (!pick()) {
+          const mo = new MutationObserver(() => pick() && mo.disconnect())
+          mo.observe(host, { childList: true, subtree: true })
+          current.push({ destroy: () => mo.disconnect() })
+        }
+        readyWhen(host, `.av-sb-tab[data-tab="${tab}"][aria-selected="true"]`)
+      } else readyWhen(host, '.av-o-hit')
+    } else readyWhen(host, '.av-o-group, .av-o-entry')
   })()
   return component(host, 'Sidebar')
 }
@@ -258,7 +368,10 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
  * The changes bar on its own, fed with data: an entry's status, counters, the layout switch, previous / next and its
  * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
  */
-export function changesBarStory(o: { groups: number; expanded?: boolean; listHeight?: number }, g: Record<string, string>): HTMLElement {
+export function changesBarStory(
+  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay },
+  g: Record<string, string>,
+): HTMLElement {
   reset()
   const host = hostOf()
   host.style.height = 'auto'
@@ -273,8 +386,9 @@ export function changesBarStory(o: { groups: number; expanded?: boolean; listHei
     description: `Change ${i + 1}: the \`field${i + 1}\` type changed`,
     scope: '',
     count: i % 4 === 1 ? 3 : 1,
-    pointers: i % 4 === 1 ? ['/a', '/b', '/c'] : ['/p/' + i],
-    ...(i === 1 ? { origin: '/components/schemas/Pet' } : {}),
+    path: `/paths/~1pets/post/requestBody/content/application~1json/schema/properties/field${i + 1}`,
+    pointers: [`/paths/~1pets/post/requestBody/content/application~1json/schema/properties/field${i + 1}`, ...(i % 4 === 1 ? ['/b', '/c'] : [])],
+    ...(i === 1 ? { origin: '/components/schemas/Pet', address: 'common#/components/schemas/Pet/properties/field2' } : {}),
   }))
   const counts = [0, 0, 0, 0, 0, 0]
   for (const x of groups) counts[['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified'].indexOf(x.type)]!++
@@ -285,9 +399,11 @@ export function changesBarStory(o: { groups: number; expanded?: boolean; listHei
     remember: false,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
     ...(o.listHeight !== undefined ? { listHeight: o.listHeight } : {}),
+    ...(o.changePath ? { changePath: o.changePath } : {}),
   })
   current.push(bar)
-  const draw = () => bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 } })
+  const draw = () =>
+    bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 }, base: '/paths/~1pets/post' })
   bar.on('filters', (f) => {
     filters = f.types
     draw()
@@ -443,4 +559,43 @@ export function customShellStory(
     ])
   })()
   return component(host, 'Custom shell')
+}
+
+/**
+ * The main shell in a shadow root: the stylesheet adopted by the root (what `api-doc-viewer/styles` does from dist; here
+ * the source CSS as text), the popup layer in the root (`portal`), and the search's matches marked in the root's lines.
+ */
+export function shadowStory(o: { example: string; diff: boolean; entry: string }, g: Record<string, string>): HTMLElement {
+  reset()
+  const host = hostOf()
+  const root = host.attachShadow({ mode: 'open' })
+  const mount = document.createElement('div')
+  mount.style.height = '100%'
+  root.append(mount)
+  void (async () => {
+    const [{ default: a }, { default: b }] = await Promise.all([import('../../src/dom/styles.css?inline'), import('../../src/lines/lines.css?inline')])
+    const sheet = new CSSStyleSheet()
+    sheet.replaceSync(a + '\n' + b)
+    root.adoptedStyleSheets = [sheet]
+    const session = await sessionOf(o.example, o.diff)
+    const v = createViewer(mount, {
+      session,
+      routing: 'none',
+      portal: root,
+      theme: themeOf(g),
+      layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
+    })
+    current.push(v)
+    v.on('ready', () => v.navigate({ entry: o.entry }))
+    const check = () => {
+      const ok = !!root.querySelector('.av-lines .lb-pane > [data-k]')
+      host.dataset.uiReady = ok ? '1' : '0'
+      return ok
+    }
+    if (check()) return
+    const mo = new MutationObserver(() => check() && mo.disconnect())
+    mo.observe(root, { childList: true, subtree: true })
+    current.push({ destroy: () => mo.disconnect() })
+  })()
+  return component(host, 'Viewer')
 }

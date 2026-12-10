@@ -14,7 +14,7 @@
 import { hydrateEntryDiff } from '../core/diff-index'
 import type { ChangeGroup, EntryRef, Problem } from '../core/types'
 import { buildEntryLines, type DocKey, type EntrySource, streamEntryLines } from '../lines/entry-lines'
-import { ExampleCollector, type ExampleItem } from '../lines/examples'
+import { ExampleCollector } from '../lines/examples'
 import type { Line } from '../lines/model'
 import { documentTitle, type ProblemCounts, problemCounts, sectionParts } from '../lines/parts'
 import { PART_KEYS } from '../lines/store/store'
@@ -29,6 +29,8 @@ import type {
   LinesChunk,
   LinesDone,
   LocatedResponse,
+  ReadAnswer,
+  ReadAsk,
   Request,
   Response,
 } from './protocol'
@@ -41,6 +43,8 @@ export interface LinesSession {
   summary?: DiffSummary
   /** a new load or comparison: what was kept of the previous one is dropped */
   gen: number
+  /** a workspace: the file read (its productions are kept beside the other files') */
+  file?: string
   /** the whole slice of an entry, in process */
   slice(doc: DocKey, entry: string): Response
   /** an entry of a document's outline, or a node entry (`node:<pointer>`, a value drawn as a type) */
@@ -96,7 +100,7 @@ export function dropProductions(cache: LinesCache = defaultCache) {
 }
 
 /** a macrotask break: messages that arrived (a cancel) are read before the next chunk */
-const pause = (): Promise<void> =>
+export const pause = (): Promise<void> =>
   typeof MessageChannel !== 'undefined'
     ? new Promise((r) => {
         const ch = new MessageChannel()
@@ -170,7 +174,8 @@ async function production(
     cache.drop()
   }
   const opened = req.type === 'lines' || req.type === 'examples' || req.type === 'locate' ? [...req.opened].sort() : []
-  const base = [req.doc, req.entry].join('|')
+  // a workspace's files share the cache: their productions are told apart by file
+  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|')
   const ck = base + '|' + opened.join('\n')
   const hit = productions.get(ck)
   if (hit) {
@@ -279,6 +284,8 @@ export interface LinesLoopOptions {
   pause?: boolean
   /** the page runs the loop (no worker): chunks are cut by a time budget so no task is long */
   page?: boolean
+  /** a workspace load: the host's reader, through the page (a set's misses, an embed's entry) */
+  read?: (ask: ReadAsk) => Promise<ReadAnswer>
 }
 
 /**
@@ -536,5 +543,3 @@ export async function handleLocate(
 
 /** the buffers of a response, for the transfer list of postMessage */
 export const transferOf = (res: Response): Transferable[] => (res.type === 'linesChunk' ? chunkBuffers(res.chunk) : [])
-
-export type { ExampleItem }

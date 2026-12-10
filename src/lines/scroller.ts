@@ -65,7 +65,7 @@ export type ScrollHeight = 'fill' | 'auto'
 export const AUTO_MAX = '80vh'
 
 /** a max height as CSS: a number is px */
-export const cssLength = (v: number | string | undefined, dflt = AUTO_MAX): string =>
+const cssLength = (v: number | string | undefined, dflt = AUTO_MAX): string =>
   v === undefined || v === '' ? dflt : typeof v === 'number' ? (Number.isFinite(v) ? v + 'px' : 'none') : v
 
 /** px per line of a line-mode wheel delta and per arrow key */
@@ -113,7 +113,7 @@ export class Scroller {
   private select: { y: number } | undefined
   private opts: ScrollerOptions
   /** 'auto': the height last written on the root (px), and what the root adds around the viewport (a scrollbar) */
-  private readonly auto: boolean
+  private auto: boolean
   private autoH = -1
   private autoExtra = 0
   private warned = false
@@ -199,6 +199,22 @@ export class Scroller {
     if (h === this.h) return false
     this.h = h
     return true
+  }
+
+  /**
+   * Another sizing in place: 'auto' (as tall as the content up to `maxHeight`) or 'fill' (the host's height). The
+   * position, the content and the bar stay; the content is drawn again for the new viewport.
+   */
+  setHeight(height: ScrollHeight, maxHeight?: number | string): void {
+    this.opts = { ...this.opts, height, ...(maxHeight !== undefined ? { maxHeight } : {}) }
+    this.auto = height === 'auto'
+    this.root.classList.toggle('lb-sc-auto', this.auto)
+    this.root.style.maxHeight = this.auto ? cssLength(this.opts.maxHeight) : ''
+    if (!this.auto) this.root.style.height = ''
+    this.autoH = -1
+    this.autoExtra = 0
+    this.h = this.viewport.clientHeight
+    this.invalidate()
   }
 
   /** the bar for a `scroll` option */
@@ -306,6 +322,9 @@ export class Scroller {
     // 'auto': the height follows the content as known before drawing (a first draw has a view to fill)
     if (this.auto) this.fit()
     this.y = this.clamp(this.y)
+    // the standard bar shows only while the content is taller than the view: decided before drawing, so the content
+    // draws at the width it is shown at
+    this.fits()
     let drew = this.content.draw(this.y, this.view)
     // … and the content measured while it drew: drawn again for a viewport that grew or shrank
     for (let i = 0; this.auto && i < 3 && this.fit(); i++) {
@@ -325,6 +344,10 @@ export class Scroller {
       this.y = c
       this.content.draw(this.y, this.view)
     }
+    // … and again with the heights measured: a bar shown or hidden changed the content's width, drawn again for it
+    if (this.fits()) {
+      this.y = this.clamp(this.content.draw(this.y, this.view))
+    }
     if (!this.animating) this.target = this.y
     this.mark()
     // a frame that shows another position than the last one told (a jump sets the position before its frame)
@@ -333,6 +356,21 @@ export class Scroller {
       this.opts.onScroll?.(this.y)
     }
     if (this.animating || this.momentum || this.select) this.schedule()
+  }
+
+  /**
+   * Show the standard bar while the content is taller than the view, hide it when it fits; returns whether it was
+   * shown or hidden now. No jitter: the bar narrows the content, and narrower content is never shorter (lines rewrap
+   * taller, a horizontal scrollbar may appear and shorten the view), so a bar shown for overflowing content keeps it
+   * overflowing, and content that fits without the bar fits wider still. The state cannot flip back on its own width;
+   * content between the two (it would fit only without the bar) keeps the state it has (a hysteresis of the bar's width).
+   */
+  private fits(): boolean {
+    const mm = this.minimap
+    if (!mm || mm.mode !== 'standard') return false
+    const was = mm.hidden
+    mm.show(this.content.height() > this.view + 0.5)
+    return mm.hidden !== was
   }
 
   /** the state on the viewport (tests and styles) and on the minimap */

@@ -166,6 +166,7 @@ describe('navigate', () => {
         description: '',
         scope: '',
         count: 0,
+        path: '',
         pointers: [],
       }),
     ).toBe(false)

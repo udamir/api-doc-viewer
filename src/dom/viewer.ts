@@ -5,17 +5,34 @@
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
  * its own bars on.
  */
-import type { ApiInput, ChangeGroup, DiffType, EntryRef } from '../core/types'
+import { messageOf } from '../core/errors'
+import {
+  type FileReader,
+  type FileSet,
+  type FileSetCompareInput,
+  type FileSetInput,
+  isSetCompare,
+  isSetInput,
+  type WorkspaceLimits,
+} from '../core/sets'
+import { activeIn, setPortal } from '../lines/root'
+import { type ApiFile, type FilePairing, entryKey, fileShown, parseEntryKey } from '../core/files'
+import type { ApiInput, ChangeGroup, DiffType, EntryRef, Outline } from '../core/types'
 import { DIFF_TYPES } from '../core/diff-types'
 import { type ScrollOption, scrollOptions } from '../lines/minimap'
 import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
-import { createSession, type Mode, type Session, type SessionInfo, versionLabel } from '../session/session'
+import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
 import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
+import { LinesMarker } from './highlight'
 import { esc } from './html'
+import { followLinks, type LinkOptions } from './links'
+import type { ChangePathDisplay } from './changes-bar'
+import { actionContext, actionsOf, type EntryActions } from './actions'
 import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
+import type { Filtered } from './sidebar-tree'
 import {
   type ExamplesAt,
   examplesColumn,
@@ -37,23 +54,38 @@ import {
 import { EntryHead } from './viewer/entry-head'
 import type { EntryPaneHost } from './viewer/entry-pane'
 import { ExamplesPane } from './viewer/examples-pane'
-import { overviewHeadHtml } from './viewer/overview'
+import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
-import { readRoute, writeRoute } from './viewer/routing'
+import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute } from './viewer/routing'
 import { StackPane } from './viewer/stack-pane'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
 
-export type { ExamplesAt, Layout, Mode, Pane, Theme, ViewerEvents, ViewerInfo, ViewerMode, ViewerState, ViewerStats }
+export type { ExamplesAt, Layout, Pane, RouteAdapter, Theme, ViewerEvents, ViewerInfo, ViewerMode, ViewerRoute, ViewerState, ViewerStats }
 
 export interface ViewerOptions {
   /** a session to draw (shared with other shells: not destroyed with the viewer); else the viewer makes its own */
   session?: Session
   source?: ApiInput
-  compare?: { before: ApiInput; after: ApiInput; labels?: [string, string] }
-  /** its own session: conversion, comparison and the lines in a Web Worker (default true) */
-  worker?: boolean
+  /** several documents (formats may be mixed), one workspace: each file a group in the sidebar, the stack and the overview */
+  files?: ApiFile[]
+  /** two versions of a document, or two sets of files (paired by id, then path, then base name; `pairs` to say otherwise) */
+  compare?:
+    | { before: ApiInput; after: ApiInput; labels?: [string, string] }
+    | { before: ApiFile[]; after: ApiFile[]; labels?: [string, string]; pairs?: FilePairing }
+    | FileSetCompareInput
+  /** every file of a folder at one version (paths, texts, content ids): its spec files shown, the files they use inline */
+  set?: FileSet
+  /** with `set`: reads the files its references need outside it */
+  read?: FileReader
+  /** with `set` or a compare of sets: files, characters and reference depth (default 200, 10,000,000, 32) */
+  limits?: WorkspaceLimits
+  /**
+   * its own session: conversion, comparison and the lines in a Web Worker (default true); false on the page; a
+   * factory makes the worker; 'auto' the page when the worker cannot start (see SessionOptions)
+   */
+  worker?: SessionOptions['worker']
   /** layout axis: the outline beside the entries (default true) */
   sidebar?: boolean
   /**
@@ -84,8 +116,14 @@ export interface ViewerOptions {
   filters?: DiffType[]
   hideUnchanged?: boolean
   theme?: Theme
-  /** keep entry and mode in location.hash (default 'hash') */
-  routing?: 'hash' | 'none'
+  /**
+   * where the open entry, file and mode live: 'hash' (default) location.hash, back / forward through popstate; 'none'
+   * nowhere (the host follows the `navigate` event; the first load starts at `initial`); a RouteAdapter: the host's
+   * router (each load starts at its `read()`, every move goes to its `write(route, 'push' | 'replace')`)
+   */
+  routing?: 'hash' | 'none' | RouteAdapter
+  /** with routing 'none': where the first load starts (an entry or a file's overview, the mode), drawn without an overview first */
+  initial?: ViewerRoute
   /** stacked: entries open at the start (default none) */
   expand?: 'none' | 'all' | 'first'
   /**
@@ -114,6 +152,25 @@ export interface ViewerOptions {
    * right under the entry's title. `setChangesBar`.
    */
   changesBar?: boolean
+  /**
+   * where each change of the change lists (the changes bar's, the overview's) is: its JSON path (a workspace: its
+   * address in the file that declares it) in the row's tooltip ('tooltip', default), also on the row from the entry
+   * ('inline'), or not at all ('none'). `setChangePath`.
+   */
+  changePath?: ChangePathDisplay
+  /** where pop-up lists open (default: the viewer's root node: the document, or the shadow root it is in) */
+  portal?: HTMLElement | ShadowRoot
+  /**
+   * a host's buttons on each entry (Copy link, Open in…): icons at the right end of its title line and of its bar in
+   * a stack; the same for every entry, or a function of the entry. A press is the `action` event; the viewer does
+   * nothing else. `setActions`.
+   */
+  actions?: EntryActions
+  /**
+   * links in descriptions: `target` where absolute http(s) links open (default '_blank'); `onClick` a click on any
+   * of them (true: the host handled it, the browser does nothing). Every click is also the `link` event.
+   */
+  links?: LinkOptions
 }
 
 export interface Viewer {
@@ -124,15 +181,31 @@ export interface Viewer {
    * Components connected to it (`createExamples(host, { controller: viewer.controller })`…) work with the viewer.
    */
   readonly controller: Controller
-  /** load a document into the viewer's session (a shared session: every shell on it follows) */
-  setSource(input: ApiInput): Promise<void>
-  setCompare(before: ApiInput, after: ApiInput, labels?: [string, string]): Promise<void>
+  /**
+   * load a document into the viewer's session (a shared session: every shell on it follows); a list of files: several
+   * documents, one workspace
+   */
+  setSource(input: ApiInput | ApiFile[] | FileSetInput): Promise<void>
+  /**
+   * compare two versions of a document, or two lists of files (`pairs`: how their files are paired, default by name),
+   * or two file sets (`{ before, after, labels }`, paired by path)
+   */
+  setCompare(
+    before: ApiInput | ApiFile[] | FileSetCompareInput,
+    after?: ApiInput | ApiFile[],
+    labels?: [string, string],
+    o?: { pairs?: FilePairing },
+  ): Promise<void>
   /** the reader's state: mode, open entry, pane, layout, filters, hide unchanged, theme… (a copy) */
   state(): ViewerState
   /** the document drawn in the mode shown (title, version, format), its modes and change counts; undefined before a load */
   info(): ViewerInfo | undefined
-  /** open an entry (`entry: undefined`: the overview) and / or switch the mode; what is not given stays */
-  navigate(target: { entry?: string; mode?: Mode }): void
+  /**
+   * open an entry (`entry: undefined`: the overview) and / or switch the mode; what is not given stays. A workspace:
+   * `entry` an entry key (`petstore:GET /pets`), or `file` and the entry's id in it; `file` alone opens the file's own
+   * overview (its document entry), or the workspace's overview when its format has none.
+   */
+  navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
   /** one entry at a time, or every entry stacked */
   setPane(pane: Pane): void
@@ -148,6 +221,10 @@ export interface Viewer {
   setFilters(types: DiffType[]): void
   /** the changes bar above an entry's lines in a comparison: shown, or left out of the layout */
   setChangesBar(on: boolean): void
+  /** where each change of the change lists is: 'none', 'tooltip' or 'inline' */
+  setChangePath(display: ChangePathDisplay): void
+  /** other buttons on each entry (see the `actions` option) */
+  setActions(actions: EntryActions | undefined): void
   /** unchanged fields folded (true) or shown */
   setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
@@ -177,6 +254,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
   const routing = options.routing ?? 'hash'
+  /** what the last navigate event said (push: the route changed; replace: it did not) */
+  let lastRoute = ''
+  /** why the viewer moves now: the host's navigate(), a load; else the reader */
+  let cause: 'user' | 'api' | 'load' = 'user'
+  // the router: read at every load (the controller's start), written at every move (navEvent)
+  const router: RouteAdapter =
+    routing === 'hash' ? hashAdapter() : routing === 'none' ? noneAdapter(options.initial, currentRoute) : routing
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
@@ -184,13 +268,14 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     hideUnchanged: options.hideUnchanged ?? true,
     theme: options.theme ?? 'system',
     start: (next) => {
-      const r = readHash()
-      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', entry: r.entry }
+      const r = router.read()
+      return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
     },
   })
 
   // ---------------------------------------------------------------- DOM skeleton
   host.classList.add('av-root')
+  setPortal(host, options.portal)
   host.innerHTML = SKELETON
   const $ = <T extends HTMLElement>(sel: string) => host.querySelector(sel) as T
   const body = $('.av-body')
@@ -200,26 +285,54 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const overview = new StaticScroller(overviewEl, { label: 'Overview' })
   const ovBody = overview.el
   // the overview of a loaded document: its head and the endpoints table, a virtual list on its own scroller
+  let changePath: ChangePathDisplay = options.changePath ?? 'tooltip'
   const table = new OverviewTable(overviewEl, {
     session,
     mode: () => st.mode,
-    filtered: () => sidebar.overviewTree(),
+    filtered: () => overviewFiltered(),
     types: () => st.filters,
     headHtml: () => {
       const l = c.loaded
       const o = outlineOf(c)
-      return l && o
-        ? overviewHeadHtml({
-            format: l.format,
-            outline: o,
-            summary: st.mode === 'diff' ? l.summary : undefined,
-            label: versionLabel(l, st.mode),
-            convertMs: l.convertMs,
-          })
-        : ''
+      if (!l || !o) return ''
+      const diff = st.mode === 'diff' ? l.summary : undefined
+      // a file's overview: the file's outline and its own summary, its document-level entries in the head
+      const file = ctl.file !== undefined ? session.file(ctl.file) : undefined
+      const fo = file ? session.outline(st.mode, file.id) : undefined
+      if (file && fo)
+        return overviewHeadHtml({
+          format: file.format ?? l.format,
+          outline: fo,
+          summary: diff ? file.diff?.summary : undefined,
+          diff: !!diff,
+          label: versionLabel(l, st.mode),
+          mode: st.mode,
+          file,
+          docs: docDetails(fo, file.id),
+        })
+      return overviewHeadHtml({
+        format: l.format,
+        outline: o,
+        summary: diff,
+        label: versionLabel(l, st.mode),
+        convertMs: l.convertMs,
+        ...(l.sources ? { sources: l.sources } : {}),
+        ...(l.complete === false ? { complete: false } : {}),
+        ...(l.files && l.files.length > 1
+          ? {
+              mode: st.mode,
+              // a version shown: the files it has (a file removed is not in the later one, an added one not in the earlier)
+              files: l.files
+                .filter((f) => f.state === 'error' || (!!session.outline(st.mode, f.id) && fileShown(f, st.mode)))
+                .map((f) => ({ info: f, outline: session.outline(st.mode, f.id) })),
+            }
+          : { docs: docDetails(o) }),
+      })
     },
     open: (entry) => navigate({ entry }),
+    openFile: (file) => navigate({ file }),
     revealChange: (entry, g) => void ctl.revealChange(entry, g),
+    changePath: () => changePath,
   })
   table.el.hidden = true
   const linesScroll = $('.av-lines')
@@ -332,6 +445,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     const { examples: _x, ...o } = entryView.lineOptions()
     return { ...o, ...examplesOption(c) }
   }
+  // a host's buttons on each entry: the entry view's title line, the stacks' bars
+  let actions = options.actions
+  const actionHost: Pick<EntryPaneHost, 'actions' | 'onAction'> = {
+    actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, st.mode)) : []),
+    onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, st.mode), id, anchor }),
+  }
+  Object.assign(entryView.paneHost, actionHost)
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
@@ -341,10 +461,16 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     grouping: () => sidebar.grouping,
     stackExtras,
     onError: (message) => emit('error', { kind: 'lines', message }),
+    ...actionHost,
   }
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
   // switch and previous / next act on the controller
-  const head = new EntryHead(ctl, $('.av-entry-head'))
+  const head = new EntryHead(
+    ctl,
+    $('.av-entry-head'),
+    () => changePath,
+    (e) => emit('copyPath', e),
+  )
   head.setShown(st.changesBar)
   const stackPane = new StackPane(paneHost, stackEl, options.expand)
   let examplesPane: ExamplesPane | undefined
@@ -447,26 +573,96 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   ctl.on('navigate', (e) => {
     if (!c.loaded) return
     const t = ctl.lastNav
-    writeHash()
     // the stack stays when only the entry changes: the entry is revealed in it
     if (st.pane === 'stacked' && st.mode === e.previous.mode && 'entry' in t && t.entry && stackPane.reveal(t.entry)) {
       syncSidebar(sidebar, ctl)
       sidebar.build()
-      emit('navigate', { entry: st.entryId, mode: st.mode })
+      emit('navigate', navEvent())
       changed()
       return
     }
     showAll()
   })
   ctl.on('load', (next) => finishLoad(next))
+  // a search's query marked in the lines drawn (the entry pane and the stack)
+  const marker = new LinesMarker(body)
+  ctl.on('highlight', (q) => marker.set(q))
+
+  /**
+   * the navigate event: the entry, the mode, a workspace's file, what moved the viewer and whether the route changed
+   * ('push') or not ('replace'; a load always replaces); the route goes to the router (not a history move's)
+   */
+  const navEvent = (): ViewerEvents['navigate'] => {
+    const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : ctl.file
+    const route = currentRoute()
+    const key = JSON.stringify([route.entry, route.file, route.mode])
+    const how = cause === 'load' || key === lastRoute ? 'replace' : 'push'
+    lastRoute = key
+    if (!fromHistory) router.write(route, how)
+    const e = { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}), cause, how } as const
+    cause = 'user'
+    return e
+  }
+
+  /** the overview's table: the sidebar's tree under its change filters; a file's overview: that file's part of it */
+  function overviewFiltered(): Filtered | undefined {
+    const all = sidebar.overviewTree()
+    if (!all || ctl.file === undefined) return all
+    const n = all.roots.find((x) => x.f.file?.info.id === ctl.file)
+    return n ? { roots: n.folders, loose: n.leaves, docs: n.docs ?? [] } : { roots: [], loose: [], docs: [] }
+  }
+
+  /**
+   * The facts of the document-level entries the head lists (a Protobuf file's syntax, package, imports, options) in
+   * the mode shown; in a comparison each fact with the earlier version's value
+   */
+  function docDetails(o: Outline, file?: string): DocDetails[] {
+    const before = st.mode === 'diff' ? session.outline('before', file) : undefined
+    const after = st.mode === 'diff' ? session.outline('after', file) : undefined
+    const out: DocDetails[] = []
+    for (const e of o.entries.values()) {
+      if (!e.details && !(st.mode === 'diff' && e.kind === 'file')) continue
+      if (st.mode !== 'diff') {
+        if (e.details?.length) out.push({ entry: e.id, title: e.title, after: e.details })
+        continue
+      }
+      const b = before?.entries.get(e.id)?.details
+      const a = after?.entries.get(e.id)?.details
+      if (b || a) out.push({ entry: e.id, title: e.title, ...(b ? { before: b } : {}), ...(a ? { after: a } : {}) })
+    }
+    return out
+  }
 
   /** the open entry, when the outline has it */
   const openEntryRef = (): EntryRef | undefined => (st.entryId ? outlineOf(c)?.entries.get(st.entryId) : undefined)
+
+  /**
+   * the entry a route names (a workspace: a file and the entry's id in it, a renamed file's earlier id too), or a
+   * file alone: that file's overview
+   */
+  function routeEntry(r: { entry?: string; file?: string }, info: SessionInfo): { entry?: string; file?: string } {
+    const files = info.files
+    if (!files) return { entry: r.entry }
+    const f = r.file !== undefined ? files.find((x) => x.id === r.file || x.diff?.before?.id === r.file) : undefined
+    if (f) return r.entry !== undefined ? { entry: entryKey(f.id, r.entry) } : files.length > 1 ? { file: f.id } : {}
+    if (r.entry === undefined) return {}
+    // no file: the first file that has the entry
+    for (const x of files) {
+      const k = entryKey(x.id, r.entry)
+      if (session.outline(info.diff ? 'diff' : 'after')?.entries.has(k)) return { entry: k }
+    }
+    return { entry: r.entry }
+  }
 
   // ---------------------------------------------------------------- state, for a host's bar
   const stateOf = (): ViewerState => ({
     mode: st.mode,
     entry: st.entryId,
+    ...(c.loaded?.files && st.entryId
+      ? { file: openEntryRef()?.file ?? parseEntryKey(st.entryId).file }
+      : ctl.file !== undefined
+        ? { file: ctl.file }
+        : {}),
     pane: st.pane,
     layout: st.layout,
     sidebar: st.sidebar,
@@ -517,6 +713,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       labels: [...l.labels],
       modes,
       ...(t ? { counts: Object.fromEntries(DIFF_TYPES.map((d, i) => [d, t[i]!])) as Record<DiffType, number> } : {}),
+      ...(l.files ? { files: l.files } : {}),
     }
   }
 
@@ -612,17 +809,33 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const onHostKey = (ev: KeyboardEvent) => {
     if (!keys) return
     const search = sidebar.root.querySelector('.av-search')
-    if (ev.key === '/' && document.activeElement !== search && !(ev.target as HTMLElement).matches('input, textarea, select')) {
+    if (ev.key === '/' && activeIn(host) !== search && !(ev.target as HTMLElement).matches('input, textarea, select')) {
       ev.preventDefault()
       sidebar.focusSearch()
     }
-    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'f' && host.contains(document.activeElement)) {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key === 'f' && host.contains(activeIn(host))) {
       // rows outside the window are not in the DOM: the viewer's own search replaces find-in-page
       ev.preventDefault()
       sidebar.focusSearch(true)
     }
   }
   host.addEventListener('keydown', onHostKey)
+
+  // ---------------------------------------------------------------- description links
+  const links = options.links
+  const fileOfEntry = (id: string) => (c.loaded?.files ? (session.entry(id, st.mode)?.file ?? parseEntryKey(id).file) : undefined)
+  const offLinks = followLinks(
+    host,
+    () => links,
+    (a) => {
+      // a stack's entry, the overview (its file), else the entry open in the single pane
+      const item = a.closest<HTMLElement>('.av-stk-i[data-id]')
+      const entry = item ? item.dataset.id : overviewEl.contains(a) ? undefined : st.entryId
+      const file = entry !== undefined ? fileOfEntry(entry) : c.loaded?.files ? ctl.file : undefined
+      return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
+    },
+    (l) => emit('link', l),
+  )
 
   // ---------------------------------------------------------------- overview
   /** the load and mode the table was drawn for: another one starts it at its top, its entries closed */
@@ -638,7 +851,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     overview.sc.root.style.display = 'none'
     ovBody.innerHTML = ''
     table.el.hidden = false
-    const k = `${l.generation}|${st.mode}`
+    const k = `${l.generation}|${st.mode}|${ctl.file ?? ''}`
     if (k !== tableFor) {
       tableFor = k
       table.reset()
@@ -657,23 +870,33 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   const stats = () => updateStats(c, !!entryPane.view, ctl.stopped)
 
   // ---------------------------------------------------------------- routing
-  function readHash(): { entry?: string; mode?: Mode } {
-    return routing === 'hash' ? readRoute(location.hash) : {}
+  /** the route the state is at: a workspace's file and the entry's id in it; the mode only for a comparison */
+  function currentRoute(): ViewerRoute {
+    const mode = c.loaded?.summary ? st.mode : undefined
+    const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
+    return k?.file !== undefined
+      ? { entry: k.entry, file: k.file, ...(mode ? { mode } : {}) }
+      : !st.entryId && ctl.file !== undefined
+        ? { file: ctl.file, ...(mode ? { mode } : {}) }
+        : { ...(st.entryId !== undefined ? { entry: st.entryId } : {}), ...(mode ? { mode } : {}) }
   }
-  function writeHash(): void {
-    if (routing !== 'hash') return
-    const h = writeRoute(location.hash, { entry: st.entryId, mode: c.loaded?.summary ? st.mode : undefined })
-    if (h !== location.hash) history.pushState(null, '', h)
-  }
-  const onPop = () => {
-    const r = readHash()
+  /** a history move (back / forward) opens its route; it is not written again */
+  let fromHistory = false
+  const offRouter = router.listen?.((r) => {
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
+    const { entry, file } = routeEntry(r, l)
     // through the controller: components attached to it hear the navigation (the address is already the entry's)
-    if (m !== st.mode || r.entry !== st.entryId) ctl.navigate({ entry: r.entry, mode: m })
-  }
-  window.addEventListener('popstate', onPop)
+    if (m !== st.mode || entry !== st.entryId || file !== ctl.file) {
+      fromHistory = true
+      try {
+        ctl.navigate(entry === undefined && file !== undefined ? { entry: undefined, file, mode: m } : { entry, mode: m })
+      } finally {
+        fromHistory = false
+      }
+    }
+  })
 
   function showAll(): void {
     applyAxes()
@@ -687,7 +910,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       stackPane.destroy()
       void openEntry()
     }
-    emit('navigate', { entry: st.entryId, mode: st.mode })
+    emit('navigate', navEvent())
     changed()
   }
 
@@ -696,9 +919,13 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     if (st.entryId) stackPane.reveal(st.entryId)
   }
 
-  function navigate(t: { entry?: string; mode?: Mode }): void {
+  function navigate(t: { entry?: string; mode?: Mode; file?: string }): void {
     if (!c.loaded) return
-    ctl.navigate(t)
+    cause = 'api'
+    if (t.file === undefined || !c.loaded.files) return ctl.navigate(t)
+    // a workspace: a file and the entry's id in it, or the file alone (its own overview)
+    const { file, ...rest } = t
+    ctl.navigate(t.entry !== undefined ? { ...rest, entry: entryKey(file, t.entry) } : { ...rest, entry: undefined, file })
   }
 
   // ---------------------------------------------------------------- loading
@@ -712,7 +939,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     try {
       await step()
     } catch (err) {
-      fail(kind, String((err as Error)?.message ?? err))
+      fail(kind, messageOf(err))
     }
   }
   function fail(kind: string, message: string): void {
@@ -730,6 +957,7 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     sidebar.reset()
     examplesPane?.reset()
     setLoading()
+    cause = 'load'
     showAll()
     emit('ready', { format: next.format })
   }
@@ -763,9 +991,31 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     controller: ctl,
     state: stateOf,
     info: infoOf,
-    setSource: (input) => load('Loading document…', input),
-    setCompare: (before, after, labels = ['before', 'after']) => load('Comparing in a worker…', { before, after, labels }),
-    navigate,
+    setSource: (input) =>
+      load(
+        Array.isArray(input) || isSetInput(input) ? 'Loading files…' : 'Loading document…',
+        Array.isArray(input) ? { files: input } : input,
+      ),
+    setCompare: (before, after, labels = ['before', 'after'], o) =>
+      isSetCompare(before)
+        ? load('Comparing in a worker…', before)
+        : after === undefined
+          ? Promise.reject(new Error('setCompare: no after version'))
+          : load(
+              'Comparing in a worker…',
+              Array.isArray(before) || Array.isArray(after)
+                ? {
+                    before: Array.isArray(before) ? before : [{ source: before }],
+                    after: Array.isArray(after) ? after : [{ source: after }],
+                    labels,
+                    ...(o?.pairs ? { pairs: o.pairs } : {}),
+                  }
+                : { before, after, labels },
+            ),
+    navigate(t) {
+      navigate(t)
+      cause = 'user'
+    },
     setPane(p) {
       if (p === st.pane) return
       st.pane = p
@@ -797,6 +1047,17 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
     },
     setLayout,
     setFilters,
+    setActions(a) {
+      actions = a
+      entryPane.refreshActions()
+      stackPane.refreshActions()
+    },
+    setChangePath(display) {
+      if (display === changePath) return
+      changePath = display
+      head.setChangePath(display)
+      table.render()
+    },
     setChangesBar(on) {
       if (on === st.changesBar) return
       st.changesBar = on
@@ -834,13 +1095,16 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
       return () => listeners.get(event)!.delete(cb)
     },
     destroy() {
+      setPortal(host, undefined)
       ctl.seq++
       offStyle()
       for (const f of offSession) f()
       stackPane.destroy()
       head.destroy()
+      marker.destroy()
       host.removeEventListener('keydown', onHostKey)
-      window.removeEventListener('popstate', onPop)
+      offLinks()
+      offRouter?.()
       closeLines()
       entryView.destroy()
       examplesPane?.destroy()
@@ -863,7 +1127,21 @@ export function createViewer(host: HTMLElement, options: ViewerOptions = {}): Vi
   setLoading()
   overviewMessage('<div class="av-ov"><div class="av-ov-empty">No document loaded.</div></div>')
   linesScroll.style.display = 'none'
-  if (options.compare) void api.setCompare(options.compare.before, options.compare.after, options.compare.labels)
+  if (options.compare && isSetCompare(options.compare)) void api.setCompare(options.compare)
+  else if (options.compare)
+    void api.setCompare(
+      options.compare.before,
+      options.compare.after,
+      options.compare.labels,
+      'pairs' in options.compare ? { pairs: options.compare.pairs } : undefined,
+    )
+  else if (options.set)
+    void api.setSource({
+      set: options.set,
+      ...(options.read ? { read: options.read } : {}),
+      ...(options.limits ? { limits: options.limits } : {}),
+    })
+  else if (options.files) void api.setSource(options.files)
   else if (options.source) void api.setSource(options.source)
   else if (session.state === 'ready' && session.info)
     queueMicrotask(() => session.info && !c.loaded && ctl.loaded && finishLoad(ctl.loaded))

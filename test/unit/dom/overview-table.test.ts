@@ -170,7 +170,7 @@ describe('the overview table', () => {
     const { el, v } = await viewerOn({ before: { document: shop() }, after: { document: shop('2.0.0', true) }, labels: ['1', '2'] })
     expect(cells(rows(el, '.av-ovt-cols')[0]!).map(text).at(-1)).toBe('Changes')
     // changed only: the unchanged entries are not listed
-    expect(rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))).toEqual(['Create order', 'getOrder'])
+    expect(rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))).toEqual(['Create order', 'getOrder'])
     const get = entryRow(el, 'getOrder')!
     expect(get.querySelector('.av-ovt-ch .av-dot.av-t-breaking')).toBeTruthy()
     // opened: its changes, asked for when it opens
@@ -187,8 +187,8 @@ describe('the overview table', () => {
     v.navigate({ entry: undefined })
     await until(() => !!entryRow(el, 'getOrder'))
     v.setFilters(['deprecated'])
-    await until(() => rows(el, '.av-ovt-entry').every((r) => !r.querySelector('.av-ovt-ch .av-t-breaking')))
-    expect(rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))).toEqual(['Create order'])
+    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').every((r) => !r.querySelector('.av-ovt-ch .av-t-breaking')))
+    expect(rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))).toEqual(['Create order'])
   })
 
   it('each change once: a change in a recursive type reached through several usages is one row, counted once', async () => {
@@ -256,9 +256,9 @@ describe('the overview table', () => {
     // the filter popover: every entry, then only the deprecated
     el.querySelector<HTMLButtonElement>('.av-sb-filter')!.click()
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="only"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry').length === 4)
+    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 4)
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="severity"][value="deprecated"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry').length === 1)
+    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 1)
   })
 
   it('Flat grouping: no tag or path group rows, only the kind sections, endpoints by path then method', async () => {
@@ -271,7 +271,7 @@ describe('the overview table', () => {
     expect(groups[0]).toBe('Endpoints')
     expect(groups).not.toContain('Orders')
     expect(groups).not.toContain('Admin')
-    const paths = rows(el, '.av-ovt-entry').map((r) => text(cells(r)[3] ?? r))
+    const paths = rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[3] ?? r))
     expect(paths).toEqual([...paths].sort())
   })
 
@@ -310,7 +310,7 @@ describe('the overview table', () => {
     for (let i = 0; i < 2000; i++)
       paths[`/v1/res${i % 40}/items${i}`] = { get: { tags: [`T${i % 40}`], summary: `Item ${i}`, description: `Item number ${i}.` } }
     const { el } = await viewerOn({ document: { openapi: '3.1.0', info: { title: 'Big', version: '1' }, paths } })
-    expect(el.querySelector('.av-ovt [role="treegrid"]')!.getAttribute('aria-rowcount')).toBe(String(2 + 40 + 2000))
+    expect(el.querySelector('.av-ovt [role="treegrid"]')!.getAttribute('aria-rowcount')).toBe(String(2 + 1 + 40 + 2000))
     expect(rows(el).length).toBeLessThan(80)
   })
 
@@ -318,8 +318,8 @@ describe('the overview table', () => {
     const { el } = await viewerOn({ before: { document: shop() }, after: { document: shop('2.0.0', true) }, labels: ['1', '2'] })
     el.querySelector<HTMLButtonElement>('.av-sb-filter')!.click()
     el.querySelector<HTMLInputElement>('.av-sb-pop input[name="only"]')!.click()
-    await until(() => rows(el, '.av-ovt-entry').length === 4)
-    const names = () => rows(el, '.av-ovt-entry').map((r) => text(cells(r)[1]!))
+    await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 4)
+    const names = () => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[1]!))
     const sortOf = (col: string) =>
       rows(el, '.av-ovt-cols')[0]!.querySelector(`[data-sort="${col}"]`)!.closest('[role="columnheader"]')!.getAttribute('aria-sort')
     const click = (col: string) => rows(el, '.av-ovt-cols')[0]!.querySelector<HTMLElement>(`[data-sort="${col}"]`)!.click()

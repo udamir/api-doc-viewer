@@ -220,7 +220,7 @@ describe('the examples block (createExamples)', () => {
     expect(block.root.querySelector('.lb-xseg')).toBeNull()
     // the dropdown on the control row under the title: the one shown, "4 more", 2 of them changed; its list dots them
     expect(block.root.querySelector('.lb-xs-c > .lb-xpick')).toBeTruthy()
-    expect(ctls(block)).toEqual(['gone4 more2'])
+    expect(ctls(block)).toEqual(['Example: gone, 4 more2'])
     expect(segs(block)).toEqual(['bird → parrot', 'cat', 'gone·*', 'new·', 'newer·'])
     // an option picked: that example shown
     block.root.querySelector<HTMLElement>('.lb-xpick .lb-swo[data-i="3"]')!.click()

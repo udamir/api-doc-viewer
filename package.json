@@ -1,6 +1,6 @@
 {
   "name": "api-doc-viewer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Light, framework-free viewer for OpenAPI, AsyncAPI, GraphQL, Protocol Buffers and JSON Schema: documentation and changes (side by side or inline) on api-smart-diff 2.0, one reading vocabulary for every format",
   "keywords": [
     "openapi",
@@ -38,6 +38,16 @@
       "import": "./dist/api-doc-viewer.js",
       "default": "./dist/api-doc-viewer.js"
     },
+    "./worker-inline": {
+      "types": "./dist/api-doc-viewer.worker-inline.d.ts",
+      "import": "./dist/api-doc-viewer.worker-inline.js",
+      "default": "./dist/api-doc-viewer.worker-inline.js"
+    },
+    "./styles": {
+      "types": "./dist/api-doc-viewer.styles.d.ts",
+      "import": "./dist/api-doc-viewer.styles.js",
+      "default": "./dist/api-doc-viewer.styles.js"
+    },
     "./style.css": "./dist/api-doc-viewer.css",
     "./package.json": "./package.json"
   },
@@ -56,8 +66,10 @@
     "typecheck:scripts": "tsc --noEmit -p tsconfig.scripts.json",
     "test": "vp test run",
     "test:watch": "vp test",
+    "test:coverage": "vp test run --coverage",
     "test:ui": "node test/ui/run.mjs",
     "test:ui:update": "node test/ui/run.mjs --update",
+    "test:a11y": "node test/a11y/run.mjs",
     "check": "vpx test/checks/check.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
@@ -69,7 +81,7 @@
     "check:e2e": "vpx test/e2e/check-e2e.ts",
     "verify": "bash test/verify.sh",
     "build:lib": "rm -rf dist && vp pack",
-    "test:package": "node test/package/node-import.mjs",
+    "test:package": "node test/package/node-import.mjs && node test/package/worker-inline.mjs",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm verify && pnpm build:lib && pnpm test:package",
     "perf": "node test/perf/perf.mjs",
     "test:scroll": "node test/perf/scroll-check.mjs && node test/perf/resize-check.mjs",
@@ -79,6 +91,7 @@
     "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
+    "api-ref-bundler": "1.1.0",
     "api-smart-diff": "2.0.2",
     "gqlapi": "0.6.0",
     "protoapi": "0.1.0",
@@ -93,8 +106,10 @@
     }
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@storybook/html-vite": "11.0.1",
     "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.1",
     "graphql": "17.1.0",
     "happy-dom": "21.0.4",
     "playwright-core": "1.65.2",

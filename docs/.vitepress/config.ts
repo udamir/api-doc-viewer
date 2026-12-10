@@ -32,6 +32,8 @@ export default defineConfig({
             { text: 'Getting started', link: '/guide/getting-started' },
             { text: 'Inputs and formats', link: '/guide/formats' },
             { text: 'Documentation and changes', link: '/guide/changes' },
+            { text: 'Several files', link: '/guide/files' },
+            { text: 'Search', link: '/guide/search' },
             { text: 'Layouts and embedding', link: '/guide/displays' },
             { text: 'Custom shells', link: '/guide/custom-shell' },
             { text: 'Reading the lines', link: '/guide/lines' },

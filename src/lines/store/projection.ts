@@ -15,7 +15,19 @@
  * test/unit/lines/projection.test.ts checks that the views equal `layout()`'s for every fixture in many states.
  */
 import { BASE, DETAIL_ALIGN, METRICS, afterName, glyphOf, headingTokens, hintOf, sideTokens } from '../passes'
-import type { Cell, Change, ChevronState, Frame, LineRole, LineView, SwitchModel, SwitchOption, ViewMode, ViewToken } from '../model'
+import type {
+  Cell,
+  Change,
+  ChevronState,
+  Frame,
+  TitleAction,
+  LineRole,
+  LineView,
+  SwitchModel,
+  SwitchOption,
+  ViewMode,
+  ViewToken,
+} from '../model'
 import { ACTIONS, ROLES, SEVERITIES, SWITCH_KIND, TOKEN_KIND_IX, TOKEN_KINDS, TYPES_KIND } from './columns'
 import { bucket, type MinimapMarks } from '../minimap'
 import { BG, C, K, type PreviewLine, pushToken, resetLine } from '../preview'
@@ -41,7 +53,7 @@ export const EST = 34
 /** every change type kept: bits 1 (breaking) … 6 (unclassified), the severity codes of the store */
 export const ALL_TYPES = 0b1111110
 
-export interface ProjectionOptions {
+interface ProjectionOptions {
   view: ViewMode
   chevron?: 'triangle' | 'chevron' | 'round'
   /** cycle lines open on demand */
@@ -56,6 +68,8 @@ export interface ProjectionOptions {
    * it stays (its other lines are filtered one by one). Unchanged lines are not filtered on their own.
    */
   types?: number
+  /** a host's buttons at the right end of the entry's title line */
+  actions?: readonly TitleAction[]
 }
 
 /** the preview's colour code of each token kind (0: not drawn) */
@@ -140,7 +154,7 @@ export class Projection {
 
   constructor(s: EntryStore, o: ProjectionOptions) {
     this.s = s
-    this.o = { chevron: 'triangle', cycles: false, unchanged: false, problemSummary: true, types: ALL_TYPES, ...o }
+    this.o = { chevron: 'triangle', cycles: false, unchanged: false, problemSummary: true, types: ALL_TYPES, actions: [], ...o }
     const M = METRICS[this.o.chevron]
     this.step = M.step
     this.frameOff = M.frame
@@ -996,17 +1010,20 @@ export class Projection {
         if (m.tail.length) out.push({ kind: 'break', text: '' }, ...m.tail)
       }
     }
+    const acts: ViewToken[] =
+      i === this.counts.title && this.o.actions?.length ? [{ kind: 'actions', text: '', actions: this.o.actions }] : []
     if (this.o.problemSummary && i === this.counts.title && (this.counts.errors || this.counts.warnings)) {
       const n = (k: number, w: string) => `${k} ${w}${k === 1 ? '' : 's'}`
       const counts: ViewToken[] = [
         ...(this.counts.errors ? [{ kind: 'errorCount' as const, text: n(this.counts.errors, 'error') }] : []),
         ...(this.counts.warnings ? [{ kind: 'warningCount' as const, text: n(this.counts.warnings, 'warning') }] : []),
+        ...acts,
       ]
       // a section's bar is made after the counts: a section that carries them reads as its counts only (as today)
       if (this.s.kind[i] === 1 && this.s.role[i] === R.heading && this.has(i, F.bar)) return counts
       return [...out, ...counts]
     }
-    return out
+    return acts.length ? [...out, ...acts] : out
   }
 
   /** the LineView of visible line k */

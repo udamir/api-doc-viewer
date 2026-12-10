@@ -47,6 +47,13 @@ export interface EntryRef {
   shape?: SchemaShape
   /** an AsyncAPI operation: the address of its channel (the name in 2.x), what the sidebar's Channels grouping splits */
   channel?: string
+  /** a workspace of several files: the entry's file (its `id` is then an entry key, `file:entry`) */
+  file?: string
+  /**
+   * a document-level entry: the facts its overview's head lists (a Protobuf file entry: its syntax or edition,
+   * package, imports and options), in order
+   */
+  details?: { key: string; value: string }[]
 }
 
 /** what a schema entry is at its top level: its type, an enum, a combination or a reference */
@@ -99,7 +106,7 @@ export interface Flag {
   tone?: 'required' | 'deprecated' | 'muted' | 'info'
 }
 
-export type DetailKind = 'text' | 'markdown' | 'list' | 'code'
+type DetailKind = 'text' | 'markdown' | 'list' | 'code'
 
 export interface Detail {
   key: string
@@ -158,7 +165,7 @@ export interface SchemaDialect {
   siblings?(refValue: unknown, refPointer: Pointer, target: NodeShape, ctx: DialectContext): NodeShape
 }
 
-export type SectionKind = 'nodes' | 'markdown' | 'keyvalues'
+type SectionKind = 'nodes' | 'markdown' | 'keyvalues'
 
 export interface Section {
   id: string
@@ -223,6 +230,8 @@ export interface ChangeRecord {
   mergedPointer?: Pointer
   entries: string[]
   dedupeKey: string
+  /** a workspace: where the change is in the file that declares it (`common#/components/schemas/Pet/properties/tag`) */
+  address?: string
 }
 
 export interface EntrySummary {
@@ -274,6 +283,10 @@ export interface ChangeGroup {
   description: string
   scope: string
   origin?: Pointer
+  /** where the change is, as api-smart-diff reports it (the first usage's path) */
+  path: Pointer
+  /** a workspace: that path's address in the file that declares it (`common#/components/schemas/Pet/properties/tag`) */
+  address?: string
   count: number
   /** merged pointers of the first usages (navigation cycles through them) */
   pointers: Pointer[]
@@ -296,11 +309,35 @@ export interface DiffMarks {
   groups: ChangeGroup[]
 }
 
-/** A problem the converter found in the document (Protobuf build issues): shown as a chip on the line it is about. */
+/**
+ * A problem the converter found in the document (Protobuf build issues, a `$ref` to a file that cannot be read): shown
+ * as a chip on the line it is about.
+ */
 export interface Problem {
   pointer: Pointer
   level: 'error' | 'warning'
   message: string
+  /** a `$ref` to another file that could not be followed */
+  ref?: RefProblem
+}
+
+/**
+ * A `$ref` to another file that could not be followed: `missing` the path is not one of the files, `outside` it leaves
+ * the files' root (`../` above it, or an absolute path), `remote` a URL that is not one of the files, `unreadable` the
+ * host could not read it, `limit` a workspace limit was reached
+ */
+export interface RefProblem {
+  kind: 'missing' | 'outside' | 'remote' | 'unreadable' | 'limit'
+  /** the reference as written (`../common/schemas.yaml#/components/schemas/Money`) */
+  ref: string
+  /** the file it resolves to (`common/schemas.yaml`) */
+  path: string
+  /** the file that holds the reference */
+  from: string
+  /** a comparison: the version it is in */
+  side?: 'before' | 'after'
+  /** why the host's reader could not read it (`unreadable`, `outside`, `remote` from a reader) */
+  reason?: string
 }
 
 /**

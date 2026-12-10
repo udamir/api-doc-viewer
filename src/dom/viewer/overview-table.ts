@@ -3,6 +3,7 @@
 // under the sidebar's change filters. An entry opens to its whole description and its changes (asked for when it
 // opens); a click on a change shows it at its line. A virtual list on the component's own scroller: a document of
 // thousands of operations draws only the rows in view.
+import { activeIn } from '../../lines/root'
 import { ClickGuard } from '../../lines/click-guard'
 import { DIFF_LABEL, DIFF_TYPES } from '../../core/diff-types'
 import { HeightIndex } from '../../core/heights'
@@ -10,12 +11,13 @@ import type { ChangeGroup, DiffType } from '../../core/types'
 import type { Mode, Session } from '../../session/session'
 import type { EntryFacts } from '../../worker/facts'
 import { esc } from '../html'
+import { changeAddress, type ChangePathDisplay, pathText } from '../changes-bar'
 import type { Filtered } from '../sidebar-tree'
 import { distinctOf } from './filters'
 import { VirtualList } from '../virtual-list'
 import { pathHtml, SHORT_DESCRIPTION, type SortColumn, type TableRow, tableRows, type TableSort } from './overview'
 
-export interface OverviewTableHost {
+interface OverviewTableHost {
   session: Session
   mode(): Mode
   /** the sidebar's tree under its change filters (no search) */
@@ -26,8 +28,12 @@ export interface OverviewTableHost {
   headHtml(): string
   /** open an entry */
   open(entry: string): void
+  /** a workspace: open a file's overview (a row of the files table) */
+  openFile?(file: string): void
   /** open an entry at one of its changes */
   revealChange(entry: string, change: ChangeGroup): void
+  /** where a change is: not shown, in the tooltip, or after its description */
+  changePath?(): ChangePathDisplay
 }
 
 const H: Record<TableRow['k'], number> = { head: 240, cols: 32, group: 32, entry: 34, desc: 48, change: 28, note: 28 }
@@ -36,6 +42,10 @@ const CHEVRON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
 const FOLDER =
   '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.2l2 2.2h8.8A1.5 1.5 0 0 1 21 8.7v9.8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/></svg>'
+
+/** a workspace's file (its group row) */
+const FILE =
+  '<svg class="av-sb-fi" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3h7.5l4.5 4.5v12a1.5 1.5 0 0 1-1.5 1.5h-10.5a1.5 1.5 0 0 1-1.5-1.5v-15a1.5 1.5 0 0 1 1.5-1.5z"/><path d="M13.5 3v5h5"/></svg>'
 
 let uid = 0
 
@@ -258,7 +268,11 @@ export class OverviewTable {
     const t = ev.target as HTMLElement
     this.cur = i
     this.markCur()
-    if (r.k === 'cols') {
+    if (r.k === 'head') {
+      // a workspace's files table: a file opens its own overview
+      const f = t.closest<HTMLElement>('[data-file]')
+      if (f) this.h.openFile?.(f.dataset.file!)
+    } else if (r.k === 'cols') {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
     } else if (r.k === 'entry') {
@@ -273,6 +287,13 @@ export class OverviewTable {
 
   private onKey(ev: KeyboardEvent): void {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return
+    // a workspace's files table: Enter or Space on a file's row opens its overview
+    const file = (ev.target as HTMLElement).closest?.<HTMLElement>('[data-file]')
+    if (file && (ev.key === 'Enter' || ev.key === ' ')) {
+      ev.preventDefault()
+      if (file.dataset.file !== undefined) this.h.openFile?.(file.dataset.file)
+      return
+    }
     const r = this.rows[this.cur]
     const page = Math.max(1, Math.floor(this.list.sc.view / H.entry) - 1)
     const parentOf = (row: TableRow | undefined) => (row && 'parent' in row ? row.parent : undefined)
@@ -343,7 +364,7 @@ export class OverviewTable {
 
   /** the keyboard cursor: a ring on its row while the grid has the focus (aria-activedescendant) */
   private markCur(): void {
-    const focus = document.activeElement === this.vp
+    const focus = activeIn(this.vp) === this.vp
     for (const el of this.list.stack.children)
       el.classList.toggle('av-ovt-cur', focus && Number((el as HTMLElement).dataset.i) === this.cur)
     if (focus && this.cur >= 0) this.vp.setAttribute('aria-activedescendant', `${this.uid}-${this.cur}`)
@@ -365,7 +386,7 @@ export class OverviewTable {
     el.removeAttribute('aria-level')
     el.removeAttribute('title')
     el.style.removeProperty('--d')
-    const cur = i === this.cur && document.activeElement === this.vp ? ' av-ovt-cur' : ''
+    const cur = i === this.cur && activeIn(this.vp) === this.vp ? ' av-ovt-cur' : ''
     const span = `role="gridcell" aria-colspan="${this.cols()}"`
     switch (r.k) {
       case 'head':
@@ -386,7 +407,7 @@ export class OverviewTable {
           this.diff && n.top
             ? `<span class="av-dot av-t-${n.top}" title="Most severe change: ${DIFF_LABEL[n.top].toLowerCase()}"></span>`
             : ''
-        el.innerHTML = `<div ${span} class="av-ovt-gc">${FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${n.total}</span>${dot}</div>`
+        el.innerHTML = `<div ${span} class="av-ovt-gc">${n.f.file ? FILE : FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${n.total}</span>${dot}</div>`
         return
       }
       case 'entry':
@@ -402,8 +423,12 @@ export class OverviewTable {
         el.className = `av-ovt-row av-ovt-sub av-ovt-change${cur}`
         el.setAttribute('aria-level', String(r.depth + 1))
         el.style.setProperty('--d', String(r.depth))
-        el.title = g.pointers.length ? 'Show this change' : 'Not located in the document'
-        el.innerHTML = `<span role="gridcell" class="av-ovt-x0"></span><div role="gridcell" aria-colspan="${this.cols() - 1}" class="av-ovt-cc"><span class="av-dot av-t-${g.type}" title="${DIFF_LABEL[g.type]}"></span><span class="av-ovt-cd">${esc(g.description)}</span></div>`
+        const shown = this.h.changePath?.() ?? 'tooltip'
+        el.title =
+          (g.pointers.length ? 'Show this change' : 'Not located in the document') + (shown === 'none' ? '' : `\n${changeAddress(g)}`)
+        const base = shown === 'inline' ? this.h.session.entry(r.l.id, this.h.mode())?.pointer : undefined
+        const path = shown === 'inline' ? `<span class="av-cpath av-ovt-cp">${esc(pathText(g.pointers[0] ?? g.path, base))}</span>` : ''
+        el.innerHTML = `<span role="gridcell" class="av-ovt-x0"></span><div role="gridcell" aria-colspan="${this.cols() - 1}" class="av-ovt-cc"><span class="av-dot av-t-${g.type}" title="${DIFF_LABEL[g.type]}"></span><span class="av-ovt-cd">${esc(g.description)}</span>${path}</div>`
         return
       }
       case 'note':
@@ -418,7 +443,7 @@ export class OverviewTable {
   private renderEntry(el: HTMLElement, r: Extract<TableRow, { k: 'entry' }>, cur: string): void {
     const l = r.l
     const e = l.e
-    el.className = `av-ovt-row av-ovt-entry${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
+    el.className = `av-ovt-row av-ovt-entry${r.doc ? ' av-ovt-docrow' : ''}${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
     el.setAttribute('aria-level', String(r.depth + 1))
     el.style.setProperty('--d', String(r.depth))
     if (r.expandable) el.setAttribute('aria-expanded', String(r.open))

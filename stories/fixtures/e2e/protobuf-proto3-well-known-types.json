@@ -34,7 +34,7 @@
   {
    "title": "FILE events.proto",
    "note": "events.v1",
-   "dsl": "=_0 l:events.proto | t:proto3 | c:events.v1",
+   "dsl": "=_0 l:events.proto | t:proto3 | c:events.v1\n=_1 h:import | c:google/protobuf/any.proto\n=_1 h:import | c:google/protobuf/duration.proto\n=_1 h:import | c:google/protobuf/empty.proto\n=_1 h:import | c:google/protobuf/field_mask.proto\n=_1 h:import | c:google/protobuf/struct.proto\n=_1 h:import | c:google/protobuf/timestamp.proto\n=_1 h:import | c:google/protobuf/wrappers.proto",
    "source": "// Well-known types: every type a viewer should read as plain words.\nsyntax = \"proto3\";\n\npackage events.v1;\n\nimport \"google/protobuf/any.proto\";\nimport \"google/protobuf/duration.proto\";\nimport \"google/protobuf/empty.proto\";\nimport \"google/protobuf/field_mask.proto\";\nimport \"google/protobuf/struct.proto\";\nimport \"google/protobuf/timestamp.proto\";\nimport \"google/protobuf/wrappers.proto\";\n\nmessage Event {\n  string id = 1;\n  google.protobuf.Timestamp occurred_at = 2;\n  google.protobuf.Duration ttl = 3;\n  google.protobuf.Any payload = 4;\n  google.protobuf.Struct attributes = 5;\n  google.protobuf.Value extra = 6;\n  google.protobuf.ListValue history = 7;\n  google.protobuf.StringValue note = 8;\n  google.protobuf.Int64Value sequence = 9;\n  google.protobuf.BoolValue acknowledged = 10;\n  google.protobuf.DoubleValue score = 11;\n  google.protobuf.BytesValue blob = 12;\n}\n\nmessage UpdateEventRequest {\n  Event event = 1;\n  google.protobuf.FieldMask update_mask = 2;\n}\n\nservice Events {\n  rpc UpdateEvent(UpdateEventRequest) returns (Event);\n  rpc DeleteEvent(Event) returns (google.protobuf.Empty);\n}",
    "stack": [
     {

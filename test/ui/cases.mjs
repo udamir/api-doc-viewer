@@ -227,6 +227,17 @@ export const SCENARIOS = [
   { id: 'shells-embed--open-api-operation-changes', steps: [T(0), PICK] },
   { id: 'shells-embed--open-api-whole-document', steps: [STK(0), STK(1)] },
   { id: 'shells-components--sidebar', steps: [CLOSE_FOLDER(1)] },
+  // the shell in a shadow root: a search result opened marks the query in the root's lines
+  // the change list with each change's path on its row
+  { id: 'shells-layouts--single-with-change-paths', steps: [{ name: 'open the change list', click: '.av-cb-exp' }] },
+  {
+    id: 'shells-shadow-root--viewer',
+    steps: [
+      { name: 'search "name"', focus: '.av-search', type: 'name' },
+      { name: 'open a result', click: '.av-o-hit' },
+      { name: 'highlights', check: 'highlights' },
+    ],
+  },
   // the sidebar on its own: the view options menu (grouping), search keys, the filter popover, keyboard in the tree
   {
     id: 'shells-sidebar--open-api-tags',
