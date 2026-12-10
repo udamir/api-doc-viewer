@@ -62,13 +62,13 @@ describe('sidebar: the file level', () => {
     expect(t.roots[0]!.folders.map((f) => f.id)).toEqual(['F:petstore/g:tag:pets'])
     expect(t.roots[0]!.file?.overview?.id).toBe('petstore:document')
     // by default: by paths (the first file's format's default; AsyncAPI files by channels), the schemas of OpenAPI and
-    // AsyncAPI files hidden (a library of schemas only: no file left), Protobuf messages too
+    // AsyncAPI files hidden (a library of schemas only: no file left), Protobuf messages listed
     const d = treeOf(s, 'after', {})
     expect(d.grouping).toBe('path')
     expect(d.schemasHidden).toBe(true)
     expect(d.roots[0]!.folders.map((f) => f.id)).toEqual(['F:petstore/p:/pets'])
     expect(d.roots.find((f) => f.id === 'F:common')).toBeUndefined()
-    expect(d.roots.find((f) => f.id === 'F:shop')!.folders.map((f) => f.label)).not.toContain('Messages')
+    expect(d.roots.find((f) => f.id === 'F:shop')!.folders.map((f) => f.label)).toContain('Messages')
     // search: a file's name narrows to its entries
     const f = filterTree(t, 'billing list', undefined)
     expect(f.roots.map((n) => n.f.id)).toEqual(['F:billing'])

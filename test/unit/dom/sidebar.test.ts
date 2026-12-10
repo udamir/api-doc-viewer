@@ -273,7 +273,7 @@ describe('the folder tree', () => {
     expect(t).toMatchObject({ schemas: 5, schemasHidden: true })
   })
 
-  it('by default: OpenAPI by paths, AsyncAPI by channels; schemas, types and messages hidden, JSON Schema definitions listed', async () => {
+  it('by default: OpenAPI by paths, AsyncAPI by channels; OpenAPI, AsyncAPI and GraphQL schemas hidden, the others listed', async () => {
     const s = await session({ document: trading() })
     const t = buildTree({ outline: s.outline()! })
     expect(t.grouping).toBe('path')
@@ -286,8 +286,8 @@ describe('the folder tree', () => {
     expect((await by('asyncapi')).roots.map((f) => f.label)).not.toContain('Messages')
     expect((await by('graphql')).roots.map((f) => f.label)).not.toContain('Types')
     expect((await by('graphql')).schemasHidden).toBe(true)
-    expect((await by('proto')).roots.map((f) => f.label)).not.toContain('Messages')
-    expect((await by('proto')).schemasHidden).toBe(true)
+    expect((await by('proto')).roots.at(-1)!.label).toBe('Messages')
+    expect((await by('proto')).schemasHidden).toBe(false)
     expect((await by('jsonschema')).roots).toEqual([])
     expect(await by('jsonschema')).toMatchObject({ schemas: 0, schemasHidden: false })
   })

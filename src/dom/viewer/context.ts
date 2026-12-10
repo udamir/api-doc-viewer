@@ -67,8 +67,6 @@ export interface ViewerState {
   filters: DiffType[]
   /** unchanged fields shown, not folded */
   showUnchanged: boolean
-  /** @deprecated use `showUnchanged` (the opposite) */
-  hideUnchanged: boolean
   theme: Theme
   /** how the panes' scrollbars look: a preview of the lines, a thin bar, none */
   scroll: ScrollMode

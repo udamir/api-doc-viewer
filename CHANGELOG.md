@@ -2,13 +2,11 @@
 
 ## 0.3.5 (2026-12-11)
 
-- **Every boolean option defaults to `false`:** options that defaulted to `true` take the opposite name: `hideSidebar`, `hideChangesBar`, `disableKeys`, `showUnchanged`, `showSchemas` (attributes `hide-sidebar`, `hide-changes-bar`, `disable-keys`, `show-unchanged`, `show-schemas`).
-- **Components:** `namesOnly` (sidebar), `oneResponse` (examples), `forgetHeight` (changes bar), `isolateScroll`, `hideProblemSummary` and `unfocusable` (lines, scroller).
-- **New methods and fields:** `setShowSchemas()`, `setShowUnchanged()`, `outline().showSchemas`, `state().showUnchanged`, the `showUnchanged` event.
-- **Deprecated:** the old names (`sidebar`, `changesBar`, `keys`, `hideUnchanged`, `hideSchemas`, `setHideSchemas()`, `setHideUnchanged()`, …) still work as the opposite value and warn once in development.
+- **Breaking:** boolean options that defaulted to `true` are renamed to default to `false`, and the old names are removed: `sidebar`→`hideSidebar`, `changesBar`→`hideChangesBar`, `keys`→`disableKeys`, `hideUnchanged`→`showUnchanged`, `hideSchemas`→`showSchemas` (attributes likewise, e.g. `hide-sidebar`, `show-schemas`).
+- **Breaking:** component options `content`→`namesOnly`, `picker`→`oneResponse`, `remember`→`forgetHeight`, `chain`→`isolateScroll`, `problemSummary`→`hideProblemSummary`, `focusable`→`unfocusable`; `setHideSchemas()`/`setHideUnchanged()`→`setShowSchemas()`/`setShowUnchanged()`, `outline().showSchemas`, `state().showUnchanged`, the `showUnchanged` event.
+- **Show schemas:** left unset, `showSchemas` follows the format: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf (messages listed); `true` or `false` applies to every format.
 - **Fix:** "Show more" appears only when a description is actually cut (measured at its width, again on resize), changed descriptions too.
 - **Overview table:** no Query column and no rows for documents or files; their facts stay in the head, and changed ones link to their lines.
-- **Breaking:** Protobuf messages are hidden by default like other schemas; set `showSchemas: true` to list them. JSON Schema definitions are always listed.
 
 ## 0.3.4 (2026-12-10)
 

@@ -4,7 +4,6 @@
  * belong to, and in a comparison both sides' examples paired (added, removed, changed, unchanged). Fed by a session
  * (`show(entry, mode)`) or by data (`setItems`).
  */
-import { deprecated, inverted } from '../core/deprecate'
 import { messageOf } from '../core/errors'
 import { activeIn } from '../lines/root'
 import {
@@ -59,8 +58,6 @@ export interface ExamplesOptions {
    * default false: every response's examples, each item titled by its response
    */
   oneResponse?: boolean
-  /** @deprecated use `oneResponse` (the opposite) */
-  picker?: boolean
   /** the heading (default "Examples") */
   title?: string
   /**
@@ -115,8 +112,6 @@ export interface ExamplesBlock {
   pickExamples(picks: Readonly<Record<string, string>>): void
   /** one response's examples (true: the one `setResponse` names), or every response's; default: the `oneResponse` option */
   setOneResponse(one: boolean): void
-  /** @deprecated use `setOneResponse` (the opposite) */
-  setPicker(on: boolean): void
   /** the response shown (its status) while one response shows, undefined when no response has examples */
   readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
@@ -157,7 +152,7 @@ class ExamplesPart implements ExamplesBlock {
     host: HTMLElement,
     private o: ExamplesOptions = {},
   ) {
-    this.picker = !(inverted(o, 'oneResponse', 'picker', 'createExamples') ?? false)
+    this.picker = !(o.oneResponse ?? false)
     const ctl0 = o.controller ? implOf(o.controller) : undefined
     const session = o.session ?? ctl0?.session
     this.cache = new ValueDiffCache(
@@ -317,11 +312,6 @@ class ExamplesPart implements ExamplesBlock {
 
   setOneResponse(one: boolean): void {
     this.showEvery(!one)
-  }
-
-  setPicker(on: boolean): void {
-    deprecated('examples.setPicker', 'examples.setOneResponse')
-    this.showEvery(on)
   }
 
   private showEvery(on: boolean): void {
@@ -549,7 +539,7 @@ export class ExamplesLink {
     const apply = (r: ControllerImpl['responses']) => {
       if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
     }
-    block.setPicker(false)
+    block.setOneResponse(true)
     // the examples the followed lines pick (a oneof member chosen there)
     let offPicks: (() => void) | undefined
     const lines = (view: LinesView | undefined) => {

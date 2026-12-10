@@ -5,7 +5,6 @@
  * `createExamples`, `createEntryView` with `{ controller }`) and work together on one document or comparison, in a shell
  * a host lays out itself; the built-in viewer runs on one too (`viewer.controller`).
  */
-import { deprecated, inverted } from '../core/deprecate'
 import { DIFF_TYPES } from '../core/diff-types'
 import type { SearchQuery } from '../core/search'
 import type { ChangeGroup, DiffType } from '../core/types'
@@ -27,8 +26,6 @@ export interface ControllerOptions {
   filters?: DiffType[]
   /** unchanged fields shown (default false: folded) */
   showUnchanged?: boolean
-  /** @deprecated use `showUnchanged` (the opposite) */
-  hideUnchanged?: boolean
   theme?: Theme
   /** the entry open at the first load (default none: no entry) */
   entry?: string
@@ -58,8 +55,6 @@ export interface ControllerState {
   filters: DiffType[]
   /** unchanged fields shown, not folded */
   showUnchanged: boolean
-  /** @deprecated use `showUnchanged` (the opposite) */
-  hideUnchanged: boolean
   theme: Theme
   /** the theme drawn: `theme`, with 'system' resolved */
   appliedTheme: 'light' | 'dark'
@@ -88,8 +83,6 @@ export interface ControllerEvents {
   layout: { layout: Layout }
   /** unchanged fields shown or folded */
   showUnchanged: { show: boolean }
-  /** @deprecated use the `showUnchanged` event (the opposite) */
-  hideUnchanged: { on: boolean }
   /** the theme set, or the system's changed under 'system' (`system`: true) */
   theme: { theme: Theme; applied: 'light' | 'dark'; system: boolean }
   /** the open entry's change list (in a comparison it comes with the entry's lines) */
@@ -121,8 +114,6 @@ export interface Controller {
   setFilters(types: DiffType[]): void
   /** unchanged fields shown (true) or folded */
   setShowUnchanged(show: boolean): void
-  /** @deprecated use `setShowUnchanged` (the opposite) */
-  setHideUnchanged(on: boolean): void
   setTheme(theme: Theme): void
   /**
    * move to the next (1) or previous (-1) change of the open entry's change list (of the types kept), in the list's
@@ -223,7 +214,7 @@ export class ControllerImpl implements Controller {
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
     this.filters = new Set(o.filters ?? DIFF_TYPES)
-    this.hideUnchanged = !(inverted(o, 'showUnchanged', 'hideUnchanged', 'createController') ?? false)
+    this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       this.media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -314,7 +305,6 @@ export class ControllerImpl implements Controller {
       view: this.view,
       filters: this.types,
       showUnchanged: !this.hideUnchanged,
-      hideUnchanged: this.hideUnchanged,
       theme: this.theme,
       appliedTheme: this.appliedTheme,
       change: this.change,
@@ -455,16 +445,10 @@ export class ControllerImpl implements Controller {
     this.foldUnchanged(!show)
   }
 
-  setHideUnchanged(on: boolean): void {
-    deprecated('controller.setHideUnchanged', 'controller.setShowUnchanged')
-    this.foldUnchanged(on)
-  }
-
   private foldUnchanged(on: boolean): void {
     if (on === this.hideUnchanged) return
     this.hideUnchanged = on
     this.emit('showUnchanged', { show: !on })
-    this.emit('hideUnchanged', { on })
     this.changed()
   }
 

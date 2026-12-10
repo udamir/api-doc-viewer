@@ -1144,7 +1144,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 11 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 5 files · 13 entries" aria-label="Search entries" value=pet></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=all>All <.av-sb-tn>40</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=title>Title <.av-sb-tn>7</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>15</></><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=annotation>Annotation <.av-sb-tn>18</></></>

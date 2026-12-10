@@ -455,7 +455,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 3 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -469,6 +469,13 @@
       <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
       <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=2 aria-selected=false data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="RPC (CancelOrderRequest) → Order\nCancelOrder" aria-level=2 aria-selected=false data-i=4 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/CancelOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CancelOrder</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=5 data-key=f:messages style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Messages <.av-sb-cnt>(6)</></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.CancelOrderRequest\nCancelOrderRequest" aria-level=2 aria-selected=false data-i=6 data-key=e:messages:messages:shop.v1.CancelOrderRequest style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>CancelOrderRequest</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.GetOrderRequest\nGetOrderRequest" aria-level=2 aria-selected=false data-i=7 data-key=e:messages:messages:shop.v1.GetOrderRequest style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>GetOrderRequest</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Item\nItem" aria-level=2 aria-selected=false data-i=8 data-key=e:messages:messages:shop.v1.Item style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Item</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.ListOrdersResponse\nListOrdersResponse" aria-level=2 aria-selected=false data-i=9 data-key=e:messages:messages:shop.v1.ListOrdersResponse style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>ListOrdersResponse</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Order\nOrder" aria-level=2 aria-selected=false data-i=10 data-key=e:messages:messages:shop.v1.Order style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Order</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
+      <div.av-o-entry role=treeitem title="ENUM shop.v1.Status\nStatus" aria-level=2 aria-selected=false data-i=11 data-key=e:messages:enums:shop.v1.Status style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Status</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>
 
@@ -477,7 +484,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 3 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -491,6 +498,14 @@
       <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=2 aria-selected=false data-i=2 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/GetOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</></>
       <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=2 aria-selected=false data-i=3 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/ListOrders style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</></>
       <div.av-o-entry role=treeitem title="RPC (CancelOrderRequest) → Order\nCancelOrder" aria-level=2 aria-selected=false data-i=4 data-key=e:g:svc:shop.v1.Shop:rpc:shop.v1.Shop/CancelOrder style=padding-left:24px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CancelOrder</></>
+      <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=5 data-key=f:messages style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Messages <.av-sb-cnt>(7)</></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.CancelOrderRequest\nCancelOrderRequest" aria-level=2 aria-selected=false data-i=6 data-key=e:messages:messages:shop.v1.CancelOrderRequest style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>CancelOrderRequest</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.GetOrderRequest\nGetOrderRequest" aria-level=2 aria-selected=false data-i=7 data-key=e:messages:messages:shop.v1.GetOrderRequest style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>GetOrderRequest</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Item\nItem" aria-level=2 aria-selected=false data-i=8 data-key=e:messages:messages:shop.v1.Item style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Item</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.ListOrdersRequest\nListOrdersRequest" aria-level=2 aria-selected=false data-i=9 data-key=e:messages:messages:shop.v1.ListOrdersRequest style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>ListOrdersRequest</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.ListOrdersResponse\nListOrdersResponse" aria-level=2 aria-selected=false data-i=10 data-key=e:messages:messages:shop.v1.ListOrdersResponse style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>ListOrdersResponse</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Order\nOrder" aria-level=2 aria-selected=false data-i=11 data-key=e:messages:messages:shop.v1.Order style=padding-left:24px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Order</></>
+      <div.av-o-entry role=treeitem title="ENUM shop.v1.Status\nStatus" aria-level=2 aria-selected=false data-i=12 data-key=e:messages:enums:shop.v1.Status style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Status</></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing here</>
 
@@ -499,7 +514,7 @@
  <aside.av-outline>
   <div.av-sb-head>
    <div.av-sb-bar>
-    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 3 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 10 rpcs and messages" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
@@ -512,5 +527,11 @@
       <div.av-o-entry role=treeitem title="RPC (CancelOrderRequest) → Order\nCancelOrder" aria-level=1 aria-selected=false data-i=1 data-key=e::rpc:shop.v1.Shop/CancelOrder style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>CancelOrder</><.av-sb-added.av-sb-st>Added</></>
       <div.av-o-entry role=treeitem title="RPC (GetOrderRequest) → Order\nGetOrder" aria-level=1 aria-selected=false data-i=2 data-key=e::rpc:shop.v1.Shop/GetOrder style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>GetOrder</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
       <div.av-o-entry role=treeitem title="RPC (ListOrdersRequest) → stream ListOrdersResponse\nListOrders" aria-level=1 aria-selected=false data-i=3 data-key=e::rpc:shop.v1.Shop/ListOrders style=padding-left:10px><.av-sb-m.av-tok-rpc>RPC</><.av-o-title>ListOrders</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.CancelOrderRequest\nCancelOrderRequest" aria-level=1 aria-selected=false data-i=4 data-key=e::messages:shop.v1.CancelOrderRequest style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>CancelOrderRequest</><.av-sb-added.av-sb-st>Added</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.GetOrderRequest\nGetOrderRequest" aria-level=1 aria-selected=false data-i=5 data-key=e::messages:shop.v1.GetOrderRequest style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>GetOrderRequest</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Item\nItem" aria-level=1 aria-selected=false data-i=6 data-key=e::messages:shop.v1.Item style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Item</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.ListOrdersResponse\nListOrdersResponse" aria-level=1 aria-selected=false data-i=7 data-key=e::messages:shop.v1.ListOrdersResponse style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>ListOrdersResponse</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Order\nOrder" aria-level=1 aria-selected=false data-i=8 data-key=e::messages:shop.v1.Order style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Order</><.av-dot.av-sb-dot.av-t-risky title=Risky></></>
+      <div.av-o-entry role=treeitem title="ENUM shop.v1.Status\nStatus" aria-level=1 aria-selected=false data-i=9 data-key=e::enums:shop.v1.Status style=padding-left:10px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Status</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>

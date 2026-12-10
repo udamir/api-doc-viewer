@@ -84,7 +84,7 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 
 ## Hiding schemas
 
-By default the sidebar, the stacks and the overview keep only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used. `showSchemas: true` lists them too. A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
+For OpenAPI, AsyncAPI and GraphQL the sidebar, the stacks and the overview keep by default only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas and types still show where they are used. Protobuf lists its messages and enums by default. `showSchemas` set to `true` or `false` applies to every format; left unset, each format keeps its default. A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
 
 ## Buttons on an entry
 

@@ -4,7 +4,6 @@
  * no toolbar, outline, entry head or status bar. Mode, layout and theme come from options; a click on a type name that
  * is an entry of the document is a `link` event for the host.
  */
-import { inverted } from '../core/deprecate'
 import { messageOf } from '../core/errors'
 import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
@@ -63,8 +62,6 @@ export interface EmbedOptions {
   theme?: Theme
   /** changes: unchanged lines shown (default false: behind folds) */
   showUnchanged?: boolean
-  /** @deprecated use `showUnchanged` (the opposite) */
-  hideUnchanged?: boolean
   /**
    * examples: as the viewer style says (default; unset there: 'block'), beside or after each section ('block'),
    * behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar'; 'panel' is its
@@ -78,10 +75,8 @@ export interface EmbedOptions {
   exampleFormat?: ExampleFormat
   /** the whole document's stack: entries open at the start */
   expand?: 'none' | 'all' | 'first'
-  /** the whole document's stack lists schemas and types too (default false: only what a client calls) */
-  showSchemas?: boolean
-  /** @deprecated use `showSchemas` (the opposite) */
-  hideSchemas?: boolean
+  /** the whole document's stack lists schemas and types too, or only what a client calls (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf) */
+  showSchemas?: boolean | undefined
   /** the whole document's stack: the widest its content is, centred (px or a CSS length; default the whole width) */
   stackMaxWidth?: number | string
   /**
@@ -176,8 +171,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let mode: Mode | undefined = options.mode
   let layout: Layout = options.layout ?? 'side-by-side'
   let theme: Theme = options.theme ?? 'system'
-  const hideUnchanged = !(inverted(options, 'showUnchanged', 'hideUnchanged', 'createEmbed') ?? false)
-  const showSchemas = inverted(options, 'showSchemas', 'hideSchemas', 'createEmbed')
+  const hideUnchanged = !(options.showUnchanged ?? false)
+  const showSchemas = options.showSchemas
   const examples: ExamplesAt = options.examples ?? 'style'
   /** where examples go: the option, else the page-wide style's, else a block beside or after each section */
   const exAt = () => resolveExamples(examples, 'block')

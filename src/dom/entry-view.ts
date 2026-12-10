@@ -4,7 +4,6 @@
  * entry of the API), a Protobuf file has what it declares stacked under its lines. It is what previous / next change
  * and `revealChange` act on, and the lines whose response the examples follow. The main shell's single pane is one.
  */
-import { inverted } from '../core/deprecate'
 import { messageOf } from '../core/errors'
 import { DIFF_TYPES } from '../core/diff-types'
 import type { EntryRef } from '../core/types'
@@ -36,10 +35,8 @@ export interface EntryViewOptions {
   /** 'fill' (default): the view fills its host, which gives it a height; 'auto': as tall as its lines up to `maxHeight` */
   height?: ScrollHeight
   maxHeight?: number | string
-  /** a document entry's stack lists schemas and types too (default false: only what a client calls) */
-  showSchemas?: boolean
-  /** @deprecated use `showSchemas` (the opposite) */
-  hideSchemas?: boolean
+  /** a document entry's stack lists schemas and types too, or only what a client calls (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf) */
+  showSchemas?: boolean | undefined
   /** a document entry's stack is grouped as this outline grouping (default the outline's first) */
   grouping?: string
   /**
@@ -95,7 +92,7 @@ export class EntryViewPart implements LinesTarget {
     this.examples = o.examples
     this.exampleFormat = o.exampleFormat
     const grouping = o.grouping
-    const show = inverted(o, 'showSchemas', 'hideSchemas', 'createEntryView')
+    const show = o.showSchemas
     this.paneHost = {
       session: ctl.session,
       mode: () => ctl.mode,

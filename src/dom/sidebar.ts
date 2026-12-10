@@ -6,7 +6,6 @@
  * the folders and entries. Fed by a session; mountable on its own (`createSidebar`) or as the main shell's outline (same DOM:
  * `aside.av-outline`).
  */
-import { deprecated, inverted } from '../core/deprecate'
 import { activeIn, inPath } from '../lines/root'
 import { ClickGuard } from '../lines/click-guard'
 import { HeightIndex } from '../core/heights'
@@ -63,13 +62,11 @@ export interface SidebarOptions {
   /** a comparison's change filters (default: changed only, every status and change type) */
   filter?: Partial<SidebarFilter>
   /**
-   * list schemas and types too (default false: only what a client calls — operations, rpcs, root fields, files). A JSON
+   * list schemas and types too, or only what a client calls — operations, rpcs, root fields, files (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf). A JSON
    * Schema's definitions are its entries: always listed. The reader switches it with "Show schemas" ("Show messages"
    * for Protobuf) in the view options.
    */
-  showSchemas?: boolean
-  /** @deprecated use `showSchemas` (the opposite) */
-  hideSchemas?: boolean
+  showSchemas?: boolean | undefined
   /** the selected entry (undefined: the overview, the tree's first row) */
   selected?: string
   /** standalone only: the theme of its own root */
@@ -79,8 +76,6 @@ export interface SidebarOptions {
    * entry's types, descriptions, values and examples in the worker, and lists the matches under their entries and files)
    */
   namesOnly?: boolean
-  /** @deprecated use `namesOnly` (the opposite) */
-  content?: boolean
 }
 
 /** the sidebar's search, grouping and change filters, as the `filter` event gives them */
@@ -89,8 +84,6 @@ export interface SidebarFilterState extends SidebarFilter {
   grouping: string
   /** schemas and types listed ("Show schemas" on) */
   showSchemas: boolean
-  /** @deprecated use `showSchemas` (the opposite; undefined: not set) */
-  hideSchemas: boolean | undefined
 }
 
 export interface SidebarEvents {
@@ -124,8 +117,6 @@ export interface Sidebar {
   setFilter(filter: Partial<SidebarFilter>): void
   /** schemas and types listed, or left out (see `showSchemas`) */
   setShowSchemas(show: boolean): void
-  /** @deprecated use `setShowSchemas` (the opposite) */
-  setHideSchemas(hide: boolean | undefined): void
   setTheme(theme: Theme): void
   focusSearch(select?: boolean): void
   /** draw again from the session (its outline, the summary) */
@@ -217,6 +208,10 @@ export class SidebarPart implements Sidebar {
   private mode: Mode | undefined
   private fixedMode: boolean
   private hideSchemas: boolean | undefined
+  /** schemas hidden as set (the option, `setShowSchemas`, the reader's "Show schemas"); undefined: as the format says */
+  get schemasSetting(): boolean | undefined {
+    return this.hideSchemas
+  }
   private query = ''
   private flt: SidebarFilter
   private group: string
@@ -287,7 +282,7 @@ export class SidebarPart implements Sidebar {
     this.session = session
     this.mode = o.mode
     this.fixedMode = !!o.mode
-    this.hideSchemas = o.hideSchemas
+    this.hideSchemas = o.showSchemas === undefined ? undefined : !o.showSchemas
     this.group = o.grouping ?? ''
     this.flt = {
       changedOnly: o.filter?.changedOnly ?? true,
@@ -296,7 +291,7 @@ export class SidebarPart implements Sidebar {
     }
     this.selected = o.selected
     this.toReveal = o.selected
-    this.content = o.content ?? true
+    this.content = !o.namesOnly
     this.root = document.createElement('aside')
     this.root.className = 'av-outline'
     this.root.innerHTML = HTML
@@ -413,7 +408,6 @@ export class SidebarPart implements Sidebar {
       query: this.query,
       grouping: this.grouping,
       showSchemas: !this.schemasHidden,
-      hideSchemas: this.hideSchemas,
       ...this.filter,
     })
   }
@@ -1530,11 +1524,6 @@ export class SidebarPart implements Sidebar {
         this.setHideSchemas(!show)
         this.refresh()
       },
-      setHideSchemas: (h) => {
-        deprecated('sidebar.setHideSchemas', 'sidebar.setShowSchemas')
-        this.setHideSchemas(h)
-        this.refresh()
-      },
       setTheme: (t) => this.setTheme(t),
       focusSearch: (s) => this.focusSearch(s),
       refresh: () => this.refresh(),
@@ -1626,7 +1615,5 @@ export function wireSidebar(part: SidebarPart, ctl: ControllerImpl): () => void 
  * controller it follows the controller instead, and what the reader picks or filters goes to it.
  */
 export function createSidebar(host: HTMLElement, options: SidebarOptions): Sidebar {
-  const show = inverted(options, 'showSchemas', 'hideSchemas', 'createSidebar')
-  const names = inverted(options, 'namesOnly', 'content', 'createSidebar')
-  return new SidebarPart(host, { ...options, hideSchemas: show === undefined ? undefined : !show, content: !names }).api
+  return new SidebarPart(host, options).api
 }

@@ -8,7 +8,7 @@
 // no outline, picked in the bar), with the earlier ?pane=stacked and ?sidebar=0 read as stacked and embedded;
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
-// types and messages too (without it, only what a client calls; the earlier ?hideSchemas=0 is read as it); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
+// types and messages too (?showSchemas=0 hides them; without it, the format's default); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length). The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
@@ -147,10 +147,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const layoutOf = (st: { pane: string; sidebar: boolean }): DemoLayout =>
     st.pane === 'stacked' ? 'stacked' : st.sidebar ? 'sidebar' : 'embedded'
   const examplesOpt = examplesAt(q.get('examples'))
-  // ?showSchemas=1 (the earlier ?hideSchemas=0 read as it)
-  let showSchemas = q.get('showSchemas') === '1' || q.get('hideSchemas') === '0'
-  setQuery('hideSchemas', undefined)
-  setQuery('showSchemas', showSchemas ? '1' : undefined)
+  // ?showSchemas=1|0 (without it, the format's default)
+  const sq = q.get('showSchemas')
+  let showSchemas: boolean | undefined = sq === '1' ? true : sq === '0' ? false : undefined
   /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
   const schemasHidden = () => !(viewer.outline()?.showSchemas ?? showSchemas)
   const showHidden = () => showSchemasEl.setAttribute('aria-pressed', String(!schemasHidden()))
@@ -167,7 +166,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       routing: 'hash',
       ...AXES[layout],
       examples: examplesOpt,
-      showSchemas,
+      ...(showSchemas !== undefined ? { showSchemas } : {}),
       theme,
       // ?scroll=standard|preview: the viewer's own scrollbar; without it the viewer follows the page-wide style (the toolbar's Scrollbar)
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
@@ -257,7 +256,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // ---- show schemas, from the popup's Viewer section
   showSchemasEl.addEventListener('click', () => {
     showSchemas = schemasHidden()
-    setQuery('showSchemas', showSchemas ? '1' : undefined)
+    setQuery('showSchemas', showSchemas ? '1' : '0')
     viewer.setShowSchemas(showSchemas)
     showHidden()
   })
