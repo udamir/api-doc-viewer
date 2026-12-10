@@ -1,6 +1,6 @@
 {
   "name": "api-doc-viewer",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Light, framework-free viewer for OpenAPI, AsyncAPI, GraphQL, Protocol Buffers and JSON Schema: documentation and changes (side by side or inline) on api-smart-diff 2.0, one reading vocabulary for every format",
   "keywords": [
     "openapi",
@@ -75,6 +75,7 @@
     "test:ui": "node test/ui/run.mjs",
     "test:ui:update": "node test/ui/run.mjs --update",
     "test:a11y": "node test/a11y/run.mjs",
+    "test:clamp": "node test/ui/clamp-check.mjs",
     "check": "vpx test/checks/check.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",

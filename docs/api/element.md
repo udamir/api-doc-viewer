@@ -11,7 +11,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 ```html
 <api-viewer src="/specs/petstore.yaml"></api-viewer>
 <api-viewer before="/v1.yaml" after="/v2.yaml" before-label="v1" after-label="v2" layout="inline" filters="breaking,risky"></api-viewer>
-<api-viewer src="/specs/petstore.yaml" pane="stacked" sidebar="false" examples="sidebar"></api-viewer>
+<api-viewer src="/specs/petstore.yaml" pane="stacked" hide-sidebar examples="sidebar"></api-viewer>
 <api-viewer src="/specs/petstore.yaml" pointer="#/components/schemas/Pet"></api-viewer>
 ```
 
@@ -27,14 +27,14 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `example-format` | both | `json`, `yaml`, `json-yaml` or `yaml-json`: how examples show a JSON value ([JSON or YAML](/guide/examples#json-or-yaml)); unset or another value: the style's, else `json-yaml` |
 | `filters` | viewer | comma-separated severities |
 | `pane` | viewer | `single` or `stacked` |
-| `sidebar` | viewer | `false` hides the outline |
+| `hide-sidebar` | viewer | present: no outline |
 | `sidebar-width` | viewer | the sidebar's default width in px (180 to 640) |
 | `stack-max-width` | both | the widest a stack's content is, centred: px (`stack-max-width="960"`) or a CSS length (`70rem`, `90%`); default the whole width |
 | `expand` | both | `none`, `all` or `first` (stacks) |
-| `hide-schemas` | both | present: list only what a client calls; `"false"`: list the schemas too; absent: the format's default (hidden for OpenAPI, AsyncAPI, GraphQL) |
-| `hide-unchanged` | both | `false`: unchanged lines shown |
-| `keys` | viewer | `false`: the viewer's keys off |
-| `changes-bar` | viewer | `false`: no changes bar above an entry's lines (a comparison); changed in place |
+| `show-schemas` | both | `true` (or present without a value): list the schemas, types and messages too; `false`: only what a client calls; absent: the format's default, off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf (a JSON Schema's definitions always listed) |
+| `show-unchanged` | both | present: unchanged lines shown |
+| `disable-keys` | viewer | present: the viewer's keys off |
+| `hide-changes-bar` | viewer | present: no changes bar above an entry's lines (a comparison); changed in place |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
 | `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
@@ -44,7 +44,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `hide-schemas`, `hide-unchanged`, `expand`, `keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

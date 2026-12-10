@@ -16,7 +16,7 @@ export function linkResponses(block: ExamplesBlock, view: LinesView): () => void
   const apply = (r: ResponsesState | undefined) => {
     if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
   }
-  block.setPicker(false)
+  block.setOneResponse(true)
   const off = view.onResponses(apply)
   apply(view.responses())
   // the example of the member the lines choose (a oneof of an rpc's message)

@@ -1,6 +1,6 @@
 // A controller on its own (src/dom/controller.ts), with no component connected: where a load starts (the options, then
 // what was open, `start`), navigate and its events, the change list fetched from the session, filters / layout /
-// hide-unchanged / theme and their events, reloads and the session's end, and destroy. The components on a controller
+// show-unchanged / theme and their events, reloads and the session's end, and destroy. The components on a controller
 // are in controller.test.ts.
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { type Controller, type ControllerEvents, createController } from '../../../src/dom/controller'
@@ -68,7 +68,7 @@ function record(ctl: Controller) {
     'navigate',
     'filters',
     'layout',
-    'hideUnchanged',
+    'showUnchanged',
     'theme',
     'changes',
     'position',
@@ -85,7 +85,7 @@ describe('where a load starts', () => {
       entry: 'GET /pets',
       view: 'side-by-side',
       layout: 'side-by-side',
-      hideUnchanged: true,
+      showUnchanged: false,
       change: undefined,
       responses: undefined,
     })
@@ -176,23 +176,23 @@ describe('navigate', () => {
 })
 
 describe('the shared state', () => {
-  it('filters in severity order, and previous / next starts again; layout, hide unchanged (only on a change), theme', async () => {
+  it('filters in severity order, and previous / next starts again; layout, show unchanged (only on a change), theme', async () => {
     const ctl = on(createController(await sessionOf(), { theme: 'light' }))
     const seen = record(ctl)
     ctl.setFilters(['annotation', 'breaking'])
     expect(ctl.state().filters).toEqual(['breaking', 'annotation'])
     ctl.setLayout('inline')
-    ctl.setHideUnchanged(true)
-    ctl.setHideUnchanged(false)
+    ctl.setShowUnchanged(false)
+    ctl.setShowUnchanged(true)
     ctl.setTheme('dark')
     expect(seen).toEqual([
       ['filters', { types: ['breaking', 'annotation'] }],
       ['position', undefined],
       ['layout', { layout: 'inline' }],
-      ['hideUnchanged', { on: false }],
+      ['showUnchanged', { show: true }],
       ['theme', { theme: 'dark', applied: 'dark', system: false }],
     ])
-    expect(ctl.state()).toMatchObject({ layout: 'inline', hideUnchanged: false, theme: 'dark', appliedTheme: 'dark' })
+    expect(ctl.state()).toMatchObject({ layout: 'inline', showUnchanged: true, theme: 'dark', appliedTheme: 'dark' })
     // the layout is the view in diff mode only
     expect(ctl.state().view).toBe('inline')
     ctl.navigate({ mode: 'before' })

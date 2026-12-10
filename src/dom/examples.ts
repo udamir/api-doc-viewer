@@ -54,10 +54,10 @@ export interface ExamplesOptions {
   diff?: { before: ExampleItem[]; after: ExampleItem[] }
   theme?: Theme
   /**
-   * every response's examples, each item titled by its response (default true); false: the examples of one response,
-   * the one `setResponse` names, else the first (a block that follows lines: theirs)
+   * the examples of one response, the one `setResponse` names, else the first (a block that follows lines: theirs);
+   * default false: every response's examples, each item titled by its response
    */
-  picker?: boolean
+  oneResponse?: boolean
   /** the heading (default "Examples") */
   title?: string
   /**
@@ -110,8 +110,8 @@ export interface ExamplesBlock {
    * A place not named shows its own pick.
    */
   pickExamples(picks: Readonly<Record<string, string>>): void
-  /** every response's examples (true), or one response's (false: the one `setResponse` names); default: the `picker` option */
-  setPicker(on: boolean): void
+  /** one response's examples (true: the one `setResponse` names), or every response's; default: the `oneResponse` option */
+  setOneResponse(one: boolean): void
   /** the response shown (its status) while one response shows, undefined when no response has examples */
   readonly response: string | undefined
   /** mark the examples of a place (`.lb-ex-on`; undefined: none); returns the first marked element */
@@ -152,7 +152,7 @@ class ExamplesPart implements ExamplesBlock {
     host: HTMLElement,
     private o: ExamplesOptions = {},
   ) {
-    this.picker = o.picker !== false
+    this.picker = !(o.oneResponse ?? false)
     const ctl0 = o.controller ? implOf(o.controller) : undefined
     const session = o.session ?? ctl0?.session
     this.cache = new ValueDiffCache(
@@ -310,7 +310,11 @@ class ExamplesPart implements ExamplesBlock {
     this.render()
   }
 
-  setPicker(on: boolean): void {
+  setOneResponse(one: boolean): void {
+    this.showEvery(!one)
+  }
+
+  private showEvery(on: boolean): void {
     if (on === this.picker) return
     this.picker = on
     this.render()
@@ -535,7 +539,7 @@ export class ExamplesLink {
     const apply = (r: ControllerImpl['responses']) => {
       if (r && !r.list && r.selected !== undefined) block.setResponse(r.selected)
     }
-    block.setPicker(false)
+    block.setOneResponse(true)
     // the examples the followed lines pick (a oneof member chosen there)
     let offPicks: (() => void) | undefined
     const lines = (view: LinesView | undefined) => {

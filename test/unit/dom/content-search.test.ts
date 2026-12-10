@@ -41,7 +41,7 @@ describe('the sidebar searches the content', () => {
     const s = await session({ before: MULTI_BEFORE(), after: MULTI_AFTER(), pairs: MULTI_PAIRS })
     const el = host()
     el.style.height = '3000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag', filter: { changedOnly: false } })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag', filter: { changedOnly: false } })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-file'))
     type(el, 'kind')
@@ -78,7 +78,7 @@ describe('the sidebar searches the content', () => {
     const s = await session(await EXAMPLES.find((e) => e.id === 'openapi')!.after())
     const el = host()
     el.style.height = '3000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     type(el, 'vaccinated')
@@ -93,11 +93,11 @@ describe('the sidebar searches the content', () => {
     expect(el.querySelector('.av-sb-efile')).toBeNull()
   })
 
-  it('content: false keeps the entries search only', async () => {
+  it('namesOnly keeps the entries search only', async () => {
     const s = await session(await EXAMPLES.find((e) => e.id === 'openapi')!.after())
     const el = host()
     el.style.height = '600px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag', content: false })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag', namesOnly: true })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     type(el, 'vaccinated')
@@ -109,7 +109,7 @@ describe('the sidebar searches the content', () => {
     const s = await session(await EXAMPLES.find((e) => e.id === 'openapi')!.after())
     const el = host()
     el.style.height = '800px'
-    const v = createViewer(el, { session: s, hideSchemas: false, grouping: 'tag', routing: 'none' })
+    const v = createViewer(el, { session: s, showSchemas: true, grouping: 'tag', routing: 'none' })
     cleanups.push(() => v.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     const input = type(el, 'vaccinated')
@@ -147,7 +147,7 @@ describe('the sidebar searches the content', () => {
     const s = await session(await EXAMPLES.find((e) => e.id === 'openapi')!.after())
     const el = host()
     el.style.height = '3000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     const input = type(el, 'vaccinated')
@@ -172,7 +172,7 @@ describe('the sidebar searches the content', () => {
     const s = await session(await EXAMPLES.find((e) => e.id === 'openapi')!.after())
     const el = host()
     el.style.height = '3000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     const clear = el.querySelector<HTMLButtonElement>('.av-sb-clear')!
@@ -228,7 +228,7 @@ describe('the search’s tabs', () => {
     const s = await session({ before: MULTI_BEFORE(), after: MULTI_AFTER(), pairs: MULTI_PAIRS })
     const el = host()
     el.style.height = '3000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-file'))
     sidebars.set(el, sb)
@@ -334,7 +334,7 @@ describe('the search’s tabs', () => {
     })
     const el = host()
     el.style.height = '4000px'
-    const sb = createSidebar(el, { session: s, hideSchemas: false, grouping: 'tag' })
+    const sb = createSidebar(el, { session: s, showSchemas: true, grouping: 'tag' })
     cleanups.push(() => sb.destroy())
     await until(() => !!el.querySelector('.av-o-entry'))
     type(el, 'zed')

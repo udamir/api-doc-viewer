@@ -82,7 +82,7 @@ async function open(input: { before: ApiInput; after: ApiInput }, entry: string,
   await s.whenReady()
   const el = host()
   el.style.height = '700px'
-  const v = createViewer(el, { session: s, routing: 'none', layout })
+  const v = createViewer(el, { session: s, routing: 'none', layout, showSchemas: true })
   cleanups.push(() => v.destroy())
   await until(() => !!el.querySelector('.av-outline .av-o-entry'))
   v.navigate({ entry, mode: 'diff' })

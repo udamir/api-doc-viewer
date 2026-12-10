@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- test/ui/clamp-check.mjs: a viewer with short and long descriptions, changed and unchanged (served by Vite) -->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif }
+      #v { height: 900px }
+    </style>
+  </head>
+  <body>
+    <div id="v"></div>
+    <script type="module">
+      import '/src/dom/styles.css'
+      import '/src/lines/lines.css'
+      import { createSession, createViewer } from '/src/index.ts'
+      const q = new URLSearchParams(location.search)
+      // a description of two lines at most (over the 150 characters that used to mean "long"), and a long one
+      const short = (w) => `SHORT ${w}: the identifier of the pet as the store assigned it when it was created; it never changes afterwards, and no two pets of the store share it.`
+      const long = 'LONG: ' + 'The name of the pet as its owner gave it, shown on its card and in every list of pets of the store. '.repeat(8)
+      const doc = (v2) => ({
+        openapi: '3.1.0',
+        info: { title: 'Pets', version: v2 ? '2' : '1' },
+        paths: {
+          '/pets': {
+            get: {
+              summary: 'List pets',
+              description: short(v2 ? 'op new' : 'op old'),
+              responses: {
+                '200': {
+                  description: 'ok',
+                  content: {
+                    'application/json': {
+                      schema: {
+                        type: 'object',
+                        properties: {
+                          id: { type: 'string', description: short(v2 ? 'new' : 'old') },
+                          name: { type: 'string', description: long },
+                          tag: { type: 'string', description: short('same') },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      })
+      const input = q.get('diff') ? { before: { document: doc(false) }, after: { document: doc(true) } } : { document: doc(true) }
+      const session = createSession(input, { worker: false })
+      const viewer = createViewer(document.getElementById('v'), {
+        session,
+        routing: 'none',
+        hideSidebar: true,
+        showUnchanged: true,
+        theme: q.get('theme') === 'dark' ? 'dark' : 'light',
+        layout: q.get('layout') === 'inline' ? 'inline' : 'side-by-side',
+        initial: { entry: 'GET /pets' },
+      })
+      window.viewer = viewer
+      viewer.on('ready', () => {
+        viewer.navigate({ entry: 'GET /pets' })
+        setTimeout(() => {
+          viewer.expandAll()
+          setTimeout(() => (document.body.dataset.ready = '1'), 400)
+        }, 300)
+      })
+    </script>
+  </body>
+</html>

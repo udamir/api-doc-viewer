@@ -257,6 +257,9 @@
 .lb-clamp>.lb-tk-q,.lb-clamp>.lb-tk-c{flex:none;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;overflow-wrap:anywhere;max-width:100%}
 .lb-clamp.lb-open>.lb-tk-q,.lb-clamp.lb-open>.lb-tk-c{display:block;-webkit-line-clamp:unset}
 .lb-more{font-size:12px;font-weight:600;color:var(--accent)}
+/* a text that fits in its lines: no Show more, not a button (view.ts fitClamps) */
+.lb-clamp[data-fit]{cursor:auto}
+.lb-clamp[data-fit]>.lb-more{display:none}
 .lb-clamp:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px;border-radius:4px}
 /* the legend over a changes pane */
 .lb-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--subtle);font-size:12px;color:var(--muted)}

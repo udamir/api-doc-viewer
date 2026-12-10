@@ -10,21 +10,21 @@ export const LIVE_EXAMPLES: Example[] = [...EXAMPLES, ...JSON_SCHEMA]
 export interface LiveArgs {
   /** layout axis: one entry at a time, or every entry stacked */
   pane: 'single' | 'stacked'
-  /** layout axis: the outline beside the entries */
-  sidebar: boolean
+  /** layout axis: no outline beside the entries */
+  hideSidebar: boolean
   /** layout axis: examples as the viewer style says, in the lines, or in a column */
   examples: 'style' | 'block' | 'tab' | 'sidebar'
-  /** schemas and types out of the outline and the stack: the format's default (hidden for OpenAPI, AsyncAPI, GraphQL), hidden or listed */
-  hideSchemas: 'default' | 'hide' | 'show'
+  /** schemas, types and messages listed in the outline and the stack ('default': the format's own, Protobuf's listed) */
+  showSchemas: 'default' | 'on' | 'off'
 }
 
 export const liveArgTypes = {
   pane: { control: 'inline-radio' as const, options: ['single', 'stacked'] },
-  sidebar: { control: 'boolean' as const },
+  hideSidebar: { control: 'boolean' as const },
   examples: { control: 'inline-radio' as const, options: ['style', 'block', 'tab', 'sidebar'] },
-  hideSchemas: { control: 'inline-radio' as const, options: ['default', 'hide', 'show'] },
+  showSchemas: { control: 'inline-radio' as const, options: ['default', 'on', 'off'] },
 }
-export const liveArgs: LiveArgs = { pane: 'single', sidebar: true, examples: 'style', hideSchemas: 'default' }
+export const liveArgs: LiveArgs = { pane: 'single', hideSidebar: false, examples: 'style', showSchemas: 'default' }
 
 // one viewer at a time: a story switch destroys the one before (its worker goes with it)
 let current: Viewer | undefined
@@ -42,9 +42,9 @@ export function liveViewer(id: string, kind: 'docs' | 'changes', args: LiveArgs,
   const viewer = createViewer(host, {
     routing: 'none',
     pane: args.pane,
-    sidebar: args.sidebar,
+    hideSidebar: args.hideSidebar,
     examples: args.examples,
-    ...(args.hideSchemas === 'default' ? {} : { hideSchemas: args.hideSchemas === 'hide' }),
+    ...(args.showSchemas !== 'default' ? { showSchemas: args.showSchemas === 'on' } : {}),
     theme: g.theme === 'dark' ? 'dark' : 'light',
     layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
   })

@@ -77,8 +77,8 @@ export interface ChangesBarOptions {
   expanded?: boolean
   /** the list's height in px at the start (default: the reader's, kept page-wide; else 8 rows) */
   listHeight?: number
-  /** keep the reader's list height page-wide (default true) */
-  remember?: boolean
+  /** do not keep the reader's list height page-wide (default false: it is kept) */
+  forgetHeight?: boolean
   /**
    * where each change is (its JSON path; a workspace: its address in the file that declares it): in the row's tooltip
    * ('tooltip', default), also on a second line under the description, from the entry ('inline'), or not at all
@@ -159,7 +159,7 @@ class ChangesBarPart implements ChangesBar {
     host.appendChild(this.root)
     this.open = o.expanded ?? false
     this.pathAt = o.changePath ?? 'tooltip'
-    this.h = clampListHeight(o.listHeight ?? (o.remember !== false ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
+    this.h = clampListHeight(o.listHeight ?? (!o.forgetHeight ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
     this.root.addEventListener('pointerdown', this.onDown)
@@ -355,7 +355,7 @@ class ChangesBarPart implements ChangesBar {
     if (next === this.h) return
     this.h = next
     this.writeHeight()
-    if (this.o.remember !== false) writeListHeight(this.h)
+    if (!this.o.forgetHeight) writeListHeight(this.h)
     this.emit('resize', { height: this.h })
   }
 

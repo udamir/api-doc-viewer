@@ -204,7 +204,7 @@ describe('the examples block (createExamples)', () => {
     const el = document.createElement('div')
     document.body.append(el)
     const block = createExamples(el, {
-      picker: false,
+      oneResponse: false,
       diff: {
         before: [item('Request', { a: 1 }, 'bird'), item('Request', { b: 1 }, 'cat'), item('Request', { b: 2 }, 'gone')],
         after: [

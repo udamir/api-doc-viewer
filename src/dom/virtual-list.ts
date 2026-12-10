@@ -50,7 +50,7 @@ export class VirtualList {
         scroll: o.scroll ?? { mode: 'standard', markers: false },
         label: o.label,
         className: o.barOnHover ? 'lb-sc-list lb-sc-hover' : 'lb-sc-list',
-        keys: o.keys,
+        disableKeys: o.keys === false,
       },
     )
     this.stack = this.sc.layer

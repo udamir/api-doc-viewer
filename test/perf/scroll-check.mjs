@@ -525,10 +525,10 @@ async function blockPhases(page, sel, box, phase) {
   await page.evaluate(async () => {
     const v = window.viewer
     if (v.state().mode !== 'diff') return
-    const was = !!v.state().hideUnchanged
-    v.setHideUnchanged(!was)
+    const was = !!v.state().showUnchanged
+    v.setShowUnchanged(!was)
     await new Promise((r) => setTimeout(r, 300))
-    v.setHideUnchanged(was)
+    v.setShowUnchanged(was)
   })
   await settle(page)
   await phase('wheel through the section')

@@ -24,8 +24,8 @@ export interface ControllerOptions {
   layout?: Layout
   /** the change types kept (default every type) */
   filters?: DiffType[]
-  /** unchanged fields folded (default true) */
-  hideUnchanged?: boolean
+  /** unchanged fields shown (default false: folded) */
+  showUnchanged?: boolean
   theme?: Theme
   /** the entry open at the first load (default none: no entry) */
   entry?: string
@@ -53,7 +53,8 @@ export interface ControllerState {
   view: ViewMode
   /** the change types kept, in severity order */
   filters: DiffType[]
-  hideUnchanged: boolean
+  /** unchanged fields shown, not folded */
+  showUnchanged: boolean
   theme: Theme
   /** the theme drawn: `theme`, with 'system' resolved */
   appliedTheme: 'light' | 'dark'
@@ -80,7 +81,8 @@ export interface ControllerEvents {
   }
   filters: { types: DiffType[] }
   layout: { layout: Layout }
-  hideUnchanged: { on: boolean }
+  /** unchanged fields shown or folded */
+  showUnchanged: { show: boolean }
   /** the theme set, or the system's changed under 'system' (`system`: true) */
   theme: { theme: Theme; applied: 'light' | 'dark'; system: boolean }
   /** the open entry's change list (in a comparison it comes with the entry's lines) */
@@ -110,7 +112,8 @@ export interface Controller {
   setLayout(layout: Layout): void
   /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
   setFilters(types: DiffType[]): void
-  setHideUnchanged(on: boolean): void
+  /** unchanged fields shown (true) or folded */
+  setShowUnchanged(show: boolean): void
   setTheme(theme: Theme): void
   /**
    * move to the next (1) or previous (-1) change of the open entry's change list (of the types kept), in the list's
@@ -211,7 +214,7 @@ export class ControllerImpl implements Controller {
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
     this.filters = new Set(o.filters ?? DIFF_TYPES)
-    this.hideUnchanged = o.hideUnchanged ?? true
+    this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       this.media = window.matchMedia('(prefers-color-scheme: dark)')
@@ -301,7 +304,7 @@ export class ControllerImpl implements Controller {
       layout: this.layout,
       view: this.view,
       filters: this.types,
-      hideUnchanged: this.hideUnchanged,
+      showUnchanged: !this.hideUnchanged,
       theme: this.theme,
       appliedTheme: this.appliedTheme,
       change: this.change,
@@ -438,10 +441,14 @@ export class ControllerImpl implements Controller {
     this.restops()
   }
 
-  setHideUnchanged(on: boolean): void {
+  setShowUnchanged(show: boolean): void {
+    this.foldUnchanged(!show)
+  }
+
+  private foldUnchanged(on: boolean): void {
     if (on === this.hideUnchanged) return
     this.hideUnchanged = on
-    this.emit('hideUnchanged', { on })
+    this.emit('showUnchanged', { show: !on })
     this.changed()
   }
 

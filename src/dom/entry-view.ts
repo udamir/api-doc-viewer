@@ -35,8 +35,8 @@ export interface EntryViewOptions {
   /** 'fill' (default): the view fills its host, which gives it a height; 'auto': as tall as its lines up to `maxHeight` */
   height?: ScrollHeight
   maxHeight?: number | string
-  /** a document entry's stack lists only what a client calls (operations, rpcs, root fields, files) */
-  hideSchemas?: boolean
+  /** a document entry's stack lists schemas and types too, or only what a client calls (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf) */
+  showSchemas?: boolean | undefined
   /** a document entry's stack is grouped as this outline grouping (default the outline's first) */
   grouping?: string
   /**
@@ -92,12 +92,13 @@ export class EntryViewPart implements LinesTarget {
     this.examples = o.examples
     this.exampleFormat = o.exampleFormat
     const grouping = o.grouping
+    const show = o.showSchemas
     this.paneHost = {
       session: ctl.session,
       mode: () => ctl.mode,
       lines: () => this.lineOptions(),
       opened: (id) => ctl.opened(id),
-      hideSchemas: o.hideSchemas,
+      hideSchemas: show === undefined ? undefined : !show,
       grouping: () => (typeof grouping === 'function' ? grouping() : (grouping ?? '')),
       ...(o.stackExtras ? { stackExtras: o.stackExtras } : {}),
       ...(o.height ? { size: { height: o.height, ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}) } } : {}),
@@ -118,7 +119,7 @@ export class EntryViewPart implements LinesTarget {
       ctl.on('navigate', () => this.show()),
       ctl.on('filters', () => this.update(this.minimap())),
       ctl.on('layout', () => this.update({ view: ctl.view })),
-      ctl.on('hideUnchanged', (e) => this.update({ showUnchanged: !e.on })),
+      ctl.on('showUnchanged', (e) => this.update({ showUnchanged: e.show })),
       ctl.on('theme', (t) => {
         if (this.standalone) this.standalone.dataset.theme = t.applied
         if (!t.system) this.update({ theme: t.applied })

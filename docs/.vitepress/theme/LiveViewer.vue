@@ -28,11 +28,11 @@ const props = withDefaults(
     entry?: string
     /** options of the main viewer (only the ones given are set) */
     pane?: 'single' | 'stacked'
-    sidebar?: boolean
+    hideSidebar?: boolean
     examples?: 'style' | 'inline' | 'block' | 'tab' | 'sidebar' | 'panel'
     layout?: 'side-by-side' | 'inline'
     expand?: 'none' | 'all' | 'first'
-    hideSchemas?: boolean
+    showSchemas?: boolean
     /** the sidebar's grouping */
     grouping?: string
     /** the embedded shell: a JSON pointer ('' or '#' the whole document) */
@@ -40,7 +40,7 @@ const props = withDefaults(
     /** the main shell's height; the embed's largest height (it is as tall as its lines up to it) */
     height?: string
   }>(),
-  { mode: 'docs', component: 'viewer', height: '640px', sidebar: undefined, hideSchemas: undefined },
+  { mode: 'docs', component: 'viewer', height: '640px', hideSidebar: undefined, showSchemas: undefined },
 )
 
 const host = ref<HTMLElement>()
@@ -68,11 +68,11 @@ const given = computed(() => {
   else if (props.component === 'custom-shell') put('entry', props.entry)
   else {
     put('pane', props.pane)
-    put('sidebar', props.sidebar)
+    put('hideSidebar', props.hideSidebar)
     put('examples', props.examples)
     put('layout', props.layout)
     put('expand', props.expand)
-    put('hideSchemas', props.hideSchemas)
+    put('showSchemas', props.showSchemas)
   }
   return o
 })

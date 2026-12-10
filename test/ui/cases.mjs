@@ -194,19 +194,19 @@ export const SCENARIOS = [
   {
     id: 'real-documents-changes-pet-store-openapi-3-1--changes',
     name: 'stacked',
-    args: 'pane:stacked;sidebar:!false',
+    args: 'pane:stacked;hideSidebar:!true',
     steps: [STK(0), STK(0), STK_EXPAND, STK_COLLAPSE],
   },
   {
     id: 'real-documents-changes-library-graphql-sdl--documentation',
     name: 'stacked',
-    args: 'pane:stacked;sidebar:!false',
+    args: 'pane:stacked;hideSidebar:!true',
     steps: [STK(0), STK(1)],
   },
   {
     id: 'real-documents-changes-shop-protocol-buffers--documentation',
     name: 'stacked',
-    args: 'pane:stacked;sidebar:!false',
+    args: 'pane:stacked;hideSidebar:!true',
     steps: [STK(0)],
   },
   // the shells and components (stories/shells): the sidebar beside a stack reveals an entry, the examples column

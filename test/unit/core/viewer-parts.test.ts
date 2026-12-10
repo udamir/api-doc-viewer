@@ -55,13 +55,24 @@ describe('overview', () => {
     expect(rows.slice(0, 2).map((r) => r.k)).toEqual(['head', 'cols'])
     // every row of the filtered tree, in its order
     const leaves = flatten(filtered, new Map(), true).filter((r) => r.k === 'leaf')
-    // the document level first (the document's own entry, changed), then every row of the filtered tree, in its order
-    expect(rows.filter((r) => r.k === 'entry').map((r) => (r.k === 'entry' ? r.l.id : ''))).toEqual([
-      'document',
-      ...leaves.map((r) => (r.k === 'leaf' ? r.l.id : '')),
-    ])
-    expect(rows.find((r) => r.k === 'entry')).toMatchObject({ doc: true, depth: 0 })
-    expect(rows.filter((r) => r.k === 'group').length).toBeGreaterThan(0)
+    // no document level (the document's own entry, though changed: the head has it), every row of the filtered tree
+    expect(filtered.docs!.map((l) => l.id)).toEqual(['document'])
+    expect(rows.filter((r) => r.k === 'entry').map((r) => (r.k === 'entry' ? r.l.id : ''))).toEqual(
+      leaves.map((r) => (r.k === 'leaf' ? r.l.id : '')),
+    )
+    // a group counts the rows listed under it
+    const groups = rows.filter((r) => r.k === 'group')
+    expect(groups.length).toBeGreaterThan(0)
+    for (const gr of groups)
+      if (gr.k === 'group')
+        expect(gr.count).toBe(
+          rows.filter(
+            (r) =>
+              r.k === 'entry' &&
+              r.key.startsWith(`e:${gr.n.f.id}`) &&
+              (r.key[`e:${gr.n.f.id}`.length] === ':' || r.key[`e:${gr.n.f.id}`.length] === '/'),
+          ).length,
+        )
     // opened: its changes wait, then come (of the types listed)
     const first = rows.find((r) => r.k === 'entry' && r.expandable)!
     const id = first.k === 'entry' ? first.l.id : ''

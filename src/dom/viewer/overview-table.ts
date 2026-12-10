@@ -1,5 +1,5 @@
 // The overview's endpoints table: the document's head, then every entry of the sidebar's tree as a row of a tree grid
-// (name, method, path, query parameters, description; a comparison: its changes), grouped as the sidebar groups,
+// (name, method, path, description; a comparison: its changes), grouped as the sidebar groups,
 // under the sidebar's change filters. An entry opens to its whole description and its changes (asked for when it
 // opens); a click on a change shows it at its line. A virtual list on the component's own scroller: a document of
 // thousands of operations draws only the rows in view.
@@ -55,7 +55,6 @@ const COLUMNS: { col?: SortColumn; label: string; cls?: string; diff?: boolean }
   { col: 'name', label: 'Name' },
   { col: 'method', label: 'Method' },
   { col: 'path', label: 'Path' },
-  { col: 'query', label: 'Query', cls: 'av-ovt-hq' },
   { label: 'Description', cls: 'av-ovt-hd' },
   { col: 'changes', label: 'Changes', diff: true },
 ]
@@ -269,9 +268,14 @@ export class OverviewTable {
     this.cur = i
     this.markCur()
     if (r.k === 'head') {
-      // a workspace's files table: a file opens its own overview
+      // a workspace's files table: a file opens its own overview; a document-level entry that changed: its lines
       const f = t.closest<HTMLElement>('[data-file]')
       if (f) this.h.openFile?.(f.dataset.file!)
+      const d = t.closest<HTMLElement>('[data-entry]')
+      if (d) {
+        ev.preventDefault()
+        this.h.open(d.dataset.entry!)
+      }
     } else if (r.k === 'cols') {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
@@ -292,6 +296,13 @@ export class OverviewTable {
     if (file && (ev.key === 'Enter' || ev.key === ' ')) {
       ev.preventDefault()
       if (file.dataset.file !== undefined) this.h.openFile?.(file.dataset.file)
+      return
+    }
+    // the head's document-level entries: Enter opens one at its lines
+    const doc = (ev.target as HTMLElement).closest?.<HTMLElement>('.av-ov-docopen')
+    if (doc && ev.key === 'Enter') {
+      ev.preventDefault()
+      this.h.open(doc.dataset.entry!)
       return
     }
     const r = this.rows[this.cur]
@@ -374,7 +385,7 @@ export class OverviewTable {
   // ---------------------------------------------------------------------------------------------- drawing
 
   private cols(): number {
-    return this.diff ? 7 : 6
+    return this.diff ? 6 : 5
   }
 
   private renderRow(el: HTMLElement, i: number): void {
@@ -407,7 +418,7 @@ export class OverviewTable {
           this.diff && n.top
             ? `<span class="av-dot av-t-${n.top}" title="Most severe change: ${DIFF_LABEL[n.top].toLowerCase()}"></span>`
             : ''
-        el.innerHTML = `<div ${span} class="av-ovt-gc">${n.f.file ? FILE : FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${n.total}</span>${dot}</div>`
+        el.innerHTML = `<div ${span} class="av-ovt-gc">${n.f.file ? FILE : FOLDER}<b>${esc(n.f.label)}</b><span class="av-ovt-n">${r.count}</span>${dot}</div>`
         return
       }
       case 'entry':
@@ -443,7 +454,7 @@ export class OverviewTable {
   private renderEntry(el: HTMLElement, r: Extract<TableRow, { k: 'entry' }>, cur: string): void {
     const l = r.l
     const e = l.e
-    el.className = `av-ovt-row av-ovt-entry${r.doc ? ' av-ovt-docrow' : ''}${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
+    el.className = `av-ovt-row av-ovt-entry${e.deprecated ? ' av-ovt-dep' : ''}${r.open ? ' av-ovt-open' : ''}${cur}`
     el.setAttribute('aria-level', String(r.depth + 1))
     el.style.setProperty('--d', String(r.depth))
     if (r.expandable) el.setAttribute('aria-expanded', String(r.open))
@@ -451,20 +462,12 @@ export class OverviewTable {
     const x = r.expandable
       ? `<button type="button" class="av-ovt-x" tabindex="-1" aria-expanded="${r.open}" aria-label="${r.open ? 'Close' : 'Open'} ${esc(e.title)}: ${this.diff && l.status !== 'unchanged' ? 'changes' : 'description'}">${CHEVRON}</button>`
       : ''
-    const q = f?.q ?? []
-    const query = q
-      .map(
-        ([n, req]) =>
-          `<span class="av-ovt-q${req ? ' av-ovt-req' : ''}"${req ? ' title="required"' : ''}>${esc(n)}${req ? '<i aria-label="required">*</i>' : ''}</span>`,
-      )
-      .join('')
-    const qTitle = q.map(([n, req]) => `${n}${req ? ' (required)' : ''}`).join(', ')
     const d = f?.d ?? ''
     const short = d.length > SHORT_DESCRIPTION ? `${d.slice(0, SHORT_DESCRIPTION).replace(/\s+\S*$/, '')}…` : d
     const changes = this.diff ? `<span role="gridcell" class="av-ovt-ch">${this.changesHtml(l)}</span>` : ''
     // a path, a channel, a signature; nothing for what has none of its own (a schema, a type: its name is the path)
     const path = l.path === e.title ? '' : l.path
-    el.innerHTML = `<span role="gridcell" class="av-ovt-x0">${x}</span><span role="gridcell" class="av-ovt-nc"><a class="av-ovt-name" href="#" data-entry="${esc(l.id)}" title="Open ${esc(e.title)}${e.deprecated ? ' (deprecated)' : ''}">${esc(e.title)}</a></span><span role="gridcell"><span class="av-sb-m av-tok-${esc(l.token)}" title="${esc(l.badgeTitle)}">${esc(l.badge)}</span></span><span role="gridcell" class="av-ovt-path"${path ? ` title="${esc(path)}"` : ''}>${pathHtml(path)}</span><span role="gridcell" class="av-ovt-qs"${qTitle ? ` title="${esc(qTitle)}"` : ''}>${query}</span><span role="gridcell" class="av-ovt-d"${d ? ` title="${esc(f?.more ? `${d}…` : d)}"` : ''}>${esc(short)}</span>${changes}`
+    el.innerHTML = `<span role="gridcell" class="av-ovt-x0">${x}</span><span role="gridcell" class="av-ovt-nc"><a class="av-ovt-name" href="#" data-entry="${esc(l.id)}" title="Open ${esc(e.title)}${e.deprecated ? ' (deprecated)' : ''}">${esc(e.title)}</a></span><span role="gridcell"><span class="av-sb-m av-tok-${esc(l.token)}" title="${esc(l.badgeTitle)}">${esc(l.badge)}</span></span><span role="gridcell" class="av-ovt-path"${path ? ` title="${esc(path)}"` : ''}>${pathHtml(path)}</span><span role="gridcell" class="av-ovt-d"${d ? ` title="${esc(f?.more ? `${d}…` : d)}"` : ''}>${esc(short)}</span>${changes}`
   }
 
   /** a comparison: the entry's status (added, removed) or its counts per change type listed */

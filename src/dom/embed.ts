@@ -60,8 +60,8 @@ export interface EmbedOptions {
   /** changes: side by side or inline */
   layout?: Layout
   theme?: Theme
-  /** changes: unchanged lines behind folds (default true) */
-  hideUnchanged?: boolean
+  /** changes: unchanged lines shown (default false: behind folds) */
+  showUnchanged?: boolean
   /**
    * examples: as the viewer style says (default; unset there: 'block'), beside or after each section ('block'),
    * behind a Schema | Example tab on each section ('tab'), or in a panel beside the lines ('sidebar'; 'panel' is its
@@ -75,8 +75,8 @@ export interface EmbedOptions {
   exampleFormat?: ExampleFormat
   /** the whole document's stack: entries open at the start */
   expand?: 'none' | 'all' | 'first'
-  /** only what a client calls in the whole document's stack */
-  hideSchemas?: boolean
+  /** the whole document's stack lists schemas and types too, or only what a client calls (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf) */
+  showSchemas?: boolean | undefined
   /** the whole document's stack: the widest its content is, centred (px or a CSS length; default the whole width) */
   stackMaxWidth?: number | string
   /**
@@ -171,7 +171,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let mode: Mode | undefined = options.mode
   let layout: Layout = options.layout ?? 'side-by-side'
   let theme: Theme = options.theme ?? 'system'
-  const hideUnchanged = options.hideUnchanged ?? true
+  const hideUnchanged = !(options.showUnchanged ?? false)
+  const showSchemas = options.showSchemas
   const examples: ExamplesAt = options.examples ?? 'style'
   /** where examples go: the option, else the page-wide style's, else a block beside or after each section */
   const exAt = () => resolveExamples(examples, 'block')
@@ -228,7 +229,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       if (!s) cycleState.set(k, (s = new Set()))
       return s
     },
-    hideSchemas: options.hideSchemas,
+    hideSchemas: showSchemas === undefined ? undefined : !showSchemas,
     size,
     grouping: () => '',
     // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's

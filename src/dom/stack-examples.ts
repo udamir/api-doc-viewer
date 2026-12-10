@@ -75,7 +75,7 @@ export class EntryColumn {
     host.appendChild(this.el)
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
     // one response's examples: the one at the reading line, or the lines' chosen one
-    this.block = createExamples(this.sc.el, { theme, go: true, picker: false, ...(exampleFormat ? { exampleFormat } : {}) })
+    this.block = createExamples(this.sc.el, { theme, go: true, oneResponse: true, ...(exampleFormat ? { exampleFormat } : {}) })
     this.block.on('go', (g) => go(g.where, g.index))
     this.sc.onHeight = resized
   }

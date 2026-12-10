@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.5 (2026-12-11)
+
+- **Breaking:** boolean options that defaulted to `true` are renamed to default to `false`, and the old names are removed: `sidebar`→`hideSidebar`, `changesBar`→`hideChangesBar`, `keys`→`disableKeys`, `hideUnchanged`→`showUnchanged`, `hideSchemas`→`showSchemas` (attributes likewise, e.g. `hide-sidebar`, `show-schemas`).
+- **Breaking:** component options `content`→`namesOnly`, `picker`→`oneResponse`, `remember`→`forgetHeight`, `chain`→`isolateScroll`, `problemSummary`→`hideProblemSummary`, `focusable`→`unfocusable`; `setHideSchemas()`/`setHideUnchanged()`→`setShowSchemas()`/`setShowUnchanged()`, `outline().showSchemas`, `state().showUnchanged`, the `showUnchanged` event.
+- **Show schemas:** left unset, `showSchemas` follows the format: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf (messages listed); `true` or `false` applies to every format.
+- **Fix:** "Show more" appears only when a description is actually cut (measured at its width, again on resize), changed descriptions too.
+- **Overview table:** no Query column and no rows for documents or files; their facts stay in the head, and changed ones link to their lines.
+
 ## 0.3.4 (2026-12-10)
 
 - **Breaking:** OpenAPI is grouped by paths and AsyncAPI by channels by default; set `grouping: 'tag'` / `'kind'` to keep the old grouping.

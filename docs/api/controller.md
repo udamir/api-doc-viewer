@@ -17,7 +17,7 @@ leaves the session as it is; the components connected stop following it.
 | --- | --- | --- | --- |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how a comparison's lines are drawn |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | every type | the change types kept |
-| `hideUnchanged` | `boolean` | `true` | unchanged fields start folded |
+| `showUnchanged` | `boolean` | `false` | unchanged fields start unfolded |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | the components' theme |
 | `entry` | `string` | none | the entry open at the first load |
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | the mode of the first load |
@@ -30,7 +30,7 @@ leaves the session as it is; the components connected stop following it.
 | `navigate({ entry?, mode?, file? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays. A workspace of several files: `file` without an entry shows that file's overview |
 | `setLayout(layout)` | side by side or inline |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
-| `setHideUnchanged(on)`, `setTheme(theme)` | |
+| `setShowUnchanged(show)`, `setTheme(theme)` | |
 | `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's change list (of the types kept, in the list's order), revealed at its line as a click on the list does; returns `{ position, total }` (undefined: no lines) |
 | `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown (`false` too when a reload or `destroy()` comes first; it never rejects) |
 | `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown (never rejects) |
@@ -48,7 +48,7 @@ interface ControllerState {
   layout: 'side-by-side' | 'inline'
   view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
   filters: DiffType[]                            // in severity order
-  hideUnchanged: boolean
+  showUnchanged: boolean
   theme: 'light' | 'dark' | 'system'
   appliedTheme: 'light' | 'dark'
   change: { position: number; total: number } | undefined   // k / N (position 0: not stepped yet)
@@ -57,7 +57,7 @@ interface ControllerState {
 ```
 
 Events: `load` (the session's load, the state started again), `unload` (the session destroyed), `navigate`
-`{ entry, mode, previous }`, `filters` `{ types }`, `layout` `{ layout }`, `hideUnchanged` `{ on }`, `theme`
+`{ entry, mode, previous }`, `filters` `{ types }`, `layout` `{ layout }`, `showUnchanged` `{ show }`, `theme`
 `{ theme, applied, system }`, `changes` `{ entry, groups }` (the open entry's change list: with its lines, or from the
 session when no entry view is connected), `position` (`{ position, total }`), `lines` `{ view }` (the open entry's
 lines drawn or closed), `response` (`ResponsesState`), and `state` after any of them.
@@ -95,7 +95,7 @@ empty. The main viewer's single pane is one.
 | `examples` | where examples go, in documentation and in a comparison ([Examples](/guide/examples)): `'style'` (default) as the [viewer style](/guide/styling#viewer-style) says (unset there: `'block'`), `'block'` beside or after each section, `'tab'` behind a Schema \| Example tab on each section, `'sidebar'` in the view's own panel beside the lines, `'external'` out of the lines with no panel (an examples block on the controller shows them: `createExamples(host, { controller })`); `'panel'` is the deprecated earlier name of `'sidebar'`; an earlier `'inline'` is read as `'block'` |
 | `exampleFormat` | `'json'` / `'yaml'` (always, no toggle) or `'json-yaml'` / `'yaml-json'` (a JSON \| YAML toggle that starts on JSON / on YAML); default: the style's `exampleFormat`, else `'json-yaml'` ([JSON or YAML](/guide/examples#json-or-yaml)) |
 | `height`, `maxHeight` | `'fill'` (default): it fills its host, which gives it a height; `'auto'`: as tall as its lines up to `maxHeight` |
-| `hideSchemas` | a document entry's stack lists only what a client calls (default: for OpenAPI, AsyncAPI and GraphQL) |
+| `showSchemas` | a document entry's stack lists the schemas, types and messages too, or only what a client calls (unset: the format's default, off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf; a JSON Schema's definitions always) |
 | `grouping` | a document entry's stack is grouped as this outline grouping (default the outline's first) |
 
 Members: `root` (the host), `lines` (the open entry's `LinesView`), `setScroll(scroll)`, `setExamples(examples)`,

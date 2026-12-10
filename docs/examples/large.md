@@ -4,7 +4,7 @@ The same viewer on documents far larger than a page: only the lines in view are 
 
 ## 6,000 operations, stacked
 
-<LiveViewer example="big-6000" pane="stacked" :sidebar="false" height="560px" />
+<LiveViewer example="big-6000" pane="stacked" hide-sidebar height="560px" />
 
 ## One operation with an entity of ~19,000 schema nodes
 

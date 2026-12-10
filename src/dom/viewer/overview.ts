@@ -1,7 +1,7 @@
 // The overview page of a loaded document, or of one file of a workspace: its head (title, version, description and
 // stats; a comparison's totals per severity and its issues; the document-level facts, a Protobuf file's syntax,
 // package, imports and options) and the endpoints table (./overview-table.ts) whose rows this module computes: the
-// sidebar's folders as group rows, every entry a row (name, method, path, query parameters, description, its changes),
+// sidebar's folders as group rows, every entry a row (name, method, path, description, its changes),
 // an entry opened to its changes (and its whole description) as rows under it.
 import type { SourceInfo } from '../../core/sets'
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
@@ -40,6 +40,11 @@ interface OverviewHeadInput {
   diff?: boolean
   /** the document-level facts the head lists (a Protobuf file's syntax, package, imports, options) */
   docs?: DocDetails[]
+  /**
+   * a comparison: the document-level entries that changed (the document's own entry, a Protobuf file's), with how many
+   * changes; each opens at its lines (the table has no row for them)
+   */
+  docChanges?: { entry: string; title: string; changes: number }[]
   /** a file set: the files read but not shown, and whether its listing was complete */
   sources?: SourceInfo[]
   complete?: boolean
@@ -106,8 +111,21 @@ function headHtml(v: OverviewHeadInput): string {
       : '',
   ).join('')
   html += stats ? `<div class="av-ov-stats">${stats}</div>` : '<div class="av-ov-none">No changes</div>'
+  html += docChangesHtml(v.docChanges)
   html += `<div class="av-ov-meta">${idx.stats.diffs} diffs · ${idx.stats.marks} marks in the merged document · compare ${idx.stats.compareMs.toFixed(0)} ms · index ${idx.stats.indexMs.toFixed(0)} ms${v.convertMs ? ` · convert ${v.convertMs.toFixed(0)} ms` : ''}${idx.stats.unresolved ? ` · ${idx.stats.unresolved} diff(s) not located` : ''}</div>`
   return html + issuesHtml(idx.errors)
+}
+
+/** the document-level entries that changed, each a link to its lines */
+function docChangesHtml(list: OverviewHeadInput['docChanges']): string {
+  if (!list?.length) return ''
+  const links = list
+    .map(
+      (d) =>
+        `<a href="#" class="av-ov-docopen" data-entry="${esc(d.entry)}" tabindex="0" title="Show ${esc(d.title)} at its lines">${esc(d.title)}</a> <span class="av-ov-docn">${d.changes} change${d.changes === 1 ? '' : 's'}</span>`,
+    )
+    .join(' · ')
+  return `<div class="av-ov-docchg">Document level: ${links}</div>`
 }
 
 /** a comparison's issues (the first ISSUES_MAX), or nothing */
@@ -255,7 +273,7 @@ interface TableInput {
   open: ReadonlySet<string>
   /** the change lists received so far, by entry */
   changes: ReadonlyMap<string, ChangeGroup[]>
-  /** the entries' descriptions and query parameters, once received */
+  /** the entries' descriptions, once received */
   facts?: ReadonlyMap<string, EntryFacts>
   /** the change types listed (the viewer's filters) */
   types: ReadonlySet<DiffType>
@@ -264,7 +282,7 @@ interface TableInput {
 }
 
 /** the columns the table sorts by (`changes`: a comparison's, by the most severe change) */
-export type SortColumn = 'name' | 'method' | 'path' | 'query' | 'changes'
+export type SortColumn = 'name' | 'method' | 'path' | 'changes'
 export interface TableSort {
   col: SortColumn
   dir: 'asc' | 'desc'
@@ -273,8 +291,8 @@ export interface TableSort {
 const text = (a: string, b: string) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })
 
 /**
- * The order of a column, ascending: names and paths alphabetically, methods as a path item lists them, query by how
- * many parameters (then their names), changes from the most severe (added and removed by their severity, unchanged
+ * The order of a column, ascending: names and paths alphabetically, methods as a path item lists them, changes from
+ * the most severe (added and removed by their severity, unchanged
  * last, then by how many changes).
  */
 function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 'types'>): (a: Leaf, b: Leaf) => number {
@@ -285,19 +303,6 @@ function sortKeyCompare(col: SortColumn, t: Pick<TableInput, 'facts' | 'types'>)
       return (a, b) => methodRank(a) - methodRank(b) || text(a.badge, b.badge)
     case 'path':
       return (a, b) => text(a.path, b.path)
-    case 'query': {
-      const q = (l: Leaf) => t.facts?.get(l.id)?.q ?? []
-      return (a, b) =>
-        q(a).length - q(b).length ||
-        text(
-          q(a)
-            .map((x) => x[0])
-            .join(','),
-          q(b)
-            .map((x) => x[0])
-            .join(','),
-        )
-    }
     case 'changes': {
       const rank = (l: Leaf) => {
         if (l.status === 'unchanged') return DIFF_TYPES.length + 1
@@ -324,12 +329,18 @@ function sortedLeaves(leaves: readonly Leaf[], t: Pick<TableInput, 'facts' | 'ty
 export type TableRow =
   | { k: 'head'; key: string }
   | { k: 'cols'; key: string }
-  | { k: 'group'; key: string; n: FNode; depth: number }
-  /** `doc`: a document-level entry (the document's own, a Protobuf file's) */
-  | { k: 'entry'; key: string; l: Leaf; depth: number; open: boolean; expandable: boolean; doc?: boolean }
+  /** `count`: the entries listed under it */
+  | { k: 'group'; key: string; n: FNode; depth: number; count: number }
+  | { k: 'entry'; key: string; l: Leaf; depth: number; open: boolean; expandable: boolean }
   | { k: 'desc'; key: string; l: Leaf; depth: number; text: string; parent: string }
   | { k: 'change'; key: string; l: Leaf; depth: number; g: ChangeGroup; parent: string }
   | { k: 'note'; key: string; depth: number; text: string; parent?: string }
+
+/**
+ * whether an entry is a row of the table: not the document level (the document's own entry, a file: their facts and
+ * changes are in the overview's head, the entry itself opens from the sidebar's search, a link or `navigate`)
+ */
+const listed = (l: Leaf): boolean => l.e.kind !== 'document' && l.e.kind !== 'file'
 
 /** whether an entry row opens: a comparison's entry with changes, or a description longer than its cell shows */
 function expandable(l: Leaf, diff: boolean, facts?: ReadonlyMap<string, EntryFacts>): boolean {
@@ -348,11 +359,11 @@ export function tableRows(t: TableInput): TableRow[] {
     { k: 'head', key: 'head' },
     { k: 'cols', key: 'cols' },
   ]
-  const entry = (l: Leaf, depth: number, folder: string, doc = false) => {
+  const entry = (l: Leaf, depth: number, folder: string) => {
     const key = `e:${folder}:${l.id}`
     const can = expandable(l, t.diff, t.facts)
     const open = can && t.open.has(key)
-    rows.push({ k: 'entry', key, l, depth, open, expandable: can, ...(doc ? { doc } : {}) })
+    rows.push({ k: 'entry', key, l, depth, open, expandable: can })
     if (!open) return
     const f = t.facts?.get(l.id)
     if (f?.d && (f.more || f.d.length > SHORT_DESCRIPTION))
@@ -374,19 +385,27 @@ export function tableRows(t: TableInput): TableRow[] {
         parent: key,
       })
   }
+  // the entries listed under a folder; one with none is left out
+  const counts = new Map<FNode, number>()
+  const count = (n: FNode): number => {
+    let c = counts.get(n)
+    if (c === undefined) {
+      c = n.leaves.filter(listed).length + n.folders.reduce((s, x) => s + count(x), 0)
+      counts.set(n, c)
+    }
+    return c
+  }
   const walk = (ns: FNode[], depth: number) => {
     for (const n of ns) {
-      rows.push({ k: 'group', key: `g:${n.f.id}`, n, depth })
-      // a workspace's file: its document level first
-      for (const l of n.docs ?? []) entry(l, depth + 1, n.f.id, true)
+      const c = count(n)
+      if (!c) continue
+      rows.push({ k: 'group', key: `g:${n.f.id}`, n, depth, count: c })
       walk(n.folders, depth + 1)
-      for (const l of sortedLeaves(n.leaves, t)) entry(l, depth + 1, n.f.id)
+      for (const l of sortedLeaves(n.leaves.filter(listed), t)) entry(l, depth + 1, n.f.id)
     }
   }
-  // the document level first: the document's own entry (a Protobuf document's files), its changes under it
-  for (const l of t.filtered.docs ?? []) entry(l, 0, '', true)
   walk(t.filtered.roots, 0)
-  for (const l of sortedLeaves(t.filtered.loose, t)) entry(l, 0, '')
+  for (const l of sortedLeaves(t.filtered.loose.filter(listed), t)) entry(l, 0, '')
   if (rows.length === 2)
     rows.push({ k: 'note', key: 'empty', depth: 0, text: t.diff ? 'No differences under the filters.' : 'Nothing listed.' })
   return rows

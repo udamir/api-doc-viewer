@@ -38,12 +38,12 @@ export interface ScrollerOptions {
   scroll?: ScrollOption
   /** what the bar marks (change ticks, problems, entry boundaries) and previews (rows) */
   markers?: MinimapSource
-  /** a wheel gesture that starts at an edge scrolls the page (default true) */
-  chain?: boolean
-  /** keys scroll when the focus is in the viewport (default true) */
-  keys?: boolean
-  /** the viewport takes the focus with Tab (default true) */
-  focusable?: boolean
+  /** a wheel gesture that starts at an edge stays here (default false: it scrolls the page) */
+  isolateScroll?: boolean
+  /** no keys scroll while the focus is in the viewport (default false: they do) */
+  disableKeys?: boolean
+  /** the viewport does not take the focus with Tab (default false: it does) */
+  unfocusable?: boolean
   /** aria-label of the viewport */
   label?: string
   className?: string
@@ -133,7 +133,7 @@ export class Scroller {
     this.viewport = document.createElement('div')
     this.viewport.className = 'lb-vp'
     this.viewport.id = `lb-vp-${++uid}`
-    if (opts.focusable !== false) this.viewport.tabIndex = 0
+    if (!this.opts.unfocusable) this.viewport.tabIndex = 0
     if (opts.label) this.viewport.setAttribute('aria-label', opts.label)
     this.layer = document.createElement('div')
     this.layer.className = 'lb-ly'
@@ -400,7 +400,7 @@ export class Scroller {
       const from = this.animating ? this.target : this.y
       const canY = dy !== 0 && (dy < 0 ? from > 0.5 : from < this.max - 0.5)
       const canX = dx !== 0 && (dx < 0 ? vp.scrollLeft > 0 : vp.scrollLeft < vp.scrollWidth - vp.clientWidth - 1)
-      this.wheelChains = this.opts.chain !== false && !canY && !canX
+      this.wheelChains = !this.opts.isolateScroll && !canY && !canX
     }
     this.wheelAt = e.timeStamp
     if (this.wheelChains) return
@@ -413,7 +413,7 @@ export class Scroller {
   }
 
   private onKey = (e: KeyboardEvent) => {
-    if (this.opts.keys === false || e.defaultPrevented || e.altKey || editable(e.target)) return
+    if (this.opts.disableKeys || e.defaultPrevented || e.altKey || editable(e.target)) return
     const page = Math.max(LINE, this.view - LINE)
     const mod = e.ctrlKey || e.metaKey
     let dy: number | undefined

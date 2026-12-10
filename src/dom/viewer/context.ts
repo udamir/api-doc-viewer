@@ -65,7 +65,8 @@ export interface ViewerState {
   examples: ExamplesAt
   /** the change types listed, in severity order */
   filters: DiffType[]
-  hideUnchanged: boolean
+  /** unchanged fields shown, not folded */
+  showUnchanged: boolean
   theme: Theme
   /** how the panes' scrollbars look: a preview of the lines, a thin bar, none */
   scroll: ScrollMode
