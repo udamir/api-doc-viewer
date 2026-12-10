@@ -5,6 +5,7 @@
 - **Breaking:** OpenAPI is grouped by paths and AsyncAPI by channels by default; set `grouping: 'tag'` (OpenAPI) or `'kind'` (AsyncAPI) to keep the old grouping.
 - **Breaking:** schemas and types are hidden by default for OpenAPI, AsyncAPI and GraphQL; set `hideSchemas: false` (`hide-schemas="false"`) to list them.
 - **Show schemas:** a toggle in the sidebar's view options ("Show messages" for Protobuf), plus `setHideSchemas()` and `outline().hideSchemas`; with schemas hidden, operations sit at the top level and files with nothing left are left out.
+- **Overview:** a file set's overview no longer lists the referenced files under the stats.
 - **Fixes:** changes reached through references (a Protobuf oneof member using messages of an imported file) mark the member and are stepped through by previous / next; option change markers take the colour of their most severe change; the change counter follows a picked option; a oneof no longer says "optional".
 - **Fixes:** AsyncAPI message switches (a 2.x message oneOf, a 3.0 reply) mark the messages that reach changes through references; a description change of a schema used by an operation is listed and marked there too.
 
