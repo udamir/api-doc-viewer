@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.3 (2026-12-10)
+
+- **File paths in file sets:** files are shown under their full path (`protos/v1/orders.proto`), so same-named files in different folders stay apart.
+- **File names from the host:** `SetFile.title` names a file exactly as given in the sidebar, overview, search, stack and comparison.
+
 ## 0.3.2 (2026-12-10)
 
 - **Detection without a browser:** `api-doc-viewer/detect` (`describeFile`, `apiRoots`, `closureOf`) tells which files are APIs, which are roots and what each root references; pure, runs in Node and sandboxes.

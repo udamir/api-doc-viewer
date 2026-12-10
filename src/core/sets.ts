@@ -10,6 +10,11 @@ import { validFileId } from './files'
 export interface SetFile {
   /** `/`-separated, no leading `/`, no `.` or `..` segments: the file's id, its address prefix, the base of its refs */
   path: string
+  /**
+   * the name shown wherever the viewer names the file (sidebar, overview, stack band, search, comparison), exactly as
+   * given; default the path (`protos/v1/orders.proto`)
+   */
+  title?: string
   /** the text; absent when `error` says why it could not be read */
   text?: string
   /** an id of the content (a git blob id, a hash): equal ids mean equal texts, so parsing, bundling and diffing are reused */

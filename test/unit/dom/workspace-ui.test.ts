@@ -390,3 +390,91 @@ describe('a file’s overview', () => {
     expect(v.state().entry).toBeUndefined()
   })
 })
+
+describe('a file set: each file under the name the host gives, else its full path', () => {
+  const orders = (version: string, op: string) =>
+    JSON.stringify({
+      openapi: '3.0.3',
+      info: { title: `Orders ${version}`, version },
+      paths: { [`/${op}`]: { get: { operationId: op, responses: { 200: { description: 'ok' } } } } },
+    })
+  const files = (v2op = 'orders') => [
+    { path: 'protos/v1/orders.yaml', text: orders('1.0.0', 'orders'), content: 'v1' },
+    { path: 'protos/v2/orders.yaml', text: orders('2.0.0', v2op), content: `v2:${v2op}` },
+  ]
+  const sidebarNames = (el: HTMLElement) => [...el.querySelectorAll('.av-o-file .av-sb-name')].map((x) => x.textContent)
+
+  it('no title: the full path everywhere a file is named (sidebar, overview, its group rows, search, a file’s overview)', async () => {
+    const s = await session({ set: { files: files() } })
+    expect(s.info!.files!.map((f) => [f.id, f.title, f.path])).toEqual([
+      ['protos/v1/orders.yaml', 'protos/v1/orders.yaml', 'protos/v1/orders.yaml'],
+      ['protos/v2/orders.yaml', 'protos/v2/orders.yaml', 'protos/v2/orders.yaml'],
+    ])
+    const el = host()
+    el.style.height = '900px'
+    const v = createViewer(el, { session: s, routing: 'none' })
+    cleanups.push(() => v.destroy())
+    await until(() => !!el.querySelector('.av-ovf') && el.querySelectorAll('.av-o-file').length === 2)
+    expect(sidebarNames(el)).toEqual(['protos/v1/orders.yaml', 'protos/v2/orders.yaml'])
+    expect([...el.querySelectorAll('.av-ovf .av-ovf-name')].map((x) => x.textContent)).toEqual([
+      'protos/v1/orders.yaml',
+      'protos/v2/orders.yaml',
+    ])
+    await until(() => el.querySelectorAll('.av-ovt-group').length >= 2)
+    const groups = [...el.querySelectorAll('.av-ovt-group b')].map((x) => x.textContent)
+    expect(groups).toEqual(expect.arrayContaining(['protos/v1/orders.yaml', 'protos/v2/orders.yaml']))
+    // search hits over several files: each names its file by its path
+    const input = el.querySelector<HTMLInputElement>('.av-search')!
+    input.value = 'orders'
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+    await until(() => el.querySelectorAll('.av-sb-efile').length > 0)
+    expect(new Set([...el.querySelectorAll('.av-sb-efile')].map((x) => x.textContent))).toEqual(
+      new Set(['protos/v1/orders.yaml', 'protos/v2/orders.yaml']),
+    )
+    // a file's own overview
+    v.navigate({ file: 'protos/v2/orders.yaml' })
+    await until(() => el.querySelector('.av-ov-file .av-ovf-name')?.textContent === 'protos/v2/orders.yaml')
+    // the path is the name: not repeated beside it
+    expect(el.querySelector('.av-ov-file .av-ovf-was')).toBeNull()
+  })
+
+  it('the host’s title, exactly as given, in place of the path; an empty one falls back to the path', async () => {
+    const [a, b] = files()
+    const s = await session({
+      set: {
+        files: [
+          { ...a!, title: 'Orders v1 (legacy)' },
+          { ...b!, title: '' },
+        ],
+      },
+    })
+    expect(s.info!.files!.map((f) => [f.title, f.path])).toEqual([
+      ['Orders v1 (legacy)', 'protos/v1/orders.yaml'],
+      ['protos/v2/orders.yaml', 'protos/v2/orders.yaml'],
+    ])
+    const el = host()
+    el.style.height = '700px'
+    const sb = createSidebar(el, { session: s })
+    cleanups.push(() => sb.destroy())
+    await until(() => el.querySelectorAll('.av-o-file').length === 2)
+    expect(sidebarNames(el)).toEqual(['Orders v1 (legacy)', 'protos/v2/orders.yaml'])
+    // the path is still in the row's tooltip when the name is not the path
+    expect(el.querySelector<HTMLElement>('.av-o-file')!.title).toContain('protos/v1/orders.yaml')
+  })
+
+  it('two sets compared: the file rows, bands and overview by path (same-named files apart)', async () => {
+    const s = await session({ before: { files: files() }, after: { files: files('orders/{id}') }, labels: ['v1', 'v2'] })
+    expect(s.info!.files!.map((f) => [f.title, f.diff?.status])).toEqual([
+      ['protos/v1/orders.yaml', 'unchanged'],
+      ['protos/v2/orders.yaml', 'changed'],
+    ])
+    const el = host()
+    el.style.height = '900px'
+    const v = createViewer(el, { session: s, routing: 'none', pane: 'stacked' })
+    cleanups.push(() => v.destroy())
+    await until(() => el.querySelectorAll('.av-o-file').length > 0)
+    expect(sidebarNames(el)).toContain('protos/v2/orders.yaml')
+    await until(() => el.querySelectorAll('.av-stk-band').length > 0)
+    expect([...el.querySelectorAll('.av-stk-band-t')].map((x) => x.textContent)).toContain('protos/v2/orders.yaml')
+  })
+})
