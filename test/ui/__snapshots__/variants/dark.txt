@@ -1749,15 +1749,14 @@
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
        <div.av-o-ovw.av-o-sel role=treeitem title="Pet shop (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:g:defs style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>Definitions <.av-sb-cnt>(8)</></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=2 aria-selected=false data-i=2 data-key="e:g:defs:$defs:Card" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=2 aria-selected=false data-i=3 data-key="e:g:defs:$defs:Error" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=2 aria-selected=false data-i=4 data-key="e:g:defs:$defs:Kind" style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:defs:$defs:NewPet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Order" aria-level=2 aria-selected=false data-i=6 data-key="e:g:defs:$defs:Order" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Order</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=2 aria-selected=false data-i=7 data-key="e:g:defs:$defs:Owner" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=2 aria-selected=false data-i=8 data-key="e:g:defs:$defs:Pet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
-       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Wallet" aria-level=2 aria-selected=false data-i=9 data-key="e:g:defs:$defs:Wallet" style=padding-left:24px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Wallet</><.av-sb-added.av-sb-st>Added</></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Card" aria-level=1 aria-selected=false data-i=1 data-key="e::$defs:Card" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Card</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Error" aria-level=1 aria-selected=false data-i=2 data-key="e::$defs:Error" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Error</><.av-dot.av-sb-dot.av-t-non-breaking title=Non-breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (ENUM) Kind" aria-level=1 aria-selected=false data-i=3 data-key="e::$defs:Kind" style=padding-left:10px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>Kind</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) NewPet" aria-level=1 aria-selected=false data-i=4 data-key="e::$defs:NewPet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>NewPet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Order" aria-level=1 aria-selected=false data-i=5 data-key="e::$defs:Order" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Order</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Owner" aria-level=1 aria-selected=false data-i=6 data-key="e::$defs:Owner" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Owner</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Pet" aria-level=1 aria-selected=false data-i=7 data-key="e::$defs:Pet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
+       <div.av-o-entry role=treeitem title="SCHEMA (OBJECT) Wallet" aria-level=1 aria-selected=false data-i=8 data-key="e::$defs:Wallet" style=padding-left:10px><.av-sb-m.av-tok-kind>OBJ</><.av-o-title>Wallet</><.av-sb-added.av-sb-st>Added</></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-sb-empty hidden>Nothing matches</>
    <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -1770,7 +1769,7 @@
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
     <div.av-ovt.av-ovt-diff data-facts=1>
      <div.lb-sc.lb-sc-list>
-      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=12>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=11>
        <div.av-ovt-rows.av-stack.lb-ly>
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=7>
@@ -1787,7 +1786,7 @@
           <div.av-ov-meta>57 diffs · 57 marks in the merged document · compare # ms · index # ms · convert # ms</>
         <div.av-ovt-cols.av-ovt-row role=row aria-rowindex=2 data-i=1 data-key=cols><.av-ovt-x0 role=columnheader><.av-hidden>Open</></><.av-ovt-hcur role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by name" type=button data-sort=name>Name<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by method" type=button data-sort=method>Method<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by path" type=button data-sort=path>Path<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hq role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by query" type=button data-sort=query>Query<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></><.av-ovt-hd role=columnheader>Description</>< role=columnheader aria-sort=none><button.av-ovt-sort tabindex=-1 title="Sort by changes" type=button data-sort=changes>Changes<svg.av-ovt-si aria-hidden=true><path.av-ovt-su></><path.av-ovt-sd></></></></></>
         <div.av-ovt-docrow.av-ovt-entry.av-ovt-row role=row aria-expanded=false aria-level=1 aria-rowindex=3 data-i=2 data-key=e::root style=--d:0><.av-ovt-x0 role=gridcell><button.av-ovt-x tabindex=-1 type=button aria-expanded=false aria-label="Open Pet shop: changes"><svg aria-hidden=true><path></></></></><.av-ovt-nc role=gridcell><a.av-ovt-name title="Open Pet shop" href=# data-entry=root>Pet shop</></>< role=gridcell><.av-sb-m.av-tok-kind title="schema (object)">OBJ</></><.av-ovt-path role=gridcell></><.av-ovt-qs role=gridcell></><.av-ovt-d role=gridcell></><.av-ovt-ch role=gridcell><.av-cnt title=Breaking><.av-dot.av-t-breaking></>9</><.av-cnt title=Risky><.av-dot.av-t-risky></>2</><.av-cnt title=Non-breaking><.av-dot.av-t-non-breaking></>11</><.av-cnt title=Deprecated><.av-dot.av-t-deprecated></>1</><.av-cnt title=Annotation><.av-dot.av-t-annotation></>1</><.av-cnt title=Unclassified><.av-dot.av-t-unclassified></>1</></></>
-#hash lines 54-79 f3ab26423b3ccf47
+#hash lines 53-77 7d9ec6dfa6f8c6a5
 
 ### real-documents-changes-pet-store-openapi-3-1--changes
 <div.av-diff.av-ex-panel.av-root.sb-live data-theme=dark style=--av-sidebar-w:300px>

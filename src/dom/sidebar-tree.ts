@@ -262,7 +262,7 @@ function fromGroups(groups: Group[], leafOf: (id: string) => Leaf | undefined, s
   })
 }
 
-/** Flat: no folders of tags, paths, channels or services, only one section per kind of entry */
+/** Flat: no folders at all, one list (a workspace: one per file), the kinds of entry in turn */
 const FLAT = { id: 'flat', label: 'Flat' }
 
 /**
@@ -338,20 +338,24 @@ export function buildTree(input: TreeInput): SidebarTree {
   let loose: Leaf[] = []
   let noun = 'entries'
   let counted = (_l: Leaf) => true
-  // schemas hidden: what a client calls is all there is, so a section of one kind of entry (Endpoints, Operations,
-  // Fields, RPCs) wraps nothing apart: its entries go at the top level
+  // A section of one kind of entry (Endpoints, Webhooks, Schemas, Messages…): none in Flat (one list, the kinds in
+  // order); with schemas hidden none for what a client calls (it is all there is); and one alone at the top is dropped
   const bare = schemas > 0 && schemasHidden(hideSchemas, fmt)
-  const section = (id: string, label: string, ls: Leaf[]) => {
+  const sections = new Set<string>()
+  const section = (id: string, label: string, ls: Leaf[], callable = false) => {
     if (!ls.length) return
-    if (bare) loose.push(...ls)
-    else roots.push(folder(id, label, ls))
+    if (grouping === 'flat' || (callable && bare)) loose.push(...ls)
+    else {
+      sections.add(id)
+      roots.push(folder(id, label, ls))
+    }
   }
 
   if (fmt === 'openapi') {
     noun = 'endpoints'
     counted = (l) => l.e.kind === 'operation' || l.e.kind === 'webhook'
     if (grouping === 'flat') {
-      section('endpoints', 'Endpoints', byKind('operation').sort(byPath))
+      section('endpoints', 'Endpoints', byKind('operation').sort(byPath), true)
     } else if (grouping === 'tag') {
       roots.push(
         ...fromGroups(
@@ -365,10 +369,8 @@ export function buildTree(input: TreeInput): SidebarTree {
       roots.push(...t.folders)
       loose = t.loose
     }
-    const hooks = byKind('webhook')
-    if (hooks.length) roots.push(folder('webhooks', 'Webhooks', hooks.sort(byTitle)))
-    const schemas = byKind('schema')
-    if (schemas.length) roots.push(folder('schemas', 'Schemas', schemas.sort(byTitle)))
+    section('webhooks', 'Webhooks', byKind('webhook').sort(byTitle))
+    section('schemas', 'Schemas', byKind('schema').sort(byTitle))
   } else if (fmt === 'asyncapi') {
     noun = 'operations'
     counted = (l) => l.e.kind === 'async-operation'
@@ -377,17 +379,15 @@ export function buildTree(input: TreeInput): SidebarTree {
       const t = literalTree('ch:', ops.sort(byPath), (l) => l.path.split(/[/.]/).filter(Boolean))
       roots.push(...t.folders)
       loose = t.loose
-    } else section('operations', 'Operations', grouping === 'flat' ? ops.sort(byTitle) : ops)
-    const msgs = byKind('message')
-    if (msgs.length) roots.push(folder('messages', 'Messages', msgs.sort(byTitle)))
-    const schemas = byKind('schema')
-    if (schemas.length) roots.push(folder('schemas', 'Schemas', schemas.sort(byTitle)))
+    } else section('operations', 'Operations', grouping === 'flat' ? ops.sort(byTitle) : ops, true)
+    section('messages', 'Messages', byKind('message').sort(byTitle))
+    section('schemas', 'Schemas', byKind('schema').sort(byTitle))
   } else if (fmt === 'graphapi') {
     noun = 'fields and types'
     const rootIds = ['queries', 'mutations', 'subscriptions']
     if (grouping === 'flat') {
       // the root fields in one section (the badge says query, mutation or subscription)
-      section('fields', 'Fields', byKind('graphql-field').sort(byTitle))
+      section('fields', 'Fields', byKind('graphql-field').sort(byTitle), true)
     } else
       roots.push(
         ...fromGroups(
@@ -395,8 +395,7 @@ export function buildTree(input: TreeInput): SidebarTree {
           leafOf,
         ),
       )
-    const types = byKind('type').sort(byTitle)
-    if (types.length) roots.push(folder('types', 'Types', types))
+    section('types', 'Types', byKind('type').sort(byTitle))
   } else if (fmt === 'protoapi') {
     noun = 'rpcs and messages'
     // services without the package every one of them shares (shop.v1.Shop → Shop), the full name in the tooltip
@@ -404,7 +403,7 @@ export function buildTree(input: TreeInput): SidebarTree {
     const pkgs = svcs.map((g) => g.label.split('.').slice(0, -1).join('.'))
     const shared = pkgs.length > 0 && pkgs.every((p) => p === pkgs[0])
     if (grouping === 'flat') {
-      section('rpcs', 'RPCs', byKind('rpc').sort(byTitle))
+      section('rpcs', 'RPCs', byKind('rpc').sort(byTitle), true)
     } else
       for (const f of fromGroups(svcs, leafOf)) {
         const full = f.label
@@ -412,25 +411,33 @@ export function buildTree(input: TreeInput): SidebarTree {
         f.title = f.title ? `${full}\n${f.title}` : full
         roots.push(f)
       }
-    const decls = byKind('messages', 'enums', 'extensions').sort(byTitle)
-    if (decls.length) roots.push(folder('messages', 'Messages', decls))
+    section('messages', 'Messages', byKind('messages', 'enums', 'extensions').sort(byTitle))
     // its files are the document level (`docs`): the overview lists them
   } else {
     // JSON Schema: the root schema is the title, the outline's other groups are folders
     noun = 'definitions'
     const groups = (outline.groups[outline.groupings[0] ?? ''] ?? []).filter((g) => !g.entries.every((id) => id === overview?.id))
-    roots.push(...fromGroups(groups, leafOf, byTitle))
+    for (const f of fromGroups(groups, leafOf, byTitle)) {
+      sections.add(f.id)
+      roots.push(f)
+    }
   }
   const prune = (fs: Folder[]): Folder[] =>
     fs.filter((f) => {
       f.folders = prune(f.folders)
       return f.leaves.length + f.folders.length > 0
     })
+  let kept = prune(roots)
+  // one section alone (only messages, only schemas): its entries at the top level, no wrapper around them
+  if (kept.length === 1 && !loose.length && sections.has(kept[0]!.id) && !kept[0]!.folders.length) {
+    loose = kept[0]!.leaves
+    kept = []
+  }
   let count = 0
   for (const l of all) if (counted(l)) count++
   return {
     format: fmt,
-    roots: mergeChains(prune(roots)),
+    roots: mergeChains(kept),
     loose,
     groupings,
     grouping,

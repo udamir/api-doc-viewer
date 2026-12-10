@@ -258,12 +258,11 @@ describe('the folder tree', () => {
 
     const js = await treeOf(await ex('jsonschema').after())
     expect(js.overview?.id).toBe('root')
-    expect(js.roots.map((f) => f.label)).toEqual(['Definitions'])
+    // one section alone (Definitions): no wrapper, the definitions at the top level
+    expect(js.roots).toEqual([])
     expect(js.groupings).toEqual([])
     expect(
-      js.roots[0]!.leaves.every((l) =>
-        ['OBJ', 'ARR', 'ENUM', 'STR', 'INT', 'NUM', 'BOOL', 'ONEOF', 'ANYOF', 'ALLOF', 'REF'].includes(l.badge),
-      ),
+      js.loose.every((l) => ['OBJ', 'ARR', 'ENUM', 'STR', 'INT', 'NUM', 'BOOL', 'ONEOF', 'ANYOF', 'ALLOF', 'REF'].includes(l.badge)),
     ).toBe(true)
   })
 
@@ -289,7 +288,7 @@ describe('the folder tree', () => {
     expect((await by('graphql')).schemasHidden).toBe(true)
     expect((await by('proto')).roots.at(-1)!.label).toBe('Messages')
     expect((await by('proto')).schemasHidden).toBe(false)
-    expect((await by('jsonschema')).roots.map((f) => f.label)).toEqual(['Definitions'])
+    expect((await by('jsonschema')).roots).toEqual([])
     expect((await by('jsonschema')).schemasHidden).toBe(false)
   })
 })
@@ -742,13 +741,12 @@ describe('the sidebar in the main viewer', () => {
 export type { Sidebar }
 
 describe('the Flat grouping', () => {
-  it('OpenAPI: one section per kind (Endpoints, Webhooks, Schemas), endpoints by path then method, no tag or path folders', async () => {
+  it('OpenAPI: one list, no folders: endpoints by path then method, then webhooks, then schemas by title', async () => {
     const t = await treeOf({ document: trading() }, 'flat')
     expect(t.grouping).toBe('flat')
-    expect(t.roots.map((f) => f.label)).toEqual(['Endpoints', 'Webhooks', 'Schemas'])
-    expect(t.roots.every((f) => f.folders.length === 0)).toBe(true)
-    expect(t.loose).toEqual([])
-    const eps = t.roots[0]!.leaves
+    expect(t.roots).toEqual([])
+    expect(t.loose.map((l) => l.e.kind)).toEqual([...Array(10).fill('operation'), 'webhook', ...Array(5).fill('schema')])
+    const eps = t.loose.filter((l) => l.e.kind === 'operation')
     expect(eps.map((l) => `${l.badge} ${l.path}`)).toEqual([
       'GET /api/v1/admin/users/{id}/roles',
       'GET /api/v1/core/symbols',
@@ -764,32 +762,41 @@ describe('the Flat grouping', () => {
     // an entry under two tags is listed once
     expect(new Set(eps.map((l) => l.id)).size).toBe(eps.length)
     expect(t.count).toBe(11)
-    const schemas = t.roots[2]!.leaves.map((l) => l.e.title)
+    const schemas = t.loose.filter((l) => l.e.kind === 'schema').map((l) => l.e.title)
     expect(schemas).toEqual([...schemas].sort())
   })
 
-  it('the other formats: kind sections sorted by title', async () => {
+  it('the other formats: one list, no folders, each kind in turn sorted by title', async () => {
+    const sortedRuns = (t: SidebarTree, kinds: string[][]) => {
+      let at = 0
+      for (const ks of kinds) {
+        const run = t.loose.slice(at).filter((l, i, a) => a.slice(0, i + 1).every((x) => ks.includes(x.e.kind)))
+        const titles = run.map((l) => l.e.title)
+        expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'en', { sensitivity: 'base', numeric: true })))
+        at += run.length
+      }
+      expect(at).toBe(t.loose.length)
+    }
     const asy = await treeOf(await ex('asyncapi').after(), 'flat')
-    expect(asy.roots.map((f) => f.label)[0]).toBe('Operations')
-    const ops = asy.roots[0]!.leaves.map((l) => l.e.title)
-    expect(ops).toEqual([...ops].sort())
+    expect(asy.roots).toEqual([])
+    expect(asy.loose[0]!.e.kind).toBe('async-operation')
+    sortedRuns(asy, [['async-operation'], ['message'], ['schema']])
     const gql = await treeOf(await ex('graphql').after(), 'flat')
-    expect(gql.roots.map((f) => f.label)).toEqual(['Fields', 'Types'])
-    expect(new Set(gql.roots[0]!.leaves.map((l) => l.badge))).toEqual(new Set(['QUERY', 'MUT']))
-    const fields = gql.roots[0]!.leaves.map((l) => l.e.title)
-    expect(fields).toEqual([...fields].sort())
+    expect(gql.roots).toEqual([])
+    expect(new Set(gql.loose.filter((l) => l.e.kind === 'graphql-field').map((l) => l.badge))).toEqual(new Set(['QUERY', 'MUT']))
+    sortedRuns(gql, [['graphql-field'], ['type']])
     const proto = await treeOf(await ex('proto').after(), 'flat')
-    expect(proto.roots.map((f) => f.label)).toEqual(['RPCs', 'Messages'])
-    expect(proto.roots[0]!.leaves.every((l) => l.badge === 'RPC')).toBe(true)
-    for (const t of [asy, gql, proto]) expect(t.roots.every((f) => f.folders.length === 0)).toBe(true)
+    expect(proto.roots).toEqual([])
+    sortedRuns(proto, [['rpc'], ['messages', 'enums', 'extensions']])
   })
 
   it('the sidebar: Flat in the view options menu, kept through a refresh, its rows', async () => {
     const s = await session({ document: trading() })
     const { el, sb } = sidebarOn(s, { grouping: 'flat' })
     expect(sb.grouping).toBe('flat')
-    expect(rows(el).map(rowText).slice(0, 1)).toEqual(['Endpoints (10)'])
-    expect(rows(el).map(rowText)).toEqual(expect.arrayContaining(['Webhooks (1)', 'GET Health check']))
+    // no folders: the endpoints, the webhook, the schemas
+    expect(el.querySelectorAll('.av-o-group').length).toBe(0)
+    expect(rows(el).map(rowText)).toEqual(expect.arrayContaining(['GET Health check']))
     sb.refresh()
     expect(sb.grouping).toBe('flat')
     sb.setGrouping('tag')

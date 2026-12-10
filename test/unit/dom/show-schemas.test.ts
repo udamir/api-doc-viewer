@@ -137,7 +137,8 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     expect(labels(oas)).not.toContain('Endpoints')
     expect(oas.loose.length).toBeGreaterThan(0)
     expect(oas.loose.every((l) => l.e.kind === 'operation')).toBe(true)
-    expect(labels(await tree('openapi', 'flat', false))[0]).toBe('Endpoints')
+    // shown, the operations are in their section (Paths), and Flat has none
+    expect(labels(await tree('openapi', 'path', false))).toContain('Schemas')
     // the groupings (tags, paths) stay: they are not a wrapper
     expect((await tree('openapi', 'tag', true)).roots.length).toBeGreaterThan(0)
 
@@ -154,6 +155,25 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     const rpcs = await tree('proto', 'flat', true)
     expect(labels(rpcs)).toEqual([])
     expect(rpcs.loose.every((l) => l.badge === 'RPC')).toBe(true)
+  })
+
+  it('one section alone has no wrapper: a document of messages only, of schemas only', async () => {
+    const msgs = buildTree({
+      outline: (
+        await sess({ proto: { 'a.proto': 'syntax = "proto3";\nmessage A { string id = 1; }\nenum E { E_UNSPECIFIED = 0; }\n' } })
+      ).outline()!,
+    })
+    expect(msgs.roots).toEqual([])
+    expect(msgs.loose.map((l) => l.badge).sort()).toEqual(['ENUM', 'MSG'])
+    const schemasOnly = {
+      openapi: '3.1.0',
+      info: { title: 'S', version: '1' },
+      paths: {},
+      components: { schemas: { A: { type: 'object' } } },
+    }
+    const sch = buildTree({ outline: (await sess({ document: schemasOnly })).outline()!, hideSchemas: false })
+    expect(sch.roots).toEqual([])
+    expect(sch.loose.map((l) => l.e.title)).toEqual(['A'])
   })
 
   it('Protobuf: "Show messages", listed by default; off, the messages and enums go with their section', async () => {
@@ -197,6 +217,17 @@ describe('schemas hidden: no wrappers left around one kind, no empty file', () =
     const on = tree()
     expect(on.schemasNoun).toBe('messages')
     expect(on.roots.map((f) => f.label)).toEqual(expect.arrayContaining(['money.proto', 'pagination.proto']))
+    // a file of messages only: no Messages wrapper, its messages right under the file; a file with services keeps it
+    const money = on.roots.find((f) => f.label === 'money.proto')!
+    expect(money.folders).toEqual([])
+    expect(money.leaves.map((l) => l.badge)).toEqual(['MSG'])
+    expect(on.roots.find((f) => f.label === 'orders.proto')!.folders.map((f) => f.label)).toContain('Messages')
+    // Flat: one list per file, no wrapper of any kind
+    const flat = buildWorkspaceTree({ files: s.info!.files!, outlineOf: (f) => s.outline('after', f), grouping: 'flat' })
+    for (const f of flat.roots) expect(f.folders).toEqual([])
+    const orders = flat.roots.find((f) => f.label === 'orders.proto')!.leaves
+    expect(orders[0]!.badge).toBe('RPC')
+    expect(orders.map((l) => l.badge)).toContain('MSG')
     const off = tree(true)
     expect(off.roots.map((f) => f.label)).not.toContain('money.proto')
     expect(off.roots.map((f) => f.label)).not.toContain('pagination.proto')

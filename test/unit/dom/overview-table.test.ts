@@ -261,17 +261,15 @@ describe('the overview table', () => {
     await until(() => rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').length === 1)
   })
 
-  it('Flat grouping: no tag or path group rows, only the kind sections, endpoints by path then method', async () => {
+  it('Flat grouping: no group rows, endpoints by path then method', async () => {
     const { el } = await viewerOn({ document: shop() })
     el.querySelector<HTMLButtonElement>('.av-sb-more')!.click()
     const flat = [...el.querySelectorAll<HTMLButtonElement>('.av-sb-menu [role="menuitemradio"]')].find((b) => b.textContent === 'Flat')!
     flat.click()
-    await until(() => rows(el, '.av-ovt-group').some((r) => text(r.querySelector('b')!) === 'Endpoints'))
-    const groups = rows(el, '.av-ovt-group').map((r) => text(r.querySelector('b')!))
-    expect(groups[0]).toBe('Endpoints')
-    expect(groups).not.toContain('Orders')
-    expect(groups).not.toContain('Admin')
-    const paths = rows(el, '.av-ovt-entry:not(.av-ovt-docrow)').map((r) => text(cells(r)[3] ?? r))
+    await until(() => rows(el, '.av-ovt-group').length === 0)
+    const paths = rows(el, '.av-ovt-entry:not(.av-ovt-docrow)')
+      .filter((r) => ['GET', 'POST', 'PUT', 'PATCH', 'DEL'].includes(text(cells(r)[2]!)))
+      .map((r) => text(cells(r)[3] ?? r))
     expect(paths).toEqual([...paths].sort())
   })
 
@@ -302,7 +300,9 @@ describe('the overview table', () => {
       .reverse()
       .forEach((f) => f())
     const js = await viewerOn(await ex('jsonschema').after())
-    expect(rows(js.el, '.av-ovt-group').map((r) => text(r.querySelector('b')!))).toEqual(['Definitions'])
+    // one section alone (Definitions): no group row
+    expect(rows(js.el, '.av-ovt-group')).toEqual([])
+    expect(rows(js.el, '.av-ovt-entry').length).toBeGreaterThan(1)
   })
 
   it('a large document: only the rows in view are drawn', async () => {

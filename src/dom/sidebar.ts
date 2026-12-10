@@ -53,9 +53,10 @@ export interface SidebarOptions {
   /** the document listed (default: the session's default mode, again on every reload) */
   mode?: Mode
   /**
-   * OpenAPI 'tag' (default), 'path' or 'flat'; AsyncAPI 'kind' (default), 'channel' or 'flat'; GraphQL 'kind' (default) or
-   * 'flat'; Protobuf 'service' (default) or 'flat'. 'flat': no folders, one section per kind of entry (Endpoints, Webhooks,
-   * Schemas…), each sorted (paths by path then method, the rest by title). JSON Schema has one grouping.
+   * OpenAPI 'path' (default), 'tag' or 'flat'; AsyncAPI 'channel' (default), 'kind' or 'flat'; GraphQL 'kind' (default) or
+   * 'flat'; Protobuf 'service' (default) or 'flat'. 'flat': no folders, one list (a workspace: one per file), the kinds of
+   * entry in turn, each sorted (endpoints by path then method, the rest by title). JSON Schema has one grouping. A section
+   * of one kind alone (only messages, only schemas) has no folder around it.
    */
   grouping?: string
   /** a comparison's change filters (default: changed only, every status and change type) */

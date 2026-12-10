@@ -24,7 +24,7 @@ Grouping:
 | AsyncAPI | `Operations` (Kinds) or the literal segments of the channel addresses (Channels), then `Messages` and `Schemas` |
 | GraphQL | `Queries`, `Mutations`, `Subscriptions`, then `Types` |
 | Protocol Buffers | a folder per service (named without the package they share), then `Messages`; the `.proto` files are the document level: the overview shows them (syntax, package, imports, options) |
-| Flat (every format but JSON Schema) | no tag, path, channel or service folders: one section per kind of entry, each sorted — OpenAPI `Endpoints` (by path, then method), `Webhooks`, `Schemas`; AsyncAPI `Operations`, `Messages`, `Schemas`; GraphQL `Fields` (the root fields; the badge says query, mutation or subscription), `Types`; Protocol Buffers `RPCs`, `Messages`; every section but Endpoints by title |
+| Flat (every format but JSON Schema) | no folders: one list (a workspace: one per file), the kinds of entry in turn, each sorted — OpenAPI endpoints (by path, then method), webhooks, schemas; AsyncAPI operations, messages, schemas; GraphQL root fields (the badge says query, mutation or subscription), types; Protocol Buffers rpcs, messages; all but the endpoints by title. In any grouping a section of one kind alone (a file of messages only) has no folder around it |
 | JSON Schema | the root schema is the overview row; `Definitions` |
 
 The sidebar of a comparison, as `createSidebar` draws it on a session:
