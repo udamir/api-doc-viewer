@@ -2209,6 +2209,8 @@ export class LinesView {
       return
     }
     if (act === 'more') {
+      // a description that fits has nothing more to show
+      if (el.hasAttribute('data-fit')) return
       if (this.more.has(key)) this.more.delete(key)
       else this.more.add(key)
       this.render()
@@ -2297,6 +2299,56 @@ export function fitSwitches(scope: HTMLElement | readonly Element[]) {
   const roots: readonly Element[] = Array.isArray(scope) ? scope : [scope as HTMLElement]
   fitAll(roots)
   fitValues(roots.flatMap((r) => [...(r.matches('.lb-vc') ? [r as HTMLElement] : []), ...r.querySelectorAll<HTMLElement>('.lb-vc')]))
+  fitClamps(roots.flatMap((r) => [...(r.matches(CLAMP) ? [r as HTMLElement] : []), ...r.querySelectorAll<HTMLElement>(CLAMP)]))
+}
+
+/** a clamped description or long code (not a JSON value's Show pretty, which is always there) */
+const CLAMP = '.lb-clamp:not(.lb-jc)'
+
+/**
+ * Show more only where the text is cut: a description or a long code value whose text fits in its lines has no
+ * button (and is not a button); an open one keeps Show less only while it would be cut closed. Measured, not guessed:
+ * the text's height against its clamp, at the width it is drawn at (again on a resize, the fonts in, every draw).
+ * The open ones are closed for the reads and opened again after them, so the whole set costs two layouts. In the
+ * inline view an old and a new value of one line share one button: they fit only when both do.
+ */
+export function fitClamps(clamps: readonly HTMLElement[]) {
+  // writes: the open ones closed to be measured
+  const open = clamps.filter((c) => c.classList.contains('lb-open'))
+  for (const c of open) c.classList.remove('lb-open')
+  // reads (one layout); a clamp not laid out (hidden, no width) is left as it is
+  const over = new Map<HTMLElement, boolean>()
+  for (const c of clamps) {
+    const body = c.firstElementChild as HTMLElement | null
+    if (!body || !c.isConnected || body.clientWidth === 0) continue
+    over.set(c, body.scrollHeight > body.clientHeight + 1)
+  }
+  for (const c of open) c.classList.add('lb-open')
+  // one line's old and new value in one cell (inline): cut when either is
+  const group = (c: HTMLElement) => (c.parentElement && !c.parentElement.classList.contains('lb-qrep') ? c.parentElement : c)
+  const cut = new Map<Element, Map<string, boolean>>()
+  for (const [c, o] of over) {
+    const g = group(c)
+    const k = c.dataset.key ?? ''
+    let m = cut.get(g)
+    if (!m) cut.set(g, (m = new Map()))
+    m.set(k, (m.get(k) ?? false) || o)
+  }
+  // writes
+  for (const c of over.keys()) {
+    const isCut = cut.get(group(c))!.get(c.dataset.key ?? '')!
+    if (isCut) {
+      c.removeAttribute('data-fit')
+      c.setAttribute('role', 'button')
+      c.tabIndex = 0
+      c.setAttribute('aria-expanded', String(c.classList.contains('lb-open')))
+    } else {
+      c.setAttribute('data-fit', '')
+      c.removeAttribute('role')
+      c.removeAttribute('tabindex')
+      c.removeAttribute('aria-expanded')
+    }
+  }
 }
 
 /** a detail's badges past two rows: Show more appears only when they do not fit; an open list keeps Show less */

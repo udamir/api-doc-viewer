@@ -75,6 +75,7 @@
     "test:ui": "node test/ui/run.mjs",
     "test:ui:update": "node test/ui/run.mjs --update",
     "test:a11y": "node test/a11y/run.mjs",
+    "test:clamp": "node test/ui/clamp-check.mjs",
     "check": "vpx test/checks/check.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",

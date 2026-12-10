@@ -6,6 +6,7 @@
 - **Components:** `namesOnly` (sidebar), `oneResponse` (examples), `forgetHeight` (changes bar), `isolateScroll`, `hideProblemSummary` and `unfocusable` (lines, scroller).
 - **New methods and fields:** `setShowSchemas()`, `setShowUnchanged()`, `outline().showSchemas`, `state().showUnchanged`, the `showUnchanged` event.
 - **Deprecated:** the old names (`sidebar`, `changesBar`, `keys`, `hideUnchanged`, `hideSchemas`, `setHideSchemas()`, `setHideUnchanged()`, …) still work as the opposite value and warn once in development.
+- **Fix:** "Show more" appears only when a description is actually cut (measured at its width, again on resize), changed descriptions too.
 - **Breaking:** Protobuf messages are hidden by default like other schemas; set `showSchemas: true` to list them. JSON Schema definitions are always listed.
 
 ## 0.3.4 (2026-12-10)
