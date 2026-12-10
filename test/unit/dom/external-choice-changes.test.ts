@@ -2,8 +2,8 @@
 // changed: its declarations reached 2+ references deep from the members of a choice (OpenAPI oneOf / anyOf / oneOf with
 // a discriminator, AsyncAPI 2 message oneOf, AsyncAPI 3 payload oneOf and channel messages with a reply, JSON Schema
 // oneOf). The entry lists every change, attributed to the declaring file; the members that reach them carry their
-// count in their most severe type's colour, are listed under Changed, the first is picked; previous / next count the
-// changes it shows; the lines mark each of them.
+// count in their most severe type's colour, are listed under Changed, the first is picked; previous / next count every
+// change of the list (as the list does) and each step picks the member that shows it; the lines mark each of them.
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import type { FileSet } from '../../../src/core/sets'
 import { createViewer } from '../../../src/dom/viewer'
@@ -30,30 +30,26 @@ interface Case {
   entry: string
   /** a member's label on the switch */
   label: (m: string) => string
-  /** the changes previous / next steps through with Event picked (the reply's switch shows it too) */
-  stops: number
 }
 const schema = (m: string) => `members.${m}`
 const CASES: Case[] = [
-  { name: 'OpenAPI oneOf', set: (v) => X.openapiSet(v), entry: X.OPENAPI_ENTRY, label: schema, stops: 3 },
-  { name: 'OpenAPI anyOf', set: (v) => X.openapiSet(v, 'anyOf'), entry: X.OPENAPI_ENTRY, label: schema, stops: 3 },
+  { name: 'OpenAPI oneOf', set: (v) => X.openapiSet(v), entry: X.OPENAPI_ENTRY, label: schema },
+  { name: 'OpenAPI anyOf', set: (v) => X.openapiSet(v, 'anyOf'), entry: X.OPENAPI_ENTRY, label: schema },
   {
     name: 'OpenAPI oneOf with a discriminator, declared in the other file',
     set: X.openapiEnvelopeSet,
     entry: X.OPENAPI_ENTRY,
     label: schema,
-    stops: 2,
   },
-  { name: 'AsyncAPI 2 message oneOf', set: X.asyncapi2Set, entry: 'api/asyncapi.yaml:subscribe:events', label: (m) => m, stops: 2 },
-  { name: 'AsyncAPI 3 payload oneOf', set: X.asyncapi3Set, entry: 'api/asyncapi.yaml:op:onEvent', label: schema, stops: 2 },
+  { name: 'AsyncAPI 2 message oneOf', set: X.asyncapi2Set, entry: 'api/asyncapi.yaml:subscribe:events', label: (m) => m },
+  { name: 'AsyncAPI 3 payload oneOf', set: X.asyncapi3Set, entry: 'api/asyncapi.yaml:op:onEvent', label: schema },
   {
     name: 'AsyncAPI 3 channel messages and reply',
     set: X.asyncapi3MessagesSet,
     entry: 'api/asyncapi.yaml:op:onEvent',
     label: (m) => m,
-    stops: 4,
   },
-  { name: 'JSON Schema oneOf', set: X.jsonschemaSet, entry: 'api/envelope.yaml:root', label: schema, stops: 2 },
+  { name: 'JSON Schema oneOf', set: X.jsonschemaSet, entry: 'api/envelope.yaml:root', label: schema },
 ]
 
 async function open(c: Case) {
@@ -68,7 +64,7 @@ async function open(c: Case) {
   v.navigate({ entry: c.entry, mode: 'diff' })
   const pos = () => el.querySelector('.av-entry-head .av-cb-pos')?.textContent ?? ''
   await until(() => /\/ [1-9]/.test(pos()))
-  return { s, el, pos }
+  return { s, el, pos, v }
 }
 
 describe.each(CASES)('$name', (c) => {
@@ -87,7 +83,8 @@ describe.each(CASES)('$name', (c) => {
 
   it('the members that reach them are marked in their most severe type, listed first and the first picked', async () => {
     const { el, pos } = await open(c)
-    expect(pos()).toBe(`– / ${c.stops}`)
+    // previous / next counts the list: every change, whichever member shows it
+    expect(pos()).toBe('– / 4')
     const sw = [...el.querySelectorAll<HTMLElement>('.lb-swseg')].find((x) =>
       [...x.querySelectorAll<HTMLElement>(':scope > .lb-swi')].some((t) => t.title === c.label('Event')),
     )!
@@ -120,5 +117,18 @@ describe.each(CASES)('$name', (c) => {
       .map((r) => r.textContent!.replace(/\s+/g, ' ').trim())
     expect(changed.some((t) => t.startsWith('~The rate in US dollars') && t.endsWith('rounded'))).toBe(true)
     expect(changed.some((t) => t.startsWith('+digits'))).toBe(true)
+  })
+
+  it('next visits every change of the list: the member that shows it is picked, its line highlighted', async () => {
+    const { el, pos, v } = await open(c)
+    const flashed = () => [...el.querySelectorAll<HTMLElement>('.lb-pane > .lb-flash')]
+    for (let k = 1; k <= 4; k++) {
+      v.nextChange(1)
+      expect(pos()).toBe(`${k} / 4`)
+      await until(() => flashed().some((r) => /lb-r-(add|chg|rem)/.test(r.className) || !!r.querySelector('.lb-del, .lb-ins')))
+      for (const r of flashed()) r.classList.remove('lb-flash')
+    }
+    v.nextChange(1)
+    expect(pos()).toBe('1 / 4')
   })
 })

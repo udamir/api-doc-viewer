@@ -67,7 +67,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setHideUnchanged(on)` | unchanged fields folded (`true`) or shown |
 | `setTheme(theme)` | `'light'`, `'dark'` or `'system'` |
 | `setScroll(scroll)` | the panes' scrollbar: `'preview'`, `'standard'`, `'none'` (or an object with its width, and the preview's `zoom` and `zoomControls`), `'style'` to follow the viewer style again; the position stays (`state().scroll`: the mode drawn, also after a style change) |
-| `nextChange(dir = 1)` | go to the next (`1`) or previous (`-1`) change of the open entry (where it stopped: `stats().change`) |
+| `nextChange(dir = 1)` | go to the next (`1`) or previous (`-1`) change of the open entry's change list, revealed at its line (where it stopped: `stats().change`; its `total` is the number of changes listed) |
 | `revealChange(entry, change, { usage? }): Promise<boolean>` | a comparison: open an entry at one of its changes — its line scrolls into view and is highlighted, what hides it opens first (a closed parent, an option or a response not chosen, a part not laid out); `change` is a `ChangeGroup` of the entry's change list (`session.changes`, the entry head's; `usage`: which of its usages) or a merged document pointer; switches to the changes when a version is shown; resolves whether a line was shown. `nextChange` goes on from it |
 | `expandAll()` / `collapseAll()` | open or close every line of the open entry (or every entry of the stack) |
 | `stats(): ViewerStats` | timings and sizes of the last load and the open entry, the change position |

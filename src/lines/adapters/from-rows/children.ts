@@ -3,6 +3,7 @@ import { append } from '../../../core/array'
 import { topType, total } from '../../../core/diff-types'
 import { isObject, join, keysOf } from '../../../core/pointer'
 import type { Row } from '../../../core/rows'
+import type { Pointer } from '../../../core/types'
 import type { ChoiceOption, Line, Token } from '../../model'
 import { type Ctx, keepTag, keyOf, refShort, roleOf, type Side, tagLine, tagUntagged, type TNode, tok, type Whole, worst } from './context'
 import { allowedLine, closedLine, detailLines } from './details'
@@ -516,6 +517,17 @@ function bodyHead(c: Ctx, n: TNode, depth: number, inh: Whole | undefined, skipD
   let kids = content.kids.filter((k) => !impossible(k.row))
   if (kids.length && kids.every((k) => roleOf(k.row) === 'enum-value')) {
     push(out, allowedLine(c, kids, depth, inh))
+    // in changes, a value that changed but for being added or removed (its description, its deprecation): its line and
+    // the change under it, as the enum's entry draws it (the Allowed line shows the values added, removed and renamed only)
+    if (c.diff && !inh && !c.whole)
+      for (const k of kids)
+        if (
+          !k.row.inherited &&
+          k.row.mark?.action !== 'add' &&
+          k.row.mark?.action !== 'remove' &&
+          (k.details.some((d) => d.change) || (!!k.row.change && k.row.mark?.action !== 'rename'))
+        )
+          append(out, nodeLines(c, k, depth, inh))
     return { out }
   }
   const inline =
@@ -600,6 +612,7 @@ export function nodeLines(c: Ctx, k: TNode, depth: number, inh?: Whole): Line[] 
   const out = [
     head,
     ...(accepts ? [accepts] : []),
+    ...typeDescriptionLines(c, k, depth + 1, bInh),
     ...protoDetails,
     ...mapBody(bodyLines(c, k, depth + 1, bInh), mapLines, depth + 1),
     ...(c.family === 'proto' ? enumOptionLines(c, k, depth + 1, bInh) : []),
@@ -607,6 +620,25 @@ export function nodeLines(c: Ctx, k: TNode, depth: number, inh?: Whole): Line[] 
   // what the field's own lines (accepts, options, a strip) do not say otherwise stands for the field
   for (const l of out) tagUntagged(l, r.dataPtr ?? r.ptr)
   return out
+}
+
+/**
+ * In changes, the description of the type a field names (a Protobuf message or enum, a GraphQL type) when it changed:
+ * a line under the field, labelled with the type's name, as the type's entry shows it. Its change has a line here.
+ */
+export function typeDescriptionLines(c: Ctx, n: TNode, depth: number, inh: Whole | undefined): Line[] {
+  if (!c.diff || inh || c.whole) return []
+  const tp = [n.row.shape?.through, contentOf(n).row.shape?.through].find((p): p is Pointer => typeof p === 'string')
+  if (!tp) return []
+  const dp = join(tp, 'description')
+  const sev = sevAt(c, dp)
+  if (!sev) return []
+  const text = (s: Side) => {
+    const d = at(c, dp, s)
+    return typeof d === 'string' && d.trim() ? [tok('detailLabel', refShort(tp)), tok('description', d.trim())] : []
+  }
+  const l = lineOf(depth, text, { sev })
+  return l ? [tagLine(l, dp)] : []
 }
 
 /** a line that stands for a structural node (Body, Payload, a schema root): a heading word instead of a name */

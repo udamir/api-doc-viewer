@@ -1,6 +1,6 @@
 // A Protobuf set compared where only an imported file changed: the rpc of the service file steps through those changes
 // (previous / next counts them), its oneof member that reaches them carries their count; picking another member, which
-// has none, leaves nothing to step through, and picking it back counts them again.
+// has none, keeps the count (previous / next steps through the change list and picks the member back to show one).
 import fs from 'node:fs'
 import path from 'node:path'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
@@ -42,7 +42,8 @@ describe('changes of an imported file in a file set', () => {
     v.navigate({ entry: `proto/svc.proto:${RPC}`, mode: 'diff' })
     const pos = () => el.querySelector('.av-entry-head .av-cb-pos')?.textContent ?? ''
     await until(() => /\/ [1-9]/.test(pos()))
-    expect(pos()).toBe('– / 5')
+    // every change of the list (5 through metrics_event, 1 through metrics_done, 2 through error)
+    expect(pos()).toBe('– / 8')
     const tab = (label: string) => [...el.querySelectorAll<HTMLElement>('.lb-swi')].find((x) => x.title === label)!
     // the member with the changes: picked, with a change marker; the others: none
     expect(tab('metrics_event · #5').getAttribute('aria-selected')).toBe('true')
@@ -69,10 +70,19 @@ describe('changes of an imported file in a file set', () => {
       'metrics · #4',
     ])
     expect(tab('auth · #2').querySelector('.lb-mk')!.className).toContain('lb-sev-u')
-    // another member: nothing to step through; back: the changes again
+    // another member: the list stays, so does the count; the next change picks the member that shows it again
     tab('auth · #2').click()
-    await until(() => pos() === '– / 0')
-    tab('metrics_event · #5').click()
-    await until(() => pos() === '– / 5')
+    await until(() => tab('auth · #2').getAttribute('aria-selected') === 'true')
+    expect(pos()).toBe('– / 8')
+    v.nextChange(1)
+    expect(pos()).toBe('1 / 8')
+    await until(() => tab('metrics_event · #5').getAttribute('aria-selected') === 'true')
+    // the breaking change is reached through metrics_done: stepping to it picks that member
+    for (let k = 2; k <= 6; k++) v.nextChange(1)
+    expect(pos()).toBe('6 / 8')
+    await until(() => tab('metrics_done · #6').getAttribute('aria-selected') === 'true')
+    v.nextChange(-1)
+    expect(pos()).toBe('5 / 8')
+    await until(() => tab('metrics_event · #5').getAttribute('aria-selected') === 'true')
   })
 })

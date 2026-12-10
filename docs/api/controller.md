@@ -31,7 +31,7 @@ leaves the session as it is; the components connected stop following it.
 | `setLayout(layout)` | side by side or inline |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setHideUnchanged(on)`, `setTheme(theme)` | |
-| `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's lines; returns `{ position, total }` (undefined: no lines) |
+| `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's change list (of the types kept, in the list's order), revealed at its line as a click on the list does; returns `{ position, total }` (undefined: no lines) |
 | `revealChange(entry, change, { usage? })` | a comparison: open the entry at a change (a `ChangeGroup` of its list, or a merged pointer); what hides its line opens, the line is scrolled into view and highlighted. Needs an entry view on the controller. Resolves whether a line was shown (`false` too when a reload or `destroy()` comes first; it never rejects) |
 | `reveal(entry, pointer)` | open the entry at a document pointer, in the mode shown (documentation or changes): what hides its line opens, the line is scrolled into view and highlighted. Resolves whether a line was shown (never rejects) |
 | `revealHit(hit, query?)` | open a [search](/api/session#search)'s hit at its line (showing a version: the one its text is in) and mark the query in the lines |
