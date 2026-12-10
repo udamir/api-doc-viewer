@@ -195,7 +195,7 @@ interface RefProblem {
 ## FileSet, SetFile, FileReader
 
 ```ts
-interface SetFile { path: string; text?: string; content?: string; error?: { kind: 'forbidden' | 'too-large' | 'unavailable'; message: string } }
+interface SetFile { path: string; title?: string; text?: string; content?: string; error?: { kind: 'forbidden' | 'too-large' | 'unavailable'; message: string } }
 interface FileSet { files: readonly SetFile[]; root?: string; roots?: readonly string[]; complete?: boolean }
 interface WorkspaceLimits { maxFiles?: number; maxBytes?: number; maxDepth?: number }   // DEFAULT_LIMITS: 200, 10,000,000, 32
 type FileContent = string | { text: string; name?: string; content?: string }

@@ -279,7 +279,7 @@ function setFiles(set: FileSet, sent: Set<string>, resend: ReadonlySet<string>, 
   const named: NamedFile[] = []
   const files: WorkerFile[] = []
   for (const f of set.files) {
-    const nf: NamedFile = { id: f.path, title: baseName(f.path), path: f.path }
+    const nf: NamedFile = { id: f.path, title: f.title || f.path, path: f.path }
     named.push(nf)
     if (f.error) {
       files.push({ id: f.path, title: nf.title, path: f.path, error: f.error })
