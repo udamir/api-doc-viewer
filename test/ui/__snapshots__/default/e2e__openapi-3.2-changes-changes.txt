@@ -1,6 +1,6 @@
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-01
 <div.sb-case.wide>
- <div.sb-head><b>GET /articles</><>List articles · changed · 5 breaking, 1 risky, 3 non-breaking, 1 deprecated, 1 annotation</></>
+ <div.sb-head><b>GET /articles</><>List articles · changed · 5 breaking, 1 risky, 3 non-breaking, 1 deprecated, 2 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -54,7 +54,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-02
 <div.sb-case.wide>
- <div.sb-head><b>POST /articles</><>Publish an article · changed · 6 breaking, 4 non-breaking, 1 annotation</></>
+ <div.sb-head><b>POST /articles</><>Publish an article · changed · 6 breaking, 4 non-breaking, 2 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
@@ -157,7 +157,7 @@
 
 ### e2e-openapi-3-2-newsroom-1-0-to-1-1-changes--entry-04
 <div.sb-case.wide>
- <div.sb-head><b>GET /articles/{id}</><>Get an article · changed · 3 breaking, 1 risky, 4 non-breaking</></>
+ <div.sb-head><b>GET /articles/{id}</><>Get an article · changed · 3 breaking, 1 risky, 4 non-breaking, 1 annotation</></>
  <div.sb-panes>
   <div>
    <div.lb-auto.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>

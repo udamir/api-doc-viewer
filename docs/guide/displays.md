@@ -84,7 +84,7 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 
 ## Hiding schemas
 
-`hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used.
+`hideSchemas: true` keeps only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas, messages, enums and types still show where they are used. It is the default for OpenAPI, AsyncAPI and GraphQL (`hideSchemas: false` lists them); JSON Schema and Protobuf list them. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
 
 ## Buttons on an entry
 

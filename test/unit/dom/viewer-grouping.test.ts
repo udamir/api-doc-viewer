@@ -58,7 +58,12 @@ const outlined = (v: Awaited<ReturnType<typeof stacked>>['v']) => {
 
 describe('grouping without the sidebar', () => {
   it("the stack follows the `grouping` option, and outline() gives the groups in the stack's order", async () => {
-    const byTag = await stacked()
+    // by paths by default
+    const byDefault = await stacked()
+    await until(() => bars(byDefault.el).length === 2)
+    expect(bars(byDefault.el)).toEqual(['GET /p00', 'GET /p01'])
+    expect(byDefault.v.state().grouping).toBe('path')
+    const byTag = await stacked({ grouping: 'tag' })
     await until(() => bars(byTag.el).length === 2)
     expect(bars(byTag.el)).toEqual(['GET /p01', 'GET /p00'])
     expect(byTag.v.state().grouping).toBe('tag')

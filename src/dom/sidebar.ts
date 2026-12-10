@@ -60,7 +60,11 @@ export interface SidebarOptions {
   grouping?: string
   /** a comparison's change filters (default: changed only, every status and change type) */
   filter?: Partial<SidebarFilter>
-  /** list only what a client calls (operations, rpcs, root fields, files) */
+  /**
+   * list only what a client calls (operations, rpcs, root fields, files): schemas and types left out. Default: hidden
+   * for OpenAPI, AsyncAPI and GraphQL, listed for JSON Schema and Protobuf. The reader switches it with "Show schemas"
+   * in the view options.
+   */
   hideSchemas?: boolean
   /** the selected entry (undefined: the overview, the tree's first row) */
   selected?: string
@@ -77,6 +81,8 @@ export interface SidebarOptions {
 export interface SidebarFilterState extends SidebarFilter {
   query: string
   grouping: string
+  /** schemas and types left out ("Show schemas" off): as set, undefined while it is the format's default */
+  hideSchemas: boolean | undefined
 }
 
 export interface SidebarEvents {
@@ -87,7 +93,7 @@ export interface SidebarEvents {
    * overview: `entry` undefined, `file` the file (`ref` its document entry, when its format has one).
    */
   select: { entry: string | undefined; ref: EntryRef | undefined; file?: string }
-  /** the reader changed the search, the grouping or the change filters */
+  /** the reader changed the search, the grouping, "Show schemas" or the change filters */
   filter: SidebarFilterState
   /** a match of the content search was picked: its entry opens at the match (a controller does it; a host otherwise) */
   hit: { hit: DocHit; query: SearchQuery }
@@ -108,7 +114,8 @@ export interface Sidebar {
   setGrouping(grouping: string): void
   /** set some of the change filters (the others stay); no `filter` event */
   setFilter(filter: Partial<SidebarFilter>): void
-  setHideSchemas(hide: boolean): void
+  /** schemas and types left out, or listed (undefined: the format's default) */
+  setHideSchemas(hide: boolean | undefined): void
   setTheme(theme: Theme): void
   focusSearch(select?: boolean): void
   /** draw again from the session (its outline, the summary) */
@@ -199,7 +206,7 @@ export class SidebarPart implements Sidebar {
   private session: Session
   private mode: Mode | undefined
   private fixedMode: boolean
-  private hideSchemas: boolean
+  private hideSchemas: boolean | undefined
   private query = ''
   private flt: SidebarFilter
   private group: string
@@ -270,7 +277,7 @@ export class SidebarPart implements Sidebar {
     this.session = session
     this.mode = o.mode
     this.fixedMode = !!o.mode
-    this.hideSchemas = !!o.hideSchemas
+    this.hideSchemas = o.hideSchemas
     this.group = o.grouping ?? ''
     this.flt = {
       changedOnly: o.filter?.changedOnly ?? true,
@@ -360,6 +367,11 @@ export class SidebarPart implements Sidebar {
     return this.tree?.grouping ?? this.group
   }
 
+  /** @internal schemas and types are left out of the tree drawn (some, in a workspace of several formats) */
+  get schemasHidden(): boolean {
+    return !!this.currentTree()?.schemasHidden
+  }
+
   get filter(): SidebarFilter {
     return { changedOnly: this.flt.changedOnly, statuses: [...this.flt.statuses], severities: [...this.flt.severities] }
   }
@@ -387,7 +399,7 @@ export class SidebarPart implements Sidebar {
   }
 
   private emitFilter() {
-    this.emit('filter', { query: this.query, grouping: this.grouping, ...this.filter })
+    this.emit('filter', { query: this.query, grouping: this.grouping, hideSchemas: this.hideSchemas, ...this.filter })
   }
 
   // ---------------------------------------------------------------------------------------------- events
@@ -403,6 +415,7 @@ export class SidebarPart implements Sidebar {
     this.menuEl.addEventListener('click', (ev) => {
       const b = (ev.target as HTMLElement).closest<HTMLElement>('[data-g]')
       if (b) this.chooseGrouping(b.dataset.g!)
+      else if ((ev.target as HTMLElement).closest('[data-schemas]')) this.toggleSchemas()
     })
     this.menuEl.addEventListener('keydown', (ev) => this.onMenuKey(ev))
     // a click on the field's frame or icon goes to the input
@@ -577,16 +590,36 @@ export class SidebarPart implements Sidebar {
     if (focusButton) this.moreBtn.focus()
   }
 
-  /** the menu's items: the groupings as radio items */
+  /** the menu's items: the groupings as radio items (two or more), then "Show schemas" ("Show messages" for Protobuf; when there are some) */
   private drawMenu() {
     const tree = this.tree
     const gs = tree?.groupings ?? []
-    this.menuEl.innerHTML = `<div role="group" aria-labelledby="${this.uid}-mg"><div class="av-sb-pop-h" id="${this.uid}-mg">Group by</div>${gs
-      .map(
-        (g) =>
-          `<button type="button" role="menuitemradio" class="av-sb-mi" data-g="${g.id}" aria-checked="${g.id === tree!.grouping}" tabindex="-1">${ICON.check}<span>${esc(g.label)}</span></button>`,
-      )
-      .join('')}</div>`
+    const groups =
+      gs.length > 1
+        ? `<div role="group" aria-labelledby="${this.uid}-mg"><div class="av-sb-pop-h" id="${this.uid}-mg">Group by</div>${gs
+            .map(
+              (g) =>
+                `<button type="button" role="menuitemradio" class="av-sb-mi" data-g="${g.id}" aria-checked="${g.id === tree!.grouping}" tabindex="-1">${ICON.check}<span>${esc(g.label)}</span></button>`,
+            )
+            .join('')}</div>`
+        : ''
+    const schemas = tree?.schemas
+      ? `${groups ? '<div class="av-sb-sep" role="separator"></div>' : ''}<div role="group" aria-label="Entries"><button type="button" role="menuitemcheckbox" class="av-sb-mi" data-schemas aria-checked="${!tree.schemasHidden}" tabindex="-1">${ICON.check}<span>Show ${tree.schemasNoun}</span></button></div>`
+      : ''
+    this.menuEl.innerHTML = groups + schemas
+  }
+
+  /** "Show schemas": every schema listed, or none; the menu stays open on it */
+  private toggleSchemas() {
+    const tree = this.tree
+    if (!tree?.schemas) return
+    this.setHideSchemas(!tree.schemasHidden)
+    this.cur = -1
+    this.renderHead()
+    this.build()
+    if (this.query.trim().length >= 2) this.searchContent()
+    this.menuEl.querySelector<HTMLElement>('[data-schemas]')?.focus()
+    this.emitFilter()
   }
 
   private chooseGrouping(g: string) {
@@ -618,6 +651,7 @@ export class SidebarPart implements Sidebar {
       case ' ': {
         const g = items[i]?.dataset.g
         if (g) this.chooseGrouping(g)
+        else if (items[i]?.dataset.schemas !== undefined) this.toggleSchemas()
         break
       }
       case 'Escape':
@@ -783,8 +817,12 @@ export class SidebarPart implements Sidebar {
           if (this.searching !== s) return
           this.searching = undefined
           this.searchFor = ''
+          // schemas hidden: the search follows the tree, the matches of entries it does not list left out
+          const tree = this.currentTree()
+          const shown = tree?.schemasHidden ? new Set([...tree.all, ...tree.docs].map((l) => l.id)) : undefined
           const by = new Map<string, DocHit[]>()
           for (const h of r.hits) {
+            if (shown && !shown.has(h.entry)) continue
             const list = by.get(h.entry)
             if (list) list.push(h)
             else by.set(h.entry, [h])
@@ -792,9 +830,19 @@ export class SidebarPart implements Sidebar {
           this.hits = by
           this.found = new Set(by.keys())
           this.hitsFor = key
-          this.hitTotal = r.total
-          this.byField = r.byField
-          this.more = new Map(r.more)
+          this.more = new Map(shown ? r.more.filter(([e]) => shown.has(e)) : r.more)
+          if (shown) {
+            // counted again from what is kept (the matches drawn and those cut per entry)
+            const byField: Partial<Record<SearchField, number>> = {}
+            for (const hs of by.values()) for (const h of hs) byField[h.field] = (byField[h.field] ?? 0) + 1
+            for (const left of this.more.values())
+              for (const [f, n] of Object.entries(left) as [SearchField, number][]) byField[f] = (byField[f] ?? 0) + n
+            this.byField = byField
+            this.hitTotal = Object.values(byField).reduce((a, b) => a + (b ?? 0), 0)
+          } else {
+            this.hitTotal = r.total
+            this.byField = r.byField
+          }
           this.hitAt = -1
           this.cur = -1
           this.build()
@@ -934,9 +982,9 @@ export class SidebarPart implements Sidebar {
   renderHead(): void {
     const tree = this.currentTree()
     const diff = this.diffUi()
-    // the view options: offered while there is a choice (two groupings or more)
+    // the view options: offered while there is a choice (two groupings or more, or schemas to show or hide)
     const gs = tree?.groupings ?? []
-    this.moreBtn.hidden = gs.length < 2
+    this.moreBtn.hidden = gs.length < 2 && !tree?.schemas
     if (this.moreBtn.hidden) this.closeMenu(false)
     else if (!this.menuEl.hidden) this.drawMenu()
     const files = this.files()
@@ -1409,8 +1457,11 @@ export class SidebarPart implements Sidebar {
     }
   }
 
-  setHideSchemas(hide: boolean): void {
+  setHideSchemas(hide: boolean | undefined): void {
+    if (hide === this.hideSchemas) return
     this.hideSchemas = hide
+    // the content search runs again at the next refresh: its matches follow the entries listed
+    this.hitsFor = ''
   }
 
   setTheme(theme: Theme): void {

@@ -31,7 +31,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `sidebar-width` | viewer | the sidebar's default width in px (180 to 640) |
 | `stack-max-width` | both | the widest a stack's content is, centred: px (`stack-max-width="960"`) or a CSS length (`70rem`, `90%`); default the whole width |
 | `expand` | both | `none`, `all` or `first` (stacks) |
-| `hide-schemas` | both | present: list only what a client calls |
+| `hide-schemas` | both | present: list only what a client calls; `"false"`: list the schemas too; absent: the format's default (hidden for OpenAPI, AsyncAPI, GraphQL) |
 | `hide-unchanged` | both | `false`: unchanged lines shown |
 | `keys` | viewer | `false`: the viewer's keys off |
 | `changes-bar` | viewer | `false`: no changes bar above an entry's lines (a comparison); changed in place |

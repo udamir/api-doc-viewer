@@ -694,31 +694,6 @@
          <section.av-stk-i data-id="GET /owners/{ownerId}/pets">
           <button.av-stk-h type=button aria-expanded=false data-i=6><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}/pets</><.av-stk-sub>List an owner's pets</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=7>
-         <h3.av-stk-g>Schemas</>
-         <section.av-stk-i data-id="schema Kind">
-          <button.av-stk-h type=button aria-expanded=false data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Kind</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=8>
-         <section.av-stk-i data-id="schema Pet">
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=9>
-         <section.av-stk-i data-id="schema NewPet">
-          <button.av-stk-h type=button aria-expanded=false data-i=9><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>NewPet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=10>
-         <section.av-stk-i data-id="schema Category">
-          <button.av-stk-h type=button aria-expanded=false data-i=10><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Category</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=11>
-         <section.av-stk-i data-id="schema Owner">
-          <button.av-stk-h type=button aria-expanded=false data-i=11><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Owner</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=12>
-         <section.av-stk-i data-id="schema Error">
-          <button.av-stk-h type=button aria-expanded=false data-i=12><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Error</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-embed-in (scrolled): 2
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
@@ -767,31 +742,6 @@
         <div.av-stk-w data-i=6>
          <section.av-stk-i data-id="GET /owners/{ownerId}/pets">
           <button.av-stk-h type=button aria-expanded=false data-i=6><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}/pets</><.av-stk-sub>List an owner's pets</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=7>
-         <h3.av-stk-g>Schemas</>
-         <section.av-stk-i data-id="schema Kind">
-          <button.av-stk-h type=button aria-expanded=false data-i=7><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Kind</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=8>
-         <section.av-stk-i data-id="schema Pet">
-          <button.av-stk-h type=button aria-expanded=false data-i=8><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Pet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=9>
-         <section.av-stk-i data-id="schema NewPet">
-          <button.av-stk-h type=button aria-expanded=false data-i=9><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>NewPet</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=10>
-         <section.av-stk-i data-id="schema Category">
-          <button.av-stk-h type=button aria-expanded=false data-i=10><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Category</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=11>
-         <section.av-stk-i data-id="schema Owner">
-          <button.av-stk-h type=button aria-expanded=false data-i=11><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Owner</><.av-stk-prob.lb-theme data-theme=light></></>
-          <div.av-stk-b hidden></>
-        <div.av-stk-w data-i=12>
-         <section.av-stk-i data-id="schema Error">
-          <button.av-stk-h type=button aria-expanded=false data-i=12><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-kind.av-badge.av-tok-schema>SCHEMA</><.av-stk-main>Error</><.av-stk-prob.lb-theme data-theme=light></></>
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-embed-in (scrolled): 2

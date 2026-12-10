@@ -14,17 +14,17 @@ export interface LiveArgs {
   sidebar: boolean
   /** layout axis: examples as the viewer style says, in the lines, or in a column */
   examples: 'style' | 'block' | 'tab' | 'sidebar'
-  /** schemas and types out of the outline and the stack */
-  hideSchemas: boolean
+  /** schemas and types out of the outline and the stack: the format's default (hidden for OpenAPI, AsyncAPI, GraphQL), hidden or listed */
+  hideSchemas: 'default' | 'hide' | 'show'
 }
 
 export const liveArgTypes = {
   pane: { control: 'inline-radio' as const, options: ['single', 'stacked'] },
   sidebar: { control: 'boolean' as const },
   examples: { control: 'inline-radio' as const, options: ['style', 'block', 'tab', 'sidebar'] },
-  hideSchemas: { control: 'boolean' as const },
+  hideSchemas: { control: 'inline-radio' as const, options: ['default', 'hide', 'show'] },
 }
-export const liveArgs: LiveArgs = { pane: 'single', sidebar: true, examples: 'style', hideSchemas: false }
+export const liveArgs: LiveArgs = { pane: 'single', sidebar: true, examples: 'style', hideSchemas: 'default' }
 
 // one viewer at a time: a story switch destroys the one before (its worker goes with it)
 let current: Viewer | undefined
@@ -44,7 +44,7 @@ export function liveViewer(id: string, kind: 'docs' | 'changes', args: LiveArgs,
     pane: args.pane,
     sidebar: args.sidebar,
     examples: args.examples,
-    hideSchemas: args.hideSchemas,
+    ...(args.hideSchemas === 'default' ? {} : { hideSchemas: args.hideSchemas === 'hide' }),
     theme: g.theme === 'dark' ? 'dark' : 'light',
     layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
   })

@@ -21,6 +21,7 @@ export interface EntryPaneHost {
   size?: { height: ScrollHeight; maxHeight?: number | string }
   /** the rows opened on demand of an entry (kept per entry and mode while the document is loaded) */
   opened(id: string): Set<string>
+  /** schemas and types left out of the stacks (undefined: the format's default, hidden for OpenAPI, AsyncAPI, GraphQL) */
   hideSchemas?: boolean
   /** the grouping a stack of every entry follows */
   grouping(): string
@@ -85,6 +86,17 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
  * Every entry of the document drawn, grouped as the outline (`ids`: these entries, in this order); `whole`: the
  * document entry's stack (every entry but the document itself).
  */
+/** a file whose every entry (its document level aside) is hidden ("Show schemas" off): it goes, as in the sidebar */
+function allHidden(h: EntryPaneHost, o: Outline): boolean {
+  let some = false
+  for (const e of o.entries.values()) {
+    if (e.kind === 'document' || e.kind === 'file') continue
+    if (listed(e.kind, h.hideSchemas, o.format)) return false
+    some = true
+  }
+  return some
+}
+
 export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = false, filter?: (e: EntryRef) => boolean): StackItem[] {
   if (!o || !h.session.info) return []
   // a workspace's outline: each file's entries after a band with the file's name
@@ -93,7 +105,7 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
     const out: StackItem[] = []
     for (const f of files) {
       const fo = f.state === 'ready' && fileShown(f, h.mode()) ? h.session.outline(h.mode(), f.id) : undefined
-      if (!fo) continue
+      if (!fo || allHidden(h, fo)) continue
       const items = stackItems(h, fo, whole, filter)
       if (!items.length) continue
       items[0] = { ...items[0]!, band: fileBand(f, h.mode(), items.length) }
@@ -102,7 +114,7 @@ export function stackItems(h: EntryPaneHost, o: Outline | undefined, whole = fal
     return out
   }
   const sums = summariesOf(h)
-  const keep = (e: EntryRef) => (!whole || e.kind !== 'document') && listed(e.kind, h.hideSchemas) && (filter ? filter(e) : true)
+  const keep = (e: EntryRef) => (!whole || e.kind !== 'document') && listed(e.kind, h.hideSchemas, o.format) && (filter ? filter(e) : true)
   // the document's bar reads its title and the version label, not the document's own version
   const version = versionLabel(h.session.info, h.mode())
   const asItem = (e: EntryRef): EntryRef => (e.kind === 'document' ? { ...e, subtitle: version } : e)
@@ -285,7 +297,7 @@ export class EntryPane {
       for (const d of info.declarations ?? []) {
         if (d.heading) heading = d.heading
         const re = o?.entries.get(d.id)
-        if (!re || !listed(re.kind, h.hideSchemas)) continue
+        if (!re || !listed(re.kind, h.hideSchemas, format)) continue
         // the declaration's problems (the file's slice holds them), on its bar before it opens
         items.push({
           e: re,
