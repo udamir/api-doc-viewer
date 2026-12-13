@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info: { title: Shop, version: '1' }
+paths:
+  /orders:
+    post:
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Order' }
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Result' }
+        '404': { description: gone, content: { application/json: { schema: { $ref: '#/components/schemas/Gone' } } } }
+  /items:
+    get:
+      operationId: items
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Item' }
+components:
+  schemas:
+    Order: { type: object, properties: { id: { type: string } } }
+    Item: { type: object, properties: { old: { $ref: '#/components/schemas/Legacy' } } }
+    Result: { type: string, enum: [ok, failed] }
+    Gone: { type: object }
+    Legacy: { type: object }

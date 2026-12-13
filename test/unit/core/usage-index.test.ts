@@ -1,7 +1,7 @@
 // The usage index (src/worker/usage.ts): what an operation reaches and what uses a schema, per format, from fixtures in
 // test/unit/fixtures/usage/. The labels are made as the usage request makes them (test/helpers/usage-session.ts).
 import { describe, expect, it } from 'vite-plus/test'
-import { fixtureSession, usedByOf, usesOf } from '../../helpers/usage-session'
+import { fixtureSession, sessionOf, usedByOf, usesOf } from '../../helpers/usage-session'
 
 describe('OpenAPI', () => {
   it('T-01 an operation lists each schema it reaches once, with its first-use place, in document order', async () => {
@@ -94,6 +94,17 @@ describe('other formats', () => {
     expect(await usedByOf(s, 'messages:shop.v1.Item')).toEqual([
       { id: 'messages:shop.v1.Order', place: expect.stringMatching(/^Order\.items/), places: 1 },
     ])
+  })
+
+  it('T-08 Protobuf: the fields of an extend block read as extend .f; the block is one user with its places', async () => {
+    const s = await sessionOf({
+      name: 'ext.proto',
+      text:
+        'syntax = "proto2";\npackage p;\nmessage Note { optional string t = 1; }\n' +
+        'message Order { optional string id = 1; extensions 100 to 200; }\n' +
+        'extend Order { optional Note note = 100; repeated Note notes = 101; }\n',
+    })
+    expect(await usedByOf(s, 'messages:p.Note')).toEqual([{ id: expect.stringMatching(/^extend:/), place: 'extend .note', places: 2 }])
   })
 
   it('T-09 JSON Schema: a definition lists the definition that references it', async () => {

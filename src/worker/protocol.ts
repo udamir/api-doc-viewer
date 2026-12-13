@@ -146,6 +146,8 @@ export type Request =
    * index, run in slices outside the request queue, stopped by a `cancel`
    */
   | ({ id: number; type: 'search'; docs: DocKey[]; query: SearchQuery; limit?: number; perEntry?: number } & InFile)
+  /** the schemas an operation uses or the entries that use a schema, per document side (compare: diffed) */
+  | ({ id: number; type: 'usage'; doc: DocKey; entry: string } & InFile)
   /** example values compared (display detail, never counted); needs no loaded document */
   | { id: number; type: 'valueDiff'; pairs: ValueDiffPair[]; options?: ValueDiffOptions }
 
@@ -170,6 +172,7 @@ export type Response =
   | NeedResponse
   | { id: number; type: 'read'; key: number; ask: ReadAsk }
   | SearchResponse
+  | UsageResponse
   | { id: number; type: 'slice'; doc: unknown; diff?: EntryDiffData; stubs: number; roots: string[]; problems?: Problem[]; ms: number }
   | LinesChunk
   | LinesDone
@@ -297,6 +300,30 @@ export interface EntryInfoResponse {
   declarations?: { id: string; heading?: string; problems?: { errors: number; warnings: number } }[]
 }
 
+/** one link of the Links tab */
+export interface UsageItem {
+  /** id in the requested document's outline (merged in diff); a workspace: the entry key */
+  entry: string
+  /** the first-use place */
+  place: string
+  /** `uses`: its group (`Parameters`, `Arguments`, ...) when the head names one member of several */
+  section?: string
+  /** `usedBy`: places of that user (absent: 1) */
+  places?: number
+  change?: 'added' | 'removed'
+}
+
+/** the answer to a `usage` request */
+export interface UsageResponse {
+  id: number
+  type: 'usage'
+  direction: 'uses' | 'usedBy' | 'none'
+  items: UsageItem[]
+  added: number
+  removed: number
+  ms: number
+}
+
 /** a failed request: the input (parse, unsupported) or the comparison failed, or the worker itself (worker) */
 export interface ErrorResponse {
   id: number
@@ -323,4 +350,5 @@ export interface ResponseOf {
   locate: LocatedResponse
   changes: Extract<Response, { type: 'changes' }>
   facts: Extract<Response, { type: 'facts' }>
+  usage: UsageResponse
 }

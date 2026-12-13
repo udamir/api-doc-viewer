@@ -23,6 +23,11 @@ export interface UsageIndex {
   revEdge: Int32Array
   /** `#` references whose target is in no unit and not in this document (Protobuf imports in separate files, D-13) */
   ext: { from: Int32Array; target: string[]; site: string[] }
+  /**
+   * per unit: 1 for a hoisted definition that is no entry where it is hoisted from (a component parameter or response of
+   * another file): walked as part of the units that use it, never a target (D-13)
+   */
+  transit: Uint8Array
   /** references skipped: not `#` (left unresolved by the bundler) */
   unresolved: number
   ms: number
@@ -47,6 +52,14 @@ async function build(s: HandlerSession, doc: DocKey): Promise<UsageIndex> {
   const xTarget: string[] = []
   const xSite: string[] = []
   let unresolved = 0
+  const N = unitPtr.length
+  // a hoisted definition is a target only where the document's own outline makes it an entry (a schema, a message)
+  const transit = new Uint8Array(N)
+  if (N > entries.length) {
+    const entryAt = new Set<string>()
+    for (const e of s.adapter.outline(d).entries.values()) entryAt.add(e.pointer)
+    for (let k = entries.length; k < N; k++) if (!entryAt.has(unitPtr[k]!)) transit[k] = 1
+  }
   /** the transit targets this unit walked */
   let seen = new Set<string>()
   /** walk a value at `ptr` (its real pointer) whose unit-side pointer is `at` */
@@ -69,7 +82,7 @@ async function build(s: HandlerSession, doc: DocKey): Promise<UsageIndex> {
           continue
         }
         const u = ownerOf(t)
-        if (u !== undefined) {
+        if (u !== undefined && !transit[u]) {
           // a self-reference is no edge
           if (u !== k) {
             eFrom.push(k)
@@ -92,10 +105,11 @@ async function build(s: HandlerSession, doc: DocKey): Promise<UsageIndex> {
       if (typeof x === 'object' && x !== null) walk(k, root, x, join(ptr, kk), join(at, kk), depth + 1)
     }
   }
-  const N = unitPtr.length
   for (let k = 0; k < N; k++) {
+    if (transit[k]) continue
     seen = new Set()
-    for (const r of k < entries.length ? rootsOf(entries[k]!) : [unitPtr[k]!]) {
+    // an entry's pointer can be one of its members (a Protobuf `extend` block): each root once
+    for (const r of k < entries.length ? new Set(rootsOf(entries[k]!)) : [unitPtr[k]!]) {
       const v = get(d, r)
       if (v !== undefined) walk(k, r, v, r, r, 0)
     }
@@ -133,6 +147,7 @@ async function build(s: HandlerSession, doc: DocKey): Promise<UsageIndex> {
     revStart,
     revEdge,
     ext: { from: Int32Array.from(xFrom), target: xTarget, site: xSite },
+    transit,
     unresolved,
     ms: performance.now() - t0,
   }

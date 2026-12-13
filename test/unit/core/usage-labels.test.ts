@@ -27,4 +27,10 @@ describe('placeOf', () => {
     // a site at the holder root reads as the holder's name
     expect(at('')).toBe('Order')
   })
+
+  it('T-05 Protobuf: a field of an extend block reads as extend .f, its tail after it', () => {
+    const ext = '/components/extensions/p.note'
+    expect(placeOf('protoapi', {}, ext, 'Order', ext, true).place).toBe('extend .note')
+    expect(placeOf('protoapi', {}, ext, 'Order', '/components/extensions/p.notes/items', false).place).toBe('Order · extend .notes[]')
+  })
 })

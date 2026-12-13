@@ -188,5 +188,44 @@ for (const ex of EXAMPLES) {
       `  transfer ${(JSON.stringify({ ...res, outlines: { after: { ...outline, entries: [...outline.entries] } } }).length / 1e6).toFixed(2)} MB`,
     )
 }
+// ---- the Links tab's request (src/worker/usage-request.ts), every entry of every example -----------------------------
+// uses: the schemas an operation reaches; usedBy: the entries that use a schema; none: the rest (D-11)
+const USES = new Set(['operation', 'webhook', 'async-operation', 'graphql-field', 'rpc'])
+const USED_BY = new Set(['schema', 'type', 'message', 'messages', 'enums', 'extensions'])
+for (const ex of EXAMPLES) {
+  const res = ex.before
+    ? await handle({ id: 1, type: 'compare', before: await ex.before(), after: await ex.after() })
+    : await handle({ id: 1, type: 'load', input: await ex.after() })
+  if (res.type !== 'compared' && res.type !== 'loaded') continue
+  const doc = res.type === 'compared' ? 'merged' : 'after'
+  const outline = res.outlines[doc]
+  if (!outline) continue
+  const t0 = performance.now()
+  const seen = { uses: 0, usedBy: 0, none: 0, items: 0 }
+  let bad = 0
+  for (const e of outline.entries.values()) {
+    const r = await handle({ id: 2, type: 'usage', doc, entry: e.id })
+    if (r.type !== 'usage') {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id}: ${r.type === 'error' ? r.message : r.type}`)
+      continue
+    }
+    const want = USES.has(e.kind) ? 'uses' : USED_BY.has(e.kind) ? 'usedBy' : 'none'
+    if (r.direction !== want) {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} (${e.kind}) is ${r.direction}, expected ${want}`)
+      continue
+    }
+    if (want === 'none' && r.items.length) fail(`${ex.id}: usage of ${e.id} (${e.kind}) lists ${r.items.length} items, expected none`)
+    if (r.items.some((i) => !outline.entries.has(i.entry))) {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} lists an entry the outline does not have`)
+    }
+    if (res.type === 'loaded' && r.items.some((i) => i.change)) fail(`${ex.id}: usage of ${e.id} marks a change without a comparison`)
+    seen[want]++
+    seen.items += r.items.length
+  }
+  console.log(
+    `  usage ${ex.id.padEnd(14)} uses ${String(seen.uses).padStart(5)}  usedBy ${String(seen.usedBy).padStart(5)}  none ${String(seen.none).padStart(5)}  items ${String(seen.items).padStart(6)}  ${(performance.now() - t0).toFixed(0)} ms`,
+  )
+}
+
 console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed')
 process.exit(failures ? 1 : 0)

@@ -38,6 +38,7 @@ import type {
   LocatedResponse,
   ReadAnswer,
   Resolution,
+  UsageResponse,
   WorkerFile,
   WorkerSet,
   WorkspaceResponse,
@@ -168,6 +169,9 @@ export interface SessionEvents {
 /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
 export type EntryInfo = Omit<EntryInfoResponse, 'id' | 'type'>
 
+/** the links of an entry (the Links tab): the schemas an operation uses, or the entries that use a schema */
+export type EntryUsage = Omit<UsageResponse, 'id' | 'type'> & { entry: string; mode: Mode }
+
 /** an entry's examples: documentation, or both sides of a comparison and their pairs */
 export interface EntryExamples {
   entry: string
@@ -214,6 +218,12 @@ export interface Session {
   lines(entry: string, o?: { mode?: Mode; part?: number; opened?: Set<string>; hooks?: LinesSourceHooks }): LinesSource
   /** what a stack needs before an entry's lines */
   entryInfo(entry: string, mode?: Mode): Promise<EntryInfo>
+  /**
+   * The links of an entry: an operation lists the schemas it reaches (each at its first use), a schema lists the entries
+   * that use it directly; a comparison in `diff` mode marks added and removed links. Kept per load and mode; a
+   * workspace gives entry keys.
+   */
+  usage(entry: string, mode?: Mode): Promise<EntryUsage>
   /** an entry's examples; in diff mode both sides' documentation examples and their pairs */
   examples(entry: string, mode?: Mode, opened?: Set<string>): Promise<EntryExamples>
   /**
@@ -331,6 +341,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   /** per load: change lists and facts asked for */
   let changeCache = new Map<string, ChangeGroup[]>()
   let factsCache = new Map<Mode, Promise<Map<string, EntryFacts>>>()
+  /** the links of entries, per mode and entry key, for the load */
+  let usageCache = new Map<string, Promise<EntryUsage>>()
 
   const closeSources = () => {
     for (const s of sources) s.close()
@@ -616,6 +628,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           closeSources()
           changeCache = new Map()
           factsCache = new Map()
+          usageCache = new Map()
           const i = r.info
           outlines = r.outlines
           ws = r.ws
@@ -686,6 +699,25 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       // a workspace: the declarations by entry key
       if (file !== undefined && rest.declarations) rest.declarations = rest.declarations.map((d) => ({ ...d, id: keyed(file, d.id) }))
       return rest
+    },
+    usage(key, mode) {
+      ready()
+      const m = mode ?? session.defaultMode()
+      const ck = `${m}\n${key}`
+      let p = usageCache.get(ck)
+      if (!p) {
+        const { file, entry } = at(key)
+        p = client.request({ type: 'usage', doc: docKey(m), entry, ...(file !== undefined ? { file } : {}) }).then((res) => {
+          if (res.type === 'error') throw new SessionError(res.kind, res.message)
+          const { id: _i, type: _t, ...rest } = res
+          // a workspace answers with entry keys
+          return { ...rest, entry: key, mode: m }
+        })
+        const cache = usageCache
+        p.catch(() => cache.delete(ck))
+        cache.set(ck, p)
+      }
+      return p
     },
     async examples(key, mode, opened) {
       const i = ready()

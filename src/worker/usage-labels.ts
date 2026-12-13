@@ -198,6 +198,9 @@ function protobufHead(r: Reader) {
   schemaTail(r, 'protoapi')
 }
 
+/** where the fields of Protobuf `extend` blocks are */
+const EXTENSIONS = '/components/extensions/'
+
 /** whether a holder is read with heads (an operation, a message, a root field, an rpc) or as a schema */
 function headed(format: FormatId, holder: string): boolean {
   switch (format) {
@@ -228,6 +231,16 @@ export function placeOf(format: FormatId, doc: unknown, holderPtr: string, holde
   const rel = site.slice(base.length)
   const tk = rel ? rel.split('/').slice(1).map(unescape) : []
   const r = new Reader(tk, base)
+  // a Protobuf `extend` block: its fields are its members (`/components/extensions/<fqn>`), read as `extend .f`
+  if (format === 'protoapi' && holderPtr.startsWith(EXTENSIONS)) {
+    const at = site.startsWith(EXTENSIONS) ? site.slice(EXTENSIONS.length).split('/').map(unescape) : []
+    if (at[0]) {
+      const field = at[0].slice(at[0].lastIndexOf('.') + 1)
+      const x = new Reader(at.slice(1), EXTENSIONS + at[0])
+      schemaTail(x, format)
+      return { place: `${viewed ? '' : `${holderName} · `}extend .${field}${x.tail}` }
+    }
+  }
   if (headed(format, holderPtr)) {
     if (format === 'openapi') openapiHead(r, doc)
     else if (format === 'asyncapi') asyncapiHead(r, doc)
