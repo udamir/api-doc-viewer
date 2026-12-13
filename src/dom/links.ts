@@ -1,4 +1,5 @@
 /** Links in descriptions: a host decides where they go (a portal's router, a new tab, nowhere). */
+import type { LinkRule } from '../core/link-rules'
 
 /** a link of a description that was clicked */
 export interface LinkContext {
@@ -19,6 +20,10 @@ export interface LinkOptions {
   target?: '_blank' | '_self'
   /** a click on a description link: return true when the host handled it (the browser then does nothing) */
   onClick?(c: LinkContext, e: MouseEvent): boolean
+  /** ticket and other link rules, applied in order to description text (default none) */
+  rules?: readonly LinkRule[]
+  /** code spans and names never link to schemas (default false: they do); explicit ref links still do */
+  disableSchemaLinks?: boolean
 }
 
 /** an http(s) link to another site: `https://…`, `//host/…` (also written `/\host` or `\\host`, as a browser reads it) */

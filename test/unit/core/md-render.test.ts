@@ -275,7 +275,7 @@ describe('T-38 renderMarkdown: the output contract', () => {
       expect(a.getAttribute('rel')).toBe('noopener noreferrer')
       expect(a.getAttribute('title')).toBe(`Issue ${a.textContent} "x" <y> & z`)
       expect(a.querySelectorAll('span.lb-ext')).toHaveLength(1)
-      const s = a.lastChild as Element
+      const s = a.lastChild as unknown as Element
       expect(s.tagName.toLowerCase()).toBe('span')
       expect(s.getAttribute('class')).toBe('lb-ext')
       expect(s.getAttribute('aria-hidden')).toBe('true')

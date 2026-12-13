@@ -104,6 +104,10 @@ export interface StackOptions {
   title?: { text: string; version?: string }
   /** lines drawn first, without a bar (a Protobuf file's own lines, above what it declares) */
   lead?: LinesSource
+  /** the entry whose lines `lead` is (its descriptions are rendered for its file) */
+  leadEntry?: EntryRef
+  /** the description renderer for an entry's lines (the shell's cached one, for the entry's file) */
+  describe?(e: EntryRef): ((markdown: string) => string) | undefined
   /** the entry's lines, or a source of them (the viewer's worker); undefined when it cannot be drawn here */
   load: (e: EntryRef) => Promise<Line[] | LinesSource | undefined>
   /**
@@ -301,7 +305,12 @@ export class EntryStack {
       const el = document.createElement('div')
       el.className = 'av-stk-lead'
       this.els.set(s, el)
-      this.lead = new LinesView(el, opts.lead, { ...this.linesOptions(true), frame: this.frameOf(() => s) })
+      const describe = opts.leadEntry ? opts.describe?.(opts.leadEntry) : undefined
+      this.lead = new LinesView(el, opts.lead, {
+        ...this.linesOptions(true),
+        ...(describe ? { describe } : {}),
+        frame: this.frameOf(() => s),
+      })
     }
     this.scroller.flush()
   }
@@ -1067,8 +1076,10 @@ export class EntryStack {
       else show(problemCounts(lines))
     }
     const openPart = isSource(lines) ? undefined : this.opts.openPart
+    const describe = this.opts.describe?.(it.e)
     const view = new LinesView(p.body, lines, {
       ...this.linesOptions(),
+      ...(describe ? { describe } : {}),
       hideProblemSummary: true,
       // lines that arrive later (a source streams them) change the entry's height: the stack follows
       frame: this.frameOf(() => this.indexOf(id) + this.off),

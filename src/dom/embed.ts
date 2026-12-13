@@ -7,7 +7,8 @@
 import { messageOf } from '../core/errors'
 import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
-import { type ApiFile, type FilePairing, hoistPrefixes } from '../core/files'
+import type { ApiFile, FilePairing } from '../core/files'
+import { LINKABLE, prefixesOf } from '../core/schema-index'
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
@@ -20,6 +21,7 @@ import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, withDocumentParts, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
+import { createDescriptions } from './descriptions'
 import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
 import { LinesView } from '../lines/view'
@@ -150,17 +152,6 @@ export interface Embed {
   destroy(): void
 }
 
-/** entry kinds a type name can link to */
-const LINKABLE = new Set(['schema', 'type', 'message', 'messages', 'enums'])
-
-/** the prefix each shown file's definitions are hoisted under where other files use them, longest first, per load */
-const prefixCache = new WeakMap<readonly { id: string }[], [string, string][]>()
-function prefixesOf(files: readonly { id: string }[]): [string, string][] {
-  let p = prefixCache.get(files)
-  if (!p) prefixCache.set(files, (p = [...hoistPrefixes(files.map((f) => f.id))].sort((a, b) => b[1].length - a[1].length)))
-  return p
-}
-
 export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof EmbedEvents>(e: E, v: EmbedEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
@@ -219,10 +210,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     // the embed's own default when neither its option nor the page-wide style sets one
     scrollDefault: 'standard',
   })
+  // descriptions: one cached renderer (link rules, schema links) for every lines view of the embed
+  const descriptions = createDescriptions(session, currentMode, (e) => emit('error', e))
+  descriptions.setLinks(options.links)
   const paneHost: EntryPaneHost = {
     session,
     mode: currentMode,
     lines: lineOptions,
+    describe: (e) => descriptions.forFile(e.file),
     opened(id) {
       const k = `${currentMode()}|${id}`
       let s = cycleState.get(k)
@@ -347,7 +342,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     }
     if (r.kind === 'node') {
       const e: EntryRef = { id: r.entry, kind: 'node', title: r.title, pointer: r.pointer }
-      nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size })
+      nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size, describe: descriptions.forFile(r.file) })
       examplesFor(r.entry)
       linkEx(nodeView)
       return r
@@ -528,6 +523,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       inner.removeEventListener('mouseover', onOver)
       inner.removeEventListener('click', onClick)
       offLinks()
+      descriptions.destroy()
       media.removeEventListener('change', applyTheme)
       clear()
       exWidth?.()

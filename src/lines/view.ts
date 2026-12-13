@@ -51,6 +51,8 @@ import { pageDiffer, type ValueDiffer } from './value-diffs'
 
 export interface LinesViewOptions {
   view: ViewMode
+  /** @internal renders a description's Markdown (the shell's cached renderer) */
+  describe?: (markdown: string) => string
   /** column labels of side by side */
   labels?: [string, string]
   /** a fixed style (stories, tests); default: the page-wide viewer style */
@@ -513,7 +515,13 @@ export class LinesView {
     this.closePop()
     const style = this.style
     const exFormat = (this.exFormat = exampleShown(this.opts.exampleFormat ?? style.exampleFormat, style.exampleFormatPick))
-    const ctx: RenderContext = { view: this.opts.view, style, more: this.more, exFormat }
+    const ctx: RenderContext = {
+      view: this.opts.view,
+      style,
+      more: this.more,
+      exFormat,
+      ...(this.opts.describe ? { md: this.opts.describe } : {}),
+    }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
     if (st !== this.stream) {

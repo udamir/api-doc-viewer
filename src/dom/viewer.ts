@@ -29,6 +29,7 @@ import { type Controller, ControllerImpl, type LinesTarget, until } from './cont
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
+import { createDescriptions } from './descriptions'
 import { followLinks, type LinkOptions } from './links'
 import type { ChangePathDisplay } from './changes-bar'
 import { actionContext, actionsOf, type EntryActions } from './actions'
@@ -297,6 +298,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   const emit = <E extends keyof ViewerEvents>(e: E, v: ViewerEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
+  // descriptions: one cached renderer (link rules, schema links) for every lines view and the overview's head
+  const descriptions = createDescriptions(
+    session,
+    () => st.mode,
+    (e) => emit('error', e),
+  )
+  descriptions.setLinks(options.links)
   const routing = options.routing ?? 'hash'
   /** what the last navigate event said (push: the route changed; replace: it did not) */
   let lastRoute = ''
@@ -346,6 +354,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       if (file && fo)
         return overviewHeadHtml({
           format: file.format ?? l.format,
+          describe: descriptions.forFile(file.id),
           outline: fo,
           summary: diff ? file.diff?.summary : undefined,
           diff: !!diff,
@@ -357,6 +366,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         })
       return overviewHeadHtml({
         format: l.format,
+        describe: descriptions.forFile(undefined),
         outline: o,
         summary: diff,
         label: versionLabel(l, st.mode),
@@ -526,7 +536,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, st.mode)) : []),
     onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, st.mode), id, anchor }),
   }
-  Object.assign(entryView.paneHost, actionHost)
+  const describe = (e: EntryRef) => descriptions.forFile(e.file)
+  Object.assign(entryView.paneHost, actionHost, { describe })
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
@@ -537,6 +548,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     stackExtras,
     onError: (message) => emit('error', { kind: 'lines', message }),
     ...actionHost,
+    describe,
   }
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
   // switch and previous / next act on the controller
@@ -1225,6 +1237,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
       offLinks()
+      descriptions.destroy()
       offRouter?.()
       closeLines()
       entryView.destroy()

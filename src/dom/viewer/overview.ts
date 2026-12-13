@@ -21,6 +21,8 @@ export const SHORT_DESCRIPTION = 110
 
 interface OverviewHeadInput {
   format: FormatId
+  /** renders the description's Markdown (default `renderMarkdown`) */
+  describe?: (markdown: string) => string
   outline: Outline
   /** a comparison (undefined: documentation) */
   summary?: DiffSummary
@@ -94,7 +96,7 @@ function headHtml(v: OverviewHeadInput): string {
   else if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
   const docs = docsHtml(v.docs ?? [], !!idx || !!v.diff)
   if (!idx && !v.diff) {
-    if (o.description) html += `<div class="av-md av-ov-desc">${renderMarkdown(o.description)}</div>`
+    if (o.description) html += `<div class="av-md av-ov-desc">${(v.describe ?? renderMarkdown)(o.description)}</div>`
     html += docs
     html += `<div class="av-ov-stats">${o.stats.map((s) => `<div class="av-ov-stat"><b>${s.value}</b><span>${esc(s.label)}</span></div>`).join('')}</div>`
     return html

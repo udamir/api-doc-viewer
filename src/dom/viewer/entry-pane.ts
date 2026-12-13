@@ -27,6 +27,8 @@ export interface EntryPaneHost {
   grouping(): string
   /** a stack's options besides its items (open elsewhere) */
   stackExtras?(): Partial<StackOptions>
+  /** the description renderer for an entry's lines (the shell's cached one, for the entry's file) */
+  describe?(e: EntryRef): (markdown: string) => string
   onError(message: string): void
   /** a host's buttons on an entry: on its title line, beside a stack's bars */
   actions?(e: EntryRef): readonly TitleAction[]
@@ -76,6 +78,7 @@ export function stackOptions(h: EntryPaneHost, items: StackItem[], expand?: 'non
     lines: () => h.lines(),
     ...h.size,
     ...stackActions(h),
+    ...(h.describe ? { describe: (e: EntryRef) => h.describe!(e) } : {}),
     expand,
     onError: (e: EntryRef, err: unknown) => h.onError(`${e.title}: ${messageOf(err)}`),
     ...h.stackExtras?.(),
@@ -276,9 +279,11 @@ export class EntryPane {
     })
     this.source = src
     this.entry = e
+    const describe = h.describe?.(e)
     this.view = new LinesView(this.host, src, {
       ...h.lines(),
       ...h.size,
+      ...(describe ? { describe } : {}),
       ...this.titleActions(e),
       onShown: () => {
         if (current()) hooks.onShown?.()
@@ -309,7 +314,7 @@ export class EntryPane {
       }
       if (items.length) {
         this.view.destroy()
-        this.stack = new EntryStack(this.host, { ...stackOptions(h, items), lead: src })
+        this.stack = new EntryStack(this.host, { ...stackOptions(h, items), lead: src, leadEntry: e })
         this.view = this.stack.leadView
       }
     }

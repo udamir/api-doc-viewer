@@ -18,6 +18,8 @@ export interface RenderContext {
   more: ReadonlySet<string>
   /** how an example's JSON value shows (JSON or YAML) and whether its JSON | YAML toggle shows */
   exFormat?: { format: 'json' | 'yaml'; toggle: boolean }
+  /** renders a description's Markdown (the shell's cached renderer; default `renderMarkdown`) */
+  md?: (markdown: string) => string
 }
 
 const SEV_CLASS: Record<string, string> = {
@@ -235,7 +237,7 @@ function ExampleValue(x: ExampleValueProps): string {
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
 function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
-  const html = `<div class="${cls} lb-md">${renderMarkdown(text)}</div>`
+  const html = `<div class="${cls} lb-md">${(ctx.md ?? renderMarkdown)(text)}</div>`
   if (text.length <= LONG_TEXT && !text.includes('\n')) return html
   const open = ctx.more.has(key)
   return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
