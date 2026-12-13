@@ -235,21 +235,25 @@ export class UsagePanel {
     const label =
       `${info.kind} ${info.title}, ${item.place}` +
       (places ? `, ${places} places` : '') +
-      (file ? `, in ${file}` : '') +
+      (file ? `, ${file}` : '') +
       (item.change ? `, ${item.change}` : '')
     const href = this.o.href?.(item.entry)
     const attrs = href !== undefined ? `href="${esc(href)}"` : 'role="link"'
+    // the badge's text is drawn by CSS (`data-b`): it is not part of the row's text, which reads as its label
     const badge = info.badge
-      ? `<span class="av-sb-m av-tok-${esc(info.badge.tone)}" aria-hidden="true">${esc(info.badge.text)}</span>`
+      ? `<span class="av-sb-m av-tok-${esc(info.badge.tone)}" data-b="${esc(info.badge.text)}" aria-hidden="true"></span>`
       : '<span class="av-sb-m" aria-hidden="true"></span>'
     const tag = item.change ? `<span class="lb-xw lb-xw-${item.change === 'added' ? 'add' : 'rem'} av-lk-tag">${item.change}</span>` : ''
     return (
       `<li class="av-lk-li${item.change ? ` av-lk-${item.change === 'added' ? 'add' : 'rem'}` : ''}">` +
       `<a class="av-lk-i" ${attrs} tabindex="-1" data-i="${i}" aria-label="${esc(label)}">${badge}` +
-      `<span class="av-lk-m"><span class="av-lk-t">${esc(info.title)}</span>` +
-      `<span class="av-lk-p">${esc(item.place)}${places ? `<span class="av-lk-n2"> · ${places} places</span>` : ''}</span></span>` +
-      (file ? `<span class="lb-xw lb-xgen av-lk-file" title="${esc(file)}">${esc(file)}</span>` : '') +
-      `${tag}</a></li>`
+      // the name and the place are cut with an ellipsis in a narrow column: their full text in a title
+      // (spaces between the parts, collapsed by the flex boxes: the visible text reads as the label, in its order)
+      `<span class="av-lk-m"><span class="av-lk-t" title="${esc(info.title)}">${esc(info.title)}</span> ` +
+      `<span class="av-lk-p" title="${esc(item.place)}">${esc(item.place)}${places ? `<span class="av-lk-n2"> · ${places} places</span>` : ''}</span></span>` +
+      (file ? ` <span class="lb-xw lb-xgen av-lk-file" title="${esc(file)}">${esc(file)}</span>` : '') +
+      (tag ? ` ${tag}` : '') +
+      `</a></li>`
     )
   }
 

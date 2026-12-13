@@ -188,6 +188,7 @@ for (const ex of EXAMPLES) {
       `  transfer ${(JSON.stringify({ ...res, outlines: { after: { ...outline, entries: [...outline.entries] } } }).length / 1e6).toFixed(2)} MB`,
     )
 }
+// T-39
 // ---- the Links tab's request (src/worker/usage-request.ts), every entry of every example -----------------------------
 // uses: the schemas an operation reaches; usedBy: the entries that use a schema; none: the rest (D-11)
 const USES = new Set(['operation', 'webhook', 'async-operation', 'graphql-field', 'rpc'])

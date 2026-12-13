@@ -21,7 +21,7 @@ import {
   type SidebarFilter,
 } from '../../src'
 import type { Mode } from '../../src/session/session'
-import type { ExampleFormat } from '../../src/lines/style'
+import { type ExampleFormat, writeStyle } from '../../src/lines/style'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
 
@@ -165,7 +165,20 @@ export interface LayoutStory {
   changePath?: ChangePathDisplay
   /** a host's buttons on each entry */
   actions?: EntryAction[]
+  /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
+  showLinks?: boolean
+  sideTab?: 'examples' | 'links'
+  /** a generated example for schemas */
+  schemaExamples?: boolean
 }
+
+/** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
+const sideTabOf = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }) => {
+  if (o.showLinks) writeStyle({ sideTab: o.sideTab ?? 'examples' })
+}
+/** what a Links story waits for: the tab's count, and on the Links tab its rows (or its empty text) */
+const linksReady = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }, scope: string): string[] =>
+  o.showLinks ? [`${scope} .av-lk-n`, ...(o.sideTab === 'links' ? [`${scope} .av-lk-i, ${scope} .av-lk-none`] : [])] : []
 
 /** the main shell in one combination of its layout axes */
 export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElement {
@@ -173,6 +186,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
   const host = hostOf()
   if (o.width) host.style.width = o.width
   for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
+  sideTabOf(o)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const v = createViewer(host, {
@@ -191,6 +205,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
+      ...(o.showLinks ? { showLinks: true } : {}),
+      ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -210,13 +226,15 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     ]
     // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
     // below the minimum width)
-    const side = o.examples === 'sidebar'
+    // (on the Links tab the examples are not drawn: its rows are waited for instead)
+    const side = o.examples === 'sidebar' && !(o.showLinks && o.sideTab === 'links')
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
     if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
       sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
     // a block or a tab: the entry's first example placed
     if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
+    sels.push(...linksReady(o, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane'))
     readyAll(host, sels)
   })()
   return component(host, 'Viewer')
@@ -246,12 +264,16 @@ export interface EmbedStory {
   maxHeight?: number | string
   /** the scrollbar (default: the embed's, 'standard'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
+  /** the Links tab beside the examples column (design 002), the tab it starts on */
+  showLinks?: boolean
+  sideTab?: 'examples' | 'links'
 }
 
 /** the embed of one pointer: lines only */
 export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElement {
   reset()
   const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
+  sideTabOf(o)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const e = createEmbed(host, {
@@ -262,11 +284,13 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
       ...(o.height ? { height: o.height } : {}),
       ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}),
       ...(o.scroll ? { scroll: o.scroll } : {}),
+      ...(o.showLinks ? { showLinks: true } : {}),
       theme: themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
     })
     current.push(e)
-    readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
+    if (o.showLinks) readyAll(host, ['.av-embed-in .lb-pane > [data-k]', ...linksReady(o, '.av-expane')])
+    else readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
   })()
   return component(host, 'Embed')
 }

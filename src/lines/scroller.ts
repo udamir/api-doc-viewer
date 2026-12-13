@@ -31,6 +31,8 @@ export interface ScrollContent {
 }
 
 export interface ScrollerOptions {
+  /** @internal the host gives it a height once its content is measured (a stacked pane's column): no 0 px warning */
+  sizedLater?: boolean
   /**
    * the bar beside the viewport (default 'standard'): 'preview' a miniature of the lines (with a `markers` source that
    * gives rows), 'standard' a thin scrollbar with ticks, 'none' no bar
@@ -155,7 +157,12 @@ export class Scroller {
     if (typeof ResizeObserver !== 'undefined') {
       this.ro = new ResizeObserver((es) => {
         const h = this.viewport.clientHeight
-        if (!this.auto && !h && (es[0]?.contentRect.width ?? 0) > 0) this.warnEmpty()
+        // 0 px with a width: the host gave it no height, unless a parent sizes it in the next frame (a stacked
+        // column placed after its content is measured): said only when still 0 px a frame later
+        if (!this.auto && !this.opts.sizedLater && !h && (es[0]?.contentRect.width ?? 0) > 0)
+          requestAnimationFrame(() => {
+            if (!this.auto && this.viewport.isConnected && !this.viewport.clientHeight && this.viewport.clientWidth > 0) this.warnEmpty()
+          })
         if (h !== this.h) {
           this.h = h
           this.flush()

@@ -29,5 +29,7 @@ Chrome on a laptop at normal CPU speed, the harnesses in `test/perf/`.
 | Overview of the generated 6,000-operation comparison | 27 rows in the DOM; open again in about 35 ms; scrolling it every frame on time (p95 17.6 ms), no long task; an entry's changes open in about 60 ms; a click on a change draws its line in about 110 ms |
 | A file set of 200 files, 9.8 M characters (20 OpenAPI roots, 180 fragments; `test/perf/file-sets.ts`, in Node) | first load 990 ms; the same contents again 7 ms; with 20 fragments changed 121 ms (8× faster: only those parsed and their roots bundled again); a comparison of two versions 2.0 s, again 22 ms |
 | The overview's requests in the worker (6,000 operations) | the descriptions of every entry in 13 ms (185 kB); a change's line (`locate`) in 0.1 ms once the entry's lines are built (p95 14 ms, the first of an entry builds them) |
+| The Links tab's index (`test/perf/usage.ts`, in Node) | built in 8.1 ms for huge-op-20k and 61 ms for 6,000 operations, once per document; the users of a schema used by every operation 1.4 ms; a 200-file set joined in 0.1 ms |
+| The Links tab in the demo (`test/perf/open-entries.mjs`, `QUERY='?links=1'`) | off: no request, first lines as before; on: the count 20–30 ms after the first lines (huge-op-20k, Pet store), at most 75 ms |
 
 Try them in the [large documents examples](/examples/large) or the [demo](/demo).

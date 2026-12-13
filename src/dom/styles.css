@@ -631,6 +631,7 @@
 .av-lk-i:hover { background: color-mix(in srgb, var(--av-text) 6%, transparent); }
 .av-lk-i:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
 .av-lk-i > .av-sb-m { margin-top: 3px; }
+.av-lk-i > .av-sb-m::before { content: attr(data-b); }
 .av-lk-m { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .av-lk-t { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .av-lk-p { font: 11.5px/1.35 var(--av-font-mono); color: var(--av-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

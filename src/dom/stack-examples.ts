@@ -76,7 +76,7 @@ export class EntryColumn {
     // one per stack item: named after its entry, so each landmark's name is its own
     this.el.setAttribute('aria-label', `Examples: ${id}`)
     host.appendChild(this.el)
-    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover', sizedLater: true })
     // one response's examples: the one at the reading line, or the lines' chosen one
     this.block = createExamples(this.sc.el, {
       theme,

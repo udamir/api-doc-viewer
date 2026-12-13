@@ -341,7 +341,15 @@ describe('columns with links (showLinks)', () => {
       showLinks,
     })
     await new Promise<void>((r) => v.on('ready', () => r()))
-    return { s, el, v, done: () => (v.destroy(), s.destroy()) }
+    return {
+      s,
+      el,
+      v,
+      done: () => {
+        v.destroy()
+        s.destroy()
+      },
+    }
   }
 
   it('T-31 an entry without examples but with links has a column with tabs; the document entry has none', async () => {
@@ -375,5 +383,41 @@ describe('columns with links (showLinks)', () => {
     await frames(4)
     expect(el.querySelector('.av-stk-ex[data-id="schema Money"]')).not.toBeNull()
     done()
+  })
+})
+
+describe('columns with links follow the mode (phase-4 verify note)', () => {
+  const until = async (ok: () => boolean, ms = 4000) => {
+    const t0 = Date.now()
+    while (!ok()) {
+      if (Date.now() - t0 > ms) throw new Error('timed out')
+      await new Promise((r) => setTimeout(r, 10))
+    }
+  }
+  it('a drawn stack switched from diff to before lists the before side’s users of Money', async () => {
+    // after: Order's total is a number, so Order no longer uses Money
+    const after = MINI.replace("total: { $ref: '#/components/schemas/Money' }", 'total: { type: number }')
+    const s = createSession({ before: { text: MINI, name: 'a.yaml' }, after: { text: after, name: 'b.yaml' } }, { worker: false })
+    await s.whenReady()
+    const el = host()
+    const v = createViewer(el, {
+      session: s,
+      routing: 'none',
+      pane: 'stacked',
+      examples: 'panel',
+      showSchemas: true,
+      expand: 'all',
+      showLinks: true,
+    })
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    const count = () => el.querySelector('.av-stk-ex[data-id="schema Money"] .av-lk-n')?.textContent
+    // diff: GET /prices, and Order removed (not counted)
+    await until(() => count() === '1')
+    v.navigate({ mode: 'before' })
+    await until(() => count() === '2')
+    v.navigate({ mode: 'after' })
+    await until(() => count() === '1')
+    v.destroy()
+    s.destroy()
   })
 })

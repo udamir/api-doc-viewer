@@ -191,6 +191,17 @@ describe('files', () => {
   })
 })
 
+describe('long names', () => {
+  it('a row name and place cut with an ellipsis carry their full text in a title (phase-4 verify F13)', () => {
+    const { panel, host } = mount()
+    const long = 'schema AVeryLongSchemaNameThatDoesNotFitInANarrowColumnAtAll'
+    panel.set(usage('uses', [{ entry: long, place: 'Response 200 · data.items[].attributes.relationships.owner' }]))
+    const row = rows(host)[0]!
+    expect(row.querySelector('.av-lk-t')!.getAttribute('title')).toBe(long.replace(/^schema /, ''))
+    expect(row.querySelector('.av-lk-p')!.getAttribute('title')).toBe('Response 200 · data.items[].attributes.relationships.owner')
+  })
+})
+
 describe('empty and failed', () => {
   it('T-32 no items: the texts of each side; a failed request', () => {
     const { panel, host } = mount()

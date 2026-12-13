@@ -50,6 +50,16 @@ const STORIES = [
   ['shells-multi-file--comparison-dark'],
   ['shells-multi-file--set-missing-references'],
   ['shells-shadow-root--viewer'],
+  // the Links tab (design 002): the list, the tab pressed, a group closed, a comparison's marks, the embed
+  ['shells-examples--links-operation'],
+  ['shells-examples--links-operation-examples-tab', '.av-expane [role="tab"][data-tab="links"]'],
+  // T-34: the Links stories, with the Links tab pressed and a group closed
+  ['shells-examples--links-many-users', '.av-expane button.av-lk-g'],
+  ['shells-examples--links-compare-dark'],
+  ['shells-examples--links-files'],
+  ['shells-examples--links-stacked', '.av-stk-ex [role="tab"][data-tab="links"]'],
+  ['shells-examples--schema-examples'],
+  ['shells-embed--open-api-with-links'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page */
 const PAGE_RULES = ['region', 'landmark-one-main', 'page-has-heading-one', 'bypass']

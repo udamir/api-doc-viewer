@@ -118,6 +118,10 @@ The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narro
 →, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own
 sidebar, the viewer's examples column and the embed's panel all follow it.
 
+## Schema examples
+
+`schemaExamples: true` (attribute `schema-examples`, `setSchemaExamples()`) gives a schema entry a generated example too: OpenAPI, AsyncAPI and JSON Schema schemas and Protobuf messages. It is marked *generated* and switches between JSON and YAML like the others. GraphQL types get none.
+
 ## Sizes at a glance
 
 | What | Default | Range | Kept in the style as |
