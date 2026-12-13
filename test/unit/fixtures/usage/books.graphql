@@ -1,0 +1,13 @@
+input BookFilter {
+  title: String
+}
+type Author {
+  name: String
+}
+type Book {
+  title: String
+  author: Author
+}
+type Query {
+  books(filter: BookFilter): [Book]
+}
