@@ -27,6 +27,8 @@ export interface EntryPaneHost {
   grouping(): string
   /** a stack's options besides its items (open elsewhere) */
   stackExtras?(): Partial<StackOptions>
+  /** schema entries get a generated example line (design 002 D-18; unset: false) */
+  schemaExamples?(): boolean
   onError(message: string): void
   /** a host's buttons on an entry: on its title line, beside a stack's bars */
   actions?(e: EntryRef): readonly TitleAction[]
@@ -56,6 +58,7 @@ export function entrySource(h: EntryPaneHost, e: EntryRef, part?: number, hooks:
     mode: h.mode(),
     opened: h.opened(e.id),
     ...(part !== undefined ? { part } : {}),
+    ...(h.schemaExamples?.() ? { schemaExamples: true } : {}),
     hooks: { onError: (m) => h.onError(part === undefined ? m : `${e.title}: ${m}`), ...hooks },
   })
 }

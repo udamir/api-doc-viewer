@@ -10,6 +10,8 @@ import { placeFor, shortPlace, STICK, stickTop } from '../../../src/dom/stack-ex
 import { parseLines } from '../../helpers/dsl'
 import type { LinesView } from '../../../src/lines/view'
 import { frames, host, LINE, VIEWPORT, wheel } from '../../helpers/geometry'
+import { createViewer } from '../../../src/dom/viewer'
+import { createSession } from '../../../src/session/session'
 
 const entry = (i: number): EntryRef => ({
   id: 'op' + i,
@@ -294,5 +296,84 @@ describe('examples columns in a stack', () => {
 
   it('the column that followed the view beside the stack is gone', () => {
     expect(fs.existsSync(path.join(process.cwd(), 'src/dom/viewer/examples-follow.ts'))).toBe(false)
+  })
+})
+
+/** a document small enough that the whole stack is in view: an operation, Money and Order (which uses Money) */
+const MINI = `openapi: 3.1.0
+info: { title: Mini, version: '1' }
+paths:
+  /prices:
+    get:
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Money' }
+components:
+  schemas:
+    Money: { type: object, properties: { amount: { type: number } } }
+    Order: { type: object, properties: { total: { $ref: '#/components/schemas/Money' } } }
+`
+
+describe('columns with links (showLinks)', () => {
+  const ops = () => ({ text: MINI, name: 'mini.yaml' })
+  const until = async (ok: () => boolean, ms = 4000) => {
+    const t0 = Date.now()
+    while (!ok()) {
+      if (Date.now() - t0 > ms) throw new Error('timed out')
+      await new Promise((r) => setTimeout(r, 10))
+    }
+  }
+  const TABLIST = '[role="tablist"][aria-label="Sidebar view"]'
+  const stacked = async (showLinks: boolean) => {
+    const s = createSession(ops(), { worker: false })
+    await s.whenReady()
+    const el = host()
+    const v = createViewer(el, {
+      session: s,
+      routing: 'none',
+      pane: 'stacked',
+      examples: 'panel',
+      showSchemas: true,
+      expand: 'all',
+      showLinks,
+    })
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    return { s, el, v, done: () => (v.destroy(), s.destroy()) }
+  }
+
+  it('T-31 an entry without examples but with links has a column with tabs; the document entry has none', async () => {
+    const { el, done } = await stacked(true)
+    await until(() => !!el.querySelector('.av-stk-ex[data-id="schema Money"]'))
+    const money = el.querySelector<HTMLElement>('.av-stk-ex[data-id="schema Money"]')!
+    await until(() => money.querySelectorAll(`${TABLIST} [role="tab"]`).length === 2)
+    expect(money.querySelector('.av-lk-n')).not.toBeNull()
+    expect(el.querySelector('.av-stk-ex[data-id="document"]')).toBeNull()
+    expect(el.querySelector(`[data-id="document"] ${TABLIST}`)).toBeNull()
+    done()
+  })
+
+  it('T-31 without the option, the same entry has no column (today)', async () => {
+    const { el, done } = await stacked(false)
+    await until(() => !!el.querySelector('.av-stk-i[data-id="schema Money"]'))
+    await frames(6)
+    expect(el.querySelector('.av-stk-ex[data-id="schema Money"]')).toBeNull()
+    done()
+  })
+
+  it('T-31 below EX_MIN_WIDTH there is no column and no tabs', async () => {
+    const { el, done } = await stacked(true)
+    await until(() => !!el.querySelector('.av-stk-ex[data-id="schema Money"]'))
+    const stack = (el.querySelector('.av-stk') as unknown as { __stack: { resized(w: number): void } }).__stack
+    stack.resized(600)
+    await frames(4)
+    expect(el.querySelector('.av-stk-ex')).toBeNull()
+    expect(el.querySelector(TABLIST)).toBeNull()
+    stack.resized(1000)
+    await frames(4)
+    expect(el.querySelector('.av-stk-ex[data-id="schema Money"]')).not.toBeNull()
+    done()
   })
 })

@@ -5,6 +5,7 @@
 // workspace follows hoisted definitions to their home entries and references that leave a file to the files that
 // declare them; it answers with entry keys. Labels are made for the returned items only.
 import { entryKey, parseEntryKey } from '../core/files'
+import { usageDirection } from '../core/usage-kinds'
 import { isObject, join, META, segments } from '../core/pointer'
 import type { HandlerSession } from './docs'
 import type { DocKey, ErrorResponse, Request, UsageItem, UsageResponse } from './protocol'
@@ -16,9 +17,6 @@ type UsageRequest = Extract<Request, { type: 'usage' }>
 type Files = ReadonlyMap<string, HandlerSession>
 type Side = 'before' | 'after'
 
-/** what each kind of entry lists (D-11) */
-const USES = new Set(['operation', 'webhook', 'async-operation', 'graphql-field', 'rpc'])
-const USED_BY = new Set(['schema', 'type', 'message', 'messages', 'enums', 'extensions'])
 const UNLISTED = new Set(['document', 'file'])
 
 /** an item before the compare marks: its entry (id, or a workspace's entry key), place and section, places */
@@ -38,7 +36,7 @@ export async function handleUsage(req: UsageRequest, s: HandlerSession, files: F
   })
   const e = s.outlines[req.doc]?.entries.get(req.entry)
   if (!e) return done('none', [])
-  const direction = USES.has(e.kind) ? 'uses' : USED_BY.has(e.kind) ? 'usedBy' : 'none'
+  const direction = usageDirection(e.kind)
   if (direction === 'none') return done('none', [])
   const ws = req.file !== undefined ? files : undefined
   const file = req.file
@@ -66,10 +64,14 @@ async function usesOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | un
   const k = unitOf(ix, id)
   if (k === undefined) return []
   if (!ws || file === undefined) {
-    return reachOf(ix, k).map((r) => ({
-      entry: ix.units.entries[r.unit]!.id,
-      ...placeAt(s, doc, ix, r.holder, r.site, r.holder === k),
-    }))
+    // a nested item (reached through another schema) is grouped with the item that leads to it
+    const groups = new Map<number, string>()
+    return reachOf(ix, k).map((r) => {
+      const p = placeAt(s, doc, ix, r.holder, r.site, r.holder === k)
+      const section = (r.holder === k ? undefined : groups.get(r.holder)) ?? groupOf(p)
+      groups.set(r.unit, section)
+      return { entry: ix.units.entries[r.unit]!.id, place: p.place, section }
+    })
   }
   return workspaceReach(ws, doc, file, s, ix, k)
 }
@@ -97,6 +99,12 @@ async function usedByOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | 
   }
   return out
 }
+
+/**
+ * The group of an item the viewed entry reaches at its own site (design 002 D-05, D-17): the section its head names
+ * (`Parameters`), else the head of its place (`Response 200`, `Request body`)
+ */
+const groupOf = (p: Omit<Item, 'entry'>): string => p.section ?? p.place.split(' · ')[0]!
 
 /** the place of a site in a holder unit */
 function placeAt(s: HandlerSession, doc: DocKey, ix: UsageIndex, holder: number, site: string, viewed: boolean): Omit<Item, 'entry'> {
@@ -133,7 +141,8 @@ async function workspaceReach(ws: Files, doc: DocKey, file: string, s: HandlerSe
     }
     return res
   }
-  const visit = async (x: Node): Promise<void> => {
+  /** `group`: the group of the items found under `x` (unset at the viewed entry: each its own) */
+  const visit = async (x: Node, group?: string): Promise<void> => {
     const steps: { to: { node: Node; key?: string }[]; site: string }[] = []
     const xi = x.ix
     for (let j = xi.fwdStart[x.unit]!; j < xi.fwdStart[x.unit + 1]!; j++) {
@@ -156,12 +165,18 @@ async function workspaceReach(ws: Files, doc: DocKey, file: string, s: HandlerSe
         if (seen.has(id)) continue
         seen.add(id)
         const ent = node.ix.units.entries[node.unit]
-        if (key !== undefined && !listed.has(key) && !(ent && UNLISTED.has(ent.kind))) {
-          listed.add(key)
-          const viewed = x.file === start.file && x.unit === start.unit
-          out.push({ entry: key, ...placeAt(x.s, doc, xi, x.unit, step.site, viewed) })
+        const listing = key !== undefined && !listed.has(key) && !(ent && UNLISTED.has(ent.kind))
+        // labels for the listed items only, and at the viewed entry (its sites name the groups)
+        const p =
+          listing || group === undefined
+            ? placeAt(x.s, doc, xi, x.unit, step.site, x.file === start.file && x.unit === start.unit)
+            : undefined
+        const g = group ?? groupOf(p!)
+        if (listing) {
+          listed.add(key!)
+          out.push({ entry: key!, place: p!.place, section: g })
         }
-        await visit(node)
+        await visit(node, g)
       }
   }
   await visit(start)

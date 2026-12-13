@@ -125,9 +125,32 @@ describe('compare', () => {
     const pairs = pairExamples(before!, after!)
     expect(pairs).toHaveLength(1)
     expect(pairs[0]).toMatchObject({ generated: true })
-    // the example line is not a change: without the flag the entry's summary of changes is the same
-    const withFlag = await req(h, { type: 'changes', entries: ['schema Item'] })
-    expect(withFlag.type).toBe('changes')
+    // the generated example line is no change of its own: no example carries a severity, and the entry's own changes
+    // (what its head lists, from the diff) are the same with and without the flag
+    expect(items.every((x) => x.severity === undefined)).toBe(true)
+    const plain = await req(h, { type: 'changes', entries: ['schema Item'] })
+    if (plain.type !== 'changes') throw new Error(plain.type)
+    expect(plain.groups[0]![1].length).toBeGreaterThan(0)
+    // the lines of the entry: the example line adds no marked line (each side's example is unmarked)
+    const lines = async (flag: boolean) => {
+      const d = await req(
+        h,
+        {
+          type: 'lines',
+          doc: 'merged',
+          entry: 'schema Item',
+          opened: [],
+          variant: { docs: false, annotations: true, optionsList: false },
+          ...(flag ? { schemaExamples: true as const } : {}),
+        },
+        () => undefined,
+      )
+      if (d.type !== 'linesDone') throw new Error(d.type === 'error' ? d.message : d.type)
+      return d
+    }
+    const [off, on] = [await lines(false), await lines(true)]
+    expect(on.lines).toBeGreaterThan(off.lines)
+    expect(on.examples.every((x) => x.severity === undefined)).toBe(true)
     expect(await examples(h, 'schema Item', false, 'merged')).toEqual([])
   })
 })

@@ -308,7 +308,11 @@ export interface UsageItem {
   entry: string
   /** the first-use place */
   place: string
-  /** `uses`: its group (`Parameters`, `Arguments`, ...) when the head names one member of several */
+  /**
+   * `uses`: its group: the section its first use's head names when it names one member of several (`Parameters`,
+   * `Arguments`, ...), else that head (`Request body`, `Response 200`); an item reached through another schema has the
+   * group of the item that leads to it
+   */
   section?: string
   /** `usedBy`: places of that user (absent: 1) */
   places?: number

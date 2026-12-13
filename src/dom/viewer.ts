@@ -58,8 +58,9 @@ import { ExamplesPane } from './viewer/examples-pane'
 import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
-import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute } from './viewer/routing'
+import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute, writeRoute } from './viewer/routing'
 import { StackPane } from './viewer/stack-pane'
+import type { StackOptions } from './stack'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
 
@@ -145,6 +146,10 @@ export interface ViewerOptions {
    * `setShowSchemas`, `outline().showSchemas`.
    */
   showSchemas?: boolean | undefined
+  /** the Links tab beside the Examples (default false; `setShowLinks`) */
+  showLinks?: boolean
+  /** schemas and Protobuf messages get a generated example (default false; `setSchemaExamples`) */
+  schemaExamples?: boolean
   /**
    * no viewer keys (default false: the keys work): `n` / `p` next / previous change and `e` / `E` expand / collapse all
    * while the entry pane or the stack has the focus; `/` and Ctrl / Cmd + F the outline's search while the focus is in
@@ -229,6 +234,10 @@ export interface Viewer {
   setGrouping(grouping: string): void
   /** schemas and types listed in the sidebar, the stacks and the outline's search, or not; see the `showSchemas` option */
   setShowSchemas(show: boolean): void
+  /** the Links tab in the examples column, or not (see the `showLinks` option) */
+  setShowLinks(show: boolean): void
+  /** a generated example for schemas, or not: the shown entries' lines are opened again (see `schemaExamples`) */
+  setSchemaExamples(on: boolean): void
   /**
    * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
    * use (a grouping the outline does not have, 'flat', is its first), `groups` its groups (a workspace: each file a
@@ -492,12 +501,26 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   }
 
   let stackMaxWidth = options.stackMaxWidth
+  /** the Links tab beside the examples, schema examples in the lines (design 002 D-01, D-02) */
+  let showLinks = !!options.showLinks
+  let schemaExamples = !!options.schemaExamples
+  ctl.schemaExamples = () => schemaExamples
+  /** a Links item chosen: the reader moves there (D-17) */
+  const onUsage = (entry: string) => {
+    cause = 'user'
+    ctl.navigate({ entry })
+  }
+  const usageHref = routing === 'hash' ? (entry: string) => writeRoute('', { entry }) : undefined
+  /** the stacks' Links tab (their columns): the session, the navigation, the mode shown */
+  const stackUsage = (): StackOptions['usage'] =>
+    showLinks ? { session, onUsage, mode: () => st.mode, ...(usageHref ? { href: usageHref } : {}) } : undefined
   const stackExtras = () => ({
     maxWidth: stackMaxWidth,
     openElsewhere: (e: EntryRef) => {
       st.pane = 'single'
       navigate({ entry: e.id })
     },
+    usage: stackUsage(),
   })
   // the single pane: an entry view of the controller, opened in the viewer's order
   const entryView = new EntryViewPart(
@@ -535,9 +558,11 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     hideSchemas: options.hideSchemas,
     grouping: () => sidebar.grouping,
     stackExtras,
+    schemaExamples: () => schemaExamples,
     onError: (message) => emit('error', { kind: 'lines', message }),
     ...actionHost,
   }
+  entryView.paneHost.schemaExamples = () => schemaExamples
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
   // switch and previous / next act on the controller
   const head = new EntryHead(
@@ -580,7 +605,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     const panel = examplesColumn(c)
     host.classList.toggle('av-ex-panel', panel)
     // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
-    if (panel && !examplesPane) examplesPane = new ExamplesPane(body, ctl, themeOf(c), options.exampleFormat)
+    if (panel && !examplesPane)
+      examplesPane = new ExamplesPane(body, ctl, themeOf(c), options.exampleFormat, {
+        showLinks,
+        schemaExamples,
+        ...(usageHref ? { usageHref } : {}),
+        onUsage: (e) => onUsage(e.entry),
+      })
     if (!panel && examplesPane) {
       examplesPane.destroy()
       examplesPane = undefined
@@ -1131,6 +1162,28 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     },
     setShowSchemas(show) {
       setSchemasHidden(!show)
+    },
+    setShowLinks(on) {
+      if (on === showLinks) return
+      showLinks = on
+      // the columns only: the examples column's tabs, the stack's columns
+      examplesPane?.setShowLinks(on)
+      stackPane.stack?.setUsage(stackUsage())
+      entryPane.stack?.setUsage(stackUsage())
+      changed()
+    },
+    setSchemaExamples(on) {
+      if (on === schemaExamples) return
+      schemaExamples = on
+      examplesPane?.setSchemaExamples(on)
+      if (!c.loaded) return
+      // the shown entries' lines again, with or without the example line (a new production key)
+      if (st.pane === 'stacked') showStack()
+      else {
+        const e = openEntryRef()
+        if (e) void guarded('lines', () => openLines(e))
+      }
+      changed()
     },
     setGrouping(g) {
       grouping = g
