@@ -2,6 +2,7 @@
 // T-38 the output contract api-viewer-next#004 builds on (design.md § Cross-project contract).
 import { Window } from 'happy-dom'
 import { describe, expect, it } from 'vite-plus/test'
+import { compileLinkRules } from '../../../src/core/link-rules'
 import { renderMarkdown, type SchemaTarget } from '../../../src/core/md-render'
 
 /** marked separates blocks with newlines; the contract is about tags, so compare without them */
@@ -88,6 +89,40 @@ describe('T-02 renderMarkdown: safety overrides', () => {
   })
 })
 
+// marked leaves text raw (escaped: true) after an inline <code>, <pre>, <kbd> or <script>; the renderer escapes it anyway
+describe('T-02 renderMarkdown: text after a raw inline tag is still escaped (verify phase 2, F1)', () => {
+  const payloads = [
+    '<code><img src=x onerror=alert(1)//',
+    '<kbd><svg onload=alert(1)',
+    '<pre><img src=x onerror=alert(1)>',
+    '<script><img src=x onerror=alert(1)//',
+    '<code>a < b "q" \'s\'</code>',
+    '<pre>a < b "q"',
+    'text <code>x <b>y</b> z',
+    '- <code><img src=x onerror=1//\n- two',
+    '| a |\n|---|\n| <kbd><svg onload=1 |',
+    '> <code><img src=x onerror=1//',
+  ]
+  it.each(payloads)('t02 %j: no element from the payload, no raw < > " outside tags', (md) => {
+    const html = renderMarkdown(md)
+    const root = dom(html)
+    for (const tag of ['img', 'svg', 'script', 'b', 'kbd', 'pre', 'code']) {
+      // only the renderer's own code/pre tags could exist, and these payloads have no code spans or fences
+      expect(root.querySelector(tag), `${tag} in ${html}`).toBeNull()
+    }
+    for (const el of root.querySelectorAll('*'))
+      expect(
+        el.getAttributeNames().filter((a) => a.startsWith('on')),
+        el.outerHTML,
+      ).toEqual([])
+    expect(html.replace(/<[^>]*>/g, '')).not.toMatch(/[<>"]/)
+    for (const t of html.match(/<[^>]*>/g) ?? []) expect(t).toMatch(/^<\/?[a-z][a-z0-9]*(?:\s+[a-z][a-z-]*(?:="[^"<>]*")?)*\s*>$/)
+  })
+  it('t02 the text after the raw tag reads as written', () => {
+    expect(dom(renderMarkdown('<code>a < b "q"</code>')).textContent).toBe('<code>a < b "q"</code>')
+  })
+})
+
 describe('T-03 renderMarkdown: links around code', () => {
   it('t03 an external link around a code span is one a with the code inside', () => {
     const root = dom(renderMarkdown('[`Pet`](https://x)', { resolve }))
@@ -169,9 +204,15 @@ describe('T-38 renderMarkdown: the output contract', () => {
     'bare https://ex.com/a?x=1&y=2 url',
     '![alt "q" <i>](https://i/x.png)',
     '- [ ] todo\n- [x] done',
+    'raw <code>a < b "q" \' and <kbd><svg onload=alert(1)',
     'a code span `Pet` and `Unknown` and a ref [`Pet`](#/components/schemas/Pet) and [text](#/components/schemas/Pet)',
   ].join('\n\n')
-  const html = renderMarkdown(CORPUS, { resolve })
+  const rules = compileLinkRules([
+    { pattern: '\\b[A-Z][A-Z0-9]+-\\d+\\b', href: 'https://yt.example.com/issue/$0', title: 'Issue $0 "x" <y> & z' },
+    { pattern: '#(\\d+)', href: '/pull/$1' },
+  ])
+  const SRC = CORPUS + '\n\nsee BLR-11, #12 and BLR-12.'
+  const html = renderMarkdown(SRC, { resolve, rules })
 
   it('t38 every element is in the contract tag set; no svg, img, input, ins, del', () => {
     const names = [...html.matchAll(/<\/?([a-zA-Z][a-zA-Z0-9-]*)/g)].map((m) => m[1]!.toLowerCase())
@@ -224,13 +265,27 @@ describe('T-38 renderMarkdown: the output contract', () => {
     expect(a.getAttribute('class')).toBeNull()
   })
 
-  it('t38 an .lb-ext icon, where present, is empty and the last child of its a', () => {
-    // rule links arrive with the link rules (phase 2); this holds for every icon the renderer ever writes
-    for (const s of dom(html).querySelectorAll('span.lb-ext')) {
+  it('t38 an external rule link ends with exactly one empty .lb-ext; a relative one has none', () => {
+    const root = dom(html)
+    const ext = [...root.querySelectorAll('a.lb-rl[href^="https://"]')]
+    expect(ext).toHaveLength(2)
+    for (const a of ext) {
+      expect(a.hasAttribute('data-av-link')).toBe(true)
+      expect(a.getAttribute('target')).toBe('_blank')
+      expect(a.getAttribute('rel')).toBe('noopener noreferrer')
+      expect(a.getAttribute('title')).toBe(`Issue ${a.textContent} "x" <y> & z`)
+      expect(a.querySelectorAll('span.lb-ext')).toHaveLength(1)
+      const s = a.lastChild as Element
+      expect(s.tagName.toLowerCase()).toBe('span')
+      expect(s.getAttribute('class')).toBe('lb-ext')
+      expect(s.getAttribute('aria-hidden')).toBe('true')
       expect(s.childNodes.length).toBe(0)
-      expect(s.parentElement!.tagName.toLowerCase()).toBe('a')
-      expect(s.parentElement!.lastChild).toBe(s)
     }
+    const rel = root.querySelector('a.lb-rl[href="/pull/12"]')!
+    expect(rel).toBeTruthy()
+    expect(rel.querySelector('.lb-ext')).toBeNull()
+    expect(rel.hasAttribute('target')).toBe(false)
+    expect(root.querySelectorAll('span.lb-ext')).toHaveLength(2)
   })
 
   it('t38 strikethrough is <s>', () => {
@@ -238,6 +293,6 @@ describe('T-38 renderMarkdown: the output contract', () => {
   })
 
   it('t38 the same input rendered twice is byte-equal', () => {
-    expect(renderMarkdown(CORPUS, { resolve })).toBe(html)
+    expect(renderMarkdown(SRC, { resolve, rules })).toBe(html)
   })
 })
