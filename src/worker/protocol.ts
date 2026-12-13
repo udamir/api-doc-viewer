@@ -121,6 +121,8 @@ export type Request =
       part?: number
       first?: number
       chunk?: number
+      /** a schema entry gets a generated example line (design 002 D-18) */
+      schemaExamples?: true
     } & InFile)
   /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
   | ({ id: number; type: 'entryInfo'; doc: DocKey; entry: string } & InFile)
@@ -131,12 +133,12 @@ export type Request =
   /** a JSON pointer into the normalized document: the whole document, an entry, a node (src/session/resolve.ts) */
   | ({ id: number; type: 'resolve'; doc: DocKey; pointer: string } & InFile)
   /** an entry's examples (its production pulled to the end) */
-  | ({ id: number; type: 'examples'; doc: DocKey; entry: string; opened: string[] } & InFile)
+  | ({ id: number; type: 'examples'; doc: DocKey; entry: string; opened: string[]; schemaExamples?: true } & InFile)
   /**
    * The line of a document pointer in an entry's lines (a change's merged pointer): the pointers are tried in order,
    * the first that lands on a line deeper than the entry's own line wins. `opened` as the lines request's.
    */
-  | ({ id: number; type: 'locate'; doc: DocKey; entry: string; opened: string[]; pointers: string[] } & InFile)
+  | ({ id: number; type: 'locate'; doc: DocKey; entry: string; opened: string[]; pointers: string[]; schemaExamples?: true } & InFile)
   /** a comparison: the change lists of these entries (the entry head's, without building their lines) */
   | ({ id: number; type: 'changes'; entries: string[] } & InFile)
   /** what the overview table shows of each entry: a short description, the query parameters */
