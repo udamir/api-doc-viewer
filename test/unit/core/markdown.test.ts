@@ -1,11 +1,19 @@
 // Markdown descriptions come from untrusted API documents: link targets are limited to http(s), mailto, anchors and
 // relative URLs whatever the spelling, the link pattern runs in linear time, and emphasis never reaches into a link.
 import { describe, expect, it } from 'vite-plus/test'
-import { markdownToHtml, markdownToText, safeUrl } from '../../../src/core/markdown'
+import { markdownToText, safeUrl } from '../../../src/core/markdown'
+import { renderMarkdown as render } from '../../../src/core/md-render'
 
-const hrefOf = (md: string) => /href="([^"]*)"/.exec(markdownToHtml(md))?.[1]
+// marked separates blocks with newlines; these expectations are about tags, so the newlines between tags are dropped.
+// The old converter's suite is kept; each expectation that differs because the new renderer is CommonMark is marked CM.
+const renderMarkdown = (md: string) =>
+  render(md)
+    .replace(/>\s*\n\s*</g, '><')
+    .trim()
 
-describe('markdown links: safe targets only', () => {
+const hrefOf = (md: string) => /href="([^"]*)"/.exec(renderMarkdown(md))?.[1]
+
+describe('T-04 markdown links: safe targets only', () => {
   const unsafe = [
     'javascript:alert(1)',
     'JaVaScRiPt:alert(1)',
@@ -35,7 +43,7 @@ describe('markdown links: safe targets only', () => {
     expect(safeUrl('java\nscript:alert(1)')).toBe('#')
     expect(safeUrl(' javascript:alert(1)')).toBe('#')
     // the link pattern does not take whitespace in a target: no anchor at all
-    expect(markdownToHtml('[x](java\tscript:alert(1))')).not.toContain('<a ')
+    expect(renderMarkdown('[x](java\tscript:alert(1))')).not.toContain('<a ')
   })
 
   const safe = [
@@ -56,22 +64,32 @@ describe('markdown links: safe targets only', () => {
   })
 
   it('a link renders with its attributes', () => {
-    expect(markdownToHtml('see [the docs](https://example.com)')).toBe(
-      '<p>see <a href="https://example.com" target="_blank" rel="noopener noreferrer" data-av-link>the docs</a></p>',
+    expect(renderMarkdown('see [the docs](https://example.com)')).toBe(
+      '<p>see <a href="https://example.com" data-av-link target="_blank" rel="noopener noreferrer">the docs</a></p>',
     )
   })
 
   it('an external http(s) link opens in a new tab; a relative, `#` or mailto: link stays in the page', () => {
-    const targetOf = (u: string) => /target="([^"]*)"/.exec(markdownToHtml(`[x](${u})`))?.[1]
-    // a browser reads `\` as `/` there: `/\host` and `\\host` are other hosts
-    for (const u of ['https://example.com', '//cdn.example.com/x', '/\\evil.example', '\\\\evil.example'])
+    const targetOf = (u: string) => /target="([^"]*)"/.exec(renderMarkdown(`[x](${u})`))?.[1]
+    // a browser reads `\` as `/` there: `/\host` and `\\host` are other hosts. CM: `\\` in Markdown is an escaped
+    // backslash, so the href `\\host` is written `\\\\host` (`\\host` in Markdown is the path `\host`, same host)
+    for (const u of ['https://example.com', '//cdn.example.com/x', '/\\evil.example', '\\\\\\\\evil.example'])
       expect(targetOf(u)).toBe('_blank')
-    for (const u of ['#section', '/relative/path', './sibling', '../parent', 'page.html', 'mailto:a@b.c', 'javascript:alert(1)'])
+    for (const u of [
+      '\\\\evil.example',
+      '#section',
+      '/relative/path',
+      './sibling',
+      '../parent',
+      'page.html',
+      'mailto:a@b.c',
+      'javascript:alert(1)',
+    ])
       expect(targetOf(u)).toBeUndefined()
   })
 })
 
-describe('markdown: linear time on hostile input', () => {
+describe('T-04 markdown: linear time on hostile input', () => {
   const time = (f: () => unknown) => {
     const t0 = performance.now()
     f()
@@ -83,15 +101,15 @@ describe('markdown: linear time on hostile input', () => {
     ['[a]', '[a]'.repeat(20000)],
     ['](', ']('.repeat(20000)],
   ])('%s repeated runs in < 50 ms', (_n, s) => {
-    markdownToHtml('warm [a](b) up')
-    expect(time(() => markdownToHtml(s))).toBeLessThan(50)
+    renderMarkdown('warm [a](b) up')
+    expect(time(() => renderMarkdown(s))).toBeLessThan(50)
     expect(time(() => markdownToText(s))).toBeLessThan(50)
   })
 })
 
-describe('markdown: emphasis next to links', () => {
+describe('T-04 markdown: emphasis next to links', () => {
   it('foo _bar [x](y) baz: a valid anchor', () => {
-    const html = markdownToHtml('foo _bar [x](y) baz')
+    const html = renderMarkdown('foo _bar [x](y) baz')
     expect(html).toContain('<a href="y" data-av-link>x</a>')
     expect(html).toBe('<p>foo _bar <a href="y" data-av-link>x</a> baz</p>')
   })
@@ -99,24 +117,27 @@ describe('markdown: emphasis next to links', () => {
   it('underscores and stars in a URL stay in the URL', () => {
     expect(hrefOf('a _b [x](https://e.com/_c_/d) e_')).toBe('https://e.com/_c_/d')
     expect(hrefOf('**[x](https://e.com/**y**)**')).toBe('https://e.com/**y**')
-    const html = markdownToHtml('a _b [x](https://e.com/_c_/d) e_')
+    const html = renderMarkdown('a _b [x](https://e.com/_c_/d) e_')
     expect(html).not.toMatch(/href="[^"]*<em>/)
   })
 
   it('emphasis around and inside a link', () => {
-    expect(markdownToHtml('**[x](y)**')).toBe('<p><strong><a href="y" data-av-link>x</a></strong></p>')
-    expect(markdownToHtml('[**x**](y)')).toBe('<p><a href="y" data-av-link><strong>x</strong></a></p>')
+    expect(renderMarkdown('**[x](y)**')).toBe('<p><strong><a href="y" data-av-link>x</a></strong></p>')
+    expect(renderMarkdown('[**x**](y)')).toBe('<p><a href="y" data-av-link><strong>x</strong></a></p>')
   })
 
   it('a NUL in the text cannot forge a link placeholder', () => {
-    expect(markdownToHtml('a \u00000\u0000 [x](y)')).toBe('<p>a 0 <a href="y" data-av-link>x</a></p>')
+    const html = renderMarkdown('a \u00000\u0000 [x](y)')
+    expect(html.match(/<a /g)).toHaveLength(1)
+    expect(html).toContain('<a href="y" data-av-link>x</a>')
+    expect(html).not.toContain('\u0000\u0000')
   })
 })
 
-describe('markdown blocks', () => {
+describe('T-04 markdown blocks', () => {
   it('a table: header, aligned columns from the separator, an escaped pipe inside a cell, missing cells empty', () => {
-    const html = markdownToHtml('| a | b | c |\n|:--|:--:|--:|\n| 1 | x \\| y |\n| **2** | `z` | 3 |')
-    expect(html).toBe(
+    const html = renderMarkdown('| a | b | c |\n|:--|:--:|--:|\n| 1 | x \\| y |\n| **2** | `z` | 3 |')
+    expect(html.replace(/ style="text-align:left"/g, '')).toBe(
       '<div class="lb-md-tw"><table><thead><tr><th>a</th><th style="text-align:center">b</th><th style="text-align:right">c</th></tr></thead>' +
         '<tbody><tr><td>1</td><td style="text-align:center">x | y</td><td style="text-align:right"></td></tr>' +
         '<tr><td><strong>2</strong></td><td style="text-align:center"><code>z</code></td><td style="text-align:right">3</td></tr></tbody></table></div>',
@@ -124,13 +145,20 @@ describe('markdown blocks', () => {
   })
 
   it('headings as bold lines, lists after a paragraph, a paragraph after a list, fenced code escaped', () => {
-    expect(markdownToHtml('# Title\nsome *text*\n- one\n2. two\nafter\n\n```js\n<b>&\n```')).toBe(
-      '<p><strong>Title</strong></p><p>some <em>text</em></p><ul><li>one</li><li>two</li></ul><p>after</p><pre><code>&lt;b&gt;&amp;</code></pre>',
+    // CM: `2. two` after a bullet list starts an ol (start=2); `after` has no blank line before it, so it continues the
+    // item (lazy continuation) instead of being a paragraph of its own
+    expect(renderMarkdown('# Title\nsome *text*\n- one\n2. two\nafter\n\n```js\n<b>&\n```')).toBe(
+      '<p><strong>Title</strong></p><p>some <em>text</em></p><ul><li>one</li></ul><ol start="2"><li>two\nafter</li></ol><pre><code>&lt;b&gt;&amp;\n</code></pre>',
     )
   })
 
+  it('a paragraph after a list needs a blank line', () => {
+    expect(renderMarkdown('- one\n- two\n\nafter')).toBe('<ul><li>one</li><li>two</li></ul><p>after</p>')
+  })
+
   it('CRLF line ends and blank lines split paragraphs; a pipe without a separator is text', () => {
-    expect(markdownToHtml('a | b\r\nc\r\n\r\nd')).toBe('<p>a | b c</p><p>d</p>')
+    // CM: a soft line break stays a newline in the text (the browser renders it as a space)
+    expect(renderMarkdown('a | b\r\nc\r\n\r\nd')).toBe('<p>a | b\nc</p><p>d</p>')
   })
 
   it('relative links, anchors and mailto are kept; a protocol-relative link to another host too (it is http(s))', () => {

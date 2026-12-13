@@ -300,6 +300,13 @@
 .av-md p { margin: 0 0 4px; } .av-md p:last-child { margin: 0; } .av-md ul { margin: 0 0 4px; padding-left: 18px; }
 .av-md pre { margin: 4px 0; padding: 6px 8px; background: var(--av-bg-sunken); border-radius: 4px; overflow: auto; }
 .av-md a { color: var(--av-accent); }
+.av-md ol { margin: 0 0 4px; padding-left: 18px; }
+.av-md li > ul, .av-md li > ol { margin: 0; }
+.av-md ul ul { list-style-type: circle; } .av-md ul ul ul { list-style-type: square; }
+.av-md blockquote { margin: 0 0 4px; padding-left: 8px; border-left: 3px solid var(--av-border); color: var(--av-text-faint); }
+.av-md blockquote:last-child { margin-bottom: 0; }
+.av-md hr { height: 0; margin: 6px 0; border: 0; border-top: 1px solid var(--av-border); }
+.av-md s { color: var(--av-text-faint); }
 
 .av-dim { filter: grayscale(1); opacity: 0.55; }
 

@@ -275,6 +275,13 @@
 .lb-md pre{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--sunken);border-radius:6px;padding:6px 8px;overflow:auto;white-space:pre}
 .lb-md a{color:var(--accent)}
 .lb-md strong{color:var(--text);font-weight:650}
+.lb-md blockquote{margin:0;padding-left:8px;border-left:3px solid var(--border2);color:var(--muted)}
+.lb-md p+blockquote,.lb-md blockquote+p,.lb-md ul+blockquote,.lb-md blockquote+ul,.lb-md ol+blockquote,.lb-md blockquote+ol{margin-top:4px}
+.lb-md li>ul,.lb-md li>ol{margin:0}
+.lb-md ul ul{list-style-type:circle}
+.lb-md ul ul ul{list-style-type:square}
+.lb-md hr{height:0;margin:6px 0;border:0;border-top:1px solid var(--border2)}
+.lb-md s{color:var(--muted)}
 .lb-mdc>.lb-md{flex:none;max-height:calc(1.45em * 3);overflow:hidden;max-width:100%}
 .lb-mdc.lb-open>.lb-md{max-height:none}
 

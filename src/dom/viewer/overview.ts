@@ -5,7 +5,7 @@
 // an entry opened to its changes (and its whole description) as rows under it.
 import type { SourceInfo } from '../../core/sets'
 import { DIFF_LABEL, DIFF_TYPES, topType } from '../../core/diff-types'
-import { markdownToHtml } from '../../core/markdown'
+import { renderMarkdown } from '../../core/md-render'
 import { type FileInfo, fileVersion } from '../../core/files'
 import type { ChangeGroup, DiffSummary, DiffType, FormatId, Outline } from '../../core/types'
 import { FORMAT_LABEL } from '../../formats/registry'
@@ -94,7 +94,7 @@ function headHtml(v: OverviewHeadInput): string {
   else if (v.label) html += `<div class="av-ov-sub">${esc(v.label)}</div>`
   const docs = docsHtml(v.docs ?? [], !!idx || !!v.diff)
   if (!idx && !v.diff) {
-    if (o.description) html += `<div class="av-md av-ov-desc">${markdownToHtml(o.description)}</div>`
+    if (o.description) html += `<div class="av-md av-ov-desc">${renderMarkdown(o.description)}</div>`
     html += docs
     html += `<div class="av-ov-stats">${o.stats.map((s) => `<div class="av-ov-stat"><b>${s.value}</b><span>${esc(s.label)}</span></div>`).join('')}</div>`
     return html

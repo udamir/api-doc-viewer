@@ -11,6 +11,12 @@ import { dirname, extname, join, resolve } from 'node:path'
 const dist = resolve(import.meta.dirname, '../../dist')
 assert.ok(existsSync(join(dist, 'api-doc-viewer.worker-inline.js')), 'run pnpm build:lib first')
 
+// the worker renders no Markdown: marked (a page-side dependency) is neither bundled into nor imported by it
+for (const f of ['api-doc-viewer.worker.js', 'api-doc-viewer.worker-inline.js']) {
+  const code = readFileSync(join(dist, f), 'utf8')
+  assert.ok(!/infiniteLoopError|["']marked["']/.test(code), `${f} contains marked`)
+}
+
 // the dependencies a page-mode session imports (a host's bundler resolves them; here an import map does)
 const require = createRequire(import.meta.url)
 const deps = {}
@@ -19,6 +25,7 @@ for (const [name, from] of [
   ['api-smart-diff', import.meta.url],
   ['api-ref-bundler', import.meta.url],
   ['yaml', import.meta.url],
+  ['marked', import.meta.url],
 ]) {
   deps[name] = dirOf(name, from)
 }
