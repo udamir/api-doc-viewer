@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
 import { compileLinkRules } from '../../../src/core/link-rules'
 import { renderMarkdown } from '../../../src/core/md-render'
+import { wordDiffHtml } from '../../../src/core/word-diff'
 
 const root = resolve(import.meta.dirname, '../../..')
 const built = resolve(root, 'dist/api-doc-viewer.js')
@@ -57,5 +58,19 @@ describe('T-12 link rules without a DOM', () => {
     for (const g of ['document', 'window', 'HTMLElement', 'DOMParser']) expect(typeof (globalThis as any)[g], g).toBe('undefined')
     const html = renderMarkdown(text, { rules: compileLinkRules([ticket]) })
     expect(html).toContain('href="https://yt.example.com/issue/BLR-11"')
+  })
+})
+
+describe('T-14 word diff without a DOM', () => {
+  it('t14 wordDiffHtml returns results without touching document or window', () => {
+    for (const g of ['document', 'window', 'HTMLElement', 'DOMParser']) expect(typeof (globalThis as any)[g], g).toBe('undefined')
+    const d = wordDiffHtml(
+      renderMarkdown('The pet name, as the owner calls it.'),
+      renderMarkdown('The pet name, as the owner calls it (max 40 chars).'),
+    )
+    expect(d.fallback).toBe(false)
+    expect(d.html('inline')).toContain('<ins class="lb-wda">')
+    expect(d.html('before')).not.toContain('<ins')
+    expect(d.html('after')).not.toContain('<del')
   })
 })
