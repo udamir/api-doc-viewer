@@ -7,6 +7,8 @@ import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed, type EmbedEvents } from './embed'
 import type { EntryActions } from './actions'
+import type { LinkRule } from '../core/link-rules'
+import type { LinkOptions } from './links'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer, type ViewerEvents } from './viewer'
 
 const input = (v: string): ApiInput => ({ url: v })
@@ -66,6 +68,9 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
  * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
  * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
  * `changes-bar="false"`: the main shell without the changes bar above an entry's lines (the embed has none).
+ * `link-rules='[{"pattern":"\\bBLR-\\d+\\b","href":"https://yt.example.com/issue/$0"}]'` (a JSON array; the
+ * `linkRules` property wins while set) links ticket ids in descriptions; `disable-schema-links` keeps code spans from
+ * linking to schemas. Both apply in place.
  * Attributes take URLs; several whitespace-separated URLs are several files, one workspace
  * (`<api-viewer src="petstore.yaml common.yaml">`; `before` / `after` two sets compared file by file, `pointer` an
  * address such as `petstore#/paths/~1pets/get`). The `session` property shares a session between elements (and takes
@@ -120,6 +125,8 @@ export class ApiViewerElement extends ElementBase {
     'sidebar-width',
     'stack-max-width',
     'hide-changes-bar',
+    'link-rules',
+    'disable-schema-links',
   ]
   /** a listener of one of the element's events gets its `detail` typed (`ApiViewerElementEventMap`) */
   override addEventListener<K extends keyof ApiViewerElementEventMap>(
@@ -188,6 +195,66 @@ export class ApiViewerElement extends ElementBase {
     this.embed?.setActions(v)
   }
 
+  private rulesGiven?: readonly LinkRule[]
+  /** link rules as data; wins over the `link-rules` attribute (a JSON array) while set */
+  get linkRules(): readonly LinkRule[] | undefined {
+    return this.rulesGiven
+  }
+  set linkRules(v: readonly LinkRule[] | undefined) {
+    if (v === this.rulesGiven) return
+    this.rulesGiven = v
+    this.applyLinks()
+  }
+
+  /** set by the shell's `link` listener: the host cancelled `av-link` (owned here, so it survives every setLinks) */
+  private linkTaken = false
+  /** the `link-rules` text last read, and its rules (a bad one is reported once, then reads as none) */
+  private rulesText: string | null = null
+  private rulesParsed: readonly LinkRule[] | undefined
+  /** the rules: the property, else the attribute's JSON */
+  private rulesOf(): readonly LinkRule[] | undefined {
+    if (this.rulesGiven) return this.rulesGiven
+    const text = this.getAttribute('link-rules')
+    if (text === this.rulesText) return this.rulesParsed
+    this.rulesText = text
+    this.rulesParsed = undefined
+    if (text === null || text.trim() === '') return undefined
+    let v: unknown
+    try {
+      v = JSON.parse(text)
+    } catch (err) {
+      this.linkProblem(`link-rules is not JSON: ${err instanceof Error ? err.message : String(err)}`)
+      return undefined
+    }
+    if (!Array.isArray(v)) {
+      this.linkProblem('link-rules is not a JSON array')
+      return undefined
+    }
+    return (this.rulesParsed = v as LinkRule[])
+  }
+  private linkProblem(message: string): void {
+    // after the shell is made and the listeners added (the shell reports its own problems in a microtask too)
+    queueMicrotask(() => this.dispatchEvent(new CustomEvent('av-error', { detail: { kind: 'link-rule', message } })))
+  }
+  /**
+   * The shell's whole link options, made again on every change: `setLinks` replaces them, so `onClick` always goes
+   * with the rules (cancelling `av-link` keeps working after `link-rules` changes)
+   */
+  private linkOptions(): LinkOptions {
+    const rules = this.rulesOf()
+    return {
+      onClick: () => this.linkTaken,
+      ...(rules ? { rules } : {}),
+      ...(boolAttr(this, 'disable-schema-links') ? { disableSchemaLinks: true } : {}),
+    }
+  }
+  private applyLinks(): void {
+    if (!this.viewer && !this.embed) return
+    const links = this.linkOptions()
+    this.viewer?.setLinks(links)
+    this.embed?.setLinks(links)
+  }
+
   connectedCallback(): void {
     if (!this.style.display) this.style.display = 'block'
     if (!this.viewer && !this.embed) this.recreate()
@@ -241,6 +308,7 @@ export class ApiViewerElement extends ElementBase {
         return
       }
     }
+    if (d.has('link-rules') || d.has('disable-schema-links')) this.applyLinks()
     if ([...d].some((n) => RELOAD.has(n))) this.load()
   }
 
@@ -291,8 +359,7 @@ export class ApiViewerElement extends ElementBase {
     // an unknown value is ignored (the style's, else the default)
     const exampleFormat = exampleFormatOf(a('example-format'))
     // a description link: `av-link` (cancelable) first; preventDefault() on it keeps the browser from following it
-    let linkTaken = false
-    const links = { onClick: () => linkTaken }
+    const links = this.linkOptions()
     if (this.hasAttribute('pointer')) {
       this.embed = createEmbed(this, {
         session,
@@ -314,7 +381,7 @@ export class ApiViewerElement extends ElementBase {
       this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.embed.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
-      this.embed.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.embed.on('link', (e) => (this.linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
     } else {
       this.viewer = createViewer(this, {
         session,
@@ -341,7 +408,7 @@ export class ApiViewerElement extends ElementBase {
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
       this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
-      this.viewer.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.viewer.on('link', (e) => (this.linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
       this.viewer.on('copyPath', (e) => this.dispatchEvent(new CustomEvent('av-copy-path', { detail: e })))
       if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
     }

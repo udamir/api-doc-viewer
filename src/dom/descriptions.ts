@@ -22,11 +22,17 @@ export type DescriptionProblem = { kind: 'link-rule' | 'lines'; message: string 
 
 /** cached HTML at most; the cache is cleared when full */
 const MAX_CACHED = 10_000
+/** the cache's text and HTML together at most, in UTF-16 code units (about 16 MB); the cache is cleared past it */
+const MAX_CACHED_CHARS = 8_000_000
 /** an href that may name an entry: a ref, a qualified name or a bare name (a URL or a path never does) */
 const REF_LIKE = /^(?:[^#]*#.*|\.?[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)$/
+/** a URL with a scheme (`https:`, `mailto:`) or `//host`: never an entry, even with a fragment */
+const URL_LIKE = /^(?:[A-Za-z][A-Za-z\d+.-]*:|[\\/]{2})/
 
 export function createDescriptions(session: Session, mode: () => Mode, report: (e: DescriptionProblem) => void): Descriptions {
   const cache = new Map<string, string>()
+  /** the cache's keys and HTML, in UTF-16 code units */
+  let chars = 0
   let rules: CompiledRules | undefined
   let disableSchemaLinks = false
   /** the index of one (generation, mode); undefined: not built yet; null: its build failed */
@@ -58,13 +64,17 @@ export function createDescriptions(session: Session, mode: () => Mode, report: (
     renderMarkdown(text, {
       ...(rules?.size ? { rules } : {}),
       resolve: (t: string, from: 'code' | 'href'): SchemaTarget | undefined => {
-        if (from === 'code' ? disableSchemaLinks : !REF_LIKE.test(t)) return undefined
+        if (from === 'code' ? disableSchemaLinks : !REF_LIKE.test(t) || URL_LIKE.test(t)) return undefined
         return indexOf(m)?.resolve(t, from, file) ?? undefined
       },
     })
 
-  const offReady = session.on('ready', () => {
+  const clear = () => {
     cache.clear()
+    chars = 0
+  }
+  const offReady = session.on('ready', () => {
+    clear()
     index = undefined
   })
 
@@ -76,8 +86,10 @@ export function createDescriptions(session: Session, mode: () => Mode, report: (
         let html = cache.get(key)
         if (html === undefined) {
           html = render(file, m, text)
-          if (cache.size >= MAX_CACHED) cache.clear()
+          const size = key.length + html.length
+          if (cache.size >= MAX_CACHED || chars + size > MAX_CACHED_CHARS) clear()
           cache.set(key, html)
+          chars += size
         }
         return html
       }
@@ -85,15 +97,15 @@ export function createDescriptions(session: Session, mode: () => Mode, report: (
     setLinks(links) {
       rules = compileLinkRules(links?.rules, { report: (p) => later({ kind: 'link-rule', message: p.message }) })
       disableSchemaLinks = links?.disableSchemaLinks ?? false
-      cache.clear()
+      clear()
     },
     clear() {
-      cache.clear()
+      clear()
       index = undefined
     },
     destroy() {
       offReady()
-      cache.clear()
+      clear()
       index = undefined
     },
   }

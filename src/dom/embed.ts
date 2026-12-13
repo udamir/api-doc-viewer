@@ -146,6 +146,8 @@ export interface Embed {
   setSize(size: { height?: ScrollHeight; maxHeight?: number | string }): void
   /** other buttons on the entry (see the `actions` option) */
   setActions(actions: EntryActions | undefined): void
+  /** replaces the link options (rules, disableSchemaLinks, target, onClick) and redraws */
+  setLinks(links: LinkOptions | undefined): void
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
@@ -417,9 +419,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const fileOf = (id: string | undefined) =>
     (id !== undefined ? session.entry(id, currentMode())?.file : undefined) ??
     (resolution && 'file' in resolution ? resolution.file : undefined)
+  let links = options.links
   const offLinks = followLinks(
     inner,
-    () => options.links,
+    () => links,
     (a) => {
       const item = a.closest<HTMLElement>('.av-stk-i[data-id]')
       const entry = item?.dataset.id ?? (resolution && 'entry' in resolution ? resolution.entry : undefined)
@@ -427,6 +430,19 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
     },
     (l) => {
+      // a schema link is a type link to its entry, so a host that handles type links gets them too (design.md D-11)
+      if (l.schema) {
+        const t = session.entry(l.schema.entry, currentMode())
+        const file = l.schema.file
+        emit('link', {
+          kind: 'type',
+          pointer: `${file ?? ''}#${t?.pointer ?? ''}`,
+          entry: l.schema.entry,
+          text: l.text,
+          ...(file !== undefined ? { file } : {}),
+        })
+        return
+      }
       const e = l.entry !== undefined ? session.entry(l.entry, currentMode()) : undefined
       const pointer = `${l.file ?? ''}#${e?.pointer ?? ''}`
       emit('link', {
@@ -438,6 +454,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         ...(l.file !== undefined ? { file: l.file } : {}),
       })
     },
+    // a schema link stays in place: the embed shows one entry, the host decides (the `link` event)
+    { fileOf: (id) => session.entry(id, currentMode())?.file },
   )
 
   const offSession = [
@@ -488,6 +506,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       pane.update(patch)
       stack?.update(patch)
       nodeView?.update(patch)
+    },
+    setLinks(l) {
+      links = l
+      descriptions.setLinks(l)
+      // the lines drawn again with the new rules (the cache was cleared)
+      pane.update({})
+      stack?.update({})
+      nodeView?.update({})
     },
     setActions(a) {
       actions = a

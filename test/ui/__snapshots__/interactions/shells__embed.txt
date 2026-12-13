@@ -179,7 +179,7 @@
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
              <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -210,7 +210,7 @@
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-embed-in (scrolled): 2
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 ## step 1: open a stacked entry
 <div.av-embed.av-embed-auto.av-root.sb-live data-theme=light data-ui-ready=1>
@@ -228,7 +228,7 @@
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme.lb-xcols data-theme=light style=--lb-xshare:0.4>
             <div.lb-docs.lb-inl.lb-pane role=tree>
              <div.lb-xcl role=treeitem aria-hidden=true aria-level=1></>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -263,7 +263,7 @@
              <div.lb-r.lb-r1.lb-rdet.lb-rexc role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
 #hash lines 98-105 661fb2b2527411fe
 -- every line of .av-embed-in (scrolled): 41
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List pets</></></>
@@ -317,7 +317,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -348,7 +348,7 @@
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-embed-in (scrolled): 2
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 ## step 1: open a stacked entry
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>
@@ -365,7 +365,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -417,10 +417,9 @@
                    <div.lb-xbody>
                     <div.lb-xd.lb-xd-pre.lb-xd-u>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
-#hash lines 116-145 1c6189b14bfcc7f2
+#hash lines 115-145 948f2da15939aecb
 -- every line of .av-embed-in (scrolled): 34
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -472,7 +471,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -503,7 +502,7 @@
           <div.av-stk-b hidden></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-embed-in (scrolled): 2
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 ## step 1: open a stacked entry
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>
@@ -520,7 +519,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>
@@ -572,10 +571,9 @@
                    <div.lb-xbody>
                     <div.lb-xd.lb-xd-pre.lb-xd-u>
                      <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-                     <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
-#hash lines 116-145 1c6189b14bfcc7f2
+#hash lines 115-145 948f2da15939aecb
 -- every line of .av-embed-in (scrolled): 34
-<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -634,7 +632,7 @@
           <div.av-stk-b>
            <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
             <div.lb-docs.lb-inl.lb-pane role=tree>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-mdc role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
         <div.av-stk-w data-i=1>
          <h3.av-stk-g>pets</>

@@ -32,7 +32,7 @@ export interface SchemaIndex {
 export const QUALIFIED = /^\.?[A-Za-z_]\w*(\.[A-Za-z_]\w*)+$/
 
 /** the one entry of a list, else none (none or several: never a wrong link) */
-const only = (list: readonly EntryRef[] | undefined) => (list && list.length === 1 ? list[0] : undefined)
+const only = <T>(list: readonly T[] | undefined): T | undefined => (list && list.length === 1 ? list[0] : undefined)
 
 const push = <K, V>(m: Map<K, V[]>, k: K, v: V) => {
   const l = m.get(k)
@@ -84,12 +84,13 @@ export function schemaIndex(files: readonly IndexFile[] | undefined, entries: It
         if (hit) return hit.id
       }
     }
-    // as `parseAddress` matches a file part: an id, a path, the same path normalized, a title
+    // as `parseAddress` matches a file part: an id, a path, the same path normalized, a title (one file only: a
+    // title two files share names neither)
     const hit =
       files.find((x) => x.id === head) ??
       files.find((x) => x.path === head) ??
       files.find((x) => x.path !== undefined && normPath(x.path) === normPath(head)) ??
-      files.find((x) => x.title === head)
+      only(files.filter((x) => x.title === head))
     return hit?.id
   }
 
@@ -119,7 +120,7 @@ export function schemaIndex(files: readonly IndexFile[] | undefined, entries: It
   }
 
   return {
-    resolve(text, _from, file) {
+    resolve(text, from, file) {
       if (!text) return undefined
       if (text.includes('#')) {
         const e = ref(text, file)
@@ -129,6 +130,8 @@ export function schemaIndex(files: readonly IndexFile[] | undefined, entries: It
         const e = qualified(text)
         if (e) return target(e, file)
       }
+      // a bare href (`[x](Order)`) is an ordinary relative link: only a code span's short name links
+      if (from === 'href') return undefined
       const e = only(byTitle.get(file ?? '')?.get(text))
       return e && target(e, file)
     },

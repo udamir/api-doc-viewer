@@ -171,3 +171,61 @@ describe('T-16 ambiguity never links wrongly', () => {
     expect(dom(html).querySelectorAll('code')).toHaveLength(3)
   })
 })
+
+// Phase-3 review decisions
+describe('F2 a bare relative href is an ordinary link', () => {
+  const files: IndexFile[] = [
+    { id: 'specs/pets.yaml', path: 'specs/pets.yaml', title: 'pets.yaml' },
+    { id: 'proto/orders.proto', path: 'proto/orders.proto', title: 'orders.proto' },
+  ]
+  const entries = [
+    ent('specs/pets.yaml', 'schema', 'Order'),
+    ent('specs/pets.yaml', 'schema', 'Pet'),
+    ent('proto/orders.proto', 'message', 'Order', { subtitle: 'shop.v1.Order', pointer: '/messages/Order' }),
+  ]
+  const idx = schemaIndex(files, entries)
+
+  it('f2 a short name as an href is not resolved, though the same name in a code span is', () => {
+    expect(idx.resolve('Order', 'href', 'specs/pets.yaml')).toBeUndefined()
+    expect(idx.resolve('Pet', 'href', 'specs/pets.yaml')).toBeUndefined()
+    expect(idx.resolve('Pet', 'code', 'specs/pets.yaml')).toMatchObject({ entry: 'specs/pets.yaml:schema Pet' })
+  })
+  it('f2 [x](Order) renders as an ordinary link to the relative path', () => {
+    const html = renderMarkdown('[x](Order) and [y](Pet)', { resolve: (t, f) => idx.resolve(t, f, 'specs/pets.yaml') })
+    const a = [...dom(html).querySelectorAll('a')]
+    expect(a).toHaveLength(2)
+    expect(a.map((x) => x.getAttribute('href'))).toEqual(['Order', 'Pet'])
+    for (const x of a) {
+      expect(x.hasAttribute('data-entry')).toBe(false)
+      expect(x.classList.contains('lb-sl')).toBe(false)
+    }
+  })
+  it('f2 ref-like and qualified hrefs still resolve', () => {
+    expect(idx.resolve('#/components/schemas/Pet', 'href', 'specs/pets.yaml')).toMatchObject({ entry: 'specs/pets.yaml:schema Pet' })
+    expect(idx.resolve('shop.v1.Order', 'href', 'specs/pets.yaml')).toMatchObject({ entry: 'proto/orders.proto:message Order' })
+  })
+})
+
+describe('F3 a ref whose file part matches two files by title gives no link', () => {
+  const files: IndexFile[] = [
+    { id: 'specs/pets.yaml', path: 'specs/pets.yaml', title: 'pets.yaml' },
+    { id: 'a/shared', path: 'a/shared.yaml', title: 'common.yaml' },
+    { id: 'b/shared', path: 'b/shared.yaml', title: 'common.yaml' },
+    { id: 'c/only', path: 'c/only.yaml', title: 'only.yaml' },
+  ]
+  const entries = [
+    ent('specs/pets.yaml', 'schema', 'Pet'),
+    ent('a/shared', 'schema', 'Pet'),
+    ent('b/shared', 'schema', 'Pet'),
+    ent('c/only', 'schema', 'Thing'),
+  ]
+  const idx = schemaIndex(files, entries)
+  it('f3 two files with the title: no link', () => {
+    expect(idx.resolve('common.yaml#/components/schemas/Pet', 'href', 'specs/pets.yaml')).toBeUndefined()
+  })
+  it('f3 a title that names one file still links, and an id or a path always wins', () => {
+    expect(idx.resolve('only.yaml#/components/schemas/Thing', 'href', 'specs/pets.yaml')).toMatchObject({ entry: 'c/only:schema Thing' })
+    expect(idx.resolve('a/shared#/components/schemas/Pet', 'href', 'specs/pets.yaml')).toMatchObject({ entry: 'a/shared:schema Pet' })
+    expect(idx.resolve('b/shared.yaml#/components/schemas/Pet', 'href', 'specs/pets.yaml')).toMatchObject({ entry: 'b/shared:schema Pet' })
+  })
+})

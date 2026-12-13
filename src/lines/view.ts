@@ -2149,6 +2149,8 @@ export class LinesView {
   private onClick = (e: MouseEvent) => {
     // selecting text (a drag, a double or triple click) opens or closes nothing
     if (!this.guard.allow(e)) return
+    // a description's link is the shell's (followLinks): it never toggles the description it is in (design.md D-15)
+    if ((e.target as HTMLElement).closest?.('a[data-av-link]')) return
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')
     if (!el || !this.root.contains(el)) return
     this.act(el)
@@ -2205,8 +2207,10 @@ export class LinesView {
       return
     }
     if (act === 'more') {
+      // a description with links has its toggle on Show more: the clamp says whether it fits
+      const clamp = el.classList.contains('lb-more') && el.parentElement?.classList.contains('lb-clamp') ? el.parentElement : el
       // a description that fits has nothing more to show
-      if (el.hasAttribute('data-fit')) return
+      if (clamp.hasAttribute('data-fit')) return
       if (this.more.has(key)) this.more.delete(key)
       else this.more.add(key)
       this.render()
@@ -2333,16 +2337,19 @@ export function fitClamps(clamps: readonly HTMLElement[]) {
   // writes
   for (const c of over.keys()) {
     const isCut = cut.get(group(c))!.get(c.dataset.key ?? '')!
+    // a description with links: the button is its Show more (design.md D-15)
+    const b = c.classList.contains('lb-lk') ? c.querySelector<HTMLElement>(':scope > .lb-more') : c
+    if (isCut) c.removeAttribute('data-fit')
+    else c.setAttribute('data-fit', '')
+    if (!b) continue
     if (isCut) {
-      c.removeAttribute('data-fit')
-      c.setAttribute('role', 'button')
-      c.tabIndex = 0
-      c.setAttribute('aria-expanded', String(c.classList.contains('lb-open')))
+      b.setAttribute('role', 'button')
+      b.tabIndex = 0
+      b.setAttribute('aria-expanded', String(c.classList.contains('lb-open')))
     } else {
-      c.setAttribute('data-fit', '')
-      c.removeAttribute('role')
-      c.removeAttribute('tabindex')
-      c.removeAttribute('aria-expanded')
+      b.removeAttribute('role')
+      b.removeAttribute('tabindex')
+      b.removeAttribute('aria-expanded')
     }
   }
 }

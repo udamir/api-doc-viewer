@@ -59,7 +59,7 @@ import { ExamplesPane } from './viewer/examples-pane'
 import { type DocDetails, overviewHeadHtml } from './viewer/overview'
 import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
-import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute } from './viewer/routing'
+import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute, writeRoute } from './viewer/routing'
 import { StackPane } from './viewer/stack-pane'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
@@ -250,6 +250,8 @@ export interface Viewer {
   setChangePath(display: ChangePathDisplay): void
   /** other buttons on each entry (see the `actions` option) */
   setActions(actions: EntryActions | undefined): void
+  /** replaces the link options (rules, disableSchemaLinks, target, onClick) and redraws */
+  setLinks(links: LinkOptions | undefined): void
   /** unchanged fields shown (true) or folded */
   setShowUnchanged(show: boolean): void
   setTheme(theme: Theme): void
@@ -927,7 +929,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   host.addEventListener('keydown', onHostKey)
 
   // ---------------------------------------------------------------- description links
-  const links = options.links
+  let links = options.links
   const fileOfEntry = (id: string) => (c.loaded?.files ? (session.entry(id, st.mode)?.file ?? parseEntryKey(id).file) : undefined)
   const offLinks = followLinks(
     host,
@@ -940,7 +942,31 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
     },
     (l) => emit('link', l),
+    // a schema link opens its entry as the reader's move: a push, so Back returns (design.md D-11)
+    {
+      fileOf: fileOfEntry,
+      open: (t) => ctl.navigate({ entry: t.entry }),
+      ...(routing === 'hash' ? { href: (key: string) => routeOf(key) } : {}),
+    },
   )
+  /**
+   * Under hash routing a schema link's href is its entry's route, written when the pointer or the focus reaches it, so
+   * a middle-click or "open in new tab" opens that entry (D-17); the rendered and cached HTML keeps `href="#"`.
+   */
+  function routeOf(key: string): string {
+    const k = c.loaded?.files ? parseEntryKey(key) : { file: undefined, entry: key }
+    const file = c.loaded?.files ? (session.entry(key, st.mode)?.file ?? k.file) : undefined
+    return writeRoute(location.hash, { mode: st.mode, ...(file !== undefined ? { file } : {}), entry: k.entry })
+  }
+  const routeHref = (ev: Event) => {
+    const t = (ev.composedPath()[0] ?? ev.target) as Element
+    const a = t?.closest?.<HTMLAnchorElement>('a.lb-sl[data-entry]')
+    if (!a || !host.contains(a)) return
+    a.setAttribute('href', routeOf(a.dataset.entry!))
+  }
+  // pointerdown too: a touch or a pen may press without a hover first
+  const ROUTE_EVENTS = ['pointerover', 'pointerdown', 'focusin'] as const
+  if (routing === 'hash') for (const n of ROUTE_EVENTS) host.addEventListener(n, routeHref)
 
   // ---------------------------------------------------------------- overview
   /** the load and mode the table was drawn for: another one starts it at its top, its entries closed */
@@ -1180,6 +1206,14 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     },
     setLayout,
     setFilters,
+    setLinks(l) {
+      links = l
+      descriptions.setLinks(l)
+      // the open lines and the overview's head drawn again with the new rules (the cache was cleared)
+      entryPane.update({})
+      stackPane.update({})
+      if (c.loaded) table.render()
+    },
     setActions(a) {
       actions = a
       entryPane.refreshActions()
@@ -1237,6 +1271,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
       offLinks()
+      for (const n of ROUTE_EVENTS) host.removeEventListener(n, routeHref)
       descriptions.destroy()
       offRouter?.()
       closeLines()

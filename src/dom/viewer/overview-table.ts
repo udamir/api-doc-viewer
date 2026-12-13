@@ -268,6 +268,8 @@ export class OverviewTable {
     this.cur = i
     this.markCur()
     if (r.k === 'head') {
+      // a description's link is the shell's (followLinks), a schema link's `data-entry` included
+      if (t.closest('a[data-av-link]')) return
       // a workspace's files table: a file opens its own overview; a document-level entry that changed: its lines
       const f = t.closest<HTMLElement>('[data-file]')
       if (f) this.h.openFile?.(f.dataset.file!)
