@@ -35,7 +35,7 @@ export class WorkerLinesSource implements LinesSource {
 
   constructor(
     private client: WorkerClient,
-    private req: { doc: DocKey; entry: string; opened: Set<string>; part?: number; file?: string; schemaExamples?: true },
+    private req: { doc: DocKey; entry: string; opened: Set<string>; part?: number; file?: string },
     private hooks: LinesSourceHooks = {},
   ) {}
 
@@ -60,7 +60,6 @@ export class WorkerLinesSource implements LinesSource {
         variant: v,
         ...(this.req.part !== undefined ? { part: this.req.part } : {}),
         ...(this.req.file !== undefined ? { file: this.req.file } : {}),
-        ...(this.req.schemaExamples ? { schemaExamples: true as const } : {}),
       },
       (c) => {
         if (s.closed) return

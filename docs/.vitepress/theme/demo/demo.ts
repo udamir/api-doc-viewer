@@ -9,8 +9,7 @@
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
 // types and messages too (?showSchemas=0 hides them; without it, the format's default); ?links=1 adds the Links tab
-// beside the examples (the schemas an operation uses, what uses a schema); ?schemaExamples=1 generates an example for
-// schemas and Protobuf messages; ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
+// beside the examples (the schemas an operation uses, what uses a schema); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length); ?wordDiff=0 shows a changed description whole instead of only its
 // changed words marked (the changes bar's By words off); ?changeMarks=added-removed colours a replaced value as removed
@@ -91,7 +90,6 @@ const LEAD = `
 const SETTINGS = `
   <button type="button" id="show-schemas" class="avsb-tg" title="List the schemas, types and messages too, not only what a client calls"><span class="kn" aria-hidden="true"></span>Show schemas</button>
   <button type="button" id="show-links" class="avsb-tg" title="A Links tab beside the examples: the schemas an operation uses, what uses a schema"><span class="kn" aria-hidden="true"></span>Links tab</button>
-  <button type="button" id="schema-examples" class="avsb-tg" title="An example generated for schemas and Protobuf messages"><span class="kn" aria-hidden="true"></span>Schema examples</button>
   <span class="avsb-f" title="How a replaced value is coloured in the changes"><span class="avsb-n" aria-hidden="true">Changes</span><span class="avsb-seg" id="change-marks" role="group" aria-label="Changes"><button type="button" data-marks="changed" title="A replaced value in a colour of its own on both sides">Changed</button><button type="button" data-marks="added-removed" title="A replaced value as removed (old) and added (new)">Added / removed</button></span></span>`
 
 /** mount the demo into `root` (the page's element); it reads and keeps its settings in the URL */
@@ -115,7 +113,6 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const afterFile = lead.querySelector<HTMLInputElement>('#after-file')!
   const showSchemasEl = settings.querySelector<HTMLButtonElement>('#show-schemas')!
   const showLinksEl = settings.querySelector<HTMLButtonElement>('#show-links')!
-  const schemaExamplesEl = settings.querySelector<HTMLButtonElement>('#schema-examples')!
   const changeMarksEl = settings.querySelector<HTMLElement>('#change-marks')!
   const host = $('#viewer')
   let theme: Theme = opts.theme ?? 'system'
@@ -181,11 +178,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
   const schemasHidden = () => !(viewer.outline()?.showSchemas ?? showSchemas)
   const showHidden = () => showSchemasEl.setAttribute('aria-pressed', String(!schemasHidden()))
-  // ?links=1, ?schemaExamples=1 (both off by default)
+  // ?links=1 (off by default)
   let showLinks = q.get('links') === '1'
-  let schemaExamples = q.get('schemaExamples') === '1'
   showLinksEl.setAttribute('aria-pressed', String(showLinks))
-  schemaExamplesEl.setAttribute('aria-pressed', String(schemaExamples))
 
   let viewer!: Viewer
   let bars: { destroy(): void }[] = []
@@ -203,7 +198,6 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       examples: examplesOpt,
       ...(showSchemas !== undefined ? { showSchemas } : {}),
       ...(showLinks ? { showLinks } : {}),
-      ...(schemaExamples ? { schemaExamples } : {}),
       theme,
       // ?scroll=standard|preview: the viewer's own scrollbar; without it the viewer follows the page-wide style (the toolbar's Scrollbar)
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
@@ -303,18 +297,12 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     showHidden()
   })
 
-  // ---- the Links tab and schema examples, from the popup's Viewer section
+  // ---- the Links tab, from the popup's Viewer section
   showLinksEl.addEventListener('click', () => {
     showLinks = !showLinks
     setQuery('links', showLinks ? '1' : undefined)
     viewer.setShowLinks(showLinks)
     showLinksEl.setAttribute('aria-pressed', String(showLinks))
-  })
-  schemaExamplesEl.addEventListener('click', () => {
-    schemaExamples = !schemaExamples
-    setQuery('schemaExamples', schemaExamples ? '1' : undefined)
-    viewer.setSchemaExamples(schemaExamples)
-    schemaExamplesEl.setAttribute('aria-pressed', String(schemaExamples))
   })
 
   // ---- how a replaced value is coloured, from the popup's Viewer section

@@ -90,8 +90,6 @@ export interface ExamplesOptions {
   exampleFormat?: ExampleFormat
   /** the Links tab beside Examples (default false; `setShowLinks`) */
   showLinks?: boolean
-  /** schema entries get a generated example (default false; `setSchemaExamples`) */
-  schemaExamples?: boolean
   /** an item's `href` (hash routing: a middle click opens a tab); undefined: none */
   usageHref?: (entry: string) => string | undefined
 }
@@ -127,8 +125,6 @@ export interface ExamplesBlock {
   setOneResponse(one: boolean): void
   /** the Links tab, or not */
   setShowLinks(on: boolean): void
-  /** schema entries' generated example, or not: the entry's examples are asked for again */
-  setSchemaExamples(on: boolean): void
   /** the links of an entry, for a block fed with `setItems` (the stack column) */
   showUsage(entry: string, mode?: Mode): Promise<void>
   /** the response shown (its status) while one response shows, undefined when no response has examples */
@@ -171,7 +167,6 @@ class ExamplesPart implements ExamplesBlock {
   private hd: HTMLElement
   /** the Links tab (D-15): on, the entry and mode shown, its links (or the failure), the panel and its tabpanel */
   private links: boolean
-  private schemaExamples: boolean
   private shownEntry: { entry: string | undefined; mode: Mode | undefined } = { entry: undefined, mode: undefined }
   private linked: { entry: string; mode: Mode | undefined } | undefined
   private usage: EntryUsage | undefined
@@ -187,7 +182,6 @@ class ExamplesPart implements ExamplesBlock {
   ) {
     this.picker = !(o.oneResponse ?? false)
     this.links = !!o.showLinks
-    this.schemaExamples = !!o.schemaExamples
     const ctl0 = o.controller ? implOf(o.controller) : undefined
     const session = o.session ?? ctl0?.session
     this.cache = new ValueDiffCache(
@@ -274,7 +268,7 @@ class ExamplesPart implements ExamplesBlock {
     }
     this.root.classList.add('av-ex-loading')
     try {
-      const ex = await s.examples(entry, mode, undefined, this.schemaExamples ? { schemaExamples: true } : {})
+      const ex = await s.examples(entry, mode)
       if (seq !== this.seq) return
       this.empty = 'No examples.'
       if (ex.pairs && ex.before) this.setItems({ before: ex.before, after: ex.items })
@@ -358,13 +352,6 @@ class ExamplesPart implements ExamplesBlock {
     if (on && this.linked) void this.showUsage(this.linked.entry, this.linked.mode)
     else if (on && this.shownEntry.entry) void this.showUsage(this.shownEntry.entry, this.shownEntry.mode)
     this.render()
-  }
-
-  setSchemaExamples(on: boolean): void {
-    if (on === this.schemaExamples) return
-    this.schemaExamples = on
-    // a block fed with data (the stack column) is fed again by its host
-    if (this.shownEntry.entry !== undefined) void this.show(this.shownEntry.entry, this.shownEntry.mode)
   }
 
   /** the entry whose links the tab lists: its direction from its kind at once, its links when the session answers */

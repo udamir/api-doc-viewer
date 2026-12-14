@@ -323,7 +323,7 @@ export function protoMemberExample(c: Ctx, oneof: string, m: TNode, depth: numbe
 }
 
 /**
- * A message entry's generated example (design 002 D-18, `schemaExamples`): the message in the Protobuf JSON mapping, its
+ * A message entry's generated example (design 002 D-18): the message in the Protobuf JSON mapping, its
  * first oneof's first member set, made from each side's own document.
  */
 export function protoMessageExample(c: Ctx, ptr: Pointer, depth: number): Line[] {

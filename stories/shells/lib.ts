@@ -191,8 +191,6 @@ export interface LayoutStory {
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
-  /** a generated example for schemas */
-  schemaExamples?: boolean
 }
 
 /** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
@@ -232,7 +230,6 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
       ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
-      ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })
     current.push(v)
     v.on('ready', () => {

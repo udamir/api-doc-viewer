@@ -90,8 +90,6 @@ export interface EmbedOptions {
   showSchemas?: boolean | undefined
   /** the Links tab beside the Examples (default false; `setShowLinks`) */
   showLinks?: boolean
-  /** schemas and Protobuf messages get a generated example (default false; `setSchemaExamples`) */
-  schemaExamples?: boolean
   /** the whole document's stack: the widest its content is, centred (px or a CSS length; default the whole width) */
   stackMaxWidth?: number | string
   /**
@@ -169,8 +167,6 @@ export interface Embed {
   setLinks(links: LinkOptions | undefined): void
   /** the Links tab in the examples column, or not */
   setShowLinks(show: boolean): void
-  /** a generated example for schemas, or not */
-  setSchemaExamples(on: boolean): void
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
@@ -197,9 +193,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let resolution: Resolution | undefined
   let seq = 0
   let actions = options.actions
-  /** the Links tab beside the examples, schema examples in the lines (design 002 D-01, D-02) */
+  /** the Links tab beside the examples (design 002 D-01) */
   let showLinks = !!options.showLinks
-  let schemaExamples = !!options.schemaExamples
   /** a Links item chosen: a `link` event of kind 'usage' (D-17) */
   const onUsage = (entry: string, file?: string, section?: UsageLink) => {
     const e = session.entry(entry, currentMode())
@@ -278,7 +273,6 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     grouping: () => '',
     // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's
     stackExtras: () => ({ stickyExamples: false, usage: stackUsage() }),
-    schemaExamples: () => schemaExamples,
     onError: (message) => emit('error', { kind: 'lines', message }),
     actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, currentMode())) : []),
     onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, currentMode()), id, anchor }),
@@ -340,7 +334,6 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         theme: themeOf(),
         ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
         showLinks,
-        schemaExamples,
       })
       exBlock.on('usage', (e) => onUsage(e.entry, e.file, e.section))
     }
@@ -590,13 +583,6 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exBlock?.setShowLinks(on)
       stack?.setUsage(stackUsage())
       pane.stack?.setUsage(stackUsage())
-    },
-    setSchemaExamples(on) {
-      if (on === schemaExamples) return
-      schemaExamples = on
-      // the entry's lines (and its examples) again, with or without the example line
-      exBlock?.setSchemaExamples(on)
-      void draw()
     },
     setActions(a) {
       actions = a

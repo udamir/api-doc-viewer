@@ -122,7 +122,7 @@ sidebar, the viewer's examples column and the embed's panel all follow it.
 
 ## Schema examples
 
-`schemaExamples: true` (attribute `schema-examples`, `setSchemaExamples()`) gives a schema entry a generated example too: OpenAPI, AsyncAPI and JSON Schema schemas and Protobuf messages. It is marked *generated* and switches between JSON and YAML like the others. GraphQL types get none.
+A schema entry has a generated example too: OpenAPI, AsyncAPI and JSON Schema schemas and Protobuf messages (a schema's own `example` first). It is made when the entry's lines are, in the worker, and costs about 0.02–0.07 ms per schema opened. It is marked *generated* and switches between JSON and YAML like the others. GraphQL types get none.
 
 ## Sizes at a glance
 

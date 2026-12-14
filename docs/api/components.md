@@ -104,7 +104,6 @@ The responses: no selector. On its own the block shows every response's examples
 | `exampleFormat` | `'json'` / `'yaml'` (always, no toggle) or `'json-yaml'` / `'yaml-json'` (a JSON \| YAML toggle that starts on JSON / on YAML): how a JSON value shows (default: the page-wide style's `exampleFormat`, else `'json-yaml'`); the reader's pick on a toggle is kept in the style's `exampleFormatPick` |
 | `showUnchanged` | a Diff shows every unchanged row (no folds) |
 | `showLinks` | an **Examples \| Links** tablist in the heading in place of the title (with a `session`, for an operation, webhook, rpc or root field, or a schema, type or message): the Links tab lists, in sections, the schemas an operation or a schema uses and the operations and schemas a schema is used in; default `false`; `setShowLinks` |
-| `schemaExamples` | `show()` asks for a schema's generated example too; default `false`; `setSchemaExamples` (asks again) |
 | `usageHref` | `(entry) => string \| undefined`: a Links item's `href` (a middle click opens a tab) |
 | `theme`, `title` | |
 

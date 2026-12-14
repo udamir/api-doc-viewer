@@ -133,65 +133,36 @@ describe('worker lines request', () => {
   })
 })
 
-describe('schemaExamples in the production key', () => {
+describe('schema examples in the lines', () => {
   const ops = async () => {
     dropProductions()
     const text = (await import('node:fs')).readFileSync(new URL('../fixtures/usage/ops.yaml', import.meta.url), 'utf8')
     const res = await handle({ id: 1, type: 'load', input: { text, name: 'ops.yaml' } })
     if (res.type !== 'loaded') throw new Error(res.type === 'error' ? res.message : res.type)
   }
-  const flag = (on: boolean) => (on ? { schemaExamples: true as const } : {})
-  const lines = async (entry: string, on: boolean) => {
+
+  it('T-20 a schema entry: the lines and the examples are one production (its Example), locate finds a line in it', async () => {
+    await ops()
+    const r = await handle({ id: ++seq, type: 'examples', doc: 'after', entry: 'schema Order', opened: [] })
+    if (r.type !== 'examples') throw new Error(r.type === 'error' ? r.message : r.type)
+    expect(r.items).toHaveLength(1)
     const { done } = await stream({
       type: 'lines',
       doc: 'after',
-      entry,
+      entry: 'schema Order',
       opened: [],
       variant: { docs: true, annotations: true, optionsList: false },
-      ...flag(on),
     })
-    return done.lines
-  }
-  const examples = async (entry: string, on: boolean) => {
-    const r = await handle({ id: ++seq, type: 'examples', doc: 'after', entry, opened: [], ...flag(on) })
-    if (r.type !== 'examples') throw new Error(r.type === 'error' ? r.message : r.type)
-    return r.items
-  }
-
-  it('T-20 a schema entry is produced apart with and without the flag, in either order, for lines and examples', async () => {
-    await ops()
-    const off = await lines('schema Order', false)
-    const on = await lines('schema Order', true)
-    expect(on).toBeGreaterThan(off)
-    expect(await lines('schema Order', false)).toBe(off)
-    expect(await lines('schema Order', true)).toBe(on)
-    expect(await examples('schema Order', false)).toEqual([])
-    expect(await examples('schema Order', true)).toHaveLength(1)
-    expect(await examples('schema Order', false)).toEqual([])
-  })
-
-  it('T-20 an operation is identical with and without the flag', async () => {
-    await ops()
-    expect(await lines('POST /orders', true)).toBe(await lines('POST /orders', false))
-    expect(await examples('POST /orders', true)).toEqual(await examples('POST /orders', false))
-  })
-
-  it('T-20 locate carries the flag: a pointer inside the schema is found with and without it', async () => {
-    await ops()
-    const at = async (on: boolean) => {
-      const r = await handle({
-        id: ++seq,
-        type: 'locate',
-        doc: 'after',
-        entry: 'schema Order',
-        opened: [],
-        pointers: ['/components/schemas/Order/properties/id'],
-        ...flag(on),
-      })
-      if (r.type !== 'located') throw new Error(r.type === 'error' ? r.message : r.type)
-      return r
-    }
-    expect((await at(false)).how).toBe('exact')
-    expect((await at(true)).how).toBe('exact')
+    expect(done.examples).toHaveLength(1)
+    const at = await handle({
+      id: ++seq,
+      type: 'locate',
+      doc: 'after',
+      entry: 'schema Order',
+      opened: [],
+      pointers: ['/components/schemas/Order/properties/id'],
+    })
+    if (at.type !== 'located') throw new Error(at.type === 'error' ? at.message : at.type)
+    expect(at.how).toBe('exact')
   })
 })
