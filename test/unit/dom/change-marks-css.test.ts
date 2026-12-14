@@ -1,0 +1,63 @@
+// The change colours in the stylesheets (api-viewer-next#006): T-14 the tokens (light and dark, the prototype's
+// values), no underline on word marks, and marks that add colour only (no padding, margin or border on a mark).
+import fs from 'node:fs'
+import path from 'node:path'
+import { describe, expect, it } from 'vite-plus/test'
+
+const read = (f: string) => fs.readFileSync(path.join(process.cwd(), f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+const LINES = read('src/lines/lines.css')
+const SHELL = read('src/dom/styles.css')
+
+/** the declarations of every rule whose selector list matches `sel` */
+const rules = (css: string, sel: RegExp): string[] =>
+  [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => sel.test(m[1]!)).map((m) => m[2]!)
+/** a custom property's value in the rule blocks of a selector */
+const token = (css: string, sel: RegExp, name: string): string | undefined => {
+  for (const d of rules(css, sel)) {
+    const m = new RegExp(`${name}:\\s*([^;}]+)`).exec(d)
+    if (m) return m[1]!.trim()
+  }
+  return undefined
+}
+const LIGHT = /^\s*\.lb-theme\s*$/
+const DARK = /^\s*\.lb-theme\[data-theme="dark"\]\s*$/
+const SYSTEM_DARK = /\.lb-theme:not\(\[data-theme="light"\]\)/
+
+describe('T-14 the change tokens and rules', () => {
+  it('t14 light and dark changed colours (prototype A, amber)', () => {
+    expect(token(LINES, LIGHT, '--chg-fg')).toBe('#6b4200')
+    expect(token(LINES, LIGHT, '--chg-old')).toBe('#fcefc7')
+    expect(token(LINES, LIGHT, '--chg-new')).toBe('#f9e094')
+    expect(token(LINES, LIGHT, '--chg-band')).toBe('#fef8e6')
+    for (const sel of [DARK, SYSTEM_DARK]) {
+      expect(token(LINES, sel, '--chg-fg')).toBe('#f6d27a')
+      expect(token(LINES, sel, '--chg-old')).toBe('#473b15')
+      expect(token(LINES, sel, '--chg-new')).toBe('#6f5810')
+      expect(token(LINES, sel, '--chg-band')).toBe('#2d2818')
+      expect(token(LINES, sel, '--chg-bg')).toBe('#2d2818')
+      expect(token(LINES, sel, '--add-bg')).toBe('#10301e')
+      expect(token(LINES, sel, '--rem-bg')).toBe('#3a1618')
+      expect(token(LINES, sel, '--add-chip')).toBe('#2c4a1c')
+      expect(token(LINES, sel, '--rem-chip')).toBe('#5a2326')
+    }
+    expect(token(SHELL, /\.av-root\[data-theme="dark"\]/, '--av-add-bg')).toBe('#10301e')
+    expect(token(SHELL, /\.av-root\[data-theme="dark"\]/, '--av-remove-bg')).toBe('#3a1618')
+  })
+  it('t14 a mode class maps the pair colours to removed / added', () => {
+    expect(rules(LINES, /\.lb-marks-ar/).join('')).toMatch(/--lb-was-bg/)
+    expect(rules(LINES, /\.lb-marks-ar/).join('')).toMatch(/--lb-now-bg/)
+    expect(rules(LINES, /\.lb-was\b/).join('')).toMatch(/var\(--lb-was-bg\)/)
+    expect(rules(LINES, /\.lb-now\b/).join('')).toMatch(/var\(--lb-now-bg\)/)
+    expect(rules(LINES, /\.lb-wdc\b/).length).toBeGreaterThan(0)
+    expect(rules(LINES, /\.lb-r-chg \.lb-c\b/).join('')).toMatch(/var\(--chg-band\)/)
+  })
+  it('t14 no underline on word marks; the strike stays on removed words', () => {
+    for (const d of rules(LINES, /ins\.lb-wda/)) expect(d).not.toMatch(/text-decoration[^;]*underline/)
+    expect(rules(LINES, /del\.lb-wdr/).join('')).toMatch(/line-through/)
+  })
+  it('t14 marks add colour only: no padding, margin or border on the mark rules', () => {
+    const marks = /(ins\.lb-wda|del\.lb-wdr|\.lb-wdc|\.lb-was|\.lb-now)(?![\w-])/
+    const decl = rules(LINES, marks).join(';')
+    expect(decl).not.toMatch(/(^|;)\s*(padding|margin|border(?!-radius))[\w-]*\s*:/)
+  })
+})
