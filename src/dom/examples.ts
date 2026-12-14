@@ -12,7 +12,7 @@ import {
   docsView,
   type ExFormat,
   type ExView,
-  headFormatHtml,
+  exampleBarHtml,
   nameOf,
   pairView,
   type SideTab,
@@ -90,8 +90,6 @@ export interface ExamplesOptions {
   exampleFormat?: ExampleFormat
   /** the Links tab beside Examples (default false; `setShowLinks`) */
   showLinks?: boolean
-  /** schema entries get a generated example (default false; `setSchemaExamples`) */
-  schemaExamples?: boolean
   /** an item's `href` (hash routing: a middle click opens a tab); undefined: none */
   usageHref?: (entry: string) => string | undefined
 }
@@ -127,8 +125,6 @@ export interface ExamplesBlock {
   setOneResponse(one: boolean): void
   /** the Links tab, or not */
   setShowLinks(on: boolean): void
-  /** schema entries' generated example, or not: the entry's examples are asked for again */
-  setSchemaExamples(on: boolean): void
   /** the links of an entry, for a block fed with `setItems` (the stack column) */
   showUsage(entry: string, mode?: Mode): Promise<void>
   /** the response shown (its status) while one response shows, undefined when no response has examples */
@@ -155,8 +151,8 @@ class ExamplesPart implements ExamplesBlock {
   private empty = 'No examples.'
   private marked: string | undefined
   private readonly uid = 'lbx' + (++blockUid).toString(36)
-  /** the reader's tab per example (Before | After | Diff), the folds opened in a Diff */
-  private sideTabs = new Map<string, SideTab>()
+  /** the reader's Before | After | Diff, one for every example (kept for the next entry's), the folds opened in a Diff */
+  private side: SideTab = 'diff'
   private open = new Set<string>()
   private picker: boolean
   private cache: ValueDiffCache
@@ -171,7 +167,6 @@ class ExamplesPart implements ExamplesBlock {
   private hd: HTMLElement
   /** the Links tab (D-15): on, the entry and mode shown, its links (or the failure), the panel and its tabpanel */
   private links: boolean
-  private schemaExamples: boolean
   private shownEntry: { entry: string | undefined; mode: Mode | undefined } = { entry: undefined, mode: undefined }
   private linked: { entry: string; mode: Mode | undefined } | undefined
   private usage: EntryUsage | undefined
@@ -187,7 +182,6 @@ class ExamplesPart implements ExamplesBlock {
   ) {
     this.picker = !(o.oneResponse ?? false)
     this.links = !!o.showLinks
-    this.schemaExamples = !!o.schemaExamples
     const ctl0 = o.controller ? implOf(o.controller) : undefined
     const session = o.session ?? ctl0?.session
     this.cache = new ValueDiffCache(
@@ -274,7 +268,7 @@ class ExamplesPart implements ExamplesBlock {
     }
     this.root.classList.add('av-ex-loading')
     try {
-      const ex = await s.examples(entry, mode, undefined, this.schemaExamples ? { schemaExamples: true } : {})
+      const ex = await s.examples(entry, mode)
       if (seq !== this.seq) return
       this.empty = 'No examples.'
       if (ex.pairs && ex.before) this.setItems({ before: ex.before, after: ex.items })
@@ -300,7 +294,6 @@ class ExamplesPart implements ExamplesBlock {
         view: pairView(pair, `e${i}`),
       }))
     }
-    this.sideTabs.clear()
     this.open.clear()
     this.picked.clear()
     this.applyFollows()
@@ -359,13 +352,6 @@ class ExamplesPart implements ExamplesBlock {
     if (on && this.linked) void this.showUsage(this.linked.entry, this.linked.mode)
     else if (on && this.shownEntry.entry) void this.showUsage(this.shownEntry.entry, this.shownEntry.mode)
     this.render()
-  }
-
-  setSchemaExamples(on: boolean): void {
-    if (on === this.schemaExamples) return
-    this.schemaExamples = on
-    // a block fed with data (the stack column) is fed again by its host
-    if (this.shownEntry.entry !== undefined) void this.show(this.shownEntry.entry, this.shownEntry.mode)
   }
 
   /** the entry whose links the tab lists: its direction from its kind at once, its links when the session answers */
@@ -439,11 +425,14 @@ class ExamplesPart implements ExamplesBlock {
     return this.links && !!this.linked && this.directionOf(this.linked.entry, this.linked.mode) !== 'none'
   }
 
-  /** the heading: the title, or the tabs (made once, kept: a click or a key keeps their focus); JSON | YAML after */
-  private drawHead(tabs: boolean, links: boolean, fmt: string): void {
+  /**
+   * the heading: the title, or the tabs (made once, kept: a click or a key keeps their focus); nothing else (the
+   * sidebar may gain tabs: JSON | YAML is on the Examples content's control row)
+   */
+  private drawHead(tabs: boolean, links: boolean): void {
     const hd = this.hd
     if (!tabs) {
-      hd.innerHTML = `<span>${esc(this.o.title ?? 'Examples')}</span>${fmt}`
+      hd.innerHTML = `<span>${esc(this.o.title ?? 'Examples')}</span>`
       return
     }
     let tl = this.tablist
@@ -462,7 +451,6 @@ class ExamplesPart implements ExamplesBlock {
       hd.appendChild(tl)
     }
     while (tl.nextSibling) tl.nextSibling.remove()
-    if (fmt) tl.insertAdjacentHTML('afterend', fmt)
     const [ex, lk] = [...tl.children] as [HTMLElement, HTMLElement]
     ex.setAttribute('aria-selected', String(!links))
     lk.setAttribute('aria-selected', String(links))
@@ -495,7 +483,7 @@ class ExamplesPart implements ExamplesBlock {
     this.pop.close()
     const tabs = this.tabsOn()
     if (tabs && readStyle().sideTab === 'links') {
-      this.drawHead(true, true, '')
+      this.drawHead(true, true)
       this.usagePanel()
       const pane = this.pane!
       if (pane.parentElement !== this.xs || this.xs.children.length !== 2) {
@@ -504,8 +492,8 @@ class ExamplesPart implements ExamplesBlock {
       }
       return
     }
-    const body = (html: string, fmt: string) => {
-      this.drawHead(tabs, false, fmt)
+    const body = (html: string) => {
+      this.drawHead(tabs, false)
       this.clearBody()
       this.xs.insertAdjacentHTML(
         'beforeend',
@@ -513,13 +501,13 @@ class ExamplesPart implements ExamplesBlock {
       )
     }
     if (!this.rows.length) {
-      body(`<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p>`, '')
+      body(`<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p>`)
       return
     }
     // one response (the lines' or the host's), or every response's (picker)
     const shown = this.picker ? undefined : shownResponse(responseChoices(this.rows.map((r) => r.item)), this.wanted)
     const lb = this.o.placeLabel
-    // JSON | YAML once, on the heading: not on each item
+    // JSON | YAML and Before | After | Diff once, on the control row: not on each item
     const d = {
       docs: !this.diff,
       showUnchanged: !!this.o.showUnchanged,
@@ -553,7 +541,8 @@ class ExamplesPart implements ExamplesBlock {
       // a name that repeats the title (a schema's generated `Example`) is not said twice
       const t = base + (name && name !== base ? ` · ${name}` : '')
       const on = this.marked !== undefined && r.item.where === this.marked ? ' lb-ex-on' : ''
-      items += sidebarItemHtml(r.view, t, this.sideTabs.get(r.view.id), d, this.uid, {
+      items += sidebarItemHtml(r.view, t, this.side, d, this.uid, {
+        shared: true,
         cls: ` lb-ex-i${r.pair ? ` lb-ex-${r.pair.status}` : ''}${on}`,
         attrs: ` data-i="${i}"`,
         go: !!this.o.go,
@@ -561,7 +550,7 @@ class ExamplesPart implements ExamplesBlock {
       })
     }
     this.root.classList.toggle('lb-ex-diff', this.diff)
-    body(none + items, headFormatHtml(views, this.shown.format, this.shown.toggle))
+    body(exampleBarHtml(views, this.shown.format, this.shown.toggle, this.diff ? this.side : undefined) + none + items)
   }
 
   /** everything under the heading taken out (the Links panel kept for later) */
@@ -594,10 +583,7 @@ class ExamplesPart implements ExamplesBlock {
     const focused = activeIn(from) === from
     writeStyle({ exampleFormatPick: f })
     this.render()
-    if (focused)
-      this.root
-        .querySelector<HTMLElement>(`[data-act="ex-fmt"][data-ex="${CSS.escape(from.dataset.ex ?? '')}"][data-fmt="${f}"]`)
-        ?.focus({ preventScroll: true })
+    if (focused) this.root.querySelector<HTMLElement>(`.lb-xbar [data-act="ex-fmt"][data-fmt="${f}"]`)?.focus({ preventScroll: true })
   }
 
   private onKey = (e: KeyboardEvent) => {
@@ -610,7 +596,7 @@ class ExamplesPart implements ExamplesBlock {
       } else if (e.key === 'Escape') this.pop.close(true)
       return
     }
-    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
+    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt, .lb-xside')
     if (!radio && (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xseg'))) return
     const to = tabKey(e, t)
     if (!to) return
@@ -644,13 +630,11 @@ class ExamplesPart implements ExamplesBlock {
         return
       }
       const tab = (side.dataset.tab as SideTab) ?? 'diff'
-      this.sideTabs.set(side.dataset.ex ?? '', tab)
+      if (tab === this.side) return
+      this.side = tab
       const focused = activeIn(side) === side
       this.render()
-      if (focused)
-        this.root
-          .querySelector<HTMLElement>(`[data-act="ex-side"][data-ex="${CSS.escape(side.dataset.ex ?? '')}"][data-tab="${tab}"]`)
-          ?.focus()
+      if (focused) this.root.querySelector<HTMLElement>(`.lb-xbar [data-act="ex-side"][data-tab="${tab}"]`)?.focus()
       return
     }
     const cp = t.closest<HTMLElement>('[data-act="ex-copy"]')

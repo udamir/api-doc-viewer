@@ -49,7 +49,7 @@ export const S02 = ex(
   'changes',
 )
 
-/** a stack of two entries in a comparison, side by side, examples 'sidebar': a column in each open entry, Before | After | Diff */
+/** a stack of two entries in a comparison, side by side, examples 'sidebar': a column in each open entry, one Before | After | Diff for its examples */
 function stacked(g: Record<string, string>): HTMLElement {
   const host = document.createElement('div')
   host.className = 'av-root sb-stack-host'
@@ -73,7 +73,7 @@ function stacked(g: Record<string, string>): HTMLElement {
   root.className = 'sb-stack'
   const head = document.createElement('div')
   head.className = 'sb-head'
-  head.innerHTML = '<b>Stacked, side by side</b><span>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, Before | After | Diff per changed example.</span>'
+  head.innerHTML = '<b>Stacked, side by side</b><span>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, one Before | After | Diff and one JSON | YAML on the row under its heading, for every example.</span>'
   root.append(head, component(host, 'EntryStack'))
   return root
 }

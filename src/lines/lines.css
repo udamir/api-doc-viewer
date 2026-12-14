@@ -755,6 +755,9 @@
 /* the control row: the named examples' dropdown on the left, Before | After | Diff on the right */
 .lb-xs-c{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0}
 .lb-xs-c>.lb-xseg{margin-left:auto}
+/* a sidebar's control row (one Before | After | Diff, one JSON | YAML for every example): 8px under its heading, 14px over
+   the first example */
+.lb-xbar{margin:-6px 0 -8px}.lb-xbar>.lb-xseg{margin-left:0}.lb-xbar>.lb-xfmt{font-weight:400}
 .lb-xc{padding:0 12px 0 var(--lb-xin);margin-bottom:6px}
 .lb-xs-t{font-weight:600;font-size:13px;min-width:0;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* a title that leads to its line (a button): the title's font, not the shell's button font (.av-root button) */
@@ -765,7 +768,7 @@
 .lb-xseg{display:inline-flex;gap:1px;padding:2px;border-radius:7px;background:color-mix(in srgb,var(--text) 5%,transparent);flex:none}
 .lb-xsg{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;padding:1px 8px;border-radius:5px;font:11.5px/18px system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
 .lb-xsg:hover{color:var(--text)}
-.lb-xsg[aria-selected="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
+.lb-xsg[aria-selected="true"],.lb-xsg[aria-checked="true"]{background:var(--bg);color:var(--text);box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 8%,transparent)}
 .lb-xsg:focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:1px}
 .lb-xsg .lb-xdot{margin-left:5px}
 .lb-fill.lb-xside>.lb-exs,.lb-auto.lb-xside>.lb-exs{flex-basis:var(--lb-exs-w,380px);position:relative}
@@ -779,6 +782,6 @@
 .lb-exs .lb-ly{box-sizing:border-box;min-height:100%;display:flex;flex-direction:column}
 .lb-exs .lb-xs{flex:1 0 auto;padding-bottom:0}
 .av-expane .lb-xs-i:last-child,.lb-exs .lb-xs-i:last-child{flex:1 0 auto}
-.av-expane .lb-xs-i:last-child .lb-xcode,.lb-exs .lb-xs-i:last-child .lb-xcode,.av-expane .lb-xs-i:last-child>[role=tabpanel],.lb-exs .lb-xs-i:last-child>[role=tabpanel]{flex:1 0 auto;display:flex;flex-direction:column}
+.av-expane .lb-xs-i:last-child .lb-xcode,.lb-exs .lb-xs-i:last-child .lb-xcode,.av-expane .lb-xs-i:last-child>[role=tabpanel],.lb-exs .lb-xs-i:last-child>[role=tabpanel],.av-expane .lb-xs-i:last-child>.lb-xs-p,.lb-exs .lb-xs-i:last-child>.lb-xs-p{flex:1 0 auto;display:flex;flex-direction:column}
 .av-expane .lb-xs-i:last-child .lb-xbody,.lb-exs .lb-xs-i:last-child .lb-xbody{flex:1 0 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}

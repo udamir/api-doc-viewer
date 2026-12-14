@@ -95,7 +95,7 @@
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></></>
-#hash lines 97-139 0962e58306e23d8c
+#hash lines 97-137 f492f1a519b83104
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -223,7 +223,7 @@
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></></>
-#hash lines 97-139 5f853ba78cb8f661
+#hash lines 97-137 35139703576f3342
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -362,7 +362,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
-#hash lines 108-139 1a0d00334e450592
+#hash lines 108-137 1e314bedece29ccd
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -501,7 +501,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
-#hash lines 108-139 277c5b95b7dd4c83
+#hash lines 108-137 2d443d73d759d206
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -629,7 +629,7 @@
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></></>
-#hash lines 97-139 0962e58306e23d8c
+#hash lines 97-137 f492f1a519b83104
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -757,7 +757,7 @@
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L22><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L22>show</></></>
-#hash lines 97-139 5f853ba78cb8f661
+#hash lines 97-137 35139703576f3342
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -896,7 +896,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
-#hash lines 108-139 1a0d00334e450592
+#hash lines 108-137 1e314bedece29ccd
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -1035,7 +1035,7 @@
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
   <aside.av-expane aria-label=Examples>
-#hash lines 108-139 277c5b95b7dd4c83
+#hash lines 108-137 2d443d73d759d206
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -1155,10 +1155,22 @@
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
-      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
+      <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"status": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
@@ -1261,10 +1273,22 @@
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
-      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
+      <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"status": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
@@ -1367,10 +1391,22 @@
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
-      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=dark>
+      <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=dark>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"status": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
@@ -1473,10 +1509,22 @@
    <div.lb-sc.lb-sc-hover.lb-sc-static>
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
-      <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=dark>
+      <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=dark>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"status": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>

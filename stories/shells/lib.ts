@@ -191,8 +191,6 @@ export interface LayoutStory {
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
-  /** a generated example for schemas */
-  schemaExamples?: boolean
 }
 
 /** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
@@ -232,7 +230,6 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
       ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
-      ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -257,7 +254,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
     if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
-      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+      // the n-th example (siblings: the control row comes before the first)
+      sels.push('.av-stk-ex .lb-ex-i' + ' ~ .lb-ex-i'.repeat(Math.max(0, (o.examplesDrawn ?? 1) - 1)))
     // a block or a tab: the entry's first example placed
     if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
     sels.push(...linksReady(o, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane'))

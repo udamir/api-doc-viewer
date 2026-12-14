@@ -10,7 +10,6 @@ import { createExamples, type ExamplesBlock, type ExamplesEvents, ExamplesLink }
 /** the Links tab and schema examples of an examples column (design 002 D-01, D-02, D-17) */
 export interface ExamplesPaneLinks {
   showLinks?: boolean
-  schemaExamples?: boolean
   usageHref?: (entry: string) => string | undefined
   /** a Links item was chosen */
   onUsage?: (e: ExamplesEvents['usage']) => void
@@ -111,7 +110,6 @@ export class ExamplesPane {
       theme,
       ...(exampleFormat ? { exampleFormat } : {}),
       showLinks: !!links.showLinks,
-      schemaExamples: !!links.schemaExamples,
       ...(links.usageHref ? { usageHref: links.usageHref } : {}),
     })
     const onUsage = links.onUsage
@@ -137,11 +135,6 @@ export class ExamplesPane {
 
   setShowLinks(on: boolean): void {
     this.block.setShowLinks(on)
-  }
-
-  /** schema examples on or off: the entry's examples asked for again */
-  setSchemaExamples(on: boolean): void {
-    this.block.setSchemaExamples(on)
   }
 
   destroy(): void {

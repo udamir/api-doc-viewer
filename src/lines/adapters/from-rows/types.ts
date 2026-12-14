@@ -79,14 +79,12 @@ export function typeEntry(c: Ctx, secs: TSection[]): Line[] {
         () => bodyLines(c, n, 1, sectionInh(n.row)),
       ),
     )
-    // schema examples (D-18): an example made from the schema, its own `example` first
-    if (c.in.schemaExamples) {
-      const l = generatedLine(c, 1, sectionInh(n.row), (s) => {
-        const v = generatedSample(c, n, undefined, s)
-        return v !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))] : []
-      })
-      if (l) append(out, examples([l]))
-    }
+    // schema examples (D-18): an example made from the schema, its own `example` first (made when the entry's lines are)
+    const l = generatedLine(c, 1, sectionInh(n.row), (s) => {
+      const v = generatedSample(c, n, undefined, s)
+      return v !== undefined ? [tok('detailLabel', 'Example'), tok('note', 'generated'), tok('code', valueText(v))] : []
+    })
+    if (l) append(out, examples([l]))
     return out
   }
   const kind = ref.pointer.split('/')[2] ?? ''
@@ -266,6 +264,6 @@ export function typeEntry(c: Ctx, secs: TSection[]): Line[] {
     }
   }
   // schema examples (D-18): a Protobuf message's example in its JSON mapping
-  if (c.in.schemaExamples && c.family === 'proto' && ref.kind === 'messages') append(out, protoMessageExample(c, ref.pointer, 1))
+  if (c.family === 'proto' && ref.kind === 'messages') append(out, protoMessageExample(c, ref.pointer, 1))
   return out
 }

@@ -299,10 +299,17 @@ describe('examples columns in a stack', () => {
   })
 })
 
-/** a document small enough that the whole stack is in view: an operation, Money and Order (which uses Money) */
+/**
+ * a document small enough that the whole stack is in view: an operation, one without a body (no examples), Money and
+ * Order (which uses Money)
+ */
 const MINI = `openapi: 3.1.0
 info: { title: Mini, version: '1' }
 paths:
+  /ping:
+    delete:
+      responses:
+        '204': { description: gone }
   /prices:
     get:
       responses:
@@ -352,7 +359,7 @@ describe('columns with links (showLinks)', () => {
     }
   }
 
-  it('T-31 an entry without examples but with links has a column with tabs; the document entry has none', async () => {
+  it('T-31 a schema (its generated example) with links has a column with tabs; the document entry has none', async () => {
     const { el, done } = await stacked(true)
     await until(() => !!el.querySelector('.av-stk-ex[data-id="schema Money"]'))
     const money = el.querySelector<HTMLElement>('.av-stk-ex[data-id="schema Money"]')!
@@ -363,11 +370,13 @@ describe('columns with links (showLinks)', () => {
     done()
   })
 
-  it('T-31 without the option, the same entry has no column (today)', async () => {
+  it('T-31 without the option, an entry without examples has no column', async () => {
     const { el, done } = await stacked(false)
-    await until(() => !!el.querySelector('.av-stk-i[data-id="schema Money"]'))
+    await until(() => !!el.querySelector('.av-stk-i[data-id="DELETE /ping"]'))
     await frames(6)
-    expect(el.querySelector('.av-stk-ex[data-id="schema Money"]')).toBeNull()
+    expect(el.querySelector('.av-stk-ex[data-id="DELETE /ping"]')).toBeNull()
+    // a schema has its generated example: a column
+    expect(el.querySelector('.av-stk-ex[data-id="schema Money"]')).not.toBeNull()
     done()
   })
 

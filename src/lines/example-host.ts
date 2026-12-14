@@ -19,7 +19,7 @@ import {
   type ExDraw,
   type ExFormat,
   type ExView,
-  headFormatHtml,
+  exampleBarHtml,
   type MiniRow,
   miniRows,
   nameOf,
@@ -78,8 +78,8 @@ export class ExampleHost {
   readonly picked = new Map<string, string>()
   /** the tab per section kind, picked by the reader */
   readonly tabs = new Map<ExampleKind, ExampleTab>()
-  /** the sidebar's tab per example */
-  readonly sideTabs = new Map<string, SideTab>()
+  /** the sidebar's Before | After | Diff, one for every example (kept for the next entry's) */
+  side: SideTab = 'diff'
   share = SHARE.dflt
   /** how a JSON value shows (the view's option, else the style's) */
   format: ExFormat = 'json'
@@ -129,7 +129,6 @@ export class ExampleHost {
     }
     if (another) {
       this.picked.clear()
-      this.sideTabs.clear()
       this.open.clear()
     }
     return true
@@ -246,7 +245,7 @@ export class ExampleHost {
     const statuses = [...new Set(secs.filter((s) => s.kind === 'response').map((s) => s.status ?? s.label))]
     const shown = response !== undefined ? (statuses.includes(response) ? response : undefined) : statuses[0]
     let h = ''
-    // JSON | YAML once, on the heading: not on each item
+    // JSON | YAML and Before | After | Diff once, on the control row under the heading: not on each item
     const d = { docs: this.docs, showUnchanged, open: this.open, diffOf: this.diffOf, format: this.format, toggle: false }
     const views: ExView[] = []
     for (const s of secs) {
@@ -257,14 +256,14 @@ export class ExampleHost {
       views.push(v)
       // several named examples: one item, the one picked shown, a dropdown under its title
       if (xs.length > 1) {
-        h += sidebarItemHtml(v, s.label, this.sideTabs.get(v.id), d, uid, { picker: { xs, where: s.where } })
+        h += sidebarItemHtml(v, s.label, this.side, d, uid, { picker: { xs, where: s.where }, shared: true })
         continue
       }
       const name = nameOf(v, this.docs)
-      h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.sideTabs.get(v.id), d, uid)
+      h += sidebarItemHtml(v, `${s.label}${name ? ` · ${name}` : ''}`, this.side, d, uid, { shared: true })
     }
     const none = response !== undefined && shown === undefined ? `<div class="lb-xs-none">${esc(response)}: no examples.</div>` : ''
-    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd"><span>Examples</span>${headFormatHtml(views, this.format, this.toggle)}</div>${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
+    return `<div class="lb-xs" role="region" aria-label="Examples"><div class="lb-xs-hd"><span>Examples</span></div>${exampleBarHtml(views, this.format, this.toggle, this.docs ? undefined : this.side)}${none}${h || (none ? '' : '<div class="lb-xs-none">No examples.</div>')}</div>`
   }
 
   /** what Copy copies of an example */

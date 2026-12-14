@@ -429,7 +429,8 @@ export function changeCounts(
 }
 
 /** whether an example of a comparison has something to compare (a Diff to show) */
-const hasDiff = (x: ExView): boolean => x.status === 'changed'
+/** a comparison's example that changed (it has a Before, an After and a Diff) */
+export const hasDiff = (x: ExView): boolean => x.status === 'changed'
 
 /**
  * Whether an example's change is a change of its own: never for one made from the schema on both sides (its value
@@ -619,15 +620,6 @@ export function formatHtml(x: ExView, format: ExFormat | undefined, toggle = tru
 }
 
 /**
- * A sidebar's one JSON | YAML, on its Examples heading (the format is one setting for every example): nothing when the
- * toggle is off or no example shown has a JSON value
- */
-export function headFormatHtml(xs: readonly ExView[], format: ExFormat | undefined, toggle = true): string {
-  const x = toggle ? xs.find(formatsOf) : undefined
-  return x ? formatHtml(x, format) : ''
-}
-
-/**
  * A section's example on the block surface (the block after a section, the column beside it, the Example tab's
  * panel), laid out as a sidebar item: the `Examples` heading with the one JSON | YAML (`heading`; the tab panel has
  * none, its tab says it: JSON | YAML ends its title row), the title row (`place`, the section's title, with the name of
@@ -691,6 +683,11 @@ export function sidebarItemHtml(
     go?: boolean
     /** the section's named examples, `x` the one shown: a dropdown on the control row */
     picker?: { xs: readonly ExView[]; where: string }
+    /**
+     * one Before | After | Diff for every example (the examples block's control row, `sideHtml`): no tabs of its own,
+     * `tab` is that choice
+     */
+    shared?: boolean
   } = {},
 ): string {
   const fmt = formatHtml(x, d.format, d.toggle)
@@ -716,6 +713,14 @@ export function sidebarItemHtml(
   if (!hasDiff(x))
     return item(notesHtml(x, d.diffOf, { rename: false }), '', codeHtml(x, exampleBody(x, { ...d, body: 'after' }), 'after', d.format))
   const on = sideTabOf(x, tab)
+  if (o.shared) {
+    const body: ExBody = on === 'diff' ? 'inline' : on
+    return item(
+      notesHtml(x, d.diffOf, { rename: false }),
+      '',
+      `<div class="lb-xs-p">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after', d.format)}</div>`,
+    )
+  }
   const id = (s: SideTab) => `${uid}-${x.id.replace(/[^\w-]/g, '_')}-${s}`
   const k = changeKind(x, d.diffOf)
   const tip = esc(k ? changeTitle(x, d.diffOf) : 'What differs')
@@ -728,6 +733,29 @@ export function sidebarItemHtml(
     tabs,
     `<div role="tabpanel" id="${id(on)}-p" aria-labelledby="${id(on)}">${codeHtml(x, exampleBody(x, { ...d, body }), on === 'before' ? 'before' : 'after', d.format)}</div>`,
   )
+}
+
+/**
+ * One Before | After | Diff for every example of a sidebar (a radio group, ← / → to move): what each changed example
+ * shows (`on`); an example on one side only shows that side, one that did not change its value
+ */
+export function sideHtml(on: SideTab): string {
+  const b = (s: SideTab, t: string) =>
+    `<button type="button" role="radio" class="lb-xsg" aria-checked="${on === s}" tabindex="${on === s ? 0 : -1}" data-act="ex-side" data-tab="${s}">${t}</button>`
+  return `<span class="lb-xseg lb-xside" role="radiogroup" aria-label="Show each example">${b('before', 'Before')}${b('after', 'After')}${b('diff', 'Diff')}</span>`
+}
+
+/**
+ * A sidebar's control row, at the top of its examples (under its heading or tabs): one Before | After | Diff (`side`,
+ * a comparison with a changed example shown) and one JSON | YAML (`toggle`, an example shown with a JSON value) for
+ * every example; nothing when neither shows
+ */
+export function exampleBarHtml(xs: readonly ExView[], format: ExFormat, toggle: boolean, side: SideTab | undefined): string {
+  const sides = side !== undefined && xs.some(hasDiff) ? sideHtml(side) : ''
+  const x = toggle ? xs.find(formatsOf) : undefined
+  const fmt = x ? formatHtml(x, format) : ''
+  if (!sides && !fmt) return ''
+  return `<div class="lb-xs-c lb-xbar" role="group" aria-label="Examples view">${sides}<span class="lb-xgap"></span>${fmt}</div>`
 }
 
 /**

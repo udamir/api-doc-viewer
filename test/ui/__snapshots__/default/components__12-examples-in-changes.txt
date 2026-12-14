@@ -66,7 +66,7 @@
 
 ### components-examples-in-changes--s-03
 <div.sb-stack>
- <div.sb-head><b>Stacked, side by side</><>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, Before | After | Diff per changed example.</></>
+ <div.sb-head><b>Stacked, side by side</><>Two open entries of a stack in a comparison, examples set to “sidebar”: each open entry has its examples column beside its lines, one Before | After | Diff and one JSON | YAML on the row under its heading, for every example.</></>
  <div.av-root.sb-stack-host data-theme=light>
   <div.av-stk.av-stk-auto>
    <div.lb-sc.lb-sc-auto>
@@ -94,7 +94,8 @@
              <div.lb-ly>
               <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
                <div.lb-xs>
-                <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+                <div.lb-ex-h.lb-xs-hd><>Examples</></>
+                <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</></>
                  <div.lb-xs-c>
@@ -104,8 +105,7 @@
                     <div.lb-on.lb-swo role=option tabindex=-1 title="card → card — A card payment · Changed: 2 changed" aria-selected=true data-act=ex-pick data-ex=e0 data-i=0 data-key="Request body · application/json · required�"><.lb-ck>✓</><.lb-label>card → card — A card payment</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                     <div.lb-swo role=option tabindex=-1 title="cash → refund — A refund · Changed: 3 changed, 1 added" aria-selected=false data-act=ex-pick data-ex=e1 data-i=1 data-key="Request body · application/json · required�"><.lb-ck></><.lb-label>cash → refund — A refund</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
                   <.lb-xgap></>
-                  <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 2 changed" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
-                 <div role=tabpanel aria-labelledby=lbx1-e0-diff>
+                 <div.lb-xs-p>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>
@@ -140,13 +140,11 @@
              <div.lb-ly>
               <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
                <div.lb-xs>
-                <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+                <div.lb-ex-h.lb-xs-hd><>Examples</></>
+                <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
                 <div.lb-ex-changed.lb-ex-i.lb-ex-on.lb-xs-i data-ex=e0 data-i=0>
                  <div.lb-xs-h><button.lb-ex-go.lb-xs-t title="Show in the lines" type=button data-act=go-ex>Request</></>
-                 <div.lb-xs-c>
-                  <.lb-xgap></>
-                  <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 1 added" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff<.lb-xdot.lb-xdot-add aria-hidden=true></></></>
-                 <div role=tabpanel aria-labelledby=lbx2-e0-diff>
+                 <div.lb-xs-p>
                   <div.lb-xcode>
                    <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
                    <div.lb-xbody>

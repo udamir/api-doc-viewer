@@ -102,6 +102,8 @@ const STORIES = [
   ['shells-examples--links-files'],
   ['shells-examples--links-stacked', '.av-stk-ex [role="tab"][data-tab="links"]'],
   ['shells-examples--schema-examples'],
+  // the examples sidebar's control row in a comparison: one Before | After | Diff, one JSON | YAML
+  ['shells-examples--sidebar-dark'],
   ['shells-embed--open-api-with-links'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's

@@ -175,9 +175,7 @@ async function production(
   }
   const opened = req.type === 'lines' || req.type === 'examples' || req.type === 'locate' ? [...req.opened].sort() : []
   // a workspace's files share the cache: their productions are told apart by file
-  // schema examples (design 002 D-18) make another production of a schema entry: the lines and the examples agree
-  const schemaExamples = req.type !== 'entryInfo' && req.schemaExamples === true
-  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|') + (schemaExamples ? '|x' : '')
+  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|')
   const ck = base + '|' + opened.join('\n')
   const hit = productions.get(ck)
   if (hit) {
@@ -232,7 +230,6 @@ async function production(
       key: req.doc,
       opened: set,
       lazyNames: true,
-      ...(schemaExamples ? { schemaExamples } : {}),
       ...(o.page ? { pace: pause } : {}),
     })
     if (!built) return `no lines for ${req.entry}`
@@ -253,7 +250,6 @@ async function production(
       opened: set,
       chunk: 64,
       lazyNames: true,
-      ...(schemaExamples ? { schemaExamples } : {}),
       ...(o.page ? { pace: pause } : {}),
     })
     if (!st) return `no lines for ${req.entry}`

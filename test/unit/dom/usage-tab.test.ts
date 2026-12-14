@@ -132,7 +132,11 @@ describe('the option', () => {
     expect(tabs(el).map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false'])
     expect(el.querySelector('.av-expane .lb-xseg')).not.toBeNull()
     expect(el.querySelector('.av-expane .lb-xfmt')).not.toBeNull()
+    // the heading holds only the tabs; JSON | YAML is on the Examples tab's control row
+    expect(el.querySelector(`.av-expane .lb-xs-hd .lb-xfmt`)).toBeNull()
+    expect(el.querySelector('.av-expane [role="tabpanel"] > .lb-xbar:first-child .lb-xfmt')).not.toBeNull()
     tabNamed(el, 'Links').click()
+    expect(el.querySelector('.av-expane .lb-xbar')).toBeNull()
     expect(tabNamed(el, 'Links').getAttribute('aria-selected')).toBe('true')
     expect(el.querySelector('.av-expane .lb-xfmt')).toBeNull()
     expect(el.querySelector('.av-expane [role="tabpanel"]')).not.toBeNull()

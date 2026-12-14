@@ -69,11 +69,6 @@ export interface RowsInput {
   sideDocs?: (side: Side) => unknown
   /** lines at most; the rest is cut with a note */
   maxLines?: number
-  /**
-   * a schema entry (a JSON-Schema-based schema, a Protobuf message) gets a generated `Example` line, made as a body's
-   * (its own `example` first) (design 002 D-18)
-   */
-  schemaExamples?: boolean
   /** problems the converter found inside the entry: a chip on the line of the row they are about */
   problems?: Problem[]
 }
