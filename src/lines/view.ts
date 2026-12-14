@@ -50,6 +50,9 @@ import {
 import { pageDiffer, type ValueDiffer } from './value-diffs'
 import { type WordDiff, wordDiffHtml } from '../core/word-diff'
 
+/** the period of the placeholder hatch down a column: 12px stripes at -45° (lines.css `.lb-hatch`) */
+const HATCH_PERIOD = 12 * Math.SQRT2
+
 export interface LinesViewOptions {
   view: ViewMode
   /** @internal renders a description's Markdown (the shell's cached renderer) */
@@ -1384,6 +1387,7 @@ export class LinesView {
   private measure(els: readonly Element[]): boolean {
     const p = this.proj
     if (!p) return false
+    this.hatchPhase()
     const seen = new Map<number, number>()
     for (const el of els) {
       const key = (el as HTMLElement).dataset.k!
@@ -1403,6 +1407,27 @@ export class LinesView {
     if (first === Infinity) return false
     p.resumFrom(first)
     return true
+  }
+
+  /** the placeholder stripes continue from row to row: each row holding one gets its top in the stripes' period
+   *  (`--hy`, 12√2 px down the -45° hatch), which shifts its gradient to one origin for the whole layer */
+  private hatchPhase(): void {
+    const layer = this.sc?.layer
+    if (!layer) return
+    const cells = layer.querySelectorAll<HTMLElement>('.lb-c.lb-hatch')
+    if (!cells.length) return
+    const top = layer.getBoundingClientRect().top
+    for (const c of cells) {
+      const row = c.parentElement
+      if (!row) continue
+      const y = row.getBoundingClientRect().top - top
+      const hy = (((y % HATCH_PERIOD) + HATCH_PERIOD) % HATCH_PERIOD).toFixed(2)
+      const was = row.style.getPropertyValue('--hy')
+      // phase 0 is the stylesheet's default: no property (and no style written where there is no layout)
+      if (hy === '0.00' || hy === HATCH_PERIOD.toFixed(2)) {
+        if (was) row.style.removeProperty('--hy')
+      } else if (was !== hy) row.style.setProperty('--hy', hy)
+    }
   }
 
   // ---- scrolling ------------------------------------------------------------------------------------------------------

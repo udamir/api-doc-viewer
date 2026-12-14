@@ -29,7 +29,8 @@
 .lb-r-add .lb-ca,.lb-r1.lb-r-add .lb-c{background:var(--add-bg)}
 .lb-r-rem .lb-cb,.lb-r1.lb-r-rem .lb-c{background:var(--rem-bg)}
 .lb-r-chg .lb-c{background:var(--chg-band)}
-.lb-c.lb-hatch{background:repeating-linear-gradient(-45deg,var(--hatch) 0 6px,transparent 6px 12px)}
+/* one tall image anchored by --hy (the row's top in the stripes' period, set by the view): the stripes continue across rows */
+.lb-c.lb-hatch{background:repeating-linear-gradient(-45deg,var(--hatch) 0 6px,transparent 6px 12px) 0 calc(var(--hy,0) * -1px)/100% 4000px no-repeat}
 .lb-g{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,transparent);box-shadow:inset 3px 0 var(--s,transparent)}
 .lb-r-inh .lb-g{opacity:.45}
 .lb-foldc{color:var(--accent);font-size:12.5px}
@@ -105,7 +106,6 @@
 /* hanging indent for labelled detail rows: the label is a column, wrapped values line up after it */
 .lb-nb .lb-nbc.lb-hang{display:none}
 /* an added or removed block is one change: one continuous placeholder, one glyph on its first row */
-.lb-c.lb-hatch{background-attachment:fixed}
 .lb-r.lb-r-inh2 .lb-g{color:transparent}
 /* the gutter hint sits above the row's cells, including hatched placeholders */
 .lb-r .lb-g{z-index:3}
@@ -634,7 +634,8 @@
 .lb-xd-s{flex:0 0 18px;text-align:center;color:var(--faint);user-select:none;font-weight:700}
 .lb-xd-code{flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;padding-right:12px}
 .lb-xd-pre .lb-xd-l>.lb-xd-code:first-child{padding-left:var(--lb-xin)}
-.lb-xd-hatch{background:repeating-linear-gradient(-45deg,var(--lb-xd-hatch) 0 6px,transparent 6px 12px)}
+/* the stripes' period down a column is one code line (1.55em), so consecutive rows continue the hatch */
+.lb-xd-hatch{background:repeating-linear-gradient(-45deg,var(--lb-xd-hatch) 0 calc(1.55em / 2.8284),transparent 0 calc(1.55em / 1.4142))}
 .lb-xd-add{background:var(--add-bg)}.lb-xd-add>.lb-xd-s{color:var(--add-fg)}
 .lb-xd-rem{background:var(--rem-bg)}.lb-xd-rem>.lb-xd-s{color:var(--rem-fg)}
 .lb-xd-chg{background:var(--lb-xd-chg-row)}.lb-xd-chg>.lb-xd-s{color:var(--chg-fg)}

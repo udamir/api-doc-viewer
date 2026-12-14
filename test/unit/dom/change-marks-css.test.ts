@@ -69,3 +69,12 @@ describe('the modes differ in colour only (owner: same badges and line heights i
     for (const m of all) for (const d of m[2]!.split(';').filter((x) => x.trim())) expect(d.trim()).toMatch(/^(--[\w-]+|color)\s*:/)
   })
 })
+describe('the placeholder hatch continues across rows', () => {
+  it('anchored by the row phase --hy, not by a fixed attachment (dropped under a transformed layer)', () => {
+    expect(LINES).not.toMatch(/lb-hatch[^{]*\{[^}]*background-attachment:\s*fixed/)
+    expect(rules(LINES, /^\s*\.lb-c\.lb-hatch\s*$/).join('')).toMatch(/var\(--hy/)
+  })
+  it('the Examples hatch repeats once per code line (1.55em)', () => {
+    expect(rules(LINES, /^\s*\.lb-xd-hatch\s*$/).join('')).toMatch(/1\.55em/)
+  })
+})
