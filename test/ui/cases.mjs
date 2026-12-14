@@ -315,14 +315,14 @@ export const SCENARIOS = [
       { name: 'Enter: off', focus: '.av-cb-wd', key: 'Enter' },
     ],
   },
-  // t29: the viewer's By words toggle: the changed descriptions by words and back; a long one's Show more (its count
-  // of the marks below the fold), open and closed
+  // t29: the viewer's By words toggle (on by default): the changed descriptions whole and back by words; a long one's
+  // Show more (its count of the marks below the fold), open and closed
   {
     id: 'shells-word-diff--toggle',
     steps: [
-      { name: 'By words on', click: '.av-entry-head .av-cb-wd' },
-      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
       { name: 'By words off', click: '.av-entry-head .av-cb-wd' },
+      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
+      { name: 'By words on', click: '.av-entry-head .av-cb-wd' },
     ],
   },
   { id: 'shells-word-diff--long-text', steps: [MORE, MORE] },

@@ -46,11 +46,11 @@ Every line is computed for both versions and the two are compared word by word, 
 
 ## Descriptions by words
 
-A changed description is shown whole by default: the old text struck in red, the new one in green. With the `wordDiff` option (`word-diff` on the element), or the **By words** button in the changes bar, only the words that changed are marked: removed words struck, added words underlined, each in its change colour. Side by side, each column keeps its own text with its own marks; inline, one text holds both. Links, code spans, list items and lines of a code block are compared in place.
+A changed description shows only the words that changed: removed words struck, added words underlined, each in its change colour. Side by side, each column keeps its own text with its own marks; inline, one text holds both. Links, code spans, list items and lines of a code block are compared in place.
 
-When the two texts share too little to read as an edit (a rewrite), they are shown whole, as without the option. A long description keeps its Show more; the count beside it tells how many changes are below the fold. The option only applies to a comparison and is off by default; `setWordDiff(on)` changes it at run time.
+When the two texts share too little to read as an edit (a rewrite), they are shown whole: the old text struck in red, the new one in green. A long description keeps its Show more; the count beside it tells how many changes are below the fold. The **By words** button in the changes bar (pressed by default) switches every changed description to the whole old and new text and back; the `disableWordDiff` option (`disable-word-diff` on the element) starts with the whole texts, and `setWordDiff(on)` changes it at run time. It only applies to a comparison.
 
-<LiveViewer example="word-diff" mode="changes" entry="pets:schema NewPet" hide-sidebar word-diff height="520px" />
+<LiveViewer example="word-diff" mode="changes" entry="pets:schema NewPet" hide-sidebar height="520px" />
 
 ## Navigating changes
 

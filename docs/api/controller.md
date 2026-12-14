@@ -16,7 +16,7 @@ leaves the session as it is; the components connected stop following it.
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how a comparison's lines are drawn |
-| `wordDiff` | `boolean` | `false` | a comparison's changed descriptions by words ([Descriptions by words](/guide/changes#descriptions-by-words)) |
+| `disableWordDiff` | `boolean` | `false` | a comparison's changed descriptions whole instead of by words ([Descriptions by words](/guide/changes#descriptions-by-words)) |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | every type | the change types kept |
 | `showUnchanged` | `boolean` | `false` | unchanged fields start unfolded |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | the components' theme |
