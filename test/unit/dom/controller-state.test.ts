@@ -227,3 +227,34 @@ describe('the shared state', () => {
     expect(s.state).toBe('ready')
   })
 })
+
+// T-21 (api-viewer-next#004): the word diff option on the controller
+describe('T-21 wordDiff state and event', () => {
+  it('t21 off by default; setWordDiff emits wordDiff then state; the same value emits nothing; the option starts it on', async () => {
+    const s = await sessionOf()
+    const ctl = on(createController(s))
+    expect(ctl.state().wordDiff).toBe(false)
+    const seen: [string, unknown][] = []
+    for (const n of ['wordDiff', 'state', 'layout'] as const)
+      ctl.on(n as keyof ControllerEvents, ((e: unknown) => seen.push([n, e])) as never)
+    ;(ctl as unknown as { setWordDiff(on: boolean): void }).setWordDiff(true)
+    expect(seen.map(([n]) => n)).toEqual(['wordDiff', 'state'])
+    expect(seen[0]![1]).toEqual({ on: true })
+    expect(ctl.state().wordDiff).toBe(true)
+    seen.length = 0
+    ;(ctl as unknown as { setWordDiff(on: boolean): void }).setWordDiff(true)
+    expect(seen).toEqual([])
+    ;(ctl as unknown as { setWordDiff(on: boolean): void }).setWordDiff(false)
+    expect(seen.map(([n, e]) => (n === 'wordDiff' ? [n, e] : n))).toEqual([['wordDiff', { on: false }], 'state'])
+    expect(ctl.state().wordDiff).toBe(false)
+    const started = on(createController(s, { wordDiff: true } as never))
+    expect(started.state().wordDiff).toBe(true)
+  })
+  it('t21 it is independent of the layout and survives a navigation', async () => {
+    const ctl = on(createController(await sessionOf(), { entry: 'GET /pets' }))
+    ;(ctl as unknown as { setWordDiff(on: boolean): void }).setWordDiff(true)
+    ctl.setLayout('inline')
+    ctl.navigate({ entry: 'GET /stores' })
+    expect(ctl.state()).toMatchObject({ wordDiff: true, layout: 'inline' })
+  })
+})

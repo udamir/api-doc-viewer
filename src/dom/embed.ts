@@ -61,6 +61,8 @@ export interface EmbedOptions {
   mode?: Mode
   /** changes: side by side or inline */
   layout?: Layout
+  /** changes: replaced descriptions show their changed words marked (default false: the whole old and new text) */
+  wordDiff?: boolean
   theme?: Theme
   /** changes: unchanged lines shown (default false: behind folds) */
   showUnchanged?: boolean
@@ -136,6 +138,8 @@ export interface Embed {
   setPointer(pointer: string): Promise<Resolution | undefined>
   setMode(mode: Mode): void
   setLayout(layout: Layout): void
+  /** changes: replaced descriptions show their changed words marked (true) or the whole texts */
+  setWordDiff(on: boolean): void
   setTheme(theme: Theme): void
   /** the scrollbar: 'standard', 'preview', 'none' or 'style' (or with its width and ticks); the position stays */
   setScroll(scroll: ScrollOption): void
@@ -164,6 +168,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let mode: Mode | undefined = options.mode
   let layout: Layout = options.layout ?? 'side-by-side'
   let theme: Theme = options.theme ?? 'system'
+  let wordDiff = !!options.wordDiff
   const hideUnchanged = !(options.showUnchanged ?? false)
   const showSchemas = options.showSchemas
   const examples: ExamplesAt = options.examples ?? 'style'
@@ -204,6 +209,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     labels: session.info?.labels ?? ['before', 'after'],
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
+    wordDiff,
     examples: exAt() === 'sidebar' ? 'external' : exAt(),
     ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
     // example value diffs in the session's worker
@@ -487,6 +493,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       layout = l
       host.classList.toggle('av-inline', layout === 'inline')
       const patch = { view: view() }
+      pane.update(patch)
+      stack?.update(patch)
+      nodeView?.update(patch)
+    },
+    setWordDiff(on) {
+      if (!!on === wordDiff) return
+      wordDiff = !!on
+      const patch = { wordDiff }
       pane.update(patch)
       stack?.update(patch)
       nodeView?.update(patch)

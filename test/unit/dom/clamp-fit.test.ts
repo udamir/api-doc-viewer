@@ -140,6 +140,17 @@ describe('T-18 the clamp on the merged text', () => {
     expect([...open.querySelectorAll('.lb-clamp')].map((c) => c.classList.contains('lb-open'))).toEqual([true, true])
     expect([...open.querySelectorAll('.lb-more')].map((c) => c.textContent)).toEqual(['Show less', 'Show less'])
   })
+  it('t18 side by side in a LinesView: a click on one Show more opens both columns, and again closes both', () => {
+    const h = host()
+    const v = new LinesView(h, wdoc(OLD600, NEW600), { view: 'side-by-side', wordDiff: true } as never)
+    const open = () => [...h.querySelectorAll('.lb-clamp.lb-mdc')].map((c) => c.classList.contains('lb-open'))
+    expect(open()).toEqual([false, false])
+    h.querySelector<HTMLElement>('.lb-cb .lb-clamp')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(open()).toEqual([true, true])
+    h.querySelector<HTMLElement>('.lb-ca .lb-clamp')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    expect(open()).toEqual([false, false])
+    v.destroy()
+  })
   it('t18 fitClamps keeps the button when the merged text is cut and drops it when it fits', () => {
     const [cut] = cell(clamp(120, 48))
     const [fits] = cell(clamp(40, 48, { key: 'L9:q' }))

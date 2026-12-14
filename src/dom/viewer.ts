@@ -122,6 +122,11 @@ export interface ViewerOptions {
    */
   exampleFormat?: ExampleFormat
   layout?: Layout
+  /**
+   * a comparison: replaced descriptions show their changed words marked (default false: the whole old and new text);
+   * the changes bar's By words toggle; `setWordDiff`
+   */
+  wordDiff?: boolean
   filters?: DiffType[]
   /** a comparison: unchanged fields shown (default false: folded); `setShowUnchanged` */
   showUnchanged?: boolean
@@ -222,6 +227,8 @@ export interface Viewer {
    */
   navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
+  /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
+  setWordDiff(on: boolean): void
   /** one entry at a time, or every entry stacked */
   setPane(pane: Pane): void
   /** the outline beside the entries, or not */
@@ -318,6 +325,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
+    wordDiff: !!options.wordDiff,
     filters: options.filters ?? [...DIFF_TYPES],
     showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
@@ -643,6 +651,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     if (entryView.view && openEntryRef()) head.render()
     changed()
   })
+  ctl.on('wordDiff', (e) => {
+    stackPane.update({ wordDiff: e.on })
+    entryView.update({ wordDiff: e.on })
+    // the changes bar's toggle shows it
+    if (entryView.view && openEntryRef()) head.render()
+    changed()
+  })
   ctl.on('showUnchanged', (e) => {
     stackPane.update({ showUnchanged: e.show })
     entryView.update({ showUnchanged: e.show })
@@ -771,6 +786,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         : {}),
     pane: st.pane,
     layout: st.layout,
+    wordDiff: ctl.wordDiff,
     sidebar: st.sidebar,
     sidebarWidth: resize.width,
     changesBar: st.changesBar,
@@ -1233,6 +1249,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     },
     setShowUnchanged(show) {
       ctl.setShowUnchanged(show)
+    },
+    setWordDiff(on) {
+      ctl.setWordDiff(on)
     },
     setTheme(t) {
       ctl.setTheme(t)
