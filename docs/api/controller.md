@@ -16,6 +16,8 @@ leaves the session as it is; the components connected stop following it.
 | Option | Type | Default | Meaning |
 | --- | --- | --- | --- |
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how a comparison's lines are drawn |
+| `disableWordDiff` | `boolean` | `false` | a comparison's changed descriptions whole instead of by words ([Descriptions by words](/guide/changes#descriptions-by-words)) |
+| `changeMarks` | `'changed' \| 'added-removed'` | `'changed'` | how a replaced value is coloured ([Colours of a change](/guide/changes#colours-of-a-change)) |
 | `filters` | [`DiffType`](/api/types#difftype)`[]` | every type | the change types kept |
 | `showUnchanged` | `boolean` | `false` | unchanged fields start unfolded |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | the components' theme |
@@ -29,6 +31,8 @@ leaves the session as it is; the components connected stop following it.
 | `state(): ControllerState` | the state (a copy; also the `state` event) |
 | `navigate({ entry?, mode?, file? })` | open an entry (`entry: undefined`: none) and / or switch the mode; what is not given stays. A workspace of several files: `file` without an entry shows that file's overview |
 | `setLayout(layout)` | side by side or inline |
+| `setWordDiff(on)` | changed descriptions by words, or whole (the `wordDiff` event; the same value does nothing) |
+| `setChangeMarks(marks)` | how a replaced value is coloured (the `changeMarks` event; the same value does nothing) |
 | `setFilters(types)` | the change types kept: the lines (a changed line of a type filtered out leaves with its lines), their scrollbar's ticks, previous / next, the changes bar's list and the sidebar's severity filter and marks |
 | `setShowUnchanged(show)`, `setTheme(theme)` | |
 | `nextChange(dir?)` | the next (1) or previous (-1) change of the open entry's change list (of the types kept, in the list's order), revealed at its line as a click on the list does; returns `{ position, total }` (undefined: no lines) |
@@ -46,6 +50,8 @@ interface ControllerState {
   entry: string | undefined                      // a workspace of several files: an entry key ('petstore:GET /pets')
   file?: string                                  // a workspace: the open entry's file, or the file whose overview is shown
   layout: 'side-by-side' | 'inline'
+  wordDiff: boolean                              // changed descriptions by words
+  changeMarks: ChangeMarks                       // 'changed' | 'added-removed'
   view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
   filters: DiffType[]                            // in severity order
   showUnchanged: boolean
@@ -57,7 +63,7 @@ interface ControllerState {
 ```
 
 Events: `load` (the session's load, the state started again), `unload` (the session destroyed), `navigate`
-`{ entry, mode, previous }`, `filters` `{ types }`, `layout` `{ layout }`, `showUnchanged` `{ show }`, `theme`
+`{ entry, mode, previous }`, `filters` `{ types }`, `layout` `{ layout }`, `wordDiff` `{ on }`, `changeMarks` `{ marks }`, `showUnchanged` `{ show }`, `theme`
 `{ theme, applied, system }`, `changes` `{ entry, groups }` (the open entry's change list: with its lines, or from the
 session when no entry view is connected), `position` (`{ position, total }`), `lines` `{ view }` (the open entry's
 lines drawn or closed), `response` (`ResponsesState`), and `state` after any of them.

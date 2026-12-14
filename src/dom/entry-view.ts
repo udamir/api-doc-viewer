@@ -112,6 +112,7 @@ export class EntryViewPart implements LinesTarget {
       this.standalone = host
       host.classList.add('av-root', 'av-entry-root')
       host.dataset.theme = ctl.appliedTheme
+      host.classList.toggle('lb-marks-ar', ctl.changeMarks === 'added-removed')
     }
     this.off.push(
       ctl.on('load', () => this.show()),
@@ -119,6 +120,11 @@ export class EntryViewPart implements LinesTarget {
       ctl.on('navigate', () => this.show()),
       ctl.on('filters', () => this.update(this.minimap())),
       ctl.on('layout', () => this.update({ view: ctl.view })),
+      ctl.on('wordDiff', (e) => this.update({ disableWordDiff: !e.on })),
+      ctl.on('changeMarks', (e) => {
+        this.standalone?.classList.toggle('lb-marks-ar', e.marks === 'added-removed')
+        this.update({ changeMarks: e.marks })
+      }),
       ctl.on('showUnchanged', (e) => this.update({ showUnchanged: e.show })),
       ctl.on('theme', (t) => {
         if (this.standalone) this.standalone.dataset.theme = t.applied
@@ -160,6 +166,8 @@ export class EntryViewPart implements LinesTarget {
       labels: c.loaded?.labels ?? ['before', 'after'],
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
+      disableWordDiff: !c.wordDiff,
+      changeMarks: c.changeMarks,
       ...(this.examples !== undefined ? { examples: this.examples } : {}),
       ...(this.exampleFormat ? { exampleFormat: this.exampleFormat } : {}),
       // example value diffs in the session's worker
@@ -283,7 +291,7 @@ export class EntryViewPart implements LinesTarget {
     if (i >= 0) this.ctl.targets.splice(i, 1)
     this.listeners.clear()
     if (this.standalone) {
-      this.standalone.classList.remove('av-root', 'av-entry-root')
+      this.standalone.classList.remove('av-root', 'av-entry-root', 'lb-marks-ar')
       delete this.standalone.dataset.theme
     }
   }

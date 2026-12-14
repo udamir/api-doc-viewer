@@ -25,10 +25,11 @@ import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
-import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
+import { createDescriptions } from './descriptions'
 import { followLinks, type LinkOptions } from './links'
 import type { ChangePathDisplay } from './changes-bar'
 import { actionContext, actionsOf, type EntryActions } from './actions'
@@ -122,6 +123,16 @@ export interface ViewerOptions {
    */
   exampleFormat?: ExampleFormat
   layout?: Layout
+  /**
+   * a comparison: replaced descriptions show the whole old and new text (default false: only their changed words are
+   * marked); the changes bar's By words toggle; `setWordDiff`
+   */
+  disableWordDiff?: boolean
+  /**
+   * a comparison: how a replaced value and a replaced run of words are coloured: 'changed' (default) a colour of its
+   * own on both sides, the old one struck; 'added-removed' the old one as removed and the new one as added; `setChangeMarks`
+   */
+  changeMarks?: ChangeMarks
   filters?: DiffType[]
   /** a comparison: unchanged fields shown (default false: folded); `setShowUnchanged` */
   showUnchanged?: boolean
@@ -226,6 +237,10 @@ export interface Viewer {
    */
   navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
+  /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
+  setWordDiff(on: boolean): void
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  setChangeMarks(marks: ChangeMarks): void
   /** one entry at a time, or every entry stacked */
   setPane(pane: Pane): void
   /** the outline beside the entries, or not */
@@ -258,6 +273,8 @@ export interface Viewer {
   setChangePath(display: ChangePathDisplay): void
   /** other buttons on each entry (see the `actions` option) */
   setActions(actions: EntryActions | undefined): void
+  /** replaces the link options (rules, disableSchemaLinks, target, onClick) and redraws */
+  setLinks(links: LinkOptions | undefined): void
   /** unchanged fields shown (true) or folded */
   setShowUnchanged(show: boolean): void
   setTheme(theme: Theme): void
@@ -306,6 +323,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   const emit = <E extends keyof ViewerEvents>(e: E, v: ViewerEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
   const own = !options.session
   const session = options.session ?? createSession(undefined, { worker: options.worker })
+  // descriptions: one cached renderer (link rules, schema links) for every lines view and the overview's head
+  const descriptions = createDescriptions(
+    session,
+    () => st.mode,
+    (e) => emit('error', e),
+  )
+  descriptions.setLinks(options.links)
   const routing = options.routing ?? 'hash'
   /** what the last navigate event said (push: the route changed; replace: it did not) */
   let lastRoute = ''
@@ -317,6 +341,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
+    disableWordDiff: !!options.disableWordDiff,
+    ...(options.changeMarks ? { changeMarks: options.changeMarks } : {}),
     filters: options.filters ?? [...DIFF_TYPES],
     showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
@@ -355,6 +381,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       if (file && fo)
         return overviewHeadHtml({
           format: file.format ?? l.format,
+          describe: descriptions.forFile(file.id),
           outline: fo,
           summary: diff ? file.diff?.summary : undefined,
           diff: !!diff,
@@ -366,6 +393,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         })
       return overviewHeadHtml({
         format: l.format,
+        describe: descriptions.forFile(undefined),
         outline: o,
         summary: diff,
         label: versionLabel(l, st.mode),
@@ -549,7 +577,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, st.mode)) : []),
     onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, st.mode), id, anchor }),
   }
-  Object.assign(entryView.paneHost, actionHost)
+  const describe = (e: EntryRef) => descriptions.forFile(e.file)
+  Object.assign(entryView.paneHost, actionHost, { describe })
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
@@ -561,6 +590,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     schemaExamples: () => schemaExamples,
     onError: (message) => emit('error', { kind: 'lines', message }),
     ...actionHost,
+    describe,
   }
   entryView.paneHost.schemaExamples = () => schemaExamples
   // the entry head's changes bar: fed by the controller; a change of its list shows its line, its counters, layout
@@ -658,6 +688,20 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     entryView.update({ view: linesMode(c) })
     // the changes bar's switch shows the layout
     if (entryView.view && openEntryRef()) head.render()
+    changed()
+  })
+  ctl.on('wordDiff', (e) => {
+    stackPane.update({ disableWordDiff: !e.on })
+    entryView.update({ disableWordDiff: !e.on })
+    // the changes bar's toggle shows it
+    if (entryView.view && openEntryRef()) head.render()
+    changed()
+  })
+  ctl.on('changeMarks', (e) => {
+    // a class on the root colours every pane (the lines, the examples); the lines draw their scrollbar's preview again
+    applyMarks()
+    stackPane.update({ changeMarks: e.marks })
+    entryView.update({ changeMarks: e.marks })
     changed()
   })
   ctl.on('showUnchanged', (e) => {
@@ -788,6 +832,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         : {}),
     pane: st.pane,
     layout: st.layout,
+    wordDiff: ctl.wordDiff,
+    changeMarks: ctl.changeMarks,
     sidebar: st.sidebar,
     sidebarWidth: resize.width,
     changesBar: st.changesBar,
@@ -844,6 +890,10 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // ---------------------------------------------------------------- theme
   const applyTheme = () => {
     host.dataset.theme = ctl.appliedTheme
+  }
+  /** the change marks' colours (api-viewer-next#006): 'added-removed' is a class on the root */
+  const applyMarks = () => {
+    host.classList.toggle('lb-marks-ar', ctl.changeMarks === 'added-removed')
   }
 
   // ---------------------------------------------------------------- entry pane
@@ -946,7 +996,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   host.addEventListener('keydown', onHostKey)
 
   // ---------------------------------------------------------------- description links
-  const links = options.links
+  let links = options.links
   const fileOfEntry = (id: string) => (c.loaded?.files ? (session.entry(id, st.mode)?.file ?? parseEntryKey(id).file) : undefined)
   const offLinks = followLinks(
     host,
@@ -959,7 +1009,31 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
     },
     (l) => emit('link', l),
+    // a schema link opens its entry as the reader's move: a push, so Back returns (design.md D-11)
+    {
+      fileOf: fileOfEntry,
+      open: (t) => ctl.navigate({ entry: t.entry }),
+      ...(routing === 'hash' ? { href: (key: string) => routeOf(key) } : {}),
+    },
   )
+  /**
+   * Under hash routing a schema link's href is its entry's route, written when the pointer or the focus reaches it, so
+   * a middle-click or "open in new tab" opens that entry (D-17); the rendered and cached HTML keeps `href="#"`.
+   */
+  function routeOf(key: string): string {
+    const k = c.loaded?.files ? parseEntryKey(key) : { file: undefined, entry: key }
+    const file = c.loaded?.files ? (session.entry(key, st.mode)?.file ?? k.file) : undefined
+    return writeRoute(location.hash, { mode: st.mode, ...(file !== undefined ? { file } : {}), entry: k.entry })
+  }
+  const routeHref = (ev: Event) => {
+    const t = (ev.composedPath()[0] ?? ev.target) as Element
+    const a = t?.closest?.<HTMLAnchorElement>('a.lb-sl[data-entry]')
+    if (!a || !host.contains(a)) return
+    a.setAttribute('href', routeOf(a.dataset.entry!))
+  }
+  // pointerdown too: a touch or a pen may press without a hover first
+  const ROUTE_EVENTS = ['pointerover', 'pointerdown', 'focusin'] as const
+  if (routing === 'hash') for (const n of ROUTE_EVENTS) host.addEventListener(n, routeHref)
 
   // ---------------------------------------------------------------- overview
   /** the load and mode the table was drawn for: another one starts it at its top, its entries closed */
@@ -1221,6 +1295,14 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     },
     setLayout,
     setFilters,
+    setLinks(l) {
+      links = l
+      descriptions.setLinks(l)
+      // the open lines and the overview's head drawn again with the new rules (the cache was cleared)
+      entryPane.update({})
+      stackPane.update({})
+      if (c.loaded) table.render()
+    },
     setActions(a) {
       actions = a
       entryPane.refreshActions()
@@ -1240,6 +1322,12 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     },
     setShowUnchanged(show) {
       ctl.setShowUnchanged(show)
+    },
+    setWordDiff(on) {
+      ctl.setWordDiff(on)
+    },
+    setChangeMarks(marks) {
+      ctl.setChangeMarks(marks)
     },
     setTheme(t) {
       ctl.setTheme(t)
@@ -1278,6 +1366,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
       offLinks()
+      for (const n of ROUTE_EVENTS) host.removeEventListener(n, routeHref)
+      descriptions.destroy()
       offRouter?.()
       closeLines()
       entryView.destroy()
@@ -1291,12 +1381,22 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       if (own) session.destroy()
       host.innerHTML = ''
       host.style.removeProperty('--av-sidebar-w')
-      host.classList.remove('av-root', 'av-diff', 'av-inline', 'av-stacked', 'av-sidebar-off', 'av-sidebar-on', 'av-ex-panel')
+      host.classList.remove(
+        'av-root',
+        'av-diff',
+        'av-inline',
+        'av-stacked',
+        'av-sidebar-off',
+        'av-sidebar-on',
+        'av-ex-panel',
+        'lb-marks-ar',
+      )
       listeners.clear()
     },
   }
 
   applyTheme()
+  applyMarks()
   applyMode()
   setLoading()
   overviewMessage('<div class="av-ov"><div class="av-ov-empty">No document loaded.</div></div>')

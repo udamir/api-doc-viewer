@@ -26,6 +26,34 @@ Every example value is **pretty-printed** (a block, a column, a tab's panel, the
 
 A parameter's or a schema's own example (`Example: dog`) stays on its field, among its details. An object or a list is pretty-printed there too, with its **JSON | YAML** toggle above it; a long or multi-line text is shown whole, on as many lines as it has.
 
+## Links in descriptions
+
+Descriptions are Markdown: CommonMark with GitHub's tables, strikethrough, task lists and bare URLs as links. Raw HTML shows as text, an image as a link to it, and a heading as a bold line.
+
+**Schema links.** A schema, type or message named in a code span opens its entry:
+
+- a name, `` `Pet` ``, when its own file declares exactly one entry of that name;
+- a qualified name, `` `shop.v1.Order` `` (a Protobuf full name, or a name after its workspace file's prefix: `` `common.Pet` ``), in any file of the workspace;
+- a ref, in a code span or as a link: `` `#/components/schemas/Pet` ``, `[Pet](#/components/schemas/Pet)`, `[Order](orders.yaml#/components/schemas/Order)`.
+
+A name of another file links only in its qualified or ref form. A name that no entry or several entries have stays code: a link is never a guess. Plain words are never linked. `disableSchemaLinks` (`disable-schema-links` on the element) turns code spans off; ref links still open. In the viewer a click opens the entry (with hash routing, Ctrl or ⌘ opens it in a new tab); the embed reports it as `link` with `kind: 'type'`.
+
+**Link rules.** The host turns text such as ticket ids into links:
+
+```ts
+createViewer(host, {
+  links: {
+    rules: [{ pattern: '\\b[A-Z][A-Z0-9]+-\\d+\\b', href: 'https://tracker.example.com/issue/$0', title: 'Issue $0' }],
+  },
+})
+```
+
+`$0` is the match, `$1`–`$9` its groups (URL-encoded in `href`), `$$` a dollar sign. Rules apply in order, and a match that overlaps an earlier one is dropped. Text inside links, code and URLs is never matched, and a match never spans markup (`AV-**1**` holds no id). A link to another site opens in a new tab and shows an external icon. A rule whose `href` is not a safe link (`javascript:`, `data:`) leaves the text as it is. `setLinks` changes the rules later.
+
+**Limits.** Rules are trusted configuration of the host page, never read from a document. At most 32 rules, a pattern of up to 500 characters, an `href` or `title` of up to 2,000. A text run over 100,000 characters is not matched, a description gets at most 1,000 rule links, and a rule that takes over 20 ms in one description is turned off. Each problem is reported once, as an `error` event (`av-error` on the element) with `kind: 'link-rule'`. A single match of a pathological pattern (catastrophic backtracking) cannot be interrupted, so keep patterns simple.
+
+Overview rows, search results and tooltips show descriptions as text, without links.
+
 ## The preview scrollbar
 
 Beside the lines, the default scrollbar is a preview of them: a miniature of every visible line (its tokens as small

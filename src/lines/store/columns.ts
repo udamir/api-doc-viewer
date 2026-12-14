@@ -55,6 +55,8 @@ export const TOKEN_KINDS = [
   'warningCount',
 ] as const
 export const MARKS: readonly (TokenMark | undefined)[] = [undefined, 'add', 'remove']
+/** the mark column's bit for a replaced token (one side of a replaced value, api-viewer-next#006); the low bits index MARKS */
+export const REPLACED_BIT = 4
 
 export const SWITCH_KIND = TOKEN_KINDS.indexOf('switch')
 export const TYPES_KIND = TOKEN_KINDS.indexOf('types')
@@ -114,7 +116,7 @@ export function tokenColumns(count: number): TokenColumns {
 export function writeToken(c: TokenColumns, j: number, t: ViewToken, strings: StringTable, side: SideTable) {
   const k = ix(TOKEN_KIND_IX, t.kind, 'token kind')
   c.tKind[j] = k
-  c.tMark[j] = ix(MARK_IX, t.mark, 'mark')
+  c.tMark[j] = ix(MARK_IX, t.mark, 'mark') | (t.mark && (t as { replaced?: boolean }).replaced ? REPLACED_BIT : 0)
   c.tText[j] = t.kind === 'switch' ? side.add(t.switch) : t.kind === 'types' ? side.add(t.parts) : strings.id(t.text)
 }
 

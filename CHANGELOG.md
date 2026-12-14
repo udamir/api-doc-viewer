@@ -2,8 +2,12 @@
 
 ## 0.4.0 (unreleased)
 
+- **Description links:** `links.rules` turns ticket ids into links; `` `Pet` `` and ref links in descriptions open that schema, across files.
+- **Markdown:** descriptions render full CommonMark and GitHub Markdown (nested lists, quotes, bare URLs).
+- **Changes:** a changed description marks only its changed words (**By words** or `disableWordDiff` shows it whole); a replaced value is amber, old struck; `changeMarks: 'added-removed'` (`change-marks`) keeps red and green.
 - **Links tab:** `showLinks` adds `Examples | Links` to the right sidebar: the schemas an entry uses and where a schema is used, in separate sections, across files, with added/removed marks in comparisons.
 - **Schema examples:** `schemaExamples` generates an example for schemas and Protobuf messages.
+- **Overview:** the overview uses the full width; set `--av-overview-max-width` to cap it.
 
 ## 0.3.5 (2026-12-11)
 

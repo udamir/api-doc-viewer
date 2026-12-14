@@ -16,6 +16,7 @@ import {
   type DiffType,
   type EntryViewExamples,
   type ExamplesAt,
+  type LinkOptions,
   type ScrollOption,
   type Session,
   type SidebarFilter,
@@ -82,6 +83,22 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     const s = createSession()
     current.push(s)
     const input = diff ? { before: toSet(m.before()), after: toSet(m.after()), labels: ['v1', 'v2'] as [string, string] } : { set: toSet(m.after()) }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  if (id === 'docs-links') {
+    const { DOCS_LINKS } = await import('../../docs/.vitepress/examples/links-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: DOCS_LINKS.before(), after: DOCS_LINKS.after(), labels: ['v1', 'v2'] as [string, string] } : { files: DOCS_LINKS.after() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  if (id === 'word-diff') {
+    const { WORD_DIFF } = await import('../../docs/.vitepress/examples/word-diff-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: WORD_DIFF.before(), after: WORD_DIFF.after(), labels: ['v1', 'v2'] as [string, string] } : { files: WORD_DIFF.after() }
     void s.load(input).catch(() => undefined)
     return s
   }
@@ -165,6 +182,12 @@ export interface LayoutStory {
   changePath?: ChangePathDisplay
   /** a host's buttons on each entry */
   actions?: EntryAction[]
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
+  /** a comparison's changed descriptions whole instead of by words (the changes bar's By words toggle off) */
+  disableWordDiff?: boolean
+  /** how a replaced value is coloured (default 'changed') */
+  changeMarks?: 'changed' | 'added-removed'
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
@@ -205,6 +228,9 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
+      ...(o.links ? { links: o.links } : {}),
+      ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
+      ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
       ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })
@@ -264,6 +290,9 @@ export interface EmbedStory {
   maxHeight?: number | string
   /** the scrollbar (default: the embed's, 'standard'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
+  theme?: 'light' | 'dark'
   /** the Links tab beside the examples column (design 002), the tab it starts on */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
@@ -284,8 +313,9 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
       ...(o.height ? { height: o.height } : {}),
       ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}),
       ...(o.scroll ? { scroll: o.scroll } : {}),
+      ...(o.links ? { links: o.links } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
-      theme: themeOf(g),
+      theme: o.theme ?? themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
     })
     current.push(e)
@@ -393,7 +423,7 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
  * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
  */
 export function changesBarStory(
-  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay },
+  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay; wordDiff?: boolean },
   g: Record<string, string>,
 ): HTMLElement {
   reset()
@@ -419,6 +449,7 @@ export function changesBarStory(
   let filters: DiffType[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
   let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
   let position = 0
+  let wordDiff = o.wordDiff
   const bar = createChangesBar(host, {
     forgetHeight: true,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
@@ -427,13 +458,26 @@ export function changesBarStory(
   })
   current.push(bar)
   const draw = () =>
-    bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 }, base: '/paths/~1pets/post' })
+    bar.update({
+      status: 'changed',
+      counts,
+      groups,
+      filters,
+      layout,
+      position: { position, total: o.groups + 2 },
+      base: '/paths/~1pets/post',
+      ...(wordDiff !== undefined ? { wordDiff } : {}),
+    })
   bar.on('filters', (f) => {
     filters = f.types
     draw()
   })
   bar.on('layout', (l) => {
     layout = l.layout
+    draw()
+  })
+  bar.on('wordDiff', (w) => {
+    wordDiff = w.on
     draw()
   })
   bar.on('step', (s) => {
@@ -474,6 +518,8 @@ export interface OverviewStory {
   /** the table sorted by a column (its header clicked once: ascending, twice: descending) */
   sort?: { col: 'name' | 'method' | 'path' | 'query' | 'changes'; dir: 'asc' | 'desc' }
   theme?: 'light' | 'dark'
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
 }
 
 /** the main shell on its overview page: the document's head and its endpoints table */
@@ -482,7 +528,7 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
   const host = hostOf()
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
-    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g) })
+    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g), ...(o.links ? { links: o.links } : {}) })
     current.push(v)
     const sels = ['.av-ovt[data-facts="1"] .av-ovt-entry']
     v.on('ready', () => {

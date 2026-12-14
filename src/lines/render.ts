@@ -6,7 +6,8 @@ import type { Cell, Change, ExampleTabsModel, Frame, TitleAction, LineView, Swit
 import { type ExView, formatHtml, formatsOf, prettyBody } from './example-view'
 import { glyphOf, hintOf } from './passes'
 import type { ViewerStyle } from './style'
-import { markdownToHtml } from '../core/markdown'
+import { renderMarkdown } from '../core/md-render'
+import type { WordDiff } from '../core/word-diff'
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -18,7 +19,41 @@ export interface RenderContext {
   more: ReadonlySet<string>
   /** how an example's JSON value shows (JSON or YAML) and whether its JSON | YAML toggle shows */
   exFormat?: { format: 'json' | 'yaml'; toggle: boolean }
+  /** renders a description's Markdown (the shell's cached renderer; default `renderMarkdown`) */
+  md?: (markdown: string) => string
+  /**
+   * the word diff of a replaced description (the view's cached differ, over both sides' rendered HTML): present when
+   * the view's `disableWordDiff` option is off and the view is a comparison
+   */
+  words?: (before: string, after: string) => WordDiff
 }
+
+/** a description drawn from a word diff instead of its own text (side by side: each side's own marks) */
+interface WordDrawn {
+  html: string
+  /** clamped: either side's text is long or has a line break */
+  long: boolean
+}
+
+/** the word diff of two description texts, or undefined when it falls back (or fails: today's display) */
+function wordsOf(ctx: RenderContext, before: string, after: string): WordDiff | undefined {
+  if (!ctx.words) return undefined
+  const md = ctx.md ?? renderMarkdown
+  try {
+    const d = ctx.words(md(before), md(after))
+    return d.fallback ? undefined : d
+  } catch {
+    return undefined
+  }
+}
+const isLong = (text: string) => text.length > LONG_TEXT || text.includes('\n')
+
+/**
+ * a token's change classes: `lb-ins` added, `lb-del` removed; a replaced value's new and old side also `lb-now` /
+ * `lb-was` (api-viewer-next#006: the change marks' colours, amber by default, or added / removed with 'added-removed')
+ */
+const markClass = (t: { mark?: 'add' | 'remove'; replaced?: boolean }): string =>
+  !t.mark ? '' : t.mark === 'add' ? (t.replaced ? ' lb-ins lb-now' : ' lb-ins') : t.replaced ? ' lb-del lb-was' : ' lb-del'
 
 const SEV_CLASS: Record<string, string> = {
   breaking: 'lb-sev-b',
@@ -105,12 +140,14 @@ export function Token(
   example = false,
   /** a value of a value detail (Default, Allowed, Example): a long one wraps at its <wbr> points */
   value = false,
+  /** a replaced description drawn from its word diff */
+  wd?: WordDrawn,
 ): string {
   if (t.kind === 'switch') return Switch(t.switch, ctx)
   if (t.kind === 'exampleTabs') return ExampleTabs(t.tabs)
   // alternative types: fixed segments, nothing to select
   if (t.kind === 'types' && t.parts.length === 1)
-    return `<span class="lb-tk-t${ctx.view !== 'docs' && t.parts[0]!.mark ? (t.parts[0]!.mark === 'add' ? ' lb-ins' : ' lb-del') : ''}">${esc(t.parts[0]!.text)}</span>`
+    return `<span class="lb-tk-t${ctx.view !== 'docs' ? markClass(t.parts[0]!) : ''}">${esc(t.parts[0]!.text)}</span>`
   if (t.kind === 'types')
     return `<span class="lb-tk-t">one of</span><span class="lb-tk-sw lb-swseg lb-tk-tys">${t.parts.map((p) => `<span class="lb-swi lb-fx${ctx.view !== 'docs' && p.mark ? (p.mark === 'add' ? ' lb-add' : ' lb-rem') : ''}"><span class="lb-label">${esc(p.text)}</span>${ctx.view !== 'docs' && p.mark ? `<span class="lb-mk ${p.mark === 'add' ? 'lb-mk-add' : 'lb-mk-rem'}">${p.mark === 'add' ? '+' : '−'}</span>` : ''}</span>`).join('')}</span>`
   if (t.kind === 'break') return '<span class="lb-brk" aria-hidden="true"></span>'
@@ -123,10 +160,10 @@ export function Token(
   if (t.kind === 'pill' && t.text === 'recursive') c += ' lb-tk-rec'
   // a position (#1 in a tuple, a Protobuf field number) leads the line: it reads as part of the field's name
   if (t.kind === 'note' && i === 0 && /^#\d+$/.test(String(t.text))) c += ' lb-tk-pos'
-  if (ctx.view !== 'docs' && t.mark) c += t.mark === 'add' ? ' lb-ins' : ' lb-del'
+  if (ctx.view !== 'docs') c += markClass(t)
   const text = String(t.text)
   // one open state per line for its old and new values (one Show more in the inline view)
-  if (t.kind === 'description') return Markdown(c, text, lineKey + ':q', ctx)
+  if (t.kind === 'description') return wd ? WordDiffDescription(wd, lineKey + ':q', ctx) : Markdown(c, text, lineKey + ':q', ctx)
   // a parameter's or a schema's example: pretty, JSON indented and coloured (or as YAML, by the same JSON | YAML rule
   // and rows as the examples' own places), a long or multi-line text whole
   if (t.kind === 'code' && example) {
@@ -235,11 +272,30 @@ function ExampleValue(x: ExampleValueProps): string {
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
 function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
-  const html = `<div class="${cls} lb-md">${markdownToHtml(text)}</div>`
-  if (text.length <= LONG_TEXT && !text.includes('\n')) return html
-  const open = ctx.more.has(key)
-  return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
+  return MdClamp(`${cls} lb-md`, (ctx.md ?? renderMarkdown)(text), isLong(text), key, ctx)
 }
+
+/**
+ * A replaced description drawn from its word diff (merged inline, each side's own marks side by side): no whole-block
+ * colour (the marks carry the change), the same clamp and one Show more state per line as a description
+ */
+function WordDiffDescription(wd: WordDrawn, key: string, ctx: RenderContext): string {
+  return MdClamp('lb-tk-q lb-md lb-wd', wd.html, wd.long, key, ctx)
+}
+
+function MdClamp(cls: string, md: string, long: boolean, key: string, ctx: RenderContext): string {
+  const html = `<div class="${cls}">${md}</div>`
+  if (!long) return html
+  const open = ctx.more.has(key)
+  const label = open ? 'Show less' : 'Show more'
+  // links inside (design.md D-15): a button may not hold links, so the toggle is Show more; the text still toggles
+  // on a click outside its links
+  if (HAS_LINK.test(md))
+    return `<span class="lb-clamp lb-mdc lb-lk${open ? ' lb-open' : ''}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${label}</span></span>`
+  return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${label}</span></span>`
+}
+/** a rendered description with a link (its text is escaped, so `<a` is always markup) */
+const HAS_LINK = /<a [^>]*data-av-link/
 
 /** Description / long code: clamped text with Show more / Show less, one state per line for both sides */
 function Clamp(cls: string, text: string, key: string, ctx: RenderContext): string {
@@ -317,7 +373,7 @@ const Chevron = (state: Cell['chevron']) =>
     : `<span class="lb-nbc${state === 'open' ? ' lb-open' : state === 'space' ? ' lb-space' : ''}" aria-hidden="true"></span>`
 
 /** a cell's content: its tokens, a detail line's values hung after its label, a field's optional word */
-function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string {
+function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext, wds?: Map<ViewToken, WordDrawn>): string {
   let body: string
   const firstRight = toks.findIndex((t) => RIGHT_KINDS.has(t.kind))
   // a field's line to its required / optional word, drawn on hover (CSS)
@@ -325,7 +381,7 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
   const example = line.role === 'detail' && toks[0]?.kind === 'detailLabel' && EXAMPLE_LABELS.has(String(toks[0].text))
   const value = line.role === 'detail' && toks[0]?.kind === 'detailLabel' && VALUE_LABELS.has(String(toks[0].text))
   const tok = (t: ViewToken, i: number) => {
-    const html = Token(t, line.key, i, ctx, line.parent, example, value)
+    const html = Token(t, line.key, i, ctx, line.parent, example, value, wds?.get(t))
     return i === firstRight ? lead + html.replace('class="', 'class="lb-tk-right ') : html
   }
   /**
@@ -339,8 +395,11 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
       const n = toks[i + 1]
       if (ctx.view === 'inline' && t.kind === 'description' && n?.kind === 'description' && t.mark && n.mark && t.mark !== n.mark) {
         const [o, ni] = t.mark === 'remove' ? [i, i + 1] : [i + 1, i]
-        const old = Token(toks[o]!, line.key + ':old', o, ctx, line.parent, example)
-        out += `<div class="lb-qrep">${old}${tok(toks[ni]!, ni)}</div>`
+        const [ot, nt] = [String(toks[o]!.text), String(toks[ni]!.text)]
+        const d = wordsOf(ctx, ot, nt)
+        // the word diff: one merged text under the new one's key; else the old one stacked above the new one
+        if (d) out += WordDiffDescription({ html: d.html('inline'), long: isLong(ot) || isLong(nt) }, line.key + ':q', ctx)
+        else out += `<div class="lb-qrep">${Token(toks[o]!, line.key + ':old', o, ctx, line.parent, example)}${tok(toks[ni]!, ni)}</div>`
         i++
       } else out += tok(t, i)
     }
@@ -369,7 +428,14 @@ function cellBody(toks: ViewToken[], line: LineView, ctx: RenderContext): string
 }
 
 /** Cell: indent, frames, chevron and tokens; a detail line hangs its values after the label */
-function CellView(cls: string, cell: Cell, line: LineView, ctx: RenderContext, body = cellBody(cell.tokens, line, ctx)): string {
+function CellView(
+  cls: string,
+  cell: Cell,
+  line: LineView,
+  ctx: RenderContext,
+  wds?: Map<ViewToken, WordDrawn>,
+  body = cellBody(cell.tokens, line, ctx, wds),
+): string {
   return `<span class="${cls}${cell.missing ? ' lb-hatch' : ''}" style="padding-left: ${num(cell.indent)}px; --d: ${num(line.depth)}">${cell.frames.map(BlockFrame).join('')}${cell.missing ? '' : Chevron(cell.chevron)}${body}</span>`
 }
 
@@ -410,6 +476,28 @@ const changeClass = (l: LineView) =>
         : '') +
   (l.change.inherited ? ' lb-r-inh' : '') +
   (l.change.inherited && !l.firstOfRun ? ' lb-r-inh2' : '')
+
+/**
+ * side by side: the before cell's removed descriptions paired with the after cell's added ones, k-th with k-th; each
+ * pair that does not fall back is drawn from its word diff, the old one with its removed words, the new one with its
+ * added words
+ */
+function sideWords(before: Cell, after: Cell, ctx: RenderContext): Map<ViewToken, WordDrawn> | undefined {
+  if (!ctx.words) return undefined
+  const rem = before.tokens.filter((t) => t.kind === 'description' && t.mark === 'remove')
+  const add = after.tokens.filter((t) => t.kind === 'description' && t.mark === 'add')
+  let out: Map<ViewToken, WordDrawn> | undefined
+  for (let k = 0; k < Math.min(rem.length, add.length); k++) {
+    const [ot, nt] = [String(rem[k]!.text), String(add[k]!.text)]
+    const d = wordsOf(ctx, ot, nt)
+    if (!d) continue
+    const long = isLong(ot) || isLong(nt)
+    out ??= new Map()
+    out.set(rem[k]!, { html: d.html('before'), long })
+    out.set(add[k]!, { html: d.html('after'), long })
+  }
+  return out
+}
 
 /** Line: one row of the viewer in the current view */
 export function Line(l: LineView, ctx: RenderContext): string {
@@ -475,8 +563,9 @@ export function Line(l: LineView, ctx: RenderContext): string {
     two && before.tokens.some((t) => t.kind === 'actions')
       ? { ...before, tokens: before.tokens.filter((t) => t.kind !== 'actions') }
       : before
+  const wds = two ? sideWords(b, l.cells[1]!, ctx) : undefined
   const cells = two
-    ? CellView('lb-c lb-cb', b, l, ctx) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx)
+    ? CellView('lb-c lb-cb', b, l, ctx, wds) + CellView('lb-c lb-ca', l.cells[1]!, l, ctx, wds)
     : CellView('lb-c', l.cells[0]!, l, ctx)
   return `<div class="${cls}" role="treeitem" aria-level="${num(l.depth) + 1}" data-k="${esc(l.key)}"${act}>${ctx.view === 'docs' ? '<span class="lb-g"></span>' : Gutter(l)}${cells}</div>`
 }

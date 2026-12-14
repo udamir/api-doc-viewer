@@ -43,7 +43,7 @@
             <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
             <h1>Pet store</>
             <div.av-md.av-ov-desc>
-             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
+             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</>
              <p>Version 2 adds owners' pets and paging cursors.</>
             <div.av-ov-stats>
              <div.av-ov-stat><b>6</><>Endpoints</></>
@@ -77,9 +77,8 @@
              <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
-             <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 80-129 606eaa00bba8c39f
-#hash lines 130-144 15ba27b832a28914
+#hash lines 79-128 d05ca297046f5df7
+#hash lines 129-144 5fb65a7a65ad3e58
 ## step 1: search "name"
 <div.sb-live data-ui-ready=1>
  #shadow-root
@@ -135,7 +134,7 @@
             <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
             <h1>Pet store</>
             <div.av-md.av-ov-desc>
-             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
+             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</>
              <p>Version 2 adds owners' pets and paging cursors.</>
             <div.av-ov-stats>
              <div.av-ov-stat><b>6</><>Endpoints</></>
@@ -222,7 +221,7 @@
             <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
             <h1>Pet store</>
             <div.av-md.av-ov-desc>
-             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
+             <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</>
              <p>Version 2 adds owners' pets and paging cursors.</>
             <div.av-ov-stats>
              <div.av-ov-stat><b>6</><>Endpoints</></>
@@ -251,8 +250,7 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
              <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L5:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
-             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L6><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Pets of the owner</></></></>
-#hash lines 386-435 3ba01f7beef92cea
-#hash lines 436-444 bb8378345b379ebb
+#hash lines 385-434 f7932b6497930158
+#hash lines 435-444 c5b4edf4df7c491c
 ## step 3: highlights
 -- highlight av-find: ranges, all in a shadow root, its stylesheet has the rule

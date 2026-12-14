@@ -63,6 +63,8 @@ export interface ChangesBarData {
   filters?: readonly DiffType[]
   /** the comparison's layout: the switch shows it; undefined: no switch */
   layout?: ChangesLayout
+  /** replaced descriptions by words: the By words toggle shows it; undefined: no toggle */
+  wordDiff?: boolean
   /** where previous / next stopped: `position` of `total` (0: none yet); undefined: no navigation */
   position?: { position: number; total: number }
   /** the entry's pointer: an inline change path is shown from there */
@@ -96,6 +98,8 @@ export interface ChangesBarEvents {
   filters: { types: DiffType[] }
   /** the layout switch */
   layout: { layout: ChangesLayout }
+  /** the By words toggle: replaced descriptions by words on or off */
+  wordDiff: { on: boolean }
   /** previous (-1) or next (1) change */
   step: { dir: 1 | -1 }
   /** a change of the list was clicked: its line, at that usage */
@@ -136,6 +140,8 @@ class ChangesBarPart implements ChangesBar {
   /** the usage each change was last shown at */
   private usage = new Map<string, number>()
   private open: boolean
+  /** the By words toggle had the focus when it was clicked: it gets it back after the redraw it causes */
+  private refocusWords = false
   private h: number
   private listeners = new Map<string, Set<(e: any) => void>>()
   private readonly id = `av-cb-${++uid}`
@@ -189,6 +195,7 @@ class ChangesBarPart implements ChangesBar {
       ctl.on('navigate', draw),
       ctl.on('filters', draw),
       ctl.on('layout', draw),
+      ctl.on('wordDiff', draw),
       ctl.on('changes', draw),
       ctl.on('position', (p) => {
         if (!this.root.hidden) this.setPosition(p ?? { position: 0, total: 0 })
@@ -280,6 +287,10 @@ class ChangesBarPart implements ChangesBar {
           )
           .join('')}</div>`
       : ''
+    const words =
+      d.wordDiff !== undefined
+        ? `<div class="av-cb-seg" role="group" aria-label="Description changes"><button type="button" class="av-cb-wd" aria-pressed="${d.wordDiff}" title="Mark the changed words inside changed descriptions">By words</button></div>`
+        : ''
     const nav = d.position
       ? `<div class="av-cb-nav" role="group" aria-label="Changes in the lines"><button type="button" class="av-cb-step" data-dir="-1" title="Previous change (p)" aria-label="Previous change">↑</button><span class="av-cb-pos" aria-live="polite">${posText(d.position)}</span><button type="button" class="av-cb-step" data-dir="1" title="Next change (n)" aria-label="Next change">↓</button></div>`
       : ''
@@ -291,7 +302,7 @@ class ChangesBarPart implements ChangesBar {
       : st
         ? `<span class="av-status av-s-${esc(st)}">${esc(st)}</span>`
         : ''
-    const tools = layout || nav ? `<span class="av-cb-tools">${layout}${nav}</span>` : ''
+    const tools = words || layout || nav ? `<span class="av-cb-tools">${words}${layout}${nav}</span>` : ''
     const row =
       status || counts || tools
         ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${tools}</div>`
@@ -302,7 +313,12 @@ class ChangesBarPart implements ChangesBar {
       : ''
     this.list?.destroy()
     this.list = undefined
+    const refocus =
+      this.refocusWords ||
+      (!!document.activeElement && document.activeElement.matches('.av-cb-wd') && this.root.contains(document.activeElement))
+    this.refocusWords = false
     this.root.innerHTML = row + list
+    if (refocus) this.root.querySelector<HTMLElement>('.av-cb-wd')?.focus()
     this.root.hidden = !row
     const box = this.root.querySelector<HTMLElement>('.av-glist')
     if (box) {
@@ -381,6 +397,14 @@ class ChangesBarPart implements ChangesBar {
       else next = now.length === 1 && now[0] === type ? [...DIFF_TYPES] : [type]
       if (!next.length) next = [...DIFF_TYPES]
       this.emit('filters', { types: DIFF_TYPES.filter((x) => next.includes(x)) })
+      return
+    }
+    const wd = t.closest<HTMLElement>('.av-cb-wd')
+    if (wd) {
+      // the bar redraws for the new state: the focus stays on the toggle
+      this.refocusWords = document.activeElement === wd
+      this.emit('wordDiff', { on: wd.getAttribute('aria-pressed') !== 'true' })
+      this.refocusWords = false
       return
     }
     const lay = t.closest<HTMLElement>('.av-cb-lay')
@@ -534,6 +558,7 @@ export function barData(ctl: ControllerImpl): ChangesBarData | undefined {
     groups: ctl.groupsOf(id),
     filters: [...ctl.filters],
     layout: ctl.layout,
+    wordDiff: ctl.wordDiff,
     position: ctl.change ?? { position: 0, total: 0 },
     ...baseOf(ctl, id!),
   }
@@ -554,6 +579,7 @@ export function wireBar(bar: ChangesBar, ctl: ControllerImpl): () => void {
     }),
     bar.on('filters', (f) => ctl.setFilters(f.types)),
     bar.on('layout', (l) => ctl.setLayout(l.layout)),
+    bar.on('wordDiff', (w) => ctl.setWordDiff(w.on)),
     bar.on('step', (st) => void ctl.nextChange(st.dir)),
   ]
   return () => {

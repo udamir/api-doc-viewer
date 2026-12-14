@@ -10,7 +10,7 @@ import type { Mode, Session, SessionInfo } from '../../session/session'
 import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/style'
 import type { SidebarPart } from '../sidebar'
 
-import type { Layout, Theme } from '../controller'
+import type { ChangeMarks, Layout, Theme } from '../controller'
 import type { LinkContext } from '../links'
 import type { EntryActionEvent } from '../actions'
 
@@ -59,6 +59,10 @@ export interface ViewerState {
   file?: string
   pane: Pane
   layout: Layout
+  /** a comparison's replaced descriptions show their changed words marked */
+  wordDiff: boolean
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  changeMarks: ChangeMarks
   sidebar: boolean
   /** the sidebar's width, px */
   sidebarWidth: number

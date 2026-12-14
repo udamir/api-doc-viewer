@@ -28,6 +28,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `filters` | viewer | comma-separated severities |
 | `pane` | viewer | `single` or `stacked` |
 | `hide-sidebar` | viewer | present: no outline |
+| `link-rules` | both | link rules as a JSON array, as `links.rules` ([Links in descriptions](/guide/lines#links-in-descriptions)): `'[{"pattern":"\\bAV-(\\d+)\\b","href":"https://tracker/issue/$1"}]'`; invalid JSON is reported as `av-error` with `kind: 'link-rule'` |
+| `disable-schema-links` | both | present: code spans in descriptions never link to schemas |
 | `sidebar-width` | viewer | the sidebar's default width in px (180 to 640) |
 | `stack-max-width` | both | the widest a stack's content is, centred: px (`stack-max-width="960"`) or a CSS length (`70rem`, `90%`); default the whole width |
 | `expand` | both | `none`, `all` or `first` (stacks) |
@@ -36,6 +38,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `show-links` | both | present: the Links tab beside the examples column (`showLinks`); an item clicked is an `av-link` event with `kind: 'usage'`; changed in place |
 | `schema-examples` | both | present: a generated example for schemas and Protobuf messages (`schemaExamples`); changed in place |
 | `disable-keys` | viewer | present: the viewer's keys off |
+| `change-marks` | both | `added-removed`: a replaced value old red, new green; otherwise (default `changed`) in the changed colour ([Colours of a change](/guide/changes#colours-of-a-change)); changed in place |
+| `disable-word-diff` | both | present (not `false`): a comparison's changed descriptions whole, not by words ([Descriptions by words](/guide/changes#descriptions-by-words)); changed in place |
 | `hide-changes-bar` | viewer | present: no changes bar above an entry's lines (a comparison); changed in place |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
@@ -46,12 +50,13 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`, and on both `show-links` and `schema-examples`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls`, `pointer`, `disable-word-diff` and `change-marks` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`, and on both `show-links` and `schema-examples`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |
 | `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
 | `set` | a [file set](/guide/files#file-sets) as data: `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or an embed's `{ entry, read }`; wins over `src` / `before` / `after` (loaded into the element's own session) |
+| `linkRules` | link rules as data (`LinkRule[]`); wins over `link-rules` while set |
 | `actions` | a host's buttons on each entry, as the shells' [`actions`](/api/#vieweroptions) (an array, or a function of the entry); a press is `av-action` |
 | `viewer` / `embed` | the shell's API |
 

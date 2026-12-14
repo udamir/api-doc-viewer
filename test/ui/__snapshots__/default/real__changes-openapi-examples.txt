@@ -121,7 +121,7 @@
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
           <h1>Pet store</>
           <div.av-md.av-ov-desc>
-           <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <code>Category</> tree.</>
+           <p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</>
            <p>Version 2 adds owners' pets and paging cursors.</>
           <div.av-ov-stats>
            <div.av-ov-stat><b>6</><>Endpoints</></>

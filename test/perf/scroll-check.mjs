@@ -27,6 +27,7 @@
 //              http://localhost:5173/api-doc-viewer/demo)
 //   docs=1     also the docs portal's live viewers (on the built portal of dir; docsDir=<dir> is the same option)
 //   tolerance  the largest blank run (px) a frame may show (gaps between stacked entries are smaller)
+//   EXTRA_Q    (environment) more demo parameters for every demo scenario, e.g. EXTRA_Q=wordDiff=1
 // Exit code 1 when a scenario shows a blank frame or a top offset. Playwright: the playwright-core devDependency (or
 // PLAYWRIGHT=<path>), Chrome (channel 'chrome').
 import fs from 'node:fs'
@@ -543,7 +544,8 @@ async function demoScenario(browser, base, s) {
   if (process.env.DEBUG_BLANK) await page.addInitScript(() => (window.__debugBlank = 1))
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
-  const q = [s.q, s.pane === 'stacked' ? 'pane=stacked' : ''].filter(Boolean).join('&')
+  // EXTRA_Q: more demo parameters for every scenario (EXTRA_Q=wordDiff=1)
+  const q = [s.q, s.pane === 'stacked' ? 'pane=stacked' : '', process.env.EXTRA_Q].filter(Boolean).join('&')
   await page.goto(`${base}${q ? '?' + q : ''}#example=${s.ex}`)
   await page.waitForFunction(() => /loaded in/.test(document.querySelector('#status')?.textContent ?? ''), null, { timeout: 300000 })
   const out = { scenario: s.name }

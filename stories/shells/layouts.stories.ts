@@ -79,3 +79,17 @@ export const SingleWithActions = story({
 })
 /** a host's buttons beside each bar of the stack */
 export const StackedWithActions = story({ example: 'openapi', diff: true, sidebar: false, pane: 'stacked', examples: 'style', actions: ACTIONS })
+
+/** a comparison's changed descriptions by words (the default; the changes bar's By words toggle pressed) */
+export const SingleWordDiff = story({ example: 'word-diff', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'pets:schema NewPet', layout: 'side-by-side' })
+export const SingleWordDiffInline = story({ example: 'word-diff', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'pets:schema NewPet', layout: 'inline' })
+export const SingleWordDiffDark = story({
+  example: 'word-diff',
+  diff: true,
+  sidebar: false,
+  pane: 'single',
+  examples: 'style',
+  entry: 'pets:schema NewPet',
+  layout: 'side-by-side',
+  theme: 'dark',
+})

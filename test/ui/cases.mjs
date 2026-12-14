@@ -134,6 +134,11 @@ export const SCENARIOS = [
   { id: 'protobuf-changes-coverage-additions--case-07', globals: 'layout:side-by-side', steps: [CHIPS, MORE, CHIPS] },
   { id: 'protobuf-documentation-coverage-additions--case-05', steps: [MORE, CHIPS] },
   { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
+  // a schema link in pets.yaml's NewPet opens orders.proto's Order (design.md T-27)
+  {
+    id: 'shells-description-links--cross-file',
+    steps: [{ name: 'open shop.v1.Order', click: '.lb-pane a.lb-sl[data-entry="orders:messages:shop.v1.Order"]' }],
+  },
   // e2e entries (the engine's own output): changes with folds, documents as one stack
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
   { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PICK] },
@@ -300,6 +305,28 @@ export const SCENARIOS = [
       { name: 'inline', click: '.av-cb-lay[data-layout="inline"]' },
     ],
   },
+  // t32: the By words toggle by keyboard: Shift+Tab from the layout switch, Space, Enter; each press flips aria-pressed
+  // and the focus stays on the redrawn button (the snapshot's focus line)
+  {
+    id: 'shells-entry-head--changes-bar-by-words',
+    steps: [
+      { name: 'Shift+Tab to By words', focus: '.av-cb-lay', key: 'Shift+Tab' },
+      { name: 'Space: on', focus: '.av-cb-wd', key: 'Space' },
+      { name: 'Enter: off', focus: '.av-cb-wd', key: 'Enter' },
+    ],
+  },
+  // t29: the viewer's By words toggle (on by default): the changed descriptions whole and back by words; a long one's
+  // Show more (its count of the marks below the fold), open and closed
+  {
+    id: 'shells-word-diff--toggle',
+    steps: [
+      { name: 'By words off', click: '.av-entry-head .av-cb-wd' },
+      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
+      { name: 'By words on', click: '.av-entry-head .av-cb-wd' },
+    ],
+  },
+  { id: 'shells-word-diff--long-text', steps: [MORE, MORE] },
+  { id: 'shells-word-diff--long-text-inline', steps: [MORE] },
   // the viewer's changes bar: a counter filters the change list and the sidebar, next change, the layout switch
   {
     id: 'shells-layouts--single-without-sidebar',

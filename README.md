@@ -24,7 +24,7 @@ It shows the documentation of one version, or the changes between two — side b
 - **Split specs** - a whole folder as a file set, unchanged files reused on reload.
 - **Large documents** - Web Worker, lines drawn on demand, preview scrollbar.
 - **Embedding** - full viewer, one operation or schema by JSON pointer, or `<api-viewer>`.
-- **Host integration** - sandboxed frames, shadow roots, host routing, entry actions, link handling.
+- **Host integration** - sandboxed frames, shadow roots, host routing, entry actions, ticket and schema links in descriptions.
 - **Custom shells** - sidebar, changes bar, lines and examples as separate components.
 - **No framework** - one scoped stylesheet, light and dark themes.
 

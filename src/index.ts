@@ -62,6 +62,7 @@ export {
 
 // ---- the shells: the main viewer (layout axes), the embed by JSON pointer, the custom element ------------------------------
 export { createViewer } from './dom/viewer'
+export type { ChangeMarks } from './lines/model'
 export type {
   ExamplesAt,
   Layout,
@@ -79,6 +80,7 @@ export type {
   ViewerStats,
 } from './dom/viewer'
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
+export type { LinkRule, LinkRuleProblem } from './core/link-rules'
 export type { LinkContext, LinkOptions } from './dom/links'
 export type { EntryAction, EntryActionContext, EntryActionEvent, EntryActions } from './dom/actions'
 export { ApiViewerElement, defineApiViewer } from './dom/element'

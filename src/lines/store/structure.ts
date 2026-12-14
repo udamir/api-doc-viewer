@@ -915,9 +915,7 @@ export class StructureBuilder {
         if (words)
           t = t
             .slice(1)
-            .flatMap((u) =>
-              u.kind === 'switch' ? [u] : words(u).map((w): ViewToken => ({ kind: 'badge', text: w, ...(u.mark ? { mark: u.mark } : {}) })),
-            )
+            .flatMap((u) => (u.kind === 'switch' ? [u] : words(u).map((w): ViewToken => ({ kind: 'badge', text: w, ...P.markOf(u) }))))
       }
     }
     return t
