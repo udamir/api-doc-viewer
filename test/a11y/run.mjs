@@ -79,8 +79,10 @@ const STORIES = [
   // the Links tab (design 002): the list, the tab pressed, a group closed, a comparison's marks, the embed
   ['shells-examples--links-operation'],
   ['shells-examples--links-operation-examples-tab', '.av-expane [role="tab"][data-tab="links"]'],
-  // T-34: the Links stories, with the Links tab pressed and a group closed
-  ['shells-examples--links-many-users', '.av-expane button.av-lk-g'],
+  // T-34: the Links stories, with the Links tab pressed and a section closed
+  ['shells-examples--links-many-users', '.av-expane button.av-lk-sh[data-s="usedInOperations"]'],
+  ['shells-examples--links-schema'],
+  ['shells-examples--links-schema-compare-dark'],
   ['shells-examples--links-compare-dark'],
   ['shells-examples--links-files'],
   ['shells-examples--links-stacked', '.av-stk-ex [role="tab"][data-tab="links"]'],

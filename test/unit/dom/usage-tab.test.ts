@@ -262,7 +262,7 @@ describe('navigation', () => {
     rows(eh)
       .find((r) => r.getAttribute('aria-label')!.startsWith('schema Item'))!
       .click()
-    const detail = { kind: 'usage', entry: 'schema Item', pointer: '#/components/schemas/Item', text: 'Item' }
+    const detail = { kind: 'usage', entry: 'schema Item', pointer: '#/components/schemas/Item', text: 'Item', section: 'uses' }
     expect(links).toEqual([expect.objectContaining(detail)])
 
     defineApiViewer()
@@ -282,6 +282,28 @@ describe('navigation', () => {
       .find((r) => r.getAttribute('aria-label')!.startsWith('schema Item'))!
       .click()
     expect(details).toEqual([expect.objectContaining(detail)])
+  })
+})
+
+describe('sections (R-11)', () => {
+  it('a schema: Links counts every section; Uses schemas, Used in operations, Used in schemas as labelled groups', async () => {
+    const s = await page()
+    const el = host()
+    const v = viewerOn(el, { session: s, showLinks: true, showSchemas: true })
+    await v.ready
+    v.navigate({ entry: 'schema Order' })
+    await until(() => tabs(el).length === 2 && !!el.querySelector('.av-lk-n'))
+    // Order uses Money (1), is used in GET /orders and POST /orders (2), in no schema
+    expect(tabNamed(el, 'Links').textContent!.replace(/\s+/g, ' ').trim()).toBe('Links 3')
+    tabNamed(el, 'Links').click()
+    await until(() => rows(el).length === 3)
+    const groups = [...el.querySelectorAll<HTMLElement>('[role="tabpanel"] [role="group"]')]
+    expect(groups.map((g) => g.getAttribute('aria-label'))).toEqual(['Uses schemas, 1', 'Used in operations, 2', 'Used in schemas, 0'])
+    expect(el.querySelector('[role="tabpanel"]')!.textContent).not.toMatch(/directly|first use/)
+    const money = rows(el).find((r) => r.getAttribute('aria-label')!.startsWith('schema Money'))!
+    expect(money.getAttribute('aria-label')).toBe('schema Money, Order.total, 2 places')
+    money.click()
+    expect(v.state().entry).toBe('schema Money')
   })
 })
 

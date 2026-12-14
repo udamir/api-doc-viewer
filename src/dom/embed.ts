@@ -15,6 +15,7 @@ import type { ScrollOption } from '../lines/minimap'
 import type { ExampleFormat } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Resolution, type Session, type SessionOptions } from '../session/session'
+import type { UsageLink } from '../worker/protocol'
 import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
@@ -120,7 +121,7 @@ export interface EmbedEvents {
    * (`common#/components/schemas/Pet`), `file` its file (a definition of another file links to that file)
    */
   link: {
-    /** 'type': a type name; 'description': a link in a description (`href` as written there) */
+    /** 'type': a type name; 'description': a link in a description (`href` as written there); 'usage': a Links tab item */
     kind: 'type' | 'description' | 'usage'
     /** a type: the entry it names; a description: the entry it belongs to (`file#pointer` in a workspace) */
     pointer: string
@@ -130,6 +131,8 @@ export interface EmbedEvents {
     file?: string
     /** a description's link: its target as written (`../docs/auth.md`); `#` for a refused scheme */
     href?: string
+    /** 'usage': the Links tab section the item was in (`uses`, `usedInOperations`, `usedInSchemas`) */
+    section?: UsageLink
   }
   error: { kind: string; message: string }
   /** one of a host's buttons was pressed (see the `actions` option) */
@@ -189,7 +192,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let showLinks = !!options.showLinks
   let schemaExamples = !!options.schemaExamples
   /** a Links item chosen: a `link` event of kind 'usage' (D-17) */
-  const onUsage = (entry: string, file?: string) => {
+  const onUsage = (entry: string, file?: string, section?: UsageLink) => {
     const e = session.entry(entry, currentMode())
     const f = file ?? e?.file
     emit('link', {
@@ -198,6 +201,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       entry,
       text: e?.title ?? entry,
       ...(f !== undefined ? { file: f } : {}),
+      ...(section ? { section } : {}),
     })
   }
   const stackUsage = (): StackOptions['usage'] => (showLinks ? { session, onUsage, mode: currentMode } : undefined)
@@ -325,7 +329,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         showLinks,
         schemaExamples,
       })
-      exBlock.on('usage', (e) => onUsage(e.entry, e.file))
+      exBlock.on('usage', (e) => onUsage(e.entry, e.file, e.section))
     }
     exBlock.setResponse(undefined)
     void exBlock.show(entry, currentMode())

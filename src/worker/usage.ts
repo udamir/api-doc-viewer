@@ -224,3 +224,27 @@ export function usersOf(ix: UsageIndex, k: number): { unit: number; sites: strin
   }
   return out
 }
+
+/**
+ * The units k uses directly (design 002 R-11: a schema's `Uses schemas`), each once with the sites of its uses, in
+ * document order. Entries that only carry transit sites (the document, a file) are left out; hoisted units are kept (a
+ * workspace reads them at their home entry).
+ */
+export function targetsOf(ix: UsageIndex, k: number): { unit: number; sites: string[] }[] {
+  const out: { unit: number; sites: string[] }[] = []
+  const entries = ix.units.entries
+  const at = new Map<number, string[]>()
+  for (let j = ix.fwdStart[k]!; j < ix.fwdStart[k + 1]!; j++) {
+    const e = ix.fwdEdge[j]!
+    const t = ix.to[e]!
+    const ent = entries[t]
+    if (ent && UNLISTED.has(ent.kind)) continue
+    let sites = at.get(t)
+    if (!sites) {
+      at.set(t, (sites = []))
+      out.push({ unit: t, sites })
+    }
+    sites.push(ix.site[e]!)
+  }
+  return out
+}

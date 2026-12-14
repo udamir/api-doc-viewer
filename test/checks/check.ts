@@ -221,17 +221,20 @@ for (const ex of EXAMPLES) {
       continue
     }
     const want = USES.has(e.kind) ? 'uses' : USED_BY.has(e.kind) ? 'usedBy' : 'none'
-    if (r.direction !== want) {
-      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} (${e.kind}) is ${r.direction}, expected ${want}`)
+    // the sections of each kind (R-11): an operation `uses`, a schema `uses` + `usedInOperations` + `usedInSchemas`
+    const links = r.sections.map((x) => x.link).join()
+    const wantLinks = { uses: 'uses', usedBy: 'uses,usedInOperations,usedInSchemas', none: '' }[want]
+    if (links !== wantLinks) {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} (${e.kind}) has sections [${links}], expected [${wantLinks}]`)
       continue
     }
-    if (want === 'none' && r.items.length) fail(`${ex.id}: usage of ${e.id} (${e.kind}) lists ${r.items.length} items, expected none`)
-    if (r.items.some((i) => !outline.entries.has(i.entry))) {
+    const items = r.sections.flatMap((x) => x.items)
+    if (items.some((i) => !outline.entries.has(i.entry))) {
       if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} lists an entry the outline does not have`)
     }
-    if (res.type === 'loaded' && r.items.some((i) => i.change)) fail(`${ex.id}: usage of ${e.id} marks a change without a comparison`)
+    if (res.type === 'loaded' && items.some((i) => i.change)) fail(`${ex.id}: usage of ${e.id} marks a change without a comparison`)
     seen[want]++
-    seen.items += r.items.length
+    seen.items += items.length
   }
   console.log(
     `  usage ${ex.id.padEnd(14)} uses ${String(seen.uses).padStart(5)}  usedBy ${String(seen.usedBy).padStart(5)}  none ${String(seen.none).padStart(5)}  items ${String(seen.items).padStart(6)}  ${(performance.now() - t0).toFixed(0)} ms`,

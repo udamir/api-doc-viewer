@@ -90,10 +90,12 @@ For OpenAPI, AsyncAPI and GraphQL the sidebar, the stacks and the overview keep 
 
 `showLinks: true` (attribute `show-links`, `setShowLinks()`) adds a tab beside Examples in the right sidebar: **Examples | Links N**.
 
-- **An operation** (an OpenAPI operation or webhook, an AsyncAPI operation, a GraphQL root field, a gRPC rpc) lists every schema it reaches, nested references included, each once, with the place of its first use (`Request body`, `Response 200`, `Item.price`). More than 12 are grouped by section.
-- **A schema** (a type, a message, an enum) lists the operations and schemas that use it directly, in two groups, with the number of places.
+Each kind of link has its own section, never mixed; a section head shows an arrow (→ the entry uses, ← the entry is used in), its title and its count.
+
+- **An operation** (an OpenAPI operation or webhook, an AsyncAPI operation, a GraphQL root field, a gRPC rpc): **Uses schemas**, every schema it reaches, nested references included, each once, with the place of its first use (`Request body`, `Response 200`, `Item.price`). More than 12 are grouped by section.
+- **A schema** (a type, a message, an enum): **Uses schemas** (the schemas it references directly, `Pet.owner`), **Used in operations** and **Used in schemas** (what references it directly, at the place inside the user), each with the number of places. An empty section reads `None.`
 - **A file set**: links cross files; an item from another file carries its file name.
-- **A comparison**: before and after list that version's links; changes lists both, with added and removed links marked and counted.
+- **A comparison**: before and after list that version's links; changes lists both, with added and removed links marked, and each section head counts its own (`Used in operations 4 · 2 added`).
 
 A long list has a filter; ↑ / ↓ move through it and Enter opens the item. A click opens the entry in the viewer; the embed emits `link` with `kind: 'usage'`. Links to schemas work with schemas hidden from the sidebar. The choice of tab is kept page-wide. There is no tab for a document or a file entry, where examples are in the lines (`examples: 'block'` or `'tab'`), or in a stack narrower than 720 px.
 

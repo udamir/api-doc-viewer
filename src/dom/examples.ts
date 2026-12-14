@@ -36,6 +36,7 @@ import type { LinesView } from '../lines/view'
 import type { EntryRef } from '../core/types'
 import { usageDirection } from '../core/usage-kinds'
 import type { EntryUsage, Mode, Session } from '../session/session'
+import type { UsageLink } from '../worker/protocol'
 import { type Controller, type ControllerImpl, implOf } from './controller'
 import { esc } from './html'
 import { badgeOf } from './sidebar-tree'
@@ -101,7 +102,7 @@ export interface ExamplesEvents {
   /** an example was clicked (option `go`): its place, and which example of that place it is */
   go: { item: ExampleItem; where: string; index: number }
   /** a Links item was chosen: the entry it names (a workspace: its entry key) and its file */
-  usage: { entry: string; file?: string }
+  usage: { entry: string; file?: string; section?: UsageLink }
 }
 
 export interface ExamplesBlock {

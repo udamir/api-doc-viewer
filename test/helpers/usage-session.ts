@@ -24,7 +24,7 @@ export async function fixtureSession(name: string): Promise<HandlerSession> {
 
 // ---- what the usage request does with the index (labels for the returned items only), for the index tests ----
 import type { DocKey } from '../../src/worker/protocol'
-import { reachOf, usageOf, usersOf } from '../../src/worker/usage'
+import { reachOf, targetsOf, usageOf, usersOf } from '../../src/worker/usage'
 import { placeOf } from '../../src/worker/usage-labels'
 
 export interface UsesRow {
@@ -62,5 +62,16 @@ export async function usedByOf(s: HandlerSession, id: string, doc: DocKey = 'aft
     id: ix.units.entries[u.unit]!.id,
     place: placeOf(s.format, s.docs[doc], ix.units.unitPtr[u.unit]!, ix.units.unitName[u.unit]!, u.sites[0]!, true).place,
     places: u.sites.length,
+  }))
+}
+
+/** the schemas a schema entry references directly (its `Uses schemas`): the place is read inside the viewed schema */
+export async function usesDirectOf(s: HandlerSession, id: string, doc: DocKey = 'after'): Promise<UsersRow[]> {
+  const ix = await usageOf(s, doc)
+  const k = unitOfEntry(ix, id)
+  return targetsOf(ix, k).map((t) => ({
+    id: ix.units.entries[t.unit]!.id,
+    place: placeOf(s.format, s.docs[doc], ix.units.unitPtr[k]!, ix.units.unitName[k]!, t.sites[0]!, true).place,
+    places: t.sites.length,
   }))
 }

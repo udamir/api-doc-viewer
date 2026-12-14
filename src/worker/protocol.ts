@@ -306,25 +306,41 @@ export interface EntryInfoResponse {
 export interface UsageItem {
   /** id in the requested document's outline (merged in diff); a workspace: the entry key */
   entry: string
-  /** the first-use place */
+  /** the first-use place: `uses` inside the viewed entry (`Response 200`, `Pet.owner`), `usedIn*` inside the user */
   place: string
   /**
-   * `uses`: its group: the section its first use's head names when it names one member of several (`Parameters`,
-   * `Arguments`, ...), else that head (`Request body`, `Response 200`); an item reached through another schema has the
-   * group of the item that leads to it
+   * an operation's `uses`: its group: the section its first use's head names when it names one member of several
+   * (`Parameters`, `Arguments`, ...), else that head (`Request body`, `Response 200`); an item reached through another
+   * schema has the group of the item that leads to it
    */
   section?: string
-  /** `usedBy`: places of that user (absent: 1) */
+  /** places of that link (absent: 1) */
   places?: number
   change?: 'added' | 'removed'
+}
+
+/**
+ * The kind of links a section of the Links tab lists (design 002 R-11), never mixed: `uses` the schemas the entry
+ * uses (an operation: every schema it reaches; a schema: the schemas it references directly), `usedInOperations` and
+ * `usedInSchemas` the operations and schemas that use the entry directly
+ */
+export type UsageLink = 'uses' | 'usedInOperations' | 'usedInSchemas'
+
+/** one section of the Links tab: one kind of links; `added` / `removed`: its marks in `diff` mode */
+export interface UsageSection {
+  link: UsageLink
+  items: UsageItem[]
+  added: number
+  removed: number
 }
 
 /** the answer to a `usage` request */
 export interface UsageResponse {
   id: number
   type: 'usage'
-  direction: 'uses' | 'usedBy' | 'none'
-  items: UsageItem[]
+  /** an operation: `uses`; a schema: `uses`, `usedInOperations`, `usedInSchemas` (in this order); other kinds: none */
+  sections: UsageSection[]
+  /** the marks of every section */
   added: number
   removed: number
   ms: number

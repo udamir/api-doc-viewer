@@ -4,7 +4,7 @@ import './lines/lines.css'
 // ---- the session: parse, normalize, compare, outlines, lines sources, pointers, examples (headless) -----------------------
 export { createSession, SessionError } from './session/session'
 export { setWorkerFactory } from './worker/factory'
-export type { UsageItem } from './worker/protocol'
+export type { UsageItem, UsageLink, UsageSection } from './worker/protocol'
 export type {
   EntryExamples,
   EntryFacts,
