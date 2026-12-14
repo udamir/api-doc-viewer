@@ -186,6 +186,8 @@ export interface LayoutStory {
   links?: LinkOptions
   /** a comparison's changed descriptions whole instead of by words (the changes bar's By words toggle off) */
   disableWordDiff?: boolean
+  /** how a replaced value is coloured (default 'changed') */
+  changeMarks?: 'changed' | 'added-removed'
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
@@ -228,6 +230,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.filters ? { filters: o.filters } : {}),
       ...(o.links ? { links: o.links } : {}),
       ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
+      ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
       ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })

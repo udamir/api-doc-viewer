@@ -52,7 +52,8 @@ describe('T-14 the change tokens and rules', () => {
     expect(rules(LINES, /\.lb-r-chg \.lb-c\b/).join('')).toMatch(/var\(--chg-band\)/)
   })
   it('t14 no underline on word marks; the strike stays on removed words', () => {
-    for (const d of rules(LINES, /ins\.lb-wda/)) expect(d).not.toMatch(/text-decoration[^;]*underline/)
+    // the mark itself, not a link inside it (a link keeps its underline: link-in-text-block)
+    for (const d of rules(LINES, /ins\.lb-wda(\.lb-wdc)?(?![\w-]| a)/)) expect(d).not.toMatch(/text-decoration[^;]*underline/)
     expect(rules(LINES, /del\.lb-wdr/).join('')).toMatch(/line-through/)
   })
   it('t14 marks add colour only: no padding, margin or border on the mark rules', () => {

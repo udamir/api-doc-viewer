@@ -76,6 +76,21 @@ const STORIES = [
     [`shells-word-diff--${s}`, undefined, 'theme:dark'],
   ]),
   ['shells-word-diff--toggle', '.av-entry-head .av-cb-wd'],
+  // #006: change marks, both modes, both themes
+  ...[
+    'changed',
+    'changed-inline',
+    'changed-dark',
+    'changed-inline-dark',
+    'added-removed',
+    'added-removed-inline',
+    'added-removed-dark',
+    'added-removed-inline-dark',
+    'word-runs',
+    'word-runs-inline-dark',
+    'word-runs-added-removed',
+    'word-runs-added-removed-dark',
+  ].map((s) => [`shells-change-marks--${s}`]),
   // the Links tab (design 002): the list, the tab pressed, a group closed, a comparison's marks, the embed
   ['shells-examples--links-operation'],
   ['shells-examples--links-operation-examples-tab', '.av-expane [role="tab"][data-tab="links"]'],

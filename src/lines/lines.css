@@ -131,6 +131,8 @@
 .lb-tk-sw .lb-swi.lb-rem{background:var(--rem-bg)}
 .lb-tk-sw .lb-swi.lb-rem .lb-label{text-decoration:line-through}
 .lb-tk-sw .lb-mk{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,var(--muted))}
+/* on the selected segment (lighter in dark) the badge colour leans to the text colour to keep AA contrast */
+.lb-tk-sw .lb-swi.lb-on .lb-mk{color:color-mix(in srgb,var(--s,var(--muted)) 70%,var(--text))}
 .lb-tk-sw .lb-mk:empty{display:none}
 .lb-tk-sw .lb-mk-add{color:var(--add-fg)}
 .lb-tk-sw .lb-mk-rem{color:var(--rem-fg)}
@@ -511,7 +513,8 @@
 .lb-wd del.lb-wdr.lb-wdc{color:var(--lb-was-fg);background:var(--lb-was-bg)}
 /* a link or a code span keeps its own look apart from colour, background and decoration, which come from the mark:
    inside a mark it takes the mark's; a link holding marks drops its own underline (the marks carry theirs) */
-.lb-wd ins.lb-wda a,.lb-wd del.lb-wdr a{color:inherit;text-decoration:inherit}
+.lb-wd ins.lb-wda a,.lb-wd del.lb-wdr a{color:inherit;text-decoration:underline}
+.lb-wd del.lb-wdr a{text-decoration:underline line-through}
 .lb-wd ins.lb-wda code,.lb-wd del.lb-wdr code{color:inherit;text-decoration:inherit;background:none}
 .lb-wd a:has(ins.lb-wda),.lb-wd a:has(del.lb-wdr){text-decoration:none}
 .lb-wd ins.lb-wda::before,.lb-wd ins.lb-wda::after,.lb-wd del.lb-wdr::before,.lb-wd del.lb-wdr::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
