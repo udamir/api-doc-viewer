@@ -6,7 +6,7 @@ import type { Cell, Change, ExampleTabsModel, Frame, TitleAction, LineView, Swit
 import { type ExView, formatHtml, formatsOf, prettyBody } from './example-view'
 import { glyphOf, hintOf } from './passes'
 import type { ViewerStyle } from './style'
-import { markdownToHtml } from '../core/markdown'
+import { renderMarkdown } from '../core/md-render'
 
 export const esc = (s: unknown) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -18,6 +18,8 @@ export interface RenderContext {
   more: ReadonlySet<string>
   /** how an example's JSON value shows (JSON or YAML) and whether its JSON | YAML toggle shows */
   exFormat?: { format: 'json' | 'yaml'; toggle: boolean }
+  /** renders a description's Markdown (the shell's cached renderer; default `renderMarkdown`) */
+  md?: (markdown: string) => string
 }
 
 const SEV_CLASS: Record<string, string> = {
@@ -235,11 +237,19 @@ function ExampleValue(x: ExampleValueProps): string {
 
 /** Description: markdown, clamped to three lines with Show more / Show less when it is longer */
 function Markdown(cls: string, text: string, key: string, ctx: RenderContext): string {
-  const html = `<div class="${cls} lb-md">${markdownToHtml(text)}</div>`
+  const md = (ctx.md ?? renderMarkdown)(text)
+  const html = `<div class="${cls} lb-md">${md}</div>`
   if (text.length <= LONG_TEXT && !text.includes('\n')) return html
   const open = ctx.more.has(key)
-  return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${open ? 'Show less' : 'Show more'}</span></span>`
+  const label = open ? 'Show less' : 'Show more'
+  // links inside (design.md D-15): a button may not hold links, so the toggle is Show more; the text still toggles
+  // on a click outside its links
+  if (HAS_LINK.test(md))
+    return `<span class="lb-clamp lb-mdc lb-lk${open ? ' lb-open' : ''}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${label}</span></span>`
+  return `<span class="lb-clamp lb-mdc${open ? ' lb-open' : ''}" role="button" tabindex="0" aria-expanded="${open}" data-act="more" data-key="${esc(key)}">${html}<span class="lb-more">${label}</span></span>`
 }
+/** a rendered description with a link (its text is escaped, so `<a` is always markup) */
+const HAS_LINK = /<a [^>]*data-av-link/
 
 /** Description / long code: clamped text with Show more / Show less, one state per line for both sides */
 function Clamp(cls: string, text: string, key: string, ctx: RenderContext): string {

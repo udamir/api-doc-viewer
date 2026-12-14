@@ -247,14 +247,25 @@ type EntryActionEvent = EntryActionContext & { id: string; anchor: HTMLElement }
 
 ```ts
 interface LinkContext {
-  href: string         // as written in the description ('../docs/auth.md', 'https://…'); '#' for a refused scheme
+  href: string         // as written in the description ('../docs/auth.md', 'https://…'); '#' for a refused scheme;
+                       // a schema link: its entry's route under hash routing ('#entry=…'), else '#'
   text: string
   entry?: string       // the entry whose description it is (an entry key in a workspace); none in an overview
   file?: string        // a workspace: that entry's file, or the file of the overview shown
+  origin: 'text' | 'rule' | 'schema'   // written by the author, made by a link rule, or a schema link
+  schema?: { entry: string; file?: string }   // a schema link: the entry it opens and its file
 }
 interface LinkOptions {
-  target?: '_blank' | '_self'                              // external http(s) links (default '_blank'); relative and '#' links open in the page
+  target?: '_blank' | '_self'                              // external http(s) links (default '_blank'); relative links open in the page
   onClick?(c: LinkContext, e: MouseEvent): boolean         // true: the host handled the click
+  rules?: LinkRule[]                                       // text such as ticket ids made into links, in order (default none)
+  disableSchemaLinks?: boolean                             // code spans never link to schemas (explicit ref links still do)
+}
+interface LinkRule {
+  pattern: string      // a RegExp source: '\\b[A-Z][A-Z0-9]+-\\d+\\b'
+  flags?: string       // any of 'i', 'm', 's', 'u' ('g' and 'y' are ignored)
+  href: string         // $0 the match, $1…$9 its groups (URL-encoded), $$ a dollar sign
+  title?: string       // the tooltip, same substitutions (not encoded); default the href
 }
 ```
 

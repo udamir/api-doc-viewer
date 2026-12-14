@@ -134,6 +134,11 @@ export const SCENARIOS = [
   { id: 'protobuf-changes-coverage-additions--case-07', globals: 'layout:side-by-side', steps: [CHIPS, MORE, CHIPS] },
   { id: 'protobuf-documentation-coverage-additions--case-05', steps: [MORE, CHIPS] },
   { id: 'edge-cases-documentation-parameters-edge-cases--case-11', steps: [T(1), T(1)] },
+  // a schema link in pets.yaml's NewPet opens orders.proto's Order (design.md T-27)
+  {
+    id: 'shells-description-links--cross-file',
+    steps: [{ name: 'open shop.v1.Order', click: '.lb-pane a.lb-sl[data-entry="orders:messages:shop.v1.Order"]' }],
+  },
   // e2e entries (the engine's own output): changes with folds, documents as one stack
   { id: 'e2e-openapi-3-1-bookshop-v4-to-v5-changes--entry-02', steps: [FOLD, PICK, T(1)] },
   { id: 'e2e-openapi-3-0-pet-clinic-v1-to-v2-documentation--entry-03', steps: [T(0), PICK] },

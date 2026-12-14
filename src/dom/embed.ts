@@ -7,7 +7,8 @@
 import { messageOf } from '../core/errors'
 import type { FileReader, FileSet, FileSetCompareInput, WorkspaceLimits } from '../core/sets'
 import { setPortal } from '../lines/root'
-import { type ApiFile, type FilePairing, hoistPrefixes } from '../core/files'
+import type { ApiFile, FilePairing } from '../core/files'
+import { LINKABLE, prefixesOf } from '../core/schema-index'
 import type { ApiInput, EntryRef } from '../core/types'
 import type { ViewMode } from '../lines/model'
 import type { ScrollOption } from '../lines/minimap'
@@ -20,6 +21,7 @@ import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, withDocumentParts, entrySource } from './viewer/entry-pane'
 import { EntryStack } from './stack'
+import { createDescriptions } from './descriptions'
 import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
 import { LinesView } from '../lines/view'
@@ -144,21 +146,12 @@ export interface Embed {
   setSize(size: { height?: ScrollHeight; maxHeight?: number | string }): void
   /** other buttons on the entry (see the `actions` option) */
   setActions(actions: EntryActions | undefined): void
+  /** replaces the link options (rules, disableSchemaLinks, target, onClick) and redraws */
+  setLinks(links: LinkOptions | undefined): void
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
   destroy(): void
-}
-
-/** entry kinds a type name can link to */
-const LINKABLE = new Set(['schema', 'type', 'message', 'messages', 'enums'])
-
-/** the prefix each shown file's definitions are hoisted under where other files use them, longest first, per load */
-const prefixCache = new WeakMap<readonly { id: string }[], [string, string][]>()
-function prefixesOf(files: readonly { id: string }[]): [string, string][] {
-  let p = prefixCache.get(files)
-  if (!p) prefixCache.set(files, (p = [...hoistPrefixes(files.map((f) => f.id))].sort((a, b) => b[1].length - a[1].length)))
-  return p
 }
 
 export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
@@ -219,10 +212,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     // the embed's own default when neither its option nor the page-wide style sets one
     scrollDefault: 'standard',
   })
+  // descriptions: one cached renderer (link rules, schema links) for every lines view of the embed
+  const descriptions = createDescriptions(session, currentMode, (e) => emit('error', e))
+  descriptions.setLinks(options.links)
   const paneHost: EntryPaneHost = {
     session,
     mode: currentMode,
     lines: lineOptions,
+    describe: (e) => descriptions.forFile(e.file),
     opened(id) {
       const k = `${currentMode()}|${id}`
       let s = cycleState.get(k)
@@ -347,7 +344,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     }
     if (r.kind === 'node') {
       const e: EntryRef = { id: r.entry, kind: 'node', title: r.title, pointer: r.pointer }
-      nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size })
+      nodeView = new LinesView(inner, entrySource(paneHost, e), { ...lineOptions(), ...size, describe: descriptions.forFile(r.file) })
       examplesFor(r.entry)
       linkEx(nodeView)
       return r
@@ -422,9 +419,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const fileOf = (id: string | undefined) =>
     (id !== undefined ? session.entry(id, currentMode())?.file : undefined) ??
     (resolution && 'file' in resolution ? resolution.file : undefined)
+  let links = options.links
   const offLinks = followLinks(
     inner,
-    () => options.links,
+    () => links,
     (a) => {
       const item = a.closest<HTMLElement>('.av-stk-i[data-id]')
       const entry = item?.dataset.id ?? (resolution && 'entry' in resolution ? resolution.entry : undefined)
@@ -432,6 +430,19 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       return { ...(entry !== undefined ? { entry } : {}), ...(file !== undefined ? { file } : {}) }
     },
     (l) => {
+      // a schema link is a type link to its entry, so a host that handles type links gets them too (design.md D-11)
+      if (l.schema) {
+        const t = session.entry(l.schema.entry, currentMode())
+        const file = l.schema.file
+        emit('link', {
+          kind: 'type',
+          pointer: `${file ?? ''}#${t?.pointer ?? ''}`,
+          entry: l.schema.entry,
+          text: l.text,
+          ...(file !== undefined ? { file } : {}),
+        })
+        return
+      }
       const e = l.entry !== undefined ? session.entry(l.entry, currentMode()) : undefined
       const pointer = `${l.file ?? ''}#${e?.pointer ?? ''}`
       emit('link', {
@@ -443,6 +454,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         ...(l.file !== undefined ? { file: l.file } : {}),
       })
     },
+    // a schema link stays in place: the embed shows one entry, the host decides (the `link` event)
+    { fileOf: (id) => session.entry(id, currentMode())?.file },
   )
 
   const offSession = [
@@ -494,6 +507,14 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       stack?.update(patch)
       nodeView?.update(patch)
     },
+    setLinks(l) {
+      links = l
+      descriptions.setLinks(l)
+      // the lines drawn again with the new rules (the cache was cleared)
+      pane.update({})
+      stack?.update({})
+      nodeView?.update({})
+    },
     setActions(a) {
       actions = a
       pane.refreshActions()
@@ -528,6 +549,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       inner.removeEventListener('mouseover', onOver)
       inner.removeEventListener('click', onClick)
       offLinks()
+      descriptions.destroy()
       media.removeEventListener('change', applyTheme)
       clear()
       exWidth?.()

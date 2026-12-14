@@ -16,7 +16,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |
 | `actions` | `EntryAction[] \| (c) => EntryAction[]` | | a host's buttons on the entry's title line, and beside each bar of a whole document's stack, as the viewer's [`actions`](/api/#vieweroptions); a press is the `action` event; `setActions` |
-| `links` | `{ target?, onClick? }` | | links in descriptions, as the viewer's [`links`](/api/#vieweroptions) |
+| `links` | `{ target?, onClick?, rules?, disableSchemaLinks? }` | | links in descriptions, as the viewer's [`links`](/api/#vieweroptions); a schema link does not navigate, it emits `link` with `kind: 'type'`; `setLinks` |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
 | `showUnchanged` | `boolean` | `false` | unchanged lines shown, not behind folds |
 | `exampleFormat` | `'json' \| 'yaml' \| 'json-yaml' \| 'yaml-json'` | the style's, else `'json-yaml'` | how examples show a JSON value: always JSON / YAML, or a JSON \| YAML toggle that starts on JSON / on YAML ([JSON or YAML](/guide/examples#json-or-yaml)) |
@@ -33,9 +33,10 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `setPointer(pointer): Promise<Resolution \| undefined>` | show another pointer (`kind: 'missing'` when it addresses nothing; `undefined` before a load, when resolving failed, or when a newer pointer replaced it) |
 | `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
 | `setActions(actions)` | other buttons on the entry |
+| `setLinks(links)` | other link options (see `links`) |
 | `setSize({ height?, maxHeight? })` | another height: the lines, the position and what is open stay, and nothing is loaded again; what is left out keeps its value |
 | `expandAll()`, `collapseAll()` | |
-| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ kind, pointer, entry, text, file?, href? }`: `kind: 'type'` a type name that is an entry (`pointer` and `entry` the entry it names; a workspace: `pointer` an address, `entry` an entry key; a definition of another file, drawn as `common.Pet`, links to that file), `kind: 'description'` a link in a description (`href` as written; `pointer` and `entry` the entry it belongs to), `action` `{ id, anchor, entry, file?, mode, pointer, address }`, `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
+| `on(event, cb)` | `ready` `{ resolution }`, `link` `{ kind, pointer, entry, text, file?, href? }`: `kind: 'type'` a type name that is an entry, or a schema link in a description (`pointer` and `entry` the entry it names; a workspace: `pointer` an address, `entry` an entry key; a definition of another file, drawn as `common.Pet`, links to that file), `kind: 'description'` a link in a description (`href` as written; `pointer` and `entry` the entry it belongs to), `action` `{ id, anchor, entry, file?, mode, pointer, address }`, `error` `{ kind, message }` (`missing` for a pointer that addresses nothing) |
 | `destroy()` | |
 
 The embed scrolls itself: by default it is as tall as its lines up to `maxHeight` and scrolls past it; with `height: 'fill'` its host gives it a height. Either way the lines are drawn as they come into view (see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)). DOM: the host gets `av-root av-embed` (`av-embed-auto` with `height: 'auto'`, `av-diff`, `av-inline`); the lines are in `.av-embed-in`; a message (nothing at the pointer, an error) is `.av-embed-msg`. A type name that is an entry of the document (a schema, a GraphQL type, a message) gets `av-link` on hover and emits `link` on click.

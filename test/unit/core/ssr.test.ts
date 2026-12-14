@@ -5,6 +5,8 @@ import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vite-plus/test'
+import { compileLinkRules } from '../../../src/core/link-rules'
+import { renderMarkdown } from '../../../src/core/md-render'
 
 const root = resolve(import.meta.dirname, '../../..')
 const built = resolve(root, 'dist/api-doc-viewer.js')
@@ -37,5 +39,23 @@ describe('import without a DOM', () => {
   it.skipIf(!existsSync(built))('the built entry in a plain Node process', () => {
     const out = execFileSync(process.execPath, [resolve(root, 'test/package/node-import.mjs'), built], { encoding: 'utf8' })
     expect(out).toContain('node import ok')
+  })
+})
+
+describe('T-12 link rules without a DOM', () => {
+  const ticket = { pattern: '\\b[A-Z][A-Z0-9]+-\\d+\\b', flags: 'i', href: 'https://yt.example.com/issue/$0', title: 'Issue $0' }
+  const text = 'Fixes BLR-11 and `BLR-12`, see [BLR-13](u) and **BLR-14**.'
+
+  it('t12 rules survive a JSON round trip and render the same HTML', () => {
+    const a = renderMarkdown(text, { rules: compileLinkRules([ticket]) })
+    const b = renderMarkdown(text, { rules: compileLinkRules(JSON.parse(JSON.stringify([ticket]))) })
+    expect(a).toContain('class="lb-rl"')
+    expect(b).toBe(a)
+  })
+
+  it('t12 rendering with rules touches no DOM global', () => {
+    for (const g of ['document', 'window', 'HTMLElement', 'DOMParser']) expect(typeof (globalThis as any)[g], g).toBe('undefined')
+    const html = renderMarkdown(text, { rules: compileLinkRules([ticket]) })
+    expect(html).toContain('href="https://yt.example.com/issue/BLR-11"')
   })
 })

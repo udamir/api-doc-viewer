@@ -11,7 +11,8 @@ import type { DiffMarks } from '../../src/core/types'
 import { RowModel } from '../../src/core/rows'
 import { loadAdapter } from '../../src/formats/registry'
 import { handle } from '../../src/worker/handle'
-import { EXAMPLES } from '../../docs/.vitepress/examples/examples'
+import { EXAMPLES, type Example } from '../../docs/.vitepress/examples/examples'
+import { DOCS_LINKS } from '../../docs/.vitepress/examples/links-example'
 
 /** the viewer's stub handling, headless: reveal a pointer, loading stubbed parts through the worker handler */
 async function revealWithStubs(
@@ -49,7 +50,16 @@ const fail = (msg: string) => {
   console.log(`  ✗ ${msg}`)
 }
 
-for (const ex of EXAMPLES) {
+/** the files of the docs-links workspace, each checked as one document (design.md T-35) */
+const LINK_FILES: Example[] = DOCS_LINKS.after().map((f, i) => ({
+  id: `docs-links/${f.path}`,
+  label: f.path!,
+  group: 'Several files',
+  before: () => DOCS_LINKS.before()[i]!.source!,
+  after: () => f.source!,
+}))
+
+for (const ex of [...EXAMPLES, ...LINK_FILES]) {
   const t0 = performance.now()
   const res = ex.before
     ? await handle({ id: 1, type: 'compare', before: await ex.before(), after: await ex.after() })
