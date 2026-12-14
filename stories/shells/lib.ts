@@ -16,6 +16,7 @@ import {
   type DiffType,
   type EntryViewExamples,
   type ExamplesAt,
+  type LinkOptions,
   type ScrollOption,
   type Session,
   type SidebarFilter,
@@ -82,6 +83,14 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     const s = createSession()
     current.push(s)
     const input = diff ? { before: toSet(m.before()), after: toSet(m.after()), labels: ['v1', 'v2'] as [string, string] } : { set: toSet(m.after()) }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  if (id === 'docs-links') {
+    const { DOCS_LINKS } = await import('../../docs/.vitepress/examples/links-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: DOCS_LINKS.before(), after: DOCS_LINKS.after(), labels: ['v1', 'v2'] as [string, string] } : { files: DOCS_LINKS.after() }
     void s.load(input).catch(() => undefined)
     return s
   }
@@ -165,6 +174,8 @@ export interface LayoutStory {
   changePath?: ChangePathDisplay
   /** a host's buttons on each entry */
   actions?: EntryAction[]
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
 }
 
 /** the main shell in one combination of its layout axes */
@@ -191,6 +202,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
+      ...(o.links ? { links: o.links } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -246,6 +258,9 @@ export interface EmbedStory {
   maxHeight?: number | string
   /** the scrollbar (default: the embed's, 'standard'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
+  theme?: 'light' | 'dark'
 }
 
 /** the embed of one pointer: lines only */
@@ -262,7 +277,8 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
       ...(o.height ? { height: o.height } : {}),
       ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}),
       ...(o.scroll ? { scroll: o.scroll } : {}),
-      theme: themeOf(g),
+      ...(o.links ? { links: o.links } : {}),
+      theme: o.theme ?? themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
     })
     current.push(e)
@@ -450,6 +466,8 @@ export interface OverviewStory {
   /** the table sorted by a column (its header clicked once: ascending, twice: descending) */
   sort?: { col: 'name' | 'method' | 'path' | 'query' | 'changes'; dir: 'asc' | 'desc' }
   theme?: 'light' | 'dark'
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
 }
 
 /** the main shell on its overview page: the document's head and its endpoints table */
@@ -458,7 +476,7 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
   const host = hostOf()
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
-    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g) })
+    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g), ...(o.links ? { links: o.links } : {}) })
     current.push(v)
     const sels = ['.av-ovt[data-facts="1"] .av-ovt-entry']
     v.on('ready', () => {

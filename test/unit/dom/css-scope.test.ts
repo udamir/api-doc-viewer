@@ -68,3 +68,26 @@ describe('the library CSS stays in its roots', () => {
     expect([...seen].filter((k) => !PREFIXED.test(k))).toEqual([])
   })
 })
+
+// T-25: the description links' look (design.md D-04) in both stylesheets, scoped, and links in changed text inherit
+// the red / green
+describe('T-25 description link rules', () => {
+  const css = (file: string) => fs.readFileSync(path.join(process.cwd(), file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
+  const rules = (file: string) => [...css(file).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ sel: m[1]!.trim(), body: m[2]! }))
+  it.each([
+    ['src/lines/lines.css', '.lb-md'],
+    ['src/dom/styles.css', '.av-md'],
+  ])('%s: .lb-sl dotted, .lb-rl, .lb-ext, changed-text links inherit', (file, root) => {
+    const rs = rules(file)
+    const has = (sel: RegExp, body: RegExp) => rs.some((r) => sel.test(r.sel) && body.test(r.body))
+    const esc = root.replace('.', '\\.')
+    expect(has(new RegExp(`${esc} a\\.lb-sl ?> ?code`), /underline dotted/), 'schema code dotted').toBe(true)
+    expect(has(new RegExp(`${esc} a\\.lb-sl:hover`), /text-decoration-style: ?solid/), 'solid on hover').toBe(true)
+    expect(has(/a\.lb-rl/, /text-decoration/), 'rule link').toBe(true)
+    expect(has(/\.lb-ext(?!:)/, /currentColor/), 'external icon drawn with borders').toBe(true)
+    expect(has(/\.lb-ext::after/, /content: ?""/), 'icon arrow, no text').toBe(true)
+    expect(has(new RegExp(`${esc}:is\\(\\.lb-ins, ?\\.lb-del\\) a`), /color: ?inherit/), 'links in changed text inherit').toBe(true)
+    expect(has(/lb-sl ?> ?code/, /color: ?inherit/), 'schema code in changed text inherits').toBe(true)
+    expect(has(new RegExp(`${esc}\\.lb-del a`), /line-through/), 'struck in removed text').toBe(true)
+  })
+})

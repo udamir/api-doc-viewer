@@ -28,6 +28,8 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `filters` | viewer | comma-separated severities |
 | `pane` | viewer | `single` or `stacked` |
 | `hide-sidebar` | viewer | present: no outline |
+| `link-rules` | both | link rules as a JSON array, as `links.rules` ([Links in descriptions](/guide/lines#links-in-descriptions)): `'[{"pattern":"\\bAV-(\\d+)\\b","href":"https://tracker/issue/$1"}]'`; invalid JSON is reported as `av-error` with `kind: 'link-rule'` |
+| `disable-schema-links` | both | present: code spans in descriptions never link to schemas |
 | `sidebar-width` | viewer | the sidebar's default width in px (180 to 640) |
 | `stack-max-width` | both | the widest a stack's content is, centred: px (`stack-max-width="960"`) or a CSS length (`70rem`, `90%`); default the whole width |
 | `expand` | both | `none`, `all` or `first` (stacks) |
@@ -50,6 +52,7 @@ Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`
 | --- | --- |
 | `session` | the [session](/api/session) drawn; set one to share it between elements and other shells (the element never destroys a session it was given; attributes `src` / `before` / `after` are then ignored) |
 | `set` | a [file set](/guide/files#file-sets) as data: `{ set, read?, limits? }`, two sets `{ before, after, labels? }`, or an embed's `{ entry, read }`; wins over `src` / `before` / `after` (loaded into the element's own session) |
+| `linkRules` | link rules as data (`LinkRule[]`); wins over `link-rules` while set |
 | `actions` | a host's buttons on each entry, as the shells' [`actions`](/api/#vieweroptions) (an array, or a function of the entry); a press is `av-action` |
 | `viewer` / `embed` | the shell's API |
 

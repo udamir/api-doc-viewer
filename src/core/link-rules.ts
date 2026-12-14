@@ -136,12 +136,12 @@ export interface RuleMatch {
   title: string
 }
 
-/** the state of one description's render: matches so far and each rule's time */
+/** the state of one description's render: matches so far and each rule's time (by rule index) */
 export interface RuleRun {
   matches: number
-  time: Map<number, number>
+  time: number[]
 }
-export const newRuleRun = (): RuleRun => ({ matches: 0, time: new Map() })
+export const newRuleRun = (): RuleRun => ({ matches: 0, time: [] })
 
 /**
  * The links in one text run, in text order: rules apply in order, and a match that overlaps one already taken is
@@ -149,24 +149,27 @@ export const newRuleRun = (): RuleRun => ({ matches: 0, time: new Map() })
  */
 export function matchRules(compiled: CompiledRules, text: string, run: RuleRun): RuleMatch[] {
   const set = compiled as RuleSet
-  if (!set.rules?.length || !text) return []
-  const live = set.rules.filter((r) => !r.off)
-  if (!live.length) return []
+  const rules = set.rules
+  if (!rules?.length || !text) return []
   if (text.length > MAX_TEXT) {
-    for (const r of live) set.once(r, 'text', `a text run of ${text.length} characters is over ${MAX_TEXT}; rules skipped`)
+    for (const r of rules) if (!r.off) set.once(r, 'text', `a text run of ${text.length} characters is over ${MAX_TEXT}; rules skipped`)
     return []
   }
   const taken: RuleMatch[] = []
-  for (const r of live) {
+  // one clock read per exec: each exec's time runs from the read before it (the run's start or the exec before)
+  const clock = { t: set.now() }
+  for (const r of rules) {
+    if (r.off) continue
     const re = r.re
     re.lastIndex = 0
     for (;;) {
       if (run.matches >= MAX_MATCHES) {
         // one more match exists only if the scan finds it; look without linking it
-        if (exec(set, r, re, text, run)) set.once(r, 'matches', `more than ${MAX_MATCHES} matches in one description; the rest stays text`)
+        if (exec(set, r, re, text, run, clock))
+          set.once(r, 'matches', `more than ${MAX_MATCHES} matches in one description; the rest stays text`)
         return taken.sort((a, b) => a.start - b.start)
       }
-      const m = exec(set, r, re, text, run)
+      const m = exec(set, r, re, text, run, clock)
       if (!m) break
       const start = m.index
       const end = start + m[0].length
@@ -185,16 +188,17 @@ export function matchRules(compiled: CompiledRules, text: string, run: RuleRun):
       if (r.off) break
     }
   }
-  return taken.sort((a, b) => a.start - b.start)
+  return taken.length > 1 ? taken.sort((a, b) => a.start - b.start) : taken
 }
 
 /** one timed `exec`; a rule past its budget in this description is turned off and reported */
-function exec(set: RuleSet, r: Rule, re: RegExp, text: string, run: RuleRun): RegExpExecArray | null {
+function exec(set: RuleSet, r: Rule, re: RegExp, text: string, run: RuleRun, clock: { t: number }): RegExpExecArray | null {
   if (r.off) return null
-  const t0 = set.now()
   const m = re.exec(text)
-  const spent = (run.time.get(r.index) ?? 0) + (set.now() - t0)
-  run.time.set(r.index, spent)
+  const now = set.now()
+  const spent = (run.time[r.index] ?? 0) + (now - clock.t)
+  clock.t = now
+  run.time[r.index] = spent
   if (spent > RULE_BUDGET_MS) {
     r.off = true
     set.once(r, 'slow', `matching took over ${RULE_BUDGET_MS} ms in one description; the rule is turned off`)

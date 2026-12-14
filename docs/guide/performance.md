@@ -29,5 +29,6 @@ Chrome on a laptop at normal CPU speed, the harnesses in `test/perf/`.
 | Overview of the generated 6,000-operation comparison | 27 rows in the DOM; open again in about 35 ms; scrolling it every frame on time (p95 17.6 ms), no long task; an entry's changes open in about 60 ms; a click on a change draws its line in about 110 ms |
 | A file set of 200 files, 9.8 M characters (20 OpenAPI roots, 180 fragments; `test/perf/file-sets.ts`, in Node) | first load 990 ms; the same contents again 7 ms; with 20 fragments changed 121 ms (8× faster: only those parsed and their roots bundled again); a comparison of two versions 2.0 s, again 22 ms |
 | The overview's requests in the worker (6,000 operations) | the descriptions of every entry in 13 ms (185 kB); a change's line (`locate`) in 0.1 ms once the entry's lines are built (p95 14 ms, the first of an entry builds them) |
+| Descriptions as Markdown, with 5 link rules and schema links (`test/perf/markdown.ts`, in Node) | the 15,025 descriptions of the 100,000-node PUT in 15 ms (1.0 µs each, p99 1.4 µs); 15,025 Markdown-rich ones (tickets, code spans, links, lists) in 80 ms (5.3 µs each, p99 15 µs); a description drawn again comes from a cache (8,000 in about 1 ms) |
 
 Try them in the [large documents examples](/examples/large) or the [demo](/demo).

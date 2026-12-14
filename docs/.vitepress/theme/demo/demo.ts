@@ -20,6 +20,7 @@ import '../../../../src/lines/lines.css'
 import { createSession, createViewer, type ExamplesAt, type Group, type Mode, type Theme, type Viewer } from '../../../../src'
 import type { ApiFile } from '../../../../src/core/files'
 import type { ApiInput } from '../../../../src/core/types'
+import { DOCS_LINK_RULES } from '../../examples/links-example'
 import { examples, type PortalExample } from '../examples'
 import { mountStatusBar } from './statusbar'
 import { mountToolbar } from './toolbar'
@@ -164,6 +165,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     viewer = createViewer(host, {
       session,
       routing: 'hash',
+      // ticket ids AV-<n> in descriptions open that issue (the docs-links example)
+      links: { rules: DOCS_LINK_RULES },
       ...AXES[layout],
       examples: examplesOpt,
       ...(showSchemas !== undefined ? { showSchemas } : {}),

@@ -2039,6 +2039,30 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 
+### shells-description-links--search-as-text
+<div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
+ <aside.av-outline>
+  <div.av-sb-head>
+   <div.av-sb-bar>
+    <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 5 entries" aria-label="Search entries" value=AV-11></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+    <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+    <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+   <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>3</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>3</></></>
+   <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+   <div.av-sb-menu role=menu hidden aria-label="View options"></>
+  <div.av-sb-status role=status aria-live=polite>3 matches in content · 2 entries</>
+  <div.av-outline-scroll>
+   <div.lb-sc.lb-sc-hover.lb-sc-list>
+    <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+     <div.av-stack.lb-ly>
+      <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet\npets.yaml" aria-level=1 aria-selected=false data-i=0 data-key="e:pets:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-sb-efile>pets.yaml</></>
+      <div.av-o-hit role=treeitem title=description aria-level=2 data-i=1 data-key="h:e:pets:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>Registers a new pet. Tracked in <mark>AV-11</> and AV-207; see Pet for the stored shape.</></>
+      <div.av-o-hit role=treeitem title="NewPet › orderId › description" aria-level=2 data-i=2 data-key="h:e:pets:POST /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The order that bought the pet. Stored as shop.v1.Order; see <mark>AV-11</>.</></>
+      <div.av-o-entry role=treeitem title="MESSAGE shop.v1.Order\nOrder\norders.proto" aria-level=1 aria-selected=false data-i=3 data-key=e:orders:messages:shop.v1.Order style=padding-left:10px><.av-sb-m.av-tok-kind>MSG</><.av-o-title>Order</><.av-sb-efile>orders.proto</></>
+      <div.av-o-hit role=treeitem title=description aria-level=2 data-i=4 data-key=h:e:orders:messages:shop.v1.Order:0 style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A customer order (<mark>AV-11</>): items are OrderItem; the buyer, Pet, is in another file and stays plain.</></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+  <div.av-sb-empty hidden>Nothing matches</>
+
 ### shells-embed--fills-its-host
 <div.av-embed.av-root.sb-live data-theme=light data-ui-ready=1>
  <div.av-embed-body>

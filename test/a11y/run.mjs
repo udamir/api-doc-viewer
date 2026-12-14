@@ -50,8 +50,23 @@ const STORIES = [
   ['shells-multi-file--comparison-dark'],
   ['shells-multi-file--set-missing-references'],
   ['shells-shadow-root--viewer'],
+  // links in descriptions (schema links, ticket links), light and dark (the third item: the story's globals)
+  ...[
+    'ticket-id',
+    'link-kinds',
+    'cross-file',
+    'stays-plain',
+    'unresolved',
+    'compare-side-by-side',
+    'compare-inline',
+    'stacked',
+    'embed',
+    'overview-as-text',
+    'search-as-text',
+  ].flatMap((s) => [[`shells-description-links--${s}`], [`shells-description-links--${s}`, undefined, 'theme:dark']]),
 ]
-/** page-level rules: a story is a component in a host's page, not a page */
+/** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
+ * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */
 const PAGE_RULES = ['region', 'landmark-one-main', 'page-has-heading-one', 'bypass']
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice']
 
@@ -100,10 +115,10 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 900 
 await context.addInitScript({ path: path.join(ROOT, 'test/ui/page.js') })
 const report = []
 let total = 0
-for (const [id, step] of STORIES) {
+for (const [id, step, globals] of STORIES) {
   if (FILTER && !id.includes(FILTER)) continue
   const page = await context.newPage()
-  await page.goto(`${BASE}/iframe.html?viewMode=story&id=${id}`, { timeout: 60000 })
+  await page.goto(`${BASE}/iframe.html?viewMode=story&id=${id}${globals ? `&globals=${globals}` : ''}`, { timeout: 60000 })
   await page.evaluate(() => window.__ui.ready({ live: true, maxMs: 60000 }))
   if (step) {
     const loc = page.locator(step).filter({ visible: true }).first()
@@ -112,12 +127,12 @@ for (const [id, step] of STORIES) {
       await page.evaluate(() => window.__ui.ready({ live: true, maxMs: 60000 }))
     } else console.log(`  ${id}: no ${step} to open`)
   }
-  const r = await new AxeBuilder({ page }).include('#storybook-root').withTags(TAGS).disableRules(PAGE_RULES).analyze()
+  const r = await new AxeBuilder({ page }).include('#storybook-root').exclude('.sb-cap').withTags(TAGS).disableRules(PAGE_RULES).analyze()
   // WCAG 2.5.8 "Equivalent": a scrollbar's drag target is narrow by design; wheel, touch and the keyboard scroll
   // the same content, so its target size is an accepted exception
   for (const v of r.violations) if (v.id === 'target-size') v.nodes = v.nodes.filter((n) => !/role="scrollbar"/.test(n.html))
   r.violations = r.violations.filter((v) => v.nodes.length)
-  const name = step ? `${id} [${step}]` : id
+  const name = (step ? `${id} [${step}]` : id) + (globals ? ` (${globals})` : '')
   report.push({ story: name, violations: r.violations, passes: r.passes.length, incomplete: r.incomplete.length })
   total += r.violations.length
   console.log(`${r.violations.length ? '✗' : '✓'} ${name}: ${r.violations.length} violations, ${r.passes.length} rules passed`)

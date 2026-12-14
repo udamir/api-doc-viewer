@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0 (unreleased)
+
+- **Description links:** `links.rules` turns ticket ids into links; `` `Pet` `` and ref links in descriptions open that schema, across files.
+- **Markdown:** descriptions render full CommonMark and GitHub Markdown (nested lists, quotes, bare URLs).
+
 ## 0.3.5 (2026-12-11)
 
 - **Breaking:** boolean options that defaulted to `true` are renamed to default to `false`, and the old names are removed: `sidebar`→`hideSidebar`, `changesBar`→`hideChangesBar`, `keys`→`disableKeys`, `hideUnchanged`→`showUnchanged`, `hideSchemas`→`showSchemas` (attributes likewise, e.g. `hide-sidebar`, `show-schemas`).
