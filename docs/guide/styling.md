@@ -118,7 +118,7 @@ Three tokens set the room around the content, on the viewer's root or any ancest
 | Property | What | Default |
 | --- | --- | --- |
 | `--av-stack-inset` | the space left and right of the stacked entries (a host that frames the viewer itself sets `0`) | `20px` |
-| `--av-overview-max-width` | the widest the overview's rows grow | `1240px` |
+| `--av-overview-max-width` | the widest the overview's rows grow, centred | `none` (full width) |
 | `--av-overview-inset` | the space left and right of the overview's rows | `0px` |
 
 An examples column that is hidden (`examples: 'hidden'`, or an entry without examples) takes no room: the lines fill

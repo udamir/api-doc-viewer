@@ -330,7 +330,7 @@
 
 
 /* overview */
-.av-ov { max-width: 1040px; margin: 0 auto; padding: 28px 32px 60px; }
+.av-ov { margin: 0 auto; padding: 28px 32px 60px; }
 .av-ov h1 { font-size: 26px; margin: 4px 0 8px; }
 .av-ov h2 { font-size: 15px; margin: 26px 0 8px; text-transform: capitalize; }
 .av-ov-kicker, .av-ov-sub { font-size: 12px; color: var(--av-text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -372,7 +372,7 @@
 .av-ovt .lb-vp:focus-visible { outline: 0; box-shadow: none; }
 /* --av-overview-max-width: the widest the table's rows are, centred ('none': the whole width); --av-overview-inset: px
    kept free on each side of them */
-.av-ovt-rows > * { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
+.av-ovt-rows > * { max-width: var(--av-overview-max-width, none); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
 .av-ovt-head .av-ov { max-width: none; padding: 28px 32px 14px; }
 .av-ovt-row {
   --cols: 22px minmax(150px, 1.25fr) 52px minmax(150px, 1.6fr) minmax(130px, 2fr);
@@ -383,7 +383,7 @@
 .av-ovt-cols { height: 32px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--av-text-faint); border-bottom: 1px solid var(--av-border); }
 .av-ovt-sticky { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--av-bg); }
 .av-ovt-sticky[hidden] { display: none; }
-.av-ovt-sticky > .av-ovt-row { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
+.av-ovt-sticky > .av-ovt-row { max-width: var(--av-overview-max-width, none); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
 .av-ovt-sort { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .av-ovt-sort:hover { color: var(--av-text); }
 .av-ovt-si { flex-shrink: 0; fill: currentColor; opacity: 0; }
