@@ -614,7 +614,8 @@
 .av-examples .lb-xs-hd { min-height: calc(12px * 1.45 + 10px); }
 .av-lk-tabs .lb-xsg { gap: 6px; }
 .av-lk-n { font: 600 10px/16px var(--av-font-mono); padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--av-text) 8%, transparent); color: var(--av-text-muted); }
-.av-lk-n.av-lk-nc { background: color-mix(in srgb, var(--av-accent) 16%, transparent); color: var(--av-accent); }
+/* a comparison's count: the accent, mixed toward the text so the 10px number keeps 4.5:1 on the selected tab (dark too) */
+.av-lk-n.av-lk-nc { background: color-mix(in srgb, var(--av-accent) 16%, transparent); color: color-mix(in srgb, var(--av-accent) 40%, var(--av-text)); }
 .av-lk-xp { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .av-lk-pane { min-width: 0; outline: 0; }
 .av-lk { --av-lk-out: var(--av-accent); --av-lk-in: var(--av-method-rpc); display: flex; flex-direction: column; gap: 10px; min-width: 0; }

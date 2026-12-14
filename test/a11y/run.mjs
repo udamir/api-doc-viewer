@@ -56,7 +56,7 @@ const STORIES = [
   // T-34: the Links stories, with the Links tab pressed and a section closed
   ['shells-examples--links-many-users', '.av-expane button.av-lk-sh[data-s="usedInOperations"]'],
   ['shells-examples--links-schema'],
-  ['shells-examples--links-schema-compare-dark'],
+  ['shells-examples--links-schema-compare'],
   ['shells-examples--links-compare-dark'],
   ['shells-examples--links-files'],
   ['shells-examples--links-stacked', '.av-stk-ex [role="tab"][data-tab="links"]'],
