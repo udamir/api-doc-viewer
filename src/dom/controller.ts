@@ -205,6 +205,8 @@ export class ControllerImpl implements Controller {
   highlight: SearchQuery | undefined
   /** what shows the open entry's lines (an entry view connected, or a shell's own) */
   targetOf: () => LinesTarget | undefined = () => this.targets[0]
+  /** the lines carry schema examples (design 002 D-18): a located line is found in the same lines */
+  schemaExamples: () => boolean = () => false
   readonly targets: LinesTarget[] = []
   /** the last navigation asked for */
   lastNav: { entry?: string; mode?: Mode; file?: string } = {}
@@ -576,7 +578,7 @@ export class ControllerImpl implements Controller {
     const opened = this.opened(entry)
     try {
       for (let tries = 0; tries < 8; tries++) {
-        const r = await this.session.locate(entry, pointers, { mode, opened })
+        const r = await this.session.locate(entry, pointers, { mode, opened, ...(this.schemaExamples() ? { schemaExamples: true } : {}) })
         if (!current() || !r.key) return false
         const t = this.targetOf()
         if (!t) return false

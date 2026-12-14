@@ -86,6 +86,17 @@ A shell given a session never destroys it; `session.destroy()` stops its worker.
 
 For OpenAPI, AsyncAPI and GraphQL the sidebar, the stacks and the overview keep by default only what a client calls (operations, webhooks, rpcs, root fields) plus the document and its files; schemas and types still show where they are used. Protobuf lists its messages and enums by default. `showSchemas` set to `true` or `false` applies to every format; left unset, each format keeps its default. A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's `⋯` menu (**Show messages** for Protobuf). With them hidden, a section of operations alone (Flat's Endpoints, AsyncAPI's Operations, GraphQL's Fields, Protobuf's RPCs) gives way to its entries at the top level, and a file of a workspace with nothing left is left out of the sidebar, the stack and the overview.
 
+## Links
+
+`showLinks: true` (attribute `show-links`, `setShowLinks()`) adds a tab beside Examples in the right sidebar: **Examples | Links N**.
+
+- **An operation** (an OpenAPI operation or webhook, an AsyncAPI operation, a GraphQL root field, a gRPC rpc) lists every schema it reaches, nested references included, each once, with the place of its first use (`Request body`, `Response 200`, `Item.price`). More than 12 are grouped by section.
+- **A schema** (a type, a message, an enum) lists the operations and schemas that use it directly, in two groups, with the number of places.
+- **A file set**: links cross files; an item from another file carries its file name.
+- **A comparison**: before and after list that version's links; changes lists both, with added and removed links marked and counted.
+
+A long list has a filter; ↑ / ↓ move through it and Enter opens the item. A click opens the entry in the viewer; the embed emits `link` with `kind: 'usage'`. Links to schemas work with schemas hidden from the sidebar. The choice of tab is kept page-wide. There is no tab for a document or a file entry, where examples are in the lines (`examples: 'block'` or `'tab'`), or in a stack narrower than 720 px.
+
 ## Buttons on an entry
 
 `actions` puts a host's buttons on each entry: icons at the right end of its title line (in a stack, beside its bar), the same for every entry or chosen per entry by a function. The viewer draws them and emits `action`; what a button does is the host's (copy a link, open the file in an editor):

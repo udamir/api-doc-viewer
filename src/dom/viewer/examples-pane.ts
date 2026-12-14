@@ -5,7 +5,16 @@ import { bindEdgeResize, clampTo } from '../../lines/edge-resize'
 import { StaticScroller } from '../../lines/scroller'
 import { EX_SIDEBAR, type ExampleFormat, onStyle, readStyle, writeStyle } from '../../lines/style'
 import type { LinesView, ResponsesState } from '../../lines/view'
-import { createExamples, type ExamplesBlock, ExamplesLink } from '../examples'
+import { createExamples, type ExamplesBlock, type ExamplesEvents, ExamplesLink } from '../examples'
+
+/** the Links tab and schema examples of an examples column (design 002 D-01, D-02, D-17) */
+export interface ExamplesPaneLinks {
+  showLinks?: boolean
+  schemaExamples?: boolean
+  usageHref?: (entry: string) => string | undefined
+  /** a Links item was chosen */
+  onUsage?: (e: ExamplesEvents['usage']) => void
+}
 
 /**
  * An examples block beside an entry's lines: it shows one response's examples, the one the lines show on their switch
@@ -83,7 +92,13 @@ export class ExamplesPane {
   private sc: StaticScroller
   private unwidth: () => void
 
-  constructor(body: HTMLElement, ctl: ControllerImpl, theme: 'light' | 'dark', exampleFormat?: ExampleFormat) {
+  constructor(
+    body: HTMLElement,
+    ctl: ControllerImpl,
+    theme: 'light' | 'dark',
+    exampleFormat?: ExampleFormat,
+    links: ExamplesPaneLinks = {},
+  ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-expane'
     this.el.setAttribute('aria-label', 'Examples')
@@ -91,7 +106,16 @@ export class ExamplesPane {
     this.unwidth = examplesWidth(this.el, body)
     // the column scrolls with the component's scroller, as the lines do
     this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
-    this.block = createExamples(this.sc.el, { session: ctl.session, theme, ...(exampleFormat ? { exampleFormat } : {}) })
+    this.block = createExamples(this.sc.el, {
+      session: ctl.session,
+      theme,
+      ...(exampleFormat ? { exampleFormat } : {}),
+      showLinks: !!links.showLinks,
+      schemaExamples: !!links.schemaExamples,
+      ...(links.usageHref ? { usageHref: links.usageHref } : {}),
+    })
+    const onUsage = links.onUsage
+    if (onUsage) this.block.on('usage', (e) => onUsage(e))
     // the controller's link: the response the lines show is the one the Responses section shows, and back
     this.link = new ExamplesLink(this.block, ctl)
   }
@@ -109,6 +133,15 @@ export class ExamplesPane {
 
   setTheme(theme: 'light' | 'dark'): void {
     this.block.setTheme(theme)
+  }
+
+  setShowLinks(on: boolean): void {
+    this.block.setShowLinks(on)
+  }
+
+  /** schema examples on or off: the entry's examples asked for again */
+  setSchemaExamples(on: boolean): void {
+    this.block.setSchemaExamples(on)
   }
 
   destroy(): void {

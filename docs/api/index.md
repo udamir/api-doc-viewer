@@ -1,5 +1,7 @@
 # createViewer
 
+<!-- T-38: the options, setters, attributes, session.usage(), the 'usage' link kind and the demo parameters are documented in docs/api and docs/guide -->
+
 ```ts
 function createViewer(host: HTMLElement, options?: ViewerOptions): Viewer
 ```
@@ -38,6 +40,8 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `initial` | `ViewerRoute` | — | with `routing: 'none'`: where the first load starts (`{ entry?, file?, mode? }`), drawn without the overview first |
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
 | `showSchemas` | `boolean \| undefined` | unset | list the schemas, types and Protobuf messages too (`true`), or only what a client calls (`false`: operations, rpcs, root fields, plus the document and files). Unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf. Hidden ones are left out of the sidebar, the stacks and the outline's search (a link, a route or `navigate` still opens them; in a comparison the operations keep their changes). A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's view options; `setShowSchemas`, `outline().showSchemas` |
+| `showLinks` | `boolean` | `false` | a **Links** tab beside **Examples** in the examples column (the single pane's and each stacked entry's): an operation lists the schemas it uses, a schema the operations and schemas that use it, and a click opens one ([Links](/guide/displays#links)); `setShowLinks` |
+| `schemaExamples` | `boolean` | `false` | a schema (OpenAPI, AsyncAPI, JSON Schema) or Protobuf message gets an example generated from it ([Schema examples](/guide/examples#schema-examples)); `setSchemaExamples` |
 | `disableKeys` | `boolean` | `false` | the viewer's [keys](#keys) off: every key left to the page |
 | `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems (hidden while the content fits), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
 
@@ -56,6 +60,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setSidebar(on)` | show or hide the outline |
 | `setGrouping(grouping)` | how the entries are grouped and ordered (see `grouping`): the sidebar, the stack (drawn again) and the overview's table follow |
 | `setShowSchemas(show)` | schemas and types listed (`true`) or left out (`false`); see `showSchemas`: the sidebar, the stack and the overview's table follow |
+| `setShowLinks(show)`, `setSchemaExamples(on)` | the Links tab, a generated example for schemas: see `showLinks`, `schemaExamples`; changed in place (schema examples open the shown entries again) |
 | `outline(): ViewerOutline \| undefined` | the outline of the mode shown as the stack and the sidebar group it: `{ mode, grouping, showSchemas, groups, entries }` (`grouping` the outline's grouping in use: `'flat'` or one the format does not have is its first), for a host's own table of contents |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |

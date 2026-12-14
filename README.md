@@ -18,6 +18,7 @@ It shows the documentation of one version, or the changes between two — side b
 - **Changes** - every change classified, changed words marked, next / previous navigation.
 - **Layouts** - side by side or inline, one entry or stacked, sidebar on or off.
 - **Examples** - JSON or YAML, generated from the schema when missing, diffed in comparisons.
+- **Links** - an operation's schemas and a schema's users beside the examples, across files.
 - **Search** - names, types, descriptions and examples, including fields reached through `$ref`.
 - **Several files** - mixed formats, `$ref`s between files resolved, compared file by file.
 - **Split specs** - a whole folder as a file set, unchanged files reused on reload.

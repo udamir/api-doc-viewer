@@ -1,0 +1,10 @@
+syntax = "proto3";
+package shop.v1;
+
+message Item { string sku = 1; }
+message Order {
+  repeated Item items = 1;
+  oneof pay { string card = 2; string cash = 3; }
+}
+message CreateOrderRequest { string note = 1; }
+service Shop { rpc CreateOrder(CreateOrderRequest) returns (Order); }

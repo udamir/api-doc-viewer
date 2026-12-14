@@ -20,7 +20,7 @@ import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
 import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, withDocumentParts, entrySource } from './viewer/entry-pane'
-import { EntryStack } from './stack'
+import { EntryStack, type StackOptions } from './stack'
 import { createDescriptions } from './descriptions'
 import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
@@ -81,6 +81,10 @@ export interface EmbedOptions {
   expand?: 'none' | 'all' | 'first'
   /** the whole document's stack lists schemas and types too, or only what a client calls (unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf) */
   showSchemas?: boolean | undefined
+  /** the Links tab beside the Examples (default false; `setShowLinks`) */
+  showLinks?: boolean
+  /** schemas and Protobuf messages get a generated example (default false; `setSchemaExamples`) */
+  schemaExamples?: boolean
   /** the whole document's stack: the widest its content is, centred (px or a CSS length; default the whole width) */
   stackMaxWidth?: number | string
   /**
@@ -117,7 +121,7 @@ export interface EmbedEvents {
    */
   link: {
     /** 'type': a type name; 'description': a link in a description (`href` as written there) */
-    kind: 'type' | 'description'
+    kind: 'type' | 'description' | 'usage'
     /** a type: the entry it names; a description: the entry it belongs to (`file#pointer` in a workspace) */
     pointer: string
     /** that entry's id (an entry key in a workspace; '' for the document itself) */
@@ -152,6 +156,10 @@ export interface Embed {
   setActions(actions: EntryActions | undefined): void
   /** replaces the link options (rules, disableSchemaLinks, target, onClick) and redraws */
   setLinks(links: LinkOptions | undefined): void
+  /** the Links tab in the examples column, or not */
+  setShowLinks(show: boolean): void
+  /** a generated example for schemas, or not */
+  setSchemaExamples(on: boolean): void
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
@@ -177,6 +185,22 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let resolution: Resolution | undefined
   let seq = 0
   let actions = options.actions
+  /** the Links tab beside the examples, schema examples in the lines (design 002 D-01, D-02) */
+  let showLinks = !!options.showLinks
+  let schemaExamples = !!options.schemaExamples
+  /** a Links item chosen: a `link` event of kind 'usage' (D-17) */
+  const onUsage = (entry: string, file?: string) => {
+    const e = session.entry(entry, currentMode())
+    const f = file ?? e?.file
+    emit('link', {
+      kind: 'usage',
+      pointer: `${f ?? ''}#${e?.pointer ?? ''}`,
+      entry,
+      text: e?.title ?? entry,
+      ...(f !== undefined ? { file: f } : {}),
+    })
+  }
+  const stackUsage = (): StackOptions['usage'] => (showLinks ? { session, onUsage, mode: currentMode } : undefined)
   let size: { height: ScrollHeight; maxHeight: number | string } = {
     height: options.height ?? 'auto',
     maxHeight: options.maxHeight ?? AUTO_MAX,
@@ -236,7 +260,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     size,
     grouping: () => '',
     // a Protobuf file's stack: its examples columns fixed at the top of their entries, as the document's
-    stackExtras: () => ({ stickyExamples: false }),
+    stackExtras: () => ({ stickyExamples: false, usage: stackUsage() }),
+    schemaExamples: () => schemaExamples,
     onError: (message) => emit('error', { kind: 'lines', message }),
     actions: (e) => (actions ? actionsOf(actions, actionContext(session, e, currentMode())) : []),
     onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, currentMode()), id, anchor }),
@@ -297,7 +322,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         session,
         theme: themeOf(),
         ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
+        showLinks,
+        schemaExamples,
       })
+      exBlock.on('usage', (e) => onUsage(e.entry, e.file))
     }
     exBlock.setResponse(undefined)
     void exBlock.show(entry, currentMode())
@@ -528,6 +556,20 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       pane.update({})
       stack?.update({})
       nodeView?.update({})
+    },
+    setShowLinks(on) {
+      if (on === showLinks) return
+      showLinks = on
+      exBlock?.setShowLinks(on)
+      stack?.setUsage(stackUsage())
+      pane.stack?.setUsage(stackUsage())
+    },
+    setSchemaExamples(on) {
+      if (on === schemaExamples) return
+      schemaExamples = on
+      // the entry's lines (and its examples) again, with or without the example line
+      exBlock?.setSchemaExamples(on)
+      void draw()
     },
     setActions(a) {
       actions = a

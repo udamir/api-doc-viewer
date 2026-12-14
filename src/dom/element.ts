@@ -113,6 +113,8 @@ export class ApiViewerElement extends ElementBase {
     'example-format',
     'show-unchanged',
     'show-schemas',
+    'show-links',
+    'schema-examples',
     'expand',
     'routing',
     'worker',
@@ -296,6 +298,8 @@ export class ApiViewerElement extends ElementBase {
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
       if (d.has('hide-changes-bar')) v.setChangesBar(!boolAttr(this, 'hide-changes-bar'))
+      if (d.has('show-links')) v.setShowLinks(boolAttr(this, 'show-links'))
+      if (d.has('schema-examples')) v.setSchemaExamples(boolAttr(this, 'schema-examples'))
     }
     if (this.embed) {
       const e = this.embed
@@ -305,6 +309,8 @@ export class ApiViewerElement extends ElementBase {
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
       if (d.has('height') || d.has('max-height')) e.setSize({ height: 'auto', maxHeight: AUTO_MAX, ...sizeAttrs(a) })
+      if (d.has('show-links')) e.setShowLinks(boolAttr(this, 'show-links'))
+      if (d.has('schema-examples')) e.setSchemaExamples(boolAttr(this, 'schema-examples'))
       if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
       if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
         this.recreate()
@@ -376,6 +382,8 @@ export class ApiViewerElement extends ElementBase {
         ...(exampleFormat ? { exampleFormat } : {}),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         ...(a('show-schemas') !== null ? { showSchemas: boolAttr(this, 'show-schemas') } : {}),
+        showLinks: boolAttr(this, 'show-links'),
+        schemaExamples: boolAttr(this, 'schema-examples'),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...sizeAttrs(a),
@@ -401,6 +409,8 @@ export class ApiViewerElement extends ElementBase {
         showUnchanged: boolAttr(this, 'show-unchanged'),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         ...(a('show-schemas') !== null ? { showSchemas: boolAttr(this, 'show-schemas') } : {}),
+        showLinks: boolAttr(this, 'show-links'),
+        schemaExamples: boolAttr(this, 'schema-examples'),
         disableKeys: boolAttr(this, 'disable-keys'),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),

@@ -95,6 +95,8 @@ interface EntryLinesOptions {
   expandDepth?: number
   /** lines at most, the rest cut per section (default: no limit; the viewer draws only the lines in view) */
   maxLines?: number
+  /** a schema entry gets a generated example line (design 002 D-18) */
+  schemaExamples?: boolean
   /** false once the result is no longer wanted (the reader moved on): the work stops early */
   isCurrent?: () => boolean
   /**
@@ -406,6 +408,7 @@ async function prepareEntry(
     status,
     names,
     ...(sideDocs ? { sideDocs } : {}),
+    ...(o.schemaExamples ? { schemaExamples: true } : {}),
     maxLines: o.maxLines ?? Infinity,
   }
   return { input, slice: sl, view }

@@ -328,7 +328,10 @@ export class SidebarPart implements Sidebar {
     })
     this.vp = this.list.sc.viewport
     this.vp.setAttribute('role', 'tree')
+    // renamed for the tabs' aria-controls: the list's scrollbar, which names the viewport, follows
+    const was = this.vp.id
     this.vp.id = `${this.uid}-tree`
+    for (const el of this.list.sc.root.querySelectorAll(`[aria-controls="${was}"]`)) el.setAttribute('aria-controls', this.vp.id)
     this.wire()
     if (!managed && ctl) {
       // connected: the controller's state, the reader's picks and filters go to it

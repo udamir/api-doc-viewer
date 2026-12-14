@@ -94,6 +94,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -135,7 +136,7 @@
          <div.lb-ly>
           <div.lb-pane role=tree>
            <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 155-186 9f71dced784565f5
+#hash lines 156-187 9f71dced784565f5
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -182,6 +183,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -223,7 +225,7 @@
          <div.lb-ly>
           <div.lb-pane role=tree>
            <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 274-305 747ca394fc6f6c9f
+#hash lines 276-307 747ca394fc6f6c9f
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -270,6 +272,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -311,7 +314,7 @@
          <div.lb-ly>
           <div.lb-pane role=tree>
            <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 393-424 747ca394fc6f6c9f
+#hash lines 396-427 747ca394fc6f6c9f
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -358,6 +361,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -399,7 +403,7 @@
          <div.lb-ly>
           <div.lb-pane role=tree>
            <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 512-543 747ca394fc6f6c9f
+#hash lines 516-547 747ca394fc6f6c9f
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -446,6 +450,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -487,7 +492,7 @@
          <div.lb-ly>
           <div.lb-pane role=tree>
            <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 631-657 06032177c529ef04
+#hash lines 636-662 06032177c529ef04
 -- every line of .av-lines (scrolled): 5
 <div.lb-r.lb-r-chg.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -591,6 +596,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=false data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=true data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -632,8 +638,7 @@
          <div.lb-ly>
           <div.lb-inl.lb-pane role=tree>
            <div.lb-cols.lb-cols1><></><>Inline changes</></>
-           <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
-#hash lines 156-186 0d0701a5735d99ae
+#hash lines 156-187 e19a67d1be6f6dc0
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -680,6 +685,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=false data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=true data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -721,8 +727,7 @@
          <div.lb-ly>
           <div.lb-inl.lb-pane role=tree>
            <div.lb-cols.lb-cols1><></><>Inline changes</></>
-           <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
-#hash lines 275-305 89f7bea52c29516e
+#hash lines 276-307 1ad48be0a96fc0f8
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -769,6 +774,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>1</><.av-hidden> change</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=false data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=true data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>1 / 1</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -810,8 +816,7 @@
          <div.lb-ly>
           <div.lb-inl.lb-pane role=tree>
            <div.lb-cols.lb-cols1><></><>Inline changes</></>
-           <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
-#hash lines 394-424 89f7bea52c29516e
+#hash lines 396-427 1ad48be0a96fc0f8
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-r-chg.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}/photos</><.lb-ins.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List photos of a pet</></></>
@@ -825,8 +830,6 @@
 <div.lb-r.lb-r1.lb-rpart role=treeitem aria-level=1 data-k=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-t>array[string <URL>]</></></>
 
 ### real-documents-changes-pet-store-openapi-3-1--changes [stacked]
-! console warning: [api-doc-viewer] A scrolling pane (Examples) has a 0 px high viewport: with height 'fill' it fills its host, so the host must have a height (a CSS height, or a flex or grid parent that sizes it); or use height: 'auto' (as tall as its content, up to maxHeight).
-! console warning: [api-doc-viewer] A scrolling pane (Examples) has a 0 px high viewport: with height 'fill' it fills its host, so the host must have a height (a CSS height, or a flex or grid parent that sizes it); or use height: 'auto' (as tall as its content, up to maxHeight).
 <div.av-diff.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
@@ -995,8 +998,8 @@
              <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></></>
              <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
-#hash lines 171-220 d5b04d9cc06976fc
-#hash lines 221-225 52e900281118930c
+#hash lines 169-218 d5b04d9cc06976fc
+#hash lines 219-223 52e900281118930c
 -- every line of .av-stackpane (scrolled): 16
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-ins.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
@@ -1089,8 +1092,8 @@
              <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></></>
              <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
-#hash lines 318-367 0259f19001524aa8
-#hash lines 368-404 b9b6e77bfb1c6aae
+#hash lines 316-365 0259f19001524aa8
+#hash lines 366-402 b9b6e77bfb1c6aae
 -- every line of .av-stackpane (scrolled): 45
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-ins.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
@@ -1111,7 +1114,7 @@
 <div.lb-r.lb-r-add.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/owners/{ownerId}/pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List an owner's pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>owners</></></></>
-#hash lines 425-450 1523d353bf64f852
+#hash lines 423-448 1523d353bf64f852
 ## step 3: expand all
 <div.av-diff.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>
@@ -1187,8 +1190,8 @@
              <div.lb-r.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></></>
              <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-b>● 2</></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-swg>Changed</><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-b>● 2</></></></></></>
-#hash lines 526-575 0259f19001524aa8
-#hash lines 576-625 e9216993faed3945
+#hash lines 524-573 0259f19001524aa8
+#hash lines 574-623 e9216993faed3945
 -- every line of .av-stackpane (scrolled): 162
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-ins.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
@@ -1209,9 +1212,9 @@
 <div.lb-r.lb-r-add.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:12px;--d:0"></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/owners/{ownerId}/pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List an owner's pets</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=2 data-k=L2><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:14px;--d:1"></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Tags</><.lb-vals><.lb-tk-e>owners</></></></>
-#hash lines 646-695 a465f6534635ba2d
-#hash lines 696-745 01f52908232bbd46
-#hash lines 746-788 75f7cd9ef3af7320
+#hash lines 644-693 a465f6534635ba2d
+#hash lines 694-743 01f52908232bbd46
+#hash lines 744-786 75f7cd9ef3af7320
 ## step 4: collapse all
 <div.av-diff.av-root.av-stacked.sb-live data-theme=light style=--av-sidebar-w:300px>
  <div.av-body>

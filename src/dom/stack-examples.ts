@@ -10,6 +10,7 @@ import { type ExampleItem, exampleSides, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
 import type { ExampleFormat } from '../lines/style'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
+import type { StackOptions } from './stack'
 
 /** px between a column and the top of the view, and between a column and its entry's top and bottom */
 export const STICK = 8
@@ -66,6 +67,8 @@ export class EntryColumn {
     go: (where: string, index: number) => void,
     resized: () => void,
     exampleFormat?: ExampleFormat,
+    /** the Links tab (design 002 D-19): its session, what a chosen item does, the mode */
+    usage?: StackOptions['usage'],
   ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
@@ -73,10 +76,24 @@ export class EntryColumn {
     // one per stack item: named after its entry, so each landmark's name is its own
     this.el.setAttribute('aria-label', `Examples: ${id}`)
     host.appendChild(this.el)
-    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover', sizedLater: true })
     // one response's examples: the one at the reading line, or the lines' chosen one
-    this.block = createExamples(this.sc.el, { theme, go: true, oneResponse: true, ...(exampleFormat ? { exampleFormat } : {}) })
+    this.block = createExamples(this.sc.el, {
+      theme,
+      go: true,
+      oneResponse: true,
+      ...(exampleFormat ? { exampleFormat } : {}),
+      ...(usage ? { session: usage.session, showLinks: true, ...(usage.href ? { usageHref: usage.href } : {}) } : {}),
+    })
     this.block.on('go', (g) => go(g.where, g.index))
+    if (usage) {
+      this.block.on('usage', (e) => usage.onUsage(e.entry, e.file))
+      // the Links tab's content (its answer, a tab chosen, a group opened, the filter) changes the column's height
+      const changed = () => queueMicrotask(() => this.sc.changed())
+      void this.block.showUsage(id, usage.mode?.()).then(changed)
+      this.block.root.addEventListener('click', changed)
+      this.block.root.addEventListener('input', changed)
+    }
     this.sc.onHeight = resized
   }
 

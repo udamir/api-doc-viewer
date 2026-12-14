@@ -10,6 +10,7 @@ import type { ActionType, DiffType, EntryRef } from '../core/types'
 import type { HandlerSession } from './docs'
 import { cancelled, pause } from './lines'
 import type { DocKey } from './protocol'
+import { rootsOf, unitsOf } from './units'
 
 /** a match in a document: its entry, the value's pointer, what kind of text, a snippet with the match ranges in it */
 export interface DocHit {
@@ -97,40 +98,10 @@ const MAX_EXAMPLE = 2000
 
 const collapse = (s: string) => (s.length > MAX_TEXT ? s.slice(0, MAX_TEXT) : s).replace(/\s+/g, ' ').trim()
 
-/** the roots of an entry's own definition: its pointer and members (an operation: its path item's parameters too) */
-function rootsOf(e: EntryRef): string[] {
-  const roots = [e.pointer, ...(e.members ?? [])]
-  if (e.kind === 'operation' || e.kind === 'webhook') roots.push(join(parent(e.pointer), 'parameters'))
-  return roots
-}
-
 async function build(s: HandlerSession, doc: DocKey, sliceMs = 12): Promise<DocIndex> {
   const t0 = performance.now()
-  const o = s.outlines[doc]
   const d = s.docs[doc]
-  const entries = o ? [...o.entries.values()] : []
-  const owned = new Set(entries.map((e) => e.pointer))
-  // the units: the entries, then the definitions hoisted from another file (theirs: listed there, used here)
-  const unitPtr = entries.map((e) => e.pointer)
-  const unitName = entries.map((e) => e.title)
-  for (const [h, home] of s.hoisted ?? []) {
-    owned.add(h)
-    unitPtr.push(h)
-    const frag = home.slice(home.indexOf('#') + 1)
-    unitName.push(frag ? unescape(lastKey(frag)) : home.slice(0, home.indexOf('#')))
-  }
-  /** a unit by its pointer (an entry's own; members and the path item's parameters are not targets) */
-  const unitAt = new Map<string, number>()
-  unitPtr.forEach((p, k) => {
-    if (!unitAt.has(p)) unitAt.set(p, k)
-  })
-  /** whether a pointer is inside an entry's (or a hoisted) definition */
-  const ownedAt = (p: string): boolean => {
-    for (let q = p; ; q = parent(q)) {
-      if (owned.has(q)) return true
-      if (!q) return false
-    }
-  }
+  const { entries, unitPtr, unitName, unitAt, owned, ownedAt } = unitsOf(s, doc)
   /** the targets of references this unit walked (a target no entry owns is read as part of the unit, once) */
   let seen = new Set<string>()
   /** the units this unit uses */

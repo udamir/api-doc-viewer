@@ -356,4 +356,25 @@ export const SCENARIOS = [
       { name: 'sort by name from the sticky headers', click: '.av-ovt-sticky [data-sort="name"]' },
     ],
   },
+  // the Links tab (design 002): pressed, its list walked; a long list filtered, a group closed; Show more
+  {
+    id: 'shells-examples--links-operation-examples-tab',
+    steps: [
+      { name: 'Links tab pressed', click: '.av-expane [role="tab"][data-tab="links"]' },
+      { name: 'down to the second row', focus: '.av-expane a.av-lk-i', key: 'ArrowDown' },
+      { name: 'Examples tab again', click: '.av-expane [role="tab"][data-tab="examples"]' },
+    ],
+  },
+  {
+    id: 'shells-examples--links-many-users',
+    steps: [
+      { name: 'show more', click: '.av-expane button.av-lk-more' },
+      { name: 'filter typed', focus: '.av-expane .av-lk-filter input', type: 'Rask' },
+      { name: 'a group closed', click: '.av-expane button.av-lk-g' },
+    ],
+  },
+  {
+    id: 'shells-examples--links-stacked',
+    steps: [{ name: 'Links tab pressed', click: '.av-stk-ex [role="tab"][data-tab="links"]' }],
+  },
 ]

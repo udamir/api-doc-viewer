@@ -175,7 +175,9 @@ async function production(
   }
   const opened = req.type === 'lines' || req.type === 'examples' || req.type === 'locate' ? [...req.opened].sort() : []
   // a workspace's files share the cache: their productions are told apart by file
-  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|')
+  // schema examples (design 002 D-18) make another production of a schema entry: the lines and the examples agree
+  const schemaExamples = req.type !== 'entryInfo' && req.schemaExamples === true
+  const base = (ss.file !== undefined ? [ss.file, req.doc, req.entry] : [req.doc, req.entry]).join('|') + (schemaExamples ? '|x' : '')
   const ck = base + '|' + opened.join('\n')
   const hit = productions.get(ck)
   if (hit) {
@@ -226,7 +228,13 @@ async function production(
   if (entry.kind === 'document' || prev?.done) {
     // a document is split into parts (one chunk each); a part opened on demand is built whole and keyed against the
     // production before it
-    const built = await buildEntryLines(src, entry, { key: req.doc, opened: set, lazyNames: true, ...(o.page ? { pace: pause } : {}) })
+    const built = await buildEntryLines(src, entry, {
+      key: req.doc,
+      opened: set,
+      lazyNames: true,
+      ...(schemaExamples ? { schemaExamples } : {}),
+      ...(o.page ? { pace: pause } : {}),
+    })
     if (!built) return `no lines for ${req.entry}`
     p.lines = built.lines
     if (prev?.done && entry.kind !== 'document') rekey(prev, built.lines, p)
@@ -245,6 +253,7 @@ async function production(
       opened: set,
       chunk: 64,
       lazyNames: true,
+      ...(schemaExamples ? { schemaExamples } : {}),
       ...(o.page ? { pace: pause } : {}),
     })
     if (!st) return `no lines for ${req.entry}`

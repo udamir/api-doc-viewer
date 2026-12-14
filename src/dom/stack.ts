@@ -12,6 +12,8 @@
 import { ClickGuard } from '../lines/click-guard'
 import { badgeHtml, esc } from './html'
 import type { EntryRef, EntrySummary } from '../core/types'
+import { usageDirection } from '../core/usage-kinds'
+import type { Mode, Session } from '../session/session'
 import {
   emptyMarks,
   bucket,
@@ -100,6 +102,11 @@ export function sectionItems(lines: readonly Line[], idPrefix: string): StackIte
 
 export interface StackOptions {
   items: StackItem[]
+  /**
+   * the Links tab in the columns (design 002 D-19): the session, what a chosen item does, the mode the links are of
+   * (unset: the session's default); every open operation or schema entry then has a column, examples or not
+   */
+  usage?: { session: Session; onUsage(entry: string, file?: string): void; mode?: () => Mode; href?: (entry: string) => string | undefined }
   /** a heading above the stack (a document's title and version) */
   title?: { text: string; version?: string }
   /** lines drawn first, without a bar (a Protobuf file's own lines, above what it declares) */
@@ -582,7 +589,9 @@ export class EntryStack {
       const id = it.e.id
       const src = v.collectedExamples
       let c = this.cols.get(id)
-      if (!src.length) {
+      // with the Links tab: a column for each entry that lists links, examples or not (D-19)
+      const usage = this.opts.usage && usageDirection(it.e.kind) !== 'none' ? this.opts.usage : undefined
+      if (!src.length && !usage) {
         // no examples (or none known yet): no column, the lines take the width
         if (c) this.dropColumn(id)
         continue
@@ -598,6 +607,7 @@ export class EntryStack {
           (where) => void this.revealExample(id, where),
           () => this.scroller.invalidate(),
           this.opts.lines().exampleFormat,
+          usage,
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')
@@ -623,6 +633,14 @@ export class EntryStack {
       // the body's top is the lines view's: the slot's element is placed `skipped` px down
       c.place(y - (base + v.skipped), h)
     }
+  }
+
+  /** the Links tab in the columns, or not: the columns are made again (D-19) */
+  setUsage(usage: StackOptions['usage']): void {
+    if (usage === this.opts.usage) return
+    this.opts = { ...this.opts, usage }
+    for (const id of [...this.cols.keys()]) this.dropColumn(id)
+    this.shifted()
   }
 
   private dropColumn(id: string) {

@@ -8,6 +8,7 @@ import { wordDiffHtml } from '../../../src/core/word-diff'
 import { layout } from '../../../src/lines/layout'
 import { Pane, type RenderContext } from '../../../src/lines/render'
 import { DEFAULT_STYLE } from '../../../src/lines/style'
+import { UsagePanel } from '../../../src/dom/usage-panel'
 import { LinesView } from '../../../src/lines/view'
 import { parseLines } from '../../helpers/dsl'
 import { fixtureCases } from '../../helpers/fixtures'
@@ -71,6 +72,37 @@ describe('the library CSS stays in its roots', () => {
     }
     expect(seen.size).toBeGreaterThan(40)
     expect([...seen].filter((k) => !PREFIXED.test(k))).toEqual([])
+  })
+
+  it('the Links rules (av-lk-*) are in the stylesheet, each scoped to a prefixed class', () => {
+    const lk = selectors('src/dom/styles.css').filter((s) => /\.av-lk-/.test(s))
+    expect(lk.length).toBeGreaterThan(5)
+    expect(lk.filter((s) => !/^\.(lb|av)-/.test(leading(s)))).toEqual([])
+  })
+
+  it('the Links panel draws only prefixed classes', () => {
+    const host = document.createElement('div')
+    document.body.append(host)
+    const panel = new UsagePanel(host, { describe: (e) => ({ title: e, kind: 'schema', badge: { text: '{}', tone: 'shape' } }), file: 'a' })
+    panel.set({
+      entry: 'x',
+      mode: 'diff',
+      direction: 'uses',
+      added: 1,
+      removed: 1,
+      ms: 0,
+      items: Array.from({ length: 20 }, (_, i) => ({
+        entry: `schema S${i}`,
+        place: 'Response 200',
+        section: i % 2 ? 'Parameters' : 'Response 200',
+        ...(i === 0 ? { change: 'added' as const } : i === 1 ? { change: 'removed' as const } : {}),
+      })),
+    })
+    const seen = new Set<string>()
+    for (const el of host.querySelectorAll('*')) for (const c of el.classList) if (!PREFIXED.test(c)) seen.add(c)
+    expect([...seen]).toEqual([])
+    expect(host.querySelector('[class*="av-lk-"]')).not.toBeNull()
+    panel.destroy()
   })
 })
 

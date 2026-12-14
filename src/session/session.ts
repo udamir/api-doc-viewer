@@ -38,6 +38,7 @@ import type {
   LocatedResponse,
   ReadAnswer,
   Resolution,
+  UsageResponse,
   WorkerFile,
   WorkerSet,
   WorkspaceResponse,
@@ -168,6 +169,9 @@ export interface SessionEvents {
 /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
 export type EntryInfo = Omit<EntryInfoResponse, 'id' | 'type'>
 
+/** the links of an entry (the Links tab): the schemas an operation uses, or the entries that use a schema */
+export type EntryUsage = Omit<UsageResponse, 'id' | 'type'> & { entry: string; mode: Mode }
+
 /** an entry's examples: documentation, or both sides of a comparison and their pairs */
 export interface EntryExamples {
   entry: string
@@ -211,11 +215,27 @@ export interface Session {
   /** a workspace's file (a comparison: a pair, by its id) */
   file(id: string): FileInfo | undefined
   /** an entry's lines streamed from the worker; `opened`: rows opened on demand (the caller's state, kept by it) */
-  lines(entry: string, o?: { mode?: Mode; part?: number; opened?: Set<string>; hooks?: LinesSourceHooks }): LinesSource
+  lines(
+    entry: string,
+    o?: {
+      mode?: Mode
+      part?: number
+      opened?: Set<string>
+      hooks?: LinesSourceHooks
+      /** a schema entry gets a generated example line (OpenAPI, AsyncAPI and JSON Schema schemas, Protobuf messages) */
+      schemaExamples?: boolean
+    },
+  ): LinesSource
   /** what a stack needs before an entry's lines */
   entryInfo(entry: string, mode?: Mode): Promise<EntryInfo>
+  /**
+   * The links of an entry: an operation lists the schemas it reaches (each at its first use), a schema lists the entries
+   * that use it directly; a comparison in `diff` mode marks added and removed links. Kept per load and mode; a
+   * workspace gives entry keys.
+   */
+  usage(entry: string, mode?: Mode): Promise<EntryUsage>
   /** an entry's examples; in diff mode both sides' documentation examples and their pairs */
-  examples(entry: string, mode?: Mode, opened?: Set<string>): Promise<EntryExamples>
+  examples(entry: string, mode?: Mode, opened?: Set<string>, o?: { schemaExamples?: boolean }): Promise<EntryExamples>
   /**
    * Example values compared, in the worker (display detail of a comparison, never counted): the two texts of each pair
    * as the lines and the panels hold them (one-line JSON, or text) and their media types. Needs no loaded document.
@@ -227,7 +247,11 @@ export interface Session {
    * The line of a document pointer in an entry's lines (a change's merged pointers, tried in order: a change seen at
    * several usages). `opened`: the rows opened on demand, as the entry's lines source has them.
    */
-  locate(entry: string, pointers: string | string[], o?: { mode?: Mode; opened?: ReadonlySet<string> }): Promise<Located>
+  locate(
+    entry: string,
+    pointers: string | string[],
+    o?: { mode?: Mode; opened?: ReadonlySet<string>; schemaExamples?: boolean },
+  ): Promise<Located>
   /**
    * Search the whole document (a workspace: every file) in the worker: names, types, descriptions, values and examples
    * of each entry's own definition (a `$ref` names its target, which is searched in its own entry). The first search of
@@ -331,6 +355,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   /** per load: change lists and facts asked for */
   let changeCache = new Map<string, ChangeGroup[]>()
   let factsCache = new Map<Mode, Promise<Map<string, EntryFacts>>>()
+  /** the links of entries, per mode and entry key, for the load */
+  let usageCache = new Map<string, Promise<EntryUsage>>()
 
   const closeSources = () => {
     for (const s of sources) s.close()
@@ -616,6 +642,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           closeSources()
           changeCache = new Map()
           factsCache = new Map()
+          usageCache = new Map()
           const i = r.info
           outlines = r.outlines
           ws = r.ws
@@ -661,6 +688,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           opened: o.opened ?? new Set(),
           ...(o.part !== undefined ? { part: o.part } : {}),
           ...(file !== undefined ? { file } : {}),
+          ...(o.schemaExamples ? { schemaExamples: true as const } : {}),
         },
         o.hooks,
       )
@@ -687,7 +715,26 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       if (file !== undefined && rest.declarations) rest.declarations = rest.declarations.map((d) => ({ ...d, id: keyed(file, d.id) }))
       return rest
     },
-    async examples(key, mode, opened) {
+    usage(key, mode) {
+      ready()
+      const m = mode ?? session.defaultMode()
+      const ck = `${m}\n${key}`
+      let p = usageCache.get(ck)
+      if (!p) {
+        const { file, entry } = at(key)
+        p = client.request({ type: 'usage', doc: docKey(m), entry, ...(file !== undefined ? { file } : {}) }).then((res) => {
+          if (res.type === 'error') throw new SessionError(res.kind, res.message)
+          const { id: _i, type: _t, ...rest } = res
+          // a workspace answers with entry keys
+          return { ...rest, entry: key, mode: m }
+        })
+        const cache = usageCache
+        p.catch(() => cache.delete(ck))
+        cache.set(ck, p)
+      }
+      return p
+    },
+    async examples(key, mode, opened, o = {}) {
       const i = ready()
       const m = mode ?? session.defaultMode()
       const { file, entry } = at(key)
@@ -699,6 +746,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           entry,
           opened: [...(opened ?? [])],
           ...(file !== undefined ? { file } : {}),
+          ...(o.schemaExamples ? { schemaExamples: true as const } : {}),
         })
         if (res.type === 'error') {
           // a node only one side has: no examples on the other
@@ -753,6 +801,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
         opened: [...(o.opened ?? [])],
         pointers: typeof pointers === 'string' ? [pointers] : pointers,
         ...(file !== undefined ? { file } : {}),
+        ...(o.schemaExamples ? { schemaExamples: true as const } : {}),
       })
       if (res.type === 'error') throw new SessionError(res.kind, res.message)
       const { id: _i, type: _t, ...rest } = res

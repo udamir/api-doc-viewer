@@ -41,3 +41,31 @@ export const BlockList = story({ examples: 'block', layout: 'side-by-side', entr
 /** the viewer's `exampleFormat`: a JSON | YAML toggle that starts on YAML, in the sidebar and in blocks */
 export const SidebarYaml = story({ examples: 'sidebar', layout: 'side-by-side', exampleFormat: 'yaml-json' })
 export const BlockYamlDocumentation = story({ examples: 'block', diff: false, exampleFormat: 'yaml-json' })
+
+// T-33: the Links stories below have UI baselines (test/ui/cases.mjs adds their interactions).
+// The Links tab (`showLinks`) beside the examples, and generated schema examples (`schemaExamples`): an operation's
+// schemas, a schema's users, a comparison's marks, long lists (groups, filter, Show more), files, the stacked pane and
+// the embed. The big-300 stories leave out the outline: its 300-row tree is not what they show.
+const links = (o: Partial<LayoutStory>): StoryObj =>
+  story({ examples: 'sidebar', diff: false, showLinks: true, sideTab: 'links', ...o })
+/** `POST /pets`: the schemas it reaches, each at its first use */
+export const LinksOperation = links({ entry: 'POST /pets' })
+/** the Examples tab first: `Links 5` counted before the tab is opened */
+export const LinksOperationExamplesTab = links({ example: 'openapi-examples', entry: 'GET /pets/{petId}', sideTab: 'examples' })
+/** schema `Pet`: the operations and schemas that use it, in two groups */
+export const LinksSchema = links({ entry: 'schema Pet' })
+/** a comparison: links added in the new version are tagged, with the summary above */
+export const LinksCompare = links({ diff: true, entry: 'POST /pets', layout: 'side-by-side' })
+/** a comparison in the dark theme: users of `Error` that the new version drops are struck and tagged */
+export const LinksCompareDark = links({ example: 'big-300', sidebar: false, diff: true, entry: 'schema Error', layout: 'side-by-side', theme: 'dark' })
+/**
+ * a schema used by 295 operations: a filter, Operations and Schemas groups, 50 rows, then Show 245 more (an operation's
+ * groups by section are in the unit tests: big-300's operations are too long for stable UI baselines)
+ */
+export const LinksManyUsers = links({ example: 'big-300', sidebar: false, entry: 'schema Error' })
+/** a workspace: a user in another file carries its file's badge */
+export const LinksFiles = links({ example: 'multi-openapi-shared', entry: 'common:schema Money' })
+/** the stacked pane: each open entry's column has the tabs */
+export const LinksStacked = links({ example: 'openapi-examples', pane: 'stacked', entry: 'GET /pets/{petId}', sideTab: 'examples' })
+/** a schema's generated example (`schemaExamples`), JSON | YAML as for any example */
+export const SchemaExamples = story({ examples: 'sidebar', diff: false, entry: 'schema Pet', schemaExamples: true })
