@@ -33,9 +33,9 @@ describe('T-02 each side keeps its own text', () => {
         const d = wordDiffHtml(ha, hb)
         const [before, after, inline] = [d.html('before'), d.html('after'), d.html('inline')]
         const why = `${name} (${mode})`
-        // equal text, wherever the diff puts its spaces
-        expect(squash(rawText(before)), why).toBe(squash(rawText(ha)))
-        expect(squash(rawText(after)), why).toBe(squash(rawText(hb)))
+        // each side's text is exactly its own, whitespace included
+        expect(rawText(before), why).toBe(rawText(ha))
+        expect(rawText(after), why).toBe(rawText(hb))
         expect(before, why).not.toMatch(/<ins class="lb-wda"/)
         expect(after, why).not.toMatch(/<del class="lb-wdr"/)
         if (ha === hb) {

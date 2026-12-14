@@ -491,6 +491,16 @@
 .lb-qrep{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .lb-qrep>.lb-md,.lb-qrep>.lb-clamp{flex:none;max-width:100%}
 .lb-qrep>.lb-clamp>.lb-md{align-self:stretch}
+/* a replaced description by words (api-viewer-next#004): the marks carry the change, not colour alone (underline /
+   strike-through, no tint); only the classed marks, never an author's <s>; screen readers hear generated start and end
+   words (not DOM text: not copied, not found by search, not counted by Show more), clipped like .lb-sr */
+.lb-wd ins.lb-wda{color:var(--add-fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.lb-wd del.lb-wdr{color:var(--rem-fg);text-decoration:line-through;text-decoration-thickness:1.5px}
+.lb-wd ins.lb-wda::before,.lb-wd ins.lb-wda::after,.lb-wd del.lb-wdr::before,.lb-wd del.lb-wdr::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lb-wd ins.lb-wda::before{content:"added: "}
+.lb-wd ins.lb-wda::after{content:" end added"}
+.lb-wd del.lb-wdr::before{content:"removed: "}
+.lb-wd del.lb-wdr::after{content:" end removed"}
 /* inline list of responses: one line per response (code, name, description) over its headers and body */
 .lb-nb .lb-r.lb-rdet .lb-c>.lb-tk-s{font:600 12.5px/18px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:1px 7px}
 .lb-nb .lb-r.lb-rdet:has(>.lb-c>.lb-tk-s) .lb-c>.lb-tk-rn{font-size:14px}

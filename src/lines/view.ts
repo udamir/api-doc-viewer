@@ -48,6 +48,7 @@ import {
   writeStyle,
 } from './style'
 import { pageDiffer, type ValueDiffer } from './value-diffs'
+import { type WordDiff, wordDiffHtml } from '../core/word-diff'
 
 export interface LinesViewOptions {
   view: ViewMode
@@ -60,6 +61,12 @@ export interface LinesViewOptions {
   theme?: 'light' | 'dark' | 'system'
   /** show the changes legend above the pane */
   legend?: boolean
+  /**
+   * a comparison's replaced descriptions show their changed words marked (default false): inline one merged text
+   * (removed words struck, added words underlined), side by side each column its own text with its own marks; a
+   * description whose two texts share too little keeps the whole old and new text. No effect in documentation.
+   */
+  wordDiff?: boolean
   /**
    * 'fill' (default): the view fills its host (which must give it a height: a view of 0 px logs one warning) and
    * scrolls its lines itself, with a minimap. 'auto': the view is as tall as its lines up to `maxHeight`, then scrolls
@@ -218,6 +225,9 @@ export class LinesView {
   private ownSource: boolean
   private opts: LinesViewOptions
   private more = new Set<string>()
+  /** word diffs of the drawn replaced descriptions, by their two rendered texts; cleared with the lines */
+  private words = new Map<string, WordDiff>()
+  private wordsWarned = false
   /** the list of a switch or a picker, open in one layer above the page (no line paints over it) */
   private pop = new SegPop({ theme: () => this.root, pick: (o) => this.act(o) })
   private offStyle: () => void
@@ -463,6 +473,8 @@ export class LinesView {
     if ('changeTypes' in patch && typesMask(patch.changeTypes) !== typesMask(this.opts.changeTypes)) this.cursor = -1
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
     if ('valueDiff' in patch && this.ex) this.ex.setDiffer(this.differOf(patch.valueDiff))
+    // the descriptions rewrap: the line at the top stays (the lines drawn are measured again by this render's draw)
+    if ('wordDiff' in patch && !!patch.wordDiff !== !!this.opts.wordDiff && this.proj) this.captureAnchor()
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
     this.render()
@@ -484,6 +496,24 @@ export class LinesView {
     this.stream = this.wanted = undefined
     this.captureAnchor()
     this.proj = undefined
+    this.words.clear()
+  }
+
+  /** the cached word diff of two rendered descriptions; a failure draws today's display, said once */
+  private wordDiff = (before: string, after: string): WordDiff => {
+    const key = before + '\0' + after
+    let d = this.words.get(key)
+    if (!d) {
+      try {
+        d = wordDiffHtml(before, after)
+      } catch (e) {
+        if (!this.wordsWarned) console.warn('[api-doc-viewer] A description word diff failed; the whole texts are shown.', e)
+        this.wordsWarned = true
+        throw e
+      }
+      this.words.set(key, d)
+    }
+    return d
   }
 
   /** the variant of the structure for the current view and style */
@@ -521,6 +551,7 @@ export class LinesView {
       more: this.more,
       exFormat,
       ...(this.opts.describe ? { md: this.opts.describe } : {}),
+      ...(this.opts.wordDiff && this.opts.view !== 'docs' ? { words: this.wordDiff } : {}),
     }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
@@ -2318,10 +2349,17 @@ export function fitClamps(clamps: readonly HTMLElement[]) {
   for (const c of open) c.classList.remove('lb-open')
   // reads (one layout); a clamp not laid out (hidden, no width) is left as it is
   const over = new Map<HTMLElement, boolean>()
+  // a word diff's marks behind a closed clamp (design.md D-12): counted like a value list's changes
+  const hidden = new Map<HTMLElement, { add: number; rem: number }>()
   for (const c of clamps) {
     const body = c.firstElementChild as HTMLElement | null
     if (!body || !c.isConnected || body.clientWidth === 0) continue
     over.set(c, body.scrollHeight > body.clientHeight + 1)
+    if (!body.classList.contains('lb-wd')) continue
+    const limit = body.getBoundingClientRect().top + body.clientHeight
+    const below = (sel: string) =>
+      open.includes(c) ? 0 : [...body.querySelectorAll<HTMLElement>(sel)].filter((m) => m.getBoundingClientRect().top >= limit - 1).length
+    hidden.set(c, { add: below('ins.lb-wda'), rem: below('del.lb-wdr') })
   }
   for (const c of open) c.classList.add('lb-open')
   // one line's old and new value in one cell (inline): cut when either is
@@ -2341,6 +2379,9 @@ export function fitClamps(clamps: readonly HTMLElement[]) {
     const b = c.classList.contains('lb-lk') ? c.querySelector<HTMLElement>(':scope > .lb-more') : c
     if (isCut) c.removeAttribute('data-fit')
     else c.setAttribute('data-fit', '')
+    const h = hidden.get(c)
+    const more = h && c.querySelector<HTMLElement>(':scope > .lb-more')
+    if (h && more) moreLabel(more, c.classList.contains('lb-open'), h.add, h.rem)
     if (!b) continue
     if (isCut) {
       b.setAttribute('role', 'button')
@@ -2382,12 +2423,17 @@ function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
     if (!m) continue
     const { btn, open, over, add, rem } = m
     btn.hidden = !open && !over
-    btn.classList.toggle('lb-mchg', add + rem > 0)
-    btn.innerHTML = open
-      ? 'Show less'
-      : 'Show more' + (add ? ` <span class="lb-mk-add">+${add}</span>` : '') + (rem ? ` <span class="lb-mk-rem">−${rem}</span>` : '')
-    btn.title = add + rem ? `${add ? add + ' added' : ''}${add && rem ? ', ' : ''}${rem ? rem + ' removed' : ''} below` : ''
+    moreLabel(btn, open, add, rem)
   }
+}
+
+/** Show more / Show less, with the changes behind it in their colours ("Show more +2 −1", "2 added, 1 removed below") */
+function moreLabel(btn: HTMLElement, open: boolean, add: number, rem: number) {
+  btn.classList.toggle('lb-mchg', add + rem > 0)
+  btn.innerHTML = open
+    ? 'Show less'
+    : 'Show more' + (add ? ` <span class="lb-mk-add">+${add}</span>` : '') + (rem ? ` <span class="lb-mk-rem">−${rem}</span>` : '')
+  btn.title = add + rem ? `${add ? add + ' added' : ''}${add && rem ? ', ' : ''}${rem ? rem + ' removed' : ''} below` : ''
 }
 
 /** mount lines into an element */

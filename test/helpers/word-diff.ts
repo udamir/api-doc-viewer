@@ -68,11 +68,9 @@ export function problems(out: string, inputs: [string, string]): string[] {
   // an empty mark
   for (const m of out.matchAll(/<(ins|del) class="lb-w[ad][r]?">([\s\S]*?)<\/\1>/g)) if (!rawText(m[2]!).trim()) bad.push('empty mark')
   if (/<(ins|del)(?![^>]*class="lb-wd[ar]")/.test(out) && !inputs.some((i) => /<(ins|del)/.test(i))) bad.push('unclassed mark')
-  // parses, and a parse + serialize round trip is stable
-  const root = dom(out)
-  const once = root.innerHTML
-  root.innerHTML = once
-  if (root.innerHTML !== once) bad.push('round trip unstable')
+  // parses, and `innerHTML` after parsing equals the string: modulo the way happy-dom serialises entities (it writes
+  // `'`, `"` and the author's `&copy;` as characters, and `>` unescaped in attribute values)
+  if (dom(out).innerHTML !== canon(out)) bad.push('innerHTML round trip differs')
   // every rule-link icon is verbatim and the last child of its link
   for (const icon of out.matchAll(/<span\b[^>]*>/g))
     if (icon[0] !== '<span class="lb-ext" aria-hidden="true">') bad.push(`foreign span ${icon[0]}`)
@@ -81,6 +79,25 @@ export function problems(out: string, inputs: [string, string]): string[] {
     if (s.parentElement?.tagName !== 'A' || s.parentElement.lastChild !== s) bad.push('icon not the last child of its link')
   }
   return bad
+}
+
+/** the string as happy-dom's `innerHTML` writes it back after parsing it */
+export function canon(html: string): string {
+  const chars = (t: string) =>
+    t
+      .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+      .replace(/&copy;/g, '\u00a9')
+      .replace(/&quot;/g, '"')
+      .replace(/&#x27;/g, "'")
+  return html.replace(/<(?:[^>"]|"[^"]*")*>|[^<]+/g, (m) =>
+    m[0] === '<'
+      ? m
+          .split(/("[^"]*")/)
+          // quoted values: `>` unescaped; between them: a bare attribute (`data-av-link`) is written `data-av-link=""`
+          .map((part, i) => (i % 2 ? part.replace(/&gt;/g, '>') : part.replace(/(\s[a-zA-Z][\w-]*)(?=[\s>])/g, '$1=""')))
+          .join('')
+      : chars(m),
+  )
 }
 
 /** mulberry32: a seeded random source in [0, 1) */
