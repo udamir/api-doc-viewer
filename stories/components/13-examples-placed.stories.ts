@@ -10,7 +10,7 @@ export default {
     docs: {
       description: {
         component:
-          "A lines view's `examples` option: 'block' (a column beside each section, sticky, with a draggable width; side by side: a block after the section, its before | after under the lines' columns), 'tab' (a Schema | Example tab on each Body / Payload line) and 'sidebar' (a panel beside the lines, Before | After | Diff per example). In a comparison the example's value diff follows the lines' layout: inline lines, the inline body; side by side, before | after (the sidebar's Diff is always inline). Value diffs are display detail: never counted.",
+          "A lines view's `examples` option: 'block' (a column beside each section, sticky, with a draggable width; side by side: a block after the section, its before | after under the lines' columns), 'tab' (a Schema | Example tab on each Body / Payload line) and 'sidebar' (a panel beside the lines, one Before | After | Diff and one JSON | YAML on the row under its heading, for every example). In a comparison the example's value diff follows the lines' layout: inline lines, the inline body; side by side, before | after (the sidebar's Diff is always inline). Value diffs are display detail: never counted.",
       },
     },
   },

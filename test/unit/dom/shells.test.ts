@@ -702,8 +702,9 @@ describe('standalone components', () => {
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-added'])
     b.setOneResponse(false)
     expect(st()).toEqual(['lb-ex-changed', 'lb-ex-removed', 'lb-ex-added'])
-    // the changed example: Before | After | Diff
-    expect(el.querySelectorAll('.lb-ex-changed .lb-xseg [role="tab"]').length).toBe(3)
+    // the changed example: the one Before | After | Diff of the control row (none of its own)
+    expect(el.querySelectorAll('.lb-xbar .lb-xside [role="radio"]').length).toBe(3)
+    expect(el.querySelectorAll('.lb-ex-changed [data-act="ex-side"]').length).toBe(0)
   })
 
   it('an examples block fed by a session', async () => {

@@ -174,29 +174,28 @@ describe('the examples block (createExamples)', () => {
       },
     })
     block.on('copy', (c) => copies.push(c.side))
-    // the request (changed): its control, Diff selected and dotted
-    const tabs = [...block.root.querySelectorAll<HTMLElement>('.lb-xs-i')[0]!.querySelectorAll<HTMLElement>('[role="tab"]')]
-    expect(tabs.map((t) => `${t.textContent}${t.getAttribute('aria-selected') === 'true' ? '*' : ''}`)).toEqual([
+    // the control row: one Before | After | Diff for every example, Diff selected
+    const radios = [...block.root.querySelectorAll<HTMLElement>('.lb-xbar [data-act="ex-side"]')]
+    expect(radios.map((t) => `${t.textContent}${t.getAttribute('aria-checked') === 'true' ? '*' : ''}`)).toEqual([
       'Before',
       'After',
       'Diff*',
     ])
-    expect(tabs[2]!.querySelector('.lb-xdot')).toBeTruthy()
     await until(() => !!block.root.querySelector('.lb-xd-chg'))
     expect(block.root.querySelector('.lb-xd-chg')!.textContent).toContain('"a": 1 → 2')
-    // Before: that version pretty; ← moves back to After
+    // Before: that version pretty; → moves on to After
     click(block.root.querySelector<HTMLElement>('[data-tab="before"]')!)
     expect(values(block)[0]).toBe(JSON.stringify({ a: 1, b: 'x' }, null, 2))
     const before = block.root.querySelector<HTMLElement>('[data-tab="before"]')!
     before.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
-    expect(block.root.querySelector('[data-tab="after"]')!.getAttribute('aria-selected')).toBe('true')
+    expect(block.root.querySelector('[data-tab="after"]')!.getAttribute('aria-checked')).toBe('true')
     click(block.root.querySelector('[data-act="ex-copy"]')!)
     expect(copies).toEqual(['after'])
-    // the unchanged response: no control
-    expect(block.root.querySelectorAll('.lb-xs-i')[1]!.querySelector('.lb-xseg')).toBeNull()
-    // the title rows; every response's examples (a block of its own: no lines to follow); the control row of the changed one
+    // no example has a control of its own
+    expect(block.root.querySelector('.lb-xs-i .lb-xseg')).toBeNull()
+    // the title rows; every response's examples (a block of its own: no lines to follow); no control rows
     expect(heads(block)).toEqual(['Request · card', '200 OK', '404 Not foundremoved', '201 Createdadded'])
-    expect(ctls(block)).toEqual(['BeforeAfterDiff', '', '', ''])
+    expect(ctls(block)).toEqual(['', '', '', ''])
     block.destroy()
   })
 

@@ -10,7 +10,7 @@ const meta: Meta = {
     docs: {
       description: {
         component:
-          "The viewer's `examples` axis on the pet store with examples (`GET /pets/{petId}`: a named example edited, another renamed). `'block'`: a column beside each section (documentation, inline changes) or a block after it (side by side); `'tab'`: a Schema | Example tab on each Body line; `'sidebar'` (the viewer's default): a column beside the entry, Before | After | Diff per changed example. A comparison's example diff follows the lines' layout; it is never counted. `exampleFormat` picks JSON, YAML or a JSON | YAML toggle.",
+          "The viewer's `examples` axis on the pet store with examples (`GET /pets/{petId}`: a named example edited, another renamed). `'block'`: a column beside each section (documentation, inline changes) or a block after it (side by side); `'tab'`: a Schema | Example tab on each Body line; `'sidebar'` (the viewer's default): a column beside the entry, one Before | After | Diff and one JSON | YAML on the row under its heading (or its Examples | Links tabs), for every example. A comparison's example diff follows the lines' layout; it is never counted. `exampleFormat` picks JSON, YAML or a JSON | YAML toggle.",
       },
     },
   },

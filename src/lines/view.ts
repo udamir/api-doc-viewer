@@ -2124,9 +2124,11 @@ export class LinesView {
       const line = el.closest<HTMLElement>('.lb-pane > [data-k]')?.dataset.k
       if (line) this.anchorLine(line)
     } else if (act === 'ex-side') {
-      ex.sideTabs.set(el.dataset.ex ?? '', (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff')
+      const tab = (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff'
+      if (ex.side === tab) return true
+      ex.side = tab
       this.panelColumn()
-      if (el.id) refocus(`#${CSS.escape(el.id.replace(/-(before|after|diff)$/, '-' + el.dataset.tab))}`)
+      refocus(`.lb-xbar [data-act="ex-side"][data-tab="${tab}"]`)
       return true
     } else return false
     const id = el.id
@@ -2156,7 +2158,7 @@ export class LinesView {
       this.pop.toggle(t)
       return
     }
-    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
+    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt, .lb-xside')
     if (!radio && (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xtabs, .lb-xseg'))) return
     const to = tabKey(e, t)
     if (!to) return
