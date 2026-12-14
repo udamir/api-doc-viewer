@@ -36,6 +36,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `show-schemas` | both | `true` (or present without a value): list the schemas, types and messages too; `false`: only what a client calls; absent: the format's default, off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf (a JSON Schema's definitions always listed) |
 | `show-unchanged` | both | present: unchanged lines shown |
 | `disable-keys` | viewer | present: the viewer's keys off |
+| `word-diff` | both | present (not `false`): a comparison's changed descriptions by words ([Descriptions by words](/guide/changes#descriptions-by-words)); changed in place |
 | `hide-changes-bar` | viewer | present: no changes bar above an entry's lines (a comparison); changed in place |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
@@ -46,7 +47,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls` and `pointer` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls`, `pointer` and `word-diff` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

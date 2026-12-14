@@ -94,6 +94,14 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     void s.load(input).catch(() => undefined)
     return s
   }
+  if (id === 'word-diff') {
+    const { WORD_DIFF } = await import('../../docs/.vitepress/examples/word-diff-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: WORD_DIFF.before(), after: WORD_DIFF.after(), labels: ['v1', 'v2'] as [string, string] } : { files: WORD_DIFF.after() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
   if (id.startsWith('multi-')) {
     const { multiSet } = await import('../../docs/.vitepress/examples/multi-relations')
     const m = multiSet(id)
@@ -176,6 +184,8 @@ export interface LayoutStory {
   actions?: EntryAction[]
   /** links in descriptions: rules, schema links */
   links?: LinkOptions
+  /** a comparison's changed descriptions by words (the changes bar's By words toggle) */
+  wordDiff?: boolean
 }
 
 /** the main shell in one combination of its layout axes */
@@ -203,6 +213,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
       ...(o.links ? { links: o.links } : {}),
+      ...(o.wordDiff ? { wordDiff: true } : {}),
     })
     current.push(v)
     v.on('ready', () => {
@@ -385,7 +396,7 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
  * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
  */
 export function changesBarStory(
-  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay },
+  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay; wordDiff?: boolean },
   g: Record<string, string>,
 ): HTMLElement {
   reset()
@@ -411,6 +422,7 @@ export function changesBarStory(
   let filters: DiffType[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
   let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
   let position = 0
+  let wordDiff = o.wordDiff
   const bar = createChangesBar(host, {
     forgetHeight: true,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
@@ -419,13 +431,26 @@ export function changesBarStory(
   })
   current.push(bar)
   const draw = () =>
-    bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 }, base: '/paths/~1pets/post' })
+    bar.update({
+      status: 'changed',
+      counts,
+      groups,
+      filters,
+      layout,
+      position: { position, total: o.groups + 2 },
+      base: '/paths/~1pets/post',
+      ...(wordDiff !== undefined ? { wordDiff } : {}),
+    })
   bar.on('filters', (f) => {
     filters = f.types
     draw()
   })
   bar.on('layout', (l) => {
     layout = l.layout
+    draw()
+  })
+  bar.on('wordDiff', (w) => {
+    wordDiff = w.on
     draw()
   })
   bar.on('step', (s) => {

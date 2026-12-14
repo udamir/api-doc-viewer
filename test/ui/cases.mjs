@@ -305,6 +305,28 @@ export const SCENARIOS = [
       { name: 'inline', click: '.av-cb-lay[data-layout="inline"]' },
     ],
   },
+  // t32: the By words toggle by keyboard: Shift+Tab from the layout switch, Space, Enter; each press flips aria-pressed
+  // and the focus stays on the redrawn button (the snapshot's focus line)
+  {
+    id: 'shells-entry-head--changes-bar-by-words',
+    steps: [
+      { name: 'Shift+Tab to By words', focus: '.av-cb-lay', key: 'Shift+Tab' },
+      { name: 'Space: on', focus: '.av-cb-wd', key: 'Space' },
+      { name: 'Enter: off', focus: '.av-cb-wd', key: 'Enter' },
+    ],
+  },
+  // t29: the viewer's By words toggle: the changed descriptions by words and back; a long one's Show more (its count
+  // of the marks below the fold), open and closed
+  {
+    id: 'shells-word-diff--toggle',
+    steps: [
+      { name: 'By words on', click: '.av-entry-head .av-cb-wd' },
+      { name: 'inline', click: '.av-entry-head .av-cb-lay[data-layout="inline"]' },
+      { name: 'By words off', click: '.av-entry-head .av-cb-wd' },
+    ],
+  },
+  { id: 'shells-word-diff--long-text', steps: [MORE, MORE] },
+  { id: 'shells-word-diff--long-text-inline', steps: [MORE] },
   // the viewer's changes bar: a counter filters the change list and the sidebar, next change, the layout switch
   {
     id: 'shells-layouts--single-without-sidebar',

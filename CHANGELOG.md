@@ -4,6 +4,7 @@
 
 - **Description links:** `links.rules` turns ticket ids into links; `` `Pet` `` and ref links in descriptions open that schema, across files.
 - **Markdown:** descriptions render full CommonMark and GitHub Markdown (nested lists, quotes, bare URLs).
+- **Descriptions by words:** option `wordDiff` (`word-diff`) and a **By words** toggle in the changes bar mark only the changed words of a changed description.
 
 ## 0.3.5 (2026-12-11)
 

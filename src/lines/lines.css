@@ -496,6 +496,10 @@
    words (not DOM text: not copied, not found by search, not counted by Show more), clipped like .lb-sr */
 .lb-wd ins.lb-wda{color:var(--add-fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .lb-wd del.lb-wdr{color:var(--rem-fg);text-decoration:line-through;text-decoration-thickness:1.5px}
+/* a link or a code span keeps its own look apart from colour and decoration, which come from the mark: inside a mark
+   it takes the mark's; a link holding marks drops its own underline (the marks carry theirs) */
+.lb-wd ins.lb-wda a,.lb-wd ins.lb-wda code,.lb-wd del.lb-wdr a,.lb-wd del.lb-wdr code{color:inherit;text-decoration:inherit}
+.lb-wd a:has(ins.lb-wda),.lb-wd a:has(del.lb-wdr){text-decoration:none}
 .lb-wd ins.lb-wda::before,.lb-wd ins.lb-wda::after,.lb-wd del.lb-wdr::before,.lb-wd del.lb-wdr::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lb-wd ins.lb-wda::before{content:"added: "}
 .lb-wd ins.lb-wda::after{content:" end added"}
