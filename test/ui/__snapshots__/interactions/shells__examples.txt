@@ -76,8 +76,8 @@
         <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
   <div.av-stackpane aria-label=Entries></>
-#hash lines 78-127 ffbbc1731d863e03
-#hash lines 128-146 340bc9acefbb18f2
+#hash lines 78-127 cba297ab2c0c7321
+#hash lines 128-154 11c8c65373041975
 -- every line of .av-lines (scrolled): 9
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Error</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -165,10 +165,10 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Added in v2</></></></>
         <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
-#hash lines 234-283 35b761449938c8fa
-#hash lines 284-333 3ec896deefd6aea8
-#hash lines 334-383 561495941e7fb019
-#hash lines 384-404 6f99a101121aecfb
+#hash lines 242-291 91aaee6c5caaa521
+#hash lines 292-341 ad9020925abd22e5
+#hash lines 342-391 45e1ffea859e85c1
+#hash lines 392-420 a2b59412fe619906
 -- every line of .av-lines (scrolled): 9
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Error</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -256,7 +256,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Added in v2</></></></>
         <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
-#hash lines 492-533 3ec747261bd0aa55
+#hash lines 508-555 6b152a53eb18bf1b
 -- every line of .av-lines (scrolled): 9
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Error</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -267,7 +267,7 @@
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem title="Show the fields of this type here" aria-expanded=false aria-level=3 data-act=cycle data-cycle=schema/schema/p:tree/p:children/items data-k=L6 data-key=L6><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Node]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>extra55</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Added in v2</></></></>
-## step 3: a group closed
+## step 3: a section closed
 <div.av-ex-panel.av-root.av-sidebar-off.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
  <div.av-body>
   <aside.av-outline>
@@ -344,7 +344,7 @@
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Added in v2</></></></>
         <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
-#hash lines 621-638 7832c9989afcf8e3
+#hash lines 643-665 544c6e766ff9b3d0
 -- every line of .av-lines (scrolled): 9
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Error</></></>
 <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>code</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
@@ -547,7 +547,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-#hash lines 243-281 a9e63486350e49ea
+#hash lines 243-282 e86dc8e33c07ed04
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -658,7 +658,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-#hash lines 392-430 3a58e2dab74c62fa
+#hash lines 393-432 8f1261eb6864c3df
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -769,8 +769,8 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-#hash lines 541-590 d7d7f7d04eb14f7c
-#hash lines 591-595 d1c877a7eff87dd7
+#hash lines 543-592 d7d7f7d04eb14f7c
+#hash lines 593-597 d1c877a7eff87dd7
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -1028,7 +1028,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Expected response to a valid request</></></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 274-308 150a2c5c02ed5728
+#hash lines 274-309 6b858a71d32d6d0d
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>

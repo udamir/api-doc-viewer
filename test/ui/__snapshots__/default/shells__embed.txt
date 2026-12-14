@@ -922,15 +922,16 @@
          <div.av-lk-tabs.lb-xseg role=tablist aria-label="Sidebar view"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=lk-tab data-tab=examples>Examples</><button.lb-xsg role=tab tabindex=0 type=button aria-selected=true data-act=lk-tab data-tab=links>Links <.av-lk-n>5</></></>
         <div.av-lk-pane role=tabpanel aria-labelledby=lbx1-tl>
          <div.av-lk>
-          <p.av-lk-d>Schemas this operation reaches, each at its first use.</>
           <div.av-lk-body>
-           <section.av-lk-gr data-g="">
-            <ul.av-lk-l>
-             <li.av-lk-li><a.av-lk-i role=link tabindex=0 aria-label="schema NewPet, Request body" data-i=0><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=NewPet>NewPet</><.av-lk-p title="Request body">Request body</></></></>
-             <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Kind, NewPet.kind" data-i=1><.av-sb-m.av-tok-kind aria-hidden=true data-b=ENUM></><.av-lk-m><.av-lk-t title=Kind>Kind</><.av-lk-p title=NewPet.kind>NewPet.kind</></></></>
-             <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Pet, Response 201" data-i=2><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Pet>Pet</><.av-lk-p title="Response 201">Response 201</></></></>
-             <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Category, Pet.category" data-i=3><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Category>Category</><.av-lk-p title=Pet.category>Pet.category</></></></>
-             <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Owner, Pet.owner" data-i=4><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Owner>Owner</><.av-lk-p title=Pet.owner>Pet.owner</></></></>
+           <section.av-lk-sec role=group aria-label="Uses schemas, 5" data-dir=out data-link=uses>
+            <button.av-lk-sh type=button aria-expanded=true data-s=uses><.av-lk-dir aria-hidden=true><svg aria-hidden=true><path></></></><.av-lk-st>Uses schemas</><.av-lk-sn>5</><svg.av-lk-chev aria-hidden=true><path></></></>
+            <div.av-lk-gr data-g=uses:>
+             <ul.av-lk-l>
+              <li.av-lk-li><a.av-lk-i role=link tabindex=0 aria-label="schema NewPet, Request body" data-i=0><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=NewPet>NewPet</><.av-lk-p title="Request body">Request body</></></></>
+              <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Kind, NewPet.kind" data-i=1><.av-sb-m.av-tok-kind aria-hidden=true data-b=ENUM></><.av-lk-m><.av-lk-t title=Kind>Kind</><.av-lk-p title=NewPet.kind>NewPet.kind</></></></>
+              <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Pet, Response 201" data-i=2><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Pet>Pet</><.av-lk-p title="Response 201">Response 201</></></></>
+              <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Category, Pet.category" data-i=3><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Category>Category</><.av-lk-p title=Pet.category>Pet.category</></></></>
+              <li.av-lk-li><a.av-lk-i role=link tabindex=-1 aria-label="schema Owner, Pet.owner" data-i=4><.av-sb-m.av-tok-kind aria-hidden=true data-b=OBJ></><.av-lk-m><.av-lk-t title=Owner>Owner</><.av-lk-p title=Pet.owner>Pet.owner</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
    <div.av-ex-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Width of the examples column" aria-orientation=vertical aria-valuemin=260></>
 -- every line of .av-embed-in (scrolled): 32
