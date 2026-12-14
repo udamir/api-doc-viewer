@@ -361,6 +361,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>4</><.av-hidden> changes</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Breaking: show only these (Shift+click: add or remove)" type=button aria-label="2 Breaking" aria-pressed=true data-type=breaking><.av-dot.av-t-breaking></>2</><button.av-cb-cnt.av-cnt title="Non-breaking: show only these (Shift+click: add or remove)" type=button aria-label="1 Non-breaking" aria-pressed=true data-type=non-breaking><.av-dot.av-t-non-breaking></>1</><button.av-cb-cnt.av-cnt title="Deprecated: show only these (Shift+click: add or remove)" type=button aria-label="1 Deprecated" aria-pressed=true data-type=deprecated><.av-dot.av-t-deprecated></>1</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>2 / 4</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -397,13 +398,8 @@
     <div.av-lines-in>
      <div.lb-fill.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
       <div.lb-main>
-       <div.lb-sc>
-        <div.lb-vp tabindex=0 aria-label=Lines>
-         <div.lb-ly>
-          <div.lb-pane role=tree>
-           <div.lb-cols><></><>v1.4.0</><>v2.0.0</></>
-#hash lines 238-287 ec78f82600c36d77
-#hash lines 288-316 fa6f953adff43e6c
+#hash lines 234-283 9148b943faed6209
+#hash lines 284-317 9305cbf3f94fd318
 -- every line of .av-lines (scrolled): 32
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Create a pet</></></>
@@ -427,7 +423,7 @@
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:38px;--d:1"></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=3 data-k=L20><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
 <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rfield role=treeitem aria-level=3 data-k=L21><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:64px;--d:2"></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 340-349 07d9e115dbd8141c
+#hash lines 341-350 07d9e115dbd8141c
 
 ### shells-overview--open-api-docs
 <div.av-ex-panel.av-root.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>

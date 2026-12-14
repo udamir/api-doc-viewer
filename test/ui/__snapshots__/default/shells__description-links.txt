@@ -29,6 +29,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>2</><.av-hidden> changes</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="2 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>2</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=false data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=true data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 2</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
@@ -164,6 +165,7 @@
       <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>2</><.av-hidden> changes</><.av-cb-chev aria-hidden=true>▸</></>
       <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="2 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>2</></>
       <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=false>By words</></>
        <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
        <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 2</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
    <div.av-overview style=display:none>
