@@ -44,9 +44,13 @@ A whole comparison with inline changes:
 
 Every line is computed for both versions and the two are compared word by word, so a change marks only what changed: `integer` → `string` on a type, `≤ 40` → `≤ 80` on a length, a value added to an allowed list. A renamed field, a moved parameter, a response status folded into a range (`422` → `4XX`) each read as one line.
 
+## Colours of a change
+
+A value replaced by another (a type, a bound, a format, a run of words) shows both in the changed colour (amber), the old one struck, and its line gets a light amber band; a value only added stays green, one only removed red. With the `changeMarks: 'added-removed'` option (`change-marks="added-removed"` on the element, `setChangeMarks` at run time) a replaced value shows old in red and new in green instead.
+
 ## Descriptions by words
 
-A changed description shows only the words that changed: removed words struck, added words underlined, each in its change colour. Side by side, each column keeps its own text with its own marks; inline, one text holds both. Links, code spans, list items and lines of a code block are compared in place.
+A changed description shows only the words that changed, each run as one mark: removed words struck; a replaced run in the changed colour, a lone addition green, a lone removal red. Side by side, each column keeps its own text with its own marks; inline, one text holds both. Links, code spans, list items and lines of a code block are compared in place.
 
 When the two texts share too little to read as an edit (a rewrite), they are shown whole: the old text struck in red, the new one in green. A long description keeps its Show more; the count beside it tells how many changes are below the fold. The **By words** button in the changes bar (pressed by default) switches every changed description to the whole old and new text and back; the `disableWordDiff` option (`disable-word-diff` on the element) starts with the whole texts, and `setWordDiff(on)` changes it at run time. It only applies to a comparison.
 

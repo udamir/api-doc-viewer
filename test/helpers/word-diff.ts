@@ -16,8 +16,8 @@ export const rawText = (html: string): string => html.replace(/<[^>]+>/g, '')
 /** whitespace removed: where a diff puts spaces (D-17) is not part of a side's text */
 export const squash = (s: string): string => s.replace(/\s+/g, '')
 /** the HTML with the content of one kind of mark removed */
-export const withoutDel = (html: string): string => html.replace(/<del class="lb-wdr">[\s\S]*?<\/del>/g, '')
-export const withoutIns = (html: string): string => html.replace(/<ins class="lb-wda">[\s\S]*?<\/ins>/g, '')
+export const withoutDel = (html: string): string => html.replace(/<del class="lb-wdr(?: lb-wdc)?">[\s\S]*?<\/del>/g, '')
+export const withoutIns = (html: string): string => html.replace(/<ins class="lb-wda(?: lb-wdc)?">[\s\S]*?<\/ins>/g, '')
 /** an element's text outside every diff mark */
 export const textOutsideMarks = (el: Element): string => {
   const c = el.cloneNode(true) as Element
@@ -66,8 +66,9 @@ export function problems(out: string, inputs: [string, string]): string[] {
   const allowed = new Set([...tagNames(inputs[0]), ...tagNames(inputs[1]), 'ins', 'del'])
   for (const n of tagNames(out)) if (!allowed.has(n)) bad.push(`new tag <${n}>`)
   // an empty mark
-  for (const m of out.matchAll(/<(ins|del) class="lb-w[ad][r]?">([\s\S]*?)<\/\1>/g)) if (!rawText(m[2]!).trim()) bad.push('empty mark')
-  if (/<(ins|del)(?![^>]*class="lb-wd[ar]")/.test(out) && !inputs.some((i) => /<(ins|del)/.test(i))) bad.push('unclassed mark')
+  for (const m of out.matchAll(/<(ins|del) class="lb-wd[ar](?: lb-wdc)?">([\s\S]*?)<\/\1>/g))
+    if (!rawText(m[2]!).trim()) bad.push('empty mark')
+  if (/<(ins|del)(?![^>]*class="lb-wd[ar](?: lb-wdc)?")/.test(out) && !inputs.some((i) => /<(ins|del)/.test(i))) bad.push('unclassed mark')
   // parses, and `innerHTML` after parsing equals the string: modulo the way happy-dom serialises entities (it writes
   // `'`, `"` and the author's `&copy;` as characters, and `>` unescaped in attribute values)
   if (dom(out).innerHTML !== canon(out)) bad.push('innerHTML round trip differs')

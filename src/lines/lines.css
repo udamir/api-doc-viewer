@@ -1,13 +1,18 @@
 /* Line components (docs/architecture/05). Colour tokens live on the viewer root (.av), light by default, dark by the system setting or data-theme. The lines' background and panel follow the shell's --av-bg and --av-panel where they are set (inside a viewer, or on any ancestor). */
-.lb-theme{--bg:var(--av-bg,#ffffff);--subtle:#f6f7f9;--sunken:#eceef3;--panel:var(--av-panel,#ffffff);--border:#dfe3ea;--border2:#c9ced8;--text:#1b2230;--muted:#525c6e;--faint:#646e82;--accent:#2b66ce;--accent-soft:#e6eefc;--guide:#e4e7ee;--hatch:#eceef3;--sev-b:#c22f3c;--sev-r:#b35612;--sev-n:#1d7a46;--sev-d:#806400;--sev-a:#8645b5;--sev-u:#2c6cb5;--add-bg:#e6f5ec;--add-fg:#166a3c;--rem-bg:#fcebed;--rem-fg:#ad2a36;--chg-bg:#fff4d4;--m-get:#2560c4;--m-post:#17703f;--m-put:#975706;--m-patch:#7044bd;--m-delete:#b92c39;--m-rpc:#0a6f82;--m-query:#2560c4;--m-mutation:#975706;--m-subscription:#7044bd;--m-send:#17703f;--m-receive:#2560c4;}
-@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:var(--av-bg,#12151b);--subtle:#171b22;--sunken:#1f242d;--panel:var(--av-panel,#171b22);--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#173022;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#331b21;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#2d2818;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
-.lb-theme[data-theme="dark"]{--bg:var(--av-bg,#12151b);--subtle:#171b22;--sunken:#1f242d;--panel:var(--av-panel,#171b22);--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#173022;--add-chip:#1d4a2e;--add-fg:#69d39a;--rem-bg:#331b21;--rem-chip:#57242b;--rem-fg:#f48791;--chg-bg:#2d2818;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
+.lb-theme{--bg:var(--av-bg,#ffffff);--subtle:#f6f7f9;--sunken:#eceef3;--panel:var(--av-panel,#ffffff);--border:#dfe3ea;--border2:#c9ced8;--text:#1b2230;--muted:#525c6e;--faint:#646e82;--accent:#2b66ce;--accent-soft:#e6eefc;--guide:#e4e7ee;--hatch:#eceef3;--sev-b:#c22f3c;--sev-r:#b35612;--sev-n:#1d7a46;--sev-d:#806400;--sev-a:#8645b5;--sev-u:#2c6cb5;--add-bg:#e6f5ec;--add-fg:#166a3c;--rem-bg:#fcebed;--rem-fg:#ad2a36;--chg-bg:#fff4d4;--chg-band:#fef8e6;--chg-fg:#6b4200;--chg-old:#fcefc7;--chg-new:#f9e094;--m-get:#2560c4;--m-post:#17703f;--m-put:#975706;--m-patch:#7044bd;--m-delete:#b92c39;--m-rpc:#0a6f82;--m-query:#2560c4;--m-mutation:#975706;--m-subscription:#7044bd;--m-send:#17703f;--m-receive:#2560c4;}
+@media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--bg:var(--av-bg,#12151b);--subtle:#171b22;--sunken:#1f242d;--panel:var(--av-panel,#171b22);--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#10301e;--add-chip:#2c4a1c;--add-fg:#69d39a;--rem-bg:#3a1618;--rem-chip:#5a2326;--rem-fg:#f48791;--chg-bg:#2d2818;--chg-band:#2d2818;--chg-fg:#f6d27a;--chg-old:#473b15;--chg-new:#6f5810;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}}
+.lb-theme[data-theme="dark"]{--bg:var(--av-bg,#12151b);--subtle:#171b22;--sunken:#1f242d;--panel:var(--av-panel,#171b22);--border:#2a303b;--border2:#3a4250;--text:#e4e8ef;--muted:#a9b2c1;--faint:#8e98a9;--accent:#6fa8ff;--accent-soft:#1f2b44;--guide:#262c36;--hatch:#1c2028;--sev-b:#f2707d;--sev-r:#f09b5e;--sev-n:#56c98a;--sev-d:#e0c34a;--sev-a:#c592ea;--sev-u:#72b2f2;--add-bg:#10301e;--add-chip:#2c4a1c;--add-fg:#69d39a;--rem-bg:#3a1618;--rem-chip:#5a2326;--rem-fg:#f48791;--chg-bg:#2d2818;--chg-band:#2d2818;--chg-fg:#f6d27a;--chg-old:#473b15;--chg-new:#6f5810;--m-get:#6aa8f7;--m-post:#56c98a;--m-put:#e9a650;--m-patch:#b493f2;--m-delete:#f2707d;--m-rpc:#4cc6d9;--m-query:#6aa8f7;--m-mutation:#e9a650;--m-subscription:#b493f2;--m-send:#56c98a;--m-receive:#6aa8f7;color-scheme:dark}
 /* the borderless look: no frame around the lines or the examples, no rules on the section bands; a host brings an edge
    back by setting its token (e.g. --lb-pane-border:var(--border); --lb-pane-radius:9px) */
 .lb-theme{--lb-pane-border:transparent;--lb-pane-radius:0;--lb-band-radius:var(--av-band-radius,6px);--lb-band-bg:color-mix(in srgb,var(--text) 3.5%,var(--bg));--lb-rule:transparent;--lb-col-divider:color-mix(in srgb,var(--border) 75%,transparent);--lb-chrome-bg:var(--av-chrome-bg,color-mix(in srgb,var(--text) 3%,var(--bg)));--lb-ex-border:transparent;--lb-mm-edge:transparent;--lb-code-bg:var(--bg);--lb-btn-bg:color-mix(in srgb,var(--text) 6%,transparent);--lb-btn-hover-bg:var(--lb-btn-bg);--lb-seg-on:var(--bg);--lb-seg-on-shadow:0 1px 2px rgb(0 0 0 / .08)}
 /* dark: lifted code blocks and raised pressed segments (a lighter fill, not a hole) */
 @media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}}
 .lb-theme[data-theme="dark"]{--lb-btn-bg:color-mix(in srgb,var(--text) 8%,transparent);--lb-btn-hover-bg:color-mix(in srgb,var(--text) 14%,transparent);--lb-seg-on:color-mix(in srgb,var(--text) 12%,var(--sunken));--lb-seg-on-shadow:none}
+/* the colours of a replaced value's old and new side (api-viewer-next#006): the changed colour (amber) by default;
+   .lb-marks-ar (changeMarks 'added-removed') on any ancestor gives them the removed and added colours. Declared on every
+   .lb-theme so they resolve against its own theme tokens */
+.lb-theme{--lb-was-bg:var(--chg-old);--lb-was-fg:var(--chg-fg);--lb-now-bg:var(--chg-new);--lb-now-fg:var(--chg-fg)}
+.lb-marks-ar,.lb-marks-ar .lb-theme{--lb-was-bg:var(--rem-chip,color-mix(in srgb,var(--rem-fg) 16%,transparent));--lb-was-fg:var(--rem-fg);--lb-now-bg:var(--add-chip,color-mix(in srgb,var(--add-fg) 18%,transparent));--lb-now-fg:var(--add-fg)}
 .lb-pane{border:1px solid var(--lb-pane-border);border-radius:var(--lb-pane-radius);overflow:hidden;background:var(--bg);min-width:0}
 .lb-cols{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--lb-rule)}
 .lb-cols1{grid-template-columns:22px minmax(0,1fr)}
@@ -23,7 +28,7 @@
 .lb-r .lb-c+.lb-c{border-left:1px solid var(--lb-col-divider)}
 .lb-r-add .lb-ca,.lb-r1.lb-r-add .lb-c{background:var(--add-bg)}
 .lb-r-rem .lb-cb,.lb-r1.lb-r-rem .lb-c{background:var(--rem-bg)}
-.lb-r-chg .lb-c{background:var(--chg-bg)}
+.lb-r-chg .lb-c{background:var(--chg-band)}
 .lb-c.lb-hatch{background:repeating-linear-gradient(-45deg,var(--hatch) 0 6px,transparent 6px 12px)}
 .lb-g{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,transparent);box-shadow:inset 3px 0 var(--s,transparent)}
 .lb-r-inh .lb-g{opacity:.45}
@@ -50,9 +55,12 @@
 .lb-tk-f{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--faint);min-width:22px}
 .lb-tk-z{color:var(--faint);font-size:10px;width:10px;text-align:center}
 .lb-tk-o{color:var(--faint);font-size:12.5px}
-.lb-ins{background:color-mix(in srgb,var(--add-fg) 18%,transparent) !important;color:var(--add-fg) !important;border-radius:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--add-fg) 18%,transparent)}
-.lb-del{background:color-mix(in srgb,var(--rem-fg) 16%,transparent) !important;color:var(--rem-fg) !important;border-radius:3px;box-shadow:0 0 0 2px color-mix(in srgb,var(--rem-fg) 16%,transparent)}
+.lb-ins{background:var(--add-chip,color-mix(in srgb,var(--add-fg) 18%,transparent)) !important;color:var(--add-fg) !important;border-radius:3px;box-shadow:0 0 0 2px var(--add-chip,color-mix(in srgb,var(--add-fg) 18%,transparent))}
+.lb-del{background:var(--rem-chip,color-mix(in srgb,var(--rem-fg) 16%,transparent)) !important;color:var(--rem-fg) !important;border-radius:3px;box-shadow:0 0 0 2px var(--rem-chip,color-mix(in srgb,var(--rem-fg) 16%,transparent))}
 .lb-del,.lb-inl .lb-del{text-decoration:line-through}
+/* a replaced value (api-viewer-next#006): old struck on a lighter chip, new on a stronger one, one hue on both sides */
+.lb-del.lb-was{background:var(--lb-was-bg) !important;color:var(--lb-was-fg) !important;box-shadow:0 0 0 2px var(--lb-was-bg);text-decoration-thickness:1.5px}
+.lb-ins.lb-now{background:var(--lb-now-bg) !important;color:var(--lb-now-fg) !important;box-shadow:0 0 0 2px var(--lb-now-bg)}
 /* a removed field: its name struck, in both views */
 .lb-r-rem .lb-cb .lb-tk-n,.lb-r1.lb-r-rem .lb-c .lb-tk-n,.lb-r-rem .lb-cb .lb-tk-l,.lb-r1.lb-r-rem .lb-c .lb-tk-l{text-decoration:line-through}
 .lb-tk-c{overflow-wrap:anywhere}
@@ -123,6 +131,8 @@
 .lb-tk-sw .lb-swi.lb-rem{background:var(--rem-bg)}
 .lb-tk-sw .lb-swi.lb-rem .lb-label{text-decoration:line-through}
 .lb-tk-sw .lb-mk{font:700 10.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,var(--muted))}
+/* on the selected segment (lighter in dark) the badge colour leans to the text colour to keep AA contrast */
+.lb-tk-sw .lb-swi.lb-on .lb-mk{color:color-mix(in srgb,var(--s,var(--muted)) 70%,var(--text))}
 .lb-tk-sw .lb-mk:empty{display:none}
 .lb-tk-sw .lb-mk-add{color:var(--add-fg)}
 .lb-tk-sw .lb-mk-rem{color:var(--rem-fg)}
@@ -491,14 +501,21 @@
 .lb-qrep{flex:1 1 100%;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .lb-qrep>.lb-md,.lb-qrep>.lb-clamp{flex:none;max-width:100%}
 .lb-qrep>.lb-clamp>.lb-md{align-self:stretch}
-/* a replaced description by words (api-viewer-next#004): the marks carry the change, not colour alone (underline /
-   strike-through, no tint); only the classed marks, never an author's <s>; screen readers hear generated start and end
-   words (not DOM text: not copied, not found by search, not counted by Show more), clipped like .lb-sr */
-.lb-wd ins.lb-wda{color:var(--add-fg);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.lb-wd del.lb-wdr{color:var(--rem-fg);text-decoration:line-through;text-decoration-thickness:1.5px}
-/* a link or a code span keeps its own look apart from colour and decoration, which come from the mark: inside a mark
-   it takes the mark's; a link holding marks drops its own underline (the marks carry theirs) */
-.lb-wd ins.lb-wda a,.lb-wd ins.lb-wda code,.lb-wd del.lb-wdr a,.lb-wd del.lb-wdr code{color:inherit;text-decoration:inherit}
+/* a replaced description by words (api-viewer-next#004, #006): one background per run of changed words (its spaces and
+   inline code included, cloned across line breaks), no underline: inserted words green, deleted words red and struck,
+   a replaced run (lb-wdc) the changed colour on both sides, old struck. Background only: no padding, margin or border,
+   so a description wraps the same with marks on. Only the classed marks, never an author's <s>; screen readers hear
+   generated start and end words (not DOM text: not copied, not found by search, not counted by Show more), clipped
+   like .lb-sr */
+.lb-wd ins.lb-wda{color:var(--add-fg);background:var(--add-chip,color-mix(in srgb,var(--add-fg) 18%,transparent));text-decoration:none;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lb-wd del.lb-wdr{color:var(--rem-fg);background:var(--rem-chip,color-mix(in srgb,var(--rem-fg) 16%,transparent));text-decoration:line-through;text-decoration-thickness:1.5px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.lb-wd ins.lb-wda.lb-wdc{color:var(--lb-now-fg);background:var(--lb-now-bg)}
+.lb-wd del.lb-wdr.lb-wdc{color:var(--lb-was-fg);background:var(--lb-was-bg)}
+/* a link or a code span keeps its own look apart from colour, background and decoration, which come from the mark:
+   inside a mark it takes the mark's; a link holding marks drops its own underline (the marks carry theirs) */
+.lb-wd ins.lb-wda a,.lb-wd del.lb-wdr a{color:inherit;text-decoration:underline}
+.lb-wd del.lb-wdr a{text-decoration:underline line-through}
+.lb-wd ins.lb-wda code,.lb-wd del.lb-wdr code{color:inherit;text-decoration:inherit;background:none}
 .lb-wd a:has(ins.lb-wda),.lb-wd a:has(del.lb-wdr){text-decoration:none}
 .lb-wd ins.lb-wda::before,.lb-wd ins.lb-wda::after,.lb-wd del.lb-wdr::before,.lb-wd del.lb-wdr::after{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .lb-wd ins.lb-wda::before{content:"added: "}
@@ -605,7 +622,7 @@
    rounded as the section bands (--lb-band-radius); --ex-block-head a part's label (Headers, Payload). Inside, every
    row starts at --lb-xin (the code's own inset): the heading, the title line, a part's label, the code. The value diff
    marks only add / remove / change, never a severity. */
-.lb-theme{--lb-xin:18px;--ex-block-bg:#eef2f8;--ex-block-head:#5a6479;--lb-xd-mono:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--lb-xd-add-tok:color-mix(in srgb,var(--add-fg) 24%,transparent);--lb-xd-rem-tok:color-mix(in srgb,var(--rem-fg) 20%,transparent);--lb-xd-chg-row:color-mix(in srgb,var(--chg-bg) 55%,transparent);--lb-xd-hatch:color-mix(in srgb,var(--text) 8%,transparent);--lb-xdot-chg:color-mix(in srgb,var(--chg-bg) 25%,#c98a12)}
+.lb-theme{--lb-xin:18px;--ex-block-bg:#eef2f8;--ex-block-head:#5a6479;--lb-xd-mono:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--lb-xd-add-tok:color-mix(in srgb,var(--add-fg) 24%,transparent);--lb-xd-rem-tok:color-mix(in srgb,var(--rem-fg) 20%,transparent);--lb-xd-chg-row:var(--chg-band);--lb-xd-hatch:color-mix(in srgb,var(--text) 8%,transparent);--lb-xdot-chg:color-mix(in srgb,var(--chg-bg) 25%,#c98a12)}
 @media (prefers-color-scheme: dark){.lb-theme:not([data-theme="light"]){--ex-block-bg:#1b2230;--ex-block-head:#a3adbf}}
 .lb-theme[data-theme="dark"]{--ex-block-bg:#1b2230;--ex-block-head:#a3adbf}
 /* the bodies: side by side (before | after, a row per row), inline (one column), pretty (one version) */
@@ -620,12 +637,15 @@
 .lb-xd-hatch{background:repeating-linear-gradient(-45deg,var(--lb-xd-hatch) 0 6px,transparent 6px 12px)}
 .lb-xd-add{background:var(--add-bg)}.lb-xd-add>.lb-xd-s{color:var(--add-fg)}
 .lb-xd-rem{background:var(--rem-bg)}.lb-xd-rem>.lb-xd-s{color:var(--rem-fg)}
-.lb-xd-chg{background:var(--lb-xd-chg-row)}.lb-xd-chg>.lb-xd-s{color:var(--muted)}
-.lb-xd-was{color:var(--rem-fg);background:var(--lb-xd-rem-tok);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--rem-fg) 60%,transparent);border-radius:3px;padding:0 1px}
-.lb-xd-now{color:var(--add-fg);background:var(--lb-xd-add-tok);border-radius:3px;padding:0 1px}
+.lb-xd-chg{background:var(--lb-xd-chg-row)}.lb-xd-chg>.lb-xd-s{color:var(--chg-fg)}
+.lb-xd-was{color:var(--lb-was-fg);background:var(--lb-was-bg);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--lb-was-fg) 60%,transparent);border-radius:3px;padding:0 1px}
+.lb-xd-now{color:var(--lb-now-fg);background:var(--lb-now-bg);border-radius:3px;padding:0 1px}
 .lb-xd-was.lb-xd-soft,.lb-xd-now.lb-xd-soft{background:none;color:inherit;text-decoration:none}
-.lb-xd-wr{color:var(--rem-fg);background:var(--lb-xd-rem-tok);text-decoration:line-through;border-radius:2px}
-.lb-xd-wa{color:var(--add-fg);background:var(--lb-xd-add-tok);border-radius:2px}
+.lb-xd-wr{color:var(--lb-was-fg);background:var(--lb-was-bg);text-decoration:line-through;border-radius:2px}
+.lb-xd-wa{color:var(--lb-now-fg);background:var(--lb-now-bg);border-radius:2px}
+/* added-removed (.lb-marks-ar): the old and new value in the removed and added tints */
+.lb-marks-ar .lb-xd-was:not(.lb-xd-soft),.lb-marks-ar .lb-xd-wr{background:var(--lb-xd-rem-tok)}
+.lb-marks-ar .lb-xd-now:not(.lb-xd-soft),.lb-marks-ar .lb-xd-wa{background:var(--lb-xd-add-tok)}
 .lb-xd-rem .lb-xd-t{text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--rem-fg) 55%,transparent)}
 .lb-xd-arr{color:var(--faint)}
 .lb-xd-wasline{font-size:11.5px}

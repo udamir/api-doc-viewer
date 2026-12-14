@@ -11,6 +11,7 @@
 import type { ChoiceOption, Line, LineAction, Severity, Token, TokenKind, TokenMark } from '../../src/lines/model'
 import { STATUS_RE } from '../../src/lines/status'
 import { oneLine } from '../../src/lines/adapters/from-rows/context'
+import { pairMarks } from '../../src/lines/adapters/from-rows/tokens'
 
 const KIND: Record<string, TokenKind> = {
   n: 'name',
@@ -151,6 +152,8 @@ export function parseLine(l: string): Line {
     }
     line.tokens.push(tok)
   }
+  // a changed line's removed run next to its added run is one replaced value, as diffTokens marks it (#006)
+  if (action === 'change' || action === 'rename') line.tokens = pairMarks(line.tokens)
   return line
 }
 

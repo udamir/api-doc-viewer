@@ -9,12 +9,13 @@ import { DIFF_TYPES } from '../core/diff-types'
 import type { SearchQuery } from '../core/search'
 import type { ChangeGroup, DiffType } from '../core/types'
 import type { DocHit } from '../worker/search'
-import type { ViewMode } from '../lines/model'
+import type { ChangeMarks, ViewMode } from '../lines/model'
 import type { LinesView, ResponsesState } from '../lines/view'
 import type { Mode, Session, SessionInfo } from '../session/session'
 
 /** the layout of a comparison's lines */
 export type Layout = 'side-by-side' | 'inline'
+export type { ChangeMarks }
 export type Theme = 'light' | 'dark' | 'system'
 
 export type { ResponsesState }
@@ -27,6 +28,11 @@ export interface ControllerOptions {
    * marked; a description whose texts share too little keeps the whole texts); `setWordDiff`
    */
   disableWordDiff?: boolean
+  /**
+   * how a comparison colours a replaced value and a replaced run of words: 'changed' (default) a colour of its own on
+   * both sides, 'added-removed' the old one removed and the new one added; `setChangeMarks`
+   */
+  changeMarks?: ChangeMarks
   /** the change types kept (default every type) */
   filters?: DiffType[]
   /** unchanged fields shown (default false: folded) */
@@ -56,6 +62,8 @@ export interface ControllerState {
   layout: Layout
   /** a comparison's replaced descriptions show their changed words marked */
   wordDiff: boolean
+  /** how a replaced value is coloured: 'changed' or 'added-removed' */
+  changeMarks: ChangeMarks
   /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
   view: ViewMode
   /** the change types kept, in severity order */
@@ -90,6 +98,8 @@ export interface ControllerEvents {
   layout: { layout: Layout }
   /** replaced descriptions by words turned on or off */
   wordDiff: { on: boolean }
+  /** the colouring of replaced values switched */
+  changeMarks: { marks: ChangeMarks }
   /** unchanged fields shown or folded */
   showUnchanged: { show: boolean }
   /** the theme set, or the system's changed under 'system' (`system`: true) */
@@ -121,6 +131,8 @@ export interface Controller {
   setLayout(layout: Layout): void
   /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
   setWordDiff(on: boolean): void
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  setChangeMarks(marks: ChangeMarks): void
   /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
   setFilters(types: DiffType[]): void
   /** unchanged fields shown (true) or folded */
@@ -186,6 +198,7 @@ export class ControllerImpl implements Controller {
   file: string | undefined
   layout: Layout
   wordDiff: boolean
+  changeMarks: ChangeMarks
   filters: Set<DiffType>
   hideUnchanged: boolean
   theme: Theme
@@ -228,6 +241,7 @@ export class ControllerImpl implements Controller {
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
     this.wordDiff = !o.disableWordDiff
+    this.changeMarks = o.changeMarks === 'added-removed' ? 'added-removed' : 'changed'
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
@@ -318,6 +332,7 @@ export class ControllerImpl implements Controller {
       ...(file !== undefined ? { file } : {}),
       layout: this.layout,
       wordDiff: this.wordDiff,
+      changeMarks: this.changeMarks,
       view: this.view,
       filters: this.types,
       showUnchanged: !this.hideUnchanged,
@@ -454,6 +469,14 @@ export class ControllerImpl implements Controller {
     if (!!on === this.wordDiff) return
     this.wordDiff = !!on
     this.emit('wordDiff', { on: this.wordDiff })
+    this.changed()
+  }
+
+  setChangeMarks(marks: ChangeMarks): void {
+    const m: ChangeMarks = marks === 'added-removed' ? 'added-removed' : 'changed'
+    if (m === this.changeMarks) return
+    this.changeMarks = m
+    this.emit('changeMarks', { marks: m })
     this.changed()
   }
 

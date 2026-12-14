@@ -28,7 +28,7 @@ import type {
   ViewMode,
   ViewToken,
 } from '../model'
-import { ACTIONS, ROLES, SEVERITIES, SWITCH_KIND, TOKEN_KIND_IX, TOKEN_KINDS, TYPES_KIND } from './columns'
+import { ACTIONS, REPLACED_BIT, ROLES, SEVERITIES, SWITCH_KIND, TOKEN_KIND_IX, TOKEN_KINDS, TYPES_KIND } from './columns'
 import { bucket, type MinimapMarks } from '../minimap'
 import { BG, C, K, type PreviewLine, pushToken, resetLine } from '../preview'
 import type { EntryStore } from './store'
@@ -1185,10 +1185,21 @@ export class Projection {
     if (!tokens) return
     let c0 = 0
     let c1 = 0
-    // one token: a mark colours it (added, removed); side by side each side shows its own (as sideTokens)
-    const put = (kind: number, mark: number, len: number) => {
+    // one token: a mark colours it (added, removed; a replaced value's old and new: was, now); side by side each side
+    // shows its own (as sideTokens)
+    const put = (kind: number, code: number, len: number) => {
+      const mark = code & (REPLACED_BIT - 1)
       if (view === 'docs' && mark === 2) return
-      const color = view !== 'docs' && mark ? (mark === 1 ? C.add : C.remove) : PREVIEW_COLOR[kind]!
+      const color =
+        view !== 'docs' && mark
+          ? code & REPLACED_BIT
+            ? mark === 1
+              ? C.now
+              : C.was
+            : mark === 1
+              ? C.add
+              : C.remove
+          : PREVIEW_COLOR[kind]!
       if (!color || len <= 0) return
       if (!split) {
         pushToken(out, 0, c0, len, color)
@@ -1213,7 +1224,7 @@ export class Projection {
     if (o) {
       for (const t of o) {
         const kind = TOKEN_KIND_IX.get(t.kind) ?? 0
-        const mark = t.mark === 'add' ? 1 : t.mark === 'remove' ? 2 : 0
+        const mark = (t.mark === 'add' ? 1 : t.mark === 'remove' ? 2 : 0) | ((t as { replaced?: boolean }).replaced ? REPLACED_BIT : 0)
         put(
           kind,
           mark,
