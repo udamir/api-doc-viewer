@@ -22,6 +22,11 @@ export type { ResponsesState }
 export interface ControllerOptions {
   /** the comparison's layout (default 'side-by-side') */
   layout?: Layout
+  /**
+   * a comparison's replaced descriptions show their changed words marked (default false: the whole old and new text);
+   * a description whose texts share too little keeps the whole texts
+   */
+  wordDiff?: boolean
   /** the change types kept (default every type) */
   filters?: DiffType[]
   /** unchanged fields shown (default false: folded) */
@@ -49,6 +54,8 @@ export interface ControllerState {
   /** a workspace: the open entry's file; no entry open: the file whose overview is shown (undefined: the workspace's) */
   file?: string
   layout: Layout
+  /** a comparison's replaced descriptions show their changed words marked */
+  wordDiff: boolean
   /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
   view: ViewMode
   /** the change types kept, in severity order */
@@ -81,6 +88,8 @@ export interface ControllerEvents {
   }
   filters: { types: DiffType[] }
   layout: { layout: Layout }
+  /** replaced descriptions by words turned on or off */
+  wordDiff: { on: boolean }
   /** unchanged fields shown or folded */
   showUnchanged: { show: boolean }
   /** the theme set, or the system's changed under 'system' (`system`: true) */
@@ -110,6 +119,8 @@ export interface Controller {
    */
   navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
+  /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
+  setWordDiff(on: boolean): void
   /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
   setFilters(types: DiffType[]): void
   /** unchanged fields shown (true) or folded */
@@ -174,6 +185,7 @@ export class ControllerImpl implements Controller {
   /** a workspace: the file whose overview is shown (no entry open) */
   file: string | undefined
   layout: Layout
+  wordDiff: boolean
   filters: Set<DiffType>
   hideUnchanged: boolean
   theme: Theme
@@ -213,6 +225,7 @@ export class ControllerImpl implements Controller {
     this.entry = undefined
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
+    this.wordDiff = !!o.wordDiff
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
@@ -302,6 +315,7 @@ export class ControllerImpl implements Controller {
       entry: this.entry,
       ...(file !== undefined ? { file } : {}),
       layout: this.layout,
+      wordDiff: this.wordDiff,
       view: this.view,
       filters: this.types,
       showUnchanged: !this.hideUnchanged,
@@ -431,6 +445,13 @@ export class ControllerImpl implements Controller {
   setLayout(layout: Layout): void {
     this.layout = layout
     this.emit('layout', { layout })
+    this.changed()
+  }
+
+  setWordDiff(on: boolean): void {
+    if (!!on === this.wordDiff) return
+    this.wordDiff = !!on
+    this.emit('wordDiff', { on: this.wordDiff })
     this.changed()
   }
 

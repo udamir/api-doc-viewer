@@ -59,6 +59,8 @@ export interface ViewerState {
   file?: string
   pane: Pane
   layout: Layout
+  /** a comparison's replaced descriptions show their changed words marked */
+  wordDiff: boolean
   sidebar: boolean
   /** the sidebar's width, px */
   sidebarWidth: number

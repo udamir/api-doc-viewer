@@ -2591,6 +2591,75 @@
 #hash lines 67-116 36ca082c6217a666
 #hash lines 117-149 474a2b65c1586004
 
+### shells-word-diff--small-edit-rewrite-link-and-code-dark
+<div.av-diff.av-ex-panel.av-root.av-sidebar-off.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
+ <div.av-body>
+  <aside.av-outline>
+   <div.av-sb-head>
+    <div.av-sb-bar>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 2 files · 2 entries" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <button.av-sb-btn.av-sb-filter title="Filter changes" type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+    <div.av-sb-menu role=menu hidden aria-label="View options"></>
+   <div.av-outline-scroll>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
+     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+      <div.av-stack.lb-ly>
+       <div.av-o-ovw role=treeitem title="2 files (overview)" aria-level=1 aria-selected=false data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-file.av-o-group.av-sb-open role=treeitem title="pets.yaml\nOpenAPI 3.1.0\nPet store" aria-expanded=true aria-level=1 aria-selected=false data-i=1 data-key=f:F:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>pets.yaml</><.av-sb-fb title="OpenAPI 3.1.0">OAS</><.av-sb-ver>1.4.0 → 2.0.0</><.av-dot.av-sb-fdot.av-t-annotation title=Annotation></><.av-sb-fn>2</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:F:pets/p:/pets style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(1)</></></>
+       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=3 aria-selected=false data-i=3 data-key="e:F:pets/p:/pets:pets:POST /pets" style=padding-left:36px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+       <div.av-o-file.av-o-group.av-sb-open role=treeitem title="status.proto\nProtocol Buffers\nshop.v1" aria-expanded=true aria-level=1 aria-selected=false data-i=4 data-key=f:F:status style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi.av-sb-file-i aria-hidden=true><path></><path></></><.av-sb-name>status.proto</><.av-sb-fb title="Protocol Buffers">PROTO</><.av-dot.av-sb-fdot.av-t-annotation title=Annotation></><.av-sb-fn>1</></>
+       <div.av-o-entry role=treeitem title="ENUM shop.v1.PetStatus\nPetStatus" aria-level=2 aria-selected=false data-i=5 data-key=e:F:status:status:enums:shop.v1.PetStatus style=padding-left:24px><.av-sb-m.av-tok-kind>ENUM</><.av-o-title>PetStatus</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-sb-empty hidden>Nothing matches</>
+   <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
+  <main.av-main>
+   <div.av-entry-head>
+    <div.av-cb role=region aria-label=Changes>
+     <div.av-cb-row>
+      <button.av-cb-exp.av-s-changed.av-status title="Show the change list" type=button aria-expanded=false><.av-cb-st>changed</><.av-hidden>: </><.av-cb-n>3</><.av-hidden> changes</><.av-cb-chev aria-hidden=true>▸</></>
+      <.av-cb-counts role=group aria-label="Filter by change type"><button.av-cb-cnt.av-cnt title="Annotation: show only these (Shift+click: add or remove)" type=button aria-label="3 Annotation" aria-pressed=true data-type=annotation><.av-dot.av-t-annotation></>3</></>
+      <.av-cb-tools>
+       <div.av-cb-seg role=group aria-label="Description changes"><button.av-cb-wd title="Mark the changed words inside changed descriptions" type=button aria-pressed=true>By words</></>
+       <div.av-cb-seg role=group aria-label=Layout><button.av-cb-lay type=button aria-pressed=true data-layout=side-by-side>Side by side</><button.av-cb-lay type=button aria-pressed=false data-layout=inline>Inline</></>
+       <div.av-cb-nav role=group aria-label="Changes in the lines"><button.av-cb-step title="Previous change (p)" type=button aria-label="Previous change" data-dir=-1>↑</><.av-cb-pos aria-live=polite>– / 3</><button.av-cb-step title="Next change (n)" type=button aria-label="Next change" data-dir=1>↓</></>
+   <div.av-overview style=display:none>
+    <div.lb-sc.lb-sc-static style=display:none>
+     <div.lb-vp tabindex=0 aria-label=Overview>
+      <div.lb-ly></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-ovt.av-ovt-diff data-facts=1>
+     <div.lb-sc.lb-sc-list>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints aria-rowcount=7>
+       <div.av-ovt-rows.av-stack.lb-ly>
+        <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
+         <div.av-ov role=gridcell aria-colspan=6>
+          <div.av-ov-kicker>OpenAPI · Protocol Buffers</>
+          <h1>2 API files</>
+          <div.av-ov-sub>v1 → v2</>
+          <div.av-ov-stats>
+           <div.av-ov-stat title="9 counted in each file that uses a shared definition"><b><.av-dot.av-t-annotation></>9</><>Annotation</></>
+          <div.av-ovf-wrap role=region tabindex=0 aria-label=Files>
+           <table.av-ovf>
+            <tbody>
+             <tr><th>File</><th>Format</><th>Version</><th.av-ovf-n>Entries</><th>Status</><th.av-ovf-n title=Breaking><.av-dot.av-t-breaking></><.av-hidden>Breaking</></><th.av-ovf-n title=Risky><.av-dot.av-t-risky></><.av-hidden>Risky</></><th.av-ovf-n title=Non-breaking><.av-dot.av-t-non-breaking></><.av-hidden>Non-breaking</></><th.av-ovf-n title=Deprecated><.av-dot.av-t-deprecated></><.av-hidden>Deprecated</></><th.av-ovf-n title=Annotation><.av-dot.av-t-annotation></><.av-hidden>Annotation</></><th.av-ovf-n title=Unclassified><.av-dot.av-t-unclassified></><.av-hidden>Unclassified</></></>
+             <tr.av-ovf-open tabindex=0 data-file=pets><td><.av-ovf-name>pets.yaml</></><td>OpenAPI 3.1.0</><td>1.4.0 → 2.0.0</><td.av-ovf-n>3</><td><.av-ovf-changed.av-ovf-st>changed</></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n>7</><td.av-ovf-n></></>
+             <tr.av-ovf-open tabindex=0 data-file=status><td><.av-ovf-name>status.proto</></><td>Protobuf</><td></><td.av-ovf-n>1</><td><.av-ovf-changed.av-ovf-st>changed</></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n>2</><td.av-ovf-n></></>
+#hash lines 56-93 54ee1a40a543a923
+-- every line of .av-lines (scrolled): 10
+<div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
+<div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
+<div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L2><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>The pet's name as the owner calls it.</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>The pet's name as the owner calls it<ins.lb-wda> (max 40 chars)</>.</></></></>
+<div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L3><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>orderId</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L4><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>The order that bought the pet, see the <a href=https://docs.example.com/orders/v1 data-av-link=""><del.lb-wdr>order guide</></> and <code><del.lb-wdr>shop.v1.Order</></>.</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>The order that bought the pet, see the <a href=https://docs.example.com/orders/v2 data-av-link=""><ins.lb-wda>order guide</></> and <code><ins.lb-wda>shop.v2.Order</></>.</></></></>
+<div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L5><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>status</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L6><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-del.lb-md.lb-tk-q><p>Lifecycle state of the pet. Set on creation, never changed by the client.</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-ins.lb-md.lb-tk-q><p>Where the pet is in the adoption flow: pending, available, reserved or adopted. Only clerks may move it forward.</></></></>
+<div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
+<div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The kind of pet.</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The kind of pet.</></></></>
+<div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L9><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>bird</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>bird</></></></>
+
 ### whole-operation--documentation
 <div.sb-case>
  <div>

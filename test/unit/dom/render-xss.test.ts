@@ -6,6 +6,9 @@ import { createSession } from '../../../src/session/session'
 import { methodClass, Pane, Token, type RenderContext } from '../../../src/lines/render'
 import { DEFAULT_STYLE } from '../../../src/lines/style'
 import type { ViewToken } from '../../../src/lines/model'
+import { renderMarkdown } from '../../../src/core/md-render'
+import { wordDiffHtml } from '../../../src/core/word-diff'
+import { dom, tagNames } from '../../helpers/word-diff'
 
 const EVIL = 'x" onmouseover="alert(1)'
 const doc = {
@@ -114,5 +117,46 @@ describe('an OpenAPI 3.2 document with a hostile additionalOperations key', () =
     expect(methods.some((m) => m.textContent === EVIL.toUpperCase())).toBe(true)
     expect(injected(el)).toEqual([])
     expect(el.innerHTML).not.toContain('onmouseover="')
+  })
+})
+
+// T-12: the word diff re-emits #001's tags and text as they are; it adds only its two marks
+describe('T-12 XSS through the word diff', () => {
+  const payloads = [
+    EVIL,
+    '<script>alert(1)</script>',
+    '<img src=x onerror=alert(1)>',
+    '<script><img src=x onerror=alert(1)//',
+    '[bad](javascript:alert(1))',
+    '[data](data:text/html,<script>alert(1)</script>)',
+    '![x](javascript:alert(1))',
+    '`<script>alert(1)</script>`',
+    '"><svg onload=alert(1)>',
+    '[a](https://example.com/a?b=1&c=2 "t" onmouseover="x")',
+    '<a href="javascript:alert(1)">x</a>',
+    'https://x.example.com/"onmouseover="alert(1)',
+  ]
+  it("t12 no script, no on* attribute, no javascript:/data: href; tags are the inputs' plus ins and del", () => {
+    for (const p of payloads) {
+      const [ha, hb] = [
+        renderMarkdown(`Before the payload ${p} and after it, one.`),
+        renderMarkdown(`Before the payload ${p} and after it, two.`),
+      ]
+      const d = wordDiffHtml(ha, hb)
+      expect(d.fallback, p).toBe(false)
+      const allowed = new Set([...tagNames(ha), ...tagNames(hb), 'ins', 'del'])
+      for (const side of ['inline', 'before', 'after'] as const) {
+        const out = d.html(side)
+        const root = dom(out)
+        expect(out, `${side} ${p}`).not.toMatch(/<script/i)
+        expect(
+          [...root.querySelectorAll('*')].flatMap((e) => [...e.attributes].map((a) => a.name)).filter((n) => /^on/i.test(n)),
+          `${side} ${p}`,
+        ).toEqual([])
+        for (const a of root.querySelectorAll('a'))
+          expect(a.getAttribute('href') ?? '', `${side} ${p}`).not.toMatch(/^\s*(javascript|data):/i)
+        for (const n of tagNames(out)) expect(allowed.has(n), `${side} ${p} <${n}>`).toBe(true)
+      }
+    }
   })
 })

@@ -11,6 +11,7 @@ import { createViewer, type Viewer } from '../../../src/dom/viewer'
 import type { ExampleItem } from '../../../src/lines/examples'
 import { writeStyle } from '../../../src/lines/style'
 import { createSession, type Session } from '../../../src/session/session'
+import { compared } from '../../helpers/word-diff-session'
 
 const ex = (id: string) => [...EXAMPLES, ...JSON_SCHEMA].find((e) => e.id === id)!
 const cleanups: (() => void)[] = []
@@ -932,5 +933,138 @@ describe('<api-viewer>', () => {
     await Promise.resolve()
     expect(inputs.length).toBe(0)
     expect(loads).toBe(1)
+  })
+})
+
+// ---- word diff (api-viewer-next#004): T-22 the viewer, T-24 the element, T-25 the embed -----------------------------------
+type WordDiffShell = { setWordDiff(on: boolean): void; state(): { wordDiff: boolean } }
+const wds = (el: Element) => el.querySelectorAll('.lb-wd').length
+const GET_PETS = '/paths/~1pets/get'
+
+describe('T-22 the viewer: option, setter, redraw', () => {
+  it("t22 unset: no .lb-wd; setWordDiff(true) redraws the entry with it and keeps the top line; false brings today's display back", async () => {
+    const s = await page(compared())
+    const el = host()
+    const v = viewerOn(el, { session: s, hideSidebar: true })
+    await v.ready
+    expect(v.state()).toMatchObject({ wordDiff: false })
+    v.navigate({ entry: 'GET /pets' })
+    await until(() => !!el.querySelector('.av-lines .lb-md'))
+    expect(wds(el)).toBe(0)
+    const top = () => el.querySelector<HTMLElement>('.av-lines .lb-pane > [data-k]')!.dataset.k
+    const was = top()
+    ;(v as unknown as WordDiffShell).setWordDiff(true)
+    await until(() => wds(el) > 0)
+    expect((v as unknown as WordDiffShell).state().wordDiff).toBe(true)
+    expect(top()).toBe(was)
+    expect(el.querySelector('.lb-wd ins.lb-wda')?.textContent).toBe('authenticated')
+    // the toggle in the changes bar follows
+    expect(el.querySelector('.av-cb-wd')?.getAttribute('aria-pressed')).toBe('true')
+    ;(v as unknown as WordDiffShell).setWordDiff(false)
+    await until(() => wds(el) === 0)
+    expect(el.querySelector('.lb-qrep, .lb-cb .lb-tk-q.lb-del')).not.toBeNull()
+    expect(el.querySelector('.av-cb-wd')?.getAttribute('aria-pressed')).toBe('false')
+  })
+  it('t22 the option starts it on, in either layout; documentation never has .lb-wd', async () => {
+    const s = await page(compared())
+    for (const layout of ['side-by-side', 'inline'] as const) {
+      const el = host()
+      const v = viewerOn(el, { session: s, hideSidebar: true, layout, wordDiff: true } as never)
+      await v.ready
+      v.navigate({ entry: 'GET /pets' })
+      await until(() => wds(el) > 0)
+      expect(el.querySelectorAll('.lb-wd ins.lb-wda').length).toBeGreaterThan(0)
+    }
+    const doc = host()
+    const dv = viewerOn(doc, { session: s, hideSidebar: true, wordDiff: true } as never)
+    await dv.ready
+    dv.navigate({ entry: 'GET /pets', mode: 'after' })
+    await until(() => !!doc.querySelector('.av-lines .lb-md'))
+    expect(wds(doc)).toBe(0)
+  })
+  it('t22 the toggle in the changes bar turns it on in the viewer', async () => {
+    const s = await page(compared())
+    const el = host()
+    const v = viewerOn(el, { session: s, hideSidebar: true })
+    await v.ready
+    v.navigate({ entry: 'GET /pets' })
+    await until(() => !!el.querySelector('.av-cb-wd'))
+    el.querySelector<HTMLElement>('.av-cb-wd')!.click()
+    expect((v as unknown as WordDiffShell).state().wordDiff).toBe(true)
+    await until(() => wds(el) > 0)
+  })
+})
+
+describe('T-24 <api-viewer word-diff>', () => {
+  defineApiViewer()
+  const mk = (attrs: Record<string, string>) => {
+    const el = document.createElement('api-viewer') as ApiViewerElement
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v)
+    return el
+  }
+  it('t24 the attribute is observed and not a re-create attribute', () => {
+    expect(ApiViewerElement.observedAttributes).toContain('word-diff')
+  })
+  it('t24 present: on; removed: off through setWordDiff, the same viewer; "false": off', async () => {
+    const s = await page(compared())
+    const el = mk({ 'word-diff': '' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => !!el.viewer)
+    const v = el.viewer!
+    expect((v as unknown as WordDiffShell).state().wordDiff).toBe(true)
+    v.navigate({ entry: 'GET /pets' })
+    await until(() => wds(el) > 0)
+    el.removeAttribute('word-diff')
+    await until(() => !(v as unknown as WordDiffShell).state().wordDiff)
+    expect(el.viewer).toBe(v)
+    await until(() => wds(el) === 0)
+    el.setAttribute('word-diff', '')
+    await until(() => (v as unknown as WordDiffShell).state().wordDiff)
+    expect(el.viewer).toBe(v)
+    el.setAttribute('word-diff', 'false')
+    await until(() => !(v as unknown as WordDiffShell).state().wordDiff)
+    expect(el.viewer).toBe(v)
+  })
+  it('t24 with pointer (an embed) it follows the same way, the embed kept', async () => {
+    const s = await page(compared())
+    const el = mk({ pointer: `#${GET_PETS}`, 'word-diff': '' })
+    el.session = s
+    document.body.append(el)
+    cleanups.push(() => el.remove())
+    await until(() => wds(el) > 0)
+    const emb = el.embed!
+    expect(emb).toBeTruthy()
+    el.removeAttribute('word-diff')
+    await until(() => wds(el) === 0)
+    expect(el.embed).toBe(emb)
+    el.setAttribute('word-diff', '')
+    await until(() => wds(el) > 0)
+    expect(el.embed).toBe(emb)
+  })
+})
+
+describe('T-25 the embed: option and setter', () => {
+  it("t25 createEmbed({ wordDiff: true }) draws .lb-wd; setWordDiff(false) brings today's display back and true again", async () => {
+    const s = await page(compared())
+    for (const layout of ['side-by-side', 'inline'] as const) {
+      const el = host()
+      const e = embedOn(el, { session: s, pointer: `#${GET_PETS}`, layout, wordDiff: true } as never)
+      await until(() => wds(el) > 0)
+      expect(el.querySelector('.lb-wd ins.lb-wda')?.textContent).toBe('authenticated')
+      ;(e as unknown as WordDiffShell).setWordDiff(false)
+      await until(() => wds(el) === 0)
+      expect(el.querySelector('.lb-tk-q.lb-del, .lb-qrep')).not.toBeNull()
+      ;(e as unknown as WordDiffShell).setWordDiff(true)
+      await until(() => wds(el) > 0)
+    }
+  })
+  it('t25 unset: off', async () => {
+    const s = await page(compared())
+    const el = host()
+    embedOn(el, { session: s, pointer: `#${GET_PETS}` })
+    await until(() => !!el.querySelector('.lb-md'))
+    expect(wds(el)).toBe(0)
   })
 })

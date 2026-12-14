@@ -19,3 +19,5 @@ export const ChangesBarPaths: StoryObj = {
   name: 'List with change paths',
   render: (_a, { globals }) => changesBarStory({ groups: 9, expanded: true, changePath: 'inline' }, globals),
 }
+/** the By words toggle (a comparison's changed descriptions by words), left of the layout switch */
+export const ChangesBarByWords: StoryObj = { name: 'By words toggle', render: (_a, { globals }) => changesBarStory({ groups: 9, wordDiff: false }, globals) }

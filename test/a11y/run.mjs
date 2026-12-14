@@ -64,6 +64,18 @@ const STORIES = [
     'overview-as-text',
     'search-as-text',
   ].flatMap((s) => [[`shells-description-links--${s}`], [`shells-description-links--${s}`, undefined, 'theme:dark']]),
+  // t31: changed descriptions by words (marks on the changed rows' colours), light and dark; the toggle pressed
+  ['shells-entry-head--changes-bar-by-words'],
+  ['shells-entry-head--changes-bar-by-words', '.av-cb-wd'],
+  ['shells-entry-head--changes-bar-by-words', '.av-cb-wd', 'theme:dark'],
+  ['shells-layouts--single-word-diff'],
+  ['shells-layouts--single-word-diff-inline'],
+  ['shells-layouts--single-word-diff-dark'],
+  ...['long-text', 'long-text-inline', 'enum-values', 'list-and-code-block-inline', 'stacked'].flatMap((s) => [
+    [`shells-word-diff--${s}`],
+    [`shells-word-diff--${s}`, undefined, 'theme:dark'],
+  ]),
+  ['shells-word-diff--toggle', '.av-entry-head .av-cb-wd'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
  * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */

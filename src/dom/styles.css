@@ -253,7 +253,7 @@
 .av-cb-cnt { font: inherit; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
 .av-cb-cnt:hover { color: var(--av-text); background: var(--av-bg-sunken); }
 .av-cb-cnt.av-off { opacity: .5; background: none; }
-.av-cb-cnt:focus-visible, .av-cb-lay:focus-visible, .av-cb-step:focus-visible, .av-cb-exp:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-cb-cnt:focus-visible, .av-cb-lay:focus-visible, .av-cb-wd:focus-visible, .av-cb-step:focus-visible, .av-cb-exp:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
 .av-cb-exp { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; color: var(--av-text-muted); cursor: pointer; border-radius: 4px; padding: 2px 4px; }
 .av-cb-exp:not(.av-status):hover { color: var(--av-text); }
 .av-cb-chev { width: 10px; display: inline-block; }
@@ -264,8 +264,10 @@
 .av-cb-exp .av-cb-chev { width: 8px; text-align: center; }
 .av-cb-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .av-cb-seg { box-sizing: border-box; display: inline-flex; gap: 2px; min-height: var(--av-ctl-h, auto); padding: 2px; border: var(--av-ctl-border, 0); border-radius: var(--av-ctl-radius, 7px); background: var(--av-bg-sunken); overflow: hidden; }
-.av-cb-lay { font: inherit; border: 0; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); padding: 3px 9px; background: none; color: var(--av-text-muted); cursor: pointer; }
-.av-cb-lay[aria-pressed="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
+/* the By words group keeps its distance from the layout switch */
+.av-cb-seg:has(> .av-cb-wd) { margin-right: 8px; }
+.av-cb-lay, .av-cb-wd { font: inherit; border: 0; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); padding: 3px 9px; background: none; color: var(--av-text-muted); cursor: pointer; }
+.av-cb-lay[aria-pressed="true"], .av-cb-wd[aria-pressed="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
 .av-cb-nav { display: inline-flex; align-items: center; gap: 4px; }
 .av-cb-step { box-sizing: border-box; font: inherit; width: 24px; height: var(--av-ctl-h, 22px); border-radius: calc(var(--av-ctl-radius, 7px) - 2px); border: 1px solid transparent; background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
 .av-cb-step:hover { color: var(--av-text); background: var(--av-bg-sunken); }

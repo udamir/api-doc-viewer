@@ -16,6 +16,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
 | `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |
 | `actions` | `EntryAction[] \| (c) => EntryAction[]` | | a host's buttons on the entry's title line, and beside each bar of a whole document's stack, as the viewer's [`actions`](/api/#vieweroptions); a press is the `action` event; `setActions` |
+| `wordDiff` | `boolean` | `false` | a comparison's changed descriptions by words, as the viewer's [`wordDiff`](/api/#vieweroptions); `setWordDiff` |
 | `links` | `{ target?, onClick?, rules?, disableSchemaLinks? }` | | links in descriptions, as the viewer's [`links`](/api/#vieweroptions); a schema link does not navigate, it emits `link` with `kind: 'type'`; `setLinks` |
 | `theme` | `'light' \| 'dark' \| 'system'` | `'system'` | |
 | `showUnchanged` | `boolean` | `false` | unchanged lines shown, not behind folds |
@@ -31,7 +32,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | --- | --- |
 | `session`, `resolution` | the session; what the pointer resolved to |
 | `setPointer(pointer): Promise<Resolution \| undefined>` | show another pointer (`kind: 'missing'` when it addresses nothing; `undefined` before a load, when resolving failed, or when a newer pointer replaced it) |
-| `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)` | |
+| `setMode(mode)`, `setLayout(layout)`, `setTheme(theme)`, `setScroll(scroll)`, `setWordDiff(on)` | |
 | `setActions(actions)` | other buttons on the entry |
 | `setLinks(links)` | other link options (see `links`) |
 | `setSize({ height?, maxHeight? })` | another height: the lines, the position and what is open stay, and nothing is loaded again; what is left out keeps its value |

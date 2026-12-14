@@ -10,7 +10,8 @@
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
 // types and messages too (?showSchemas=0 hides them; without it, the format's default); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
-// the stacks within a width (px or a CSS length). The hash
+// the stacks within a width (px or a CSS length); ?wordDiff=1 marks only the changed words of a changed description
+// (the changes bar's By words). The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
 // Hooks for the harnesses: `window.viewer` (the viewer), `#status` ("… loaded in N ms" once a document is ready, in
 // the status bar).
@@ -127,6 +128,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     v === 'panel' ? 'sidebar' : v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
   const scroll = q.get('scroll')
   const stackMaxWidth = q.get('stackMaxWidth')
+  // ?wordDiff=1: changed descriptions by words (the changes bar's By words keeps it in the URL)
+  let wordDiff = q.get('wordDiff') === '1'
   // the viewer's settings from the URL (afterwards the viewer keeps them; made again, it starts from them). The layout:
   // ?layout=sidebar|stacked|embedded; the earlier ?pane=stacked and ?sidebar=0 (the perf and scroll harnesses use them)
   // are read as stacked and embedded
@@ -175,6 +178,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
       // ?stackMaxWidth=960 (px or a CSS length): the stacks' content centred within it
       ...(stackMaxWidth ? { stackMaxWidth: /^\d+$/.test(stackMaxWidth) ? Number(stackMaxWidth) : stackMaxWidth } : {}),
+      ...(wordDiff ? { wordDiff } : {}),
     })
     // the viewer's bars, the demo's own on the viewer's API: the one bar (the example, title, modes, expand /
     // collapse, the Style popup with every setting; no theme button: the theme follows the portal's) and the status bar (stats, load time, keys)
@@ -193,6 +197,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       if (entriesOf !== of) entriesOf = fillEntries(st.mode) ? of : ''
       entryEl.value = st.entry ?? ''
       showHidden()
+      if (st.wordDiff !== wordDiff) setQuery('wordDiff', (wordDiff = st.wordDiff) ? '1' : undefined)
       // the Style popup's Examples handed the placement back to the style: ?examples no longer applies
       if (st.examples === 'style' && new URL(location.href).searchParams.has('examples')) setQuery('examples', undefined)
     })
