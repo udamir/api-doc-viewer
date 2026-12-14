@@ -62,3 +62,10 @@ describe('T-14 the change tokens and rules', () => {
     expect(decl).not.toMatch(/(^|;)\s*(padding|margin|border(?!-radius))[\w-]*\s*:/)
   })
 })
+describe('the modes differ in colour only (owner: same badges and line heights in both)', () => {
+  it('a rule naming .lb-marks-ar sets colour tokens or colour only', () => {
+    const all = [...LINES.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter((m) => /lb-marks-ar/.test(m[1]!))
+    expect(all.length).toBeGreaterThan(0)
+    for (const m of all) for (const d of m[2]!.split(';').filter((x) => x.trim())) expect(d.trim()).toMatch(/^(--[\w-]+|color)\s*:/)
+  })
+})
