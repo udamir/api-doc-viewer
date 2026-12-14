@@ -292,17 +292,18 @@ describe('T-23 the By words toggle', () => {
     try {
       ctl.navigate({ entry: 'GET /pets' })
       await vi.waitFor(() => expect(wd(h)).not.toBeNull())
-      expect(wd(h)!.getAttribute('aria-pressed')).toBe('false')
+      // on by default
+      expect(wd(h)!.getAttribute('aria-pressed')).toBe('true')
       wd(h)!.focus()
       click(wd(h)!)
-      expect(ctl.state().wordDiff).toBe(true)
-      await vi.waitFor(() => expect(wd(h)!.getAttribute('aria-pressed')).toBe('true'))
+      expect(ctl.state().wordDiff).toBe(false)
+      await vi.waitFor(() => expect(wd(h)!.getAttribute('aria-pressed')).toBe('false'))
       await frames()
       expect(document.activeElement).toBe(wd(h))
       // a keyboard press on a button is a click
       wd(h)!.click()
       await frames()
-      expect(ctl.state().wordDiff).toBe(false)
+      expect(ctl.state().wordDiff).toBe(true)
       expect(document.activeElement).toBe(wd(h))
     } finally {
       bar.destroy()

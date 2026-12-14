@@ -33,8 +33,8 @@ const props = withDefaults(
     layout?: 'side-by-side' | 'inline'
     expand?: 'none' | 'all' | 'first'
     showSchemas?: boolean
-    /** a comparison's changed descriptions by words (the viewer and the embed) */
-    wordDiff?: boolean
+    /** a comparison's changed descriptions whole, not by words (the viewer and the embed) */
+    disableWordDiff?: boolean
     /** the sidebar's grouping */
     grouping?: string
     /** the embedded shell: a JSON pointer ('' or '#' the whole document) */
@@ -42,7 +42,7 @@ const props = withDefaults(
     /** the main shell's height; the embed's largest height (it is as tall as its lines up to it) */
     height?: string
   }>(),
-  { mode: 'docs', component: 'viewer', height: '640px', hideSidebar: undefined, showSchemas: undefined, wordDiff: undefined },
+  { mode: 'docs', component: 'viewer', height: '640px', hideSidebar: undefined, showSchemas: undefined, disableWordDiff: undefined },
 )
 
 const host = ref<HTMLElement>()
@@ -66,7 +66,7 @@ const given = computed(() => {
     put('layout', props.layout)
     put('expand', props.expand)
     put('examples', props.examples)
-    put('wordDiff', props.wordDiff)
+    put('disableWordDiff', props.disableWordDiff)
   } else if (props.component === 'sidebar') put('grouping', props.grouping)
   else if (props.component === 'custom-shell') put('entry', props.entry)
   else {
@@ -76,7 +76,7 @@ const given = computed(() => {
     put('layout', props.layout)
     put('expand', props.expand)
     put('showSchemas', props.showSchemas)
-    put('wordDiff', props.wordDiff)
+    put('disableWordDiff', props.disableWordDiff)
     if (props.entry) o.initial = { entry: props.entry }
   }
   return o

@@ -38,7 +38,7 @@ export async function examples(): Promise<PortalExample[]> {
   const related: PortalExample[] = MULTI_SETS.map((m) => ({ ...m, group: 'Several files', labels: ['v1', 'v2'] }))
   // ticket ids and schema names linked in descriptions (the demo's link rule: AV-<n>)
   const links: PortalExample = { ...DOCS_LINKS, group: 'Several files', labels: ['v1', 'v2'] }
-  // changed descriptions compared by words (`?wordDiff=1`, the By words toggle)
+  // changed descriptions compared by words (the default; `?wordDiff=0` or the By words toggle shows them whole)
   const words: PortalExample = { ...WORD_DIFF, group: 'Several files', labels: ['v1', 'v2'] }
   return [...EXAMPLES, ...JSON_SCHEMA, files, ...related, links, words]
 }

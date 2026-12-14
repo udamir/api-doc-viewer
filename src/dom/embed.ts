@@ -62,8 +62,8 @@ export interface EmbedOptions {
   mode?: Mode
   /** changes: side by side or inline */
   layout?: Layout
-  /** changes: replaced descriptions show their changed words marked (default false: the whole old and new text) */
-  wordDiff?: boolean
+  /** changes: replaced descriptions show the whole old and new text (default false: only their changed words marked) */
+  disableWordDiff?: boolean
   theme?: Theme
   /** changes: unchanged lines shown (default false: behind folds) */
   showUnchanged?: boolean
@@ -179,7 +179,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let mode: Mode | undefined = options.mode
   let layout: Layout = options.layout ?? 'side-by-side'
   let theme: Theme = options.theme ?? 'system'
-  let wordDiff = !!options.wordDiff
+  let wordDiff = !options.disableWordDiff
   const hideUnchanged = !(options.showUnchanged ?? false)
   const showSchemas = options.showSchemas
   const examples: ExamplesAt = options.examples ?? 'style'
@@ -237,7 +237,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     labels: session.info?.labels ?? ['before', 'after'],
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
-    wordDiff,
+    disableWordDiff: !wordDiff,
     examples: exAt() === 'sidebar' ? 'external' : exAt(),
     ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
     // example value diffs in the session's worker
@@ -532,7 +532,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     setWordDiff(on) {
       if (!!on === wordDiff) return
       wordDiff = !!on
-      const patch = { wordDiff }
+      const patch = { disableWordDiff: !wordDiff }
       pane.update(patch)
       stack?.update(patch)
       nodeView?.update(patch)

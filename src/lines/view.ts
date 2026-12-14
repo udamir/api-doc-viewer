@@ -62,11 +62,12 @@ export interface LinesViewOptions {
   /** show the changes legend above the pane */
   legend?: boolean
   /**
-   * a comparison's replaced descriptions show their changed words marked (default false): inline one merged text
-   * (removed words struck, added words underlined), side by side each column its own text with its own marks; a
-   * description whose two texts share too little keeps the whole old and new text. No effect in documentation.
+   * a comparison's replaced descriptions show the whole old and new text (default false: only their changed words are
+   * marked, inline one merged text (removed words struck, added words underlined), side by side each column its own
+   * text with its own marks; a description whose two texts share too little keeps the whole texts). No effect in
+   * documentation.
    */
-  wordDiff?: boolean
+  disableWordDiff?: boolean
   /**
    * 'fill' (default): the view fills its host (which must give it a height: a view of 0 px logs one warning) and
    * scrolls its lines itself, with a minimap. 'auto': the view is as tall as its lines up to `maxHeight`, then scrolls
@@ -474,7 +475,7 @@ export class LinesView {
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
     if ('valueDiff' in patch && this.ex) this.ex.setDiffer(this.differOf(patch.valueDiff))
     // the descriptions rewrap: the line at the top stays (the lines drawn are measured again by this render's draw)
-    if ('wordDiff' in patch && !!patch.wordDiff !== !!this.opts.wordDiff && this.proj) this.captureAnchor()
+    if ('disableWordDiff' in patch && !!patch.disableWordDiff !== !!this.opts.disableWordDiff && this.proj) this.captureAnchor()
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
     this.render()
@@ -551,7 +552,7 @@ export class LinesView {
       more: this.more,
       exFormat,
       ...(this.opts.describe ? { md: this.opts.describe } : {}),
-      ...(this.opts.wordDiff && this.opts.view !== 'docs' ? { words: this.wordDiff } : {}),
+      ...(!this.opts.disableWordDiff && this.opts.view !== 'docs' ? { words: this.wordDiff } : {}),
     }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))

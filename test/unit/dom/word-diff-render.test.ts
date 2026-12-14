@@ -68,7 +68,7 @@ describe('T-16 inline: one merged text', () => {
     const html = Pane(layout(only, 'inline'), ctx('inline', true), ['v1', 'v2'])
     expect(html).not.toContain('lb-wd')
   })
-  it('t16 a LinesView draws it when its option is on, not when it is off or unset, not in docs', () => {
+  it('t16 a LinesView draws it by default and with disableWordDiff false, not with disableWordDiff, not in docs', () => {
     const on = (o: Partial<ConstructorParameters<typeof LinesView>[2]>) => {
       const h = host()
       const v = new LinesView(h, doc(...SMALL), { view: 'inline', ...o })
@@ -76,11 +76,11 @@ describe('T-16 inline: one merged text', () => {
       v.destroy()
       return wd
     }
-    expect(on({ wordDiff: true })).toBe(1)
-    expect(on({ wordDiff: false })).toBe(0)
-    expect(on({})).toBe(0)
+    expect(on({})).toBe(1)
+    expect(on({ disableWordDiff: false })).toBe(1)
+    expect(on({ disableWordDiff: true })).toBe(0)
     const h = host()
-    const v = new LinesView(h, parseLines('=_0 n:Event\n=_1 n:id | q:Some text here'), { view: 'docs', wordDiff: true } as never)
+    const v = new LinesView(h, parseLines('=_0 n:Event\n=_1 n:id | q:Some text here'), { view: 'docs' })
     expect(h.querySelectorAll('.lb-wd')).toHaveLength(0)
     v.destroy()
   })
@@ -152,7 +152,7 @@ describe("T-15 the option off is today's output", () => {
         if (view === 'inline') expect(els(off).querySelectorAll('.lb-qrep > *')).toHaveLength(2)
       }
     })
-  it('t15 a LinesView with wordDiff false or unset never asks the differ and draws the same HTML', () => {
+  it('t15 a LinesView with disableWordDiff never asks the differ and draws the same HTML as the plain Pane', () => {
     const html = (o: object) => {
       const h = host()
       const v = new LinesView(h, doc(...BOTH), { view: 'inline', ...o })
@@ -161,12 +161,14 @@ describe("T-15 the option off is today's output", () => {
       h.remove()
       return out
     }
-    const [unset, off] = [html({}), html({ wordDiff: false })]
+    const off = html({ disableWordDiff: true })
     expect(calls.n).toBe(0)
-    expect(off).toBe(unset)
-    expect(unset).toContain('lb-qrep')
-    // and the option on is a different drawing
-    expect(html({ wordDiff: true })).not.toBe(unset)
+    expect(off).toContain('lb-qrep')
+    expect(off).not.toContain('lb-wd')
+    // and the default (on) is a different drawing
+    const unset = html({})
+    expect(unset).not.toBe(off)
+    expect(html({ disableWordDiff: false })).toBe(unset)
     expect(calls.n).toBeGreaterThan(0)
   })
 })
@@ -174,7 +176,7 @@ describe("T-15 the option off is today's output", () => {
 describe('the per-view cache and the toggle', () => {
   it('t16 the differ runs once per pair of descriptions, over redraws and view changes; new lines clear the cache', () => {
     const h = host()
-    const v = new LinesView(h, doc(...BOTH), { view: 'inline', wordDiff: true })
+    const v = new LinesView(h, doc(...BOTH), { view: 'inline' })
     expect(h.querySelectorAll('.lb-wd')).toHaveLength(1)
     expect(calls.n).toBe(1)
     v.update({ view: 'side-by-side' })
@@ -186,16 +188,16 @@ describe('the per-view cache and the toggle', () => {
     expect(calls.n).toBe(2)
     v.destroy()
   })
-  it('t16 update({ wordDiff }) turns it on and off live', () => {
+  it('t16 update({ disableWordDiff }) turns it off and on live', () => {
     const h = host()
     const v = new LinesView(h, doc(...BOTH), { view: 'inline' })
-    expect(h.querySelector('.lb-wd')).toBeNull()
-    v.update({ wordDiff: true })
     expect(h.querySelector('.lb-wd')).not.toBeNull()
-    expect(h.querySelector('.lb-qrep')).toBeNull()
-    v.update({ wordDiff: false })
+    v.update({ disableWordDiff: true })
     expect(h.querySelector('.lb-wd')).toBeNull()
     expect(h.querySelector('.lb-qrep')).not.toBeNull()
+    v.update({ disableWordDiff: false })
+    expect(h.querySelector('.lb-wd')).not.toBeNull()
+    expect(h.querySelector('.lb-qrep')).toBeNull()
     v.destroy()
   })
   it('t16 a changed option keeps the line at the top: the anchor is captured before the redraw, an unchanged one does nothing', async () => {
@@ -206,7 +208,7 @@ describe('the per-view cache and the toggle', () => {
       ].join('\n'),
     )
     const h = host()
-    const v = new LinesView(h, lines, { view: 'inline' })
+    const v = new LinesView(h, lines, { view: 'inline', disableWordDiff: true })
     v.scrollTo({ px: 150 * LINE })
     await frames()
     // the window settles first: the first redraws after a scroll move the overscan's first line as measured heights
@@ -227,10 +229,10 @@ describe('the per-view cache and the toggle', () => {
       order.push('render')
       render()
     }
-    v.update({ wordDiff: false })
+    v.update({ disableWordDiff: true })
     expect(order).not.toContain('anchor')
     order.length = 0
-    v.update({ wordDiff: true })
+    v.update({ disableWordDiff: false })
     expect(order.slice(0, 2)).toEqual(['anchor', 'render'])
     await frames()
     expect(top()).toBe(before)

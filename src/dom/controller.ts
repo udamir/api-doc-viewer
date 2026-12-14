@@ -23,10 +23,10 @@ export interface ControllerOptions {
   /** the comparison's layout (default 'side-by-side') */
   layout?: Layout
   /**
-   * a comparison's replaced descriptions show their changed words marked (default false: the whole old and new text);
-   * a description whose texts share too little keeps the whole texts
+   * a comparison's replaced descriptions show the whole old and new text (default false: only their changed words
+   * marked; a description whose texts share too little keeps the whole texts); `setWordDiff`
    */
-  wordDiff?: boolean
+  disableWordDiff?: boolean
   /** the change types kept (default every type) */
   filters?: DiffType[]
   /** unchanged fields shown (default false: folded) */
@@ -227,7 +227,7 @@ export class ControllerImpl implements Controller {
     this.entry = undefined
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
-    this.wordDiff = !!o.wordDiff
+    this.wordDiff = !o.disableWordDiff
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'

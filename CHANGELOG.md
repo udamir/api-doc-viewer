@@ -4,7 +4,7 @@
 
 - **Description links:** `links.rules` turns ticket ids into links; `` `Pet` `` and ref links in descriptions open that schema, across files.
 - **Markdown:** descriptions render full CommonMark and GitHub Markdown (nested lists, quotes, bare URLs).
-- **Descriptions by words:** option `wordDiff` (`word-diff`) and a **By words** toggle in the changes bar mark only the changed words of a changed description.
+- **Descriptions by words:** a changed description marks only its changed words; the changes bar's **By words** toggle or `disableWordDiff` (`disable-word-diff`) shows it whole.
 - **Links tab:** `showLinks` adds `Examples | Links` to the right sidebar: the schemas an entry uses and where a schema is used, in separate sections, across files, with added/removed marks in comparisons.
 - **Schema examples:** `schemaExamples` generates an example for schemas and Protobuf messages.
 

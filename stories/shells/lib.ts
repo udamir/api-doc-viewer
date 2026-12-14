@@ -184,8 +184,8 @@ export interface LayoutStory {
   actions?: EntryAction[]
   /** links in descriptions: rules, schema links */
   links?: LinkOptions
-  /** a comparison's changed descriptions by words (the changes bar's By words toggle) */
-  wordDiff?: boolean
+  /** a comparison's changed descriptions whole instead of by words (the changes bar's By words toggle off) */
+  disableWordDiff?: boolean
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
@@ -227,7 +227,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
       ...(o.links ? { links: o.links } : {}),
-      ...(o.wordDiff ? { wordDiff: true } : {}),
+      ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
       ...(o.schemaExamples ? { schemaExamples: true } : {}),
     })

@@ -104,7 +104,7 @@ export class ApiViewerElement extends ElementBase {
     'pointer',
     'mode',
     'layout',
-    'word-diff',
+    'disable-word-diff',
     'theme',
     'filters',
     'pane',
@@ -286,7 +286,7 @@ export class ApiViewerElement extends ElementBase {
     if (this.viewer) {
       const v = this.viewer
       if (d.has('layout') && a('layout')) v.setLayout(a('layout') as Layout)
-      if (d.has('word-diff')) v.setWordDiff(boolAttr(this, 'word-diff'))
+      if (d.has('disable-word-diff')) v.setWordDiff(!boolAttr(this, 'disable-word-diff'))
       if (d.has('theme') && a('theme')) v.setTheme(a('theme') as Theme)
       if (d.has('filters')) v.setFilters((list(a('filters')) ?? []) as DiffType[])
       if (d.has('pane')) v.setPane(a('pane') === 'stacked' ? 'stacked' : 'single')
@@ -304,7 +304,7 @@ export class ApiViewerElement extends ElementBase {
     if (this.embed) {
       const e = this.embed
       if (d.has('layout') && a('layout')) e.setLayout(a('layout') as Layout)
-      if (d.has('word-diff')) e.setWordDiff(boolAttr(this, 'word-diff'))
+      if (d.has('disable-word-diff')) e.setWordDiff(!boolAttr(this, 'disable-word-diff'))
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
@@ -375,7 +375,7 @@ export class ApiViewerElement extends ElementBase {
         pointer: a('pointer') ?? '',
         ...(mode ? { mode } : {}),
         layout: (a('layout') as Layout) ?? undefined,
-        wordDiff: boolAttr(this, 'word-diff'),
+        disableWordDiff: boolAttr(this, 'disable-word-diff'),
         theme,
         showUnchanged: boolAttr(this, 'show-unchanged'),
         ...(examples ? { examples } : {}),
@@ -398,7 +398,7 @@ export class ApiViewerElement extends ElementBase {
       this.viewer = createViewer(this, {
         session,
         layout: (a('layout') as Layout) ?? undefined,
-        wordDiff: boolAttr(this, 'word-diff'),
+        disableWordDiff: boolAttr(this, 'disable-word-diff'),
         theme,
         filters: list(a('filters')) as DiffType[] | undefined,
         routing: (a('routing') as 'hash' | 'none') ?? 'none',

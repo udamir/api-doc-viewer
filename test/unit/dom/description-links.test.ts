@@ -213,21 +213,26 @@ describe('T-21 every place a description renders', () => {
     expect(inOrders.some((i) => i.querySelector('a.lb-sl') && i.querySelector('a.lb-rl'))).toBe(true)
   })
 
-  const compared = (layout: 'side-by-side' | 'inline') => async () => {
-    const { s, el, v } = await viewer(
-      { before: { document: pets('Returns `Pet` (old), see BLR-11.') }, after: { document: pets('Returns `Pet` (new), see BLR-12.') } },
-      { layout, links: { rules: [RULE] } },
-    )
-    const get = [...s.outline('diff')!.entries.values()].find((e) => e.pointer === GET)!.id
-    v.navigate({ entry: get })
-    await until(() => all(el, 'a.lb-rl').length >= 2)
-    const text = all(el, 'a.lb-rl').map((a) => a.textContent)
-    expect(text).toContain('BLR-11')
-    expect(text).toContain('BLR-12')
-    expect(all(el, 'a.lb-sl').length).toBeGreaterThanOrEqual(2)
-  }
+  // by words (the default) inline is one merged text: the unchanged schema link once; whole texts: once per side
+  const compared =
+    (layout: 'side-by-side' | 'inline', disableWordDiff = false) =>
+    async () => {
+      const { s, el, v } = await viewer(
+        { before: { document: pets('Returns `Pet` (old), see BLR-11.') }, after: { document: pets('Returns `Pet` (new), see BLR-12.') } },
+        { layout, links: { rules: [RULE] }, disableWordDiff },
+      )
+      const get = [...s.outline('diff')!.entries.values()].find((e) => e.pointer === GET)!.id
+      v.navigate({ entry: get })
+      await until(() => all(el, 'a.lb-rl').length >= 2)
+      const text = all(el, 'a.lb-rl').map((a) => a.textContent)
+      expect(text).toContain('BLR-11')
+      expect(text).toContain('BLR-12')
+      expect(all(el, 'a.lb-sl').length).toBeGreaterThanOrEqual(layout === 'inline' && !disableWordDiff ? 1 : 2)
+    }
   it('t21 a comparison side by side, both sides', compared('side-by-side'))
-  it('t21 a comparison inline, old and new', compared('inline'))
+  it('t21 a comparison inline, by words', compared('inline'))
+  it('t21 a comparison inline, whole old and new', compared('inline', true))
+  it('t21 a comparison side by side, whole texts', compared('side-by-side', true))
 
   it('t21 the embed: a schema link emits link kind type and does not navigate', async () => {
     const s = await page({ document: pets() })

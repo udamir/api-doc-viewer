@@ -142,7 +142,7 @@ describe('T-18 the clamp on the merged text', () => {
   })
   it('t18 side by side in a LinesView: a click on one Show more opens both columns, and again closes both', () => {
     const h = host()
-    const v = new LinesView(h, wdoc(OLD600, NEW600), { view: 'side-by-side', wordDiff: true } as never)
+    const v = new LinesView(h, wdoc(OLD600, NEW600), { view: 'side-by-side' })
     const open = () => [...h.querySelectorAll('.lb-clamp.lb-mdc')].map((c) => c.classList.contains('lb-open'))
     expect(open()).toEqual([false, false])
     h.querySelector<HTMLElement>('.lb-cb .lb-clamp')!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
@@ -185,7 +185,7 @@ describe('T-18 the clamp on the merged text', () => {
     const o = LINKED('See [the guide](https://a.example.com/g) for the red boat.')
     const n = LINKED('See [the guide](https://b.example.com/g) for the red boat.')
     const h = host()
-    const v = new LinesView(h, wdoc(o, n), { view: 'inline', wordDiff: true } as never)
+    const v = new LinesView(h, wdoc(o, n), { view: 'inline' })
     const link = h.querySelector<HTMLElement>('.lb-clamp .lb-wd ins a[data-av-link], .lb-clamp .lb-wd a[data-av-link]')!
     expect(link).not.toBeNull()
     link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
