@@ -49,7 +49,7 @@ const FLAGS = new Set<Token['kind']>(['required', 'deprecated'])
  */
 export function pairMarks(tokens: Token[]): Token[] {
   let out: Token[] | undefined
-  for (let i = 0; i < tokens.length; ) {
+  for (let i = 0; i < tokens.length;) {
     if (!tokens[i]!.mark) {
       i++
       continue

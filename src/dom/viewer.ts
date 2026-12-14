@@ -25,7 +25,7 @@ import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
-import { type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
@@ -128,6 +128,11 @@ export interface ViewerOptions {
    * marked); the changes bar's By words toggle; `setWordDiff`
    */
   disableWordDiff?: boolean
+  /**
+   * a comparison: how a replaced value and a replaced run of words are coloured: 'changed' (default) a colour of its
+   * own on both sides, the old one struck; 'added-removed' the old one as removed and the new one as added; `setChangeMarks`
+   */
+  changeMarks?: ChangeMarks
   filters?: DiffType[]
   /** a comparison: unchanged fields shown (default false: folded); `setShowUnchanged` */
   showUnchanged?: boolean
@@ -234,6 +239,8 @@ export interface Viewer {
   setLayout(layout: Layout): void
   /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
   setWordDiff(on: boolean): void
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  setChangeMarks(marks: ChangeMarks): void
   /** one entry at a time, or every entry stacked */
   setPane(pane: Pane): void
   /** the outline beside the entries, or not */
@@ -335,6 +342,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
     disableWordDiff: !!options.disableWordDiff,
+    ...(options.changeMarks ? { changeMarks: options.changeMarks } : {}),
     filters: options.filters ?? [...DIFF_TYPES],
     showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
@@ -689,6 +697,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     if (entryView.view && openEntryRef()) head.render()
     changed()
   })
+  ctl.on('changeMarks', (e) => {
+    // a class on the root colours every pane (the lines, the examples); the lines draw their scrollbar's preview again
+    applyMarks()
+    stackPane.update({ changeMarks: e.marks })
+    entryView.update({ changeMarks: e.marks })
+    changed()
+  })
   ctl.on('showUnchanged', (e) => {
     stackPane.update({ showUnchanged: e.show })
     entryView.update({ showUnchanged: e.show })
@@ -818,6 +833,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     pane: st.pane,
     layout: st.layout,
     wordDiff: ctl.wordDiff,
+    changeMarks: ctl.changeMarks,
     sidebar: st.sidebar,
     sidebarWidth: resize.width,
     changesBar: st.changesBar,
@@ -874,6 +890,10 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // ---------------------------------------------------------------- theme
   const applyTheme = () => {
     host.dataset.theme = ctl.appliedTheme
+  }
+  /** the change marks' colours (api-viewer-next#006): 'added-removed' is a class on the root */
+  const applyMarks = () => {
+    host.classList.toggle('lb-marks-ar', ctl.changeMarks === 'added-removed')
   }
 
   // ---------------------------------------------------------------- entry pane
@@ -1306,6 +1326,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     setWordDiff(on) {
       ctl.setWordDiff(on)
     },
+    setChangeMarks(marks) {
+      ctl.setChangeMarks(marks)
+    },
     setTheme(t) {
       ctl.setTheme(t)
     },
@@ -1358,12 +1381,22 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       if (own) session.destroy()
       host.innerHTML = ''
       host.style.removeProperty('--av-sidebar-w')
-      host.classList.remove('av-root', 'av-diff', 'av-inline', 'av-stacked', 'av-sidebar-off', 'av-sidebar-on', 'av-ex-panel')
+      host.classList.remove(
+        'av-root',
+        'av-diff',
+        'av-inline',
+        'av-stacked',
+        'av-sidebar-off',
+        'av-sidebar-on',
+        'av-ex-panel',
+        'lb-marks-ar',
+      )
       listeners.clear()
     },
   }
 
   applyTheme()
+  applyMarks()
   applyMode()
   setLoading()
   overviewMessage('<div class="av-ov"><div class="av-ov-empty">No document loaded.</div></div>')

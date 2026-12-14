@@ -62,6 +62,7 @@ export {
 
 // ---- the shells: the main viewer (layout axes), the embed by JSON pointer, the custom element ------------------------------
 export { createViewer } from './dom/viewer'
+export type { ChangeMarks } from './lines/model'
 export type {
   ExamplesAt,
   Layout,

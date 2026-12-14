@@ -67,7 +67,13 @@ const CONTEXT = new Set(['a', 'strong', 'em', 's', 'b', 'i'])
 const POSITIONAL = new Set(['li', 'td', 'th'])
 /** a mark's open tag; a replace (a removed part next to an added one) also `lb-wdc` (api-viewer-next#006) */
 const markOpen = (m: Mark, rep: boolean): string =>
-  m === 'ins' ? (rep ? '<ins class="lb-wda lb-wdc">' : '<ins class="lb-wda">') : rep ? '<del class="lb-wdr lb-wdc">' : '<del class="lb-wdr">'
+  m === 'ins'
+    ? rep
+      ? '<ins class="lb-wda lb-wdc">'
+      : '<ins class="lb-wda">'
+    : rep
+      ? '<del class="lb-wdr lb-wdc">'
+      : '<del class="lb-wdr">'
 const ENTITY = '&#?[a-zA-Z0-9]+;'
 /**
  * a word (character references stay inside it) or one punctuation character, with the whitespace after it: `chars).`
@@ -261,7 +267,11 @@ interface LeafDiff {
   common: number
 }
 /** `rep`: a block removed or added whole in a change run that also adds or removes blocks it was not paired with (a replace) */
-type Op = { op: 0; o: Block; n: Block } | { op: -1; o: Block; rep: boolean } | { op: 1; n: Block; rep: boolean } | { op: 2; o: Block; n: Block; d: Diff }
+type Op =
+  | { op: 0; o: Block; n: Block }
+  | { op: -1; o: Block; rep: boolean }
+  | { op: 1; n: Block; rep: boolean }
+  | { op: 2; o: Block; n: Block; d: Diff }
 interface BlocksDiff {
   leaf: false
   ops: Op[]
@@ -493,12 +503,7 @@ function write(items: Item[]): string {
     const { a, m, rep, ws, wsAt, lead } = items[i]!
     let k = common(a)
     const goesOn =
-      mark !== null &&
-      mark === m &&
-      markRep === rep &&
-      !a.bare &&
-      k >= markAt &&
-      (k === a.ctx.length || wholly(items, i, k, m, rep))
+      mark !== null && mark === m && markRep === rep && !a.bare && k >= markAt && (k === a.ctx.length || wholly(items, i, k, m, rep))
     if (goesOn) {
       // the run goes on: contexts down to the shared ones close inside the mark, the atom's own open inside it
       closeTo(k)

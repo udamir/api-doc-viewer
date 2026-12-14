@@ -162,14 +162,15 @@ describe('T-27 word diff marks: markup, styles and generated text', () => {
       for (const part of SR) expect(decl, `${sel} ${part}`).toContain(part)
     }
   })
-  it('t27 underline for added, strike-through for removed, in the viewer colours, no background', () => {
+  // #006 (owner, 2026-12-14): no underline; one background per run; the strike stays on removed words
+  it('t27 a background for added, a background and strike-through for removed, in the viewer colours, no underline', () => {
     const ins = rule('.lb-wd ins.lb-wda').join(';').replace(/\s+/g, '')
     const del = rule('.lb-wd del.lb-wdr').join(';').replace(/\s+/g, '')
     expect(ins).toContain('color:var(--add-fg)')
-    expect(ins).toMatch(/text-decoration(-line)?:[^;]*underline/)
+    expect(ins).not.toMatch(/text-decoration(-line)?:[^;]*underline/)
     expect(del).toContain('color:var(--rem-fg)')
     expect(del).toMatch(/text-decoration(-line)?:[^;]*line-through/)
-    for (const d of [ins, del]) expect(d).not.toMatch(/background/)
+    for (const d of [ins, del]) expect(d).toMatch(/background:/)
   })
   it('t27 no rule styles an unclassed ins or del inside .lb-wd', () => {
     const sels = [...css.matchAll(/([^{}]+)\{/g)].flatMap((m) => m[1]!.split(',').map((x) => x.trim()))

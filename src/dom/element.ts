@@ -3,6 +3,7 @@ import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } 
 import { zoomOf } from '../lines/preview'
 import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
 import { exampleFormatOf } from '../lines/style'
+import type { ChangeMarks } from '../lines/model'
 import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
 import { createEmbed, type Embed, type EmbedEvents } from './embed'
@@ -46,6 +47,8 @@ const scrollOf = (v: string | null): ScrollMode | 'style' | undefined =>
   SCROLL_MODES.includes(v as ScrollMode) || v === 'style' ? (v as ScrollMode | 'style') : undefined
 /** the attributes that make the `scroll` option */
 const SCROLL_ATTRS = ['scroll', 'scroll-width', 'scroll-zoom', 'scroll-zoom-controls']
+/** the change-marks attribute: 'added-removed', else (absent or another value) 'changed' */
+const changeMarksOf = (v: string | null): ChangeMarks => (v === 'added-removed' ? 'added-removed' : 'changed')
 /**
  * The `scroll` option of the attributes: `scroll` (the mode), `scroll-width` (px), `scroll-zoom` ('auto', 'fit' or px
  * per line), `scroll-zoom-controls` (present: on). A mode alone is the mode; undefined: none set (the page-wide style's).
@@ -105,6 +108,7 @@ export class ApiViewerElement extends ElementBase {
     'mode',
     'layout',
     'disable-word-diff',
+    'change-marks',
     'theme',
     'filters',
     'pane',
@@ -287,6 +291,7 @@ export class ApiViewerElement extends ElementBase {
       const v = this.viewer
       if (d.has('layout') && a('layout')) v.setLayout(a('layout') as Layout)
       if (d.has('disable-word-diff')) v.setWordDiff(!boolAttr(this, 'disable-word-diff'))
+      if (d.has('change-marks')) v.setChangeMarks(changeMarksOf(a('change-marks')))
       if (d.has('theme') && a('theme')) v.setTheme(a('theme') as Theme)
       if (d.has('filters')) v.setFilters((list(a('filters')) ?? []) as DiffType[])
       if (d.has('pane')) v.setPane(a('pane') === 'stacked' ? 'stacked' : 'single')
@@ -305,6 +310,7 @@ export class ApiViewerElement extends ElementBase {
       const e = this.embed
       if (d.has('layout') && a('layout')) e.setLayout(a('layout') as Layout)
       if (d.has('disable-word-diff')) e.setWordDiff(!boolAttr(this, 'disable-word-diff'))
+      if (d.has('change-marks')) e.setChangeMarks(changeMarksOf(a('change-marks')))
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
@@ -376,6 +382,7 @@ export class ApiViewerElement extends ElementBase {
         ...(mode ? { mode } : {}),
         layout: (a('layout') as Layout) ?? undefined,
         disableWordDiff: boolAttr(this, 'disable-word-diff'),
+        changeMarks: changeMarksOf(a('change-marks')),
         theme,
         showUnchanged: boolAttr(this, 'show-unchanged'),
         ...(examples ? { examples } : {}),
@@ -399,6 +406,7 @@ export class ApiViewerElement extends ElementBase {
         session,
         layout: (a('layout') as Layout) ?? undefined,
         disableWordDiff: boolAttr(this, 'disable-word-diff'),
+        changeMarks: changeMarksOf(a('change-marks')),
         theme,
         filters: list(a('filters')) as DiffType[] | undefined,
         routing: (a('routing') as 'hash' | 'none') ?? 'none',

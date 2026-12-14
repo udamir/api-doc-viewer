@@ -95,6 +95,12 @@ export interface Line {
 // ---- layout output -------------------------------------------------------------------------------------------------
 
 export type ViewMode = 'docs' | 'side-by-side' | 'inline'
+/**
+ * How a comparison colours a replaced value (api-viewer-next#006): 'changed' (the default) in a colour of its own on
+ * both sides, the old one struck; 'added-removed' the old one as removed (red, struck) and the new one as added (green).
+ * Added and removed things keep green and red either way.
+ */
+export type ChangeMarks = 'changed' | 'added-removed'
 export type LineRole = 'field' | 'detail' | 'operation' | 'heading' | 'part' | 'caption' | 'section' | 'fold'
 export type ChevronState = 'none' | 'space' | 'open' | 'closed'
 

@@ -47,7 +47,20 @@ export const MIN_BOX = 6
 const SEV_ALPHA = [0.95, 0.85, 0.3, 0.7, 0.25, 0.4]
 
 /** token colour codes */
-export const C = { text: 1, name: 2, type: 3, value: 4, key: 5, error: 6, warning: 7, head: 8, add: 9, remove: 10, was: 11, now: 12 } as const
+export const C = {
+  text: 1,
+  name: 2,
+  type: 3,
+  value: 4,
+  key: 5,
+  error: 6,
+  warning: 7,
+  head: 8,
+  add: 9,
+  remove: 10,
+  was: 11,
+  now: 12,
+} as const
 
 /** background codes of a side */
 export const BG = { none: 0, add: 1, remove: 2, change: 3, missing: 4 } as const

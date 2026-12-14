@@ -20,6 +20,7 @@ import { createExamples, type ExamplesBlock } from './examples'
 import { esc } from './html'
 import { examplesWidth, linkResponses } from './viewer/examples-pane'
 import { type ExamplesAt, type Layout, resolveExamples, type Theme } from './viewer/context'
+import type { ChangeMarks } from '../lines/model'
 import { type EntryPaneHost, EntryPane, stackActions, stackItems, stackOptions, withDocumentParts, entrySource } from './viewer/entry-pane'
 import { EntryStack, type StackOptions } from './stack'
 import { createDescriptions } from './descriptions'
@@ -64,6 +65,11 @@ export interface EmbedOptions {
   layout?: Layout
   /** changes: replaced descriptions show the whole old and new text (default false: only their changed words marked) */
   disableWordDiff?: boolean
+  /**
+   * changes: how a replaced value and a replaced run of words are coloured: 'changed' (default) a colour of its own on
+   * both sides, the old one struck; 'added-removed' the old one as removed and the new one as added
+   */
+  changeMarks?: ChangeMarks
   theme?: Theme
   /** changes: unchanged lines shown (default false: behind folds) */
   showUnchanged?: boolean
@@ -147,6 +153,8 @@ export interface Embed {
   setLayout(layout: Layout): void
   /** changes: replaced descriptions show their changed words marked (true) or the whole texts */
   setWordDiff(on: boolean): void
+  /** changes: how a replaced value is coloured, 'changed' (a colour of its own) or 'added-removed' */
+  setChangeMarks(marks: ChangeMarks): void
   setTheme(theme: Theme): void
   /** the scrollbar: 'standard', 'preview', 'none' or 'style' (or with its width and ticks); the position stays */
   setScroll(scroll: ScrollOption): void
@@ -180,6 +188,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   let layout: Layout = options.layout ?? 'side-by-side'
   let theme: Theme = options.theme ?? 'system'
   let wordDiff = !options.disableWordDiff
+  let changeMarks: ChangeMarks = options.changeMarks === 'added-removed' ? 'added-removed' : 'changed'
   const hideUnchanged = !(options.showUnchanged ?? false)
   const showSchemas = options.showSchemas
   const examples: ExamplesAt = options.examples ?? 'style'
@@ -224,6 +233,9 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   }
   media.addEventListener('change', applyTheme)
   applyTheme()
+  /** the change marks' colours (api-viewer-next#006): 'added-removed' is a class on the root */
+  const applyMarks = () => host.classList.toggle('lb-marks-ar', changeMarks === 'added-removed')
+  applyMarks()
 
   const currentMode = (): Mode => {
     const m = mode ?? session.defaultMode()
@@ -238,6 +250,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
     disableWordDiff: !wordDiff,
+    changeMarks,
     examples: exAt() === 'sidebar' ? 'external' : exAt(),
     ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
     // example value diffs in the session's worker
@@ -537,6 +550,16 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       stack?.update(patch)
       nodeView?.update(patch)
     },
+    setChangeMarks(marks) {
+      const m: ChangeMarks = marks === 'added-removed' ? 'added-removed' : 'changed'
+      if (m === changeMarks) return
+      changeMarks = m
+      applyMarks()
+      const patch = { changeMarks }
+      pane.update(patch)
+      stack?.update(patch)
+      nodeView?.update(patch)
+    },
     setTheme(t) {
       theme = t
       applyTheme()
@@ -617,7 +640,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exSc?.destroy()
       if (own) session.destroy()
       host.innerHTML = ''
-      host.classList.remove('av-root', 'av-embed', 'av-embed-auto', 'av-diff', 'av-inline', 'av-ex-panel')
+      host.classList.remove('av-root', 'av-embed', 'av-embed-auto', 'av-diff', 'av-inline', 'av-ex-panel', 'lb-marks-ar')
       delete host.dataset.theme
       listeners.clear()
     },

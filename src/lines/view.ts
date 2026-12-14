@@ -27,7 +27,7 @@ import {
   scrollOptions,
 } from './minimap'
 import { C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
-import type { Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
+import type { ChangeMarks, Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
@@ -68,6 +68,12 @@ export interface LinesViewOptions {
    * documentation.
    */
   disableWordDiff?: boolean
+  /**
+   * how a comparison colours a replaced value and a replaced run of words (api-viewer-next#006): 'changed' (default) a
+   * colour of its own on both sides, the old one struck; 'added-removed' the old one as removed and the new one as added.
+   * A class on the view's root (`lb-marks-ar`): switching it redraws nothing.
+   */
+  changeMarks?: ChangeMarks
   /**
    * 'fill' (default): the view fills its host (which must give it a height: a view of 0 px logs one warning) and
    * scrolls its lines itself, with a minimap. 'auto': the view is as tall as its lines up to `maxHeight`, then scrolls
@@ -460,6 +466,13 @@ export class LinesView {
   }
 
   update(patch: Partial<LinesViewOptions> & { lines?: LinesInput }) {
+    // the change marks' colours: a class on the root (and the scrollbar's preview drawn again), nothing else redrawn
+    if ('changeMarks' in patch) {
+      this.opts = { ...this.opts, changeMarks: patch.changeMarks }
+      this.root.classList.toggle('lb-marks-ar', patch.changeMarks === 'added-removed')
+      this.sc?.minimap?.invalidate()
+      if (Object.keys(patch).length === 1) return
+    }
     if (patch.lines !== undefined) {
       this.setSource(patch.lines)
       this.picks.clear()
@@ -598,7 +611,12 @@ export class LinesView {
     this.exV++
     const own = this.mode === 'own' ? (this.opts.height === 'auto' ? ' lb-auto' : ' lb-fill') : ''
     this.root.className =
-      styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex lb-xside' : '') + (this.exBlock() === 'column' ? ' lb-xcols' : '')
+      styleClasses(ctx.style) +
+      ' lb-root' +
+      own +
+      (panel ? ' lb-withex lb-xside' : '') +
+      (this.exBlock() === 'column' ? ' lb-xcols' : '') +
+      (this.opts.changeMarks === 'added-removed' ? ' lb-marks-ar' : '')
     if (this.ex && this.exBlock() === 'column') this.root.style.setProperty('--lb-xshare', String(this.ex.share))
     else this.root.style.removeProperty('--lb-xshare')
     if (panel && ctx.style.examplesSidebar !== undefined) this.root.style.setProperty('--lb-exs-w', `${ctx.style.examplesSidebar}px`)
