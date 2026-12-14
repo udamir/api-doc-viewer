@@ -214,6 +214,8 @@ export class EntryViewPart implements LinesTarget {
    * responses of its lines are followed once drawn. Resolves whether it was drawn (false: the reader moved on).
    */
   async open(e: EntryRef, hooks: EntryPaneHooks = {}): Promise<boolean> {
+    // drawn again in place (an option that changes the lines): the lines drawn before go first
+    this.close()
     const c = this.ctl
     const seq = c.opening()
     const mode = c.mode
