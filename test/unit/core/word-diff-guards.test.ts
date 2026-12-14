@@ -32,7 +32,7 @@ describe('block and inline shapes', () => {
       '<p>Use <span class="x">that</span> value for the call.</p>',
     )
     expect(d.html('inline')).toBe(
-      '<p>Use <del class="lb-wdr"><span class="x">this</span></del> <ins class="lb-wda"><span class="x">that</span></ins> value for the call.</p>',
+      '<p>Use <del class="lb-wdr lb-wdc"><span class="x">this</span></del> <ins class="lb-wda lb-wdc"><span class="x">that</span></ins> value for the call.</p>',
     )
   })
   it('a list item that gains or loses a nested list is diffed inside', () => {

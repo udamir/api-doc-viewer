@@ -37,6 +37,11 @@ export interface Token {
   kind: TokenKind
   text: string
   mark?: TokenMark
+  /**
+   * a marked token that is one side of a replaced value (the removed and the added run of one change, or a flag
+   * switched on or off in a changed line): drawn as old / new (`lb-was` / `lb-now`), not as a removal and an addition
+   */
+  replaced?: boolean
 }
 
 export interface Change {
@@ -119,13 +124,13 @@ export interface SwitchModel {
 export type ViewToken =
   | (Token & { switch?: undefined })
   | { kind: 'switch'; text: ''; switch: SwitchModel; mark?: undefined }
-  | { kind: 'star' | 'requiredText' | 'heading' | 'responseName' | 'break' | 'badge'; text: string; mark?: TokenMark }
+  | { kind: 'star' | 'requiredText' | 'heading' | 'responseName' | 'break' | 'badge'; text: string; mark?: TokenMark; replaced?: boolean }
   /** the entry's problem counts at the right end of its title line (`2 errors`, `1 warning`) */
   | { kind: 'errorCount' | 'warningCount'; text: string; mark?: undefined }
   /** a host's buttons at the right end of the entry's title line */
   | { kind: 'actions'; text: ''; actions: readonly TitleAction[]; mark?: undefined }
   /** alternative types (`string or integer or null`) as fixed segments: shown, not selectable */
-  | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark }[]; mark?: undefined }
+  | { kind: 'types'; text: ''; parts: { text: string; mark?: TokenMark; replaced?: boolean }[]; mark?: undefined }
   /** a section's Schema | Example tabs, on its Body / Payload line (examples 'tab') */
   | { kind: 'exampleTabs'; text: ''; tabs: ExampleTabsModel; mark?: undefined }
 

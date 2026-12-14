@@ -508,14 +508,17 @@ export class Minimap {
   private lastY = 0
   private eager = false
 
-  /** the theme of the pane around the bar, copied on it (its colour tokens follow) */
+  /**
+   * the theme of the pane around the bar, copied on it (its colour tokens follow); the key also names the change
+   * marks' mode (a replaced value's colours, api-viewer-next#006), so a switch draws the preview again
+   */
   private syncTheme(): string {
     const theme = this.el.parentElement?.closest('[data-theme]')?.getAttribute('data-theme') ?? ''
     if ((this.el.getAttribute('data-theme') ?? '') !== theme) {
       if (theme) this.el.setAttribute('data-theme', theme)
       else this.el.removeAttribute('data-theme')
     }
-    return theme
+    return this.el.closest('.lb-marks-ar') ? theme + '|ar' : theme
   }
 
   /** draw the markers on the canvas (bucketed per pixel row); the preview has none, its theme only is followed */

@@ -34,7 +34,43 @@ export function diffTokens(a: Token[], b: Token[]): Token[] {
     else add.push(tok(b[j]!.kind, b[j++]!.text, 'add'))
   }
   flush()
-  return compact(out)
+  return pairMarks(compact(out))
+}
+
+/** tokens that are switched on or off rather than added or removed: a flag in a changed line is a change of state */
+const FLAGS = new Set<Token['kind']>(['required', 'deprecated'])
+
+/**
+ * The marked runs of a changed line's tokens as replaces (api-viewer-next#006): `diffTokens` writes each change as its
+ * removed tokens followed by its added ones, between unchanged tokens, so a run of marked tokens that holds both is one
+ * replaced value (`replaced` on each); a run of flags only (`required`, `deprecated`) is a flag switched on or off.
+ * A run with only added or only removed tokens (an enum value) keeps its plain mark. The line DSL reads its changed
+ * lines through it too, so fixtures and stories draw the same pairs without a marker of their own.
+ */
+export function pairMarks(tokens: Token[]): Token[] {
+  let out: Token[] | undefined
+  for (let i = 0; i < tokens.length; ) {
+    if (!tokens[i]!.mark) {
+      i++
+      continue
+    }
+    let j = i
+    let add = false
+    let rem = false
+    let flags = true
+    for (; j < tokens.length && tokens[j]!.mark; j++) {
+      const t = tokens[j]!
+      if (t.mark === 'add') add = true
+      else rem = true
+      if (!FLAGS.has(t.kind)) flags = false
+    }
+    if ((add && rem) || flags) {
+      out ??= tokens.slice()
+      for (let k = i; k < j; k++) out[k] = { ...tokens[k]!, replaced: true }
+    }
+    i = j
+  }
+  return out ?? tokens
 }
 
 /** a list type: `array[Book]`, `array[string <UUID>]`; notes about the items stay after it */
@@ -49,8 +85,8 @@ function compact(tokens: Token[]): Token[] {
   const out: Token[] = []
   for (const t of tokens) {
     const prev = out[out.length - 1]
-    if (prev && t.kind === 'type' && prev.kind === 'type' && prev.mark === t.mark)
-      out[out.length - 1] = tok('type', prev.text + ' ' + t.text, t.mark)
+    if (prev && t.kind === 'type' && prev.kind === 'type' && prev.mark === t.mark && !!prev.replaced === !!t.replaced)
+      out[out.length - 1] = { ...tok('type', prev.text + ' ' + t.text, t.mark), ...(t.replaced ? { replaced: true } : {}) }
     else out.push(t)
   }
   return out

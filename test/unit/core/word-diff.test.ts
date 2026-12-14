@@ -10,6 +10,10 @@ const ALL = [...EDGE.map(([n, a, b]) => [n, a, b] as const), ...REALISTIC.map(([
 const diff = (a: string, b: string, render: (s: string) => string = plain) => wordDiffHtml(render(a), render(b))
 /** the diff marks of an output element, as text */
 const marks = (el: Element, sel: string) => textOf(el.querySelectorAll(sel))
+/** the text a mark of `sel` holds in an inline element: all of it when a run's mark holds the element (#006), else the marks inside */
+const marked = (el: Element, sel: string) => (el.closest(sel) ? textOf([el]) : marks(el, sel))
+/** an inline element's text outside every mark (none when a run's mark holds the element) */
+const outside = (el: Element) => (el.closest('ins,del') ? '' : textOutsideMarks(el))
 
 describe('T-01 small edit, merged', () => {
   it('t01 one ins around the added words, nothing else marked', () => {
@@ -46,7 +50,7 @@ describe('T-02 each side keeps its own text', () => {
           expect(squash(rawText(withoutDel(inline))), why).toBe(squash(rawText(hb)))
           // a whitespace-only change is no change (t09); a changed word or a changed tag around a word is
           if (squash(rawText(ha)) !== squash(rawText(hb)) || squash(ha.replace(/<[^>]+>/g, '|')) !== squash(hb.replace(/<[^>]+>/g, '|'))) {
-            expect(inline, why).toMatch(/<(ins|del) class="lb-wd[ar]"/)
+            expect(inline, why).toMatch(/<(ins|del) class="lb-wd[ar](?: lb-wdc)?"/)
           }
         }
         checked++
@@ -68,10 +72,10 @@ describe('T-03 links', () => {
     expect(a.map((x) => x.getAttribute('href'))).toEqual(['https://a.example.com/g', 'https://b.example.com/g'])
     expect(a.every((x) => x.hasAttribute('data-av-link'))).toBe(true)
     expect(a[0]!.querySelectorAll(INS)).toHaveLength(0)
-    expect(textOutsideMarks(a[0]!)).toBe('')
-    expect(a[0]!.querySelector(DEL)?.textContent).toBe('the guide')
-    expect(textOutsideMarks(a[1]!)).toBe('')
-    expect(a[1]!.querySelector(INS)?.textContent).toBe('the guide')
+    expect(outside(a[0]!)).toBe('')
+    expect(marked(a[0]!, DEL)).toBe('the guide')
+    expect(outside(a[1]!)).toBe('')
+    expect(marked(a[1]!, INS)).toBe('the guide')
     // the sides keep one link each
     expect(links(dom(d.html('before')))).toHaveLength(1)
     expect(links(dom(d.html('after')))).toHaveLength(1)
@@ -88,10 +92,10 @@ describe('T-03 links', () => {
     expect(a.map((x) => x.getAttribute('data-entry'))).toEqual([PET.entry, ORDER.entry])
     expect(a.every((x) => x.getAttribute('href') === '#' && x.hasAttribute('data-av-link'))).toBe(true)
     expect(a[0]!.querySelectorAll(INS)).toHaveLength(0)
-    expect(marks(a[0]!, DEL)).toBe('the pet')
+    expect(marked(a[0]!, DEL)).toBe('the pet')
     expect(a[1]!.querySelectorAll(DEL)).toHaveLength(0)
-    expect(marks(a[1]!, INS)).toBe('the pet')
-    expect(textOutsideMarks(a[0]!) + textOutsideMarks(a[1]!)).toBe('')
+    expect(marked(a[1]!, INS)).toBe('the pet')
+    expect(outside(a[0]!) + outside(a[1]!)).toBe('')
   })
   it('t03 link text changed, same target: one link, marks only on the changed words', () => {
     const d = diff(
@@ -111,8 +115,8 @@ describe('T-03 links', () => {
     const el = dom(d.html('inline'))
     const a = links(el)
     expect(a).toHaveLength(1)
-    expect(textOutsideMarks(a[0]!)).toBe('')
-    expect(marks(a[0]!, INS)).toBe('the guide')
+    expect(outside(a[0]!)).toBe('')
+    expect(marked(a[0]!, INS)).toBe('the guide')
     expect(marks(el, DEL)).toBe('the guide')
     expect(links(dom(d.html('before')))).toHaveLength(0)
   })
@@ -121,8 +125,8 @@ describe('T-03 links', () => {
     const el = dom(d.html('inline'))
     const a = links(el)
     expect(a).toHaveLength(1)
-    expect(textOutsideMarks(a[0]!)).toBe('')
-    expect(marks(a[0]!, DEL)).toBe('the guide')
+    expect(outside(a[0]!)).toBe('')
+    expect(marked(a[0]!, DEL)).toBe('the guide')
     expect(marks(el, INS)).toBe('the guide')
     expect(links(dom(d.html('after')))).toHaveLength(0)
   })
@@ -135,7 +139,7 @@ describe('T-03 links', () => {
     expect(a.map((x) => x.getAttribute('href'))).toEqual(['https://a.example.com/x', 'https://b.example.com/x'])
     expect(a[0]!.querySelectorAll(INS)).toHaveLength(0)
     expect(a[1]!.querySelectorAll(DEL)).toHaveLength(0)
-    expect(textOutsideMarks(a[0]!) + textOutsideMarks(a[1]!)).toBe('')
+    expect(outside(a[0]!) + outside(a[1]!)).toBe('')
   })
   it('t03 ticket id BLR-11 to BLR-12: each side keeps its own link and its own icon; the rest is plain', () => {
     const d = diff(
@@ -175,11 +179,11 @@ describe('T-04 code spans are one unit; stable link targets are not marked', () 
   it('t04 a changed identifier is one removed and one added code span', () => {
     const d = diff('Returns the `shop.v1.Order` object for the request.', 'Returns the `shop.v2.Order` object for the request.')
     expect(d.html('inline')).toContain(
-      '<code><del class="lb-wdr">shop.v1.Order</del></code> <code><ins class="lb-wda">shop.v2.Order</ins></code>',
+      '<del class="lb-wdr lb-wdc"><code>shop.v1.Order</code></del> <ins class="lb-wda lb-wdc"><code>shop.v2.Order</code></ins>',
     )
-    // each side keeps its own span, its mark inside the code element (design.md § Detailed design step 6)
-    expect(d.html('before')).toContain('<code><del class="lb-wdr">shop.v1.Order</del></code>')
-    expect(d.html('after')).toContain('<code><ins class="lb-wda">shop.v2.Order</ins></code>')
+    // each side keeps its own span; a replace's mark holds the whole code element (#006: one mark per run)
+    expect(d.html('before')).toContain('<del class="lb-wdr lb-wdc"><code>shop.v1.Order</code></del>')
+    expect(d.html('after')).toContain('<ins class="lb-wda lb-wdc"><code>shop.v2.Order</code></ins>')
     expect(d.html('before')).not.toContain('shop.v2.Order')
     expect(d.html('after')).not.toContain('shop.v1.Order')
   })
@@ -204,7 +208,7 @@ describe('T-05 emphasis, strikethrough and paragraphs', () => {
     const el = dom(
       diff('This is important and must be read before the call.', 'This is **important** and must be read before the call.').html('inline'),
     )
-    expect(marks(el.querySelector('strong')!, INS)).toBe('important')
+    expect(marked(el.querySelector('strong')!, INS)).toBe('important')
     expect(marks(el, DEL)).toBe('important')
     expect(el.querySelector('strong')!.querySelectorAll(DEL)).toHaveLength(0)
   })
@@ -212,7 +216,7 @@ describe('T-05 emphasis, strikethrough and paragraphs', () => {
     const el = dom(
       diff('This is **important** and must be read before the call.', 'This is important and must be read before the call.').html('inline'),
     )
-    expect(marks(el.querySelector('strong')!, DEL)).toBe('important')
+    expect(marked(el.querySelector('strong')!, DEL)).toBe('important')
     expect(marks(el, INS)).toBe('important')
     expect(el.querySelector('strong')!.querySelectorAll(INS)).toHaveLength(0)
   })
@@ -230,7 +234,7 @@ describe('T-05 emphasis, strikethrough and paragraphs', () => {
     const el = dom(inline)
     const s = el.querySelectorAll('s')
     expect(s).toHaveLength(1)
-    expect(inline).toContain('<del class="lb-wdr">old</del>')
+    expect(inline).toContain('<del class="lb-wdr lb-wdc">old</del>')
     expect(marks(s[0]!, DEL)).toBe('old')
     expect(marks(s[0]!, INS)).toBe('older')
     expect(el.querySelectorAll('del.lb-wdr')).toHaveLength(1)
@@ -243,8 +247,8 @@ describe('T-05 emphasis, strikethrough and paragraphs', () => {
     const d = diff('Keep this ~~old~~ part of the sentence here.', 'Keep this part of the sentence here.')
     const el = dom(d.html('inline'))
     expect(el.querySelectorAll('s')).toHaveLength(1)
-    expect(textOutsideMarks(el.querySelector('s')!)).toBe('')
-    expect(marks(el.querySelector('s')!, DEL)).toBe('old')
+    expect(outside(el.querySelector('s')!)).toBe('')
+    expect(marked(el.querySelector('s')!, DEL)).toBe('old')
     expect(el.querySelectorAll(INS)).toHaveLength(0)
     expect(dom(d.html('before')).querySelectorAll('s')).toHaveLength(1)
     expect(dom(d.html('after')).querySelectorAll('s')).toHaveLength(0)
@@ -531,8 +535,8 @@ describe('T-13 entities and unicode', () => {
       'Use List&lt;U&gt; here and Tim&copy; there for the sake of the test.',
     )
     const inline = d.html('inline')
-    expect(inline).toContain('<del class="lb-wdr">List&lt;T&gt;</del> <ins class="lb-wda">List&lt;U&gt;</ins>')
-    expect(inline).toContain('<del class="lb-wdr">Tom&copy;</del> <ins class="lb-wda">Tim&copy;</ins>')
+    expect(inline).toContain('<del class="lb-wdr lb-wdc">List&lt;T&gt;</del> <ins class="lb-wda lb-wdc">List&lt;U&gt;</ins>')
+    expect(inline).toContain('<del class="lb-wdr lb-wdc">Tom&copy;</del> <ins class="lb-wda lb-wdc">Tim&copy;</ins>')
     expect(inline).not.toContain('&amp;lt;')
     expect(inline).not.toMatch(/&[^;\s<]*<|<[^>]*&[^;\s<>]*>/)
   })
@@ -549,13 +553,13 @@ describe('T-13 entities and unicode', () => {
     const [ha, hb] = [plain('Run `a &amp; b` for the full report of the day.'), plain('Run `a &amp; c` for the full report of the day.')]
     const inner = (h: string) => /<code>(.*?)<\/code>/.exec(h)![1]!
     const inline = wordDiffHtml(ha, hb).html('inline')
-    expect(inline).toContain(`<code><del class="lb-wdr">${inner(ha)}</del></code>`)
-    expect(inline).toContain(`<code><ins class="lb-wda">${inner(hb)}</ins></code>`)
+    expect(inline).toContain(`<del class="lb-wdr lb-wdc"><code>${inner(ha)}</code></del>`)
+    expect(inline).toContain(`<ins class="lb-wda lb-wdc"><code>${inner(hb)}</code></ins>`)
   })
   it('t13 Cyrillic words are marked as words', () => {
     const d = diff('Возвращает список питомцев пользователя', 'Возвращает список заказов пользователя')
     expect(d.html('inline')).toBe(
-      '<p>Возвращает список <del class="lb-wdr">питомцев</del> <ins class="lb-wda">заказов</ins> пользователя</p>',
+      '<p>Возвращает список <del class="lb-wdr lb-wdc">питомцев</del> <ins class="lb-wda lb-wdc">заказов</ins> пользователя</p>',
     )
   })
   it('t13 a trailing punctuation change marks only the punctuation', () => {

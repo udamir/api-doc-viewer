@@ -48,6 +48,13 @@ function wordsOf(ctx: RenderContext, before: string, after: string): WordDiff | 
 }
 const isLong = (text: string) => text.length > LONG_TEXT || text.includes('\n')
 
+/**
+ * a token's change classes: `lb-ins` added, `lb-del` removed; a replaced value's new and old side also `lb-now` /
+ * `lb-was` (api-viewer-next#006: the change marks' colours, amber by default, or added / removed with 'added-removed')
+ */
+const markClass = (t: { mark?: 'add' | 'remove'; replaced?: boolean }): string =>
+  !t.mark ? '' : t.mark === 'add' ? (t.replaced ? ' lb-ins lb-now' : ' lb-ins') : t.replaced ? ' lb-del lb-was' : ' lb-del'
+
 const SEV_CLASS: Record<string, string> = {
   breaking: 'lb-sev-b',
   risky: 'lb-sev-r',
@@ -140,7 +147,7 @@ export function Token(
   if (t.kind === 'exampleTabs') return ExampleTabs(t.tabs)
   // alternative types: fixed segments, nothing to select
   if (t.kind === 'types' && t.parts.length === 1)
-    return `<span class="lb-tk-t${ctx.view !== 'docs' && t.parts[0]!.mark ? (t.parts[0]!.mark === 'add' ? ' lb-ins' : ' lb-del') : ''}">${esc(t.parts[0]!.text)}</span>`
+    return `<span class="lb-tk-t${ctx.view !== 'docs' ? markClass(t.parts[0]!) : ''}">${esc(t.parts[0]!.text)}</span>`
   if (t.kind === 'types')
     return `<span class="lb-tk-t">one of</span><span class="lb-tk-sw lb-swseg lb-tk-tys">${t.parts.map((p) => `<span class="lb-swi lb-fx${ctx.view !== 'docs' && p.mark ? (p.mark === 'add' ? ' lb-add' : ' lb-rem') : ''}"><span class="lb-label">${esc(p.text)}</span>${ctx.view !== 'docs' && p.mark ? `<span class="lb-mk ${p.mark === 'add' ? 'lb-mk-add' : 'lb-mk-rem'}">${p.mark === 'add' ? '+' : '−'}</span>` : ''}</span>`).join('')}</span>`
   if (t.kind === 'break') return '<span class="lb-brk" aria-hidden="true"></span>'
@@ -153,7 +160,7 @@ export function Token(
   if (t.kind === 'pill' && t.text === 'recursive') c += ' lb-tk-rec'
   // a position (#1 in a tuple, a Protobuf field number) leads the line: it reads as part of the field's name
   if (t.kind === 'note' && i === 0 && /^#\d+$/.test(String(t.text))) c += ' lb-tk-pos'
-  if (ctx.view !== 'docs' && t.mark) c += t.mark === 'add' ? ' lb-ins' : ' lb-del'
+  if (ctx.view !== 'docs') c += markClass(t)
   const text = String(t.text)
   // one open state per line for its old and new values (one Show more in the inline view)
   if (t.kind === 'description') return wd ? WordDiffDescription(wd, lineKey + ':q', ctx) : Markdown(c, text, lineKey + ':q', ctx)

@@ -47,7 +47,7 @@ export const MIN_BOX = 6
 const SEV_ALPHA = [0.95, 0.85, 0.3, 0.7, 0.25, 0.4]
 
 /** token colour codes */
-export const C = { text: 1, name: 2, type: 3, value: 4, key: 5, error: 6, warning: 7, head: 8, add: 9, remove: 10 } as const
+export const C = { text: 1, name: 2, type: 3, value: 4, key: 5, error: 6, warning: 7, head: 8, add: 9, remove: 10, was: 11, now: 12 } as const
 
 /** background codes of a side */
 export const BG = { none: 0, add: 1, remove: 2, change: 3, missing: 4 } as const
@@ -417,7 +417,7 @@ function readPalette(el: Element): Palette {
     const t: Paint = ['CanvasText', 0.7]
     const h: Paint = ['Highlight', 0.45]
     return {
-      tokens: Array.from({ length: 10 }, () => t),
+      tokens: Array.from({ length: 12 }, () => t),
       bg: [h, h, h, ['GrayText', 0.3]],
       band: ['GrayText', 0.3],
       bar: ['GrayText', 0.35],
@@ -452,11 +452,14 @@ function readPalette(el: Element): Palette {
       p('--mm-heading', 0.8, '--text'),
       p('--mm-add-text', 1, '--add-fg'),
       p('--mm-remove-text', 1, '--rem-fg'),
+      // a replaced value's old and new: the change marks' colours (amber, or removed / added with 'added-removed')
+      p('--mm-was-text', 1, '--lb-was-fg', '--rem-fg'),
+      p('--mm-now-text', 1, '--lb-now-fg', '--add-fg'),
     ],
     bg: [
       p('--mm-add', 0.28, '--add-fg'),
       p('--mm-remove', 0.28, '--rem-fg'),
-      p('--mm-change', 0.34, '--sev-d'),
+      p('--mm-change', 0.34, '--chg-fg', '--sev-d'),
       p('--mm-missing', 0.5, '--hatch'),
     ],
     band: p('--mm-band', 1, '--sunken'),

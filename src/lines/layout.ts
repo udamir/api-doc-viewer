@@ -27,6 +27,7 @@ import {
   glyphOf,
   headingTokens,
   hintOf,
+  markOf,
 } from './passes'
 
 import type {
@@ -453,7 +454,7 @@ function compact(items: Item[], view: ViewMode) {
     x.tokens = x.tokens
       .slice(1)
       .flatMap((t) =>
-        t.kind === 'switch' ? [t] : words(t).map((w): ViewToken => ({ kind: 'badge', text: w, ...(t.mark ? { mark: t.mark } : {}) })),
+        t.kind === 'switch' ? [t] : words(t).map((w): ViewToken => ({ kind: 'badge', text: w, ...markOf(t) })),
       )
   }
   // the badges of one node share a line (lines with their own change keep theirs, so the gutter still says what changed)

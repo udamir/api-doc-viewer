@@ -65,7 +65,9 @@ const VOID = new Set(['br', 'hr', 'img', 'wbr'])
 const CONTEXT = new Set(['a', 'strong', 'em', 's', 'b', 'i'])
 /** blocks paired by position when a change replaces as many of them as it adds: list items and table cells */
 const POSITIONAL = new Set(['li', 'td', 'th'])
-const MARK_OPEN: Record<Mark, string> = { ins: '<ins class="lb-wda">', del: '<del class="lb-wdr">' }
+/** a mark's open tag; a replace (a removed part next to an added one) also `lb-wdc` (api-viewer-next#006) */
+const markOpen = (m: Mark, rep: boolean): string =>
+  m === 'ins' ? (rep ? '<ins class="lb-wda lb-wdc">' : '<ins class="lb-wda">') : rep ? '<del class="lb-wdr lb-wdc">' : '<del class="lb-wdr">'
 const ENTITY = '&#?[a-zA-Z0-9]+;'
 /**
  * a word (character references stay inside it) or one punctuation character, with the whitespace after it: `chars).`
@@ -258,7 +260,8 @@ interface LeafDiff {
   parts: Part[]
   common: number
 }
-type Op = { op: 0; o: Block; n: Block } | { op: -1; o: Block } | { op: 1; n: Block } | { op: 2; o: Block; n: Block; d: Diff }
+/** `rep`: a block removed or added whole in a change run that also adds or removes blocks it was not paired with (a replace) */
+type Op = { op: 0; o: Block; n: Block } | { op: -1; o: Block; rep: boolean } | { op: 1; n: Block; rep: boolean } | { op: 2; o: Block; n: Block; d: Diff }
 interface BlocksDiff {
   leaf: false
   ops: Op[]
@@ -385,14 +388,17 @@ function diffBlocks(o: Block[], n: Block[]): BlocksDiff | undefined {
     const add = n.slice(j, j + ac)
     let r = 0
     let a = 0
-    for (const [pr, pa, d] of pairRun(rem, add)) {
-      for (; r < pr; r++) ops.push({ op: -1, o: rem[r]! })
-      for (; a < pa; a++) ops.push({ op: 1, n: add[a]! })
+    const pairs = pairRun(rem, add)
+    // blocks left unpaired on both sides of the run replace each other
+    const rep = rem.length > pairs.length && add.length > pairs.length
+    for (const [pr, pa, d] of pairs) {
+      for (; r < pr; r++) ops.push({ op: -1, o: rem[r]!, rep })
+      for (; a < pa; a++) ops.push({ op: 1, n: add[a]!, rep })
       ops.push({ op: 2, o: rem[r++]!, n: add[a++]!, d })
       common += d.common
     }
-    for (; r < rem.length; r++) ops.push({ op: -1, o: rem[r]! })
-    for (; a < add.length; a++) ops.push({ op: 1, n: add[a]! })
+    for (; r < rem.length; r++) ops.push({ op: -1, o: rem[r]!, rep })
+    for (; a < add.length; a++) ops.push({ op: 1, n: add[a]!, rep })
     i += rc
     j += ac
   }
@@ -404,6 +410,8 @@ function diffBlocks(o: Block[], n: Block[]): BlocksDiff | undefined {
 interface Item {
   a: Atom
   m: Mark | null
+  /** a marked atom of a replace: its removed part sits next to an added part */
+  rep: boolean
   /** whitespace written after it, at `wsAt` */
   ws: string
   wsAt: number
@@ -417,45 +425,104 @@ const sameCtx = (x: Ctx, y: Ctx) => x.key === y.key && x.uid === y.uid
 const sameCtxKeys = (x: Ctx[], y: Ctx[]) => x.length === y.length && x.every((c, k) => c.key === y[k]!.key)
 const closeTag = (c: Ctx) => `</${c.name}>`
 
-/** writes items: opens and closes inline context and marks, and places whitespace lazily so it lands outside closing tags */
+/**
+ * whether the context at `level` of item i's atom (an element that opens there) holds only atoms of one run: marked `m`
+ * (a replace or not, as `rep`) and none of them text-free, so the run's mark can hold the whole element
+ */
+function wholly(items: Item[], i: number, level: number, m: Mark, rep: boolean): boolean {
+  const c = items[i]!.a.ctx[level]!
+  for (let j = i; j < items.length; j++) {
+    const x = items[j]!
+    if (x.a.ctx.length <= level || !sameCtx(x.a.ctx[level]!, c)) break
+    if (x.m !== m || x.rep !== rep || x.a.bare) return false
+  }
+  return true
+}
+
+/**
+ * writes items: opens and closes inline context and marks, and places whitespace lazily so it lands outside closing
+ * tags. A run (adjacent atoms with one mark) is one mark (api-viewer-next#006): the whitespace between its atoms and an
+ * inline context (a code span, a link, bold) it holds whole are inside it; a context opened before the run closes it.
+ */
 function write(items: Item[]): string {
   let s = ''
   const open: Ctx[] = []
   let mark: Mark | null = null
+  let markRep = false
+  /** how many contexts were open when the mark opened: the ones above it opened inside it */
+  let markAt = 0
   let pend = ''
   let pendAt = 0
+  const flush = () => {
+    if (pend && pendAt === open.length) {
+      s += pend
+      pend = ''
+    }
+  }
   const closeMark = () => {
-    if (mark) s += `</${mark}>`
+    if (!mark) return
+    // the contexts opened inside the mark close inside it, with the whitespace pending in them
+    while (open.length > markAt) {
+      flush()
+      s += closeTag(open.pop()!)
+    }
+    s += `</${mark}>`
     mark = null
   }
   const closeTo = (k: number) => {
     for (;;) {
-      if (pend && pendAt === open.length) {
-        s += pend
-        pend = ''
-      }
+      flush()
       if (open.length <= k) break
       s += closeTag(open.pop()!)
     }
     // whitespace that sat outside a context the next atom stays in has no place: dropped
     pend = ''
   }
-  for (const { a, m, ws, wsAt, lead } of items) {
+  const common = (a: Atom) => {
     let k = 0
     while (k < open.length && k < a.ctx.length && sameCtx(open[k]!, a.ctx[k]!)) k++
-    if (mark && mark === m && !a.bare && k === open.length && k === a.ctx.length) {
-      s += pend + a.text
+    return k
+  }
+  const openCtx = (a: Atom, to: number) => {
+    for (let k = open.length; k < to; k++) {
+      s += a.ctx[k]!.raw
+      open.push(a.ctx[k]!)
+    }
+  }
+  for (let i = 0; i < items.length; i++) {
+    const { a, m, rep, ws, wsAt, lead } = items[i]!
+    let k = common(a)
+    const goesOn =
+      mark !== null &&
+      mark === m &&
+      markRep === rep &&
+      !a.bare &&
+      k >= markAt &&
+      (k === a.ctx.length || wholly(items, i, k, m, rep))
+    if (goesOn) {
+      // the run goes on: contexts down to the shared ones close inside the mark, the atom's own open inside it
+      closeTo(k)
+      openCtx(a, a.ctx.length)
+      s += lead + a.text
     } else {
       closeMark()
+      k = common(a)
       closeTo(k)
-      for (; k < a.ctx.length; k++) {
-        s += a.ctx[k]!.raw
-        open.push(a.ctx[k]!)
-      }
       if (m && !a.bare) {
-        s += MARK_OPEN[m] + lead + a.text
+        // contexts this run holds whole open inside its mark
+        let at = k
+        while (at < a.ctx.length && !wholly(items, i, at, m, rep)) at++
+        openCtx(a, at)
+        s += markOpen(m, rep) + lead
         mark = m
-      } else s += lead + a.text
+        markRep = rep
+        markAt = open.length
+        openCtx(a, a.ctx.length)
+        s += a.text
+      } else {
+        openCtx(a, a.ctx.length)
+        s += lead + a.text
+      }
     }
     pend = ws
     pendAt = wsAt
@@ -484,24 +551,36 @@ function trimRuns(items: Item[], inline: boolean): Item[] {
 function leafItems(d: LeafDiff, side: Side): Item[] {
   const items: Item[] = []
   const eq: [Atom, Atom][] = []
+  // a part's atoms: whether it holds text (a whitespace run of a code block or a text-free atom alone is never marked)
+  const texts: boolean[] = []
+  for (let p = 0, oi = 0, ni = 0; p < d.parts.length; p++) {
+    const [op, c] = d.parts[p]!
+    const atoms = op === -1 ? d.o.slice(oi, oi + c) : op === 1 ? d.n.slice(ni, ni + c) : []
+    texts.push(atoms.some((x) => !x.space && !x.bare))
+    if (op !== 1) oi += c
+    if (op !== -1) ni += c
+  }
   let i = 0
   let j = 0
-  for (const [op, c] of d.parts) {
+  d.parts.forEach(([op, c], p) => {
+    // a removed part next to an added one (jsdiff writes them side by side), both with text, is a replace
+    const near = (q: number) => d.parts[q] !== undefined && d.parts[q]![0] !== 0 && d.parts[q]![0] !== op && texts[q]!
+    const rep = op !== 0 && texts[p]! && (near(p - 1) || near(p + 1))
     for (let k = 0; k < c; k++) {
       if (op === 0) {
         const [o, n] = [d.o[i++]!, d.n[j++]!]
         const a = side === 'before' ? o : n
         eq[items.length] = [o, n]
-        items.push({ a, m: null, ws: a.ws, wsAt: a.wsAt, lead: '', from: null })
+        items.push({ a, m: null, rep: false, ws: a.ws, wsAt: a.wsAt, lead: '', from: null })
       } else if (op === -1) {
         const o = d.o[i++]!
-        if (side !== 'after') items.push({ a: o, m: 'del', ws: o.ws, wsAt: o.wsAt, lead: '', from: 'del' })
+        if (side !== 'after') items.push({ a: o, m: 'del', rep, ws: o.ws, wsAt: o.wsAt, lead: '', from: 'del' })
       } else {
         const n = d.n[j++]!
-        if (side !== 'before') items.push({ a: n, m: 'ins', ws: n.ws, wsAt: n.wsAt, lead: '', from: 'ins' })
+        if (side !== 'before') items.push({ a: n, m: 'ins', rep, ws: n.ws, wsAt: n.wsAt, lead: '', from: 'ins' })
       }
     }
-  }
+  })
   // the whitespace after an unchanged word that only the changed side has belongs to the change: it opens the mark
   items.forEach((it, k) => {
     const next = items[k + 1]
@@ -538,18 +617,18 @@ function separate(items: Item[]) {
   })
 }
 
-function wholeItems(atoms: Atom[], m: Mark): Item[] {
+function wholeItems(atoms: Atom[], m: Mark, rep: boolean): Item[] {
   return trimRuns(
-    atoms.map((a) => ({ a, m, ws: a.ws, wsAt: a.wsAt, lead: '', from: m })),
+    atoms.map((a) => ({ a, m, rep, ws: a.ws, wsAt: a.wsAt, lead: '', from: m })),
     false,
   )
 }
 
-/** a block shown whole as removed or added: its own tags, every text run in a mark */
-function whole(b: Block, m: Mark): string {
+/** a block shown whole as removed or added (`rep`: replaced by blocks of the other side): its own tags, its text in marks */
+function whole(b: Block, m: Mark, rep: boolean): string {
   if (VOID.has(b.tag)) return b.html
   const kids = kidsOf(b)
-  return b.open + (kids ? kids.map((k) => whole(k, m)).join('') : write(wholeItems(atomsOf(b), m))) + b.close
+  return b.open + (kids ? kids.map((k) => whole(k, m, rep)).join('') : write(wholeItems(atomsOf(b), m, rep))) + b.close
 }
 
 function renderDiff(d: Diff, side: Side): string {
@@ -557,8 +636,8 @@ function renderDiff(d: Diff, side: Side): string {
   let s = ''
   for (const op of d.ops) {
     if (op.op === 0) s += side === 'before' ? op.o.html : op.n.html
-    else if (op.op === -1) s += side === 'after' ? '' : whole(op.o, 'del')
-    else if (op.op === 1) s += side === 'before' ? '' : whole(op.n, 'ins')
+    else if (op.op === -1) s += side === 'after' ? '' : whole(op.o, 'del', op.rep)
+    else if (op.op === 1) s += side === 'before' ? '' : whole(op.n, 'ins', op.rep)
     else {
       const b = side === 'before' ? op.o : op.n
       s += b.open + renderDiff(op.d, side) + b.close
@@ -588,7 +667,7 @@ export function wordDiffHtml(before: string, after: string): WordDiff {
     if (side === 'after') return fallback ? after : renderDiff(d!, side)
     if (!fallback) return renderDiff(d!, side)
     // today's display as one text: the whole old text removed, the whole new text added
-    return ob && nb ? ob.map((b) => whole(b, 'del')).join('') + nb.map((b) => whole(b, 'ins')).join('') : before + after
+    return ob && nb ? ob.map((b) => whole(b, 'del', true)).join('') + nb.map((b) => whole(b, 'ins', true)).join('') : before + after
   }
   return {
     fallback,
