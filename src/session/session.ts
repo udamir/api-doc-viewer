@@ -169,7 +169,7 @@ export interface SessionEvents {
 /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
 export type EntryInfo = Omit<EntryInfoResponse, 'id' | 'type'>
 
-/** the links of an entry (the Links tab): the schemas an operation uses, or the entries that use a schema */
+/** the links of an entry (the Links tab), one section per kind of link: what it uses, the operations and schemas it is used in */
 export type EntryUsage = Omit<UsageResponse, 'id' | 'type'> & { entry: string; mode: Mode }
 
 /** an entry's examples: documentation, or both sides of a comparison and their pairs */
@@ -229,9 +229,10 @@ export interface Session {
   /** what a stack needs before an entry's lines */
   entryInfo(entry: string, mode?: Mode): Promise<EntryInfo>
   /**
-   * The links of an entry: an operation lists the schemas it reaches (each at its first use), a schema lists the entries
-   * that use it directly; a comparison in `diff` mode marks added and removed links. Kept per load and mode; a
-   * workspace gives entry keys.
+   * The links of an entry in sections by kind of link: an operation's `uses` (the schemas it reaches, each at its first
+   * use); a schema's `uses` (the schemas it references directly), `usedInOperations` and `usedInSchemas` (the entries
+   * that use it directly); a comparison in `diff` mode marks added and removed links per section. Kept per load and
+   * mode; a workspace gives entry keys.
    */
   usage(entry: string, mode?: Mode): Promise<EntryUsage>
   /** an entry's examples; in diff mode both sides' documentation examples and their pairs */

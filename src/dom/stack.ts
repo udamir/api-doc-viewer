@@ -14,6 +14,7 @@ import { badgeHtml, esc } from './html'
 import type { EntryRef, EntrySummary } from '../core/types'
 import { usageDirection } from '../core/usage-kinds'
 import type { Mode, Session } from '../session/session'
+import type { UsageLink } from '../worker/protocol'
 import {
   emptyMarks,
   bucket,
@@ -106,7 +107,12 @@ export interface StackOptions {
    * the Links tab in the columns (design 002 D-19): the session, what a chosen item does, the mode the links are of
    * (unset: the session's default); every open operation or schema entry then has a column, examples or not
    */
-  usage?: { session: Session; onUsage(entry: string, file?: string): void; mode?: () => Mode; href?: (entry: string) => string | undefined }
+  usage?: {
+    session: Session
+    onUsage(entry: string, file?: string, section?: UsageLink): void
+    mode?: () => Mode
+    href?: (entry: string) => string | undefined
+  }
   /** a heading above the stack (a document's title and version) */
   title?: { text: string; version?: string }
   /** lines drawn first, without a bar (a Protobuf file's own lines, above what it declares) */

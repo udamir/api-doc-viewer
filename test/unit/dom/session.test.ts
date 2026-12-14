@@ -169,8 +169,8 @@ describe('session.usage', () => {
       expect(a).toMatchObject({ entry: key, mode: 'after' })
     }
     const order = await p.usage('POST /orders')
-    expect(order.direction).toBe('uses')
-    expect(order.items.map((i) => [i.entry, i.place])).toEqual([
+    expect(order.sections.map((x) => x.link)).toEqual(['uses'])
+    expect(order.sections[0]!.items.map((i) => [i.entry, i.place])).toEqual([
       ['schema NewOrder', 'Request body'],
       ['schema Item', 'NewOrder.items[]'],
       ['schema Money', 'Item.price'],
@@ -178,9 +178,12 @@ describe('session.usage', () => {
     ])
     expect(order).toMatchObject({ added: 0, removed: 0 })
     const money = await p.usage('schema Money', 'after')
-    expect(money.direction).toBe('usedBy')
-    expect(money.items.map((i) => i.entry)).toEqual(['GET /prices', 'schema Item', 'schema Order'])
-    expect((await p.usage('document')).direction).toBe('none')
+    expect(money.sections.map((x) => [x.link, x.items.map((i) => i.entry)])).toEqual([
+      ['uses', []],
+      ['usedInOperations', ['GET /prices']],
+      ['usedInSchemas', ['schema Item', 'schema Order']],
+    ])
+    expect((await p.usage('document')).sections).toEqual([])
   })
 
   it('T-21 a second call is served from the cache: one request per entry and mode', async () => {
@@ -211,14 +214,13 @@ describe('session.usage', () => {
     const diff = await s.usage('POST /orders')
     expect(diff).toMatchObject({ mode: 'diff', added: 2, removed: 2 })
     expect(
-      diff.items
-        .filter((i) => i.change === 'removed')
+      diff.sections[0]!.items.filter((i) => i.change === 'removed')
         .map((i) => i.entry)
         .sort(),
     ).toEqual(['schema Gone', 'schema Result'])
     const before = await s.usage('POST /orders', 'before')
     expect(before).toMatchObject({ mode: 'before', added: 0, removed: 0 })
-    expect(before.items.map((i) => i.entry)).toContain('schema Order')
+    expect(before.sections[0]!.items.map((i) => i.entry)).toContain('schema Order')
   })
 
   it('T-21 a workspace returns entry keys', async () => {
@@ -226,9 +228,10 @@ describe('session.usage', () => {
     await s.load({ files: multiSet('multi-openapi-shared')!.after() })
     const r = await s.usage('common:schema Money')
     expect(r.entry).toBe('common:schema Money')
-    expect(r.items.length).toBeGreaterThan(0)
-    for (const i of r.items) expect(i.entry).toMatch(/^[a-z]+:/)
-    expect(r.items.map((i) => i.entry)).toContain('orders:schema Order')
+    const items = r.sections.flatMap((x) => x.items)
+    expect(items.length).toBeGreaterThan(0)
+    for (const i of items) expect(i.entry).toMatch(/^[a-z]+:/)
+    expect(r.sections.find((x) => x.link === 'usedInSchemas')!.items.map((i) => i.entry)).toContain('orders:schema Order')
     expect(await s.usage('common:schema Money')).toEqual(r)
   })
 })

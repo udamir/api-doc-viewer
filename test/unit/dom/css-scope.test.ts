@@ -82,16 +82,24 @@ describe('the library CSS stays in its roots', () => {
     panel.set({
       entry: 'x',
       mode: 'diff',
-      direction: 'uses',
       added: 1,
       removed: 1,
       ms: 0,
-      items: Array.from({ length: 20 }, (_, i) => ({
-        entry: `schema S${i}`,
-        place: 'Response 200',
-        section: i % 2 ? 'Parameters' : 'Response 200',
-        ...(i === 0 ? { change: 'added' as const } : i === 1 ? { change: 'removed' as const } : {}),
-      })),
+      sections: [
+        {
+          link: 'uses',
+          added: 1,
+          removed: 1,
+          items: Array.from({ length: 20 }, (_, i) => ({
+            entry: `schema S${i}`,
+            place: 'Response 200',
+            section: i % 2 ? 'Parameters' : 'Response 200',
+            ...(i === 0 ? { change: 'added' as const } : i === 1 ? { change: 'removed' as const } : {}),
+          })),
+        },
+        { link: 'usedInOperations', added: 0, removed: 0, items: [] },
+        { link: 'usedInSchemas', added: 0, removed: 0, items: [{ entry: 'schema T', place: 'T.s' }] },
+      ],
     })
     const seen = new Set<string>()
     for (const el of host.querySelectorAll('*')) for (const c of el.classList) if (!PREFIXED.test(c)) seen.add(c)

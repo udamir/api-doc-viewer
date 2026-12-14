@@ -1,9 +1,11 @@
-// The Links panel of the examples block (design 002 D-05, D-06, D-17): the links of one entry as a description, the
-// compare summary, a filter, groups and rows. An operation lists the schemas it reaches (grouped by the section of their
-// first use when there are more than 12), a schema the operations and schemas that use it (always in those two groups).
-// Each group draws at most 50 rows, then `Show N more` (+100 a press); the filter runs over the whole list.
+// The Links panel of the examples block (design 002 D-05, D-06, D-17, R-11): the links of one entry in sections by kind
+// of link, never mixed: `Uses schemas` (outgoing: an operation's reach, a schema's direct references), `Used in
+// operations` and `Used in schemas` (incoming). A section head carries an arrow chip (→ outgoing, ← incoming), its
+// title, its count and, in a comparison, its own `N added · N removed`; it collapses the section. Above 12 links in all
+// the tab has a filter (over every section), and an operation's long `Uses schemas` is grouped by the section of first
+// use. Each group draws at most 50 rows, then `Show N more` (+100 a press). No intro sentence (owner, 2026-12-14).
 import type { EntryUsage } from '../session/session'
-import type { UsageItem } from '../worker/protocol'
+import type { UsageItem, UsageLink } from '../worker/protocol'
 import { esc } from './html'
 
 /** what a row shows of an entry, from the outline the page already has */
@@ -28,8 +30,8 @@ export interface UsagePanelOptions {
 }
 
 export interface UsagePanelEvents {
-  /** an item was chosen (a click, Enter) */
-  open: { entry: string; file?: string }
+  /** an item was chosen (a click, Enter); `section`: the kind of link it is listed as */
+  open: { entry: string; file?: string; section: UsageLink }
 }
 
 /** above this many links: the filter, and the operation side's groups */
@@ -42,10 +44,23 @@ const SEARCH =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>'
 const CHEVRON =
   '<svg class="av-lk-chev" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
+const ARROW_OUT =
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>'
+const ARROW_IN =
+  '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>'
+
+/** each kind of link: its title and direction (owner's labels, 2026-12-14) */
+const SECTION: Record<UsageLink, { title: string; dir: 'out' | 'in' }> = {
+  uses: { title: 'Uses schemas', dir: 'out' },
+  usedInOperations: { title: 'Used in operations', dir: 'in' },
+  usedInSchemas: { title: 'Used in schemas', dir: 'in' },
+}
 
 interface Row {
   item: UsageItem
   info: UsageRowInfo
+  /** the section it is listed in */
+  link: UsageLink
   /** what the filter matches (lower case) */
   text: string
   /** its index in the rows */
@@ -60,7 +75,7 @@ export class UsagePanel {
   private failed: string | undefined
   private rows: Row[] = []
   private query = ''
-  /** the groups closed, and the rows each group draws (beyond the first 50) */
+  /** the sections (`s:<link>`) and groups closed, and the rows each group draws (beyond the first 50) */
   private closed = new Set<string>()
   private limits = new Map<string, number>()
   private listeners = new Map<string, Set<(e: any) => void>>()
@@ -86,12 +101,15 @@ export class UsagePanel {
     this.closed.clear()
     this.limits.clear()
     this.rows = []
-    for (const item of usage.items) {
-      const info = this.o.describe(item.entry)
-      if (!info) continue
-      this.rows.push({ item, info, text: `${info.title} ${item.place}`.toLowerCase(), i: this.rows.length })
-    }
-    this.count = usage.items.reduce((n, i) => n + (i.change === 'removed' ? 0 : 1), 0)
+    let n = 0
+    for (const sec of usage.sections)
+      for (const item of sec.items) {
+        if (item.change !== 'removed') n++
+        const info = this.o.describe(item.entry)
+        if (!info) continue
+        this.rows.push({ item, info, link: sec.link, text: `${info.title} ${item.place}`.toLowerCase(), i: this.rows.length })
+      }
+    this.count = n
     this.render()
   }
 
@@ -121,6 +139,11 @@ export class UsagePanel {
 
   // ------------------------------------------------------------------------------------------------ drawing
 
+  /** the number of links of every section */
+  private total(): number {
+    return this.usage?.sections.reduce((n, x) => n + x.items.length, 0) ?? 0
+  }
+
   private render(): void {
     const u = this.usage
     if (this.failed !== undefined) {
@@ -131,47 +154,41 @@ export class UsagePanel {
       this.root.innerHTML = ''
       return
     }
-    const uses = u.direction !== 'usedBy'
-    if (!u.items.length) {
-      const empty = uses ? 'This operation uses no schemas.' : 'Nothing uses this schema.'
-      this.root.innerHTML = `<p class="lb-xs-none av-lk-none">${empty}</p>`
-      return
-    }
-    const intro = uses ? 'Schemas this operation reaches, each at its first use.' : 'Operations and schemas that use this schema directly.'
+    const total = this.total()
     const filter =
-      u.items.length > LONG
-        ? `<div class="av-sb-search av-lk-filter">${SEARCH}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Filter links" placeholder="Filter ${u.items.length} links"></div>`
+      total > LONG
+        ? `<div class="av-sb-search av-lk-filter">${SEARCH}<input class="av-search" type="text" spellcheck="false" autocomplete="off" aria-label="Filter links" placeholder="Filter ${total} links"></div>`
         : ''
-    this.root.innerHTML = `<p class="av-lk-d">${intro}</p>${this.summary()}${filter}<div class="av-lk-body"></div>`
+    this.root.innerHTML = `${filter}<div class="av-lk-body"></div>`
     this.renderBody()
   }
 
-  /** `1 added · 1 removed`: the non-zero parts */
-  private summary(): string {
-    const u = this.usage!
-    const parts = [
-      u.added ? `<span class="av-lk-sa">${u.added} added</span>` : '',
-      u.removed ? `<span class="av-lk-sr">${u.removed} removed</span>` : '',
-    ].filter(Boolean)
-    return parts.length ? `<p class="av-lk-sum">${parts.join(' · ')}</p>` : ''
+  /** a section's change summary: `1 added · 1 removed`, the non-zero parts (empty: none) */
+  private summary(added: number, removed: number): { html: string; text: string } {
+    const parts = [added ? ['av-lk-sa', `${added} added`] : undefined, removed ? ['av-lk-sr', `${removed} removed`] : undefined].filter(
+      (x): x is string[] => !!x,
+    )
+    return {
+      html: parts.length ? `<span class="av-lk-sum">${parts.map(([c, t]) => `<span class="${c}">${t}</span>`).join(' · ')}</span>` : '',
+      text: parts.map((x) => x[1]).join(', '),
+    }
   }
 
-  /** the groups of the rows the filter keeps: [key, title (none: a flat list), collapsible, rows] */
-  private groups(rows: Row[]): [string, string, boolean, Row[]][] {
-    const by = (key: (r: Row) => string, order?: string[]) => {
-      const m = new Map<string, Row[]>(order?.map((k) => [k, []]))
+  /** the groups of a section's rows the filter keeps: [key, title (none: a flat list), rows] */
+  private groups(link: UsageLink, rows: Row[]): [string, string, Row[]][] {
+    const items = this.usage!.sections.find((x) => x.link === link)?.items.length ?? 0
+    // only an operation's long reach is grouped, by the section of first use; a schema's sections are their own kind
+    if (link === 'uses' && this.usage!.sections.length === 1 && items > LONG) {
+      const m = new Map<string, Row[]>()
       for (const r of rows) {
-        const k = key(r)
+        const k = r.item.section ?? 'Other'
         const list = m.get(k)
         if (list) list.push(r)
         else m.set(k, [r])
       }
-      return [...m].filter(([, l]) => l.length).map(([k, l]): [string, string, boolean, Row[]] => [k, k, true, l])
+      return [...m].map(([k, l]): [string, string, Row[]] => [`${link}:${k}`, k, l])
     }
-    if (this.usage!.direction === 'usedBy')
-      return by((r) => (r.info.kind === 'operation' ? 'Operations' : 'Schemas'), ['Operations', 'Schemas'])
-    if (this.usage!.items.length > LONG) return by((r) => r.item.section ?? 'Other')
-    return [['', '', false, rows]]
+    return [[`${link}:`, '', rows]]
   }
 
   /** the rows the filter keeps */
@@ -184,19 +201,60 @@ export class UsagePanel {
     const body = this.root.querySelector<HTMLElement>('.av-lk-body')
     if (!body) return
     const rows = this.kept()
-    if (!rows.length) {
-      body.innerHTML = `<p class="lb-xs-none av-lk-none" role="status">No links match “${esc(this.query.trim())}”.</p>`
+    const q = this.query.trim()
+    if (q && !rows.length) {
+      body.innerHTML = `<p class="lb-xs-none av-lk-none" role="status">No links match “${esc(q)}”.</p>`
       return
     }
     let html = ''
-    for (const [key, title, collapsible, list] of this.groups(rows)) {
-      const head =
-        title && collapsible
-          ? `<button type="button" class="av-lk-g" aria-expanded="${!this.closed.has(key)}" data-g="${esc(key)}">${CHEVRON}<span>${esc(title)}</span><span class="av-lk-gn">${list.length}</span></button>`
-          : ''
-      html += `<section class="av-lk-gr" data-g="${esc(key)}">${head}${this.groupRows(key, list)}</section>`
-    }
+    for (const sec of this.usage!.sections) html += this.sectionHtml(sec.link, sec.items, sec.added, sec.removed, rows)
     body.innerHTML = html
+    this.tabbable()
+  }
+
+  /** one section: its head (arrow chip, title, count, summary), then its groups, `None.` or `No matches.` */
+  private sectionHtml(link: UsageLink, items: UsageItem[], added: number, removed: number, kept: Row[]): string {
+    const { title, dir } = SECTION[link]
+    const n = items.length - removed
+    const sum = this.summary(added, removed)
+    const key = `s:${link}`
+    const open = !this.closed.has(key)
+    const label = `${title}, ${n}${sum.text ? `, ${sum.text}` : ''}`
+    const head =
+      `<button type="button" class="av-lk-sh" aria-expanded="${open}" data-s="${link}">` +
+      `<span class="av-lk-dir" aria-hidden="true">${dir === 'out' ? ARROW_OUT : ARROW_IN}</span>` +
+      `<span class="av-lk-st">${title}</span> <span class="av-lk-sn">${n}</span>` +
+      (sum.html ? `<span class="av-lk-ss"> · </span>${sum.html}` : '') +
+      `${CHEVRON}</button>`
+    const body = open ? this.sectionBody(link, items, kept) : ''
+    return `<section class="av-lk-sec" role="group" aria-label="${esc(label)}" data-link="${link}" data-dir="${dir}">${head}${body}</section>`
+  }
+
+  /** what an open section lists: its groups, `None.` or `No matches.` */
+  private sectionBody(link: UsageLink, items: UsageItem[], kept: Row[]): string {
+    const rows = kept.filter((r) => r.link === link)
+    if (!items.length) return '<p class="lb-xs-none av-lk-none">None.</p>'
+    if (!rows.length) return '<p class="lb-xs-none av-lk-none">No matches.</p>'
+    let body = ''
+    for (const [g, gt, list] of this.groups(link, rows)) {
+      const gh = gt
+        ? `<button type="button" class="av-lk-g" aria-expanded="${!this.closed.has(g)}" data-g="${esc(g)}">${CHEVRON}<span>${esc(gt)}</span><span class="av-lk-gn">${list.length}</span></button>`
+        : ''
+      body += `<div class="av-lk-gr" data-g="${esc(g)}">${gh}${this.groupRows(g, list)}</div>`
+    }
+    return body
+  }
+
+  /** one section opened or closed: its head stays, its body drawn again */
+  private redrawSection(head: HTMLElement): void {
+    const link = head.dataset.s as UsageLink
+    const sec = head.parentElement
+    const items = this.usage?.sections.find((x) => x.link === link)?.items
+    if (!sec || !items) return
+    const open = !this.closed.has(`s:${link}`)
+    head.setAttribute('aria-expanded', String(open))
+    for (const el of [...sec.children]) if (el !== head) el.remove()
+    if (open) sec.insertAdjacentHTML('beforeend', this.sectionBody(link, items, this.kept()))
     this.tabbable()
   }
 
@@ -213,11 +271,13 @@ export class UsagePanel {
 
   /** one group's rows drawn again (opened, closed, more shown); its head stays */
   private redrawGroup(key: string): void {
-    const sec = [...this.root.querySelectorAll<HTMLElement>('section.av-lk-gr')].find((x) => x.dataset.g === key)
-    const list = this.groups(this.kept()).find((g) => g[0] === key)?.[3]
-    if (!sec || !list) return
-    for (const el of [...sec.children]) if (!el.matches('button.av-lk-g')) el.remove()
-    sec.insertAdjacentHTML('beforeend', this.groupRows(key, list))
+    const box = [...this.root.querySelectorAll<HTMLElement>('div.av-lk-gr')].find((x) => x.dataset.g === key)
+    const link = key.slice(0, key.indexOf(':')) as UsageLink
+    const kept = this.kept().filter((r) => r.link === link)
+    const list = this.groups(link, kept).find((g) => g[0] === key)?.[2]
+    if (!box || !list) return
+    for (const el of [...box.children]) if (!el.matches('button.av-lk-g')) el.remove()
+    box.insertAdjacentHTML('beforeend', this.groupRows(key, list))
     this.tabbable()
   }
 
@@ -263,11 +323,19 @@ export class UsagePanel {
     const r = this.rows[Number(a.dataset.i)]
     if (!r) return
     for (const cb of [...(this.listeners.get('open') ?? [])])
-      cb({ entry: r.item.entry, ...(r.info.file !== undefined ? { file: r.info.file } : {}) })
+      cb({ entry: r.item.entry, ...(r.info.file !== undefined ? { file: r.info.file } : {}), section: r.link })
   }
 
   private onClick = (e: MouseEvent) => {
     const t = e.target as HTMLElement
+    const sh = t.closest<HTMLElement>('button.av-lk-sh')
+    if (sh) {
+      const k = `s:${sh.dataset.s ?? ''}`
+      if (this.closed.has(k)) this.closed.delete(k)
+      else this.closed.add(k)
+      this.redrawSection(sh)
+      return
+    }
     const head = t.closest<HTMLElement>('button.av-lk-g')
     if (head) {
       const k = head.dataset.g ?? ''
@@ -282,7 +350,7 @@ export class UsagePanel {
       const k = more.dataset.g ?? ''
       this.limits.set(k, (this.limits.get(k) ?? FIRST) + MORE)
       // the first row the press added takes the focus
-      const sec = more.closest('section')
+      const sec = more.closest('div.av-lk-gr')
       const before = sec?.querySelectorAll('a.av-lk-i').length ?? 0
       this.redrawGroup(k)
       sec?.querySelectorAll<HTMLElement>('a.av-lk-i')[before]?.focus({ preventScroll: true })
@@ -303,9 +371,11 @@ export class UsagePanel {
     this.renderBody()
   }
 
-  /** what the arrows move between: the filter, group heads, rows and `Show N more` */
+  /** what the arrows move between: the filter, section and group heads, rows and `Show N more` */
   private focusables(): HTMLElement[] {
-    return [...this.root.querySelectorAll<HTMLElement>('.av-lk-filter input, button.av-lk-g, a.av-lk-i, button.av-lk-more')]
+    return [
+      ...this.root.querySelectorAll<HTMLElement>('.av-lk-filter input, button.av-lk-sh, button.av-lk-g, a.av-lk-i, button.av-lk-more'),
+    ]
   }
 
   private onKey = (e: KeyboardEvent) => {

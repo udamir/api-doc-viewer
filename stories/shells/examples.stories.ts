@@ -44,22 +44,26 @@ export const BlockYamlDocumentation = story({ examples: 'block', diff: false, ex
 
 // T-33: the Links stories below have UI baselines (test/ui/cases.mjs adds their interactions).
 // The Links tab (`showLinks`) beside the examples, and generated schema examples (`schemaExamples`): an operation's
-// schemas, a schema's users, a comparison's marks, long lists (groups, filter, Show more), files, the stacked pane and
+// schemas, a schema's sections (Uses schemas, Used in operations, Used in schemas), a comparison's per-section marks, long lists (groups, filter, Show more), files, the stacked pane and
 // the embed. The big-300 stories leave out the outline: its 300-row tree is not what they show.
 const links = (o: Partial<LayoutStory>): StoryObj =>
   story({ examples: 'sidebar', diff: false, showLinks: true, sideTab: 'links', ...o })
-/** `POST /pets`: the schemas it reaches, each at its first use */
+/** `POST /pets`: Uses schemas, the schemas it reaches, each at its first use */
 export const LinksOperation = links({ entry: 'POST /pets' })
 /** the Examples tab first: `Links 5` counted before the tab is opened */
 export const LinksOperationExamplesTab = links({ example: 'openapi-examples', entry: 'GET /pets/{petId}', sideTab: 'examples' })
-/** schema `Pet`: the operations and schemas that use it, in two groups */
+/** schema `Pet`: Uses schemas (Kind, Category, Owner), Used in operations, Used in schemas (none) */
 export const LinksSchema = links({ entry: 'schema Pet' })
-/** a comparison: links added in the new version are tagged, with the summary above */
+/** schema `Pet` in a comparison: each section head counts its own changes (`Used in operations 5 · 2 added`) */
+export const LinksSchemaCompare = links({ diff: true, entry: 'schema Pet', layout: 'side-by-side' })
+/** the same in the dark theme: the two direction accents */
+export const LinksSchemaCompareDark = links({ diff: true, entry: 'schema Pet', layout: 'side-by-side', theme: 'dark' })
+/** a comparison: links added in the new version are tagged, the section head sums them up */
 export const LinksCompare = links({ diff: true, entry: 'POST /pets', layout: 'side-by-side' })
 /** a comparison in the dark theme: users of `Error` that the new version drops are struck and tagged */
 export const LinksCompareDark = links({ example: 'big-300', sidebar: false, diff: true, entry: 'schema Error', layout: 'side-by-side', theme: 'dark' })
 /**
- * a schema used by 295 operations: a filter, Operations and Schemas groups, 50 rows, then Show 245 more (an operation's
+ * a schema used by 295 operations: a filter, Used in operations and Used in schemas, 50 rows, then Show 245 more (an operation's
  * groups by section are in the unit tests: big-300's operations are too long for stable UI baselines)
  */
 export const LinksManyUsers = links({ example: 'big-300', sidebar: false, entry: 'schema Error' })

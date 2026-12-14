@@ -1,7 +1,7 @@
 // The usage index (src/worker/usage.ts): what an operation reaches and what uses a schema, per format, from fixtures in
 // test/unit/fixtures/usage/. The labels are made as the usage request makes them (test/helpers/usage-session.ts).
 import { describe, expect, it } from 'vite-plus/test'
-import { fixtureSession, sessionOf, usedByOf, usesOf } from '../../helpers/usage-session'
+import { fixtureSession, sessionOf, usedByOf, usesDirectOf, usesOf } from '../../helpers/usage-session'
 
 describe('OpenAPI', () => {
   it('T-01 an operation lists each schema it reaches once, with its first-use place, in document order', async () => {
@@ -38,12 +38,23 @@ describe('OpenAPI', () => {
     expect(rows.map((r) => r.id)).not.toContain('document')
   })
 
-  it('T-04 a self reference is no edge; a cycle ends and lists each schema once', async () => {
+  it('T-03 a schema also lists the schemas it uses directly (R-11), each once with its places; not indirect ones', async () => {
+    const s = await fixtureSession('ops.yaml')
+    expect(await usesDirectOf(s, 'schema Order')).toEqual([{ id: 'schema Money', place: 'Order.total', places: 2 }])
+    // NewOrder -> Item -> Money: only Item is direct
+    expect(await usesDirectOf(s, 'schema NewOrder')).toEqual([{ id: 'schema Item', place: 'NewOrder.items[]', places: 1 }])
+    expect(await usesDirectOf(s, 'schema Money')).toEqual([])
+  })
+
+  it('T-04 a self reference is no edge in either direction; a cycle ends and lists each schema once', async () => {
     const s = await fixtureSession('ops.yaml')
     expect(await usedByOf(s, 'schema Node')).toEqual([])
+    expect(await usesDirectOf(s, 'schema Node')).toEqual([])
     expect((await usesOf(s, 'GET /nodes')).map((r) => r.id)).toEqual(['schema A', 'schema B'])
     // A and B use each other
     expect((await usedByOf(s, 'schema A')).map((r) => r.id)).toEqual(['GET /nodes', 'schema B'])
+    expect((await usesDirectOf(s, 'schema A')).map((r) => r.id)).toEqual(['schema B'])
+    expect((await usesDirectOf(s, 'schema B')).map((r) => r.id)).toEqual(['schema A'])
   })
 })
 
@@ -81,6 +92,7 @@ describe('other formats', () => {
       { id: 'type:objects/Author', place: 'Book.author' },
     ])
     expect(await usedByOf(s, 'type:objects/Author')).toEqual([{ id: 'type:objects/Book', place: 'Book.author', places: 1 }])
+    expect(await usesDirectOf(s, 'type:objects/Book')).toEqual([{ id: 'type:objects/Author', place: 'Book.author', places: 1 }])
   })
 
   it('T-08 Protobuf: an rpc reaches its request and response and what they hold; a message lists its users', async () => {
@@ -94,6 +106,9 @@ describe('other formats', () => {
     expect(await usedByOf(s, 'messages:shop.v1.Item')).toEqual([
       { id: 'messages:shop.v1.Order', place: expect.stringMatching(/^Order\.items/), places: 1 },
     ])
+    expect(
+      (await usesDirectOf(s, 'messages:shop.v1.Order')).map((r) => [r.id, r.place.replace(/^Order\.items.*/, 'Order.items')]),
+    ).toContainEqual(['messages:shop.v1.Item', 'Order.items'])
   })
 
   it('T-08 Protobuf: the fields of an extend block read as extend .f; the block is one user with its places', async () => {
@@ -107,8 +122,10 @@ describe('other formats', () => {
     expect(await usedByOf(s, 'messages:p.Note')).toEqual([{ id: expect.stringMatching(/^extend:/), place: 'extend .note', places: 2 }])
   })
 
-  it('T-09 JSON Schema: a definition lists the definition that references it', async () => {
+  it('T-09 JSON Schema: a definition lists the definition that references it, and the one it references', async () => {
     const s = await fixtureSession('person.schema.json')
     expect(await usedByOf(s, '$defs:Address')).toEqual([{ id: '$defs:Person', place: 'Person.home', places: 1 }])
+    expect(await usesDirectOf(s, '$defs:Person')).toEqual([{ id: '$defs:Address', place: 'Person.home', places: 1 }])
+    expect(await usesDirectOf(s, '$defs:Address')).toEqual([])
   })
 })

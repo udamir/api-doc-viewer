@@ -617,11 +617,24 @@
 .av-lk-n.av-lk-nc { background: color-mix(in srgb, var(--av-accent) 16%, transparent); color: var(--av-accent); }
 .av-lk-xp { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 .av-lk-pane { min-width: 0; outline: 0; }
-.av-lk { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.av-lk-d { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--av-text-muted); }
-.av-lk-sum { margin: -4px 0 0; font-size: 12px; font-weight: 600; }
+.av-lk { --av-lk-out: var(--av-accent); --av-lk-in: var(--av-method-rpc); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* a section per kind of link (R-11): outgoing (Uses schemas) and incoming (Used in ...) told apart by arrow, accent and rule */
+.av-lk-sec { --av-lk-c: var(--av-lk-out); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-left: 8px; margin-left: 2px; border-left: 2px solid color-mix(in srgb, var(--av-lk-c) 55%, transparent); }
+.av-lk-sec[data-dir='in'] { --av-lk-c: var(--av-lk-in); }
+.av-lk-sh { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; min-height: 24px; padding-right: 4px; border-radius: 6px; cursor: pointer; font: 600 12.5px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--av-text); }
+.av-lk-sh:hover { background: color-mix(in srgb, var(--av-text) 4%, transparent); }
+.av-lk-sh:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-lk-sh > .av-lk-chev { margin-left: auto; color: var(--av-text-muted); }
+.av-lk-sh[aria-expanded='false'] > .av-lk-chev { transform: rotate(-90deg); }
+.av-lk-dir { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 6px; color: var(--av-lk-c); background: color-mix(in srgb, var(--av-lk-c) 14%, transparent); }
+.av-lk-st { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-lk-sn { flex: none; padding: 0 6px; border-radius: 999px; font: 600 10.5px/16px var(--av-font-mono); color: var(--av-lk-c); background: color-mix(in srgb, var(--av-lk-c) 13%, transparent); }
+.av-lk-ss { flex: none; margin: 0 -4px; color: var(--av-text-faint); font-weight: 400; }
+.av-lk-sum { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .av-lk-sa { color: var(--av-add-fg); }
 .av-lk-sr { color: var(--av-remove-fg); }
+.av-lk-sec .av-lk-g { padding-left: 2px; }
+.av-lk-sec > .av-lk-none { margin: 0; padding: 0 0 2px 2px; }
 .av-lk-filter { flex: none; width: 100%; box-sizing: border-box; }
 .av-lk-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .av-lk-gr { display: flex; flex-direction: column; gap: 2px; min-width: 0; }

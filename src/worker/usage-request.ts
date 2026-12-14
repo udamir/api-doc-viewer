@@ -1,15 +1,17 @@
-// The `usage` request (design 002 D-11, D-12, D-13): the links of one entry on one side of a document. An operation
-// lists the schema entries it reaches (each once, at its first use), a schema the entries that use it directly (each with
-// its first place and the number of places). In a comparison's `diff` mode the lists of the before and after sides are
-// diffed as sets on the entries they name, the before side's ids mapped to the merged document's through its renames. A
-// workspace follows hoisted definitions to their home entries and references that leave a file to the files that
-// declare them; it answers with entry keys. Labels are made for the returned items only.
+// The `usage` request (design 002 D-11, D-12, D-13, R-11): the links of one entry on one side of a document, in sections
+// by kind of link, never mixed. An operation has one section, `uses`: the schema entries it reaches (each once, at its
+// first use). A schema has three: `uses` (the schemas it references directly), `usedInOperations` and `usedInSchemas`
+// (the entries that use it directly), each item with its first place and the number of places. In a comparison's
+// `diff` mode each section of the before and after sides is diffed as a set on the entries it names, the before side's
+// ids mapped to the merged document's through its renames. A workspace follows hoisted definitions to their home entries
+// and references that leave a file to the files that declare them; it answers with entry keys. Labels are made for the
+// returned items only.
 import { entryKey, parseEntryKey } from '../core/files'
 import { usageDirection } from '../core/usage-kinds'
 import { isObject, join, META, segments } from '../core/pointer'
 import type { HandlerSession } from './docs'
-import type { DocKey, ErrorResponse, Request, UsageItem, UsageResponse } from './protocol'
-import { reachOf, type UsageIndex, usageOf, usersOf } from './usage'
+import type { DocKey, ErrorResponse, Request, UsageItem, UsageLink, UsageResponse, UsageSection } from './protocol'
+import { reachOf, targetsOf, type UsageIndex, usageOf, usersOf } from './usage'
 import { homeEntry, unitOf, workspaceUsers } from './usage-files'
 import { placeOf } from './usage-labels'
 
@@ -21,42 +23,64 @@ const UNLISTED = new Set(['document', 'file'])
 
 /** an item before the compare marks: its entry (id, or a workspace's entry key), place and section, places */
 type Item = Omit<UsageItem, 'change'>
+/** the lists of one side, by kind of link */
+type Lists = Partial<Record<UsageLink, Item[]>>
+
+/** the sections of each kind of entry, in order */
+const OPERATION: UsageLink[] = ['uses']
+const SCHEMA: UsageLink[] = ['uses', 'usedInOperations', 'usedInSchemas']
 
 /** the answer to a `usage` request; `files`: the sessions of a workspace by file id */
 export async function handleUsage(req: UsageRequest, s: HandlerSession, files: Files): Promise<UsageResponse | ErrorResponse> {
   const t0 = performance.now()
-  const done = (direction: UsageResponse['direction'], items: UsageItem[], added = 0, removed = 0): UsageResponse => ({
+  const done = (sections: UsageSection[]): UsageResponse => ({
     id: req.id,
     type: 'usage',
-    direction,
-    items,
-    added,
-    removed,
+    sections,
+    added: sections.reduce((n, x) => n + x.added, 0),
+    removed: sections.reduce((n, x) => n + x.removed, 0),
     ms: performance.now() - t0,
   })
   const e = s.outlines[req.doc]?.entries.get(req.entry)
-  if (!e) return done('none', [])
+  if (!e) return done([])
   const direction = usageDirection(e.kind)
-  if (direction === 'none') return done('none', [])
+  if (direction === 'none') return done([])
+  const links = direction === 'uses' ? OPERATION : SCHEMA
   const ws = req.file !== undefined ? files : undefined
   const file = req.file
-  const list = (side: DocKey, id: string) => (direction === 'uses' ? usesOf(s, side, id, ws, file) : usedByOf(s, side, id, ws, file))
-  if (req.doc !== 'merged') return done(direction, await list(req.doc, req.entry))
-  // a comparison: each side's list, its entries named as the merged document names them, diffed as sets (D-12)
-  const sideList = async (side: Side): Promise<Item[]> => {
-    const id = sideIdOf(s, side, req.entry)
-    if (id === undefined || s.docs[side] === undefined) return []
-    const items = await list(side, id)
-    return items.map((it) => ({ ...it, entry: mergedKey(s, side, it.entry, ws) }))
+  const lists = async (side: DocKey, id: string): Promise<Lists> =>
+    direction === 'uses'
+      ? { uses: await usesOf(s, side, id, ws, file) }
+      : { uses: await targetsOfEntry(s, side, id, ws, file), ...(await usedByOf(s, side, id, ws, file)) }
+  if (req.doc !== 'merged') {
+    const l = await lists(req.doc, req.entry)
+    return done(links.map((link) => ({ link, items: l[link] ?? [], added: 0, removed: 0 })))
   }
-  const [before, after] = await Promise.all([sideList('before'), sideList('after')])
+  // a comparison: each side's lists, their entries named as the merged document names them, diffed as sets (D-12)
+  const sideLists = async (side: Side): Promise<Lists> => {
+    const id = sideIdOf(s, side, req.entry)
+    if (id === undefined || s.docs[side] === undefined) return {}
+    const l = await lists(side, id)
+    const out: Lists = {}
+    for (const link of links) out[link] = (l[link] ?? []).map((it) => ({ ...it, entry: mergedKey(s, side, it.entry, ws) }))
+    return out
+  }
+  const [before, after] = await Promise.all([sideLists('before'), sideLists('after')])
+  return done(links.map((link) => diffed(link, before[link] ?? [], after[link] ?? [])))
+}
+
+/** one section of a comparison: the after side's items, added ones marked, then the removed ones (D-12) */
+function diffed(link: UsageLink, before: Item[], after: Item[]): UsageSection {
   const had = new Set(before.map((i) => i.entry))
   const has = new Set(after.map((i) => i.entry))
   const items: UsageItem[] = after.map((i) => (had.has(i.entry) ? i : { ...i, change: 'added' as const }))
   for (const i of before) if (!has.has(i.entry)) items.push({ ...i, change: 'removed' })
   const added = items.reduce((n, i) => n + (i.change === 'added' ? 1 : 0), 0)
-  return done(direction, items, added, items.length - after.length)
+  return { link, items, added, removed: items.length - after.length }
 }
+
+/** where a user of a schema is listed: operations, or schemas (every other kind that uses it) */
+const userLink = (kind: string): UsageLink => (usageDirection(kind) === 'uses' ? 'usedInOperations' : 'usedInSchemas')
 
 /** the schema entries an entry reaches, each once at its first use, in document order */
 async function usesOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | undefined, file: string | undefined): Promise<Item[]> {
@@ -76,26 +100,76 @@ async function usesOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | un
   return workspaceReach(ws, doc, file, s, ix, k)
 }
 
-/** the entries that use an entry directly, each with its first place and the number of places */
-async function usedByOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | undefined, file: string | undefined): Promise<Item[]> {
+/** the entries that use an entry directly, each with its first place and the number of places, by kind of user */
+async function usedByOf(s: HandlerSession, doc: DocKey, id: string, ws: Files | undefined, file: string | undefined): Promise<Lists> {
+  const out: Required<Pick<Lists, 'usedInOperations' | 'usedInSchemas'>> = { usedInOperations: [], usedInSchemas: [] }
+  const put = (kind: string, it: Item) => out[userLink(kind) as 'usedInOperations' | 'usedInSchemas'].push(it)
+  const places = (n: number) => (n > 1 ? { places: n } : {})
   if (!ws || file === undefined) {
     const ix = await usageOf(s, doc)
     const k = unitOf(ix, id)
-    if (k === undefined) return []
-    return usersOf(ix, k).map((u) => {
+    if (k === undefined) return out
+    for (const u of usersOf(ix, k)) {
+      const ent = ix.units.entries[u.unit]!
       const p = placeAt(s, doc, ix, u.unit, u.sites[0]!, true)
-      return { entry: ix.units.entries[u.unit]!.id, place: p.place, ...(u.sites.length > 1 ? { places: u.sites.length } : {}) }
-    })
+      put(ent.kind, { entry: ent.id, place: p.place, ...places(u.sites.length) })
+    }
+    return out
   }
-  const users = await workspaceUsers(ws, file, id, doc)
-  const out: Item[] = []
-  for (const u of users) {
+  for (const u of await workspaceUsers(ws, file, id, doc)) {
     const k = parseEntryKey(u.entry)
     const us = ws.get(k.file!)!
     const ix = await usageOf(us, doc)
     const unit = unitOf(ix, k.entry)!
     const p = placeAt(us, doc, ix, unit, u.sites[0]!, true)
-    out.push({ entry: u.entry, place: p.place, ...(u.sites.length > 1 ? { places: u.sites.length } : {}) })
+    put(ix.units.entries[unit]!.kind, { entry: u.entry, place: p.place, ...places(u.sites.length) })
+  }
+  return out
+}
+
+/**
+ * The schemas a schema entry references directly (its `Uses schemas`, R-11), each once with its first place (inside the
+ * viewed schema) and the number of places. A workspace reads a hoisted definition at its home entry (none: left out) and
+ * a reference that leaves the file at every file that declares it.
+ */
+async function targetsOfEntry(
+  s: HandlerSession,
+  doc: DocKey,
+  id: string,
+  ws: Files | undefined,
+  file: string | undefined,
+): Promise<Item[]> {
+  const ix = await usageOf(s, doc)
+  const k = unitOf(ix, id)
+  if (k === undefined) return []
+  const n = ix.units.entries.length
+  const out: Item[] = []
+  const at = new Map<string, Item>()
+  const self = ws && file !== undefined ? entryKey(file, id) : id
+  const add = (entry: string, site: string, count = 1) => {
+    if (entry === self) return
+    const have = at.get(entry)
+    if (have) {
+      have.places = (have.places ?? 1) + count
+      return
+    }
+    const it: Item = { entry, place: placeAt(s, doc, ix, k, site, true).place, ...(count > 1 ? { places: count } : {}) }
+    at.set(entry, it)
+    out.push(it)
+  }
+  for (const t of targetsOf(ix, k)) {
+    if (t.unit < n)
+      add(
+        ws && file !== undefined ? entryKey(file, ix.units.entries[t.unit]!.id) : ix.units.entries[t.unit]!.id,
+        t.sites[0]!,
+        t.sites.length,
+      )
+    else if (ws && file !== undefined)
+      for (const key of homeEntry(ws, file, ix.units.unitPtr[t.unit]!, doc)) add(key, t.sites[0]!, t.sites.length)
+  }
+  if (ws && file !== undefined) {
+    const { from, target, site } = ix.ext
+    for (let i = 0; i < from.length; i++) if (from[i] === k) for (const key of homeEntry(ws, file, target[i]!, doc)) add(key, site[i]!)
   }
   return out
 }

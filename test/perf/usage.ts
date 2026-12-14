@@ -44,12 +44,12 @@ async function measure(label: string, doc: unknown, buildGate: number, queryEntr
     const t0 = performance.now()
     const first = await usage(h, op.id)
     build.push(ms(t0))
-    items = first.items.length
+    items = first.sections[0]!.items.length
     if (queryEntry) {
       const t1 = performance.now()
       const users = await usage(h, queryEntry)
       query.push(ms(t1))
-      if (!users.items.length) throw new Error(`${label}: ${queryEntry} has no users`)
+      if (!users.sections.some((x) => x.link !== 'uses' && x.items.length)) throw new Error(`${label}: ${queryEntry} has no users`)
     }
   }
   console.log(`${label}: first operation lists ${items} schemas`)
@@ -90,7 +90,7 @@ for (let i = 0; i < repeat; i++) {
   const t0 = performance.now()
   const first = await s.usage(keys[0]!)
   join.push(ms(t0))
-  if (!first.items.length) throw new Error('the first operation of the set lists nothing')
+  if (!first.sections[0]?.items.length) throw new Error('the first operation of the set lists nothing')
   const t1 = performance.now()
   for (const k of keys.slice(1)) await s.usage(k)
   rest.push(ms(t1))

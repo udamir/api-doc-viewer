@@ -87,7 +87,7 @@ export class EntryColumn {
     })
     this.block.on('go', (g) => go(g.where, g.index))
     if (usage) {
-      this.block.on('usage', (e) => usage.onUsage(e.entry, e.file))
+      this.block.on('usage', (e) => usage.onUsage(e.entry, e.file, e.section))
       // the Links tab's content (its answer, a tab chosen, a group opened, the filter) changes the column's height
       const changed = () => queueMicrotask(() => this.sc.changed())
       void this.block.showUsage(id, usage.mode?.()).then(changed)

@@ -343,7 +343,7 @@ export const SCENARIOS = [
     steps: [
       { name: 'show more', click: '.av-expane button.av-lk-more' },
       { name: 'filter typed', focus: '.av-expane .av-lk-filter input', type: 'Rask' },
-      { name: 'a group closed', click: '.av-expane button.av-lk-g' },
+      { name: 'a section closed', click: '.av-expane button.av-lk-sh[data-s="usedInOperations"]' },
     ],
   },
   {
