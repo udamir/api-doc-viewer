@@ -797,7 +797,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
          <div.lb-xcode>

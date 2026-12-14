@@ -435,7 +435,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-#hash lines 79-128 d7d7f7d04eb14f7c
+#hash lines 79-128 f3359a7783d8bf6c
 #hash lines 129-132 bf361bb2029dfcf2
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
@@ -769,7 +769,7 @@
            <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L14><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L15><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
            <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L16><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-e>≤ 60 chars</></></>
-#hash lines 543-592 d7d7f7d04eb14f7c
+#hash lines 543-592 f3359a7783d8bf6c
 #hash lines 593-597 d1c877a7eff87dd7
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
@@ -898,7 +898,7 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L7><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>Expected response to a valid request</></></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L8 data-key=L8><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L13><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>id</><.lb-tk-star>*</><.lb-tk-t>string <UUID></><.lb-lead aria-hidden=true></><.lb-tk-info.lb-tk-p.lb-tk-right>Response only</><.lb-tk-reqi>required</></></>
-#hash lines 95-144 7c9b3b03a4b167d0
+#hash lines 95-144 8fedb15be9429e45
 #hash lines 145-145 1dbe61b0b9f660ca
 -- every line of .av-stackpane (scrolled): 32
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>

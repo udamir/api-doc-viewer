@@ -89,7 +89,7 @@
            <div.lb-r.lb-rfield role=treeitem aria-level=4 data-k=L29><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>symbol</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>symbol</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=5 data-k=L30><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:97px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>Required<del.lb-wdc.lb-wdr> for USD conversion</></></></><.lb-c.lb-ca style="padding-left:97px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>Required<ins.lb-wda.lb-wdc>; the symbol traded</></></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=4 data-act=toggle data-k=L31 data-key=L31><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>currencies</><.lb-tk-l>data.SymbolCurrencies</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-en.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>currencies</><.lb-tk-l>data.SymbolCurrencies</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 91-135 9b7f206b12de34f0
+#hash lines 91-135 46848f6132acc183
 -- every line of .av-lines (scrolled): 19
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>trader.metrics</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-send>SEND</><.lb-tk-n>trader.metrics</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Every message of the metrics stream</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Every message of the metrics stream</></></>
@@ -202,7 +202,7 @@
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=3 data-act=toggle data-k=L29 data-key=L29><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-af.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>directionShare</><.lb-tk-t>array[data.SymbolDirectionShare]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>directionShare</><.lb-tk-t>array[data.SymbolDirectionShare]</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rfield role=treeitem aria-level=4 data-k=L30><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>symbol</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>symbol</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=5 data-k=L31><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c.lb-cb style="padding-left:97px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>Required<del.lb-wdc.lb-wdr> for USD conversion</></></></><.lb-c.lb-ca style="padding-left:97px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q.lb-wd><p>Required<ins.lb-wda.lb-wdc>; the symbol traded</></></></></>
-#hash lines 91-140 dbbea2edc11d4887
+#hash lines 91-140 9962476d4b362e44
 #hash lines 141-145 2f5ef61d587c5905
 -- every line of .av-lines (scrolled): 29
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>trader.metrics</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-receive>RECEIVE</><.lb-tk-n>trader.metrics</></></>
@@ -541,12 +541,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
-        <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
-         <div.lb-xs-h><.lb-xs-t>200 OK</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
-         <div.lb-xs-c>
-          <.lb-xgap></>
-#hash lines 120-132 e3803acd5d5079c6
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+#hash lines 116-130 0b9c1b0bb08af908
 -- every line of .av-lines (scrolled): 16
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Find a pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Find a pet</></></>
@@ -1213,7 +1209,7 @@
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=3 data-act=toggle data-k=L13 data-key=L13><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-tk-star>*</><.lb-tk-l>common.Money</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>total</><.lb-tk-star>*</><.lb-tk-l>common.Money</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-rfield role=treeitem aria-level=4 data-k=L14><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:90px;--d:3"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-e.lb-f.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>amount</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
            <div.lb-r.lb-rdet role=treeitem aria-level=5 data-k=L15><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:97px;--d:4"><.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A decimal as text: "12.50"</></></><.lb-c.lb-ca style="padding-left:97px;--d:4"><.lb-lv1.lb-nbx style=left:29px></><.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A decimal as text: "12.50"</></></></>
-#hash lines 107-153 e201ea5266048dfb
+#hash lines 107-151 60968e6906d19651
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/orders</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/orders</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List orders</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>List orders</></></>
@@ -1757,7 +1753,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
          <div.lb-xcode>
@@ -1769,10 +1766,7 @@
             <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
         <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
          <div.lb-xs-h><.lb-xs-t>Returns</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
-         <div.lb-xs-c>
-          <.lb-xgap></>
-          <div.lb-xseg role=tablist aria-label="Returns: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="What differs" type=button aria-selected=true data-act=ex-side data-ex=e1 data-tab=diff>Diff</></>
-         <div role=tabpanel aria-labelledby=lbx1-e1-diff>
+         <div.lb-xs-p>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -2001,8 +1995,7 @@
            <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L24><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>region</><.lb-tk-t>string</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#1</><.lb-tk-n>region</><.lb-tk-t>string</></></>
            <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=2 data-k=L25><.lb-g aria-label="Changed · breaking" data-hint="Changed · breaking" style="--s:var(--sev-b)">~</><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>rate</><.lb-del.lb-tk-t.lb-was>number <double precision></></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n>rate</><.lb-ins.lb-now.lb-tk-t>string</></></>
            <div.lb-r.lb-r-add.lb-rdet role=treeitem aria-level=3 data-k=L26 style=--hy:14.71><.lb-g aria-label="Added · annotation" data-hint="Added · annotation" style="--s:var(--sev-a)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:45px;--d:2"></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A decimal as text: "0.19"</></></></>
-#hash lines 111-160 2672bca8f4f15318
-#hash lines 161-163 8a79da0cf8ce1fee
+#hash lines 111-158 e459f7de53ae717b
 -- every line of .av-lines (scrolled): 24
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Catalog.SearchProducts</><.lb-tk-err>Import "vendor/geo/v1/region.proto" not found</><.lb-tk-err.lb-tk-pcount.lb-tk-right>2 errors</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Catalog.SearchProducts</><.lb-tk-err>Import "vendor/geo/v1/region.proto" not found</><.lb-tk-err.lb-tk-pcount.lb-tk-right>2 errors</></></>
 <div.lb-r.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L1 data-key=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>SearchRequest</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</><.lb-tk-o>SearchRequest</></></>
@@ -2222,7 +2215,7 @@
            <div.lb-r.lb-rfold role=treeitem aria-level=5 data-k=L18><.lb-g></><.lb-c.lb-foldc style="padding-left:116px;--d:4"><.lb-af.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-l.lb-lv3.lb-nbx style=left:81px></><.lb-e.lb-en.lb-f.lb-l.lb-lv4.lb-nbx style=left:107px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 3 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L18>show</></><.lb-c.lb-foldc style="padding-left:116px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-e.lb-f.lb-lv4.lb-nbx style=left:107px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 3 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L18>show</></></>
            <div.lb-r.lb-r-add.lb-rfield role=treeitem aria-level=5 data-k=L22 style=--hy:6.26><.lb-g aria-label="Added · non-breaking" data-hint="Added · non-breaking" style="--s:var(--sev-n)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:116px;--d:4"></><.lb-c.lb-ca style="padding-left:116px;--d:4"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-e.lb-lv4.lb-nbx style=left:107px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#13</><.lb-tk-n>usd_rate</><.lb-tk-t>integer <64-bit></><.lb-tk-o>string in JSON</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right>may be unset</></></>
            <div.lb-r.lb-r-add.lb-r-inh.lb-r-inh2.lb-rdet role=treeitem aria-level=6 data-k=L23 style=--hy:1.25><.lb-g aria-label="Added with its parent" data-hint="Added with its parent" style="--s:var(--add-fg)">+</><.lb-c.lb-cb.lb-hatch style="padding-left:123px;--d:5"></><.lb-c.lb-ca style="padding-left:123px;--d:5"><.lb-af.lb-lv1.lb-nbx style=left:29px></><.lb-af.lb-lv2.lb-nbx style=left:55px></><.lb-lv3.lb-nbx style=left:81px></><.lb-lv4.lb-nbx style=left:107px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>one unit of currency in USD</></></></>
-#hash lines 94-143 c02593f04276ed37
+#hash lines 94-143 a6071cb366d8a528
 #hash lines 144-163 44c00e7f275e2d4e
 -- every line of .av-lines (scrolled): 23
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>TraderMetricsService.MetricsMessage</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>TraderMetricsService.MetricsMessage</></></>
@@ -2445,13 +2438,11 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
-         <div.lb-xs-c>
-          <.lb-xgap></>
-          <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=e0 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="What differs" type=button aria-selected=true data-act=ex-side data-ex=e0 data-tab=diff>Diff</></>
-         <div role=tabpanel aria-labelledby=lbx1-e0-diff>
+         <div.lb-xs-p>
           <div.lb-xcode>
            <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
            <div.lb-xbody>
@@ -2815,8 +2806,8 @@
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>total</><.lb-tk-l>Money</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-o.lb-tk-pos>#2</><.lb-tk-n.lb-tk-par>total</><.lb-tk-l>Money</></></>
            <div.lb-r.lb-rfold role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L20>show</></><.lb-c.lb-foldc style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></>⋯ 2 fields unchanged<.lb-fact role=button tabindex=0 aria-expanded=false data-act=toggle data-key=L20>show</></></>
            <div.lb-r.lb-r-chg.lb-rfield role=treeitem aria-level=3 data-k=L25><.lb-g aria-label="Changed · deprecated" data-hint="Changed · deprecated" style="--s:var(--sev-d)">~</><.lb-c.lb-cb style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>nanos</><.lb-tk-t>integer <32-bit></></><.lb-c.lb-ca style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-o.lb-tk-pos>#3</><.lb-tk-n>nanos</><.lb-tk-t>integer <32-bit></><.lb-lead aria-hidden=true></><.lb-ins.lb-now.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</></></>
-#hash lines 106-155 a8b3ea39fb17f5b0
-#hash lines 156-166 0a994c5d81585217
+#hash lines 106-155 33f3f706aba332ee
+#hash lines 156-161 6a5182a9d3233bc5
 -- every line of .av-lines (scrolled): 23
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Orders.ListOrders</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-rpc>RPC</><.lb-tk-n>Orders.ListOrders</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A page of orders</></></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A page of orders</></></></>
@@ -3306,7 +3297,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>200 OK</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
          <div.lb-xcode>
@@ -3422,7 +3414,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>200 OK</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
          <div.lb-xcode>

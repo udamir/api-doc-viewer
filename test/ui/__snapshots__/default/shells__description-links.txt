@@ -93,7 +93,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
          <div.lb-xcode>
@@ -229,7 +230,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
          <div.lb-xcode>
@@ -354,7 +356,19 @@
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"orderId": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"status": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"address": </><.lb-xj-s>"string"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 9
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
@@ -495,7 +509,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>200 OK</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
          <div.lb-xcode>
@@ -834,7 +849,8 @@
      <div.lb-ly>
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
-        <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-h.lb-xs-hd><>Examples</></>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
         <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
          <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
          <div.lb-xcode>
@@ -975,7 +991,25 @@
       <div.av-examples.lb-ex.lb-root.lb-theme role=group aria-label=Examples data-theme=light>
        <div.lb-xs>
         <div.lb-ex-h.lb-xs-hd><>Examples</></>
-        <p.lb-ex-none.lb-xs-none>No examples.</>
+        <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+        <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
+         <div.lb-xs-h><.lb-xs-t>Example</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+         <div.lb-xcode>
+          <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
+          <div.lb-xbody>
+           <div.lb-xd.lb-xd-pre.lb-xd-u>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"items": </><.lb-xj-p>[</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"sku": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"quantity": </><.lb-xj-n>0</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</><.lb-xj-p>,</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"shipTo": </><.lb-xj-p>{</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"city": </><.lb-xj-s>"string"</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+            <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 14
 <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>Order</></></>

@@ -150,7 +150,8 @@
     <div.lb-vp tabindex=0 aria-label=Examples>
      <div.lb-ly>
       <div.lb-xs role=region aria-label=Examples>
-       <div.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></></>
+       <div.lb-xs-hd><>Examples</></>
+       <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=x1 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=x1 data-fmt=yaml>YAML</></></>
        <div.lb-xs-i data-ex=x1>
         <div.lb-xs-h><.lb-xs-t>Request</></>
         <div.lb-xs-c>
@@ -164,8 +165,7 @@
            <div.lb-swo role=option tabindex=-1 title="bulk-order-for-a-shelter · unchanged" aria-selected=false data-act=ex-pick data-ex=x4 data-i=4 data-key="Request body · application/json"><.lb-ck></><.lb-label>bulk-order-for-a-shelter</></>
            <div.lb-swo role=option tabindex=-1 title="cash-on-delivery → pickup-at-the-store-with-no-shipping · Changed: 2 changed, 1 added, 1 removed" aria-selected=false data-act=ex-pick data-ex=x5 data-i=5 data-key="Request body · application/json"><.lb-ck></><.lb-label>cash-on-delivery → pickup-at-the-store-with-no-shipping</><.lb-xdot.lb-xdot-chg aria-hidden=true></></>
          <.lb-xgap></>
-         <div.lb-xseg role=tablist aria-label="Request: before, after or diff"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=before>Before</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=ex-side data-ex=x1 data-tab=after>After</><button.lb-xsg role=tab tabindex=0 title="Changed: 6 changed, 1 added" type=button aria-selected=true data-act=ex-side data-ex=x1 data-tab=diff>Diff<.lb-xdot.lb-xdot-chg aria-hidden=true></></></>
-        <div role=tabpanel aria-labelledby=lb1-x1-diff>
+        <div.lb-xs-p>
          <div.lb-xcode>
           <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=x1 data-side=after><svg aria-hidden=true><rect></><path></></></>
           <div.lb-xbody>
@@ -2023,7 +2023,7 @@
           <div.av-ov-docchg>Document level: <a.av-ov-docopen tabindex=0 title="Show Pet store at its lines" href=# data-entry=document>Pet store</><.av-ov-docn>2 changes</></>
           <div.av-ov-meta>52 diffs · 52 marks in the merged document · compare # ms · index # ms · convert # ms</>
 #hash lines 59-108 c5f9ad30a37f8245
-#hash lines 109-139 c927604bebd7fc6c
+#hash lines 109-137 ead5bc65d993a725
 -- every line of .av-lines (scrolled): 28
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -2040,54 +2040,14 @@
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L11><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L12><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>The pet's name</></></></>
 <div.lb-r.lb-r-chg.lb-rdet role=treeitem aria-level=3 data-k=L13><.lb-g aria-label="Changed · non-breaking" data-hint="Changed · non-breaking" style="--s:var(--sev-n)">~</><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-del.lb-tk-e.lb-was>≤ 100 chars</></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-ins.lb-now.lb-tk-e>≤ 60 chars</></></>
-#hash lines 156-168 29d108e60d699f4b
-
-### shells-components--examples
-<div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
- <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
-  <div.lb-xs>
-   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
-   <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
-    <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
-    <div.lb-xcode>
-     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e0 data-side=after><svg aria-hidden=true><rect></><path></></></>
-     <div.lb-xbody>
-      <div.lb-xd.lb-xd-pre.lb-xd-u>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"tag": </><.lb-xj-s>"string"</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
-   <div.lb-ex-i.lb-xs-i data-ex=e1 data-i=1>
-    <div.lb-xs-h><.lb-xs-t>201 Created</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
-    <div.lb-xcode>
-     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e1 data-side=after><svg aria-hidden=true><rect></><path></></></>
-     <div.lb-xbody>
-      <div.lb-xd.lb-xd-pre.lb-xd-u>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-s>"3fa85f64-5717-4562-b3fc-2c963f66afa6"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"kind": </><.lb-xj-s>"dog"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"category": </><.lb-xj-p>{</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"children": </><.lb-xj-p>[]</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"owner": </><.lb-xj-p>{</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"id": </><.lb-xj-n>0</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"email": </><.lb-xj-s>"user@example.com"</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"contact": </><.lb-xj-p>{</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"phone": </><.lb-xj-s>"string"</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
-       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+#hash lines 154-166 29d108e60d699f4b
 
 ### shells-components--examples-changes
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
   <div.lb-xs>
-   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-h.lb-xs-hd><>Examples</></>
+   <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
    <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
     <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
     <div.lb-xcode>
@@ -2603,8 +2563,8 @@
            <div.lb-ly>
             <div.lb-docs.lb-inl.lb-pane role=tree>
              <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-post>POST</><.lb-tk-n>/pets</></></>
-#hash lines 67-116 887f9fc706936276
-#hash lines 117-144 2386e2b24ba1453d
+#hash lines 67-116 5f1b08aa345a9b3f
+#hash lines 117-145 e4888b410ea850a0
 
 ### shells-word-diff--small-edit-rewrite-link-and-code-dark
 <div.av-diff.av-ex-panel.av-root.av-sidebar-off.sb-live data-theme=dark data-ui-ready=1 style=--av-sidebar-w:300px>
@@ -2662,7 +2622,7 @@
              <tr><th>File</><th>Format</><th>Version</><th.av-ovf-n>Entries</><th>Status</><th.av-ovf-n title=Breaking><.av-dot.av-t-breaking></><.av-hidden>Breaking</></><th.av-ovf-n title=Risky><.av-dot.av-t-risky></><.av-hidden>Risky</></><th.av-ovf-n title=Non-breaking><.av-dot.av-t-non-breaking></><.av-hidden>Non-breaking</></><th.av-ovf-n title=Deprecated><.av-dot.av-t-deprecated></><.av-hidden>Deprecated</></><th.av-ovf-n title=Annotation><.av-dot.av-t-annotation></><.av-hidden>Annotation</></><th.av-ovf-n title=Unclassified><.av-dot.av-t-unclassified></><.av-hidden>Unclassified</></></>
              <tr.av-ovf-open tabindex=0 data-file=pets><td><.av-ovf-name>pets.yaml</></><td>OpenAPI 3.1.0</><td>1.4.0 → 2.0.0</><td.av-ovf-n>3</><td><.av-ovf-changed.av-ovf-st>changed</></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n>7</><td.av-ovf-n></></>
              <tr.av-ovf-open tabindex=0 data-file=status><td><.av-ovf-name>status.proto</></><td>Protobuf</><td></><td.av-ovf-n>1</><td><.av-ovf-changed.av-ovf-st>changed</></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n></><td.av-ovf-n>2</><td.av-ovf-n></></>
-#hash lines 56-93 6ac2a65b30db2a51
+#hash lines 56-105 f60f1ad474e4c363
 -- every line of .av-lines (scrolled): 10
 <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L0 data-key=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-l>NewPet</></></>
 <div.lb-r.lb-rfield role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
