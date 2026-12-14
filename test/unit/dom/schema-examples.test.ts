@@ -89,6 +89,42 @@ describe('the viewer', () => {
     expect(el.firstElementChild).toBe(root)
   })
 
+  it('T-40 single: toggled live again and again, the entry is drawn once (the earlier lines view goes)', async () => {
+    const { session } = await recorded()
+    const el = host()
+    const v = createViewer(el, { session, routing: 'none', examples: 'panel', showSchemas: true })
+    cleanups.push(() => v.destroy())
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    v.navigate({ entry: 'schema Order' })
+    await until(() => none(col(el)))
+    const views = () => el.querySelector('.av-lines-in')!.children.length
+    expect(views()).toBe(1)
+    for (const on of [true, false, true, false]) {
+      v.setSchemaExamples(on)
+      await until(() => (on ? generated(col(el)).length === 1 : none(col(el))))
+      expect(views()).toBe(1)
+    }
+  })
+
+  it('T-40 single, a document entry: Show schemas toggled live draws its stack once', async () => {
+    const { session } = await recorded(MINI)
+    const el = host()
+    const v = createViewer(el, { session, routing: 'none', examples: 'panel', showSchemas: true })
+    cleanups.push(() => v.destroy())
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    v.navigate({ entry: 'document' })
+    const stacks = () => el.querySelector('.av-lines-in')!.querySelectorAll('.av-stk-i[data-id="schema Order"]').length
+    await until(() => stacks() === 1)
+    const n = el.querySelector('.av-lines-in')!.children.length
+    for (const show of [false, true, false, true]) {
+      v.setShowSchemas(show)
+      await until(() => stacks() === (show ? 1 : 0))
+      await new Promise((r) => setTimeout(r, 50))
+      expect(el.querySelector('.av-lines-in')!.children.length).toBe(n)
+    }
+    expect(stacks()).toBe(1)
+  })
+
   it('T-40 the option on from the start: the entry sources, the examples and the controller’s locate carry the flag; off, none does', async () => {
     for (const on of [true, false]) {
       const { session, posted } = await recorded()
