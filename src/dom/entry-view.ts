@@ -119,7 +119,7 @@ export class EntryViewPart implements LinesTarget {
       ctl.on('navigate', () => this.show()),
       ctl.on('filters', () => this.update(this.minimap())),
       ctl.on('layout', () => this.update({ view: ctl.view })),
-      ctl.on('wordDiff', (e) => this.update({ wordDiff: e.on })),
+      ctl.on('wordDiff', (e) => this.update({ disableWordDiff: !e.on })),
       ctl.on('showUnchanged', (e) => this.update({ showUnchanged: e.show })),
       ctl.on('theme', (t) => {
         if (this.standalone) this.standalone.dataset.theme = t.applied
@@ -161,7 +161,7 @@ export class EntryViewPart implements LinesTarget {
       labels: c.loaded?.labels ?? ['before', 'after'],
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
-      wordDiff: c.wordDiff,
+      disableWordDiff: !c.wordDiff,
       ...(this.examples !== undefined ? { examples: this.examples } : {}),
       ...(this.exampleFormat ? { exampleFormat: this.exampleFormat } : {}),
       // example value diffs in the session's worker

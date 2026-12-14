@@ -123,10 +123,10 @@ export interface ViewerOptions {
   exampleFormat?: ExampleFormat
   layout?: Layout
   /**
-   * a comparison: replaced descriptions show their changed words marked (default false: the whole old and new text);
-   * the changes bar's By words toggle; `setWordDiff`
+   * a comparison: replaced descriptions show the whole old and new text (default false: only their changed words are
+   * marked); the changes bar's By words toggle; `setWordDiff`
    */
-  wordDiff?: boolean
+  disableWordDiff?: boolean
   filters?: DiffType[]
   /** a comparison: unchanged fields shown (default false: folded); `setShowUnchanged` */
   showUnchanged?: boolean
@@ -325,7 +325,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
-    wordDiff: !!options.wordDiff,
+    disableWordDiff: !!options.disableWordDiff,
     filters: options.filters ?? [...DIFF_TYPES],
     showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
@@ -652,8 +652,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     changed()
   })
   ctl.on('wordDiff', (e) => {
-    stackPane.update({ wordDiff: e.on })
-    entryView.update({ wordDiff: e.on })
+    stackPane.update({ disableWordDiff: !e.on })
+    entryView.update({ disableWordDiff: !e.on })
     // the changes bar's toggle shows it
     if (entryView.view && openEntryRef()) head.render()
     changed()

@@ -23,7 +23,7 @@ export interface RenderContext {
   md?: (markdown: string) => string
   /**
    * the word diff of a replaced description (the view's cached differ, over both sides' rendered HTML): present when
-   * the view's `wordDiff` option is on and the view is a comparison
+   * the view's `disableWordDiff` option is off and the view is a comparison
    */
   words?: (before: string, after: string) => WordDiff
 }

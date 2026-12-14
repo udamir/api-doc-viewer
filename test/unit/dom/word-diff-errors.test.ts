@@ -47,7 +47,7 @@ describe('a word diff that fails', () => {
     fail.on = true
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const h = host()
-    const v = new LinesView(h, doc, { view: 'inline', wordDiff: true })
+    const v = new LinesView(h, doc, { view: 'inline' })
     expect(h.querySelector('.lb-wd')).toBeNull()
     expect(h.querySelectorAll('.lb-qrep')).toHaveLength(2)
     v.update({ view: 'side-by-side' })

@@ -236,20 +236,32 @@ describe('T-26 the stacked pane follows setWordDiff', () => {
       await new Promise((r) => setTimeout(r, 10))
     }
   }
-  it('t26 every open item redraws with .lb-wd; documentation (mode after) never has it', async () => {
+  it('t26 unset: every open item has .lb-wd', async () => {
     const s = createSession(compared(), { worker: false })
     await s.whenReady()
     const el = host()
     const v = createViewer(el, { session: s, routing: 'none', hideSidebar: true, pane: 'stacked', expand: 'all' })
     try {
+      await until(() => el.querySelectorAll('.av-stk-i .lb-wd').length >= 2)
+    } finally {
+      v.destroy()
+      s.destroy()
+    }
+  })
+  it('t26 disableWordDiff: none; setWordDiff(true) redraws every open item with .lb-wd, false without; documentation (mode after) never has it', async () => {
+    const s = createSession(compared(), { worker: false })
+    await s.whenReady()
+    const el = host()
+    const v = createViewer(el, { session: s, routing: 'none', hideSidebar: true, pane: 'stacked', expand: 'all', disableWordDiff: true })
+    try {
       await until(() => el.querySelectorAll('.av-stk-i .lb-md').length >= 2)
       expect(el.querySelectorAll('.lb-wd')).toHaveLength(0)
-      ;(v as unknown as { setWordDiff(on: boolean): void }).setWordDiff(true)
+      v.setWordDiff(true)
       await until(() => el.querySelectorAll('.av-stk-i .lb-wd').length >= 2)
       const items = [...el.querySelectorAll('.av-stk-i')].filter((i) => i.querySelector('.lb-md'))
       expect(items.length).toBeGreaterThanOrEqual(2)
       for (const i of items) expect(i.querySelector('.lb-wd ins.lb-wda'), i.getAttribute('data-id') ?? '').not.toBeNull()
-      ;(v as unknown as { setWordDiff(on: boolean): void }).setWordDiff(false)
+      v.setWordDiff(false)
       await until(() => el.querySelectorAll('.lb-wd').length === 0)
     } finally {
       v.destroy()
@@ -265,8 +277,7 @@ describe('T-26 the stacked pane follows setWordDiff', () => {
       pane: 'stacked',
       expand: 'all',
       initial: { mode: 'after' },
-      wordDiff: true,
-    } as never)
+    })
     try {
       await until(() => doc.querySelectorAll('.av-stk-i .lb-md').length >= 2)
       expect(doc.querySelectorAll('.lb-wd')).toHaveLength(0)
