@@ -74,11 +74,8 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L9><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-dep.lb-tk-n>tag</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-right.lb-tk-warn>Deprecated</><.lb-tk-opt>optional</></></>
-             <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L10 data-key=L10><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="201 Created" aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-label>201</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L10><.lb-ck>✓</><.lb-label>201 Created</><.lb-mk.lb-sev-u></></></></></></>
-             <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L10:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>Created</></></>
-             <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L11 data-key=L11><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Body</><.lb-tk-c>application/json</><.lb-tk-l>Pet</></></>
-#hash lines 79-128 99dbabb08d7fc744
-#hash lines 129-145 f3dab8b24c0ffe98
+#hash lines 76-125 ef12e31eb7bf6e04
+#hash lines 126-148 f5ff17a6a530dc06
 ## step 1: search "name"
 <div.sb-live data-ui-ready=1>
  #shadow-root
@@ -90,10 +87,10 @@
        <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=name></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
        <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
        <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-      <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>13</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>9</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>4</></></>
+      <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>14</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>9</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>5</></></>
       <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
       <div.av-sb-menu role=menu hidden aria-label="View options"></>
-     <div.av-sb-status role=status aria-live=polite>13 matches in content · 4 entries</>
+     <div.av-sb-status role=status aria-live=polite>14 matches in content · 4 entries</>
      <div.av-outline-scroll>
       <div.lb-sc.lb-sc-hover.lb-sc-list>
        <div.lb-vp role=tree tabindex=0 aria-label=Entries>
@@ -107,14 +104,15 @@
          <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=6 data-key="h:e:GET /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
          <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=7 data-key="h:e:GET /pets:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
          <div.av-o-entry.av-o-sel role=treeitem title="POST /pets\nCreate a pet" aria-level=1 aria-selected=true data-i=8 data-key="e:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
-         <div.av-o-hit role=treeitem title="NewPet › name" aria-level=2 data-i=9 data-key="h:e:POST /pets:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=10 data-key="h:e:POST /pets:1" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=11 data-key="h:e:POST /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
-         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=12 data-key="h:e:POST /pets:3" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=1 aria-selected=false data-i=13 data-key="e:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
-         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=14 data-key="h:e:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=15 data-key="h:e:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
-         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=16 data-key="h:e:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="responses › 409 › description" aria-level=2 data-i=9 data-key="h:e:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A pet with this <mark>name</> already exists for this owner</></>
+         <div.av-o-hit role=treeitem title="NewPet › name" aria-level=2 data-i=10 data-key="h:e:POST /pets:1" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=11 data-key="h:e:POST /pets:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=12 data-key="h:e:POST /pets:3" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
+         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=13 data-key="h:e:POST /pets:4" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=1 aria-selected=false data-i=14 data-key="e:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=15 data-key="h:e:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=16 data-key="h:e:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
+         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=17 data-key="h:e:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
      <div.av-sb-empty hidden>Nothing matches</>
      <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -164,8 +162,8 @@
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L6><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-f.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L7><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>kind</><.lb-tk-star>*</><.lb-tk-t>string</><.lb-tk-l>Kind</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L8><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
-#hash lines 231-280 76b6dbae61b0628e
-#hash lines 281-302 e225f3a4fd3d2a80
+#hash lines 235-284 dfaf4dd87d722b5a
+#hash lines 285-309 85d4f87ca49a8422
 ## step 2: open a result
 <div.sb-live data-ui-ready=1>
  #shadow-root
@@ -177,10 +175,10 @@
        <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=name></><button.av-sb-clear title="Clear search (Esc)" type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
        <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
        <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
-      <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>13</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>9</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>4</></></>
+      <div.av-sb-tabs role=tablist aria-label="Search results"><button.av-sb-tab role=tab tabindex=0 type=button aria-selected=true data-tab=all>All <.av-sb-tn>14</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=schema>Schema <.av-sb-tn>9</></><button.av-sb-tab role=tab tabindex=-1 type=button aria-selected=false data-tab=annotation>Annotation <.av-sb-tn>5</></></>
       <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
       <div.av-sb-menu role=menu hidden aria-label="View options"></>
-     <div.av-sb-status role=status aria-live=polite>13 matches in content · 4 entries</>
+     <div.av-sb-status role=status aria-live=polite>14 matches in content · 4 entries</>
      <div.av-outline-scroll>
       <div.lb-sc.lb-sc-hover.lb-sc-list>
        <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-1 aria-label=Entries>
@@ -194,14 +192,15 @@
          <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=6 data-key="h:e:GET /pets:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
          <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=7 data-key="h:e:GET /pets:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
          <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=1 aria-selected=false data-i=8 data-key="e:POST /pets" style=padding-left:10px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
-         <div.av-o-hit role=treeitem title="NewPet › name" aria-level=2 data-i=9 data-key="h:e:POST /pets:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=10 data-key="h:e:POST /pets:1" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=11 data-key="h:e:POST /pets:2" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
-         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=12 data-key="h:e:POST /pets:3" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=1 aria-selected=false data-i=13 data-key="e:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
-         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=14 data-key="h:e:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
-         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=15 data-key="h:e:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
-         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=16 data-key="h:e:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="responses › 409 › description" aria-level=2 data-i=9 data-key="h:e:POST /pets:0" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>A pet with this <mark>name</> already exists for this owner</></>
+         <div.av-o-hit role=treeitem title="NewPet › name" aria-level=2 data-i=10 data-key="h:e:POST /pets:1" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=11 data-key="h:e:POST /pets:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=12 data-key="h:e:POST /pets:3" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
+         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=13 data-key="h:e:POST /pets:4" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=1 aria-selected=false data-i=14 data-key="e:GET /pets/{petId}" style=padding-left:10px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+         <div.av-o-hit role=treeitem title="Pet › name" aria-level=2 data-i=15 data-key="h:e:GET /pets/{petId}:0" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
+         <div.av-o-hit role=treeitem title="Pet › name › description" aria-level=2 data-i=16 data-key="h:e:GET /pets/{petId}:1" style=padding-left:24px><.av-sb-hf>desc</><.av-sb-hs>The pet's <mark>name</></></>
+         <div.av-o-hit role=treeitem title="Category › name" aria-level=2 data-i=17 data-key="h:e:GET /pets/{petId}:2" style=padding-left:24px><.av-sb-hf>name</><.av-sb-hs><mark>name</></></>
        <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
      <div.av-sb-empty hidden>Nothing matches</>
      <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
@@ -248,9 +247,7 @@
              <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=request data-key=request><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Request</></></>
              <div.lb-r.lb-r1.lb-rpart.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L3 data-key=L3><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Path parameters</></></>
              <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=2 data-k=L4><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-en.lb-f.lb-l.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>ownerId</><.lb-tk-star>*</><.lb-tk-t>integer</><.lb-lead aria-hidden=true></><.lb-tk-reqi.lb-tk-right>required</></></>
-             <div.lb-r.lb-r1.lb-rhline.lb-tg role=treeitem aria-expanded=true aria-level=1 data-act=toggle data-k=L5 data-key=L5><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-rh>Responses</><.lb-swseg.lb-tk-sw role=tablist><.lb-on.lb-swi role=tab title="200 OK" aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-label>200</><.lb-mk.lb-sev-u></></><.lb-swmore role=tab tabindex=0 hidden aria-expanded=false aria-haspopup=listbox aria-selected=false data-act=pop><.lb-label></><.lb-mk></></><div.lb-swpop role=listbox hidden><div.lb-on.lb-swo role=option tabindex=-1 aria-selected=true data-act=pick data-i=0 data-key=rs:L5><.lb-ck>✓</><.lb-label>200 OK</><.lb-mk.lb-sev-u></></></></></></>
-             <div.lb-r.lb-r1.lb-rdet.lb-rhsub role=treeitem aria-level=1 data-k=L5:sub><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-rn>OK</></></>
-#hash lines 387-436 015c565003fce234
-#hash lines 437-447 d192ccd7ded880bd
+#hash lines 393-442 a53e59e43f0ceab5
+#hash lines 443-455 55fd258a7a163aca
 ## step 3: highlights
 -- highlight av-find: ranges, all in a shadow root, its stylesheet has the rule

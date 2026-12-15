@@ -39,6 +39,45 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e2 data-i=2>
+    <div.lb-xs-h><.lb-xs-t>400 Bad Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e2 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e3 data-i=3>
+    <div.lb-xs-h><.lb-xs-t>409 Conflict</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e3 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e4 data-i=4>
+    <div.lb-xs-h><.lb-xs-t>Any other status</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e4 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 ## step 1: examples and responses
 -- examples block: sections none; responses (no selector); shown none
 

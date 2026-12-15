@@ -33,6 +33,16 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        '400':
+          description: The pet is invalid; the body is an \`Error\` (AV-58).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: A pet with this name exists already. ${v2 ? 'Rename it or update the existing `Pet` (AV-212).' : 'Rename it.'}
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /pets/{petId}:
     get:
       operationId: getPet
@@ -52,6 +62,16 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        '404':
+          description: No pet with this id; the body is an \`Error\` (AV-42).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        default:
+          description: An unexpected \`Error\`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 components:
   schemas:
     NewPet:
@@ -82,6 +102,17 @@ components:
           description: The pet's name.
         status:
           $ref: '#/components/schemas/PetStatus'
+    Error:
+      type: object
+      description: Why a request failed. Codes are listed in AV-58.
+      required: [code, message]
+      properties:
+        code:
+          type: string
+          description: A machine-readable code, such as \`NOT_FOUND\`.
+        message:
+          type: string
+          description: A readable reason.
     PetStatus:
       type: string
       description: Where the pet is in its life. See [the pet](#/components/schemas/Pet).
