@@ -32,6 +32,18 @@ export type {
   WorkerFactory,
 } from './session/session'
 
+// ---- history (a host's versions of an entry or of the document) ------
+export type {
+  HistoryContent,
+  HistoryListContext,
+  HistoryPage,
+  HistoryProvider,
+  HistoryReadContext,
+  HistoryRoute,
+  HistoryTarget,
+  HistoryVersion,
+} from './session/history'
+
 // ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------
 export { entryKey, parseAddress, parseEntryKey } from './core/files'
 export { type SearchTab, tabOfField } from './core/search'
