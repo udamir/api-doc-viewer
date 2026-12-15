@@ -69,6 +69,25 @@ export const LongValues = story({
   entry: OPERATION,
 })
 
+/** the overview of a documentation: below 640 px the endpoints are cards (D-07) */
+export const Overview = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'style' })
+/** the overview of a comparison: cards with the change badges; below 900 px the description column is gone */
+export const OverviewChanges = story({ example: 'openapi', diff: true, sidebar: true, pane: 'single', examples: 'style' })
+/** a schema's changes, inline */
+export const Schema = story({
+  example: 'openapi',
+  diff: true,
+  sidebar: true,
+  pane: 'single',
+  examples: 'sidebar',
+  entry: 'schema Pet',
+  layout: 'inline',
+  showLinks: true,
+  sideTab: 'links',
+})
+/** every entry stacked: placement rules as today; below 640 px the bars wrap */
+export const Stacked = story({ example: 'openapi', diff: true, sidebar: true, pane: 'stacked', examples: 'sidebar', layout: 'inline' })
+
 /**
  * A host with its own header (api-viewer-next#008 D-32): `hideCompactToolbar` leaves the viewer's bar out, and the
  * host's Entries and Panel buttons call `openNav()` and `openPanel()`; their `aria-expanded` follows `state().overlay`.

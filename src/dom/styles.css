@@ -812,3 +812,61 @@
     .av-left-open .av-outline, .av-left-search .av-outline { transition-delay: 0s; }
   }
 }
+
+/* ---------------------------------------------------------------- the changes bar, the overview and the stack narrow */
+/* the changes bar's compact row, built below 640 px only (D-22): the chip, summary dots, previous / next and the
+   "Filters and view options" button; its menu (a disclosure) drops over the lines with the filters and By words */
+.av-cb-compact .av-cb-row { position: relative; gap: 6px 8px; }
+.av-cb-compact .av-cb-nav { margin-left: auto; }
+.av-cb-compact .av-cb-pos { min-width: 40px; }
+.av-cb-sumdots { display: inline-flex; align-items: center; gap: 3px; }
+.av-cb-sumdots > .av-dot { width: 7px; height: 7px; }
+.av-cb-more { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: var(--av-ctl-h, 22px); border: 1px solid transparent; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
+.av-cb-more:hover, .av-cb-more[aria-expanded="true"] { background: var(--av-bg-sunken); color: var(--av-text); }
+.av-cb-more[aria-expanded="true"] { border-color: var(--av-border-strong); }
+.av-cb-more:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-cb-opts { position: absolute; z-index: 44; top: calc(100% + 8px); left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--av-border-strong); border-radius: 12px; background: var(--av-bg); box-shadow: 0 10px 32px rgb(0 0 0 / 0.28); }
+.av-cb-opts[hidden] { display: none; }
+.av-cb-oh { font: 600 10.5px/1.4 var(--av-font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--av-text-muted); }
+.av-cb-opts > .av-cb-counts { gap: 6px; }
+.av-cb-opts > .av-cb-seg:has(> .av-cb-wd) { margin: 0; }
+.av-cb-note { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--av-text-muted); }
+
+/* 640-899: the overview's description column goes (the av container: a desktop table is untouched) */
+@container av (640px <= width < 900px) {
+  .av-ovt-row { --cols: 22px minmax(130px, 1.3fr) 52px minmax(120px, 1.5fr); padding: 0 16px; }
+  .av-ovt-diff .av-ovt-row { --cols: 22px minmax(130px, 1.3fr) 52px minmax(120px, 1.4fr) 112px; }
+  .av-ovt-d, .av-ovt-hd { display: none; }
+}
+
+/* below 640: the overview's stats in 3 columns; its entries are cards (D-23, measured rows while `.av-ovt-cards`):
+   the name with the change badge or dots, the method and path, the description in 2 lines; no column headers. The
+   card is the row's ::before, so the row's own height (what the list measures) holds the space between cards. The
+   stack's bars wrap and its paddings narrow (D-24). */
+@container av (width < 640px) {
+  .av-ovt-head .av-ov { padding: 18px 14px 10px; }
+  .av-ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .av-ov-stat { padding: 8px 10px; }
+  .av-ov-stat b { font-size: 18px; }
+  .av-ov-stat span { font-size: 11.5px; }
+  .av-ovt-cards :is(.av-ovt-cols, .av-ovt-sticky) { display: none; }
+  .av-ovt-cards .av-ovt-row { --cols: 0 minmax(0, 1fr); column-gap: 0; padding: 0 14px; }
+  .av-ovt-cards .av-ovt-group { background: none; }
+  .av-ovt-cards .av-ovt-entry { position: relative; isolation: isolate; height: auto; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; grid-template-areas: "nm nm ch" "mt pa pa" "ds ds ds"; gap: 0 8px; padding: 16px 26px; border-bottom: 0; background: none; box-shadow: none; }
+  .av-ovt-cards .av-ovt-entry::before { content: ""; position: absolute; z-index: -1; inset: 5px 12px; border: 1px solid var(--av-border); border-radius: 12px; background: var(--av-bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .av-ovt-cards .av-ovt-entry:hover::before { background: var(--av-bg-subtle); }
+  .av-ovt-cards .av-ovt-entry.av-ovt-cur::before { border-color: var(--av-accent); }
+  .av-ovt-cards .av-ovt-entry > :nth-child(1) { display: none; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-nc { grid-area: nm; padding-left: 0; white-space: normal; overflow-wrap: anywhere; }
+  .av-ovt-cards .av-ovt-name { font-size: 14px; }
+  .av-ovt-cards .av-ovt-entry > :nth-child(3) { grid-area: mt; margin-top: 4px; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-path { grid-area: pa; margin-top: 4px; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-d { grid-area: ds; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-d:not(:empty) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 4px; white-space: normal; font-size: 12.5px; line-height: 1.4; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-ch { grid-area: ch; justify-self: end; }
+  .av-stk > .lb-sc > .lb-vp > .lb-ly { padding: 0 min(var(--av-stack-inset, 20px), 8px); }
+  .av-stack-list { padding: 10px 0 32px; }
+  .av-stk-h { flex-wrap: wrap; gap: 4px 8px; padding: 8px 10px; }
+  .av-stk-h .av-stk-sub { order: 1; flex-basis: 100%; padding-left: 24px; white-space: normal; overflow-wrap: anywhere; }
+  .av-stk-b { padding: 4px 2px 8px; }
+}

@@ -115,6 +115,12 @@ const STORIES = [
   ['shells-adaptive--operation', '.av-sb-rail', undefined, 'width:1024px'],
   ['shells-adaptive--operation', '.av-sb-rail', 'theme:dark', 'width:1024px'],
   ['shells-adaptive--host-header', '[data-host="panel"]', undefined, 'width:390px'],
+  // Phase 4: the changes bar's compact row with its menu open, the overview's cards, the stack on a phone
+  ['shells-adaptive--changes', '.av-entry-head .av-cb-more', undefined, 'width:390px'],
+  ['shells-adaptive--changes', '.av-entry-head .av-cb-more', 'theme:dark', 'width:390px'],
+  ['shells-adaptive--overview-changes', undefined, undefined, 'width:390px'],
+  ['shells-adaptive--overview-changes', undefined, 'theme:dark', 'width:390px'],
+  ['shells-adaptive--stacked', undefined, undefined, 'width:390px'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
  * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */

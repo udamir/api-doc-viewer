@@ -6,11 +6,16 @@ import { barData, type ChangePathDisplay, type ChangesBar, createChangesBar, wir
 import type { ChangeGroup } from '../../core/types'
 import type { ControllerImpl } from '../controller'
 
+/** `setCompact` is `@internal`: not on the public `ChangesBar` type */
+type CompactBar = ChangesBar & { setCompact(on: boolean): void }
+
 export class EntryHead {
   readonly el: HTMLElement
   private bar: ChangesBar | undefined
   private shown = true
   private drawn = false
+  /** the shell is a phone: the bar's compact row (api-viewer-next#008 D-22) */
+  private compact = false
 
   constructor(
     private ctl: ControllerImpl,
@@ -25,6 +30,13 @@ export class EntryHead {
   /** where each change of the list is */
   setChangePath(display: ChangePathDisplay): void {
     this.bar?.setChangePath(display)
+  }
+
+  /** the bar's compact row below 640 px (the viewer's fit) */
+  setCompact(on: boolean): void {
+    if (on === this.compact) return
+    this.compact = on
+    ;(this.bar as CompactBar | undefined)?.setCompact(on)
   }
 
   /** the changes bar shown (true) or left out of the layout */
@@ -57,6 +69,7 @@ export class EntryHead {
       const bar = (this.bar = createChangesBar(this.el, { changePath: this.changePath() }))
       wireBar(bar, this.ctl)
       bar.on('copyPath', (e) => this.onCopyPath?.(e))
+      if (this.compact) (bar as CompactBar).setCompact(true)
     }
     this.bar.update(d)
   }

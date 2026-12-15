@@ -131,7 +131,8 @@ describe('T-03 the applied compare layout: the viewer', () => {
     cleanups.push(() => v.destroy())
     await new Promise<void>((r) => v.on('ready', () => r()))
     v.navigate({ entry: 'GET /pets', mode: 'diff' })
-    await until(() => !!el.querySelector('.av-cb-lay'))
+    // a phone's changes bar has no layout switch (its compact row, D-22): its menu button says the bar is drawn
+    await until(() => !!el.querySelector('.av-cb-lay, .av-cb-more'))
     await settle()
     return { el, v }
   }

@@ -89,6 +89,13 @@ const STK_EXPAND = { name: 'expand all', focus: '.av-stk-h', key: 'e' }
 const STK_COLLAPSE = { name: 'collapse all', focus: '.av-stk-h', key: 'E' }
 
 /**
+ * Parts of a story's default snapshot left out (story id → selector), as a scenario's `omit`: a part the story is not
+ * about whose drawing depends on timing. The Schema story opens its entry at once: the hidden overview behind it has
+ * drawn none, one or two of its virtual rows by then (api-viewer-next#008 Phase 4).
+ */
+export const DEFAULT_OMIT = { 'shells-adaptive--schema': '.av-overview' }
+
+/**
  * Interaction scenarios: a story (with globals and args), the steps; a snapshot after each step. A step whose element
  * is missing is recorded as such in the snapshot (it is a difference too, not a crash).
  */
@@ -532,6 +539,46 @@ export const SCENARIOS = [
       { name: 'Escape', key: 'Escape' },
       { name: 'peek', check: 'regions', expect: ['sheet: bottom peek 88'] },
     ],
+  },
+  // api-viewer-next#008 Phase 4 (design.md T-14, T-18): the phone snapshots and the compact changes bar.
+  // T-14 the phone's stories at 360 and 390, light and dark: the compact bar, the peek, the compact changes bar, the cards;
+  // nothing wider than the shell (`fits: page 0 · root 0 · panes 0`)
+  ...['Operation', 'Changes', 'Overview', 'OverviewChanges', 'Schema', 'LongValues', 'Stacked'].flatMap((story) =>
+    [360, 390].flatMap((w) =>
+      ['light', 'dark'].map((theme) => ({
+        id: `shells-adaptive--${story.replace(/([a-z])([A-Z])/g, '$1-$2').toLowerCase()}`,
+        name: `phone ${w} ${theme}`,
+        args: `width:${w}px`,
+        ...(theme === 'dark' ? { globals: 'theme:dark' } : {}),
+        // Stacked: the open entry's lines hold an empty column layer or not, by when its first width came (the bars and
+        // `fits` are what the case is about)
+        ...(story === 'Stacked' ? { omit: '.av-stk-b' } : {}),
+        steps: [{ name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] }],
+      })),
+    ),
+  ),
+  // T-18 the compact changes bar at 390: the menu (counts, By words, the note) opens, a count filters and the menu stays
+  // open, Escape closes it; at 768 the full bar wraps and has no menu button
+  {
+    id: 'shells-adaptive--changes',
+    name: 'compact changes bar 390',
+    args: 'width:390px',
+    // the Overview hidden behind the open entry: its virtual rows depend on when it was last laid out (not on this case)
+    omit: '.av-overview',
+    steps: [
+      { name: 'more', click: '.av-entry-head .av-cb-more' },
+      { name: 'fits with the menu open', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+      { name: 'a count', click: '.av-entry-head .av-cb-opts .av-cb-cnt' },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'fits closed', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+    ],
+  },
+  {
+    id: 'shells-adaptive--changes',
+    name: 'full changes bar 768',
+    args: 'width:768px',
+    omit: '.av-overview',
+    steps: [{ name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] }],
   },
   {
     id: 'shells-examples--links-stacked',

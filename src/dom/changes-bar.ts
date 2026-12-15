@@ -12,6 +12,7 @@ import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import { HeightIndex } from '../core/heights'
 import type { ChangeGroup, DiffType } from '../core/types'
 import { type Controller, type ControllerImpl, implOf } from './controller'
+import { activeIn, inPath } from '../lines/root'
 import { esc } from './html'
 import { distinctOf } from './viewer/filters'
 import { VirtualList } from './virtual-list'
@@ -149,6 +150,10 @@ class ChangesBarPart implements ChangesBar {
   private raf = 0
   private sig = ''
   private pathAt: ChangePathDisplay
+  /** the compact row of a phone (D-22): its menu holds the counts and By words */
+  private compact = false
+  /** the compact row's menu is open (kept across redraws) */
+  private menu = false
   /** a change's row: one line, two with the path inline */
   private get rowH(): number {
     return this.pathAt === 'inline' ? CHANGE_ROW * 2 : CHANGE_ROW
@@ -265,6 +270,40 @@ class ChangesBarPart implements ChangesBar {
     this.render()
   }
 
+  /**
+   * @internal the compact row below 640 px (api-viewer-next#008 D-22): the status chip, summary dots, previous / next
+   * and a "Filters and view options" button whose menu holds the type counts, By words and a note in place of the
+   * layout switch. Off: the bar's own row, unchanged.
+   */
+  setCompact(on: boolean): void {
+    if (on === this.compact) return
+    this.compact = on
+    this.root.classList.toggle('av-cb-compact', on)
+    if (!on) this.showMenu(false)
+    this.render()
+  }
+
+  /** the compact row's menu shown or hidden in place (no redraw: the focus stays where it is) */
+  private showMenu(on: boolean, focusButton = false) {
+    if (on !== this.menu) {
+      this.menu = on
+      const doc = this.root.ownerDocument
+      if (on) doc.addEventListener('click', this.onOutside, true)
+      else doc.removeEventListener('click', this.onOutside, true)
+    }
+    const more = this.root.querySelector<HTMLElement>('.av-cb-more')
+    more?.setAttribute('aria-expanded', String(on))
+    const m = this.root.querySelector<HTMLElement>('.av-cb-opts')
+    if (m) m.hidden = !on
+    if (focusButton) more?.focus()
+  }
+
+  /** a click outside the bar closes the menu; the focus goes back to its button */
+  private onOutside = (ev: MouseEvent) => {
+    if (!this.menu || inPath(ev, this.root)) return
+    this.showMenu(false, true)
+  }
+
   private render() {
     const d = this.data
     const filters = this.filters()
@@ -302,11 +341,25 @@ class ChangesBarPart implements ChangesBar {
       : st
         ? `<span class="av-status av-s-${esc(st)}">${esc(st)}</span>`
         : ''
-    const tools = words || layout || nav ? `<span class="av-cb-tools">${words}${layout}${nav}</span>` : ''
-    const row =
-      status || counts || tools
-        ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${tools}</div>`
+    const countsHtml = counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''
+    let row: string
+    if (this.compact) {
+      // the phone's row (D-22): the chip, the dots, previous / next, the menu with the filters and By words
+      const dots = d.counts ? DIFF_TYPES.map((t, i) => (d.counts![i] ? `<i class="av-dot av-t-${t}"></i>` : '')).join('') : ''
+      const note = d.layout ? '<p class="av-cb-note">Side by side needs a wider screen; changes are shown inline here.</p>' : ''
+      const opts = countsHtml || words || note
+      const mid = `${this.id}-opts`
+      const more = opts
+        ? `<button type="button" class="av-cb-more" aria-expanded="${this.menu}" aria-controls="${mid}" aria-label="Filters and view options" title="Filters and view options">${MORE_ICON}</button><div class="av-cb-opts" id="${mid}" role="group" aria-label="Filters and view options"${this.menu ? '' : ' hidden'}>${countsHtml ? `<span class="av-cb-oh" aria-hidden="true">Show only</span>${countsHtml}` : ''}${words}${note}</div>`
         : ''
+      row =
+        status || dots || nav || more
+          ? `<div class="av-cb-row">${status}${dots ? `<span class="av-cb-sumdots" aria-hidden="true">${dots}</span>` : ''}${nav}${more}</div>`
+          : ''
+    } else {
+      const tools = words || layout || nav ? `<span class="av-cb-tools">${words}${layout}${nav}</span>` : ''
+      row = status || counts || tools ? `<div class="av-cb-row">${status}${countsHtml}${tools}</div>` : ''
+    }
     const h = Math.min(this.h, n * this.rowH + 2)
     const list = open
       ? `<div class="av-cb-list" id="${this.id}"><div class="av-glist" style="height:${h}px"></div><div class="av-cb-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the change list" aria-valuemin="${LIST_MIN_ROWS * CHANGE_ROW}" aria-valuemax="${LIST_MAX_ROWS * CHANGE_ROW}" aria-valuenow="${this.h}" aria-valuetext="${rowsText(this.h)}" title="Drag to resize, double-click to reset"></div></div>`
@@ -317,8 +370,13 @@ class ChangesBarPart implements ChangesBar {
       this.refocusWords ||
       (!!document.activeElement && document.activeElement.matches('.av-cb-wd') && this.root.contains(document.activeElement))
     this.refocusWords = false
+    // the compact row: a control of the menu keeps the focus across the redraw a filter causes
+    const act = activeIn(this.root)
+    const back = this.compact && act && this.root.contains(act) ? controlOf(act) : undefined
     this.root.innerHTML = row + list
     if (refocus) this.root.querySelector<HTMLElement>('.av-cb-wd')?.focus()
+    else if (back) this.root.querySelector<HTMLElement>(back)?.focus()
+    if (this.menu && !this.root.querySelector('.av-cb-opts')) this.showMenu(false)
     this.root.hidden = !row
     const box = this.root.querySelector<HTMLElement>('.av-glist')
     if (box) {
@@ -388,6 +446,10 @@ class ChangesBarPart implements ChangesBar {
 
   private onClick = (ev: MouseEvent) => {
     const t = ev.target as HTMLElement
+    if (t.closest('.av-cb-more')) {
+      this.showMenu(!this.menu)
+      return
+    }
     const cnt = t.closest<HTMLElement>('.av-cb-cnt')
     if (cnt) {
       const type = cnt.dataset.type as DiffType
@@ -430,6 +492,12 @@ class ChangesBarPart implements ChangesBar {
 
   private onKey = (ev: KeyboardEvent) => {
     const t = ev.target as HTMLElement
+    // Escape closes the compact row's menu (consumed: an overlay around the bar stays open)
+    if (ev.key === 'Escape' && this.menu) {
+      ev.preventDefault()
+      this.showMenu(false, true)
+      return
+    }
     if (t.classList.contains('av-cb-grip')) {
       const step = ev.shiftKey ? STEP * 4 : STEP
       let h: number
@@ -507,6 +575,7 @@ class ChangesBarPart implements ChangesBar {
   }
 
   destroy(): void {
+    this.showMenu(false)
     cancelAnimationFrame(this.raf)
     this.list?.destroy()
     this.list = undefined
@@ -536,6 +605,19 @@ export function pathText(pointer: string, base?: string): string {
     .split('/')
     .map((k) => k.replace(/~1/g, '/').replace(/~0/g, '~'))
     .join(' › ')
+}
+
+/** the compact row's "Filters and view options" button: three dots */
+const MORE_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
+
+/** a control of the bar as a selector that finds it again after a redraw (undefined: not one) */
+function controlOf(el: Element): string | undefined {
+  const c = el.closest<HTMLElement>('.av-cb-cnt, .av-cb-wd, .av-cb-more, .av-cb-step, .av-cb-exp')
+  if (!c) return undefined
+  if (c.classList.contains('av-cb-cnt')) return `.av-cb-cnt[data-type="${c.dataset.type}"]`
+  if (c.classList.contains('av-cb-step')) return `.av-cb-step[data-dir="${c.dataset.dir}"]`
+  return c.classList.contains('av-cb-wd') ? '.av-cb-wd' : c.classList.contains('av-cb-more') ? '.av-cb-more' : '.av-cb-exp'
 }
 
 const rowsText = (h: number) => `${Math.round(h / CHANGE_ROW)} rows`

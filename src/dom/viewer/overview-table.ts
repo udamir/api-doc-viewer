@@ -37,6 +37,8 @@ interface OverviewTableHost {
 }
 
 const H: Record<TableRow['k'], number> = { head: 240, cols: 32, group: 32, entry: 34, desc: 48, change: 28, note: 28 }
+/** an entry's card before it is measured (a phone, api-viewer-next#008 D-23) */
+const CARD = 88
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
 const CHEVRON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
@@ -82,6 +84,10 @@ export class OverviewTable {
   private sortCur = 1
   /** the column headers kept at the top of the view while the table scrolls under them */
   private sticky: HTMLElement
+  /** a phone: the entries are cards (measured), no column headers */
+  private cards = false
+  /** the cards' measured heights by row key (kept across rebuilds while cards show) */
+  private cardH = new Map<string, number>()
 
   constructor(
     host: HTMLElement,
@@ -98,8 +104,14 @@ export class OverviewTable {
       count: () => this.rows.length,
       keyOf: (i) => this.rows[i]!.key,
       render: (el, i) => this.renderRow(el, i),
-      isVariable: (i) => this.rows[i]?.k === 'head' || this.rows[i]?.k === 'desc',
-      onMeasured: (i, hh) => this.heights.set(i, hh),
+      isVariable: (i) => {
+        const k = this.rows[i]?.k
+        return k === 'head' || k === 'desc' || (this.cards && k === 'entry')
+      },
+      onMeasured: (i, hh) => {
+        this.heights.set(i, hh)
+        if (this.cards && this.rows[i]?.k === 'entry') this.cardH.set(this.rows[i]!.key, hh)
+      },
       overscanPx: 400,
       className: 'av-ovt-rows',
       // in the frame that draws the rows: the sticky headers show once the header row is above the top
@@ -178,6 +190,18 @@ export class OverviewTable {
     if (show !== !this.sticky.hidden) this.sticky.hidden = !show
   }
 
+  /**
+   * @internal the entries as cards below 640 px (api-viewer-next#008 D-23): their rows are measured while cards show,
+   * the column headers take no room; off: the table's fixed heights again. Rows, keys and order do not change.
+   */
+  setCards(on: boolean): void {
+    if (on === this.cards) return
+    this.cards = on
+    this.cardH.clear()
+    this.el.classList.toggle('av-ovt-cards', on)
+    this.build()
+  }
+
   /** draw again (the tree, the filters or the types changed); the position stays */
   render(): void {
     const s = this.h.session
@@ -218,7 +242,7 @@ export class OverviewTable {
       : []
     const hs = new Float64Array(this.rows.length)
     this.rows.forEach((r, i) => {
-      hs[i] = r.k === 'head' ? head : H[r.k]
+      hs[i] = r.k === 'head' ? head : !this.cards ? H[r.k] : r.k === 'entry' ? (this.cardH.get(r.key) ?? CARD) : r.k === 'cols' ? 0 : H[r.k]
     })
     this.heights.build(hs)
     this.vp.setAttribute('aria-rowcount', String(this.rows.length))
@@ -234,7 +258,8 @@ export class OverviewTable {
     const r = this.rows[i]
     if (r?.k !== 'entry' || !r.expandable) return
     const want = open ?? !r.open
-    if (want === r.open) return
+    // a card opens its entry, it does not unfold (its toggle is not shown)
+    if (want === r.open || (want && this.cards)) return
     if (want) this.open.add(r.key)
     else this.open.delete(r.key)
     if (want && this.diff && r.l.status !== 'unchanged' && !this.changes.has(r.l.id)) {
@@ -282,7 +307,10 @@ export class OverviewTable {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
     } else if (r.k === 'entry') {
-      if (t.closest('.av-ovt-x')) this.toggle(i)
+      if (this.cards) {
+        ev.preventDefault()
+        this.h.open(r.l.id)
+      } else if (t.closest('.av-ovt-x')) this.toggle(i)
       else if (t.closest('.av-ovt-name')) {
         ev.preventDefault()
         this.h.open(r.l.id)

@@ -27,7 +27,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SCENARIOS, VARIANTS, variantStories } from './cases.mjs'
+import { DEFAULT_OMIT, SCENARIOS, VARIANTS, variantStories } from './cases.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const STATIC = path.join(ROOT, 'storybook-static')
@@ -113,7 +113,8 @@ const isChanges = (s) => /changes|--s-|whole-operation|overview|components/.test
 const isDocs = (s) => !/--changes$/.test(s.id) && !/-changes-/.test(s.id)
 
 const cases = []
-if (!ONLY || ONLY === 'default') for (const s of stories) cases.push({ group: 'default', file: fileOf(s), key: s.id, story: s })
+if (!ONLY || ONLY === 'default')
+  for (const s of stories) cases.push({ group: 'default', file: fileOf(s), key: s.id, story: s, omit: DEFAULT_OMIT[s.id] })
 if (!ONLY || ONLY === 'variants')
   for (const s of variantStories(stories))
     for (const [name, v] of Object.entries(VARIANTS)) {

@@ -792,6 +792,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     applyPreview()
     overlays.setFit(f)
     applyBar()
+    // a phone: the changes bar's compact row, the overview's cards (D-22, D-23)
+    head.setCompact(f.phone)
+    table.setCards(f.phone)
   })
   ctl.on('wordDiff', (e) => {
     stackPane.update({ disableWordDiff: !e.on })
