@@ -380,7 +380,9 @@
 /* the operation line is the endpoint's title: method and path large; its summary is an attribute line under it; a long
    path or channel address wraps instead of running past the edge */
 .lb-nb .lb-r.lb-rop .lb-tk-n{white-space:normal;overflow-wrap:anywhere;min-width:0}
-.lb-nb .lb-r.lb-rop .lb-c{padding-top:12px;padding-bottom:10px;gap:4px 10px;align-items:center}
+.lb-nb .lb-r.lb-rop .lb-c{padding-top:6px;padding-bottom:6px;gap:4px 8px;align-items:center}
+/* a status badge on the operation line (Deprecated) stays beside the path while there is room: compact, its own height */
+.lb-nb .lb-r.lb-rop .lb-tk-p{font-size:12px;line-height:16px;padding:2px 7px}
 .lb-nb .lb-r.lb-rop .lb-tk-m{font:700 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;padding:5px 8px;border-radius:6px;letter-spacing:.02em}
 .lb-nb .lb-r.lb-rop .lb-tk-n{font:600 16px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text);background:none;padding:0}
 .lb-nb .lb-r.lb-rop .lb-tk-t{font-size:15px;color:var(--fl-type)}
