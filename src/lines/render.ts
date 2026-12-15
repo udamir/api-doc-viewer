@@ -503,7 +503,7 @@ function sideWords(before: Cell, after: Cell, ctx: RenderContext): Map<ViewToken
 export function Line(l: LineView, ctx: RenderContext): string {
   // a bar folds its content (up to the next bar): the whole bar is the toggle
   if (l.role === 'section')
-    return `<div class="lb-sec${l.expandable ? ' lb-tg' : ''}" style="padding-left: ${ctx.view === 'docs' ? 12 : 34}px"${l.expandable ? ` role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''}>${l.expandable ? Chevron(l.expanded ? 'open' : 'closed') : ''}${esc(l.title)}<small>${esc(l.subtitle ?? '')}</small></div>`
+    return `<div class="lb-sec${l.expandable ? ' lb-tg' : ''}" style="padding-left: 12px"${l.expandable ? ` role="button" tabindex="0" data-act="toggle" data-key="${esc(l.key)}" aria-expanded="${!!l.expanded}"` : ''}>${l.expandable ? Chevron(l.expanded ? 'open' : 'closed') : ''}${esc(l.title)}<small>${esc(l.subtitle ?? '')}</small></div>`
   const two = ctx.view === 'side-by-side'
   const cls =
     'lb-r' +

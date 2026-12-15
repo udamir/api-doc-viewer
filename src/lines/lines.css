@@ -13,16 +13,20 @@
    .lb-theme so they resolve against its own theme tokens */
 .lb-theme{--lb-was-bg:var(--chg-old);--lb-was-fg:var(--chg-fg);--lb-now-bg:var(--chg-new);--lb-now-fg:var(--chg-fg);--lb-xd-was-bg:var(--lb-was-bg);--lb-xd-now-bg:var(--lb-now-bg)}
 .lb-marks-ar,.lb-marks-ar .lb-theme{--lb-was-bg:var(--rem-chip,color-mix(in srgb,var(--rem-fg) 16%,transparent));--lb-was-fg:var(--rem-fg);--lb-now-bg:var(--add-chip,color-mix(in srgb,var(--add-fg) 18%,transparent));--lb-now-fg:var(--add-fg);--lb-xd-was-bg:var(--lb-xd-rem-tok);--lb-xd-now-bg:var(--lb-xd-add-tok)}
-.lb-pane{border:1px solid var(--lb-pane-border);border-radius:var(--lb-pane-radius);overflow:hidden;background:var(--bg);min-width:0}
-.lb-cols{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--lb-rule)}
-.lb-cols1{grid-template-columns:22px minmax(0,1fr)}
+/* the pane clips its lines to its box as before, but for the strip on its left (--lb-mk wide, the lines' layer's left
+   padding), where the change markers hang */
+.lb-pane{border:1px solid var(--lb-pane-border);border-radius:var(--lb-pane-radius);clip-path:inset(0 0 0 calc(var(--lb-mk,16px) * -1) round var(--lb-pane-radius));background:var(--bg);min-width:0}
+.lb-cols{display:grid;grid-template-columns:0 minmax(0,1fr) minmax(0,1fr);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);border-bottom:1px solid var(--lb-rule)}
+.lb-cols1{grid-template-columns:0 minmax(0,1fr)}
 .lb-cols span{padding:3px 10px}
 .lb-cols span+span+span{border-left:1px solid var(--lb-col-divider)}
 .lb-sec{display:flex;align-items:baseline;gap:8px;padding:6px 12px 5px 32px;background:var(--lb-band-bg);border-bottom:1px solid var(--lb-rule);font-weight:650;font-size:12.5px}
 .lb-sec small{font-weight:400;color:var(--faint)}
-.lb-r{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);min-height:28px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent)}
+/* the change marker has no column in the lines: the gutter track is 0 and the marker (sign + strip) hangs to the left
+   of the pane, in the strip outside it; content x is the documentation's (Doc and Diff share one layout) */
+.lb-r{display:grid;grid-template-columns:0 minmax(0,1fr) minmax(0,1fr);min-height:28px;border-bottom:1px solid color-mix(in srgb,var(--border) 50%,transparent)}
 .lb-r:last-child:not(.lb-win-more>*){border-bottom:0}
-.lb-r1{grid-template-columns:22px minmax(0,1fr)}
+.lb-r1{grid-template-columns:0 minmax(0,1fr)}
 .lb-c{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;min-width:0;padding:4px 10px;box-sizing:border-box}
 .lb-c::before{content:"";position:absolute;top:0;bottom:0;left:12px;width:calc(var(--d,0) * 18px);background:repeating-linear-gradient(to right,var(--guide) 0 1px,transparent 1px 18px);pointer-events:none}
 .lb-r .lb-c+.lb-c{border-left:1px solid var(--lb-col-divider)}
@@ -31,8 +35,15 @@
 .lb-r-chg .lb-c{background:var(--chg-band)}
 /* one tall image anchored by --hy (the row's top in the stripes' period, set by the view): the stripes continue across rows */
 .lb-c.lb-hatch{background:repeating-linear-gradient(-45deg,var(--hatch) 0 6px,transparent 6px 12px) 0 calc(var(--hy,0) * -1px)/100% 4000px no-repeat}
-.lb-g{display:flex;align-items:center;justify-content:center;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,transparent);box-shadow:inset 3px 0 var(--s,transparent)}
+.lb-g{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:var(--lb-mk,16px);margin-left:calc(var(--lb-mk,16px) * -1);padding-left:3px;font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--s,transparent);box-shadow:inset 3px 0 var(--s,transparent)}
 .lb-r-inh .lb-g{opacity:.45}
+/* the sign beside the row's first line, not the middle of a wrapped row: a line box as tall as a one-line row of its kind */
+.lb-r>.lb-g{align-items:flex-start;line-height:28px}
+.lb-nb .lb-r.lb-rop>.lb-g{line-height:37px}
+.lb-nb .lb-r.lb-rfield>.lb-g{line-height:38px}
+.lb-nb .lb-r.lb-rpart>.lb-g{line-height:40px}
+.lb-r.lb-rhline>.lb-g{line-height:30px}
+.lb-nb .lb-r.lb-rdet>.lb-g{line-height:22px}
 .lb-foldc{color:var(--accent);font-size:12.5px}
 .lb-tk-n{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text)}
 .lb-tk-dep{text-decoration:line-through;color:var(--muted)}
@@ -147,7 +158,7 @@
 .lb-r.lb-rpart .lb-tk-rh{font-size:12px;color:var(--muted)}
 .lb-r.lb-rhline + .lb-r.lb-rpart{box-shadow:none}
 .lb-view{max-height:1720px;overflow:auto}
-.lb-view .lb-pane{border-radius:9px}
+.lb-view .lb-pane{--lb-pane-radius:9px}
 .lb-r.lb-tg{cursor:pointer}
 .lb-r.lb-tg:hover .lb-c{background-image:linear-gradient(color-mix(in srgb,var(--accent) 5%,transparent),color-mix(in srgb,var(--accent) 5%,transparent))}
 .lb-chev{color:var(--faint);font-size:10px;width:10px;display:inline-block;text-align:center}
@@ -183,7 +194,7 @@
 .lb-sw-dd{position:relative;flex-wrap:nowrap}
 /* documentation has no change marks: no gutter column, lines start at the pane's edge */
 .lb-docs .lb-r{grid-template-columns:0 minmax(0,1fr)}
-.lb-docs .lb-g{visibility:hidden;overflow:hidden;padding:0}
+.lb-docs .lb-g{visibility:hidden;overflow:hidden;padding:0;width:0;margin:0}
 /* a focus ring for what the keyboard reached, in the viewer's roots only (never the host page's); :where keeps the
    specificity of a bare :focus-visible, so a part's own focus style still wins */
 :where(.lb-theme,.av-root,#lb-layer) :focus-visible{outline:var(--av-focus-ring,2px solid var(--accent));outline-offset:2px}
@@ -708,7 +719,7 @@
 @media (hover:none){.lb-xcp{opacity:1}}
 /* block: a row of its own after a section's last line, the surface spanning both columns (its middle on the lines'
    divider: symmetric margins); a tab's panel in place of a section's lines; a column's spacer */
-.lb-xr{display:grid;grid-template-columns:22px minmax(0,1fr)}
+.lb-xr{display:grid;grid-template-columns:0 minmax(0,1fr)}
 .lb-docs .lb-xr{grid-template-columns:0 minmax(0,1fr)}
 .lb-xb{position:relative;grid-column:2/-1;min-width:0;margin:10px 10px 16px;padding:12px 0 10px;border-radius:var(--lb-band-radius);background:var(--ex-block-bg);color:var(--text);cursor:auto}
 .lb-resizing-y,.lb-resizing-y *{cursor:ns-resize!important;user-select:none!important}
@@ -728,7 +739,7 @@
 .lb-xcin{padding:12px 0 10px}
 /* an example's change: the lines' gutter (strip in the change type's colour, sign, hint) on the left of the block, the
    tab panel and the column, its sign beside the example's first line (the heading; the tab panel: the title line) */
-.lb-xcin.lb-xcg{display:grid;grid-template-columns:22px minmax(0,1fr)}
+.lb-xcin.lb-xcg{display:grid;grid-template-columns:0 minmax(0,1fr)}
 .lb-xcc{min-width:0}
 .lb-xr>.lb-g,.lb-xcg>.lb-g{align-items:flex-start;padding-top:25px;box-sizing:border-box}
 .lb-xr>.lb-g:has(+.lb-xtp){padding-top:15px}
