@@ -18,6 +18,13 @@
 // A scenario's `omit` (a selector): those elements are left out of its snapshots, one marker line each (a part the
 // case is not about whose drawing depends on timing). `keepPlace: true`: the report of every line a step adds in a live
 // story (it scrolls the lines through) leaves them where they were, not at the top (a case about the place, T-23).
+// A scenario's `touch: true` runs it in a context with `hasTouch: true` (Chrome then reports `(pointer: coarse)` and
+// `(hover: none)`; clicks are taps): the case records `! pointer not coarse` when the media query does not match, and
+// `touch: false` records `! pointer not fine` when it does (a case about the fine pointer, T-20). Cases without `touch`
+// run in the default context as before.
+// A step `tabs: n` (with `from`, a selector to focus first) presses Tab n times and writes where the focus is after each
+// press (page.js focus()), no snapshot; `forbid: [text, …]` on a check or a `tabs` step writes `! forbidden "text" in …` for
+// each text found in a line of its report.
 // Playwright: PLAYWRIGHT=<path to playwright-core/index.mjs>; default: the playwright-core devDependency, else
 // /private/tmp/p084/node_modules/playwright-core/index.mjs. Chrome: the installed Google Chrome (channel 'chrome'),
 // no browser download.
@@ -138,6 +145,7 @@ if (!ONLY || ONLY === 'interactions')
       args: sc.args,
       omit: sc.omit,
       keepPlace: sc.keepPlace,
+      touch: sc.touch,
       steps: sc.steps,
     })
   }
@@ -159,8 +167,13 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--font-render
  * would reach the stories of every other page through the storage event), so every worker has its own storage and
  * every case starts with it empty.
  */
-async function newContext() {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+async function newContext(touch = false) {
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+    ...(touch ? { hasTouch: true } : {}),
+  })
   await context.addInitScript(() => {
     try {
       localStorage.clear()
@@ -192,6 +205,12 @@ async function render(page, c) {
     await page.goto(url, { timeout: 60000 })
     const r = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
     if (r === 'timeout') out.push('! not ready (timeout)')
+    // the pointer a `touch` case is about (a context with `hasTouch` reports a coarse pointer)
+    if (c.touch !== undefined) {
+      const coarse = await page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+      if (c.touch && !coarse) out.push('! pointer not coarse')
+      if (!c.touch && coarse) out.push('! pointer not fine')
+    }
     out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
     if (live) await addScrolled(page, out, c.keepPlace)
     if (SHOT) await shot(page, c, 0)
@@ -231,6 +250,7 @@ async function render(page, c) {
         const lines = await page.evaluate((n) => window.__ui[n](), st.check)
         // `expect`: texts the report must contain (a line holding each); a missing one is written as a `!` line, so the case differs
         for (const want of st.expect ?? []) if (!lines.some((l) => l.includes(want))) out.push(`! expected "${want}" in ${st.check}`)
+        for (const bad of st.forbid ?? []) if (lines.some((l) => l.includes(bad))) out.push(`! forbidden "${bad}" in ${st.check}`)
         // `record`: remembered under its name (and written); `same`: only the verdict against the one remembered
         if (st.record) recorded.set(st.record, lines)
         if (st.same) {
@@ -239,6 +259,26 @@ async function render(page, c) {
           else if (was.join('\n') === lines.join('\n')) out.push(`-- ${st.check} same as ${st.same}`)
           else out.push(`! ${st.check} differs from ${st.same}`, ...lines)
         } else out.push(...lines)
+        continue
+      }
+      // Tab pressed `tabs` times from `from`: where the focus is after each press (no snapshot)
+      if (st.tabs) {
+        const from = page.locator(st.from).filter({ visible: true }).first()
+        if (!(await from.count())) {
+          out.push(`! no element ${st.from}`)
+          continue
+        }
+        await from.focus()
+        const seen = []
+        for (let n = 1; n <= st.tabs; n++) {
+          await page.keyboard.press(st.shift ? 'Shift+Tab' : 'Tab')
+          await page.evaluate(() => window.__ui.frames?.(1))
+          const at = await page.evaluate(() => window.__ui.focus())
+          seen.push(...at.map((l) => l.replace('-- focus:', `-- ${st.shift ? 'shift+tab' : 'tab'} ${n}:`)))
+        }
+        for (const bad of st.forbid ?? []) if (seen.some((l) => l.includes(bad))) out.push(`! forbidden "${bad}" in the tab order`)
+        for (const want of st.expect ?? []) if (!seen.some((l) => l.includes(want))) out.push(`! expected "${want}" in the tab order`)
+        out.push(...seen)
         continue
       }
       // a key alone: pressed where the focus is (Escape in an open overlay), then a snapshot
@@ -258,7 +298,11 @@ async function render(page, c) {
         out.push(`! no element ${st.click ?? st.focus} #${st.nth ?? 0}`)
         continue
       }
-      if (st.click) await loc.click({ timeout: 5000 }).catch((e) => out.push('! click failed: ' + e.message.split('\n')[0]))
+      // a touch case taps (touch events, as a finger) where the others click
+      if (st.click)
+        await (c.touch ? loc.tap({ timeout: 5000 }) : loc.click({ timeout: 5000 })).catch((e) =>
+          out.push((c.touch ? '! tap failed: ' : '! click failed: ') + e.message.split('\n')[0]),
+        )
       if (st.focus) await loc.focus()
       if (st.key) await page.keyboard.press(st.key)
       if (st.type) await page.keyboard.type(st.type)
@@ -368,20 +412,28 @@ const results = new Map()
 let next = 0
 let done = 0
 async function worker() {
-  const context = await newContext()
-  let page = await context.newPage()
+  // the default context, and one with touch (made when a touch case comes up): each with its own storage
+  const contexts = new Map()
+  const pages = new Map()
+  const pageFor = async (touch) => {
+    const k = touch === true
+    if (!contexts.has(k)) contexts.set(k, await newContext(k))
+    if (!pages.has(k)) pages.set(k, await contexts.get(k).newPage())
+    return [k, pages.get(k)]
+  }
   while (next < todo.length) {
     const c = todo[next++]
+    const [k, page] = await pageFor(c.touch)
     const lines = await render(page, c)
     results.set(c, lines)
     if (++done % 100 === 0) console.log(`  ${done}/${todo.length} (${Math.round((Date.now() - t0) / 1000)} s)`)
     // a fresh page now and then: the live viewer's workers and the story module graph are let go
     if (done % 50 === 0 || isLive(c.story)) {
       await page.close()
-      page = await context.newPage()
+      pages.set(k, await contexts.get(k).newPage())
     }
   }
-  await context.close()
+  for (const context of contexts.values()) await context.close()
 }
 console.log(`${todo.length} cases (${stories.length} stories) on ${BASE}, ${JOBS} pages`)
 await Promise.all(Array.from({ length: Math.min(JOBS, todo.length) }, worker))

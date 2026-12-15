@@ -580,6 +580,156 @@ export const SCENARIOS = [
     omit: '.av-overview',
     steps: [{ name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] }],
   },
+  // api-viewer-next#008 Phase 5 (design.md T-19, T-20; R-07, R-08, D-19 to D-21). A scenario with `touch: true` runs in a
+  // browser context with `hasTouch` (a coarse pointer, hover: none; clicks are taps) and records `! pointer not coarse`
+  // when the media query does not match; `touch: false` is the same for the fine pointer. Checks (page.js):
+  //   targets    `-- targets: N under 44 (of M)` and a `! WxH selector "name"` line per control under 44 x 44 px (the compact
+  //              bar, sidebar buttons, tree rows, tabs, segments, steps, toggle rows, sheet close and grab, the overview's
+  //              sort header and toggles)
+  //   peek       the phone peek: `-- peek: <px>`, the grab's and the tabs' sizes, `-- tab row inside` (or `! tab row outside`)
+  //   paths      `-- change paths (list|overview): inline | not inline (n of m) | none listed`
+  //   resizers   `-- resizers: none` or `-- resizer drawn: .class` per visible one; `-- minimap: preview | standard | none`
+  //   focus      (the `tabs` step) where the focus is after each Tab press; `-- focus: root` after an Escape
+  // A step `{ tabs: n, from: selector, forbid: [...] }` presses Tab n times from `from`.
+  // T-19: the touch targets of the compact bar, the sidebar, the drawer and the sheets at 390, 768 and 1024.
+  ...[390, 768, 1024].map((w) => ({
+    id: 'shells-adaptive--operation',
+    name: `touch targets ${w}`,
+    args: `width:${w}px`,
+    touch: true,
+    steps: [
+      { name: 'closed', check: 'targets', expect: ['targets: 0 under 44'] },
+      ...(w < 900
+        ? [
+            { name: 'menu', click: '.av-tb-menu' },
+            { name: 'drawer open', check: 'regions', expect: ['outline: drawer open'] },
+            { name: 'drawer open', check: 'targets', expect: ['targets: 0 under 44'] },
+            { name: 'Escape', key: 'Escape' },
+            { name: 'search', click: '.av-tb-search' },
+            { name: 'drawer search', check: 'regions', expect: ['outline: drawer search'] },
+            { name: 'drawer search', check: 'targets', expect: ['targets: 0 under 44'] },
+            // content hits (`.av-o-hit`) exist only with a query
+            { name: 'search "name"', focus: '.av-search', type: 'name' },
+            { name: 'search hits', check: 'targets', expect: ['targets: 0 under 44'] },
+            // the first Escape clears the query, the second closes the drawer
+            { name: 'Escape', key: 'Escape' },
+            { name: 'Escape', key: 'Escape' },
+            { name: 'drawer closed', check: 'regions', expect: ['outline: drawer closed', 'scrim: off'] },
+          ]
+        : [
+            { name: 'the rail button', click: '.av-sb-rail' },
+            { name: 'folded to the rail', check: 'regions', expect: ['outline: rail'] },
+            { name: 'rail', check: 'targets', expect: ['targets: 0 under 44'] },
+          ]),
+      ...(w < 640
+        ? [
+            // the peek is 88 px on a coarse pointer too (D-06, owner 2026-12-15): the grab and the 44 px tabs fit in it
+            { name: 'peek', check: 'regions', expect: ['sheet: bottom peek 88'] },
+            { name: 'peek', check: 'peek', expect: ['peek: 88', 'tab row inside'] },
+            { name: 'peek', check: 'targets', expect: ['targets: 0 under 44'] },
+            { name: 'Links tab in the peek', click: '.av-expane [role="tab"][data-tab="links"]' },
+            { name: 'sheet open', check: 'targets', expect: ['targets: 0 under 44'] },
+          ]
+        : [
+            { name: 'panel', click: '.av-tb-panel' },
+            { name: 'sheet open', check: 'targets', expect: ['targets: 0 under 44'] },
+          ]),
+    ],
+  })),
+  ...[390, 768, 1024].map((w) => ({
+    id: 'shells-adaptive--changes',
+    name: `touch targets ${w}`,
+    args: `width:${w}px`,
+    omit: '.av-overview',
+    touch: true,
+    steps: [
+      { name: 'the bar', check: 'targets', expect: ['targets: 0 under 44'] },
+      // the compact bar's menu (390): the counts, By words; the full bar (768, 1024) has them on its row
+      ...(w < 640
+        ? [
+            { name: 'more', click: '.av-entry-head .av-cb-more' },
+            { name: 'menu open', check: 'targets', expect: ['targets: 0 under 44'] },
+            { name: 'Escape', key: 'Escape' },
+          ]
+        : []),
+      { name: 'open the change list', click: '.av-entry-head .av-cb-exp' },
+      { name: 'the list', check: 'targets', expect: ['targets: 0 under 44'] },
+      // a tooltip path is drawn inline where there is no hover
+      { name: 'paths inline', check: 'paths', expect: ['change paths (list): inline'] },
+    ],
+  })),
+  ...[768, 1024].map((w) => ({
+    id: 'shells-adaptive--overview-changes',
+    name: `touch targets ${w}`,
+    args: `width:${w}px`,
+    touch: true,
+    steps: [
+      { name: 'the table with its sort header', check: 'targets', expect: ['targets: 0 under 44'] },
+      { name: 'open an entry to its changes', click: '.av-ovt-entry .av-ovt-x' },
+      { name: 'the change rows', check: 'targets', expect: ['targets: 0 under 44'] },
+      { name: 'paths inline', check: 'paths', expect: ['change paths (overview): inline'] },
+    ],
+  })),
+  // T-20: the minimap and the resizers are off at 768 (no room) and on a coarse pointer, as today on a wide fine one
+  {
+    id: 'shells-adaptive--operation',
+    name: 'minimap and resizers 768 fine',
+    args: 'width:768px',
+    touch: false,
+    steps: [{ name: 'none', check: 'resizers', expect: ['-- resizers: none', '-- minimap: standard'] }],
+  },
+  {
+    id: 'shells-adaptive--operation',
+    name: 'minimap and resizers 1440 touch',
+    touch: true,
+    steps: [
+      { name: 'wide', resize: 1440 },
+      { name: 'none', check: 'resizers', expect: ['-- resizers: none', '-- minimap: standard'] },
+      { name: 'regions', check: 'regions', expect: ['outline: docked', 'sheet: docked'] },
+    ],
+  },
+  {
+    id: 'shells-adaptive--operation',
+    name: 'minimap and resizers 1440 fine',
+    touch: false,
+    steps: [
+      { name: 'wide', resize: 1440 },
+      {
+        name: 'as today',
+        check: 'resizers',
+        expect: ['resizer drawn: .av-sb-resize', 'resizer drawn: .av-ex-resize', '-- minimap: preview'],
+        forbid: ['-- resizers: none'],
+      },
+    ],
+  },
+  // The two Lows of Phase 3's verification (R-08, D-21, § Overlays):
+  // in the phone peek Tab never enters the sheet's clipped content nor its resizer; the grab and the tab row stay in the order
+  {
+    id: 'shells-adaptive--operation',
+    name: 'peek tab order 390',
+    args: 'width:390px',
+    steps: [
+      {
+        name: 'Tab from the grab',
+        from: '.av-expane .av-sheet-grab',
+        tabs: 8,
+        forbid: ['clipped content', '[resizer]', '.av-ex-resize'],
+      },
+    ],
+  },
+  // when the opener is hidden after a width change, Escape returns the focus to the shell's root, not to the body
+  {
+    id: 'shells-adaptive--operation',
+    name: 'focus returns to the root when the opener is gone',
+    steps: [
+      { name: 'phone', resize: 390 },
+      { name: 'the grab opens the sheet', click: '.av-expane .av-sheet-grab' },
+      { name: 'open', check: 'regions', expect: ['sheet: bottom open'] },
+      { name: 'wider: the grab is gone', resize: 768 },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'the focus', check: 'focus', expect: ['-- focus: root'], forbid: ['-- focus: body'] },
+    ],
+  },
   {
     id: 'shells-examples--links-stacked',
     steps: [{ name: 'Links tab pressed', click: '.av-stk-ex [role="tab"][data-tab="links"]' }],

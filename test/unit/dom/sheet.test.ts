@@ -130,6 +130,78 @@ describe('T-05 the bottom sheet at 390', () => {
     expect(state(el)).toBe('open')
   })
 
+  it('t05 the peek is 88 px on a coarse pointer too: the drag stops at it and snaps at the midpoint of 88 and the open height', async () => {
+    // a coarse pointer (D-06, owner 2026-12-15): the token stays 88 px, as the stylesheet sets it (adaptive-css.test.ts)
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      media: q,
+      matches: /coarse|hover: none/.test(q),
+      addEventListener() {},
+      removeEventListener() {},
+    }))
+    const { el } = await narrow(390, cleanups)
+    el.style.setProperty('--av-peek-h', '88px')
+    const geo = sheetGeometry(cleanups, 400)
+    expect(geo).toEqual({ open: 328, peek: 88, mid: 208 })
+    // a drag down from the peek stays at the peek (the minimum): the height applied during it is never under 88
+    const g = grab(el)
+    pointer(g, 'pointerdown', 500)
+    pointer(g, 'pointermove', 560)
+    await frames(1)
+    expect(parseFloat(pane(el).style.height)).toBe(88)
+    pointer(g, 'pointerup', 560)
+    await frames(2)
+    g.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+    await tick()
+    expect(state(el)).toBe('peek')
+    // up 119 px: 207, one under the midpoint (208), peeks; up 121 px: 209, opens
+    await gesture(el, 500, 381)
+    expect(state(el)).toBe('peek')
+    await gesture(el, 500, 379)
+    expect(state(el)).toBe('open')
+  })
+
+  it('t05 a touch drag that starts on a peek tab moves the sheet; its tap still picks the tab; a mouse drag there does not (N2)', async () => {
+    const { el } = await narrow(390, cleanups)
+    sheetGeometry(cleanups, 400)
+    const touch = (t: Element, type: string, y: number, pointerType = 'touch') =>
+      t.dispatchEvent(
+        new PointerEvent(type, { clientX: 200, clientY: y, button: 0, pointerId: 2, pointerType, bubbles: true, cancelable: true }),
+      )
+    const drag = async (t: Element, from: number, to: number, pointerType = 'touch') => {
+      touch(t, 'pointerdown', from, pointerType)
+      for (let i = 1; i <= 4; i++) {
+        touch(t, 'pointermove', from + ((to - from) * i) / 4, pointerType)
+        await frames(1)
+      }
+      touch(t, 'pointerup', to, pointerType)
+      await frames(2)
+      t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+      await tick()
+    }
+    const links = tab(el, 'links')
+    expect(links.getAttribute('aria-selected')).not.toBe('true')
+    // a mouse drag from a tab: not a sheet drag (desktop unchanged); its click is the tab's
+    await drag(links, 500, 300, 'mouse')
+    expect(tab(el, 'links').getAttribute('aria-selected')).toBe('true')
+    expect(state(el)).toBe('open')
+    grab(el).click()
+    await tick()
+    expect(state(el)).toBe('peek')
+    // a touch drag up 200 px from the Examples tab: opens, and the click after it neither picks the tab nor toggles
+    await drag(tab(el, 'examples'), 500, 300)
+    expect(state(el)).toBe('open')
+    expect(tab(el, 'links').getAttribute('aria-selected')).toBe('true')
+    grab(el).click()
+    await tick()
+    expect(state(el)).toBe('peek')
+    // a touch drag of 60 px from a tab: below the midpoint, the peek stays; a 6 px move is a tap: it picks the tab
+    await drag(tab(el, 'examples'), 500, 440)
+    expect(state(el)).toBe('peek')
+    await drag(tab(el, 'examples'), 500, 494)
+    expect(tab(el, 'examples').getAttribute('aria-selected')).toBe('true')
+    expect(state(el)).toBe('open')
+  })
+
   it('t05 a Links item opens its entry and closes the sheet', async () => {
     const { el, v } = await narrow(390, cleanups)
     const was = v.state().entry

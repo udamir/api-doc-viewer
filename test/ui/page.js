@@ -530,6 +530,135 @@
   }
 
   /**
+   * The phone peek (api-viewer-next#008 D-06, R-07): its height, the grab's and the tabs' sizes, and whether every tab
+   * lies inside the peek. `-- peek: none` when the sheet is not at peek.
+   */
+  function peek() {
+    const r = shellRoots().find((x) => x.querySelector(':scope > .av-body > .av-expane'))
+    if (!r?.classList.contains('av-right-peek')) return ['-- peek: none']
+    const pane = r.querySelector(':scope > .av-body > .av-expane').getBoundingClientRect()
+    const size = (b) => `${Math.round(b.width)}x${Math.round(b.height)}`
+    const grab = r.querySelector('.av-expane .av-sheet-grab')
+    const tabs = [...r.querySelectorAll('.av-expane [role="tab"]')].filter(drawn).map((t) => t.getBoundingClientRect())
+    const out = tabs.filter((b) => b.top < pane.top - 0.5 || b.bottom > pane.bottom + 0.5)
+    return [
+      `-- peek: ${Math.round(pane.height)}`,
+      `-- grab: ${grab && drawn(grab) ? size(grab.getBoundingClientRect()) : 'none'}`,
+      `-- tabs: ${tabs.map(size).join(', ') || 'none'}`,
+      tabs.length && !out.length ? '-- tab row inside' : `! tab row outside the peek (${out.length} of ${tabs.length})`,
+    ]
+  }
+
+  /**
+   * The touch targets of the shell (api-viewer-next#008 T-19, R-07): every control drawn that the design lists (the
+   * compact bar, the sidebar's buttons, tree rows, tabs, segments, steps, switch segments, toggle rows, folds, copy,
+   * the sheet's close and grab, the overview's sort header and toggles) must be at least 44 × 44 px (rows: their
+   * height; a row's width is the list's). One line `-- targets: N under 44 (of M)` and one `! WxH selector text` per
+   * target under. Run it in a `touch` scenario: the sizes are those of the coarse pointer.
+   */
+  function targets() {
+    const SELECTORS = [
+      '.av-tb button',
+      '.av-outline button',
+      '.av-outline .av-sb-search input',
+      '.av-o-entry',
+      '.av-o-group',
+      '.av-o-hit',
+      '.av-o-ovw',
+      '.av-sb-tab',
+      '.lb-xs-t',
+      '.av-lk-tabs > *',
+      '.av-expane [role="tab"]',
+      '.av-cb-lay',
+      '.av-cb-wd',
+      '.av-cb-step',
+      '.av-cb-more',
+      '.av-cb-cnt',
+      '.lb-xseg button',
+      '.lb-xfmt button',
+      '.lb-swi',
+      '.lb-swmore',
+      '.lb-r[data-act="toggle"]',
+      '.lb-tg',
+      '.lb-fact',
+      '.lb-xd-fold',
+      '.lb-xcp',
+      '.av-sheet-grab',
+      '.av-sheet-x',
+      '.av-ovt-sort',
+      '.av-ovt-x',
+      '.av-stk-h',
+    ]
+    const seen = new Set()
+    const small = []
+    for (const r of shellRoots())
+      for (const el of r.querySelectorAll(SELECTORS.join(','))) {
+        if (seen.has(el) || !drawn(el)) continue
+        seen.add(el)
+        // a control in a closed overlay, hidden to the reader, is not a target (its `visibility` is inherited: `drawn`)
+        const b = el.getBoundingClientRect()
+        if (b.width + 0.5 >= 44 && b.height + 0.5 >= 44) continue
+        const name = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24)
+        small.push(`! ${Math.round(b.width)}x${Math.round(b.height)} ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} "${name}"`)
+      }
+    return [`-- targets: ${small.length} under 44 (of ${seen.size})`, ...small]
+  }
+
+  /**
+   * How the change paths are drawn where they are listed (api-viewer-next#008 T-19, D-20): the open change list's rows
+   * (`.av-cb-list .av-group`, a path is `.av-cpath`) and the overview's change rows (`.av-ovt-change`, `.av-ovt-cp`).
+   * `-- change paths (list): inline` when every row has its path (and there is one), else `not inline (n of m)`;
+   * `-- change paths (overview): …` the same; `none listed` when nothing is open.
+   */
+  function paths() {
+    const of = (rows, path) => {
+      const all = [...document.querySelectorAll(rows)].filter(drawn)
+      const inline = all.filter((r) => r.querySelector(path)).length
+      return !all.length ? 'none listed' : inline === all.length ? 'inline' : `not inline (${inline} of ${all.length})`
+    }
+    return [
+      `-- change paths (list): ${of('#storybook-root .av-cb-list .av-group', '.av-cpath')}`,
+      `-- change paths (overview): ${of('#storybook-root .av-ovt-change', '.av-ovt-cp')}`,
+    ]
+  }
+
+  /**
+   * The resizers and the minimap that are drawn (api-viewer-next#008 T-20, R-08, D-21): `-- resizers: none` or one line
+   * per visible one (`.av-sb-resize`, `.av-ex-resize`, `.lb-xdiv`, `.lb-exs-rz`, `.av-cb-grip`), and `-- minimap:
+   * preview | standard | none` (the lines' scrollbar of the entry pane). Not part of `regions`, so the baselines of T-16,
+   * T-17 and T-34 stay as they are.
+   */
+  function resizers() {
+    const out = []
+    for (const el of document.querySelectorAll('#storybook-root :is(.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip)'))
+      if (drawn(el)) out.push(`-- resizer drawn: .${[...el.classList].join('.')}`)
+    const mm = document.querySelector('#storybook-root .av-lines .lb-mm')
+    const mode = !mm ? 'none' : mm.classList.contains('lb-mm-preview') ? 'preview' : 'standard'
+    return [out.length ? `-- resizers: ${out.length}` : '-- resizers: none', ...out, `-- minimap: ${mode}`]
+  }
+
+  /**
+   * Where the focus is (api-viewer-next#008 Phase 3 Lows): `body`, the shell's `root`, or the element as
+   * `tag.classes`, with `[in the peek's clipped content]` for an element inside the phone peek's examples pane that is
+   * not its tab row, grab or close (the pane shows only that), and `[resizer]` for a resizer. Used by the `tabs` step
+   * (Tab order) and after an Escape (`focus: root`).
+   */
+  function focus() {
+    const a = document.activeElement
+    if (!a || a === document.body || a === document.documentElement) return ['-- focus: body']
+    if (shellRoots().includes(a)) return ['-- focus: root']
+    const flags = []
+    const r = a.closest('.av-root')
+    const pane = a.closest('.av-expane')
+    if (r?.classList.contains('av-right-peek') && pane && !a.matches('[role="tab"], .av-sheet-grab, .av-sheet-x'))
+      flags.push("[in the peek's clipped content]")
+    if (a.matches('.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip')) flags.push('[resizer]')
+    return [
+      `-- focus: ${a.tagName.toLowerCase()}${a.classList.length ? '.' + [...a.classList].join('.') : ''}${flags.length ? ' ' + flags.join(' ') : ''}`,
+    ]
+  }
+
+  /**
    * Where the reader is in the entry pane (api-viewer-next#008 AC-2): the line at the top of the view and how far it is
    * above the view's top (px), then every open row of the pane (collected by scrolling it, then put back exactly where
    * it was, so the place is unchanged).
@@ -576,5 +705,10 @@
     docked,
     place,
     regions,
+    targets,
+    peek,
+    paths,
+    resizers,
+    focus,
   }
 })()

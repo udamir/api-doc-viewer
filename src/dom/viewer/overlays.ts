@@ -5,10 +5,10 @@
 // on the other children of the body, a scrim, Escape, and the focus-trap library for Tab and focus return. The state is
 // classes on the root (`av-left-open`, `av-left-search`, `av-left-rail`, `av-right-open`, `av-right-peek`).
 import { createFocusTrap, type FocusTrap } from 'focus-trap'
-import { bindEdgeResize } from '../../lines/edge-resize'
+import { bindEdgeResize, type EdgeResizeOptions } from '../../lines/edge-resize'
 import { activeIn } from '../../lines/root'
 import { layerAt, layerIn, onLayer } from '../../lines/seg-fit'
-import type { Fit } from '../adaptive'
+import { cssPx, type Fit } from '../adaptive'
 import type { SidebarPart } from '../sidebar'
 import type { CompactBar } from './compact-bar'
 import type { ExamplesPane, SheetChrome } from './examples-pane'
@@ -316,9 +316,12 @@ export class Overlays {
     return pane?.el.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? undefined
   }
 
-  /** where the focus returns: the opener (the element focused before), else the shell's root */
+  /**
+   * where the focus returns: the opener (the element focused before), else the shell's root; an opener a width change
+   * hid (the phone's grab at 768 px) cannot take it
+   */
   private returnNode(o: HTMLElement | undefined): HTMLElement {
-    if (o?.isConnected && !o.closest('[inert]')) return o
+    if (o?.isConnected && !o.closest('[inert]') && o.checkVisibility?.({ visibilityProperty: true }) !== false) return o
     const root = this.p.root
     if (!root.hasAttribute('tabindex')) {
       root.setAttribute('tabindex', '-1')
@@ -419,20 +422,35 @@ export class Overlays {
     pane.el.addEventListener('click', onTab)
     // the phone sheet: dragged between the peek and open, snapped on release to the nearer one
     const openH = () => Math.round(this.p.body.getBoundingClientRect().height * OPEN)
-    const unbind = bindEdgeResize(c.grab, {
+    // the peek's height: the token, 88 px on every pointer (D-06); the drag's minimum and the snap point's lower end
+    const peekH = () => cssPx(this.p.root, '--av-peek-h', PEEK)
+    const drag: EdgeResizeOptions = {
       edge: 'top',
       toggle: true,
       size: () => Math.round(pane.el.getBoundingClientRect().height),
-      min: PEEK,
+      get min() {
+        return peekH()
+      },
       max: openH,
       apply: (h) => pane.el.style.setProperty('height', `${h}px`),
       commit: (h) => {
         pane.el.style.removeProperty('height')
         if (h === undefined) return
-        if (h > (PEEK + openH()) / 2) {
+        if (h > (peekH() + openH()) / 2) {
           if (this.rightState !== 'open') this.openRight(undefined, c.grab)
         } else if (this.rightState === 'open') this.close('button')
       },
+    }
+    const unbind = bindEdgeResize(c.grab, drag)
+    // a touch drag that starts on a tab of the peek moves the sheet too (its tap still picks the tab: the pointer is
+    // captured only past the drag threshold, the click after a drag is swallowed); the stylesheet sets touch-action
+    // none on those tabs so the browser does not take the drag as a pan (api-viewer-next#008 N2)
+    const unbindTabs = bindEdgeResize(pane.el, {
+      ...drag,
+      get min() {
+        return peekH()
+      },
+      accept: (e) => e.pointerType === 'touch' && this.rightState === 'peek' && !!(e.target as Element).closest?.('.lb-xs-hd [role="tab"]'),
     })
     this.chrome = {
       pane,
@@ -442,6 +460,7 @@ export class Overlays {
         c.close.removeEventListener('click', onClose)
         pane.el.removeEventListener('click', onTab)
         unbind()
+        unbindTabs()
       },
     }
   }

@@ -28,6 +28,12 @@ export interface EdgeResizeOptions {
    * drag does not
    */
   toggle?: boolean
+  /**
+   * a handle bound on a container that takes only some of its presses (the phone peek's tab row, api-viewer-next#008
+   * N2): the presses this returns false for are left alone; the pointer is captured only once the gesture is a drag, so
+   * a tap's click still reaches what was pressed
+   */
+  accept?: (e: PointerEvent) => boolean
 }
 
 /** how far a pointer moves before a gesture on a toggle handle is a drag (px) */
@@ -52,19 +58,24 @@ export function bindEdgeResize(el: HTMLElement, o: EdgeResizeOptions): () => voi
     e.stopImmediatePropagation()
     el.removeEventListener('click', swallow, true)
   }
-  const down = (e: PointerEvent) => {
-    if (e.button !== 0) return
-    el.removeEventListener('click', swallow, true)
-    // a button's own press stays (its focus, its click): only a plain handle takes the gesture over
-    if (!toggle) e.preventDefault()
-    e.stopPropagation()
-    drag = { at: pos(e), from: o.size(), max: o.max(), moved: !toggle }
-    next = drag.from
+  const capture = (e: PointerEvent) => {
     try {
       el.setPointerCapture(e.pointerId)
     } catch {
       /* a synthetic event: the moves still come to the handle */
     }
+  }
+  const down = (e: PointerEvent) => {
+    if (e.button !== 0) return
+    el.removeEventListener('click', swallow, true)
+    if (o.accept && !o.accept(e)) return
+    // a button's own press stays (its focus, its click): only a plain handle takes the gesture over
+    if (!toggle) e.preventDefault()
+    // (a container's press is its child's too: left to propagate)
+    if (!o.accept) e.stopPropagation()
+    drag = { at: pos(e), from: o.size(), max: o.max(), moved: !toggle }
+    next = drag.from
+    if (!o.accept) capture(e)
     el.classList.add('lb-drag')
     document.documentElement.classList.add(vertical ? 'lb-resizing-x' : 'lb-resizing-y')
     el.addEventListener('pointermove', move)
@@ -76,6 +87,7 @@ export function bindEdgeResize(el: HTMLElement, o: EdgeResizeOptions): () => voi
     if (!drag.moved) {
       if (Math.abs(pos(e) - drag.at) < DRAG_FROM) return
       drag.moved = true
+      if (o.accept) capture(e)
     }
     next = clampTo(drag.from + sign * (pos(e) - drag.at), o.min, drag.max)
     if (!toggle) el.setAttribute('aria-valuenow', String(next))

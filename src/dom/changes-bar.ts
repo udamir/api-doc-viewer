@@ -16,10 +16,11 @@ import { activeIn, inPath } from '../lines/root'
 import { esc } from './html'
 import { distinctOf } from './viewer/filters'
 import { VirtualList } from './virtual-list'
+import { cssPx, shownPath, watchMedia } from './adaptive'
 
 export type ChangesLayout = 'side-by-side' | 'inline'
 
-/** a row of the change list, px */
+/** a row of the change list, px, without the token `--av-change-row-h` (D-19) */
 export const CHANGE_ROW = 26
 /** the change list's height: the fewest and the most rows it shows, and the default */
 export const LIST_MIN_ROWS = 2
@@ -143,20 +144,40 @@ class ChangesBarPart implements ChangesBar {
   private open: boolean
   /** the By words toggle had the focus when it was clicked: it gets it back after the redraw it causes */
   private refocusWords = false
-  private h: number
+  /** the list's height the reader or the host chose (undefined: the default, LIST_ROWS rows) */
+  private chosenH: number | undefined
+  /** the list's height, px: the one chosen, else LIST_ROWS rows (rows of the row drawn where there is no hover) */
+  private get h(): number {
+    return this.chosenH ?? clampListHeight(LIST_ROWS * (this.hoverNone.on ? this.rowH : this.base))
+  }
+  private set h(v: number) {
+    this.chosenH = v
+  }
+  /** a one-line row, px: the token on the root (44 px on a coarse pointer), read at each draw */
+  private base = CHANGE_ROW
+  /** the pointer and hover of the device: the rows' height and how a tooltip path is drawn (D-19, D-20) */
+  private coarse = watchMedia('(pointer: coarse)', () => this.redraw())
+  private hoverNone = watchMedia('(hover: none)', () => this.redraw())
+  /** drawn at least once (a media change draws again only then) */
+  private drawn = false
   private listeners = new Map<string, Set<(e: any) => void>>()
   private readonly id = `av-cb-${++uid}`
   private drag: { y: number; h: number; id: number } | undefined
   private raf = 0
   private sig = ''
-  private pathAt: ChangePathDisplay
+  /** where the host wants the change paths */
+  private pathChosen: ChangePathDisplay
+  /** where they are drawn: a tooltip is inline where there is no hover (D-20) */
+  private get pathAt(): ChangePathDisplay {
+    return shownPath(this.pathChosen, this.hoverNone.on)
+  }
   /** the compact row of a phone (D-22): its menu holds the counts and By words */
   private compact = false
   /** the compact row's menu is open (kept across redraws) */
   private menu = false
   /** a change's row: one line, two with the path inline */
   private get rowH(): number {
-    return this.pathAt === 'inline' ? CHANGE_ROW * 2 : CHANGE_ROW
+    return this.pathAt === 'inline' ? Math.max(CHANGE_ROW * 2, this.base) : this.base
   }
 
   constructor(
@@ -169,8 +190,9 @@ class ChangesBarPart implements ChangesBar {
     this.root.setAttribute('aria-label', 'Changes')
     host.appendChild(this.root)
     this.open = o.expanded ?? false
-    this.pathAt = o.changePath ?? 'tooltip'
-    this.h = clampListHeight(o.listHeight ?? (!o.forgetHeight ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
+    this.pathChosen = o.changePath ?? 'tooltip'
+    const chosen = o.listHeight ?? (!o.forgetHeight ? readListHeight() : undefined)
+    this.chosenH = chosen === undefined ? undefined : clampListHeight(chosen)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
     this.root.addEventListener('pointerdown', this.onDown)
@@ -265,8 +287,8 @@ class ChangesBarPart implements ChangesBar {
   }
 
   setChangePath(display: ChangePathDisplay): void {
-    if (display === this.pathAt) return
-    this.pathAt = display
+    if (display === this.pathChosen) return
+    this.pathChosen = display
     this.render()
   }
 
@@ -304,7 +326,14 @@ class ChangesBarPart implements ChangesBar {
     this.showMenu(false, true)
   }
 
+  /** a pointer or hover change: drawn again with the rows it brings */
+  private redraw() {
+    if (this.drawn) this.render()
+  }
+
   private render() {
+    this.drawn = true
+    this.base = cssPx(this.root, '--av-change-row-h', CHANGE_ROW)
     const d = this.data
     const filters = this.filters()
     const st = d.status && d.status !== 'unchanged' ? d.status : ''
@@ -575,6 +604,8 @@ class ChangesBarPart implements ChangesBar {
   }
 
   destroy(): void {
+    this.coarse.off()
+    this.hoverNone.off()
     this.showMenu(false)
     cancelAnimationFrame(this.raf)
     this.list?.destroy()

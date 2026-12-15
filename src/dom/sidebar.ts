@@ -38,6 +38,7 @@ import {
 import { distinctOf } from './viewer/filters'
 import { fileShown, fileVersion } from '../core/files'
 import { VirtualList } from './virtual-list'
+import { cssPx, watchMedia } from './adaptive'
 
 type Theme = 'light' | 'dark' | 'system'
 export type { SidebarFilter, SidebarStatus }
@@ -133,7 +134,7 @@ export interface RailHooks {
   expand(): void
 }
 
-/** row height, px */
+/** row height, px, without the token `--av-tree-row-h` (D-19) */
 const ROW_H = 26
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
 /** a content match's kind of text, as its row names it */
@@ -249,6 +250,8 @@ export class SidebarPart implements Sidebar {
   private vp: HTMLElement
   private listeners = new Map<string, Set<(e: any) => void>>()
   private off: (() => void)[] = []
+  /** a row's height, px: the token on the root (44 px on a coarse pointer), read at each build */
+  private rowH = ROW_H
   private searchEl: HTMLInputElement
   /** the search field's clear button (shown while it has text) */
   private clearBtn: HTMLButtonElement
@@ -349,6 +352,8 @@ export class SidebarPart implements Sidebar {
     this.vp.id = `${this.uid}-tree`
     for (const el of this.list.sc.root.querySelectorAll(`[aria-controls="${was}"]`)) el.setAttribute('aria-controls', this.vp.id)
     this.wire()
+    // another pointer: the rows' height from the tokens it brings (D-19)
+    this.off.push(watchMedia('(pointer: coarse)', () => this.build()).off)
     if (!managed && ctl) {
       // connected: the controller's state, the reader's picks and filters go to it
       const sync = () => {
@@ -708,7 +713,7 @@ export class SidebarPart implements Sidebar {
   private onTreeKey(ev: KeyboardEvent) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return
     const r = this.rows[this.cur]
-    const page = Math.max(1, Math.floor(this.list.sc.view / ROW_H) - 1)
+    const page = Math.max(1, Math.floor(this.list.sc.view / this.rowH) - 1)
     switch (ev.key) {
       case 'ArrowDown':
         this.moveTo(this.cur + 1)
@@ -912,8 +917,8 @@ export class SidebarPart implements Sidebar {
       const i = (((start + dir * k) % n) + n) % n
       if (this.rows[i]?.k !== kind) continue
       this.hitAt = this.cur = i
-      const y = i * ROW_H
-      this.list.sc.reveal(y, y + ROW_H, 'nearest')
+      const y = i * this.rowH
+      this.list.sc.reveal(y, y + this.rowH, 'nearest')
       this.list.sc.flush()
       this.activate(i)
       return
@@ -956,8 +961,8 @@ export class SidebarPart implements Sidebar {
   private moveTo(i: number) {
     if (!this.rows.length) return
     this.cur = Math.max(0, Math.min(this.rows.length - 1, i))
-    const y = this.cur * ROW_H
-    this.list.sc.reveal(y, y + ROW_H, 'nearest')
+    const y = this.cur * this.rowH
+    this.list.sc.reveal(y, y + this.rowH, 'nearest')
     this.list.sc.flush()
     this.markCur()
   }
@@ -1089,6 +1094,7 @@ export class SidebarPart implements Sidebar {
 
   /** the rows: the tree under the search and the filters, its folders open or closed, the selection revealed */
   build(): void {
+    this.rowH = cssPx(this.root, '--av-tree-row-h', ROW_H)
     const tree = this.currentTree()
     const diff = this.diffUi()
     if (!tree) {
@@ -1177,7 +1183,7 @@ export class SidebarPart implements Sidebar {
       }
     }
     if (this.cur >= this.rows.length) this.cur = this.rows.length - 1
-    this.heights.build(new Float64Array(this.rows.length).fill(ROW_H))
+    this.heights.build(new Float64Array(this.rows.length).fill(this.rowH))
     this.list.refresh()
     this.markCur()
     this.statusOfHits()
@@ -1299,8 +1305,8 @@ export class SidebarPart implements Sidebar {
   /** scroll a row into view, a third down when it was out of view */
   private revealRow(i: number) {
     const sc = this.list.sc
-    const y = i * ROW_H
-    if (y < sc.y || y + ROW_H > sc.y + sc.view) sc.scrollTo(y - sc.view / 3)
+    const y = i * this.rowH
+    if (y < sc.y || y + this.rowH > sc.y + sc.view) sc.scrollTo(y - sc.view / 3)
   }
 
   private renderRow(el: HTMLElement, i: number): void {

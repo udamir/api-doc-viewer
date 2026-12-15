@@ -15,6 +15,7 @@ import { changeAddress, type ChangePathDisplay, pathText } from '../changes-bar'
 import type { Filtered } from '../sidebar-tree'
 import { distinctOf } from './filters'
 import { VirtualList } from '../virtual-list'
+import { cssPx, shownPath, watchMedia } from '../adaptive'
 import { pathHtml, SHORT_DESCRIPTION, type SortColumn, type TableRow, tableRows, type TableSort } from './overview'
 
 interface OverviewTableHost {
@@ -36,7 +37,20 @@ interface OverviewTableHost {
   changePath?(): ChangePathDisplay
 }
 
+/** the rows' heights without the tokens (D-19); `head` and `desc` are first guesses (measured) */
 const H: Record<TableRow['k'], number> = { head: 240, cols: 32, group: 32, entry: 34, desc: 48, change: 28, note: 28 }
+/** the rows' heights from the tokens on the root (44 px rows on a coarse pointer), else `H` */
+const heightsOf = (el: Element): Record<TableRow['k'], number> => {
+  const change = cssPx(el, '--av-ovt-change-h', H.change)
+  return {
+    ...H,
+    cols: cssPx(el, '--av-ovt-cols-h', H.cols),
+    group: cssPx(el, '--av-ovt-group-h', H.group),
+    entry: cssPx(el, '--av-ovt-entry-h', H.entry),
+    change,
+    note: change,
+  }
+}
 /** an entry's card before it is measured (a phone, api-viewer-next#008 D-23) */
 const CARD = 88
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
@@ -88,6 +102,11 @@ export class OverviewTable {
   private cards = false
   /** the cards' measured heights by row key (kept across rebuilds while cards show) */
   private cardH = new Map<string, number>()
+  /** the rows' heights now (the tokens, read at each build) */
+  private hs = H
+  /** the pointer and hover of the device: the rows' heights and how a tooltip path is drawn (D-19, D-20) */
+  private coarse = watchMedia('(pointer: coarse)', () => this.build())
+  private hoverNone = watchMedia('(hover: none)', () => this.build())
 
   constructor(
     host: HTMLElement,
@@ -228,6 +247,7 @@ export class OverviewTable {
   /** the rows again, every row in view patched */
   private build(): void {
     const f = this.h.filtered()
+    const H = (this.hs = heightsOf(this.el))
     const head = this.heights.size && this.rows[0]?.k === 'head' ? this.heights.heightOf(0) : H.head
     this.rows = f
       ? tableRows({
@@ -336,7 +356,7 @@ export class OverviewTable {
       return
     }
     const r = this.rows[this.cur]
-    const page = Math.max(1, Math.floor(this.list.sc.view / H.entry) - 1)
+    const page = Math.max(1, Math.floor(this.list.sc.view / this.hs.entry) - 1)
     const parentOf = (row: TableRow | undefined) => (row && 'parent' in row ? row.parent : undefined)
     // the header row: ← → move between the columns that sort, Enter or Space sorts by the one the cursor is on
     if (r?.k === 'cols' && ['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(ev.key)) {
@@ -464,7 +484,7 @@ export class OverviewTable {
         el.className = `av-ovt-row av-ovt-sub av-ovt-change${cur}`
         el.setAttribute('aria-level', String(r.depth + 1))
         el.style.setProperty('--d', String(r.depth))
-        const shown = this.h.changePath?.() ?? 'tooltip'
+        const shown = shownPath(this.h.changePath?.() ?? 'tooltip', this.hoverNone.on)
         el.title =
           (g.pointers.length ? 'Show this change' : 'Not located in the document') + (shown === 'none' ? '' : `\n${changeAddress(g)}`)
         const base = shown === 'inline' ? this.h.session.entry(r.l.id, this.h.mode())?.pointer : undefined
@@ -519,6 +539,8 @@ export class OverviewTable {
   }
 
   destroy(): void {
+    this.coarse.off()
+    this.hoverNone.off()
     this.factsFor = ''
     this.changes = new Map()
     this.list.destroy()

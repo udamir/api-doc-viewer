@@ -78,20 +78,14 @@ export function watchFit(el: HTMLElement, cb: (fit: Fit) => void): () => void {
 
 export type MediaName = '(pointer: coarse)' | '(hover: none)'
 
-const lists = new Map<MediaName, MediaQueryList>()
-
 /**
- * A user-preference media query: whether it matches now (`on`, live) and `cb` on every change. One shared
- * `MediaQueryList` per query. Without `matchMedia` it never matches and never reports.
+ * A user-preference media query: whether it matches now (`on`, live) and `cb` on every change. Without `matchMedia` it
+ * never matches and never reports. Each watch asks `matchMedia` (a browser hands out the same live answer; a test's
+ * stub is read as it is now).
  */
 export function watchMedia(query: MediaName, cb: (on: boolean) => void): { readonly on: boolean; off(): void } {
   if (typeof matchMedia !== 'function') return { on: false, off() {} }
-  let mql = lists.get(query)
-  if (!mql) {
-    mql = matchMedia(query)
-    lists.set(query, mql)
-  }
-  const list = mql
+  const list = matchMedia(query)
   const listener = (e: MediaQueryListEvent) => cb(e.matches)
   list.addEventListener?.('change', listener)
   return {
@@ -113,3 +107,7 @@ export function cssPx(el: Element, name: string, fallback: number): number {
   const n = Number(m[1])
   return Number.isFinite(n) ? n : fallback
 }
+
+/** a change path as drawn: a tooltip needs a hover, so where there is none (`(hover: none)`) it is drawn inline (D-20) */
+export const shownPath = <T extends string>(chosen: T, hoverNone: boolean): T | 'inline' =>
+  chosen === 'tooltip' && hoverNone ? 'inline' : chosen

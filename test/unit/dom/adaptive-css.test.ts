@@ -149,3 +149,26 @@ describe('T-02 the layout queries of the stylesheets', () => {
     expect(dialog.every((r) => r.decls.display !== 'contents')).toBe(true)
   })
 })
+
+// Owner decision (2026-12-15, D-06): the phone sheet peeks at 88 px on every pointer, a coarse one included. The token
+// `--av-peek-h` is set once, at the root, outside any at-rule (no `@media (pointer: coarse)` override); the peek's
+// height, the entry's bottom inset and the drag's minimum and snap point (`Overlays`, sheet.test.ts) all read it.
+describe('T-07 the phone peek is 88 px on every pointer (D-06)', () => {
+  it('t07 --av-peek-h is declared once, 88px, outside any media or container query', () => {
+    const decl = rules.filter((r) => '--av-peek-h' in r.decls)
+    expect(decl.map((r) => ({ at: r.at, v: r.decls['--av-peek-h'] }))).toEqual([{ at: [], v: '88px' }])
+  })
+
+  it('t07 the coarse pointer fits the grab and the 44 px tab row in the peek, without changing its height', () => {
+    const coarse = rules.filter((r) => r.at.some((a) => /pointer:\s*coarse/.test(a)))
+    expect(coarse.length).toBeGreaterThan(0)
+    expect(
+      coarse.every(
+        (r) => !('--av-peek-h' in r.decls) && !r.selectors.some((s) => /\.av-right-peek .*\.av-expane$/.test(s) && 'height' in r.decls),
+      ),
+    ).toBe(true)
+    // the grab is the whole peek under the tab row (its 44 px hit area overlaps the tab row's padding)
+    const grab = coarse.find((r) => r.selectors.includes('.av-right-peek .av-expane .av-sheet-grab'))
+    expect(grab?.decls).toMatchObject({ position: 'absolute', height: '100%' })
+  })
+})
