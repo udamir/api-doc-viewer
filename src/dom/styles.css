@@ -704,8 +704,10 @@
   .av-sidebar-off .av-body, .av-stacked:not(.av-sidebar-on) .av-body { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* below 1200: the examples column is a side sheet over the entry, closed until it is opened */
+/* below 1200: the examples column is a side sheet over the entry, closed until it is opened; the body clips what is
+   moved out of it (a closed sheet or drawer), so the root never scrolls sideways (AC-1) */
 @container av (width < 1200px) {
+  .av-body { overflow: clip; }
   .av-body > .av-expane { position: absolute; z-index: 35; top: 0; bottom: 0; right: 0; width: min(400px, 92%); background: var(--av-bg); transform: translateX(104%); visibility: hidden; }
 }
 
@@ -719,4 +721,18 @@
 /* below 640 (the phone): the examples column is a bottom sheet, closed (no height) until it peeks or opens */
 @container av (width < 640px) {
   .av-body > .av-expane { top: auto; left: 0; width: auto; height: 0; transform: none; }
+}
+
+/* the entry pane below 900 (D-27): narrower paddings, and long values wrap instead of running out of their line (the
+   lines are measured, so their heights follow); a JSON value block and a clamped text keep their own wrapping */
+@container av (width < 900px) {
+  .av-entry-head { padding: 0 12px; }
+  .av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 8px 10px 32px; }
+  .av-lines :is(.lb-c, .lb-tk-x) { overflow-wrap: anywhere; }
+  .av-lines :is(.lb-tk-c, .lb-tk-o, .lb-tk-e, .lb-tk-n, .lb-tk-t):not(.lb-tk-json, .lb-clamp > *) { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; overflow-wrap: anywhere; }
+  .av-lines .lb-vals { flex-wrap: wrap; min-width: 0; }
+  .av-lines .lb-cols { font-size: 11px; }
+}
+@container av (width < 640px) {
+  .av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 6px 8px 28px; }
 }

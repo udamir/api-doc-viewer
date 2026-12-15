@@ -32,9 +32,15 @@ const LIVE_SAMPLE = new Set([
   'real-documents-changes-shop-protocol-buffers--changes',
   'real-documents-changes-pet-shop-schemas-json-schema-2020-12--changes',
 ])
+/**
+ * Families whose stories never stand for their family as its first story: the adaptive stories (api-viewer-next#008)
+ * sort first among the Shells and fix their own width and layout, so the family keeps the story it was sampled by.
+ */
+const NOT_FIRST = /^shells-adaptive--/
 export function variantStories(stories) {
   const first = new Map()
   for (const s of stories) {
+    if (NOT_FIRST.test(s.id)) continue
     const fam = s.title.split('/')[0]
     if (!first.has(fam)) first.set(fam, s.id)
   }
@@ -371,6 +377,71 @@ export const SCENARIOS = [
       { name: 'show more', click: '.av-expane button.av-lk-more' },
       { name: 'filter typed', focus: '.av-expane .av-lk-filter input', type: 'Rask' },
       { name: 'a section closed', click: '.av-expane button.av-lk-sh[data-s="usedInOperations"]' },
+    ],
+  },
+  // api-viewer-next#008 Phase 2 (design.md T-22, T-23). Stories: stories/shells/adaptive.stories.ts, sized by the `width`
+  // arg (the host's width, so the container queries follow it). Steps and checks the runner learns in Phase 2.5:
+  //   { resize: w, height?: h }     the page's viewport becomes w x h (default 900; a shell at the page's width follows), then a
+  //                                 snapshot (without collecting every line, which would scroll the panes)
+  //   { check: 'place' }            page.js place(): the line at the top of the entry pane, its offset, every open row
+  //   { check: 'fits' }             page.js fits(): `fits: page 0 · root 0 · panes 0` (no horizontal overflow, no clipped pane)
+  //   { check: 'docked' }           page.js docked(): the boxes of .av-outline, .av-outline-scroll, .av-main, .av-expane and the
+  //                                 computed padding / min-height of the examples layer
+  //   { record: 'x' }               with a check: remember its output under x
+  //   { same: 'x' }                 with a check: its output must equal the remembered one (else `! docked differs from ...`)
+  // T-22 compare by width: 768 starts inline and the click draws side by side; 1024 side by side; long values wrap
+  {
+    id: 'shells-adaptive--changes-side',
+    name: '768 starts inline',
+    args: 'width:768px',
+    steps: [
+      { name: 'fits', check: 'fits' },
+      { name: 'Side by side', click: '.av-entry-head .av-cb-lay[data-layout="side-by-side"]' },
+      { name: 'fits', check: 'fits' },
+    ],
+  },
+  { id: 'shells-adaptive--changes-side', name: '1024 side by side', args: 'width:1024px', steps: [{ name: 'fits', check: 'fits' }] },
+  {
+    id: 'shells-adaptive--long-values',
+    name: '390',
+    args: 'width:390px',
+    steps: [{ name: 'fits', check: 'fits' }, CHIPS, { name: 'next change (n)', focus: '.av-lines .lb-vp', key: 'n' }, CHIPS],
+  },
+  {
+    id: 'shells-adaptive--long-values',
+    name: '768',
+    args: 'width:768px',
+    steps: [{ name: 'fits', check: 'fits' }, CHIPS],
+  },
+  // T-23 resize keeps the place: a row opened, the lines scrolled, then narrower and wider; the line at the top, its offset
+  // and the open rows (page.js place()) stay; wide again at 1280 x 900, the docked layout equals the first render's
+  {
+    id: 'shells-adaptive--changes',
+    name: 'resize keeps the place',
+    // the Overview hidden behind the open entry: its virtual rows depend on when it was last laid out (not on this case)
+    omit: '.av-overview',
+    steps: [
+      { name: 'docked at the first 1280 render', check: 'docked', record: 'docked' },
+      { name: 'open the closed row', click: '.lb-pane [data-act="toggle"][aria-expanded="false"]:not(.lb-fact)' },
+      // a shorter page: the lines have room to scroll at every width (a wider pane wraps less, so its lines are shorter)
+      { name: 'resize 1280 x 480', resize: 1280, height: 480 },
+      { name: 'scroll the lines 300 px', pane: '.av-lines .lb-vp', scroll: 300 },
+      { name: 'the place at 1280', check: 'place', record: 'place' },
+      { name: 'resize 768', resize: 768, height: 480 },
+      { name: 'the place at 768', check: 'place', same: 'place' },
+      { name: 'fits at 768', check: 'fits' },
+      { name: 'resize 1024', resize: 1024, height: 480 },
+      { name: 'the place at 1024', check: 'place', same: 'place' },
+      { name: 'fits at 1024', check: 'fits' },
+      { name: 'resize 390', resize: 390, height: 480 },
+      { name: 'the place at 390', check: 'place', same: 'place' },
+      { name: 'fits at 390', check: 'fits' },
+      { name: 'open the sheet', click: '.av-sheet-grab' },
+      { name: 'close the sheet', click: '.av-sheet-grab' },
+      { name: 'resize 1300', resize: 1300, height: 480 },
+      { name: 'the place at 1300', check: 'place', same: 'place' },
+      { name: 'resize 1280', resize: 1280 },
+      { name: 'docked equals the first 1280 render', check: 'docked', same: 'docked' },
     ],
   },
   {

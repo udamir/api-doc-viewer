@@ -12,6 +12,10 @@
 // story's DOM as text, one line per line row (a pane's rows, stack bars, outline entries) and per block element, `<`
 // plus sorted classes and attributes (`<span>` is written `<`), `</>` to close. Each snapshot of a case (its first
 // render, every step, every scrolled pane) keeps its lines in full up to a byte budget, then one hash per 50 lines.
+// Steps (test/ui/cases.mjs): `click` / `focus` (+ `key`, `type`), `pane` + `scroll` (px), `resize` (the viewport's width),
+// `check` (an in-page report of page.js, with `record: name` to remember it or `same: name` to compare it with one).
+// A scenario's `omit` (a selector): those elements are left out of its snapshots, one marker line each (a part the
+// case is not about whose drawing depends on timing).
 // Playwright: PLAYWRIGHT=<path to playwright-core/index.mjs>; default: the playwright-core devDependency, else
 // /private/tmp/p084/node_modules/playwright-core/index.mjs. Chrome: the installed Google Chrome (channel 'chrome'),
 // no browser download.
@@ -129,6 +133,7 @@ if (!ONLY || ONLY === 'interactions')
       story: s,
       globals: sc.globals,
       args: sc.args,
+      omit: sc.omit,
       steps: sc.steps,
     })
   }
@@ -178,14 +183,28 @@ async function render(page, c) {
   const out = []
   const maxMs = live ? 120000 : 20000
   try {
+    // a case that resized the page leaves the next one at the default size
+    if (page.viewportSize()?.width !== 1280) await page.setViewportSize({ width: 1280, height: 900 })
     await page.goto(url, { timeout: 60000 })
     const r = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
     if (r === 'timeout') out.push('! not ready (timeout)')
-    out.push(...(await page.evaluate(() => window.__ui.snap())))
+    out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
     if (live) await addScrolled(page, out)
     if (SHOT) await shot(page, c, 0)
+    /** the outputs of checks remembered by `record` (compared by `same`) */
+    const recorded = new Map()
     for (const [i, st] of (c.steps ?? []).entries()) {
       out.push(`## step ${i + 1}: ${st.name}`)
+      // a resize: the page's viewport becomes `resize` x `height` (default 900; a shell at the page's width follows), then a snapshot (not
+      // of every line: collecting them scrolls the panes, and the place reached must stay for the steps that follow)
+      if (st.resize) {
+        await page.setViewportSize({ width: st.resize, height: st.height ?? 900 })
+        const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
+        if (q === 'timeout') out.push('! not quiet (timeout)')
+        out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
+        if (SHOT) await shot(page, c, i + 1)
+        continue
+      }
       // a scroll: a pane moved through its scroller by `scroll` px (as a wheel moves it), then a snapshot
       if (st.scroll) {
         const ok = await page.evaluate(
@@ -200,12 +219,20 @@ async function render(page, c) {
         )
         if (!ok) out.push(`! no scroller ${st.pane}`)
         await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
-        out.push(...(await page.evaluate(() => window.__ui.snap())))
+        out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
         continue
       }
       // a check: what an in-page function reports (geometry the DOM snapshot leaves out), no action
       if (st.check) {
-        out.push(...(await page.evaluate((n) => window.__ui[n](), st.check)))
+        const lines = await page.evaluate((n) => window.__ui[n](), st.check)
+        // `record`: remembered under its name (and written); `same`: only the verdict against the one remembered
+        if (st.record) recorded.set(st.record, lines)
+        if (st.same) {
+          const was = recorded.get(st.same)
+          if (!was) out.push(`! nothing recorded as ${st.same}`)
+          else if (was.join('\n') === lines.join('\n')) out.push(`-- ${st.check} same as ${st.same}`)
+          else out.push(`! ${st.check} differs from ${st.same}`, ...lines)
+        } else out.push(...lines)
         continue
       }
       const loc = page
@@ -222,7 +249,7 @@ async function render(page, c) {
       if (st.type) await page.keyboard.type(st.type)
       const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
       if (q === 'timeout') out.push('! not quiet (timeout)')
-      out.push(...(await page.evaluate(() => window.__ui.snap())))
+      out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
       if (live) await addScrolled(page, out)
       if (SHOT) await shot(page, c, i + 1)
     }

@@ -190,8 +190,14 @@
     return false
   }
 
+  /** a scenario's `omit` selector: those elements are written as one marker line (set for one snapshot) */
+  let omit
   function walk(el, depth, out) {
     if (el.matches(SKIP)) return
+    if (omit && el.matches(omit)) {
+      out.push(' '.repeat(Math.min(depth, 30)) + `-- omitted ${q(omit)}`)
+      return
+    }
     // a shadow host (the shell mounted in a shadow root): its root's children, under a marker line
     if (el.shadowRoot) {
       const pad = ' '.repeat(Math.min(depth, 30))
@@ -225,7 +231,8 @@
   }
 
   /** the normalized DOM of the story (its root and the popup layer), as lines */
-  function snap() {
+  function snap(leaveOut) {
+    omit = leaveOut
     const out = []
     const root = document.getElementById('storybook-root')
     if (document.body.classList.contains('sb-show-errordisplay'))
@@ -407,5 +414,102 @@
     ]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, chipsInColumn, exColumns, exState, highlights }
+  /** the shells' roots in the story (the main viewer's and the embed's: the size containers of api-viewer-next#008) */
+  const shellRoots = () =>
+    [...document.querySelectorAll('#storybook-root .av-root')].filter((r) => r.matches(':has(> .av-body), .av-embed'))
+  /** an element drawn (not hidden, not invisible, not empty) */
+  const drawn = (el) => {
+    if (el.hidden) return false
+    const cs = getComputedStyle(el)
+    const r = el.getBoundingClientRect()
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0
+  }
+
+  /**
+   * Whether everything fits its width (api-viewer-next#008 AC-1): how far the page scrolls sideways, how far a shell's
+   * root overflows, and how many of its panes drawn stick out of the root or overflow sideways (a viewport in the pane:
+   * its lines, its tree; a resize handle straddling the pane's edge is no overflow). Overlays closed (hidden) are not counted. px, rounded: 0 is the verdict.
+   */
+  function fits() {
+    const px = (n) => Math.max(0, Math.round(n))
+    const de = document.documentElement
+    const page = px(Math.max(de.scrollWidth, document.body.scrollWidth) - de.clientWidth)
+    let root = 0
+    const bad = []
+    for (const r of shellRoots()) {
+      const rr = r.getBoundingClientRect()
+      root = Math.max(root, px(r.scrollWidth - r.clientWidth), px(rr.right - de.clientWidth))
+      const panes = [...r.querySelectorAll(':scope > .av-body > *, :scope > .av-embed-in, :scope > .av-entry-head')].filter(drawn)
+      for (const p of panes) {
+        const b = p.getBoundingClientRect()
+        const over = Math.max(
+          px(b.right - rr.right),
+          px(rr.left - b.left),
+          ...[...p.querySelectorAll('.lb-vp')].filter(drawn).map((v) => px(v.scrollWidth - v.clientWidth)),
+        )
+        if (over) bad.push(`! pane .${p.classList[0]} overflows ${over} px`)
+      }
+    }
+    return [`-- fits: page ${page} · root ${root} · panes ${bad.length}`, ...bad]
+  }
+
+  /**
+   * The docked layout of the main shell (api-viewer-next#008 T-23): the boxes of the sidebar, its scroller, the entry
+   * pane and the examples column (from the root's top left), and the examples layer's computed padding and min-height.
+   * A shell that was narrow and is wide again must give the same lines as one that never was.
+   */
+  function docked() {
+    const r = shellRoots()[0]
+    if (!r) return ['-- docked: no shell']
+    const rr = r.getBoundingClientRect()
+    const box = (sel) => {
+      const el = r.querySelector(sel)
+      if (!el) return `-- docked ${sel}: none`
+      const b = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      const at = `${Math.round(b.left - rr.left)},${Math.round(b.top - rr.top)} ${Math.round(b.width)}x${Math.round(b.height)}`
+      return `-- docked ${sel}: ${at} ${cs.position}${cs.visibility === 'hidden' ? ' hidden' : ''}${el.hidden ? ' [hidden]' : ''}`
+    }
+    const out = ['.av-outline', '.av-outline-scroll', '.av-main', '.av-expane'].map(box)
+    const ly = r.querySelector('.av-expane .lb-sc > .lb-vp > .lb-ly')
+    if (ly) {
+      const cs = getComputedStyle(ly)
+      out.push(`-- docked examples layer: padding ${cs.padding} · min-height ${cs.minHeight}`)
+    }
+    return out
+  }
+
+  /**
+   * Where the reader is in the entry pane (api-viewer-next#008 AC-2): the line at the top of the view and how far it is
+   * above the view's top (px), then every open row of the pane (collected by scrolling it, then put back exactly where
+   * it was, so the place is unchanged).
+   */
+  async function place() {
+    const vp = document.querySelector('.av-lines .lb-vp')
+    const sc = vp?.__scroller
+    if (!sc || !visible(vp)) return ['-- place: no lines']
+    const top = vp.getBoundingClientRect().top
+    const first = [...vp.querySelectorAll('.lb-pane > [data-k]')].find((r) => r.getBoundingClientRect().bottom > top + 0.5)
+    const y = sc.y
+    const out = [
+      `-- place: top line ${first?.dataset.k ?? 'none'}, ${first ? Math.round(top - first.getBoundingClientRect().top) : 0} px above the view, scrolled ${y > 0 ? 'down' : 'to the top'}`,
+    ]
+    const open = new Set()
+    const to = (v) => {
+      sc.scrollTo(v)
+      sc.flush()
+    }
+    for (let at = 0; ; at += Math.max(100, sc.view / 2)) {
+      to(at)
+      await frames(2)
+      for (const r of vp.querySelectorAll('.lb-pane > [data-act="toggle"][aria-expanded="true"]')) open.add(r.dataset.k)
+      if (sc.y >= sc.max - 1) break
+    }
+    to(y)
+    await frames(2)
+    out.push(`-- open rows: ${[...open].sort().join(' ') || 'none'}`)
+    return out
+  }
+
+  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, chipsInColumn, exColumns, exState, highlights, fits, docked, place }
 })()

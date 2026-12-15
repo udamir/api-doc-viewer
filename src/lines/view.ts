@@ -21,6 +21,7 @@ import {
   MARK_TYPES,
   type MarkType,
   type MinimapSource,
+  noPreview,
   sameBar,
   type ScrollMode,
   type ScrollOption,
@@ -96,6 +97,11 @@ export interface LinesViewOptions {
   scroll?: ScrollOption
   /** @internal the scrollbar when neither `scroll` nor the viewer style sets one (default 'preview'; the embed's 'standard') */
   scrollDefault?: ScrollMode
+  /**
+   * @internal a resolved 'preview' scrollbar is drawn as 'standard' (default false): the shells set it where there is
+   * no room for a preview (below 900 px) or on a coarse pointer (api-viewer-next#008, D-21)
+   */
+  disablePreview?: boolean
   /** a wheel gesture that starts at an edge stays in the view (default false: it scrolls the page) */
   isolateScroll?: boolean
   /** @internal a stack draws the view in its own scroller */
@@ -440,7 +446,8 @@ export class LinesView {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style)
+    const o = scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style)
+    return this.opts.disablePreview && o.mode === 'preview' ? noPreview(o) : o
   }
 
   /**
@@ -488,10 +495,18 @@ export class LinesView {
     }
     // other change types shown: previous / next starts again from the top
     if ('changeTypes' in patch && typesMask(patch.changeTypes) !== typesMask(this.opts.changeTypes)) this.cursor = -1
+    // a preview drawn as a standard bar or back: only the bar changes (the lines and the position stay)
+    if ('disablePreview' in patch && !!patch.disablePreview !== !!this.opts.disablePreview) {
+      this.opts = { ...this.opts, disablePreview: !!patch.disablePreview }
+      if (patch.scroll === undefined) this.applyScroll()
+      if (Object.keys(patch).length === 1) return
+    }
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
     if ('valueDiff' in patch && this.ex) this.ex.setDiffer(this.differOf(patch.valueDiff))
     // the descriptions rewrap: the line at the top stays (the lines drawn are measured again by this render's draw)
     if ('disableWordDiff' in patch && !!patch.disableWordDiff !== !!this.opts.disableWordDiff && this.proj) this.captureAnchor()
+    // side by side and inline switched (the shell's width, a reader's pick): the line at the top stays
+    if (patch.view !== undefined && patch.view !== this.opts.view && this.proj) this.captureAnchor()
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
     this.render()

@@ -26,6 +26,7 @@ import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
 import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import { type Fit, watchFit, watchMedia } from './adaptive'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
@@ -442,6 +443,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       get layout() {
         return ctl.layout
       },
+      get appliedLayout() {
+        return ctl.appliedLayout
+      },
       get filters() {
         return ctl.filters
       },
@@ -655,7 +659,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     sidebar.useMode(st.mode)
     sidebar.renderHead()
     host.classList.toggle('av-diff', diffUi)
-    host.classList.toggle('av-inline', st.layout === 'inline')
+    host.classList.toggle('av-inline', st.appliedLayout === 'inline')
   }
 
   // ---------------------------------------------------------------- the controller's state, drawn in the viewer's order
@@ -680,6 +684,28 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     // the changes bar's switch shows the layout
     if (entryView.view && openEntryRef()) head.render()
     changed()
+  })
+  // ---------------------------------------------------------------- the viewer's width (api-viewer-next#008)
+  /** the viewer's size class (undefined until the first size) */
+  let fit: Fit | undefined
+  /** a preview scrollbar is drawn as a standard one: no room below 900 px, or a coarse pointer (D-21) */
+  let noPreview = false
+  const applyPreview = () => {
+    const on = !!fit?.overlayLeft || coarse.on
+    if (on === noPreview) return
+    noPreview = on
+    // the entry view's lines (and the views drawn from now on); the stacked pane's stack reads the same lines options
+    entryView.useNoPreview(on)
+    stackPane.update({ disablePreview: on })
+  }
+  const coarse = watchMedia('(pointer: coarse)', applyPreview)
+  applyPreview()
+  // nothing is recreated across widths (AC-2): CSS moves the same elements, the lines reflow themselves; only a
+  // change of the layout drawn redraws the lines (the `layout` event above, the line at the top kept)
+  const offFit = watchFit(host, (f) => {
+    fit = f
+    ctl.setWidthLimit(f.phone ? 'inline' : f.overlayLeft ? 'inline-default' : 'none')
+    applyPreview()
   })
   ctl.on('wordDiff', (e) => {
     stackPane.update({ disableWordDiff: !e.on })
@@ -823,6 +849,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         : {}),
     pane: st.pane,
     layout: st.layout,
+    appliedLayout: st.appliedLayout,
     wordDiff: ctl.wordDiff,
     changeMarks: ctl.changeMarks,
     sidebar: st.sidebar,
@@ -1337,6 +1364,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     destroy() {
       setPortal(host, undefined)
       ctl.seq++
+      offFit()
+      coarse.off()
       offStyle()
       for (const f of offSession) f()
       stackPane.destroy()

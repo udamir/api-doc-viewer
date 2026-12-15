@@ -59,6 +59,11 @@ export interface ViewerState {
   file?: string
   pane: Pane
   layout: Layout
+  /**
+   * the comparison's layout drawn: `layout`, or 'inline' where the viewer is too narrow for side by side (below 640 px
+   * always; below 900 px unless side by side was picked there)
+   */
+  appliedLayout: Layout
   /** a comparison's replaced descriptions show their changed words marked */
   wordDiff: boolean
   /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
@@ -142,6 +147,8 @@ interface ViewState {
   mode: Mode
   entryId: string | undefined
   layout: Layout
+  /** the comparison's layout drawn (the controller's, limited by the viewer's width) */
+  readonly appliedLayout: Layout
   filters: Set<DiffType>
   hideUnchanged: boolean
   theme: Theme
@@ -170,8 +177,8 @@ export interface ViewerCtx {
 /** the outline of the document drawn */
 export const outlineOf = (c: ViewerCtx): Outline | undefined => (c.loaded ? c.session.outline(c.state.mode) : undefined)
 
-/** the lines' view: the layout of a comparison in diff mode, else documentation */
-export const linesMode = (c: ViewerCtx): ViewMode => (c.state.mode === 'diff' && c.loaded?.summary ? c.state.layout : 'docs')
+/** the lines' view: the layout drawn of a comparison in diff mode, else documentation */
+export const linesMode = (c: ViewerCtx): ViewMode => (c.state.mode === 'diff' && c.loaded?.summary ? c.state.appliedLayout : 'docs')
 
 export const themeOf = (c: ViewerCtx): 'light' | 'dark' => (c.host.dataset.theme === 'dark' ? 'dark' : 'light')
 

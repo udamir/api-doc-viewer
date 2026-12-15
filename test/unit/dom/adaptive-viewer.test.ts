@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createViewer, type Viewer } from '../../../src/dom/viewer'
 import { createSession, type Session } from '../../../src/session/session'
 import { compared } from '../../helpers/word-diff-session'
+import { frames, host } from '../../helpers/geometry'
+import { widths as sharedWidths } from '../../helpers/widths'
 
 const cleanups: (() => void)[] = []
 afterEach(() => {
@@ -18,53 +20,7 @@ const until = async (ok: () => boolean, ms = 4000) => {
   }
 }
 
-/** a ResizeObserver whose elements all have the width the test sets: observe reports it, `resize` reports a new one */
-function widths(initial: number) {
-  const live = new Set<{ cb: ResizeObserverCallback; el: Element }>()
-  let w = initial
-  const report = (cb: ResizeObserverCallback, el: Element) => {
-    const box = { inlineSize: w, blockSize: 600 }
-    cb(
-      [
-        {
-          target: el,
-          contentRect: { width: w, height: 600 } as DOMRectReadOnly,
-          contentBoxSize: [box],
-          borderBoxSize: [box],
-          devicePixelContentBoxSize: [],
-        } as unknown as ResizeObserverEntry,
-      ],
-      {} as ResizeObserver,
-    )
-  }
-  class RO {
-    private mine: { cb: ResizeObserverCallback; el: Element }[] = []
-    constructor(private cb: ResizeObserverCallback) {}
-    observe(el: Element) {
-      const o = { cb: this.cb, el }
-      this.mine.push(o)
-      live.add(o)
-      queueMicrotask(() => report(o.cb, el))
-    }
-    unobserve() {}
-    disconnect() {
-      for (const o of this.mine) live.delete(o)
-    }
-  }
-  vi.stubGlobal('ResizeObserver', RO)
-  const clientWidth = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
-  Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => w })
-  cleanups.push(() => {
-    if (clientWidth) Object.defineProperty(HTMLElement.prototype, 'clientWidth', clientWidth)
-    else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth
-  })
-  return {
-    resize(next: number, only?: Element) {
-      w = next
-      for (const o of [...live]) if (!only || o.el === only) report(o.cb, o.el)
-    },
-  }
-}
+const widths = (initial: number) => sharedWidths(initial, cleanups)
 
 const mount = () => {
   const el = document.createElement('div')
@@ -158,5 +114,219 @@ describe('T-13 the desktop DOM is unchanged', () => {
     expect(classes(second.el).filter((c) => ADAPTIVE_CLASS.test(c))).toEqual([])
     // nothing modal is left behind
     expect(second.el.querySelector('[aria-modal]')).toBeNull()
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------- T-09, T-10
+
+/** a long operation: sixty properties, every third an object with two fields (rows to scroll and to open); v2 changes some */
+const big = (v2: boolean) => {
+  const properties: Record<string, unknown> = {}
+  for (let i = 0; i < 60; i++) {
+    properties[`p${String(i).padStart(2, '0')}`] =
+      i % 3 === 0
+        ? { type: 'object', properties: { a: { type: 'string' }, b: { type: v2 && i % 6 === 0 ? 'integer' : 'string' } } }
+        : { type: v2 && i % 5 === 0 ? 'integer' : 'string', description: `field ${i}` }
+  }
+  return {
+    openapi: '3.1.0',
+    info: { title: 'Big', version: v2 ? '2' : '1' },
+    paths: {
+      '/pets': {
+        get: {
+          summary: 'List pets',
+          responses: { '200': { description: 'ok', content: { 'application/json': { schema: { type: 'object', properties } } } } },
+        },
+      },
+    },
+  }
+}
+const bigSession = async () => {
+  const s = createSession({ before: { document: big(false) }, after: { document: big(true) } }, { worker: false })
+  cleanups.push(() => s.destroy())
+  await s.whenReady()
+  return s
+}
+const tick = (n = 4) => frames(n).then(() => new Promise((r) => setTimeout(r, 20)))
+const scrollerOf = (el: Element) =>
+  (el.querySelector('.av-lines .lb-vp') as unknown as { __scroller: { y: number; scrollTo(y: number): void; flush(): void } } | null)
+    ?.__scroller
+/**
+ * the line at the top of the view (the reading line): the first line drawn is not it, since the lines drawn above
+ * the view (a margin) depend on how the window was painted (step by step while scrolling, or whole after a redraw)
+ */
+type Drawn = {
+  proj?: { lineAt(y: number): number; keyOf(i: number): string; visible: ArrayLike<number> }
+  drawnTop: number
+  chromeTop: number
+}
+const topKey = (v: Viewer) => {
+  const lv = v.controller.lines as unknown as Drawn | undefined
+  const p = lv?.proj
+  if (!lv || !p) return undefined
+  return p.keyOf(p.visible[p.lineAt(Math.max(0, lv.drawnTop - lv.chromeTop))]!)
+}
+const openKeys = (el: Element) =>
+  [...el.querySelectorAll<HTMLElement>('.av-lines [data-act="toggle"][aria-expanded="true"]')].map((e) => e.dataset.key!).sort()
+
+/** a viewer in a host the geometry helper gives lines to (its viewport is 600 px tall) */
+async function openBig(w: number) {
+  const el = host()
+  el.style.height = '600px'
+  const shared = widths(w)
+  const v: Viewer = createViewer(el, { routing: 'none', session: await bigSession(), mode: 'diff', layout: 'side-by-side' })
+  cleanups.push(() => v.destroy())
+  await new Promise<void>((r) => v.on('ready', () => r()))
+  v.navigate({ entry: 'GET /pets', mode: 'diff' })
+  await until(() => !!el.querySelector('.av-lines [data-k]') && !!scrollerOf(el))
+  await tick()
+  return { el, v, resize: shared.resize }
+}
+
+describe('T-09 the place across widths (AC-2)', () => {
+  it('t09 1300 -> 768 -> 1024 -> 390 -> 1300: the same entry, mode, opened rows, top line and lines view; the applied layout follows', async () => {
+    const { el, v, resize } = await openBig(1300)
+    const applied = () => (v.state() as unknown as { appliedLayout: string }).appliedLayout
+    expect(applied()).toBe('side-by-side')
+    // scrolled, then two rows opened in view
+    scrollerOf(el)!.scrollTo(1000)
+    scrollerOf(el)!.flush()
+    await tick()
+    for (const t of [...el.querySelectorAll<HTMLElement>('.av-lines [data-act="toggle"][aria-expanded="false"]')].slice(0, 2)) t.click()
+    await tick()
+    const rows = openKeys(el)
+    const top = topKey(v)
+    const vp = el.querySelector('.av-lines .lb-vp')
+    const scroller = scrollerOf(el)
+    expect(rows.length).toBeGreaterThanOrEqual(2)
+    expect(scroller!.y).toBeGreaterThan(0)
+
+    const expected = ['inline', 'side-by-side', 'inline', 'side-by-side']
+    for (const [i, width] of [768, 1024, 390, 1300].entries()) {
+      resize(width, el)
+      await tick()
+      expect(v.state().entry).toBe('GET /pets')
+      expect(v.state().mode).toBe('diff')
+      expect(applied(), `applied at ${width}`).toBe(expected[i])
+      expect(openKeys(el), `opened rows at ${width}`).toEqual(rows)
+      expect(topKey(v), `top line at ${width}`).toBe(top)
+      expect(scrollerOf(el)!.y, `scrolled at ${width}`).toBeGreaterThan(0)
+      // nothing was recreated: the same view and scroller
+      expect(el.querySelector('.av-lines .lb-vp')).toBe(vp)
+      expect(scrollerOf(el)).toBe(scroller)
+    }
+    expect(v.state().layout).toBe('side-by-side')
+  })
+})
+
+/** a matchMedia whose `(pointer: coarse)` the test flips (one shared list per query, as `watchMedia` keeps) */
+function coarse(on: boolean) {
+  const lists = new Map<string, { matches: boolean; fire(): void } & Record<string, unknown>>()
+  vi.stubGlobal('matchMedia', (q: string) => {
+    let l = lists.get(q)
+    if (!l) {
+      const cbs = new Set<(e: { matches: boolean }) => void>()
+      const made = {
+        media: q,
+        matches: q === '(pointer: coarse)' ? on : false,
+        addEventListener: (_: string, cb: (e: { matches: boolean }) => void) => cbs.add(cb),
+        removeEventListener: (_: string, cb: (e: { matches: boolean }) => void) => cbs.delete(cb),
+        fire() {
+          for (const cb of [...cbs]) cb({ matches: made.matches })
+        },
+      }
+      l = made
+      lists.set(q, l)
+    }
+    return l
+  })
+  return {
+    set(next: boolean) {
+      const l = lists.get('(pointer: coarse)')
+      if (l) {
+        l.matches = next
+        l.fire()
+      }
+    },
+  }
+}
+
+describe('T-10 the minimap is off where there is no room', () => {
+  // `watchMedia` keeps one list per query for the page: a fresh module graph per case reads this case's matchMedia
+  const load = async () => {
+    vi.resetModules()
+    return import('../../../src/dom/viewer')
+  }
+  const mm = (el: Element) => el.querySelector('.av-lines .lb-mm')
+  const modeOf = (el: Element) =>
+    mm(el)?.classList.contains('lb-mm-preview') ? 'preview' : mm(el)?.classList.contains('lb-mm-standard') ? 'standard' : 'none'
+
+  async function make(width: number, isCoarse: boolean) {
+    const media = coarse(isCoarse)
+    const el = host()
+    el.style.height = '600px'
+    const shared = widths(width)
+    const { createViewer: create } = await load()
+    const v = create(el, { routing: 'none', session: await bigSession(), mode: 'diff', scroll: 'preview' })
+    cleanups.push(() => v.destroy())
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    v.navigate({ entry: 'GET /pets', mode: 'diff' })
+    await until(() => !!mm(el))
+    await tick()
+    return { el, v, media, resize: shared.resize }
+  }
+
+  it('t10 1300 fine: preview', async () => {
+    const { el, v } = await make(1300, false)
+    expect(modeOf(el)).toBe('preview')
+    expect(v.state().scroll).toBe('preview')
+  })
+
+  it('t10 768: the panes draw the standard bar, the state still says preview; wide again: preview', async () => {
+    const { el, v, resize } = await make(768, false)
+    expect(modeOf(el)).toBe('standard')
+    expect(v.state().scroll).toBe('preview')
+    resize(1300, el)
+    await tick()
+    expect(modeOf(el)).toBe('preview')
+    resize(390, el)
+    await tick()
+    expect(modeOf(el)).toBe('standard')
+    expect(v.state().scroll).toBe('preview')
+  })
+
+  it('t10 a coarse pointer at 1300: standard; it changes to fine: preview', async () => {
+    const { el, v, media } = await make(1300, true)
+    expect(modeOf(el)).toBe('standard')
+    expect(v.state().scroll).toBe('preview')
+    media.set(false)
+    await tick()
+    expect(modeOf(el)).toBe('preview')
+    media.set(true)
+    await tick()
+    expect(modeOf(el)).toBe('standard')
+  })
+  it('t10 the stacked pane: its stack draws the standard bar at 768, the preview at 1300', async () => {
+    coarse(false)
+    const el = host()
+    el.style.height = '600px'
+    const shared = widths(768)
+    const { createViewer: create } = await load()
+    const v = create(el, { routing: 'none', session: await bigSession(), mode: 'diff', scroll: 'preview', pane: 'stacked' })
+    cleanups.push(() => v.destroy())
+    await new Promise<void>((r) => v.on('ready', () => r()))
+    const stackMm = () => el.querySelector('.av-stackpane .lb-mm')
+    await until(() => !!stackMm())
+    await tick()
+    const mode = () =>
+      stackMm()?.classList.contains('lb-mm-preview') ? 'preview' : stackMm()?.classList.contains('lb-mm-standard') ? 'standard' : 'none'
+    expect(mode()).toBe('standard')
+    expect(v.state().scroll).toBe('preview')
+    shared.resize(1300, el)
+    await tick()
+    expect(mode()).toBe('preview')
+    shared.resize(390, el)
+    await tick()
+    expect(mode()).toBe('standard')
   })
 })

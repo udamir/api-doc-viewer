@@ -60,6 +60,11 @@ export interface ControllerState {
   /** a workspace: the open entry's file; no entry open: the file whose overview is shown (undefined: the workspace's) */
   file?: string
   layout: Layout
+  /**
+   * the comparison's layout drawn: `layout`, or 'inline' where the shell is too narrow for side by side (below 640 px
+   * always; below 900 px unless the reader picked side by side there)
+   */
+  appliedLayout: Layout
   /** a comparison's replaced descriptions show their changed words marked */
   wordDiff: boolean
   /** how a replaced value is coloured: 'changed' or 'added-removed' */
@@ -180,6 +185,12 @@ export interface LinesTarget {
   revealLine(entry: string, key: string, part: number | undefined, current: () => boolean): Promise<boolean>
 }
 
+/**
+ * @internal how the shell's width limits the comparison's layout drawn (api-viewer-next#008, D-18): 'inline' below
+ * 640 px (always inline), 'inline-default' at 640-899 (inline unless side by side was picked there), 'none' at 900+
+ */
+export type WidthLimit = 'inline' | 'inline-default' | 'none'
+
 /** wait (a few frames, up to 3 s) until `ok()` */
 export async function until(ok: () => boolean, ms = 3000): Promise<boolean> {
   for (const t0 = performance.now(); !ok();) {
@@ -197,6 +208,10 @@ export class ControllerImpl implements Controller {
   /** a workspace: the file whose overview is shown (no entry open) */
   file: string | undefined
   layout: Layout
+  /** how the shell's width limits the layout drawn (`setWidthLimit`) */
+  private limit: WidthLimit = 'none'
+  /** side by side was picked while the limit was 'inline-default': drawn there (D-18) */
+  private pickedNarrow = false
   wordDiff: boolean
   changeMarks: ChangeMarks
   filters: Set<DiffType>
@@ -284,7 +299,27 @@ export class ControllerImpl implements Controller {
 
   /** the lines' view: the layout of a comparison in diff mode, else documentation */
   get view(): ViewMode {
-    return this.mode === 'diff' && this.loaded?.summary ? this.layout : 'docs'
+    return this.mode === 'diff' && this.loaded?.summary ? this.appliedLayout : 'docs'
+  }
+
+  /** @internal the comparison's layout drawn: the choice, limited by the shell's width (D-18) */
+  get appliedLayout(): Layout {
+    if (this.limit === 'inline') return 'inline'
+    if (this.limit === 'inline-default') return this.layout === 'side-by-side' && this.pickedNarrow ? 'side-by-side' : 'inline'
+    return this.layout
+  }
+
+  /**
+   * @internal the shell's width class changed: the layout drawn follows it (a `layout` event when it changed); the
+   * choice (`layout`) stays
+   */
+  setWidthLimit(limit: WidthLimit): void {
+    if (limit === this.limit) return
+    const was = this.appliedLayout
+    this.limit = limit
+    if (this.appliedLayout === was) return
+    this.emit('layout', { layout: this.layout })
+    this.changed()
   }
 
   get appliedTheme(): 'light' | 'dark' {
@@ -329,6 +364,7 @@ export class ControllerImpl implements Controller {
       entry: this.entry,
       ...(file !== undefined ? { file } : {}),
       layout: this.layout,
+      appliedLayout: this.appliedLayout,
       wordDiff: this.wordDiff,
       changeMarks: this.changeMarks,
       view: this.view,
@@ -459,6 +495,10 @@ export class ControllerImpl implements Controller {
 
   setLayout(layout: Layout): void {
     this.layout = layout
+    // side by side picked where it is drawn only when picked (640-899); inline, or a pick where it is drawn anyway,
+    // needs no flag (a pick on a phone keeps it as it is: drawn once the shell is wide enough)
+    if (layout === 'inline' || this.limit === 'none') this.pickedNarrow = false
+    else if (this.limit === 'inline-default') this.pickedNarrow = true
     this.emit('layout', { layout })
     this.changed()
   }

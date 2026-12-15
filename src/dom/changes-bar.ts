@@ -557,7 +557,8 @@ export function barData(ctl: ControllerImpl): ChangesBarData | undefined {
     counts: distinctOf(s),
     groups: ctl.groupsOf(id),
     filters: [...ctl.filters],
-    layout: ctl.layout,
+    // the switch shows the layout drawn (inline where the shell is too narrow)
+    layout: ctl.appliedLayout,
     wordDiff: ctl.wordDiff,
     position: ctl.change ?? { position: 0, total: 0 },
     ...baseOf(ctl, id!),

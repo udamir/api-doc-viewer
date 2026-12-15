@@ -94,6 +94,15 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     void s.load(input).catch(() => undefined)
     return s
   }
+  // long values (api-viewer-next#008): the pet store's v2.0.0 and a v2.1.0 with long texts, names and patterns
+  if (id === 'long-values') {
+    const { longValues } = await import('./long-values')
+    const s = createSession()
+    current.push(s)
+    const m = await longValues()
+    void s.load(diff ? m : m.after).catch(() => undefined)
+    return s
+  }
   if (id === 'word-diff') {
     const { WORD_DIFF } = await import('../../docs/.vitepress/examples/word-diff-example')
     const s = createSession()
