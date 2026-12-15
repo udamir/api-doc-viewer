@@ -100,6 +100,7 @@
     "api-ref-bundler": "1.1.0",
     "api-smart-diff": "2.0.2",
     "diff": "9.0.0",
+    "focus-trap": "8.2.6",
     "gqlapi": "0.6.0",
     "marked": "18.4.1",
     "protoapi": "0.1.0",

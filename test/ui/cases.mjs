@@ -420,6 +420,8 @@ export const SCENARIOS = [
     name: 'resize keeps the place',
     // the Overview hidden behind the open entry: its virtual rows depend on when it was last laid out (not on this case)
     omit: '.av-overview',
+    // a click's scrolled report leaves the lines where they were (else every click would scroll them to the top)
+    keepPlace: true,
     steps: [
       { name: 'docked at the first 1280 render', check: 'docked', record: 'docked' },
       { name: 'open the closed row', click: '.lb-pane [data-act="toggle"][aria-expanded="false"]:not(.lb-fact)' },
@@ -442,6 +444,93 @@ export const SCENARIOS = [
       { name: 'the place at 1300', check: 'place', same: 'place' },
       { name: 'resize 1280', resize: 1280 },
       { name: 'docked equals the first 1280 render', check: 'docked', same: 'docked' },
+    ],
+  },
+  // api-viewer-next#008 Phase 3 (design.md T-16, T-17, T-34): the drawer, the sheets and the host's own header. Stories:
+  // `Operation` (the pet store's operation with its examples column and Links tab) and `HostHeader` (hideCompactToolbar, and
+  // a host bar of buttons `[data-host="nav"]` and `[data-host="panel"]` calling openNav / openPanel, `aria-expanded` kept
+  // from `state().overlay`). The check `regions` (page.js regions(), Phase 3.8) reports where each region is, one line each:
+  //   outline: docked | rail | drawer closed | drawer open | drawer search
+  //   sheet: none | docked | bottom peek 88 | bottom open | side closed | side open
+  //   inert: the parts of the body that are `inert` (main, outline, pane, stack), or none; in the body's order, so an open
+  //   sheet reads `inert: outline, main, …` (the drawer, open or not, is inert with the rest, design.md § Overlays)
+  //   scrim: on | off
+  //   compact bar: on | off
+  // `expect: [text, …]` on a check: each text must be in a line of the report, else the case writes a `! expected` line.
+  // A step with only a `key` presses it where the focus is.
+  ...[768, 390].map((w) => ({
+    id: 'shells-adaptive--operation',
+    name: `drawer at ${w}`,
+    args: `width:${w}px`,
+    steps: [
+      { name: 'closed', check: 'regions', expect: ['outline: drawer closed', 'scrim: off', 'compact bar: on'] },
+      { name: 'menu', click: '.av-tb-menu' },
+      { name: 'open', check: 'regions', expect: ['outline: drawer open', 'inert: main', 'scrim: on'] },
+      { name: 'pick another entry', click: '.av-outline .av-o-entry:not(.av-o-sel)' },
+      { name: 'closed on the pick', check: 'regions', expect: ['outline: drawer closed', 'scrim: off'] },
+      { name: 'search', click: '.av-tb-search' },
+      { name: 'search mode', check: 'regions', expect: ['outline: drawer search', 'scrim: on'] },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'closed on Escape', check: 'regions', expect: ['outline: drawer closed', 'scrim: off'] },
+    ],
+  })),
+  {
+    id: 'shells-adaptive--operation',
+    name: 'sheet at 390',
+    args: 'width:390px',
+    steps: [
+      { name: 'peek', check: 'regions', expect: ['sheet: bottom peek 88', 'inert: none'] },
+      { name: 'Links tab in the peek', click: '.av-expane [role="tab"][data-tab="links"]' },
+      { name: 'open on Links', check: 'regions', expect: ['sheet: bottom open', 'inert: outline, main'] },
+      { name: 'Examples tab', click: '.av-expane [role="tab"][data-tab="examples"]' },
+      { name: 'YAML', click: '.av-expane .lb-xfmt [data-fmt="yaml"]' },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'back to the peek', check: 'regions', expect: ['sheet: bottom peek 88', 'inert: none'] },
+    ],
+  },
+  {
+    id: 'shells-adaptive--operation',
+    name: 'sheet at 768',
+    args: 'width:768px',
+    steps: [
+      { name: 'closed', check: 'regions', expect: ['sheet: side closed'] },
+      { name: 'panel', click: '.av-tb-panel' },
+      { name: 'open', check: 'regions', expect: ['sheet: side open', 'inert: outline, main'] },
+      // the examples dropdown opens in the layer above the page: it is inside the trap (arrows and Enter work)
+      { name: 'dropdown opened with the arrow', focus: '.av-expane .lb-xpick .lb-swdd-b', key: 'ArrowDown' },
+      { name: 'next option', key: 'ArrowDown' },
+      { name: 'pick it', key: 'Enter' },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'closed', check: 'regions', expect: ['sheet: side closed', 'inert: none'] },
+    ],
+  },
+  {
+    id: 'shells-adaptive--operation',
+    name: 'sheet at 1100',
+    args: 'width:1100px',
+    steps: [
+      { name: 'closed', check: 'regions', expect: ['sheet: side closed'] },
+      { name: 'panel', click: '.av-tb-panel' },
+      { name: 'open', check: 'regions', expect: ['sheet: side open', 'inert: outline, main'] },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'closed', check: 'regions', expect: ['sheet: side closed', 'inert: none'] },
+    ],
+  },
+  // T-34 the host's own header at 390: no compact bar; its buttons open the drawer and the sheet
+  {
+    id: 'shells-adaptive--host-header',
+    name: '390',
+    args: 'width:390px',
+    steps: [
+      { name: 'no bar', check: 'regions', expect: ['compact bar: off', 'outline: drawer closed', 'sheet: bottom peek 88'] },
+      { name: 'host Entries button', click: '[data-host="nav"]' },
+      { name: 'drawer open', check: 'regions', expect: ['outline: drawer open', 'inert: main', 'scrim: on'] },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'closed', check: 'regions', expect: ['outline: drawer closed'] },
+      { name: 'host Panel button', click: '[data-host="panel"]' },
+      { name: 'sheet open', check: 'regions', expect: ['sheet: bottom open', 'inert: outline, main'] },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'peek', check: 'regions', expect: ['sheet: bottom peek 88'] },
     ],
   },
   {

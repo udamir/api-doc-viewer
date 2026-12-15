@@ -88,6 +88,12 @@ export interface ViewerState {
    * view options): 'tag', 'path', 'kind', 'channel', 'service', 'flat'; '' the format's own
    */
   grouping: string
+  /**
+   * what is open over the viewer below 1200 px (api-viewer-next#008): 'nav' the drawer of entries, 'search' the drawer
+   * in search mode, 'panel' the examples and links sheet; 'none' nothing (also a docked column, and the phone sheet's
+   * peek). The `state` event follows every change, so a host's own buttons keep their `aria-expanded`.
+   */
+  overlay: 'none' | 'nav' | 'search' | 'panel'
 }
 
 /** a mode the document drawn has, with the label a switch shows ('Changes', or the label of a version) */

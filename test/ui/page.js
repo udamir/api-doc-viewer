@@ -21,7 +21,7 @@
   const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width', '--lb-flash-delay'])
   /** the one line per element: a line row of a pane, a section bar, a column header, a row of the overview's table */
   const ROW = '.lb-pane > *, .av-stk-h, .av-o-entry, .av-o-group, .av-ovt-row'
-  const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected']
+  const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected', 'inert']
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const frames = (n = 2) =>
@@ -253,7 +253,7 @@
    * back to the top. Independent of the window size and of how many lines are drawn ahead. The pane scrolls itself:
    * it is moved through its scroller (the viewport's `__scroller`), the way a wheel moves it.
    */
-  async function scrolled(paneSel, maxRows = 4000) {
+  async function scrolled(paneSel, maxRows = 4000, keepPlace = false) {
     const pane = document.querySelector(paneSel)
     const vp = pane?.querySelector('.lb-vp')
     const sc = vp?.__scroller
@@ -282,6 +282,8 @@
       }
       return { met, fresh }
     }
+    // `keepPlace` (a case's option): the pane goes back where it was, so a later step starts where the reader left it
+    const was = keepPlace ? sc.y : 0
     to(0)
     await settle()
     let step = Math.max(200, sc.view)
@@ -299,7 +301,7 @@
       to(sc.y + step)
       await settle()
     }
-    to(0)
+    to(was)
     await settle()
     return [...rows.values()]
   }
@@ -480,6 +482,54 @@
   }
 
   /**
+   * Where each region of the main shell is (api-viewer-next#008 T-16, T-17, T-34), one line each, from the classes of the
+   * root and what is drawn: `outline:` docked | rail | drawer closed | drawer open | drawer search | none; `sheet:` none |
+   * docked | bottom peek <px> | bottom open | side closed | side open; `inert:` the parts of the body that are inert (main,
+   * outline, pane, stack) or none; `scrim:` on | off; `compact bar:` on | off. The widths decide closed from docked.
+   */
+  function regions() {
+    const r = shellRoots().find((x) => x.querySelector(':scope > .av-body'))
+    if (!r) return ['-- regions: no shell']
+    const has = (c) => r.classList.contains(c)
+    const w = r.getBoundingClientRect().width
+    const body = r.querySelector(':scope > .av-body')
+    const outline = body.querySelector(':scope > .av-outline')
+    const pane = body.querySelector(':scope > .av-expane')
+    let o = 'none'
+    if (outline)
+      o = has('av-left-search')
+        ? 'drawer search'
+        : has('av-left-open')
+          ? 'drawer open'
+          : has('av-left-rail')
+            ? 'rail'
+            : w < 900
+              ? 'drawer closed'
+              : 'docked'
+    let sh = 'none'
+    if (pane && !pane.hidden) {
+      const h = Math.round(pane.getBoundingClientRect().height)
+      if (w >= 1200) sh = 'docked'
+      else if (w < 640) sh = has('av-right-open') ? 'bottom open' : has('av-right-peek') ? `bottom peek ${h}` : 'bottom closed'
+      else sh = has('av-right-open') ? 'side open' : 'side closed'
+    }
+    const names = { 'av-main': 'main', 'av-outline': 'outline', 'av-expane': 'pane', 'av-stackpane': 'stack' }
+    const inert = [...body.children]
+      .filter((c) => c.hasAttribute('inert'))
+      .map((c) => names[[...c.classList].find((k) => names[k])] ?? c.className)
+    const scrim = r.querySelector('.av-scrim')
+    const bar = r.querySelector(':scope > .av-tb')
+    return [
+      '-- regions',
+      `-- outline: ${o}`,
+      `-- sheet: ${sh}`,
+      `-- inert: ${inert.length ? inert.join(', ') : 'none'}`,
+      `-- scrim: ${scrim && drawn(scrim) ? 'on' : 'off'}`,
+      `-- compact bar: ${bar && drawn(bar) ? 'on' : 'off'}`,
+    ]
+  }
+
+  /**
    * Where the reader is in the entry pane (api-viewer-next#008 AC-2): the line at the top of the view and how far it is
    * above the view's top (px), then every open row of the pane (collected by scrolling it, then put back exactly where
    * it was, so the place is unchanged).
@@ -511,5 +561,20 @@
     return out
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, chipsInColumn, exColumns, exState, highlights, fits, docked, place }
+  window.__ui = {
+    ready,
+    snap,
+    scrolled,
+    quiet,
+    frames,
+    overlaps,
+    chipsInColumn,
+    exColumns,
+    exState,
+    highlights,
+    fits,
+    docked,
+    place,
+    regions,
+  }
 })()

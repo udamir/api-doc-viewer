@@ -20,6 +20,7 @@ import {
   type ScrollOption,
   type Session,
   type SidebarFilter,
+  type Viewer,
 } from '../../src'
 import type { Mode } from '../../src/session/session'
 import { type ExampleFormat, writeStyle } from '../../src/lines/style'
@@ -200,6 +201,12 @@ export interface LayoutStory {
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
+  /** no compact bar below 1200 px (a host with its own header, api-viewer-next#008) */
+  hideCompactToolbar?: boolean
+  /** the shell's height (default: the page's) */
+  height?: string
+  /** the viewer once made (a host's own header wires its buttons to it) */
+  onViewer?: (v: Viewer) => void
 }
 
 /** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
@@ -213,7 +220,7 @@ const linksReady = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }, 
 /** the main shell in one combination of its layout axes */
 export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElement {
   reset()
-  const host = hostOf()
+  const host = hostOf(o.height)
   if (o.width) host.style.width = o.width
   for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
   sideTabOf(o)
@@ -239,8 +246,10 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
       ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
+      ...(o.hideCompactToolbar ? { hideCompactToolbar: true } : {}),
     })
     current.push(v)
+    o.onViewer?.(v)
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
       else if (o.file) v.navigate({ file: o.file })

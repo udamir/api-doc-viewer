@@ -2254,7 +2254,11 @@ export class LinesView {
       e.preventDefault()
       this.act(el)
     }
-    if (e.key === 'Escape') this.closePop()
+    // consumed when a list was open: a sheet or drawer around the lines stays open (api-viewer-next#008)
+    if (e.key === 'Escape' && this.pop.button) {
+      e.preventDefault()
+      this.closePop()
+    }
   }
 
   private act(el: HTMLElement) {

@@ -207,6 +207,9 @@ importers:
       diff:
         specifier: 9.0.0
         version: 9.0.0
+      focus-trap:
+        specifier: 8.2.6
+        version: 8.2.6
       gqlapi:
         specifier: 0.6.0
         version: 0.6.0(graphql@17.1.0)
@@ -2107,6 +2110,9 @@ packages:
   focus-trap@7.8.0:
     resolution: {integrity: sha512-/yNdlIkpWbM0ptxno3ONTuf+2g318kh2ez3KSeZN5dZ8YC6AAmgeWz+GasYYiBJPFaYcSAPeu4GfhUaChzIJXA==}
 
+  focus-trap@8.2.6:
+    resolution: {integrity: sha512-4V7uTf/7Ax3ynfbey6K3o8NOfIz+go9atKNtFU+KCP5NWhyvn2M/Qk4HY+9kOi8NWujpglRGe0y6G3r/L5M/Pw==}
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -3975,6 +3981,10 @@ snapshots:
   flatted@3.5.1: {}
 
   focus-trap@7.8.0:
+    dependencies:
+      tabbable: 6.5.2
+
+  focus-trap@8.2.6:
     dependencies:
       tabbable: 6.5.2
 

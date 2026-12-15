@@ -27,6 +27,16 @@ const story = (o: LayoutStory): StoryObj<AdaptiveArgs> => ({
 
 const OPERATION = 'GET /pets/{petId}'
 
+/** an operation with its examples column and Links tab: below 1200 px the column is a sheet, below 900 px the outline a drawer */
+export const Operation = story({
+  example: 'openapi-examples',
+  diff: false,
+  sidebar: true,
+  pane: 'single',
+  examples: 'sidebar',
+  entry: OPERATION,
+  showLinks: true,
+})
 /** an operation's changes, inline: below 900 px the lines wrap and the examples column leaves the grid */
 export const Changes = story({
   example: 'openapi',
@@ -58,3 +68,46 @@ export const LongValues = story({
   examples: 'sidebar',
   entry: OPERATION,
 })
+
+/**
+ * A host with its own header (api-viewer-next#008 D-32): `hideCompactToolbar` leaves the viewer's bar out, and the
+ * host's Entries and Panel buttons call `openNav()` and `openPanel()`; their `aria-expanded` follows `state().overlay`.
+ */
+export const HostHeader: StoryObj<AdaptiveArgs> = {
+  render: (a, { globals }) => {
+    const page = document.createElement('div')
+    if (a.width) page.style.width = a.width
+    const head = document.createElement('div')
+    head.style.cssText = 'display:flex;align-items:center;gap:8px;height:48px;padding:0 8px;box-sizing:border-box;border-bottom:1px solid #ccd;font:14px system-ui,sans-serif'
+    head.innerHTML =
+      '<button type="button" data-host="nav" aria-expanded="false">Entries</button>' +
+      '<b style="flex:1">Host header</b>' +
+      '<button type="button" data-host="panel" aria-expanded="false">Panel</button>'
+    const [nav, panel] = [...head.querySelectorAll('button')]
+    const viewer = layoutStory(
+      {
+        example: 'openapi-examples',
+        diff: false,
+        sidebar: true,
+        pane: 'single',
+        examples: 'sidebar',
+        entry: OPERATION,
+        showLinks: true,
+        hideCompactToolbar: true,
+        height: 'calc(100vh - 48px)',
+        ...(a.width ? { width: a.width } : {}),
+        onViewer: (v) => {
+          nav!.addEventListener('click', () => v.openNav())
+          panel!.addEventListener('click', () => v.openPanel())
+          v.on('state', (s) => {
+            nav!.setAttribute('aria-expanded', String(s.overlay === 'nav' || s.overlay === 'search'))
+            panel!.setAttribute('aria-expanded', String(s.overlay === 'panel'))
+          })
+        },
+      },
+      globals,
+    )
+    page.append(head, viewer)
+    return page
+  },
+}

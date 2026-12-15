@@ -125,6 +125,14 @@ export interface Sidebar {
   destroy(): void
 }
 
+/** what the rail's button and rows call (api-viewer-next#008 D-17) */
+export interface RailHooks {
+  /** the button: fold or expand the column */
+  toggle(): void
+  /** a row activated while folded: expand the column */
+  expand(): void
+}
+
 /** row height, px */
 const ROW_H = 26
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
@@ -148,6 +156,10 @@ const TAB_EMPTY: Record<SearchTab, string> = {
 }
 
 const ICON = {
+  railClose:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  railOpen:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   chevron:
     '<svg class="av-sb-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   search:
@@ -274,6 +286,10 @@ export class SidebarPart implements Sidebar {
   private hitAt = -1
   /** a search's flat list: its entries come from several files (each row then names its file) */
   private manyFiles = false
+  /** the sidebar is an overlay (a drawer below 900 px, api-viewer-next#008): Escape without a query passes on */
+  private overlay = false
+  /** the rail (900-1199 px, D-17): its button once offered, and whether the column is folded */
+  private rail: { on: boolean; btn: HTMLButtonElement; hooks: RailHooks } | undefined
 
   constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
     const ctl = o.controller ? implOf(o.controller) : undefined
@@ -462,6 +478,8 @@ export class SidebarPart implements Sidebar {
     })
     this.searchEl.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
+        // a drawer: an empty field passes Escape on (the drawer closes), the field keeps the focus until then
+        if (this.overlay && !this.query) return
         ev.preventDefault()
         ev.stopPropagation()
         if (this.query) this.setQuery('')
@@ -732,6 +750,8 @@ export class SidebarPart implements Sidebar {
         if (r) this.activate(this.cur)
         break
       case 'Escape':
+        // a drawer without a query: Escape passes on and closes it
+        if (this.overlay && !this.query) return
         if (this.query) this.setQuery('')
         this.focusSearch()
         break
@@ -745,6 +765,14 @@ export class SidebarPart implements Sidebar {
   private activate(i: number, toggle = false) {
     const r = this.rows[i]
     if (!r) return
+    // the rail: a row expands the column and keeps the focus on it (its name was hidden), nothing opens
+    if (this.rail?.on) {
+      this.rail.hooks.expand()
+      this.cur = i
+      this.vp.focus({ preventScroll: true })
+      this.moveTo(i)
+      return
+    }
     if (r.k === 'overview') this.pick(undefined)
     else if (r.k === 'more') this.pick(r.parent)
     else if (r.k === 'hit') {
@@ -1491,6 +1519,40 @@ export class SidebarPart implements Sidebar {
   focusSearch(select = false): void {
     this.searchEl.focus()
     if (select) this.searchEl.select()
+  }
+
+  /** @internal the tree takes the focus, at the open entry's row (a drawer opened, api-viewer-next#008) */
+  focusTree(): void {
+    this.vp.focus({ preventScroll: true })
+  }
+
+  /** @internal the sidebar is a drawer (api-viewer-next#008 D-13): Escape without a query passes on, to close it */
+  setOverlay(on: boolean): void {
+    this.overlay = on
+  }
+
+  /**
+   * @internal the rail (api-viewer-next#008 D-17): the column folded to its method tokens. The first call adds the
+   * button at the end of the search row (`hooks.toggle` on a press); in rail mode a row's activation calls
+   * `hooks.expand` instead of opening its entry.
+   */
+  setRail(on: boolean, hooks: RailHooks): void {
+    if (!this.rail) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'av-sb-rail'
+      btn.addEventListener('click', () => this.rail?.hooks.toggle())
+      this.root.querySelector('.av-sb-bar')!.append(btn)
+      this.rail = { on: !on, btn, hooks }
+    }
+    this.rail.hooks = hooks
+    if (this.rail.on === on) return
+    this.rail.on = on
+    const label = on ? 'Expand the sidebar' : 'Collapse the sidebar to a rail'
+    this.rail.btn.setAttribute('aria-label', label)
+    this.rail.btn.title = label
+    this.rail.btn.setAttribute('aria-expanded', String(!on))
+    this.rail.btn.innerHTML = on ? ICON.railOpen : ICON.railClose
   }
 
   on<E extends keyof SidebarEvents>(event: E, cb: (e: SidebarEvents[E]) => void): () => void {

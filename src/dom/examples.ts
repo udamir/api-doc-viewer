@@ -593,7 +593,11 @@ class ExamplesPart implements ExamplesBlock {
       if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
         e.preventDefault()
         this.pop.toggle(t)
-      } else if (e.key === 'Escape') this.pop.close(true)
+      } else if (e.key === 'Escape' && this.pop.button) {
+        // consumed: a sheet around the block stays open (api-viewer-next#008)
+        e.preventDefault()
+        this.pop.close(true)
+      }
       return
     }
     const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt, .lb-xside')

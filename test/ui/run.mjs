@@ -13,9 +13,11 @@
 // plus sorted classes and attributes (`<span>` is written `<`), `</>` to close. Each snapshot of a case (its first
 // render, every step, every scrolled pane) keeps its lines in full up to a byte budget, then one hash per 50 lines.
 // Steps (test/ui/cases.mjs): `click` / `focus` (+ `key`, `type`), `pane` + `scroll` (px), `resize` (the viewport's width),
-// `check` (an in-page report of page.js, with `record: name` to remember it or `same: name` to compare it with one).
+// `check` (an in-page report of page.js, with `record: name` to remember it or `same: name` to compare it with one, and
+// `expect: [text, …]`: lines the report must contain, else a `! expected` line), `key` alone (pressed where the focus is).
 // A scenario's `omit` (a selector): those elements are left out of its snapshots, one marker line each (a part the
-// case is not about whose drawing depends on timing).
+// case is not about whose drawing depends on timing). `keepPlace: true`: the report of every line a step adds in a live
+// story (it scrolls the lines through) leaves them where they were, not at the top (a case about the place, T-23).
 // Playwright: PLAYWRIGHT=<path to playwright-core/index.mjs>; default: the playwright-core devDependency, else
 // /private/tmp/p084/node_modules/playwright-core/index.mjs. Chrome: the installed Google Chrome (channel 'chrome'),
 // no browser download.
@@ -134,6 +136,7 @@ if (!ONLY || ONLY === 'interactions')
       globals: sc.globals,
       args: sc.args,
       omit: sc.omit,
+      keepPlace: sc.keepPlace,
       steps: sc.steps,
     })
   }
@@ -189,7 +192,7 @@ async function render(page, c) {
     const r = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
     if (r === 'timeout') out.push('! not ready (timeout)')
     out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
-    if (live) await addScrolled(page, out)
+    if (live) await addScrolled(page, out, c.keepPlace)
     if (SHOT) await shot(page, c, 0)
     /** the outputs of checks remembered by `record` (compared by `same`) */
     const recorded = new Map()
@@ -225,6 +228,8 @@ async function render(page, c) {
       // a check: what an in-page function reports (geometry the DOM snapshot leaves out), no action
       if (st.check) {
         const lines = await page.evaluate((n) => window.__ui[n](), st.check)
+        // `expect`: texts the report must contain (a line holding each); a missing one is written as a `!` line, so the case differs
+        for (const want of st.expect ?? []) if (!lines.some((l) => l.includes(want))) out.push(`! expected "${want}" in ${st.check}`)
         // `record`: remembered under its name (and written); `same`: only the verdict against the one remembered
         if (st.record) recorded.set(st.record, lines)
         if (st.same) {
@@ -233,6 +238,15 @@ async function render(page, c) {
           else if (was.join('\n') === lines.join('\n')) out.push(`-- ${st.check} same as ${st.same}`)
           else out.push(`! ${st.check} differs from ${st.same}`, ...lines)
         } else out.push(...lines)
+        continue
+      }
+      // a key alone: pressed where the focus is (Escape in an open overlay), then a snapshot
+      if (!st.click && !st.focus && st.key) {
+        await page.keyboard.press(st.key)
+        const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
+        if (q === 'timeout') out.push('! not quiet (timeout)')
+        out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
+        if (SHOT) await shot(page, c, i + 1)
         continue
       }
       const loc = page
@@ -250,7 +264,7 @@ async function render(page, c) {
       const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
       if (q === 'timeout') out.push('! not quiet (timeout)')
       out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
-      if (live) await addScrolled(page, out)
+      if (live) await addScrolled(page, out, c.keepPlace)
       if (SHOT) await shot(page, c, i + 1)
     }
   } catch (e) {
@@ -262,9 +276,9 @@ async function render(page, c) {
 }
 
 /** a live viewer draws only the lines in view: every line of its open entry (or stack), by scrolling it */
-async function addScrolled(page, out) {
+async function addScrolled(page, out, keepPlace = false) {
   for (const sel of ['.av-lines', '.av-stackpane', '.av-embed-in']) {
-    const rows = await page.evaluate((s) => window.__ui.scrolled(s), sel)
+    const rows = await page.evaluate(([s, k]) => window.__ui.scrolled(s, 4000, k), [sel, keepPlace])
     if (rows) out.push(`-- every line of ${sel} (scrolled): ${rows.length}`, ...rows)
   }
 }

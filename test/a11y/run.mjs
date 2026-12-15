@@ -105,6 +105,16 @@ const STORIES = [
   // the examples sidebar's control row in a comparison: one Before | After | Diff, one JSON | YAML
   ['shells-examples--sidebar-dark'],
   ['shells-embed--open-api-with-links'],
+  // api-viewer-next#008: the compact bar, the drawer, the bottom and side sheets and the rail (the fourth item: args)
+  ['shells-adaptive--operation', undefined, undefined, 'width:390px'],
+  ['shells-adaptive--operation', '.av-tb-menu', undefined, 'width:390px'],
+  ['shells-adaptive--operation', '.av-tb-search', 'theme:dark', 'width:390px'],
+  ['shells-adaptive--operation', '.av-sheet-grab', undefined, 'width:390px'],
+  ['shells-adaptive--operation', '.av-sheet-grab', 'theme:dark', 'width:390px'],
+  ['shells-adaptive--operation', '.av-tb-panel', undefined, 'width:768px'],
+  ['shells-adaptive--operation', '.av-sb-rail', undefined, 'width:1024px'],
+  ['shells-adaptive--operation', '.av-sb-rail', 'theme:dark', 'width:1024px'],
+  ['shells-adaptive--host-header', '[data-host="panel"]', undefined, 'width:390px'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
  * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */
@@ -156,10 +166,12 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 900 
 await context.addInitScript({ path: path.join(ROOT, 'test/ui/page.js') })
 const report = []
 let total = 0
-for (const [id, step, globals] of STORIES) {
+for (const [id, step, globals, args] of STORIES) {
   if (FILTER && !id.includes(FILTER)) continue
   const page = await context.newPage()
-  await page.goto(`${BASE}/iframe.html?viewMode=story&id=${id}${globals ? `&globals=${globals}` : ''}`, { timeout: 60000 })
+  await page.goto(`${BASE}/iframe.html?viewMode=story&id=${id}${globals ? `&globals=${globals}` : ''}${args ? `&args=${args}` : ''}`, {
+    timeout: 60000,
+  })
   await page.evaluate(() => window.__ui.ready({ live: true, maxMs: 60000 }))
   if (step) {
     const loc = page.locator(step).filter({ visible: true }).first()
@@ -173,7 +185,7 @@ for (const [id, step, globals] of STORIES) {
   // the same content, so its target size is an accepted exception
   for (const v of r.violations) if (v.id === 'target-size') v.nodes = v.nodes.filter((n) => !/role="scrollbar"/.test(n.html))
   r.violations = r.violations.filter((v) => v.nodes.length)
-  const name = (step ? `${id} [${step}]` : id) + (globals ? ` (${globals})` : '')
+  const name = (step ? `${id} [${step}]` : id) + (globals ? ` (${globals})` : '') + (args ? ` (${args})` : '')
   report.push({ story: name, violations: r.violations, passes: r.passes.length, incomplete: r.incomplete.length })
   total += r.violations.length
   console.log(`${r.violations.length ? '✗' : '✓'} ${name}: ${r.violations.length} violations, ${r.passes.length} rules passed`)
