@@ -10,7 +10,8 @@ import type { Mode, Session, SessionInfo } from '../../session/session'
 import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/style'
 import type { SidebarPart } from '../sidebar'
 
-import type { ChangeMarks, Layout, Theme } from '../controller'
+import type { ChangeMarks, HistoryState, Layout, Theme } from '../controller'
+import type { HistoryRoute } from '../../session/history'
 import type { LinkContext } from '../links'
 import type { EntryActionEvent } from '../actions'
 
@@ -76,6 +77,8 @@ export interface ViewerState {
   scroll: ScrollMode
   /** the theme drawn: `theme`, with 'system' resolved */
   appliedTheme: 'light' | 'dark'
+  /** history mode (the host's versions): the version shown or the two compared; absent outside it */
+  history?: HistoryState
   /** the changes bar above an entry's lines in a comparison (shown, or left out of the layout) */
   changesBar: boolean
   /**
@@ -114,9 +117,22 @@ export interface ViewerEvents {
   ready: { format: FormatId }
   /**
    * the viewer moved: `cause` 'user' (the reader), 'api' (the host's `navigate()`), 'load' (where a load landed);
-   * `how` 'push' when the route (entry, file, mode) changed, else 'replace'
+   * `how` 'push' when the route (entry, file, mode, history) changed, else 'replace'. `history`: history mode's route
+   * (the host's versions shown, not the browser's back / forward history); absent outside history mode.
    */
-  navigate: { entry?: string; mode: Mode; file?: string; cause: 'user' | 'api' | 'load'; how: 'push' | 'replace' }
+  navigate: {
+    entry?: string
+    mode: Mode
+    file?: string
+    cause: 'user' | 'api' | 'load'
+    how: 'push' | 'replace'
+    history?: HistoryRoute
+  }
+  /**
+   * history mode (the host's versions, see the `history` option) started, changed or ended (`state` undefined).
+   * `cause`: 'user' the reader, 'api' a call, 'load' a host load ended it or the route opened it.
+   */
+  history: { state: HistoryState | undefined; cause: 'user' | 'api' | 'load' }
   /** after any change of the state: navigation, a setter, a load, the system theme */
   state: ViewerState
   error: { kind: string; message: string }

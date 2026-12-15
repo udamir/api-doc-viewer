@@ -119,6 +119,7 @@ export {
   type ChangesLayout,
   type ChangePathDisplay,
 } from './dom/changes-bar'
+export { createHistoryBar, type HistoryBar, type HistoryBarOptions } from './dom/history-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
 export { diffExampleValues, type ValueDiffer } from './lines/value-diffs'

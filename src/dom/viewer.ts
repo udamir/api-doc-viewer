@@ -25,8 +25,9 @@ import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
-import type { HistoryProvider } from '../session/history'
-import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import type { HistoryProvider, HistoryRoute } from '../session/history'
+import { historyBarFor } from './history-bar'
+import { type ChangeMarks, type Controller, ControllerImpl, type HistoryAt, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
@@ -259,6 +260,14 @@ export interface Viewer {
   /** the host's history provider, or none (see the `history` option); in history mode the document shown is restored first */
   setHistory(history: HistoryProvider | undefined): void
   /**
+   * history mode: show a past version (`{ version }`), compare one with the current version (`{ from }`) or two
+   * versions (`{ from, version }`). Resolves true once shown; View of the version marked current leaves history mode.
+   * The route keeps it (`history`, `historyFrom` in the hash), so a reload or a shared link reopens it.
+   */
+  openHistory(route: HistoryRoute): Promise<boolean>
+  /** leave history mode: the document loaded before comes back at the entry, mode and position the reader had */
+  closeHistory(): Promise<void>
+  /**
    * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
    * use (a grouping the outline does not have, 'flat', is its first), `groups` its groups (a workspace: each file a
    * group at the top), `entries` every entry by id; undefined before a load
@@ -343,6 +352,12 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   // the router: read at every load (the controller's start), written at every move (navEvent)
   const router: RouteAdapter =
     routing === 'hash' ? hashAdapter() : routing === 'none' ? noneAdapter(options.initial, currentRoute) : routing
+  /**
+   * a history route read by the first load (D-16): opened once the original is drawn, with the route's entry and file
+   * (D-29); later loads never take one (only back / forward do)
+   */
+  let pendingHistory: { history: HistoryRoute; entry?: string; file?: string } | undefined
+  let firstStart = true
   // the state the parts share: the open entry and mode (each load starts at the route), layout, filters, theme…
   const ctl = new ControllerImpl(session, {
     layout: options.layout ?? 'side-by-side',
@@ -354,6 +369,16 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     ...(options.history ? { history: options.history } : {}),
     start: (next) => {
       const r = router.read()
+      if (firstStart) {
+        firstStart = false
+        const h = r.history
+        if (h && (h.version !== undefined || h.from !== undefined))
+          pendingHistory = {
+            history: { ...(h.from !== undefined ? { from: h.from } : {}), ...(h.version !== undefined ? { version: h.version } : {}) },
+            ...(r.entry !== undefined ? { entry: r.entry } : {}),
+            ...(r.file !== undefined ? { file: r.file } : {}),
+          }
+      }
       return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
     },
   })
@@ -604,6 +629,11 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     (e) => emit('copyPath', e),
   )
   head.setShown(st.changesBar)
+  // history mode's bar: the entry pane's first child, above the changes bar, on the Overview too (D-19)
+  // (in the DOM only in history mode: the viewer's markup outside it is unchanged)
+  const hbar = historyBarFor(ctl, { afterExit: () => focusAfterExit() })
+  /** the absent state's message (D-15), in the lines' place */
+  let absentEl: HTMLElement | undefined
   const stackPane = new StackPane(paneHost, stackEl, options.expand, (entry, e) =>
     emit('entryInView', { entry, ...(e?.file !== undefined ? { file: e.file } : {}), mode: st.mode }),
   )
@@ -749,6 +779,67 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     showAll()
   })
   ctl.on('load', (next) => finishLoad(next))
+
+  // ---------------------------------------------------------------- history mode (D-14, D-16)
+  /** what history mode replaced: the reader's place, put back by the restore load (D-14) */
+  let saved: Place | undefined
+  /** the restore load's place for the lines and the stack (applied once they are drawn) */
+  let pendingLine: { entry: string; key: string; offset: number } | undefined
+  let pendingStackY: number | undefined
+  /** the restore load's navigate: the route has no history any more */
+  let routeNoHistory = false
+  let inHistory = false
+  interface Place {
+    line?: { entry: string; key: string; offset: number }
+    stackY?: number
+    tableY?: number
+    treeY: number
+    folders: Map<string, boolean>
+  }
+  function savePlace(): Place {
+    const top = st.pane === 'single' && st.entryId && entryView.view ? entryView.view.topLine() : undefined
+    return {
+      ...(top && st.entryId ? { line: { entry: st.entryId, ...top } } : {}),
+      ...(st.pane === 'stacked' && stackPane.stack ? { stackY: stackPane.stack.scroller.y } : {}),
+      ...(st.pane === 'single' && !st.entryId && !table.el.hidden ? { tableY: table.scrollY } : {}),
+      treeY: sidebar.scrollY,
+      folders: sidebar.folderState(),
+    }
+  }
+  function applyHistory(): void {
+    const h = ctl.history
+    host.classList.toggle('av-history', !!h)
+    host.classList.toggle('av-history-view', h?.mode === 'view')
+    host.classList.toggle('av-history-diff', h?.mode === 'diff')
+  }
+  ctl.on('history', (e) => {
+    if (e.state && !inHistory) saved = savePlace()
+    inHistory = !!e.state
+    if (e.state && !hbar.root.isConnected) $('.av-main').prepend(hbar.root)
+    else if (!e.state) hbar.root.remove()
+    applyHistory()
+    if (!e.state) {
+      saved = undefined
+      // a host load ended history: the route loses it before that load's start reads the router (D-16, F2)
+      if (e.cause === 'load') writeRouteNow('replace')
+    }
+    emit('history', e)
+    changed()
+  })
+  /** after the exit: the History tab when shown, else the entry pane (D-25) */
+  function focusAfterExit(): void {
+    const tab = host.querySelector<HTMLElement>('.av-expane [role="tab"][data-tab="history"]')
+    if (tab && !tab.closest('[hidden]')) tab.focus()
+    else (entryView.view?.root ?? linesScroll).focus?.()
+  }
+  /** the version's label for the absent message */
+  const versionName = (id: string | undefined) => (id === undefined ? 'the current version' : (ctl.historyHost.version(id)?.label ?? id))
+  function absentText(entry: string): string {
+    const h = ctl.history
+    const name = c.loaded?.files ? parseEntryKey(entry).entry : entry
+    if (!h || h.mode === 'view') return `${name} is not in ${versionName(h?.version)}: it was added later, removed or renamed.`
+    return `${name} is in neither ${versionName(h.from)} nor ${versionName(h.version)}: it was added later, removed or renamed.`
+  }
   // a search's query marked in the lines drawn (the entry pane and the stack)
   const marker = new LinesMarker(body)
   ctl.on('highlight', (q) => marker.set(q))
@@ -760,13 +851,27 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   const navEvent = (): ViewerEvents['navigate'] => {
     const f = c.loaded?.files && st.entryId ? (openEntryRef()?.file ?? parseEntryKey(st.entryId).file) : ctl.file
     const route = currentRoute()
-    const key = JSON.stringify([route.entry, route.file, route.mode])
+    const key = routeKey(route)
     const how = cause === 'load' || key === lastRoute ? 'replace' : 'push'
     lastRoute = key
-    if (!fromHistory) router.write(route, how)
-    const e = { entry: st.entryId, mode: st.mode, ...(f !== undefined ? { file: f } : {}), cause, how } as const
+    if (!fromPopState && !popDepth) router.write(route, how)
+    const e = {
+      entry: st.entryId,
+      mode: st.mode,
+      ...(f !== undefined ? { file: f } : {}),
+      cause,
+      how,
+      ...(route.history ? { history: { ...route.history } } : {}),
+    } as const
     cause = 'user'
     return e
+  }
+  const routeKey = (r: ViewerRoute) => JSON.stringify([r.entry, r.file, r.mode, r.history?.from, r.history?.version])
+  /** write the route as it is now (no navigate event: a history change the route must follow at once) */
+  function writeRouteNow(how: 'push' | 'replace'): void {
+    const r = currentRoute()
+    lastRoute = routeKey(r)
+    if (!fromPopState && !popDepth) router.write(r, how)
   }
 
   /** the overview's table: the sidebar's tree under its change filters; a file's overview: that file's part of it */
@@ -854,6 +959,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     theme: st.theme,
     scroll: scrollOptions(st.scroll, 'preview', readStyle()).mode,
     appliedTheme: themeOf(c),
+    ...(ctl.history ? { history: { ...ctl.history } } : {}),
   })
   const changed = () => emit('state', stateOf())
   // the page-wide style's scrollbar changed: the panes follow it themselves; the state says the mode they draw
@@ -910,6 +1016,22 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   async function openEntry(): Promise<void> {
     const e = openEntryRef()
     closeLines()
+    absentEl?.remove()
+    absentEl = undefined
+    if (c.loaded && !e && st.entryId !== undefined && ctl.history) {
+      // history mode: the entry is in neither version shown; the bar and the History tab stay (D-15)
+      ctl.seq++
+      overviewEl.style.display = 'none'
+      head.clear()
+      linesScroll.style.display = ''
+      absentEl = document.createElement('div')
+      absentEl.className = 'av-hb-absent'
+      absentEl.textContent = absentText(st.entryId)
+      linesScroll.appendChild(absentEl)
+      showExamples(st.entryId)
+      stats()
+      return
+    }
     if (!c.loaded || !e) {
       // what was opening stops
       ctl.seq++
@@ -947,6 +1069,14 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       onDone: (lines) => {
         c.stats.rows = lines
         c.stats.buildMs = performance.now() - t0
+        // the restore load: the line that was first in view is first again (D-14)
+        const pl = pendingLine
+        pendingLine = undefined
+        const v = entryView.view
+        if (pl && v && pl.entry === e.id) {
+          v.scrollTo(pl.key, { align: 'start' })
+          if (pl.offset) v.scrollTo({ px: v.scrollTop + pl.offset })
+        }
         // every line arrived: the changes bar counts the changes to step through
         if (!ctl.stopped) head.setPosition(ctl.change)
         stats()
@@ -1082,7 +1212,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   function currentRoute(): ViewerRoute {
     const mode = c.loaded?.summary ? st.mode : undefined
     const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
-    const h = ctl.history
+    const h = routeNoHistory ? undefined : (ctl.history ?? pendingHistory?.history)
     const history = h
       ? { history: { ...(h.from !== undefined ? { from: h.from } : {}), ...(h.version !== undefined ? { version: h.version } : {}) } }
       : {}
@@ -1092,22 +1222,49 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         ? { file: ctl.file, ...(mode ? { mode } : {}), ...history }
         : { ...(st.entryId !== undefined ? { entry: st.entryId } : {}), ...(mode ? { mode } : {}), ...history }
   }
-  /** a history move (back / forward) opens its route; it is not written again */
-  let fromHistory = false
-  const offRouter = router.listen?.((r) => {
+  /** a back / forward move (popstate) opens its route; it is not written again */
+  let fromPopState = false
+  /** history-mode opens and closes started by back / forward, still running: their navigations are not written */
+  let popDepth = 0
+  /** where a history route opens: the route's entry and file, resolved in the version's outline (D-29) */
+  function atOf(r: { entry?: string; file?: string }, l: SessionInfo): HistoryAt {
+    if (!l.files) return r.entry !== undefined ? { entry: r.entry } : {}
+    if (r.entry === undefined) return r.file !== undefined ? { entry: undefined, file: r.file } : {}
+    if (r.file !== undefined) return { entry: entryKey(r.file, r.entry), file: undefined }
+    return { entry: routeEntry(r, l).entry }
+  }
+  function popNavigate(r: ViewerRoute): void {
     const l = c.loaded
     if (!l) return
     const m = r.mode && (r.mode === 'after' || l.summary) ? r.mode : l.summary ? 'diff' : 'after'
     const { entry, file } = routeEntry(r, l)
     // through the controller: components attached to it hear the navigation (the address is already the entry's)
     if (m !== st.mode || entry !== st.entryId || file !== ctl.file) {
-      fromHistory = true
+      fromPopState = true
       try {
         ctl.navigate(entry === undefined && file !== undefined ? { entry: undefined, file, mode: m } : { entry, mode: m })
       } finally {
-        fromHistory = false
+        fromPopState = false
       }
     }
+  }
+  const offRouter = router.listen?.((r) => {
+    const l = c.loaded
+    if (!l) return
+    // history mode's route (the host's versions): open, switch or close it, without writing the route again (D-16)
+    const rh = r.history && (r.history.version !== undefined || r.history.from !== undefined) ? r.history : undefined
+    const h = ctl.history
+    const same = rh && h ? rh.from === h.from && rh.version === h.version : !rh && !h
+    if (!same && ctl.hist.provided) {
+      popDepth++
+      const op = rh ? ctl.openHistory(rh, { ...atOf(r, l), cause: 'user' }).then(() => undefined) : ctl.closeHistory()
+      void op.finally(() => {
+        popDepth--
+        if (!rh) popNavigate(r)
+      })
+      return
+    }
+    popNavigate(r)
   })
 
   function showAll(): void {
@@ -1129,7 +1286,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   function showStack(): void {
     stackGrouping = sidebar.grouping
     void stackPane.show().then((ok) => {
-      if (ok && st.entryId) stackPane.reveal(st.entryId)
+      const y = pendingStackY
+      pendingStackY = undefined
+      // the restore load: the stack where it was (D-14)
+      if (ok && y !== undefined && stackPane.stack) {
+        stackPane.stack.scroller.scrollTo(y)
+        stackPane.stack.scroller.flush()
+      } else if (ok && st.entryId) stackPane.reveal(st.entryId)
     })
   }
 
@@ -1168,12 +1331,38 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   function finishLoad(next: SessionInfo): void {
     loaded = next
     if (next.hydrateMs !== undefined) c.stats.hydrateMs = next.hydrateMs
+    // history's loads (a version, a pair, the restore): no `ready`; the reader's folders stay, the restore puts back
+    // those the document had (D-14, D-16)
+    const own = ctl.hist.owns(next.generation)
+    const restore = own && ctl.hist.restores(next.generation)
+    const place = restore ? saved : undefined
+    const folders = own ? (restore ? place?.folders : sidebar.folderState()) : undefined
     sidebar.reset(grouping)
+    if (folders) sidebar.setFolderState(folders)
     examplesPane?.reset()
     setLoading()
-    cause = 'load'
-    showAll()
+    if (!own && pendingHistory && !ctl.hist.provided) pendingHistory = undefined
+    cause = own ? ctl.historyCause : 'load'
+    if (place) {
+      pendingLine = place.line
+      pendingStackY = place.stackY
+    }
+    routeNoHistory = restore
+    try {
+      showAll()
+    } finally {
+      routeNoHistory = false
+    }
+    if (place) {
+      sidebar.setScrollY(place.treeY)
+      if (place.tableY !== undefined && st.pane === 'single' && !st.entryId) table.setScrollY(place.tableY)
+    }
+    if (own) return
     emit('ready', { format: next.format })
+    // a reload in history mode: the version opens once the original is drawn (D-16, D-29)
+    const p = pendingHistory
+    pendingHistory = undefined
+    if (p) void ctl.openHistory(p.history, { ...atOf(p, next), cause: 'load' })
   }
 
   const offSession = [
@@ -1260,6 +1449,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       entryPane.stack?.setUsage(stackUsage())
       changed()
     },
+    openHistory: (route) => ctl.openHistory(route),
+    closeHistory: () => ctl.closeHistory(),
     setHistory(h) {
       ctl.setHistory(h)
       // the history-only column comes or goes with the provider
@@ -1372,6 +1563,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       for (const f of offSession) f()
       stackPane.destroy()
       head.destroy()
+      hbar.destroy()
       marker.destroy()
       host.removeEventListener('keydown', onHostKey)
       offLinks()
@@ -1399,6 +1591,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         'av-sidebar-on',
         'av-ex-panel',
         'lb-marks-ar',
+        'av-history',
+        'av-history-view',
+        'av-history-diff',
       )
       listeners.clear()
     },

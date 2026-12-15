@@ -551,6 +551,11 @@ export class ControllerImpl implements Controller {
     },
   }
 
+  /** @internal what moved history last: the cause of its loads (the viewer's `navigate` event: 'load' replaces the route) */
+  get historyCause(): 'user' | 'api' | 'load' {
+    return this.histCause
+  }
+
   /** the target of the open entry (or overview); in history mode the one opened while the reader stays on it */
   private historyTarget(): HistoryTarget {
     const h = this.histTarget

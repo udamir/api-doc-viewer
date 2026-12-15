@@ -42,7 +42,7 @@ const DAY = (() => {
   }
 })()
 /** a version's date, medium style (an unreadable date as given) */
-const dayOf = (iso: string): string => {
+export const dayOf = (iso: string): string => {
   const d = new Date(iso)
   return DAY && !Number.isNaN(d.getTime()) ? DAY.format(d) : iso
 }

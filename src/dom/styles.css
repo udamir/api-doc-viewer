@@ -754,3 +754,43 @@
 @media (prefers-reduced-motion: reduce) {
   .av-hs-sk > i, .av-hs-spin { animation: none; }
 }
+/* the history bar (task 007, src/dom/history-bar.ts, D-19, D-32): the changes bar's slot, above it in history Diff */
+.av-hb { flex: none; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--av-divider); font: 12px/1.45 var(--av-font); color: var(--av-text); }
+.av-hb[hidden] { display: none; }
+.av-hb:has(+ .av-entry-head:not(:empty)) { border-bottom: 0; padding-bottom: 0; }
+.av-stacked .av-main > .av-hb { display: none; }
+.av-hb-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font: 700 11px/18px var(--av-font); letter-spacing: 0.03em; text-transform: uppercase; color: var(--av-accent); background: color-mix(in srgb, currentColor 12%, transparent); }
+.av-hb-seg > [role="radio"][aria-checked="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
+.av-hb-seg > [role="radio"]:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-hb-picks { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.av-hb-pick, .av-hb-swap, .av-hb-exit, .av-hb-retry { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--av-ctl-h, 24px); border-radius: var(--av-ctl-radius, 7px); border: 1px solid var(--av-border); background: var(--av-bg); color: var(--av-text); font: 12px/1.45 var(--av-font); cursor: pointer; }
+.av-hb-pick { gap: 6px; min-width: 0; max-width: 340px; padding: 2px 6px 2px 7px; }
+.av-hb-pick:hover { border-color: var(--av-border-strong); }
+.av-hb-pick[aria-expanded="true"] { border-color: var(--av-accent); }
+.av-hb-pick > svg { flex: none; color: var(--av-text-faint); }
+.av-hb-lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px/18px var(--av-font-mono); }
+.av-hb-lab.av-hb-sha { font-weight: 500; color: var(--av-text-muted); }
+.av-hb-sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--av-text-muted); }
+.av-hb-swap { justify-content: center; width: var(--av-ctl-h, 24px); color: var(--av-text-muted); }
+.av-hb-swap:hover { color: var(--av-accent); border-color: var(--av-border-strong); }
+.av-hb-swap[aria-disabled="true"] { opacity: 0.45; cursor: default; color: var(--av-text-muted); border-color: var(--av-border); }
+.av-hb-status { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--av-text-muted); }
+/* a failure: its message on a line of its own under the controls, Retry after it */
+.av-hb-status:has(> .av-hb-err) { order: 10; flex: 1 1 60%; white-space: normal; }
+.av-hb-retry { order: 11; }
+.av-hb-err { color: var(--av-sev-breaking); }
+.av-hb-retry { padding: 2px 10px; }
+.av-hb-exit { gap: 5px; margin-left: auto; padding: 2px 10px 2px 8px; border-color: var(--av-border-strong); font-weight: 500; }
+.av-hb-retry:hover, .av-hb-exit:hover { background: var(--av-bg-sunken); }
+:is(.av-hb-pick, .av-hb-swap, .av-hb-exit, .av-hb-retry):focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+#lb-layer .av-hb-opt { grid-template-columns: 14px minmax(0, 1fr) auto; }
+#lb-layer .av-hb-opt[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+#lb-layer .av-hb-om { color: var(--faint); font-size: 11px; white-space: nowrap; }
+#lb-layer .av-hb-pf { padding: 6px 8px 3px; margin-top: 3px; border-top: 1px solid var(--border); color: var(--faint); font-size: 11px; }
+#lb-layer .av-hs-tag { margin-left: 4px; padding: 0 5px; border-radius: 4px; font: 600 9.5px/15px system-ui, sans-serif; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); background: color-mix(in srgb, currentColor 10%, transparent); }
+/* history mode: the read-only cue, a stripe on the entry pane's left edge (decoration only, D-25) */
+.av-root { --av-history-accent: color-mix(in srgb, var(--av-accent) 55%, transparent); }
+.av-history .av-main { box-shadow: inset 3px 0 0 var(--av-history-accent); }
+/* the absent state (D-15): the entry is in neither version shown */
+.av-hb-absent { margin: 28px 18px; color: var(--av-text-muted); font: 13px/1.5 var(--av-font); }
+.av-lines:has(> .av-hb-absent) > .av-lines-in { display: none; }
