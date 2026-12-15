@@ -30,14 +30,15 @@ import {
   shownResponse,
 } from '../lines/examples'
 import { SegPop } from '../lines/seg-fit'
-import { type ExampleFormat, exampleShown, onStyle, readStyle, writeStyle } from '../lines/style'
+import { type ExampleFormat, exampleShown, onStyle, readStyle, type SideTabName, writeStyle } from '../lines/style'
 import { pageDiffer, ValueDiffCache, type ValueDiffer } from '../lines/value-diffs'
 import type { LinesView } from '../lines/view'
 import type { EntryRef } from '../core/types'
 import { usageDirection } from '../core/usage-kinds'
 import type { EntryUsage, Mode, Session } from '../session/session'
 import type { UsageLink } from '../worker/protocol'
-import { type Controller, type ControllerImpl, implOf } from './controller'
+import { type Controller, type ControllerImpl, type HistoryHost, implOf } from './controller'
+import { HistoryPanel, historyCount } from './history-panel'
 import { esc } from './html'
 import { badgeOf } from './sidebar-tree'
 import { UsagePanel } from './usage-panel'
@@ -92,6 +93,12 @@ export interface ExamplesOptions {
   showLinks?: boolean
   /** an item's `href` (hash routing: a middle click opens a tab); undefined: none */
   usageHref?: (entry: string) => string | undefined
+  /**
+   * @internal the History tab (task 007 D-20): the history host (a block on a controller: the controller's); `only`:
+   * the block shows History only (a column beside examples kept in the lines); `shown`: told whether the block has
+   * something to show with no entry (the Overview's document history, once a page answered)
+   */
+  history?: { host: HistoryHost; only?: boolean; shown?: (on: boolean) => void }
 }
 
 export interface ExamplesEvents {
@@ -175,6 +182,14 @@ class ExamplesPart implements ExamplesBlock {
   private panel: UsagePanel | undefined
   private pane: HTMLElement | undefined
   private tablist: HTMLElement | undefined
+  /** the History tab (task 007): its host, its panel and tabpanel (made at first use, kept) */
+  private hist: { host: HistoryHost; only: boolean; shown?: (on: boolean) => void } | undefined
+  private hpanel: HistoryPanel | undefined
+  private hpane: HTMLElement | undefined
+  /** the tabs and the tab shown at the last draw (`tabs|selected`) */
+  private tabsKey = ''
+  /** what `shown` was last told */
+  private hshown: boolean | undefined
 
   constructor(
     host: HTMLElement,
@@ -219,6 +234,12 @@ class ExamplesPart implements ExamplesBlock {
     })
     const ctl = o.controller ? implOf(o.controller) : undefined
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
+    const hh = o.history ?? (ctl ? { host: ctl.historyHost } : undefined)
+    if (hh) {
+      this.hist = { host: hh.host, only: !!hh.only, ...(hh.shown ? { shown: hh.shown } : {}) }
+      // the provider set or unset, history mode changed, a load (the lists dropped): the tab follows
+      this.offCtl.push(hh.host.on(() => this.syncHistory(true)))
+    }
     // the controller's lines say which response shows
     if (ctl) this.picker = false
     this.setTheme(o.theme ?? (ctl ? ctl.appliedTheme : 'system'))
@@ -261,6 +282,7 @@ class ExamplesPart implements ExamplesBlock {
     const s = this.o.session
     this.shownEntry = { entry, mode }
     if (this.links) void this.showUsage(entry, mode)
+    this.syncHistory(false)
     if (!entry || !s || !s.info) {
       this.empty = entry ? 'No examples.' : 'Open an entry to see its examples.'
       this.setItems([])
@@ -420,20 +442,125 @@ class ExamplesPart implements ExamplesBlock {
     return panel
   }
 
-  /** the tabs show: the option is on and the entry lists links (D-11, D-20) */
+  /** the Links tab shows: the option is on and the entry lists links (D-11, D-20) */
   private tabsOn(): boolean {
     return this.links && !!this.linked && this.directionOf(this.linked.entry, this.linked.mode) !== 'none'
   }
 
   /**
-   * the heading: the title, or the tabs (made once, kept: a click or a key keeps their focus); nothing else (the
-   * sidebar may gain tabs: JSON | YAML is on the Examples content's control row)
+   * the History tab shows (task 007 D-20): a provider is set, and an entry is shown, or (no entry: the Overview) its
+   * list answered with a page
    */
-  private drawHead(tabs: boolean, links: boolean): void {
+  private historyOn(): boolean {
+    const h = this.hist
+    if (!h || !h.host.provided()) return false
+    if (this.shownEntry.entry !== undefined) return true
+    return this.hpanel?.list?.status === 'ready'
+  }
+
+  /** the tabs the heading has: Examples (an entry shown), Links, History */
+  private tabList(): SideTabName[] {
+    const only = !!this.hist?.only
+    const tabs: SideTabName[] = []
+    if (!only && (this.shownEntry.entry !== undefined || !this.historyOn())) tabs.push('examples')
+    if (!only && this.tabsOn()) tabs.push('links')
+    if (this.historyOn()) tabs.push('history')
+    return tabs
+  }
+
+  /** the tab shown: the one chosen page-wide when this block has it, else Examples (or its only tab) */
+  private selected(tabs: readonly SideTabName[]): SideTabName {
+    const want = readStyle().sideTab ?? 'examples'
+    return tabs.includes(want) ? want : tabs.includes('examples') ? 'examples' : (tabs[0] ?? 'examples')
+  }
+
+  /** the History tab's list follows the open entry (or the Overview); `refresh`: watched again (the lists dropped) */
+  private syncHistory(refresh: boolean): void {
+    const h = this.hist
+    // no provider and never had one: nothing to sync, nothing to draw
+    if (!h || (!h.host.provided() && !this.hpanel)) return
+    if (!h.host.provided()) {
+      this.hpanel?.show(undefined)
+    } else {
+      const panel = this.historyPanel()
+      const target = this.o.session?.info ? h.host.target() : undefined
+      panel.show(target)
+      if (refresh) panel.refresh()
+    }
+    this.historyChanged()
+  }
+
+  /**
+   * History's list or state changed: the History panel draws itself; the block draws again only when its tabs or the
+   * tab shown changed, else the heading alone (the count), so the Examples or Links content (its focus, an open
+   * dropdown) is left as it is
+   */
+  private historyChanged(): void {
+    const list = this.tabList()
+    const sel = this.selected(list)
+    if (`${list.join(',')}|${sel}` !== this.tabsKey) this.render()
+    else this.drawHead(list, sel)
+    this.tellShown()
+  }
+
+  /** the host told whether the block has History to show with no entry */
+  private tellShown(): void {
+    const h = this.hist
+    if (!h?.shown) return
+    const on = this.shownEntry.entry === undefined && this.historyOn()
+    if (on === this.hshown) return
+    this.hshown = on
+    h.shown(on)
+  }
+
+  /** the History panel, in its tabpanel (made at first use, kept) */
+  private historyPanel(): HistoryPanel {
+    if (this.hpanel) return this.hpanel
+    const pane = (this.hpane = document.createElement('div'))
+    pane.className = 'av-hs-pane'
+    pane.id = `${this.uid}-ph`
+    const block = this
+    const host = this.hist!.host
+    const panel = (this.hpanel = new HistoryPanel(pane, {
+      host,
+      describe: (t) => {
+        if (t.kind === 'overview') {
+          const s = block.o.session
+          const f = t.file !== undefined ? s?.info?.files?.find((x) => x.id === t.file) : undefined
+          return { title: f?.title ?? s?.outline(block.shownEntry.mode)?.title ?? 'Document' }
+        }
+        const entry = block.shownEntry.entry
+        const e = entry !== undefined ? block.o.session?.entry(entry, block.shownEntry.mode) : undefined
+        if (!e) return t.entry ? { title: t.entry.title } : undefined
+        const [text, tone] = badgeOf(e)
+        return { title: rowTitle(e), badge: { text, tone } }
+      },
+      comparison: () => !!block.o.session?.info?.summary,
+    }))
+    panel.on('open', (r) => void host.open(r))
+    // the count on the tab, the tab itself on the Overview
+    panel.on('change', () => this.historyChanged())
+    return panel
+  }
+
+  /**
+   * the heading: a title (one tab or none), or the tabs (made once, kept while the same tabs show: a click or a key
+   * keeps their focus); nothing else (JSON | YAML is on the Examples content's control row)
+   */
+  private drawHead(tabs: readonly SideTabName[], sel: SideTabName): void {
     const hd = this.hd
-    if (!tabs) {
-      hd.innerHTML = `<span>${esc(this.o.title ?? 'Examples')}</span>`
+    const count = (n: string | undefined, extra = '') => (n === undefined ? '' : ` <span class="av-lk-n${extra}">${n}</span>`)
+    const histCount = count(historyCount(this.hpanel?.list))
+    if (tabs.length < 2) {
+      const html = tabs[0] === 'history' ? `<span>History</span>${histCount}` : `<span>${esc(this.o.title ?? 'Examples')}</span>`
+      if (hd.innerHTML !== html) hd.innerHTML = html
       return
+    }
+    const u = this.uid
+    const ids: Record<SideTabName, [string, string, string]> = {
+      examples: ['tx', 'px', 'Examples'],
+      links: ['tl', 'pl', 'Links'],
+      history: ['th', 'ph', 'History'],
     }
     let tl = this.tablist
     if (!tl) {
@@ -441,26 +568,33 @@ class ExamplesPart implements ExamplesBlock {
       tl.className = 'lb-xseg av-lk-tabs'
       tl.setAttribute('role', 'tablist')
       tl.setAttribute('aria-label', 'Sidebar view')
-      const u = this.uid
-      tl.innerHTML =
-        `<button type="button" role="tab" class="lb-xsg" id="${u}-tx" aria-controls="${u}-px" data-act="lk-tab" data-tab="examples">Examples</button>` +
-        `<button type="button" role="tab" class="lb-xsg" id="${u}-tl" aria-controls="${u}-pl" data-act="lk-tab" data-tab="links">Links</button>`
     }
+    const have = [...tl.children].map((b) => (b as HTMLElement).dataset.tab).join(',')
+    if (have !== tabs.join(','))
+      tl.innerHTML = tabs
+        .map(
+          (t) =>
+            `<button type="button" role="tab" class="lb-xsg" id="${u}-${ids[t][0]}" aria-controls="${u}-${ids[t][1]}" data-act="lk-tab" data-tab="${t}">${ids[t][2]}</button>`,
+        )
+        .join('')
     if (tl.parentElement !== hd) {
       hd.textContent = ''
       hd.appendChild(tl)
     }
     while (tl.nextSibling) tl.nextSibling.remove()
-    const [ex, lk] = [...tl.children] as [HTMLElement, HTMLElement]
-    ex.setAttribute('aria-selected', String(!links))
-    lk.setAttribute('aria-selected', String(links))
-    ex.tabIndex = links ? -1 : 0
-    lk.tabIndex = links ? 0 : -1
-    // the count (D-07): the links without the removed ones, once known
-    const u = this.usage
-    const n = u && this.panel ? this.panel.count : undefined
-    const count = n === undefined ? '' : ` <span class="av-lk-n${u!.added || u!.removed ? ' av-lk-nc' : ''}">${n}</span>`
-    if (lk.innerHTML !== `Links${count}`) lk.innerHTML = `Links${count}`
+    for (const b of tl.children as HTMLCollectionOf<HTMLElement>) {
+      const on = b.dataset.tab === sel
+      b.setAttribute('aria-selected', String(on))
+      b.tabIndex = on ? 0 : -1
+      let html = ids[b.dataset.tab as SideTabName][2]
+      if (b.dataset.tab === 'links') {
+        // the count (D-07): the links without the removed ones, once known
+        const u2 = this.usage
+        const n = u2 && this.panel ? this.panel.count : undefined
+        html += count(n === undefined ? undefined : String(n), u2 && (u2.added || u2.removed) ? ' av-lk-nc' : '')
+      } else if (b.dataset.tab === 'history') html += histCount
+      if (b.innerHTML !== html) b.innerHTML = html
+    }
   }
 
   setOneResponse(one: boolean): void {
@@ -478,27 +612,58 @@ class ExamplesPart implements ExamplesBlock {
       ? undefined
       : this.cache.get({ before: p.before, after: p.after, ...(p.media && (p.media[0] || p.media[1]) ? { media: p.media } : {}) })
 
-  /** the heading and what the selected tab shows (the Links tab: the panel, the examples left as they are until shown) */
+  /**
+   * the heading and what the selected tab shows (the Links tab: the panel, the examples left as they are until shown;
+   * the History panel kept in place, hidden unless chosen: its rows keep their focus)
+   */
   private render() {
     this.pop.close()
-    const tabs = this.tabsOn()
-    if (tabs && readStyle().sideTab === 'links') {
-      this.drawHead(true, true)
+    const list = this.tabList()
+    const sel = this.selected(list)
+    this.tabsKey = `${list.join(',')}|${sel}`
+    const tabs = list.length > 1
+    if (list.includes('history')) this.historyPanel()
+    const hp = list.includes('history') ? this.hpane : undefined
+    if (hp) {
+      hp.hidden = sel !== 'history'
+      if (tabs) {
+        hp.setAttribute('role', 'tabpanel')
+        hp.setAttribute('aria-labelledby', `${this.uid}-th`)
+      } else {
+        hp.removeAttribute('role')
+        hp.removeAttribute('aria-labelledby')
+      }
+    }
+    // the History pane last in the sidebar (never moved while it is in place), or out
+    const placeHist = () => {
+      if (hp && hp.parentElement !== this.xs) this.xs.appendChild(hp)
+      else if (!hp && this.hpane?.parentElement) this.hpane.remove()
+    }
+    if (sel === 'history') {
+      this.drawHead(list, sel)
+      this.clearBody(hp)
+      placeHist()
+      return
+    }
+    if (tabs && sel === 'links') {
+      this.drawHead(list, sel)
       this.usagePanel()
       const pane = this.pane!
-      if (pane.parentElement !== this.xs || this.xs.children.length !== 2) {
-        this.clearBody()
-        this.xs.appendChild(pane)
-      }
+      if (pane.parentElement !== this.xs) {
+        this.clearBody(hp)
+        this.xs.insertBefore(pane, hp && hp.parentElement === this.xs ? hp : null)
+      } else this.clearBody(hp, pane)
+      placeHist()
       return
     }
     const body = (html: string) => {
-      this.drawHead(tabs, false)
-      this.clearBody()
-      this.xs.insertAdjacentHTML(
-        'beforeend',
-        tabs ? `<div class="av-lk-xp" role="tabpanel" id="${this.uid}-px" aria-labelledby="${this.uid}-tx">${html}</div>` : html,
-      )
+      this.drawHead(list, sel)
+      this.clearBody(hp)
+      placeHist()
+      const at = hp && hp.parentElement === this.xs ? hp : undefined
+      const h = tabs ? `<div class="av-lk-xp" role="tabpanel" id="${this.uid}-px" aria-labelledby="${this.uid}-tx">${html}</div>` : html
+      if (at) at.insertAdjacentHTML('beforebegin', h)
+      else this.xs.insertAdjacentHTML('beforeend', h)
     }
     if (!this.rows.length) {
       body(`<p class="lb-ex-none lb-xs-none">${esc(this.empty)}</p>`)
@@ -553,13 +718,13 @@ class ExamplesPart implements ExamplesBlock {
     body(exampleBarHtml(views, this.shown.format, this.shown.toggle, this.diff ? this.side : undefined) + none + items)
   }
 
-  /** everything under the heading taken out (the Links panel kept for later) */
-  private clearBody(): void {
-    while (this.hd.nextSibling) this.hd.nextSibling.remove()
+  /** everything under the heading taken out but `keep` (the Links and History panels kept for later) */
+  private clearBody(...keep: (HTMLElement | undefined)[]): void {
+    for (const el of [...this.xs.children]) if (el !== this.hd && !keep.includes(el as HTMLElement)) el.remove()
   }
 
   /** a tab chosen: kept page-wide (D-16), every block follows */
-  private pickTab(tab: 'examples' | 'links'): void {
+  private pickTab(tab: SideTabName): void {
     if ((readStyle().sideTab ?? 'examples') !== tab) writeStyle({ sideTab: tab })
     this.render()
   }
@@ -610,7 +775,7 @@ class ExamplesPart implements ExamplesBlock {
     const t = ev.target as HTMLElement
     const tab = t.closest<HTMLElement>('[data-act="lk-tab"]')
     if (tab && this.root.contains(tab)) {
-      this.pickTab(tab.dataset.tab === 'links' ? 'links' : 'examples')
+      this.pickTab(tab.dataset.tab === 'links' ? 'links' : tab.dataset.tab === 'history' ? 'history' : 'examples')
       return
     }
     const seg = t.closest<HTMLElement>('[data-act="ex-pick"], [data-act="pop"], [data-act="ex-fmt"]')
@@ -699,6 +864,7 @@ class ExamplesPart implements ExamplesBlock {
     this.link?.destroy()
     this.useq++
     this.panel?.destroy()
+    this.hpanel?.destroy()
     this.root.removeEventListener('click', this.onClick)
     this.root.removeEventListener('keydown', this.onKey)
     this.cache.destroy()

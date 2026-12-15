@@ -146,7 +146,12 @@ export function targetOf(session: Session, key: string | undefined, file: string
         ? session.entry(key, 'before')
         : (session.entry(key, 'after') ?? session.entry(key, 'before'))
       : undefined
-  if (!e) return { kind: 'overview', ...(file !== undefined ? { file } : {}), address: `${file ?? ''}#` }
+  if (!e) {
+    // a workspace of one file: its overview is that file's
+    const files = session.info?.files
+    const f = file ?? (files?.length === 1 ? files[0]!.id : undefined)
+    return { kind: 'overview', ...(f !== undefined ? { file: f } : {}), address: `${f ?? ''}#` }
+  }
   const id = e.file !== undefined ? parseEntryKey(e.id).entry : e.id
   return {
     kind: 'entry',
@@ -307,6 +312,11 @@ export class HistoryMode {
         if (this.closing) this.restoring.add(generation)
       } else this.hostLoad()
     })
+  }
+
+  /** a provider is set */
+  get provided(): boolean {
+    return this.provider !== undefined
   }
 
   /** the input history mode replaced (saved on the first open, cleared once restored or ended) */

@@ -25,6 +25,7 @@ import { StaticScroller } from '../lines/scroller'
 import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
+import type { HistoryProvider } from '../session/history'
 import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
@@ -160,6 +161,12 @@ export interface ViewerOptions {
   /** the Links tab beside the Examples (default false; `setShowLinks`) */
   showLinks?: boolean
   /**
+   * the host's versions of an entry or of the document (default none): a History tab in the right sidebar (with
+   * examples in the lines, a column with History only; on the Overview, the document's history when the host has it);
+   * `setHistory`
+   */
+  history?: HistoryProvider
+  /**
    * no viewer keys (default false: the keys work): `n` / `p` next / previous change and `e` / `E` expand / collapse all
    * while the entry pane or the stack has the focus; `/` and Ctrl / Cmd + F the outline's search while the focus is in
    * the viewer
@@ -249,6 +256,8 @@ export interface Viewer {
   setShowSchemas(show: boolean): void
   /** the Links tab in the examples column, or not (see the `showLinks` option) */
   setShowLinks(show: boolean): void
+  /** the host's history provider, or none (see the `history` option); in history mode the document shown is restored first */
+  setHistory(history: HistoryProvider | undefined): void
   /**
    * the outline of the mode shown, grouped as the stack and the sidebar show it: `grouping` the outline's grouping in
    * use (a grouping the outline does not have, 'flat', is its first), `groups` its groups (a workspace: each file a
@@ -342,6 +351,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     filters: options.filters ?? [...DIFF_TYPES],
     showUnchanged: !(options.hideUnchanged ?? true),
     theme: options.theme ?? 'system',
+    ...(options.history ? { history: options.history } : {}),
     start: (next) => {
       const r = router.read()
       return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
@@ -624,19 +634,28 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     // 0.1.0's single display had the outline, its stacked display had none: each keeps its exact DOM
     host.classList.toggle('av-sidebar-off', !stacked && !st.sidebar)
     host.classList.toggle('av-sidebar-on', stacked && st.sidebar)
-    const panel = examplesColumn(c)
+    const exPanel = examplesColumn(c)
+    // with a history provider the single pane has the column too: History only when the examples are in the lines
+    const panel = exPanel || (!stacked && ctl.hist.provided)
     host.classList.toggle('av-ex-panel', panel)
-    // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
-    if (panel && !examplesPane)
-      examplesPane = new ExamplesPane(body, ctl, themeOf(c), options.exampleFormat, {
-        showLinks,
-        ...(usageHref ? { usageHref } : {}),
-        onUsage: (e) => onUsage(e.entry),
-      })
-    if (!panel && examplesPane) {
+    if (examplesPane && (!panel || examplesPane.historyOnly === exPanel)) {
       examplesPane.destroy()
       examplesPane = undefined
     }
+    // one entry: its examples beside it (the stacked pane: a column in each open entry, drawn by the stack)
+    if (panel && !examplesPane)
+      examplesPane = new ExamplesPane(
+        body,
+        ctl,
+        themeOf(c),
+        options.exampleFormat,
+        {
+          showLinks,
+          ...(usageHref ? { usageHref } : {}),
+          onUsage: (e) => onUsage(e.entry),
+        },
+        !exPanel,
+      )
   }
   /** where examples go changed (the axis, or the style it follows): the column, the stack and the entry's lines follow */
   function applyExamples(): void {
@@ -1239,6 +1258,14 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       examplesPane?.setShowLinks(on)
       stackPane.stack?.setUsage(stackUsage())
       entryPane.stack?.setUsage(stackUsage())
+      changed()
+    },
+    setHistory(h) {
+      ctl.setHistory(h)
+      // the history-only column comes or goes with the provider
+      const had = examplesPane
+      applyAxes()
+      if (examplesPane !== had && st.pane === 'single') showExamples(st.entryId, true)
       changed()
     },
     setGrouping(g) {

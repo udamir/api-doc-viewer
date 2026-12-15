@@ -50,8 +50,11 @@ export interface ViewerStyle {
   examplesColumn?: number
   /** the examples sidebar's width (px, 260–720); unset: 380 */
   examplesSidebar?: number
-  /** the sidebar tab chosen page-wide: the Examples or the Links (design 002 D-16); unset: examples */
-  sideTab?: 'examples' | 'links'
+  /**
+   * the sidebar tab chosen page-wide: the Examples, the Links (design 002 D-16) or the History (task 007 D-20); unset:
+   * examples. A tab a block does not show falls back to Examples there.
+   */
+  sideTab?: SideTabName
 }
 
 export const DEFAULT_STYLE: ViewerStyle = {
@@ -137,12 +140,16 @@ export function readStyle(): ViewerStyle {
         : {}),
       ...(shareOf(g.examplesColumn) !== undefined ? { examplesColumn: shareOf(g.examplesColumn) } : {}),
       ...(sidebarWidthOf(g.examplesSidebar) !== undefined ? { examplesSidebar: sidebarWidthOf(g.examplesSidebar) } : {}),
-      ...(g.sideTab === 'examples' || g.sideTab === 'links' ? { sideTab: g.sideTab } : {}),
+      ...(isSideTab(g.sideTab) ? { sideTab: g.sideTab } : {}),
     }
   } catch {
     return { ...DEFAULT_STYLE }
   }
 }
+
+/** the right sidebar's tabs */
+export type SideTabName = 'examples' | 'links' | 'history'
+const isSideTab = (v: unknown): v is SideTabName => v === 'examples' || v === 'links' || v === 'history'
 
 const pickOf = (v: unknown): 'json' | 'yaml' | undefined => (v === 'json' || v === 'yaml' ? v : undefined)
 
@@ -187,7 +194,7 @@ export function writeStyle(patch: Partial<ViewerStyle>) {
   else next.examplesSidebar = sw
   if (!exampleFormatOf(next.exampleFormat)) delete next.exampleFormat
   if (!pickOf(next.exampleFormatPick)) delete next.exampleFormatPick
-  if (next.sideTab !== 'examples' && next.sideTab !== 'links') delete next.sideTab
+  if (!isSideTab(next.sideTab)) delete next.sideTab
   // stored under its own key: an earlier `exampleFormat` in storage is the reader's pick
   const { exampleFormat: mode, ...rest } = next
   memory = JSON.stringify(mode ? { ...rest, exampleFormatMode: mode } : rest)

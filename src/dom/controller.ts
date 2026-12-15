@@ -63,6 +63,15 @@ export interface HistoryHost {
   /** open a route as the reader (events with cause 'user') */
   open(route: HistoryRoute): Promise<boolean>
   close(): Promise<void>
+  /** a provider is set */
+  provided(): boolean
+  /** history mode's state (undefined: the document loaded) */
+  state(): HistoryState | undefined
+  /**
+   * called when what the panel shows may change: the provider set or unset, history mode changed, a load (a host load
+   * drops the lists and their watchers: watch again)
+   */
+  on(cb: () => void): () => void
 }
 
 export interface ControllerOptions {
@@ -518,6 +527,9 @@ export class ControllerImpl implements Controller {
 
   // ------------------------------------------------------------------------------------------------ history
 
+  /** the history host's listeners told of a provider change */
+  private readonly providerCbs = new Set<() => void>()
+
   /** @internal the panel's and the bar's access to history */
   readonly historyHost: HistoryHost = {
     watch: (t, cb) => this.hist.watch(t, cb),
@@ -527,6 +539,16 @@ export class ControllerImpl implements Controller {
     target: () => this.historyTarget(),
     open: (route) => this.openWith(route, undefined, 'user'),
     close: () => this.closeWith('user'),
+    provided: () => this.hist.provided,
+    state: () => (this.history ? { ...this.history } : undefined),
+    on: (cb) => {
+      this.providerCbs.add(cb)
+      const offs = [this.on('history', () => cb()), this.on('load', () => cb())]
+      return () => {
+        this.providerCbs.delete(cb)
+        for (const f of offs) f()
+      }
+    },
   }
 
   /** the target of the open entry (or overview); in history mode the one opened while the reader stays on it */
@@ -549,6 +571,7 @@ export class ControllerImpl implements Controller {
     this.unwatchTarget()
     // history mode ends: the core restores the original (or stops an open still reading)
     this.hist.setProvider(history)
+    for (const cb of [...this.providerCbs]) cb()
   }
 
   openHistory(route: HistoryRoute, at?: HistoryAt): Promise<boolean> {
