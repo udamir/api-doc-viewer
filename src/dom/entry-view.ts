@@ -73,6 +73,8 @@ export class EntryViewPart implements LinesTarget {
   readonly pane: EntryPane
   readonly paneHost: EntryPaneHost
   private scroll: ScrollOption | undefined
+  /** a preview scrollbar drawn as a standard one (the shell: no room, or a coarse pointer) */
+  private noPreview = false
   private examples: EntryViewExamples | undefined
   private exampleFormat: ExampleFormat | undefined
   private off: (() => void)[] = []
@@ -173,7 +175,18 @@ export class EntryViewPart implements LinesTarget {
       // example value diffs in the session's worker
       valueDiff: (pairs) => c.session.valueDiffs(pairs),
       ...this.minimap(),
+      ...(this.noPreview ? { disablePreview: true } : {}),
     }
+  }
+
+  /**
+   * @internal a preview scrollbar drawn as a standard one (true) or as chosen: the views drawn from now on, and the
+   * views drawn (the shell's stack follows the lines' options)
+   */
+  useNoPreview(on: boolean): void {
+    if (on === this.noPreview) return
+    this.noPreview = on
+    this.update({ disablePreview: on })
   }
 
   /** @internal the scrollbar of the views drawn from now on (the caller updates the views drawn) */

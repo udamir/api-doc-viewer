@@ -131,6 +131,7 @@ export class ApiViewerElement extends ElementBase {
     'sidebar-width',
     'stack-max-width',
     'hide-changes-bar',
+    'hide-compact-toolbar',
     'link-rules',
     'disable-schema-links',
   ]
@@ -302,6 +303,7 @@ export class ApiViewerElement extends ElementBase {
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
       if (d.has('hide-changes-bar')) v.setChangesBar(!boolAttr(this, 'hide-changes-bar'))
+      if (d.has('hide-compact-toolbar')) v.setCompactToolbar(!boolAttr(this, 'hide-compact-toolbar'))
       if (d.has('show-links')) v.setShowLinks(boolAttr(this, 'show-links'))
     }
     if (this.embed) {
@@ -419,6 +421,7 @@ export class ApiViewerElement extends ElementBase {
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         hideChangesBar: boolAttr(this, 'hide-changes-bar'),
+        hideCompactToolbar: boolAttr(this, 'hide-compact-toolbar'),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
       })

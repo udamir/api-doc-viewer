@@ -21,6 +21,7 @@ import {
   MARK_TYPES,
   type MarkType,
   type MinimapMarks,
+  noPreview,
   sameBar,
   type ScrollMode,
   type ScrollOption,
@@ -1150,7 +1151,10 @@ export class EntryStack {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', { ...readStyle(), ...this.opts.lines().style })
+    const lines = this.opts.lines()
+    const o = scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', { ...readStyle(), ...lines.style })
+    // no room for a preview, or a coarse pointer (the shell says so in the lines' options): a standard bar
+    return lines.disablePreview ? noPreview(o) : o
   }
 
   /** the scrollbar: another mode ('style': as the page-wide style says), or the same with other ticks (the change types marked) */
@@ -1192,6 +1196,8 @@ export class EntryStack {
     for (const v of this.views.values()) v.update(rest)
     this.lead?.update(rest)
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
+    // a preview drawn as a standard bar or back (the host's lines options hold the new setting)
+    else if ('disablePreview' in patch) this.applyScroll()
     // another mode, the examples or the style: the examples follow
     if ('examples' in patch || 'style' in patch || patch.view !== undefined) this.syncExamples()
     // another theme: the columns follow it

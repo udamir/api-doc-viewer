@@ -3,7 +3,8 @@
  * an examples column, hash routing; fed by a session (its own, or one shared with other shells). Layouts
  * are combinable axes: sidebar on / off × single / stacked × examples block / tab / sidebar. It has no toolbar and
  * no status bar: its state (`state()`, `info()`, `stats()`, the `state` and `stats` events) and setters are what a host builds
- * its own bars on.
+ * its own bars on. Narrower than 1200 px it shows a compact bar of its own (unless `hideCompactToolbar`), its sidebar
+ * becomes a drawer (below 900 px) and its examples column a sheet (api-viewer-next#008).
  */
 import { messageOf } from '../core/errors'
 import {
@@ -26,6 +27,7 @@ import { type ExampleFormat, onStyle, readStyle } from '../lines/style'
 import type { LinesViewOptions } from '../lines/view'
 import { createSession, type Mode, type Session, type SessionInfo, type SessionOptions, versionLabel } from '../session/session'
 import { type ChangeMarks, type Controller, ControllerImpl, type LinesTarget, until } from './controller'
+import { type Fit, watchFit, watchMedia } from './adaptive'
 import { EntryViewPart } from './entry-view'
 import { LinesMarker } from './highlight'
 import { esc } from './html'
@@ -34,7 +36,7 @@ import { followLinks, type LinkOptions } from './links'
 import type { ChangePathDisplay } from './changes-bar'
 import { actionContext, actionsOf, type EntryActions } from './actions'
 import { severitiesOf, SidebarPart, syncSidebar, wireSidebar } from './sidebar'
-import type { Filtered } from './sidebar-tree'
+import { badgeOf, type Filtered } from './sidebar-tree'
 import {
   type ExamplesAt,
   examplesColumn,
@@ -53,7 +55,9 @@ import {
   type ViewerState,
   type ViewerStats,
 } from './viewer/context'
+import { CompactBar, type CompactTitle } from './viewer/compact-bar'
 import { EntryHead } from './viewer/entry-head'
+import { Overlays } from './viewer/overlays'
 import { type EntryPaneHost, outlineGrouping } from './viewer/entry-pane'
 import { ExamplesPane } from './viewer/examples-pane'
 import { type DocDetails, overviewHeadHtml } from './viewer/overview'
@@ -189,6 +193,12 @@ export interface ViewerOptions {
   /** where pop-up lists open (default: the viewer's root node: the document, or the shadow root it is in) */
   portal?: HTMLElement | ShadowRoot
   /**
+   * no compact bar above the viewer below 1200 px (default false: the bar is there, with the buttons of the drawer, the
+   * search and the examples sheet): a host with its own header drives them with `openNav`, `openPanel` and
+   * `closeOverlays`, reading `state().overlay`. `setCompactToolbar`.
+   */
+  hideCompactToolbar?: boolean
+  /**
    * a host's buttons on each entry (Copy link, Open in…): icons at the right end of its title line and of its bar in
    * a stack; the same for every entry, or a function of the entry. A press is the `action` event; the viewer does
    * nothing else. `setActions`.
@@ -276,6 +286,21 @@ export interface Viewer {
   setTheme(theme: Theme): void
   /** the panes' scrollbar: 'preview', 'standard' or 'none' (or with its width and ticks); the position stays */
   setScroll(scroll: ScrollOption): void
+  /** the compact bar shown below 1200 px (true), or left out (see the `hideCompactToolbar` option) */
+  setCompactToolbar(on: boolean): void
+  /**
+   * open the entries (a host's own header, api-viewer-next#008): below 900 px the drawer (`search`: in search mode,
+   * its field focused); at 900-1199 px a sidebar folded to a rail expands; a docked sidebar's search field is focused
+   * with `search`. Returns whether something opened or took the focus (false: the sidebar is off, or nothing to do).
+   */
+  openNav(o?: { search?: boolean }): boolean
+  /**
+   * open the examples sheet below 1200 px, on a tab ('examples', 'links'); at 1200 px and wider the docked column only
+   * shows the tab. Returns whether the sheet opened (false: nothing to show, as on the overview, or a docked column).
+   */
+  openPanel(tab?: 'examples' | 'links' | 'history'): boolean
+  /** close the drawer and the sheet (the phone sheet goes back to its peek); returns whether something closed */
+  closeOverlays(): boolean
   /** move to the next (1) or previous (-1) change of the open entry; where it stopped is `stats().change` */
   nextChange(dir?: 1 | -1): void
   /**
@@ -442,6 +467,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       get layout() {
         return ctl.layout
       },
+      get appliedLayout() {
+        return ctl.appliedLayout
+      },
       get filters() {
         return ctl.filters
       },
@@ -531,6 +559,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   const onUsage = (entry: string) => {
     cause = 'user'
     ctl.navigate({ entry })
+    // a Links item of the open sheet: the sheet closes, the entry takes the focus (api-viewer-next#008)
+    if (overlays.right === 'open') overlays.close('navigate')
   }
   const usageHref = routing === 'hash' ? (entry: string) => writeRoute('', { entry }) : undefined
   /** the stacks' Links tab (their columns): the session, the navigation, the mode shown */
@@ -637,6 +667,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       examplesPane.destroy()
       examplesPane = undefined
     }
+    overlays.sync()
   }
   /** where examples go changed (the axis, or the style it follows): the column, the stack and the entry's lines follow */
   function applyExamples(): void {
@@ -647,6 +678,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   }
   function showExamples(entry: string | undefined, force = false): void {
     examplesPane?.show(c.loaded ? entry : undefined, force)
+    // the sheet follows what the column shows (no content: no peek, no button)
+    overlays.sync()
   }
 
   /** what follows the mode and the layout: the outline's head (title, grouping switch, filter button), the root's classes */
@@ -655,7 +688,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     sidebar.useMode(st.mode)
     sidebar.renderHead()
     host.classList.toggle('av-diff', diffUi)
-    host.classList.toggle('av-inline', st.layout === 'inline')
+    host.classList.toggle('av-inline', st.appliedLayout === 'inline')
   }
 
   // ---------------------------------------------------------------- the controller's state, drawn in the viewer's order
@@ -680,6 +713,88 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     // the changes bar's switch shows the layout
     if (entryView.view && openEntryRef()) head.render()
     changed()
+  })
+  // ---------------------------------------------------------------- the viewer's width (api-viewer-next#008)
+  /** the viewer's size class (undefined until the first size) */
+  let fit: Fit | undefined
+  /** a preview scrollbar is drawn as a standard one: no room below 900 px, or a coarse pointer (D-21) */
+  let noPreview = false
+  const applyPreview = () => {
+    const on = !!fit?.overlayLeft || coarse.on
+    if (on === noPreview) return
+    noPreview = on
+    // the entry view's lines (and the views drawn from now on); the stacked pane's stack reads the same lines options
+    entryView.useNoPreview(on)
+    stackPane.update({ disablePreview: on })
+  }
+  const coarse = watchMedia('(pointer: coarse)', applyPreview)
+  applyPreview()
+  // the drawer, the sheets and the rail below 1200 px (D-13, D-16, D-17): the sidebar and the examples column are moved
+  // over the entry, not made again
+  const overlays = new Overlays(
+    {
+      root: host,
+      body,
+      sidebar,
+      nav: () => st.sidebar,
+      pane: () => examplesPane,
+    },
+    {
+      focusEntry: () => {
+        const pane = st.pane === 'stacked' ? stackEl : linesScroll.style.display === 'none' ? overviewEl : linesScroll
+        pane.querySelector<HTMLElement>('.lb-vp')?.focus({ preventScroll: true })
+      },
+      changed: () => changed(),
+    },
+  )
+  // an entry picked in the drawer: the drawer closes, the entry takes the focus
+  sidebar.on('select', () => {
+    if (overlays.left === 'open' || overlays.left === 'search') overlays.close('navigate')
+  })
+  /** the compact bar (D-15): built on the first fit below 1200 px unless the host hides it, then kept */
+  let hideBar = !!options.hideCompactToolbar
+  let bar: CompactBar | undefined
+  /** the opener a host's call leaves (D-32): the element focused when it called, if any */
+  const focusedNow = (): HTMLElement | undefined => {
+    const a = activeIn(host)
+    return a instanceof HTMLElement && a !== a.ownerDocument.body ? a : undefined
+  }
+  function applyBar(): void {
+    const narrow = !!fit?.overlayRight
+    if (narrow && !hideBar && !bar) {
+      bar = new CompactBar(host, {
+        menu: (b) => (overlays.left === 'open' ? overlays.close('button') : overlays.openLeft('open', b)),
+        search: (b) => (overlays.left === 'search' ? overlays.close('button') : overlays.openLeft('search', b)),
+        panel: (b) => (overlays.right === 'open' ? overlays.close('button') : overlays.openRight(undefined, b)),
+      })
+      overlays.setBar(bar)
+    }
+    if (!bar) return
+    bar.el.hidden = hideBar || !narrow
+    if (!bar.el.hidden) bar.setTitle(barTitle())
+  }
+  /** the bar's title: the open entry (its badge as the sidebar draws it), else the document; the version shown */
+  function barTitle(): CompactTitle {
+    const l = c.loaded
+    const o = outlineOf(c)
+    const version = o?.version ? (/^v/i.test(o.version) ? o.version : `v${o.version}`) : undefined
+    const sub = (l && versionLabel(l, st.mode)) ?? version
+    const e = st.pane === 'single' ? openEntryRef() : undefined
+    if (!e) return { title: o?.title ?? '', ...(sub ? { sub } : {}) }
+    const [text, token, title] = badgeOf(e)
+    return { ...(text ? { badge: { text, token, title } } : {}), title: e.title, ...(sub ? { sub } : {}) }
+  }
+  // nothing is recreated across widths (AC-2): CSS moves the same elements, the lines reflow themselves; only a
+  // change of the layout drawn redraws the lines (the `layout` event above, the line at the top kept)
+  const offFit = watchFit(host, (f) => {
+    fit = f
+    ctl.setWidthLimit(f.phone ? 'inline' : f.overlayLeft ? 'inline-default' : 'none')
+    applyPreview()
+    overlays.setFit(f)
+    applyBar()
+    // a phone: the changes bar's compact row, the overview's cards (D-22, D-23)
+    head.setCompact(f.phone)
+    table.setCards(f.phone)
   })
   ctl.on('wordDiff', (e) => {
     stackPane.update({ disableWordDiff: !e.on })
@@ -823,6 +938,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         : {}),
     pane: st.pane,
     layout: st.layout,
+    appliedLayout: st.appliedLayout,
     wordDiff: ctl.wordDiff,
     changeMarks: ctl.changeMarks,
     sidebar: st.sidebar,
@@ -835,8 +951,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     theme: st.theme,
     scroll: scrollOptions(st.scroll, 'preview', readStyle()).mode,
     appliedTheme: themeOf(c),
+    overlay: overlays.overlay,
   })
-  const changed = () => emit('state', stateOf())
+  const changed = () => {
+    // the compact bar's title follows the entry, the mode and the load
+    if (bar && !bar.el.hidden) bar.setTitle(barTitle())
+    emit('state', stateOf())
+  }
   // the page-wide style's scrollbar changed: the panes follow it themselves; the state says the mode they draw
   let styleScroll = stateOf().scroll
   let styleExamples = examplesPlace(c)
@@ -971,17 +1092,24 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     ev.preventDefault()
   })
 
+  /** the outline's search: in the drawer below 900 px (D-28), in a folded rail expanded first, else where it is */
+  const toSearch = (select: boolean) => {
+    if (st.sidebar && fit?.overlayLeft) overlays.openLeft('search', focusedNow())
+    else if (st.sidebar && overlays.left === 'rail') overlays.openNav(true)
+    if (select) sidebar.focusSearch(true)
+    else if (!fit?.overlayLeft) sidebar.focusSearch()
+  }
   const onHostKey = (ev: KeyboardEvent) => {
     if (!keys) return
     const search = sidebar.root.querySelector('.av-search')
     if (ev.key === '/' && activeIn(host) !== search && !(ev.target as HTMLElement).matches('input, textarea, select')) {
       ev.preventDefault()
-      sidebar.focusSearch()
+      toSearch(false)
     }
     if ((ev.metaKey || ev.ctrlKey) && ev.key === 'f' && host.contains(activeIn(host))) {
       // rows outside the window are not in the DOM: the viewer's own search replaces find-in-page
       ev.preventDefault()
-      sidebar.focusSearch(true)
+      toSearch(true)
     }
   }
   host.addEventListener('keydown', onHostKey)
@@ -1225,6 +1353,20 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       sidebar.build()
       changed()
     },
+    setCompactToolbar(on) {
+      if (on === !hideBar) return
+      hideBar = !on
+      applyBar()
+    },
+    openNav(o) {
+      return overlays.openNav(!!o?.search, focusedNow())
+    },
+    openPanel(tab) {
+      return overlays.openRight(tab, focusedNow())
+    },
+    closeOverlays() {
+      return overlays.close('api')
+    },
     setShowSchemas(show) {
       setSchemasHidden(!show)
     },
@@ -1337,6 +1479,11 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     destroy() {
       setPortal(host, undefined)
       ctl.seq++
+      offFit()
+      overlays.destroy()
+      bar?.destroy()
+      bar = undefined
+      coarse.off()
       offStyle()
       for (const f of offSession) f()
       stackPane.destroy()

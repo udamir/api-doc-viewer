@@ -181,7 +181,6 @@
 .lb-sum span{font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;padding:1px 6px;border-radius:4px;color:var(--s);background:color-mix(in srgb,var(--s) 12%,transparent)}
 .lb-sw-seg button .lb-label{white-space:nowrap}
 .lb-sw-dd{position:relative;flex-wrap:nowrap}
-@media (max-width:900px){.lb-panes{grid-template-columns:minmax(0,1fr)}}
 /* documentation has no change marks: no gutter column, lines start at the pane's edge */
 .lb-docs .lb-r{grid-template-columns:0 minmax(0,1fr)}
 .lb-docs .lb-g{visibility:hidden;overflow:hidden;padding:0}
@@ -785,3 +784,5 @@
 .av-expane .lb-xs-i:last-child .lb-xcode,.lb-exs .lb-xs-i:last-child .lb-xcode,.av-expane .lb-xs-i:last-child>[role=tabpanel],.lb-exs .lb-xs-i:last-child>[role=tabpanel],.av-expane .lb-xs-i:last-child>.lb-xs-p,.lb-exs .lb-xs-i:last-child>.lb-xs-p{flex:1 0 auto;display:flex;flex-direction:column}
 .av-expane .lb-xs-i:last-child .lb-xbody,.lb-exs .lb-xs-i:last-child .lb-xbody{flex:1 0 auto;border-bottom-left-radius:0;border-bottom-right-radius:0}
 .lb-xs>.lb-xs-hd{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--muted)}
+/* a coarse pointer (api-viewer-next#008 D-19, R-07): the lines' controls are 44 px targets; rows are measured, so their heights follow */
+@media (pointer:coarse){.lb-r.lb-tg,.lb-r[data-act="toggle"]{min-height:44px}.lb-r.lb-tg>.lb-c,.lb-r[data-act="toggle"]>.lb-c{align-content:center}.lb-swi,.lb-swseg .lb-swi,.lb-swmore,.lb-swdd-b,.lb-xsg,.lb-xfm,.lb-xs-t,.lb-xcp{min-height:44px;min-width:44px;box-sizing:border-box;justify-content:center}.lb-fact{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;box-sizing:border-box}.lb-xd-fold{display:flex;align-items:center;min-height:44px}}

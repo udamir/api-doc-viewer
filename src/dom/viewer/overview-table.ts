@@ -15,6 +15,7 @@ import { changeAddress, type ChangePathDisplay, pathText } from '../changes-bar'
 import type { Filtered } from '../sidebar-tree'
 import { distinctOf } from './filters'
 import { VirtualList } from '../virtual-list'
+import { cssPx, shownPath, watchMedia } from '../adaptive'
 import { pathHtml, SHORT_DESCRIPTION, type SortColumn, type TableRow, tableRows, type TableSort } from './overview'
 
 interface OverviewTableHost {
@@ -36,7 +37,22 @@ interface OverviewTableHost {
   changePath?(): ChangePathDisplay
 }
 
+/** the rows' heights without the tokens (D-19); `head` and `desc` are first guesses (measured) */
 const H: Record<TableRow['k'], number> = { head: 240, cols: 32, group: 32, entry: 34, desc: 48, change: 28, note: 28 }
+/** the rows' heights from the tokens on the root (44 px rows on a coarse pointer), else `H` */
+const heightsOf = (el: Element): Record<TableRow['k'], number> => {
+  const change = cssPx(el, '--av-ovt-change-h', H.change)
+  return {
+    ...H,
+    cols: cssPx(el, '--av-ovt-cols-h', H.cols),
+    group: cssPx(el, '--av-ovt-group-h', H.group),
+    entry: cssPx(el, '--av-ovt-entry-h', H.entry),
+    change,
+    note: change,
+  }
+}
+/** an entry's card before it is measured (a phone, api-viewer-next#008 D-23) */
+const CARD = 88
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
 const CHEVRON =
   '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
@@ -82,6 +98,15 @@ export class OverviewTable {
   private sortCur = 1
   /** the column headers kept at the top of the view while the table scrolls under them */
   private sticky: HTMLElement
+  /** a phone: the entries are cards (measured), no column headers */
+  private cards = false
+  /** the cards' measured heights by row key (kept across rebuilds while cards show) */
+  private cardH = new Map<string, number>()
+  /** the rows' heights now (the tokens, read at each build) */
+  private hs = H
+  /** the pointer and hover of the device: the rows' heights and how a tooltip path is drawn (D-19, D-20) */
+  private coarse = watchMedia('(pointer: coarse)', () => this.build())
+  private hoverNone = watchMedia('(hover: none)', () => this.build())
 
   constructor(
     host: HTMLElement,
@@ -98,8 +123,14 @@ export class OverviewTable {
       count: () => this.rows.length,
       keyOf: (i) => this.rows[i]!.key,
       render: (el, i) => this.renderRow(el, i),
-      isVariable: (i) => this.rows[i]?.k === 'head' || this.rows[i]?.k === 'desc',
-      onMeasured: (i, hh) => this.heights.set(i, hh),
+      isVariable: (i) => {
+        const k = this.rows[i]?.k
+        return k === 'head' || k === 'desc' || (this.cards && k === 'entry')
+      },
+      onMeasured: (i, hh) => {
+        this.heights.set(i, hh)
+        if (this.cards && this.rows[i]?.k === 'entry') this.cardH.set(this.rows[i]!.key, hh)
+      },
       overscanPx: 400,
       className: 'av-ovt-rows',
       // in the frame that draws the rows: the sticky headers show once the header row is above the top
@@ -178,6 +209,18 @@ export class OverviewTable {
     if (show !== !this.sticky.hidden) this.sticky.hidden = !show
   }
 
+  /**
+   * @internal the entries as cards below 640 px (api-viewer-next#008 D-23): their rows are measured while cards show,
+   * the column headers take no room; off: the table's fixed heights again. Rows, keys and order do not change.
+   */
+  setCards(on: boolean): void {
+    if (on === this.cards) return
+    this.cards = on
+    this.cardH.clear()
+    this.el.classList.toggle('av-ovt-cards', on)
+    this.build()
+  }
+
   /** draw again (the tree, the filters or the types changed); the position stays */
   render(): void {
     const s = this.h.session
@@ -204,6 +247,7 @@ export class OverviewTable {
   /** the rows again, every row in view patched */
   private build(): void {
     const f = this.h.filtered()
+    const H = (this.hs = heightsOf(this.el))
     const head = this.heights.size && this.rows[0]?.k === 'head' ? this.heights.heightOf(0) : H.head
     this.rows = f
       ? tableRows({
@@ -218,7 +262,7 @@ export class OverviewTable {
       : []
     const hs = new Float64Array(this.rows.length)
     this.rows.forEach((r, i) => {
-      hs[i] = r.k === 'head' ? head : H[r.k]
+      hs[i] = r.k === 'head' ? head : !this.cards ? H[r.k] : r.k === 'entry' ? (this.cardH.get(r.key) ?? CARD) : r.k === 'cols' ? 0 : H[r.k]
     })
     this.heights.build(hs)
     this.vp.setAttribute('aria-rowcount', String(this.rows.length))
@@ -234,7 +278,8 @@ export class OverviewTable {
     const r = this.rows[i]
     if (r?.k !== 'entry' || !r.expandable) return
     const want = open ?? !r.open
-    if (want === r.open) return
+    // a card opens its entry, it does not unfold (its toggle is not shown)
+    if (want === r.open || (want && this.cards)) return
     if (want) this.open.add(r.key)
     else this.open.delete(r.key)
     if (want && this.diff && r.l.status !== 'unchanged' && !this.changes.has(r.l.id)) {
@@ -282,7 +327,10 @@ export class OverviewTable {
       const b = t.closest<HTMLElement>('[data-sort]')
       if (b) this.sortBy(b.dataset.sort as SortColumn)
     } else if (r.k === 'entry') {
-      if (t.closest('.av-ovt-x')) this.toggle(i)
+      if (this.cards) {
+        ev.preventDefault()
+        this.h.open(r.l.id)
+      } else if (t.closest('.av-ovt-x')) this.toggle(i)
       else if (t.closest('.av-ovt-name')) {
         ev.preventDefault()
         this.h.open(r.l.id)
@@ -308,7 +356,7 @@ export class OverviewTable {
       return
     }
     const r = this.rows[this.cur]
-    const page = Math.max(1, Math.floor(this.list.sc.view / H.entry) - 1)
+    const page = Math.max(1, Math.floor(this.list.sc.view / this.hs.entry) - 1)
     const parentOf = (row: TableRow | undefined) => (row && 'parent' in row ? row.parent : undefined)
     // the header row: ← → move between the columns that sort, Enter or Space sorts by the one the cursor is on
     if (r?.k === 'cols' && ['ArrowLeft', 'ArrowRight', 'Enter', ' '].includes(ev.key)) {
@@ -436,7 +484,7 @@ export class OverviewTable {
         el.className = `av-ovt-row av-ovt-sub av-ovt-change${cur}`
         el.setAttribute('aria-level', String(r.depth + 1))
         el.style.setProperty('--d', String(r.depth))
-        const shown = this.h.changePath?.() ?? 'tooltip'
+        const shown = shownPath(this.h.changePath?.() ?? 'tooltip', this.hoverNone.on)
         el.title =
           (g.pointers.length ? 'Show this change' : 'Not located in the document') + (shown === 'none' ? '' : `\n${changeAddress(g)}`)
         const base = shown === 'inline' ? this.h.session.entry(r.l.id, this.h.mode())?.pointer : undefined
@@ -491,6 +539,8 @@ export class OverviewTable {
   }
 
   destroy(): void {
+    this.coarse.off()
+    this.hoverNone.off()
     this.factsFor = ''
     this.changes = new Map()
     this.list.destroy()

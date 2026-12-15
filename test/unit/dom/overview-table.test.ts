@@ -1,12 +1,29 @@
 // The overview's endpoints table (src/dom/viewer/overview-table.ts) in the main viewer: a tree grid of the sidebar's
 // folders and entries with their columns per format, an entry opened to its description and changes, a click on an
 // entry or a change, the keys, the sidebar's grouping and filters followed, and a virtual list on a large document.
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
 import { JSON_SCHEMA } from '../../../docs/.vitepress/examples/jsonschema-example'
 import { createViewer, type Viewer } from '../../../src/dom/viewer'
 import { createSession, type Session } from '../../../src/session/session'
 import { host } from '../../helpers/geometry'
+import { narrow } from '../../helpers/narrow'
+import type { VirtualList } from '../../../src/dom/virtual-list'
+
+type VirtualListOptions = ConstructorParameters<typeof VirtualList>[0]
+
+// T-08 reads the overview list's options (its `isVariable` and its height index) as the viewer built them
+const lists: VirtualListOptions[] = []
+vi.mock('../../../src/dom/virtual-list', async (original) => {
+  const m = await original<typeof import('../../../src/dom/virtual-list')>()
+  class Spy extends m.VirtualList {
+    constructor(o: VirtualListOptions) {
+      super(o)
+      if (o.className === 'av-ovt-rows') lists.push(o)
+    }
+  }
+  return { ...m, VirtualList: Spy }
+})
 
 const ex = (id: string) => [...EXAMPLES, ...JSON_SCHEMA].find((e) => e.id === id)!
 const cleanups: (() => void)[] = []
@@ -382,5 +399,51 @@ describe('the overview table', () => {
     sc.scrollTo(0)
     sc.flush()
     expect(sticky.hidden).toBe(true)
+  })
+})
+
+describe('the overview as cards (T-08)', () => {
+  it('t08_cards: entry rows are variable and measured while cards show; fixed heights come back; rows, keys and order stay', async () => {
+    const own = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetHeight')
+    // a card is taller than a table row; happy-dom has no layout, so the measuring reads this
+    Object.defineProperty(HTMLElement.prototype, 'offsetHeight', {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains('av-ovt-entry') ? 96 : 0
+      },
+    })
+    cleanups.push(() => {
+      if (own) Object.defineProperty(HTMLElement.prototype, 'offsetHeight', own)
+      else delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight
+      vi.unstubAllGlobals()
+    })
+    lists.length = 0
+    const s = createSession(
+      { before: { document: shop() }, after: { document: shop('2.0.0', true) }, labels: ['1', '2'] },
+      { worker: false },
+    )
+    cleanups.push(() => s.destroy())
+    await s.whenReady()
+    const { el, resize } = await narrow(1300, cleanups, { session: s, entry: false, showSchemas: true, grouping: 'tag' })
+    await until(() => el.querySelectorAll('.av-ovt-entry').length > 0)
+    const list = lists.at(-1)!
+    const indexOfEntries = () => [...el.querySelectorAll<HTMLElement>('.av-ovt-entry')].map((r) => Number(r.dataset.i))
+    const keys = () => [...Array(list.count()).keys()].map((i) => list.keyOf(i))
+    const keysBefore = keys()
+    const ids = indexOfEntries()
+    expect(ids.length).toBeGreaterThan(0)
+    const h = (i: number) => (list.heights() as unknown as { heightOf(i: number): number }).heightOf(i)
+    const fixed = ids.map(h)
+    for (const i of ids) expect(list.isVariable?.(i)).toBe(false)
+
+    await resize(390)
+    await until(() => ids.every((i) => list.isVariable?.(i) === true))
+    await until(() => ids.every((i) => h(i) === 96))
+    expect(keys()).toEqual(keysBefore)
+
+    await resize(1300)
+    await until(() => ids.every((i) => list.isVariable?.(i) === false))
+    expect(ids.map(h)).toEqual(fixed)
+    expect(keys()).toEqual(keysBefore)
   })
 })

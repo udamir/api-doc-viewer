@@ -160,12 +160,37 @@ export function fitAll(roots: readonly Element[], sel = '.lb-swseg'): void {
  * layer (a portal element inside the page keeps its own); it is removed once no list is open in it.
  */
 function layerFor(el: HTMLElement): HTMLElement {
-  const host = portalOf(el) ?? rootOf(el)
-  // the document: its body; a shadow root or a portal element: itself
-  const parent: ParentNode = (host as Document).body ?? host
-  const found = [...parent.children].find((c): c is HTMLElement => c.id === 'lb-layer')
+  const at = layerAt(el)
+  const found = layerIn(at)
   if (found) return found
-  return parent.appendChild(Object.assign((el.ownerDocument ?? document).createElement('div'), { id: 'lb-layer' }))
+  const layer = parentOf(at).appendChild(Object.assign((el.ownerDocument ?? document).createElement('div'), { id: 'lb-layer' }))
+  layerHooks.get(at)?.forEach((cb) => cb(layer))
+  return layer
+}
+
+/** where the lists of the component at `el` open: its portal, else its root node (the document or its shadow root) */
+export const layerAt = (el: Node): Document | ShadowRoot | HTMLElement => portalOf(el) ?? rootOf(el)
+/** the document: its body; a shadow root or a portal element: itself */
+const parentOf = (at: Document | ShadowRoot | HTMLElement): ParentNode => (at as Document).body ?? at
+/** the layer open at `at` (a direct child of its parent), if any */
+export const layerIn = (at: Document | ShadowRoot | HTMLElement): HTMLElement | undefined =>
+  [...parentOf(at).children].find((c): c is HTMLElement => c.id === 'lb-layer')
+
+/** who follows the layer of a place (api-viewer-next#008 D-14: a focus trap takes it in while it exists) */
+const layerHooks = new Map<Node, Set<(layer: HTMLElement | undefined) => void>>()
+
+/**
+ * @internal `cb` with the layer at `at` (`layerAt`) after it is added, and with undefined after it is removed. Returns
+ * the unsubscribe.
+ */
+export function onLayer(at: Document | ShadowRoot | HTMLElement, cb: (layer: HTMLElement | undefined) => void): () => void {
+  let set = layerHooks.get(at)
+  if (!set) layerHooks.set(at, (set = new Set()))
+  set.add(cb)
+  return () => {
+    set.delete(cb)
+    if (!set.size) layerHooks.delete(at)
+  }
 }
 
 /**
@@ -243,8 +268,13 @@ export class SegPop {
       this.pop = null
     }
     // the layer goes with its last list (another component's list open in it keeps it)
-    if (this.layerEl && !this.layerEl.firstElementChild) this.layerEl.remove()
+    const l = this.layerEl
     this.layerEl = null
+    if (l && !l.firstElementChild) {
+      const at = l.parentNode === l.ownerDocument.body ? l.ownerDocument : (l.parentNode as ShadowRoot | HTMLElement | null)
+      l.remove()
+      if (at) layerHooks.get(at)?.forEach((cb) => cb(undefined))
+    }
     if (focus && btn?.isConnected) btn.focus({ preventScroll: true })
   }
 

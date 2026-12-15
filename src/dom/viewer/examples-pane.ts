@@ -6,6 +6,18 @@ import { StaticScroller } from '../../lines/scroller'
 import { EX_SIDEBAR, type ExampleFormat, onStyle, readStyle, writeStyle } from '../../lines/style'
 import type { LinesView, ResponsesState } from '../../lines/view'
 import { createExamples, type ExamplesBlock, type ExamplesEvents, ExamplesLink } from '../examples'
+import { wrapDialog } from './overlays'
+
+/** the sheet's chrome (api-viewer-next#008 D-16): the dialog wrapper, the phone's grab, the tablet's header */
+export interface SheetChrome {
+  dlg: HTMLElement
+  grab: HTMLButtonElement
+  top: HTMLElement
+  close: HTMLButtonElement
+}
+
+const CLOSE =
+  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 
 /** the Links tab and schema examples of an examples column (design 002 D-01, D-02, D-17) */
 export interface ExamplesPaneLinks {
@@ -90,6 +102,8 @@ export class ExamplesPane {
   private link: ExamplesLink
   private sc: StaticScroller
   private unwidth: () => void
+  private links: boolean
+  private chrome: SheetChrome | undefined
 
   constructor(
     body: HTMLElement,
@@ -112,6 +126,7 @@ export class ExamplesPane {
       showLinks: !!links.showLinks,
       ...(links.usageHref ? { usageHref: links.usageHref } : {}),
     })
+    this.links = !!links.showLinks
     const onUsage = links.onUsage
     if (onUsage) this.block.on('usage', (e) => onUsage(e))
     // the controller's link: the response the lines show is the one the Responses section shows, and back
@@ -134,7 +149,47 @@ export class ExamplesPane {
   }
 
   setShowLinks(on: boolean): void {
+    this.links = on
     this.block.setShowLinks(on)
+    this.retitle()
+  }
+
+  /** the sheet's name: the tabs it has */
+  get title(): string {
+    return this.links ? 'Examples and links' : 'Examples'
+  }
+
+  /** whether the column shows something (an entry's examples, not the overview) */
+  get hasContent(): boolean {
+    return !this.el.hidden
+  }
+
+  /**
+   * @internal the sheet's chrome (api-viewer-next#008 D-16), built once, on the first fit below 1200 px: the dialog
+   * wrapper around the column's content (its width handle stays the aside's child), then as its first children the
+   * phone's grab (a button) and the 640-1199 px header (the title and a close button). CSS shows each where it applies.
+   */
+  sheet(): SheetChrome {
+    if (this.chrome) return this.chrome
+    const dlg = wrapDialog(this.el, '.av-ex-resize')
+    const grab = document.createElement('button')
+    grab.type = 'button'
+    grab.className = 'av-sheet-grab'
+    grab.setAttribute('aria-expanded', 'false')
+    const top = document.createElement('div')
+    top.className = 'av-sheet-top'
+    top.innerHTML = `<b class="av-sheet-t"></b><button type="button" class="av-tb-btn av-sheet-x" aria-label="Close" title="Close">${CLOSE}</button>`
+    dlg.prepend(grab, top)
+    this.chrome = { dlg, grab, top, close: top.querySelector('.av-sheet-x')! }
+    this.retitle()
+    return this.chrome
+  }
+
+  private retitle(): void {
+    const c = this.chrome
+    if (!c) return
+    c.grab.setAttribute('aria-label', this.title)
+    c.top.querySelector('.av-sheet-t')!.textContent = this.title
   }
 
   destroy(): void {

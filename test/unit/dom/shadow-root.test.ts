@@ -1,13 +1,14 @@
 // Components mounted inside an open shadow root (src/lines/root.ts): pop-up lists open in the shadow root (where the
 // component's stylesheet applies) or in a `portal`, outside clicks are read from the event's composed path (the target
 // is retargeted to the host), and focus is read from the shadow root (document.activeElement is the host).
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import { createExamples } from '../../../src/dom/examples'
 import { createViewer } from '../../../src/dom/viewer'
 import type { ExampleItem } from '../../../src/lines/examples'
 import { activeIn, inPath, portalOf, rootOf, setPortal } from '../../../src/lines/root'
 import { createSession } from '../../../src/session/session'
-import { key } from '../../helpers/geometry'
+import { host, key } from '../../helpers/geometry'
+import { keydown, narrow, tick } from '../../helpers/narrow'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -130,5 +131,66 @@ describe('in a shadow root', () => {
     expect(shadow.activeElement).toBe(el.querySelector('.av-search'))
     v.destroy()
     session.destroy()
+  })
+})
+
+// ---------------------------------------------------------------------------------------------------- T-12
+
+describe('T-12 the drawer inside a shadow root (api-viewer-next#008)', () => {
+  const cleanups: (() => void)[] = []
+  afterEach(() => {
+    for (const f of cleanups.splice(0).reverse()) f()
+    vi.unstubAllGlobals()
+  })
+
+  /** a viewer at 768 px mounted in an open shadow root; the drawer open, the focus read from the shadow root */
+  async function opened() {
+    let shadow!: ShadowRoot
+    const { el } = await narrow(768, cleanups, {
+      mount: () => {
+        host() // the geometry stubs (happy-dom has no layout)
+        const hostEl = document.createElement('div')
+        document.body.append(hostEl)
+        shadow = hostEl.attachShadow({ mode: 'open' })
+        const mounted = document.createElement('div')
+        shadow.append(mounted)
+        return mounted
+      },
+    })
+    const menu = el.querySelector<HTMLElement>('.av-tb-menu')!
+    menu.click()
+    await tick()
+    return { el, shadow, menu, dlg: el.querySelector<HTMLElement>('.av-outline > .av-dlg')! }
+  }
+
+  it('t12 Tab and Shift + Tab cycle inside the drawer (the first and last tabbable wrap), never reaching the page behind', async () => {
+    const { el, shadow, dlg } = await opened()
+    expect(dlg.getAttribute('role')).toBe('dialog')
+    const first = el.querySelector<HTMLElement>('.av-outline .av-search')!
+    expect(shadow.activeElement && dlg.contains(shadow.activeElement)).toBe(true)
+    first.focus()
+    expect(shadow.activeElement).toBe(first)
+    // Shift + Tab on the first tabbable wraps to the last one, inside the dialog (not to the bar's menu button)
+    const back = keydown(first, 'Tab', { shiftKey: true })
+    await tick()
+    const last = shadow.activeElement as HTMLElement
+    expect(back.defaultPrevented).toBe(true)
+    expect(last).not.toBe(first)
+    expect(dlg.contains(last)).toBe(true)
+    // Tab on the last wraps to the first
+    const fwd = keydown(last, 'Tab')
+    await tick()
+    expect(fwd.defaultPrevented).toBe(true)
+    expect(shadow.activeElement).toBe(first)
+  })
+
+  it('t12 Escape closes it and the focus returns to the menu button, read from the shadow root', async () => {
+    const { el, shadow, menu, dlg } = await opened()
+    keydown(shadow.activeElement as Element, 'Escape')
+    await tick()
+    expect(el.classList.contains('av-left-open')).toBe(false)
+    expect(dlg.hasAttribute('role')).toBe(false)
+    expect(el.querySelector('[inert]')).toBeNull()
+    expect(shadow.activeElement).toBe(menu)
   })
 })

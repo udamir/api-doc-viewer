@@ -20,6 +20,7 @@ import {
   type ScrollOption,
   type Session,
   type SidebarFilter,
+  type Viewer,
 } from '../../src'
 import type { Mode } from '../../src/session/session'
 import { type ExampleFormat, writeStyle } from '../../src/lines/style'
@@ -92,6 +93,15 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     current.push(s)
     const input = diff ? { before: DOCS_LINKS.before(), after: DOCS_LINKS.after(), labels: ['v1', 'v2'] as [string, string] } : { files: DOCS_LINKS.after() }
     void s.load(input).catch(() => undefined)
+    return s
+  }
+  // long values (api-viewer-next#008): the pet store's v2.0.0 and a v2.1.0 with long texts, names and patterns
+  if (id === 'long-values') {
+    const { longValues } = await import('./long-values')
+    const s = createSession()
+    current.push(s)
+    const m = await longValues()
+    void s.load(diff ? m : m.after).catch(() => undefined)
     return s
   }
   if (id === 'word-diff') {
@@ -191,6 +201,12 @@ export interface LayoutStory {
   /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
+  /** no compact bar below 1200 px (a host with its own header, api-viewer-next#008) */
+  hideCompactToolbar?: boolean
+  /** the shell's height (default: the page's) */
+  height?: string
+  /** the viewer once made (a host's own header wires its buttons to it) */
+  onViewer?: (v: Viewer) => void
 }
 
 /** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
@@ -204,7 +220,7 @@ const linksReady = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }, 
 /** the main shell in one combination of its layout axes */
 export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElement {
   reset()
-  const host = hostOf()
+  const host = hostOf(o.height)
   if (o.width) host.style.width = o.width
   for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
   sideTabOf(o)
@@ -230,8 +246,10 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
       ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
+      ...(o.hideCompactToolbar ? { hideCompactToolbar: true } : {}),
     })
     current.push(v)
+    o.onViewer?.(v)
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
       else if (o.file) v.navigate({ file: o.file })
@@ -294,12 +312,15 @@ export interface EmbedStory {
   /** the Links tab beside the examples column (design 002), the tab it starts on */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
+  /** the host's width, a CSS length (default: the page's) */
+  width?: string
 }
 
 /** the embed of one pointer: lines only */
 export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElement {
   reset()
   const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
+  if (o.width) host.style.width = o.width
   sideTabOf(o)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)

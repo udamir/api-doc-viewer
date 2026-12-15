@@ -40,6 +40,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `change-marks` | both | `added-removed`: a replaced value old red, new green; otherwise (default `changed`) in the changed colour ([Colours of a change](/guide/changes#colours-of-a-change)); changed in place |
 | `disable-word-diff` | both | present (not `false`): a comparison's changed descriptions whole, not by words ([Descriptions by words](/guide/changes#descriptions-by-words)); changed in place |
 | `hide-changes-bar` | viewer | present: no changes bar above an entry's lines (a comparison); changed in place |
+| `hide-compact-toolbar` | viewer | present: no compact bar below 1200 px (`hideCompactToolbar`; a host's header calls `el.viewer.openNav()`, `openPanel()`, `closeOverlays()`); changed in place. The embed (`pointer`) ignores it |
 | `scroll` | both | the scrollbar: `preview`, `standard`, `none` or `style`; without it the [viewer style's](/guide/styling#viewer-style) `scroll`, else `preview` (the viewer) or `standard` (the embed) |
 | `scroll-width` | both | the preview's width in px (`scroll.width`); without it the viewer style's `scrollWidth`, else 80 |
 | `scroll-zoom` | both | the preview's zoom (`scroll.zoom`): `auto`, `fit`, or px per line (`2`, `2.5`, `2px`); without it the viewer style's `scrollZoom`, else `auto` |
@@ -49,7 +50,7 @@ One element for both shells: without a `pointer` attribute it is the [main viewe
 | `routing` | viewer | `hash` to keep the entry in the URL (default `none` for the element) |
 | `worker` | both | `false`: parse and build on the page; `auto`: on the page when the worker cannot start (the worker comes from `setWorkerFactory` when one is set) |
 
-Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls`, `pointer`, `disable-word-diff` and `change-marks` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples` and `hide-changes-bar`, and on both `show-links`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
+Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`, `scroll-zoom`, `scroll-zoom-controls`, `pointer`, `disable-word-diff` and `change-marks` change in place, and on the embed also `height` and `max-height`, and on the viewer also `filters`, `pane`, `hide-sidebar`, `sidebar-width`, `stack-max-width`, `examples`, `hide-changes-bar` and `hide-compact-toolbar`, and on both `show-links`; `src`, `before`, `after` and the labels load again; `routing`, `worker`, `show-schemas`, `show-unchanged`, `expand`, `disable-keys`, `example-format`, on the embed `examples` and `stack-max-width`, and adding or removing `pointer` make the shell again. Changes made in one task are applied once, in a microtask: setting `before` and then `after` loads once.
 
 | Property | Meaning |
 | --- | --- |

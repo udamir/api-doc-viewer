@@ -105,6 +105,15 @@ export function scrollOptions(
   return out
 }
 
+/**
+ * @internal a resolved 'preview' drawn as a 'standard' bar (no room for a preview, or a coarse pointer;
+ * api-viewer-next#008 D-21): its ticks kept, the preview's width, zoom and controls dropped
+ */
+export function noPreview(o: ScrollOptions & { mode: ScrollMode }): ScrollOptions & { mode: ScrollMode } {
+  if (o.mode !== 'preview') return o
+  return { mode: 'standard', ...(o.markers !== undefined ? { markers: o.markers } : {}) }
+}
+
 /** two resolved scroll options draw the same bar (mode, width, ticks on or off, zoom and its controls) */
 export const sameBar = (a: ScrollOptions & { mode: ScrollMode }, b: ScrollOptions & { mode: ScrollMode }): boolean =>
   a.mode === b.mode &&

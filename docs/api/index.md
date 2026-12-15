@@ -6,7 +6,7 @@
 function createViewer(host: HTMLElement, options?: ViewerOptions): Viewer
 ```
 
-The main shell: sidebar, entries (one at a time or stacked) and an optional examples column. It has **no toolbar and no status bar**: the title, mode switch, layout and filter controls, style and theme buttons, or a line of stats are the host's to draw, on the state, info and stats below and their events ([Build your own bar](#build-your-own-bar)). Mounts into `host` (which needs a height) and returns its API. It draws a [session](/api/session): one given in `session` (shared with other shells, never destroyed by the viewer), or its own, made from `source` / `compare` (or loaded later with `setSource` / `setCompare`) and destroyed with it.
+The main shell: sidebar, entries (one at a time or stacked) and an optional examples column. At 1200 px and wider it has **no toolbar and no status bar**; narrower, it shows only a compact bar of its own with the title and the buttons that apply: the panel button below 1200 px (on the side sheet, 640–1199 px, when the entry has examples or links), the drawer and search buttons below 900 px (with the sidebar on) ([Narrow screens and touch](/guide/displays#narrow-screens-and-touch)). `hideCompactToolbar` leaves it out. The mode switch, layout and filter controls, style and theme buttons, or a line of stats are the host's to draw, on the state, info and stats below and their events ([Build your own bar](#build-your-own-bar)). Mounts into `host` (which needs a height) and returns its API. It draws a [session](/api/session): one given in `session` (shared with other shells, never destroyed by the viewer), or its own, made from `source` / `compare` (or loaded later with `setSource` / `setCompare`) and destroyed with it.
 
 ## ViewerOptions
 
@@ -43,6 +43,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `showSchemas` | `boolean \| undefined` | unset | list the schemas, types and Protobuf messages too (`true`), or only what a client calls (`false`: operations, rpcs, root fields, plus the document and files). Unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf. Hidden ones are left out of the sidebar, the stacks and the outline's search (a link, a route or `navigate` still opens them; in a comparison the operations keep their changes). A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's view options; `setShowSchemas`, `outline().showSchemas` |
 | `showLinks` | `boolean` | `false` | a **Links** tab beside **Examples** in the examples column (the single pane's and each stacked entry's): an operation lists the schemas it uses, a schema the schemas it uses and the operations and schemas it is used in, each kind in its own section, and a click opens one ([Links](/guide/displays#links)); `setShowLinks` |
 | `disableKeys` | `boolean` | `false` | the viewer's [keys](#keys) off: every key left to the page |
+| `hideCompactToolbar` | `boolean` | `false` | below 1200 px of the viewer's width, no compact bar above it (by default it is there, with the buttons that apply at its width): a host with its own header opens the drawer and the sheet with `openNav`, `openPanel` and `closeOverlays` ([Host header](#host-header)); `setCompactToolbar`. The attribute `hide-compact-toolbar` |
 | `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems (hidden while the content fits), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
 
 ## Viewer
@@ -75,6 +76,10 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setChangesBar(on)` | the changes bar above an entry's lines in a comparison: shown, or left out of the layout (`state().changesBar`) |
 | `setShowUnchanged(show)` | unchanged fields shown (`true`) or folded |
 | `setTheme(theme)` | `'light'`, `'dark'` or `'system'` |
+| `setCompactToolbar(on)` | the compact bar below 1200 px shown (`true`) or left out (`false`; see `hideCompactToolbar`), changed in place |
+| `openNav({ search? }?): boolean` | open the entries: below 900 px the drawer (`search: true`: in search mode, its field focused); at 900–1199 px a sidebar folded to a rail expands; with `search` a docked sidebar's search field takes the focus. Returns whether something opened or took the focus (`false` with the sidebar off, or nothing to do) |
+| `openPanel(tab?): boolean` | below 1200 px open the examples sheet (the side sheet, or the phone's bottom sheet) on a tab, `'examples'`, `'links'` or `'history'`; at 1200 px and wider only that tab of the docked column is shown. Returns whether the sheet opened (`false` with nothing to show, as on the overview) |
+| `closeOverlays(): boolean` | close the drawer and the sheet (the phone's sheet goes back to its peek); returns whether something closed. The focus goes back where it was before the overlay opened |
 | `setScroll(scroll)` | the panes' scrollbar: `'preview'`, `'standard'`, `'none'` (or an object with its width, and the preview's `zoom` and `zoomControls`), `'style'` to follow the viewer style again; the position stays (`state().scroll`: the mode drawn, also after a style change) |
 | `nextChange(dir = 1)` | go to the next (`1`) or previous (`-1`) change of the open entry's change list, revealed at its line (where it stopped: `stats().change`; its `total` is the number of changes listed) |
 | `revealChange(entry, change, { usage? }): Promise<boolean>` | a comparison: open an entry at one of its changes — its line scrolls into view and is highlighted, what hides it opens first (a closed parent, an option or a response not chosen, a part not laid out); `change` is a `ChangeGroup` of the entry's change list (`session.changes`, the entry head's; `usage`: which of its usages) or a merged document pointer; switches to the changes when a version is shown; resolves whether a line was shown. `nextChange` goes on from it |
@@ -127,6 +132,8 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | `entry` | `string \| undefined` | the open (single) or revealed (stacked) entry; `undefined`: the overview. A workspace: an entry key |
 | `file?` | `string` | a workspace: the open entry's file |
 | `pane`, `layout`, `sidebar`, `examples` | | the layout axes (`examples` as set: `'style'` included) and the layout of changes |
+| `appliedLayout` | `'side-by-side' \| 'inline'` | the layout of changes as drawn: `layout`, except below 640 px of the viewer's width (always inline) and at 640–899 px (inline until Side by side is picked there) |
+| `overlay` | `'none' \| 'nav' \| 'search' \| 'panel'` | below 1200 px: what is open over the viewer, the drawer (in search mode), the examples sheet, or nothing (a docked sidebar or column and the phone sheet's peek are `'none'`) |
 | `scroll` | `'preview' \| 'standard' \| 'none'` | the panes' scrollbar as drawn (the option, else the style's, else `'preview'`) |
 | `sidebarWidth` | `number` | the sidebar's width, px |
 | `changesBar` | `boolean` | the changes bar shown above an entry's lines in a comparison |
@@ -177,6 +184,23 @@ modes.onclick = (e) => {
 // the viewer style: readStyle / writeStyle / onStyle (/guide/styling)
 viewer.on('stats', (st) => (status.textContent = `${st.rows} lines${st.change ? ` · change ${st.change.position}/${st.change.total}` : ''}`))
 ```
+
+## Host header
+
+Below 1200 px the viewer draws a compact bar with the buttons of its drawer and its sheet. A host with a header of its own shows one bar: it leaves the viewer's out and calls the viewer from its buttons, keeping their `aria-expanded` in sync with `state().overlay`.
+
+```ts
+const viewer = createViewer(host, { source, hideCompactToolbar: true })
+menuButton.onclick = () => viewer.openNav()
+searchButton.onclick = () => viewer.openNav({ search: true })
+panelButton.onclick = () => viewer.openPanel('examples')
+viewer.on('state', (s) => {
+  menuButton.setAttribute('aria-expanded', String(s.overlay === 'nav' || s.overlay === 'search'))
+  panelButton.setAttribute('aria-expanded', String(s.overlay === 'panel'))
+})
+```
+
+`setCompactToolbar(true)` shows the viewer's bar again. The [embed](/api/embed) has no compact bar, drawer or sheet.
 
 ## DOM
 
