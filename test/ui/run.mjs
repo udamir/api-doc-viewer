@@ -21,7 +21,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SCENARIOS, VARIANTS, variantStories } from './cases.mjs'
+import { DEFAULT_OMIT, SCENARIOS, VARIANTS, variantStories } from './cases.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const STATIC = path.join(ROOT, 'storybook-static')
@@ -107,7 +107,8 @@ const isChanges = (s) => /changes|--s-|whole-operation|overview|components/.test
 const isDocs = (s) => !/--changes$/.test(s.id) && !/-changes-/.test(s.id)
 
 const cases = []
-if (!ONLY || ONLY === 'default') for (const s of stories) cases.push({ group: 'default', file: fileOf(s), key: s.id, story: s })
+if (!ONLY || ONLY === 'default')
+  for (const s of stories) cases.push({ group: 'default', file: fileOf(s), key: s.id, story: s, omit: DEFAULT_OMIT[s.id] })
 if (!ONLY || ONLY === 'variants')
   for (const s of variantStories(stories))
     for (const [name, v] of Object.entries(VARIANTS)) {
@@ -151,7 +152,13 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--font-render
  * every case starts with it empty.
  */
 async function newContext() {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' })
+  // en-US: what a story formats by locale (the History rows' dates) is the same on every machine
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    locale: 'en-US',
+    deviceScaleFactor: 1,
+    reducedMotion: 'reduce',
+  })
   await context.addInitScript(() => {
     try {
       localStorage.clear()
@@ -181,7 +188,7 @@ async function render(page, c) {
     await page.goto(url, { timeout: 60000 })
     const r = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
     if (r === 'timeout') out.push('! not ready (timeout)')
-    out.push(...(await page.evaluate(() => window.__ui.snap())))
+    out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
     if (live) await addScrolled(page, out)
     if (SHOT) await shot(page, c, 0)
     for (const [i, st] of (c.steps ?? []).entries()) {
@@ -200,7 +207,7 @@ async function render(page, c) {
         )
         if (!ok) out.push(`! no scroller ${st.pane}`)
         await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
-        out.push(...(await page.evaluate(() => window.__ui.snap())))
+        out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
         continue
       }
       // a check: what an in-page function reports (geometry the DOM snapshot leaves out), no action
@@ -222,7 +229,7 @@ async function render(page, c) {
       if (st.type) await page.keyboard.type(st.type)
       const q = await page.evaluate((o) => window.__ui.ready(o), { live, maxMs })
       if (q === 'timeout') out.push('! not quiet (timeout)')
-      out.push(...(await page.evaluate(() => window.__ui.snap())))
+      out.push(...(await page.evaluate((o) => window.__ui.snap(o), c.omit)))
       if (live) await addScrolled(page, out)
       if (SHOT) await shot(page, c, i + 1)
     }

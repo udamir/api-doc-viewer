@@ -41,6 +41,7 @@ new LinesView(el, session.lines('GET /pets', { mode: 'diff' }), { view: 'side-by
 | --- | --- |
 | `state`, `info` | the state; the last successful load: `{ format, diff, labels, summary?, convertMs?, hydrateMs?, generation }`; a workspace adds `files` ([`FileInfo`](/api/types#fileinfo)`[]`) and `formats`; a file set `sources` ([`SourceInfo`](/api/types#fileset-setfile-filereader)`[]`: the files read but not shown) and `complete` |
 | `load(input): Promise<SessionInfo>` | load or reload |
+| `input` | the input of the last successful load (kept after a failed reload, as `info` is); history mode saves it to put the document back |
 | `whenReady(): Promise<SessionInfo>` | the current load (at once when ready) |
 | `defaultMode(): Mode` | `'diff'` for a comparison, else `'after'` |
 | `outline(mode?, file?)`, `entry(id, mode?)` | the outline of a mode's document (`diff`: the merged one) and its entries; a workspace: every file's entries by entry key, each file a group at the top of every grouping (one file: its own outline), or one `file`'s |

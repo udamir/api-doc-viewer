@@ -42,6 +42,7 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `expand` | `'none' \| 'all' \| 'first'` | `'none'` | stacked: entries open at the start |
 | `showSchemas` | `boolean \| undefined` | unset | list the schemas, types and Protobuf messages too (`true`), or only what a client calls (`false`: operations, rpcs, root fields, plus the document and files). Unset = the format's default: off for OpenAPI, AsyncAPI and GraphQL, on for Protobuf. Hidden ones are left out of the sidebar, the stacks and the outline's search (a link, a route or `navigate` still opens them; in a comparison the operations keep their changes). A JSON Schema's definitions are its entries: always listed. The reader switches it with **Show schemas** in the sidebar's view options; `setShowSchemas`, `outline().showSchemas` |
 | `showLinks` | `boolean` | `false` | a **Links** tab beside **Examples** in the examples column (the single pane's and each stacked entry's): an operation lists the schemas it uses, a schema the schemas it uses and the operations and schemas it is used in, each kind in its own section, and a click opens one ([Links](/guide/displays#links)); `setShowLinks` |
+| `history` | [`HistoryProvider`](/api/types#history) | none | the host's versions of an entry or of the document: a **History** tab in the right sidebar (with examples in the lines, a column with History only; on the Overview, the document's history when the host returns it) and history mode, View or Diff of a version ([History](/guide/displays#history)); `setHistory`, `openHistory`, `closeHistory`, `state().history`, the `history` event. Here "history" is the provider's versions, not the browser's back / forward history |
 | `disableKeys` | `boolean` | `false` | the viewer's [keys](#keys) off: every key left to the page |
 | `scroll` | `'style' \| 'preview' \| 'standard' \| 'none' \| { mode?, width?, markers?, zoom?, zoomControls? }` | `'style'` | the scrollbar of every pane of lines: a miniature of the lines with the changes highlighted (no ticks), or a thin bar with ticks for the changes (of the change types the `filters` keep) and the problems (hidden while the content fits), or none ([Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)); `{ markers: false }` no ticks; `'style'`: the [viewer style's](/guide/styling#viewer-style) `scroll`, else `'preview'` |
 
@@ -61,6 +62,9 @@ The main shell: sidebar, entries (one at a time or stacked) and an optional exam
 | `setGrouping(grouping)` | how the entries are grouped and ordered (see `grouping`): the sidebar, the stack (drawn again) and the overview's table follow |
 | `setShowSchemas(show)` | schemas and types listed (`true`) or left out (`false`); see `showSchemas`: the sidebar, the stack and the overview's table follow |
 | `setShowLinks(show)` | the Links tab: see `showLinks`; changed in place |
+| `setHistory(history)` | set or unset the history provider; in history mode the document loaded is put back first |
+| `openHistory(route): Promise<boolean>` | history mode: show a version (`{ version }`), compare one with the current version (`{ from }`) or two versions (`{ from, version }`, `from` the before side). Resolves `true` once shown (`false`: replaced by a newer call or a host load, or failed: `state().history.status` is `'error'`). The same route again does nothing; a route in error is read again; View of the version marked `current` leaves history mode |
+| `closeHistory(): Promise<void>` | leave history mode: the document loaded before comes back at the entry, mode, opened rows and position the reader had |
 | `outline(): ViewerOutline \| undefined` | the outline of the mode shown as the stack and the sidebar group it: `{ mode, grouping, showSchemas, groups, entries }` (`grouping` the outline's grouping in use: `'flat'` or one the format does not have is its first), for a host's own table of contents |
 | `setStackMaxWidth(width)` | the stacks' largest content width (px or a CSS length; `undefined`: the whole width) |
 | `setSidebarWidth(px)` | the sidebar's width (clamped to 180–640; not kept as the reader's) |
@@ -90,9 +94,10 @@ A failed load or draw does not throw: the viewer shows the message and emits `er
 | Event | Payload | When |
 | --- | --- | --- |
 | `ready` | `{ format: FormatId }` | a document or comparison finished loading |
-| `navigate` | `{ entry?: string; mode: Mode; file?: string; cause: 'user' \| 'api' \| 'load'; how: 'push' \| 'replace' }` | an entry or mode was opened (from the UI, the router or `navigate`); a workspace: `file` the entry's file, or the file whose overview is shown. `cause`: the reader, the host's `navigate()` (so a host can ignore its own echo), or where a load landed; `how`: `push` when the route changed, `replace` when it did not (a load always replaces) |
+| `navigate` | `{ entry?: string; mode: Mode; file?: string; history?: HistoryRoute; cause: 'user' \| 'api' \| 'load'; how: 'push' \| 'replace' }` | an entry or mode was opened (from the UI, the router or `navigate`); a workspace: `file` the entry's file, or the file whose overview is shown. `cause`: the reader, the host's `navigate()` (so a host can ignore its own echo), or where a load landed; `how`: `push` when the route changed, `replace` when it did not (a load always replaces) |
 | `state` | `ViewerState` | the state changed: navigation, a load, any setter, the system theme (with `theme: 'system'`) |
 | `error` | `{ kind: string; message: string }` | loading, comparing or drawing failed (`kind`: `parse`, `unsupported`, `compare`, `worker`, `slice`, `lines`, `load`) |
+| `history` | `{ state: HistoryState \| undefined; cause: 'user' \| 'api' \| 'load' }` | history mode started, changed (loading, shown, failed) or ended (`state` undefined): `cause` the reader (the tab, the bar), the host's call, or a host load that ended it. History loads emit this, not `ready` |
 | `stats` | `ViewerStats` | the stats changed (an entry opened, its lines arrived, `n` / `p`) |
 | `action` | `EntryActionContext & { id; anchor }` | one of the `actions` was pressed: on which entry (`entry`, `file?`, `mode`, `pointer`, `address`), its `id`, and the button (`anchor`, to place a popover or a toast by it) |
 | `entryInView` | `{ entry: string \| undefined; file?: string; mode: Mode }` | the stacked pane: the entry at the top of the view changed, as the reader scrolls (or an entry was revealed, or the lines above moved); a document's Info, Servers… stand for the document entry, `undefined` above the first entry. Not a navigation: the route and `state().entry` stay (a host that wants its URL to follow writes it with replace) |
@@ -135,6 +140,7 @@ viewer.on('error', ({ kind, message }) => console.error(kind, message))
 | `showUnchanged` | `boolean` | unchanged fields shown |
 | `theme` | `'light' \| 'dark' \| 'system'` | as set |
 | `appliedTheme` | `'light' \| 'dark'` | as drawn (`'system'` resolved) |
+| `history?` | [`HistoryState`](/api/types#history) | history mode: the version shown or the two compared, its status; absent outside it |
 
 ## ViewerInfo
 

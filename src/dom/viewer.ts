@@ -63,7 +63,7 @@ import { OverviewTable } from './viewer/overview-table'
 import { readSidebarWidth, SIDEBAR_WIDTH, SidebarResize, writeSidebarWidth } from './viewer/resize'
 import { hashAdapter, noneAdapter, type RouteAdapter, type ViewerRoute, writeRoute } from './viewer/routing'
 import { StackPane } from './viewer/stack-pane'
-import type { StackOptions } from './stack'
+import type { StackOptions, StackPlace } from './stack'
 import { SKELETON } from './viewer/skeleton'
 import { updateStats } from './viewer/stats'
 
@@ -792,13 +792,17 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   let saved: Place | undefined
   /** the restore load's place for the lines and the stack (applied once they are drawn) */
   let pendingLine: { entry: string; key: string; offset: number } | undefined
-  let pendingStackY: number | undefined
+  let pendingStackAt: StackPlace | undefined
+  let pendingStackOpen: string[] | undefined
   /** the restore load's navigate: the route has no history any more */
   let routeNoHistory = false
   let inHistory = false
   interface Place {
     line?: { entry: string; key: string; offset: number }
-    stackY?: number
+    /** the stack's place: the slot at its top and px into it */
+    stackAt?: StackPlace
+    /** the stack's open entries */
+    stackOpen?: string[]
     tableY?: number
     treeY: number
     folders: Map<string, boolean>
@@ -807,7 +811,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     const top = st.pane === 'single' && st.entryId && entryView.view ? entryView.view.topLine() : undefined
     return {
       ...(top && st.entryId ? { line: { entry: st.entryId, ...top } } : {}),
-      ...(st.pane === 'stacked' && stackPane.stack ? { stackY: stackPane.stack.scroller.y } : {}),
+      ...(st.pane === 'stacked' && stackPane.stack ? { stackAt: stackPane.stack.viewPlace, stackOpen: stackPane.stack.openedIds } : {}),
       ...(st.pane === 'single' && !st.entryId && !table.el.hidden ? { tableY: table.scrollY } : {}),
       treeY: sidebar.scrollY,
       folders: sidebar.folderState(),
@@ -855,12 +859,26 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       await frame()
       if (st.pane !== 'stacked' || ctl.history) return
       const TAB = '[role="tab"][data-tab="history"]'
-      const own = st.entryId ? [...stackEl.querySelectorAll<HTMLElement>('.av-stk-ex')].find((c) => c.dataset.id === st.entryId) : undefined
-      const el =
-        own?.querySelector<HTMLElement>(TAB) ??
-        stackEl.querySelector<HTMLElement>(`.av-stk-ex ${TAB}`) ??
-        stackEl.querySelector<HTMLElement>('.av-stk .lb-vp')
-      return el?.focus({ preventScroll: true })
+      const tabOf = () => {
+        const own = st.entryId
+          ? [...stackEl.querySelectorAll<HTMLElement>('.av-stk-ex')].find((c) => c.dataset.id === st.entryId)
+          : undefined
+        return own?.querySelector<HTMLElement>(TAB) ?? stackEl.querySelector<HTMLElement>(`.av-stk-ex ${TAB}`)
+      }
+      const found = tabOf()
+      if (found) return found.focus({ preventScroll: true })
+      // the columns come with the entries' examples, after the stack: the stack's viewport first, then the History
+      // tab once a column has it (up to a second; not when the reader has moved the focus meanwhile)
+      const vp = stackEl.querySelector<HTMLElement>('.av-stk .lb-vp')
+      vp?.focus({ preventScroll: true })
+      const root = host.getRootNode() as Document | ShadowRoot
+      for (let i = 0; i < 60; i++) {
+        await frame()
+        if (st.pane !== 'stacked' || ctl.history || (vp && root.activeElement !== vp)) return
+        const t = tabOf()
+        if (t) return t.focus({ preventScroll: true })
+      }
+      return
     }
     // the Overview: its table's viewport (the Overview scroller's own is not shown while the table is)
     const pane = !st.entryId ? overviewEl.querySelector<HTMLElement>('.av-ovt .lb-vp') : (entryView.view?.root ?? linesScroll)
@@ -1324,13 +1342,14 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   function showStack(): void {
     stackGrouping = sidebar.grouping
     stackShown = stackPane.show().then((ok) => {
-      const y = pendingStackY
-      pendingStackY = undefined
-      // the restore load: the stack where it was (D-14)
-      if (ok && y !== undefined && stackPane.stack) {
-        stackPane.stack.scroller.scrollTo(y)
-        stackPane.stack.scroller.flush()
-      } else if (ok && st.entryId) stackPane.reveal(st.entryId)
+      const at = pendingStackAt
+      const open = pendingStackOpen
+      pendingStackAt = undefined
+      pendingStackOpen = undefined
+      // the restore load: the stack's entries open as they were, then the stack where it was (D-14)
+      if (ok && at && stackPane.stack) return stackPane.stack.restore(open ?? [], at)
+      if (ok && st.entryId) stackPane.reveal(st.entryId)
+      return undefined
     })
   }
 
@@ -1383,7 +1402,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     cause = own ? ctl.historyCause : 'load'
     if (place) {
       pendingLine = place.line
-      pendingStackY = place.stackY
+      pendingStackAt = place.stackAt
+      pendingStackOpen = place.stackOpen
     }
     routeNoHistory = restore
     try {

@@ -212,6 +212,13 @@ const KEEP = 6
 /** change type index (0 breaking … 5 unclassified) to the minimap's codes */
 const TYPE_CODE = [1, 2, 3, 4, 5, 6]
 
+/** @internal a stack's place (`EntryStack.viewPlace`): the slot at the top, px into it, the line at the top in it */
+export interface StackPlace {
+  slot: number
+  off: number
+  line?: { key: string; offset: number }
+}
+
 export class EntryStack {
   readonly root: HTMLDivElement
   /** the stack's scroller */
@@ -1063,6 +1070,85 @@ export class EntryStack {
   /** whether the stack lists an entry */
   has(id: string): boolean {
     return this.index.has(id)
+  }
+
+  /** @internal the entries open now (history mode's restore opens them again, D-14) */
+  get openedIds(): string[] {
+    return [...this.openIds]
+  }
+
+  /**
+   * @internal where the view is: the slot at its top and px into it; inside an open entry's lines, the line at the top
+   * and px into it (the lines above it may be measured or not: the line keeps its place) (history mode's restore, D-14)
+   */
+  get viewPlace(): StackPlace {
+    this.readPad()
+    this.prefix()
+    const y = this.scroller.y
+    const slot = Math.min(Math.max(0, this.heights.length - 1), this.at(y - this.pad.top))
+    const off = y - this.topOf(slot)
+    const v = this.viewAt(slot)
+    const g = this.geom.get(slot)
+    const line = v && g && off >= g.head ? v.lineAtPx(off - g.head) : undefined
+    return line ? { slot, off, line } : { slot, off }
+  }
+
+  /** the px of a place in the stack now (its line's, when that line is drawn) */
+  private placeY(place: StackPlace, slot: number): number {
+    const v = place.line && this.viewAt(slot)
+    const g = this.geom.get(slot)
+    const at = v && g && place.line ? v.pxOfLine(place.line.key) : undefined
+    return this.topOf(slot) + (at !== undefined ? g!.head + at + place.line!.offset : place.off)
+  }
+
+  /**
+   * @internal Open the entries, then put the view back at `place` (from `viewPlace` of a stack with the same items): the
+   * entries drawn there load first (up to 3 s), so the place is found in their lines, not by an estimate.
+   */
+  async restore(open: readonly string[], place: StackPlace): Promise<void> {
+    await Promise.all(open.filter((id) => this.has(id)).map((id) => this.open(id)))
+    const slot = Math.min(place.slot, Math.max(0, this.heights.length - 1))
+    // each round draws the slots at the place; the open ones among them load, and the place is set again
+    for (let round = 0; round < 6 && !this.destroyed; round++) {
+      this.prefix()
+      let y = this.placeY(place, slot)
+      // a stack just shown may not be laid out yet (no viewport, no room to scroll): waited for, up to 30 frames
+      for (let n = 0; n < 30 && !this.destroyed && this.scroller.max < y && this.root.isConnected; n++) {
+        await new Promise((r) => requestAnimationFrame(r))
+        this.prefix()
+        y = this.placeY(place, slot)
+      }
+      this.scroller.scrollTo(y)
+      this.scroller.flush()
+      // the draw measured the slots there: the place holds unless their heights moved it or entries there still load
+      this.prefix()
+      if (!this.loading.size && Math.abs(this.scroller.y - this.placeY(place, slot)) < 1) return this.hold(place, slot)
+      for (const t0 = performance.now(); this.loading.size && !this.destroyed && performance.now() - t0 < 3000;) {
+        await new Promise((r) => requestAnimationFrame(r))
+      }
+    }
+  }
+
+  /**
+   * Keep a restored place while the slots above it are measured (up to 30 frames, until 5 frames go by without a
+   * move); the reader's own scroll ends it.
+   */
+  private async hold(place: StackPlace, slot: number): Promise<void> {
+    let y = this.scroller.y
+    for (let n = 0, still = 0; n < 30 && still < 5 && !this.destroyed; n++) {
+      await new Promise((r) => requestAnimationFrame(r))
+      if (this.destroyed || Math.abs(this.scroller.y - y) >= 1) return
+      this.prefix()
+      const want = this.placeY(place, slot)
+      if (Math.abs(want - y) < 1) {
+        still++
+        continue
+      }
+      still = 0
+      this.scroller.scrollTo(want)
+      this.scroller.flush()
+      y = this.scroller.y
+    }
   }
 
   private parts(id: string) {

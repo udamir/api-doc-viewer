@@ -83,6 +83,15 @@ const STK_EXPAND = { name: 'expand all', focus: '.av-stk-h', key: 'e' }
 const STK_COLLAPSE = { name: 'collapse all', focus: '.av-stk-h', key: 'E' }
 
 /**
+ * Parts of a story's default snapshot left out (story id → selector): a part the story is not about whose drawing
+ * depends on timing. The history Changes stories open their entry at once: the hidden overview behind it has drawn
+ * three or four of its virtual rows by then (api-viewer-next#007 Phase 6, verify F1).
+ */
+export const DEFAULT_OMIT = Object.fromEntries(
+  ['changes-list', 'changes-view', 'changes-diff'].flatMap((n) => [n, n + '-dark'].map((id) => ['shells-history--' + id, '.av-overview'])),
+)
+
+/**
  * Interaction scenarios: a story (with globals and args), the steps; a snapshot after each step. A step whose element
  * is missing is recorded as such in the snapshot (it is a difference too, not a crash).
  */
@@ -376,5 +385,20 @@ export const SCENARIOS = [
   {
     id: 'shells-examples--links-stacked',
     steps: [{ name: 'Links tab pressed', click: '.av-stk-ex [role="tab"][data-tab="links"]' }],
+  },
+  // T-40 (task 007): the History tab pressed, a row viewed, Diff, the before picker set to v1.4.0, the sides swapped,
+  // back to the current version (the last snapshot is the normal view with the History tab)
+  {
+    id: 'shells-history--tab-normal',
+    name: 'history-list',
+    steps: [
+      { name: 'History tab pressed', click: '.av-expane [role="tab"][data-tab="history"]' },
+      { name: 'v1.5.0 viewed', click: '.av-expane li.av-hs-i[data-v="v1.5.0"] .av-hs-main' },
+      { name: 'Diff', click: '.av-hb [role="radio"][data-mode="diff"]' },
+      { name: 'before picker opened', click: '.av-hb-pick[data-side="before"]' },
+      { name: 'v1.4.0 picked', click: '#lb-layer .av-hb-opt[data-id="v1.4.0"]' },
+      { name: 'swapped', click: '.av-hb-swap' },
+      { name: 'back to the current version', click: '.av-hb-exit' },
+    ],
   },
 ]

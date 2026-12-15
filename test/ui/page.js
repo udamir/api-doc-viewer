@@ -190,8 +190,14 @@
     return false
   }
 
+  /** a scenario's `omit` selector: those elements are written as one marker line (set for one snapshot) */
+  let omit
   function walk(el, depth, out) {
     if (el.matches(SKIP)) return
+    if (omit && el.matches(omit)) {
+      out.push(' '.repeat(Math.min(depth, 30)) + `-- omitted ${q(omit)}`)
+      return
+    }
     // a shadow host (the shell mounted in a shadow root): its root's children, under a marker line
     if (el.shadowRoot) {
       const pad = ' '.repeat(Math.min(depth, 30))
@@ -225,7 +231,8 @@
   }
 
   /** the normalized DOM of the story (its root and the popup layer), as lines */
-  function snap() {
+  function snap(leaveOut) {
+    omit = leaveOut
     const out = []
     const root = document.getElementById('storybook-root')
     if (document.body.classList.contains('sb-show-errordisplay'))

@@ -13,7 +13,7 @@
     <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Huge operation (18 775 schema nodes per body) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Huge operation (18,775 schema nodes per body) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:p:/entities style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>entities <.av-sb-cnt>(2)</></></>
        <div.av-o-entry role=treeitem title="GET /entities/{id}\nGet an entity" aria-level=2 aria-selected=false data-i=2 data-key="e:p:/entities:GET /entities/{id}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an entity</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
        <div.av-o-entry role=treeitem title="PUT /entities/{id}\nReplace an entity" aria-level=2 aria-selected=false data-i=3 data-key="e:p:/entities:PUT /entities/{id}" style=padding-left:24px><.av-sb-m.av-tok-put>PUT</><.av-o-title>Replace an entity</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -34,7 +34,7 @@
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=6>
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Huge operation (18 775 schema nodes per body)</>
+          <h1>Huge operation (18,775 schema nodes per body)</>
           <div.av-ov-sub>v1 → v2</>
           <div.av-ov-stats>
            <div.av-ov-stat title="3681 with repeated usages"><b><.av-dot.av-t-breaking></>25</><>Breaking</></>
@@ -78,7 +78,7 @@
     <div.lb-sc.lb-sc-hover.lb-sc-list>
      <div.lb-vp role=tree tabindex=0 aria-label=Entries>
       <div.av-stack.lb-ly>
-       <div.av-o-ovw.av-o-sel role=treeitem title="Huge operation (18 775 schema nodes per body) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Huge operation (18,775 schema nodes per body) (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
        <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:p:/entities style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>entities <.av-sb-cnt>(3)</></></>
        <div.av-o-entry role=treeitem title="GET /entities\nList entity ids" aria-level=2 aria-selected=false data-i=2 data-key="e:p:/entities:GET /entities" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List entity ids</></>
        <div.av-o-entry role=treeitem title="GET /entities/{id}\nGet an entity" aria-level=2 aria-selected=false data-i=3 data-key="e:p:/entities:GET /entities/{id}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an entity</></>
@@ -100,7 +100,7 @@
         <div.av-ovt-head role=row aria-rowindex=1 data-i=0 data-key=head>
          <div.av-ov role=gridcell aria-colspan=5>
           <div.av-ov-kicker>OpenAPI · OpenAPI 3.1.0</>
-          <h1>Huge operation (18 775 schema nodes per body)</>
+          <h1>Huge operation (18,775 schema nodes per body)</>
           <div.av-ov-stats>
            <div.av-ov-stat><b>3</><>Endpoints</></>
            <div.av-ov-stat><b>0</><>Webhooks</></>

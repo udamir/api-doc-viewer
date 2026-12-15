@@ -1448,6 +1448,20 @@ export class LinesView {
     return { key: p.keyOf(p.visible[k]!), offset: Math.max(0, top - this.lineTop(k)) }
   }
 
+  /** @internal a framed view: the line at px `y` of it, its key and px into it (the stack's place, D-14) */
+  lineAtPx(y: number): { key: string; offset: number } | undefined {
+    const p = this.proj
+    if (!p || !p.count) return undefined
+    const k = Math.min(p.count - 1, p.lineAt(Math.max(0, y - this.chromeTop)))
+    return { key: p.keyOf(p.visible[k]!), offset: y - this.lineTop(k) }
+  }
+
+  /** @internal a framed view: px of a visible line's top in it (by key); undefined when it is not shown */
+  pxOfLine(key: string): number | undefined {
+    const k = this.keyIndex(key)
+    return k < 0 ? undefined : this.lineTop(k)
+  }
+
   /** the content px of visible position k's top */
   private lineTop(k: number): number {
     const p = this.proj

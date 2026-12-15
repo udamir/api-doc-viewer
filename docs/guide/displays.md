@@ -99,6 +99,35 @@ Each kind of link has its own section, never mixed; a section head shows an arro
 
 A long list has a filter; ↑ / ↓ move through it and Enter opens the item. A click opens the entry in the viewer; the embed emits `link` with `kind: 'usage'`. Links to schemas work with schemas hidden from the sidebar. The choice of tab is kept page-wide. There is no tab for a document or a file entry, where examples are in the lines (`examples: 'block'` or `'tab'`), or in a stack narrower than 720 px.
 
+## History
+
+A host that keeps earlier versions of its API (a repository's commits or tags) gives the viewer a `history` provider: `list` returns the versions of an entry or of the whole document, newest first, a page at a time, and `read` returns the whole document (or the files) at one version. The viewer then has a **History** tab in the right sidebar: **Examples | Links | History** (**Examples | History** without `showLinks`).
+
+```ts
+createViewer(el, {
+  source: { url: '/openapi.yaml' },
+  history: {
+    list: async ({ target, cursor, limit, signal }) => {
+      const r = await fetch(`/api/history?address=${encodeURIComponent(target.address)}&cursor=${cursor ?? ''}&limit=${limit}`, { signal })
+      return r.ok ? r.json() : null                 // { versions: [{ id, label, date, author?, message?, current? }], next? }
+    },
+    read: async ({ version, signal }) => ({ text: await (await fetch(`/api/spec?at=${version}`, { signal })).text() }),
+  },
+})
+```
+
+- **The tab** lists the open entry's versions (an operation, a schema, a message…), or on the Overview the document's: there the right sidebar appears with History only, once the host returns document history (`null`: none, no column). Each row shows the version's label, its badges (`current`, `viewing`, `before`, `after`), the date, the author and the message; rows show no per-version changes and keep one height (`--av-hs-row-h`, 48 px). The tab shows loading, empty and error (with **Retry**) states, and **Load more** while the host has more pages. ↑ / ↓ move between rows.
+- **View**: a click on a row shows the entry as it was in that version, read-only, with the usual renderers; the Examples and Links tabs follow the version shown.
+- **Diff**: a row's Diff icon (shown on hover and keyboard focus, always on touch) compares that version with the current one, with the changes' own display (side by side or inline, By words, the change marks). The two sides are marked **before** and **after** in the list and the bar.
+- **The history bar** takes the changes bar's place: a History chip, **View | Diff**, the version picker (in Diff the before and after pickers, which compare any two versions, with a **swap** button between them) and **Current version**, which goes back to the document as loaded at the entry, mode and position the reader had. In Diff the changes bar's own row (counts, By words, layout, previous / next) stays under it.
+- **Changes**: when the viewer shows a comparison, the list marks its before and after versions, and the exit reads **Back to changes** (the comparison and its mode come back).
+- **An entry a version lacks** shows a message in place of its lines; the bar and the tab stay.
+- **Stacked and embedded**: each open entry's examples column in the stacked pane has the tab (with examples in the lines, a stack has no History UI); the bar is above the stack, and the whole stack shows the version. The embed gets **Examples | History** in its examples panel, or a panel with History only when its examples are in the lines.
+- **Route**: history mode is in the route (`#entry=…&history=v1.5.0`; Diff `historyFrom=v1.4.0&history=`), so a reload or a shared link reopens it, and Back leaves it.
+- **A host load** (`setSource`, `setCompare`) ends history mode; `setHistory` and `destroy()` in history mode first put back the document loaded.
+
+History mode loads the version into the session, so other shells on a shared session show it too, without a bar: give a shell with history its own session. A version's content is read once and kept for the next few switches; giving the files of a [file set](/guide/files#file-sets) content ids lets the viewer reuse what did not change.
+
 ## Buttons on an entry
 
 `actions` puts a host's buttons on each entry: icons at the right end of its title line (in a stack, beside its bar), the same for every entry or chosen per entry by a function. The viewer draws them and emits `action`; what a button does is the host's (copy a link, open the file in an editor):
@@ -140,7 +169,7 @@ The custom element dispatches `av-link` (cancelable): `preventDefault()` keeps t
 
 ## Routing
 
-With `routing: 'hash'` (the default) the open entry and mode live in `location.hash` (`#mode=diff&entry=GET%20%2Fpets`), so back / forward and links work; other hash parameters are kept.
+With `routing: 'hash'` (the default) the open entry and mode live in `location.hash` (`#mode=diff&entry=GET%20%2Fpets`), so back / forward and links work; other hash parameters are kept. [History mode](#history) adds `history` (the version shown; empty in a Diff with the current version) and `historyFrom` (the before version of a Diff); a host router gets them as `route.history` (`{ version?, from? }`).
 
 A host with its own router passes an adapter: `read()` gives the route each load starts at, `write(route, how)` gets every move, `'push'` when the entry, file or mode changed and `'replace'` when it did not (where a load landed, a layout switched), and `listen(cb)`, when given, delivers the router's back / forward moves (opened, not written back).
 

@@ -643,7 +643,7 @@
 /* the Examples content's control row: as high as the heading's controls */
 .av-examples .lb-xbar { min-height: calc(12px * 1.45 + 10px); }
 .av-lk-tabs .lb-xsg { gap: 6px; }
-.av-lk-n { font: 600 10px/16px var(--av-font-mono); padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--av-text) 8%, transparent); color: var(--av-text-muted); }
+.av-lk-n { font: 600 10px/16px var(--av-font-mono); padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--av-text) 8%, transparent); color: color-mix(in srgb, var(--av-text-muted) 70%, var(--av-text)); }
 /* a comparison's count: the accent, mixed toward the text so the 10px number keeps 4.5:1 on the selected tab (dark too) */
 .av-lk-n.av-lk-nc { background: color-mix(in srgb, var(--av-accent) 16%, transparent); color: color-mix(in srgb, var(--av-accent) 40%, var(--av-text)); }
 .av-lk-xp { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
@@ -742,7 +742,7 @@
 @keyframes av-hs-pulse { 50% { opacity: 0.45; } }
 .av-hs-state { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 4px; }
 .av-hs-err { margin: 0; color: var(--av-text-muted); }
-.av-hs-err > b { color: var(--av-sev-breaking); font-weight: 600; }
+.av-hs-err > b { color: color-mix(in srgb, var(--av-sev-breaking) 80%, var(--av-text)); font-weight: 600; }
 .av-hs-btn, .av-hs-more { all: unset; box-sizing: border-box; padding: 3px 12px; border: 1px solid var(--av-border); border-radius: 6px; background: var(--av-bg); color: var(--av-text); font: 500 12px/1.45 var(--av-font); cursor: pointer; }
 .av-hs-more { align-self: stretch; margin: 2px 4px 0; text-align: center; color: var(--av-accent); }
 .av-hs-btn:hover, .av-hs-more:hover { background: var(--av-bg-sunken); }
