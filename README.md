@@ -19,6 +19,7 @@ It shows the documentation of one version, or the changes between two — side b
 - **Layouts** - side by side or inline, one entry or stacked, sidebar on or off.
 - **Examples** - JSON or YAML, generated from the schema when missing, diffed in comparisons.
 - **Links** - the schemas an entry uses and the operations and schemas a schema is used in, beside the examples, across files.
+- **History** - the versions of an entry from the host, viewed or compared.
 - **Search** - names, types, descriptions and examples, including fields reached through `$ref`.
 - **Several files** - mixed formats, `$ref`s between files resolved, compared file by file.
 - **Split specs** - a whole folder as a file set, unchanged files reused on reload.

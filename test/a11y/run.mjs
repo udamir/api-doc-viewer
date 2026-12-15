@@ -159,6 +159,34 @@ const STORIES = [
   ['shells-adaptive--changes', '.av-entry-head .av-cb-more', undefined, 'width:390px', true],
   ['shells-adaptive--overview-changes', undefined, undefined, 'width:768px', true],
   ['shells-adaptive--operation', '.av-sb-rail', undefined, 'width:1024px', true],
+  // T-41 (task 007): the History tab's states, the Overview, View, Diff with a picker open, the embed and the stack,
+  // light and dark
+  ...[
+    'tab-normal',
+    'list-operation',
+    'list-loading',
+    'list-empty',
+    'list-error',
+    'list-long',
+    'list-long-loading-more',
+    'list-schema',
+    'overview',
+    'view',
+    'view-examples-tab',
+    'diff',
+    'diff-picker-open',
+    'diff-past',
+    'changes-list',
+    'changes-diff',
+    'stacked',
+    'stacked-diff',
+    'embed',
+    'embed-view',
+    'embed-diff',
+    'absent',
+    'block-column',
+  ].flatMap((s) => [[`shells-history--${s}`], [`shells-history--${s}-dark`]]),
+  ['shells-history--tab-normal', '.av-expane [role="tab"][data-tab="history"]'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
  * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */
@@ -206,9 +234,10 @@ const BASE = `http://127.0.0.1:${server.address().port}`
 
 // ------------------------------------------------------------------------------------------------ audit
 const browser = await chromium.launch({ channel: 'chrome' })
+// en-US: what a story formats by locale (the History rows' dates) is the same on every machine
 const contexts = {
-  fine: await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce' }),
-  touch: await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: 'reduce', hasTouch: true }),
+  fine: await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', reducedMotion: 'reduce' }),
+  touch: await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: 'en-US', reducedMotion: 'reduce', hasTouch: true }),
 }
 for (const c of Object.values(contexts)) await c.addInitScript({ path: path.join(ROOT, 'test/ui/page.js') })
 const report = []

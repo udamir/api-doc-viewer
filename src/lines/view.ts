@@ -1451,6 +1451,32 @@ export class LinesView {
     return this.sc?.y ?? 0
   }
 
+  /**
+   * The first line in view: its key and how far (px) the view starts below its top; undefined before lines are drawn.
+   * `scrollTo(key, { align: 'start' })` and then that offset put the view back where it was (history mode's restore).
+   */
+  topLine(): { key: string; offset: number } | undefined {
+    const p = this.proj
+    if (!p || !p.count) return undefined
+    const top = this.scrollTop
+    const k = Math.min(p.count - 1, p.lineAt(Math.max(0, top - this.chromeTop)))
+    return { key: p.keyOf(p.visible[k]!), offset: Math.max(0, top - this.lineTop(k)) }
+  }
+
+  /** @internal a framed view: the line at px `y` of it, its key and px into it (the stack's place, D-14) */
+  lineAtPx(y: number): { key: string; offset: number } | undefined {
+    const p = this.proj
+    if (!p || !p.count) return undefined
+    const k = Math.min(p.count - 1, p.lineAt(Math.max(0, y - this.chromeTop)))
+    return { key: p.keyOf(p.visible[k]!), offset: y - this.lineTop(k) }
+  }
+
+  /** @internal a framed view: px of a visible line's top in it (by key); undefined when it is not shown */
+  pxOfLine(key: string): number | undefined {
+    const k = this.keyIndex(key)
+    return k < 0 ? undefined : this.lineTop(k)
+  }
+
   /** the content px of visible position k's top */
   private lineTop(k: number): number {
     const p = this.proj

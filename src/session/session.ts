@@ -199,6 +199,8 @@ export interface Session {
   readonly state: SessionState
   /** the last load that succeeded (kept while a reload runs, and after a reload failed) */
   readonly info: SessionInfo | undefined
+  /** the input of the load shown (the last that succeeded; kept after a failed reload) */
+  readonly input: SessionInput | undefined
   /** load (or reload) a document or a comparison; rejects with a SessionError */
   load(input: SessionInput): Promise<SessionInfo>
   /** settles with the current load (at once when ready; rejects when the session failed or was destroyed) */
@@ -275,7 +277,8 @@ export function versionLabel(info: Pick<SessionInfo, 'diff' | 'labels'> | undefi
 /** the document of a mode (the diff is the merged document) */
 const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
 
-const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
+/** @internal a comparison of two documents (`{ before, after }` of `ApiInput`s) */
+export const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
   !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
 /** a reader's answer in the protocol's terms (a `FileReadError`'s kind kept; anything else thrown: unavailable) */
@@ -340,6 +343,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   })
   let state: SessionState = 'empty'
   let info: SessionInfo | undefined
+  /** the input of the load shown (`session.input`): set with `info` */
+  let loadedInput: SessionInput | undefined
   let outlines: Partial<Record<DocKey, Outline>> = {}
   /** a workspace of several files (undefined: one document or one comparison) */
   let ws: Workspace | undefined
@@ -625,6 +630,9 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     get info() {
       return info
     },
+    get input() {
+      return loadedInput
+    },
     load(inp) {
       if (state === 'destroyed') return Promise.reject(new SessionError('destroyed', 'the session was destroyed'))
       // what was loaded stays usable until the new load is ready (the worker keeps it until then too)
@@ -642,6 +650,7 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           outlines = r.outlines
           ws = r.ws
           info = i
+          loadedInput = inp
           state = 'ready'
           emit('ready', i)
           return i

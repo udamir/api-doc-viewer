@@ -77,7 +77,7 @@ The published Storybook is at https://udamir.github.io/api-doc-viewer/storybook/
 
 The portal's `/demo` page (`docs/.vitepress/theme/demo/`) is the demo: `pnpm dev` serves it, and its URL parameters
 (`?worker=0`, `?pane=stacked`, `?examples=sidebar`, `?scroll=standard`, `?hideSchemas=1`, `?stackMaxWidth=`,
-`?embed=<pointer>`, `?wordDiff=0`, `?changeMarks=added-removed`, `#example=<id>`) are what the perf and scroll harnesses in `test/perf/` use. The README's
+`?embed=<pointer>`, `?wordDiff=0`, `?changeMarks=added-removed`, `?history=1` with `?historyDelay=<ms>` (the demo's history provider, `history.ts`), `#example=<id>`) are what the perf and scroll harnesses in `test/perf/` use. `pnpm test:history` (`test/perf/history-check.mjs`) checks history mode on the built portal (the flow, fixed row heights, the focus after exit, switch times). The README's
 screenshot (`docs/public/screenshots/changes-{light,dark}.webp`) is made from it:
 
 ```bash

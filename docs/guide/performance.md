@@ -34,5 +34,6 @@ Chrome on a laptop at normal CPU speed, the harnesses in `test/perf/`.
 | The same in Chrome (`test/perf/word-diff-browser.ts`, 6,000 operations) | opening the schemas whose descriptions changed: first lines as without it (49 ms single, 19 ms stacked), no long task, the same heap; turning it on for an open entry: no long task |
 | The Links tab's index (`test/perf/usage.ts`, in Node) | built in 8.1 ms for huge-op-20k and 61 ms for 6,000 operations, once per document; the users of a schema used by every operation 1.4 ms; a 200-file set joined in 0.1 ms |
 | The Links tab in the demo (`test/perf/open-entries.mjs`, `QUERY='?links=1'`) | off: no request, first lines as before; on: the count 20–30 ms after the first lines (huge-op-20k, Pet store), at most 75 ms |
+| History mode on the generated 2,000-operation comparison (`test/perf/history-check.mjs`, `?history=1&historyDelay=0`) | to an operation's first lines: View of a version 48 ms, Diff with the current version 365 ms, back to the comparison 350 ms (medians of 5); the page heap 2.2 MB above the first switch after 15 switches |
 
 Try them in the [large documents examples](/examples/large) or the [demo](/demo).

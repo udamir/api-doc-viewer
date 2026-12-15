@@ -32,6 +32,18 @@ export type {
   WorkerFactory,
 } from './session/session'
 
+// ---- history (a host's versions of an entry or of the document) ------
+export type {
+  HistoryContent,
+  HistoryListContext,
+  HistoryPage,
+  HistoryProvider,
+  HistoryReadContext,
+  HistoryRoute,
+  HistoryTarget,
+  HistoryVersion,
+} from './session/history'
+
 // ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------
 export { entryKey, parseAddress, parseEntryKey } from './core/files'
 export { type SearchTab, tabOfField } from './core/search'
@@ -57,6 +69,7 @@ export {
   type ControllerEvents,
   type ControllerOptions,
   type ControllerState,
+  type HistoryState,
   type ResponsesState,
 } from './dom/controller'
 
@@ -106,6 +119,7 @@ export {
   type ChangesLayout,
   type ChangePathDisplay,
 } from './dom/changes-bar'
+export { createHistoryBar, type HistoryBar, type HistoryBarOptions } from './dom/history-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
 export { diffExampleValues, type ValueDiffer } from './lines/value-diffs'

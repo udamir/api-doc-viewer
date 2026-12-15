@@ -1455,6 +1455,28 @@ export class SidebarPart implements Sidebar {
     this.toReveal = this.selected
   }
 
+  /** @internal the folders the reader opened and closed (a copy of the whole map: `true` and `false` entries; D-14) */
+  folderState(): Map<string, boolean> {
+    return new Map(this.open)
+  }
+
+  /** @internal put a folder map back (after `reset`): the folders it names take its state, the others their default */
+  setFolderState(state: ReadonlyMap<string, boolean>): void {
+    for (const [id, open] of state) this.open.set(id, open)
+  }
+
+  /** @internal the tree's scroll offset (px) */
+  get scrollY(): number {
+    return this.list.sc.y
+  }
+
+  /** @internal scroll the tree to an offset (nothing is revealed after it) */
+  setScrollY(y: number): void {
+    this.toReveal = undefined
+    this.list.sc.scrollTo(y)
+    this.list.sc.flush()
+  }
+
   refresh(): void {
     this.renderHead()
     this.build()

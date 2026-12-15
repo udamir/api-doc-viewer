@@ -168,8 +168,10 @@ const browser = await chromium.launch({ channel: 'chrome', args: ['--font-render
  * every case starts with it empty.
  */
 async function newContext(touch = false) {
+  // en-US: what a story formats by locale (the History rows' dates) is the same on every machine
   const context = await browser.newContext({
     viewport: { width: 1280, height: 900 },
+    locale: 'en-US',
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
     ...(touch ? { hasTouch: true } : {}),

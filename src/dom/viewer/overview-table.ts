@@ -161,6 +161,17 @@ export class OverviewTable {
 
   // ---------------------------------------------------------------------------------------------- state
 
+  /** @internal the table's scroll offset (px) */
+  get scrollY(): number {
+    return this.list.sc.y
+  }
+
+  /** @internal scroll the table to an offset (history mode's restore) */
+  setScrollY(y: number): void {
+    this.list.sc.scrollTo(y)
+    this.list.sc.flush()
+  }
+
   /** a new document or mode: opened rows and loaded changes go, the table scrolls to its top */
   reset(): void {
     this.open.clear()

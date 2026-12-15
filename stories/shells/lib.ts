@@ -26,6 +26,7 @@ import type { Mode } from '../../src/session/session'
 import { type ExampleFormat, writeStyle } from '../../src/lines/style'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
+import { type HistoryStory, storyHistory } from './history'
 
 let current: { destroy(): void }[] = []
 
@@ -207,6 +208,8 @@ export interface LayoutStory {
   height?: string
   /** the viewer once made (a host's own header wires its buttons to it) */
   onViewer?: (v: Viewer) => void
+  /** a history provider (task 007, the stories' fake one) and what the story does with it */
+  history?: HistoryStory
 }
 
 /** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
@@ -224,6 +227,8 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
   if (o.width) host.style.width = o.width
   for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
   sideTabOf(o)
+  const hist = o.history && storyHistory(o.example, o.diff, o.history)
+  if (o.history) writeStyle({ sideTab: o.history.tab ?? 'history' })
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const v = createViewer(host, {
@@ -247,12 +252,16 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
       ...(o.hideCompactToolbar ? { hideCompactToolbar: true } : {}),
+      ...(hist ? { history: hist.provider } : {}),
     })
     current.push(v)
     o.onViewer?.(v)
+    let first = true
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
       else if (o.file) v.navigate({ file: o.file })
+      if (first && o.history?.open) void v.openHistory(o.history.open)
+      first = false
     })
     const sels = [
       o.pane === 'stacked'
@@ -268,7 +277,7 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
     // below the minimum width)
     // (on the Links tab the examples are not drawn: its rows are waited for instead)
-    const side = o.examples === 'sidebar' && !(o.showLinks && o.sideTab === 'links')
+    const side = o.examples === 'sidebar' && !(o.showLinks && o.sideTab === 'links') && !(o.history && (o.history.tab ?? 'history') !== 'examples')
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
     if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
@@ -277,9 +286,70 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     // a block or a tab: the entry's first example placed
     if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
     sels.push(...linksReady(o, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane'))
-    readyAll(host, sels)
+    if (hist) historyReady(host, sels, o.history!, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane', hist.answered, () => v.state().history)
+    else readyAll(host, sels)
   })()
   return component(host, 'Viewer')
+}
+
+/**
+ * What a history story waits for: the list in the state it shows (or the tab, on another tab), history mode shown and
+ * no history load running, an open picker's options. It keeps watching, so the runner waits again while a step loads
+ * a version (the interaction scenarios); the story's own steps (Load more, a picker, a row focused) run once.
+ */
+function historyReady(
+  host: HTMLElement,
+  sels: string[],
+  h: HistoryStory,
+  scope: string,
+  answered: Promise<void>,
+  state: () => { status: string } | undefined,
+) {
+  const tab = h.tab ?? 'history'
+  const list = !h.list || h.list === 'versions' || h.list === 'long' || h.list === 'long-more-hang'
+  if (h.absent) sels = [...sels.filter((s) => !s.includes('.lb-pane > [data-k]')), '.av-hb-absent']
+  // no document history: no column (neither the History list nor the Links count)
+  if (h.noOverview) sels = sels.filter((s) => !s.includes('av-hs') && !s.includes('av-lk'))
+  else if (tab !== 'history') sels.push(`${scope} [role="tab"][data-tab="history"]`)
+  else if (h.open) sels.push(`${scope} li.av-hs-i`, '.av-hb')
+  else
+    sels.push(
+      `${scope} ${list ? 'li.av-hs-i' : h.list === 'hang' ? '.av-hs-skel' : h.list === 'error' ? '.av-hs-err' : '.av-hs-none'}`,
+    )
+  let isAnswered = false
+  const steps = { more: !h.more, picker: !h.picker, focus: !h.focus }
+  let settled = false
+  const check = () => {
+    const st = state()
+    // once drawn, only a history load in flight makes the story busy (a scenario's steps change everything else)
+    if (settled) return void (host.dataset.uiReady = st?.status === 'loading' ? '0' : '1')
+    const shown = h.open ? st?.status === 'ready' : st?.status !== 'loading'
+    let ok = sels.every((s) => host.querySelector(s)) && shown && (!h.noOverview || isAnswered)
+    if (ok && !steps.more) {
+      steps.more = true
+      host.querySelector<HTMLButtonElement>(`${scope} button.av-hs-more`)?.click()
+    }
+    if (ok && h.more) ok = !!host.querySelector(`${scope} button.av-hs-more[aria-busy="true"]`)
+    if (ok && !steps.picker) {
+      steps.picker = true
+      host.querySelector<HTMLButtonElement>(`.av-hb-pick[data-side="${h.picker}"]`)?.click()
+    }
+    if (ok && h.picker) ok = !!document.querySelector('#lb-layer .av-hb-opt')
+    if (ok && !steps.focus) {
+      steps.focus = true
+      host.querySelector<HTMLButtonElement>(`${scope} li.av-hs-i[data-v="${h.focus}"] .av-hs-main`)?.focus()
+    }
+    settled = ok
+    host.dataset.uiReady = ok ? '1' : '0'
+  }
+  void answered.then(() => {
+    isAnswered = true
+    setTimeout(check, 50)
+  })
+  const mo = new MutationObserver(check)
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy', 'class'] })
+  current.push({ destroy: () => mo.disconnect() })
+  check()
 }
 
 /** ready once every selector is in the host */
@@ -314,6 +384,8 @@ export interface EmbedStory {
   sideTab?: 'examples' | 'links'
   /** the host's width, a CSS length (default: the page's) */
   width?: string
+  /** a history provider (task 007, the stories' fake one) and what the story does with it */
+  history?: HistoryStory
 }
 
 /** the embed of one pointer: lines only */
@@ -322,6 +394,8 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
   const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
   if (o.width) host.style.width = o.width
   sideTabOf(o)
+  const hist = o.history && storyHistory(o.example, o.diff, o.history)
+  if (o.history) writeStyle({ sideTab: o.history.tab ?? 'history' })
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const e = createEmbed(host, {
@@ -334,11 +408,21 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
       ...(o.scroll ? { scroll: o.scroll } : {}),
       ...(o.links ? { links: o.links } : {}),
       ...(o.showLinks ? { showLinks: true } : {}),
+      ...(hist ? { history: hist.provider } : {}),
       theme: o.theme ?? themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
     })
     current.push(e)
-    if (o.showLinks) readyAll(host, ['.av-embed-in .lb-pane > [data-k]', ...linksReady(o, '.av-expane')])
+    if (hist) {
+      if (o.history!.open) {
+        const route = o.history!.open
+        const off = e.on('ready', () => {
+          off()
+          void e.openHistory(route)
+        })
+      }
+      historyReady(host, ['.av-embed-in .lb-pane > [data-k]'], o.history!, '.av-expane', hist.answered, () => e.historyState)
+    } else if (o.showLinks) readyAll(host, ['.av-embed-in .lb-pane > [data-k]', ...linksReady(o, '.av-expane')])
     else readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
   })()
   return component(host, 'Embed')

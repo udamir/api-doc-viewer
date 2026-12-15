@@ -98,7 +98,12 @@ export function examplesWidth(aside: HTMLElement, root: HTMLElement): () => void
 
 export class ExamplesPane {
   readonly el: HTMLElement
+  /** the column lists History only (task 007 D-20: examples kept in the lines) */
+  readonly historyOnly: boolean
   private block: ExamplesBlock
+  /** the entry shown (undefined: the Overview), and whether the block has the Overview's History to show */
+  private entry: string | undefined
+  private overviewHistory = false
   private link: ExamplesLink
   private sc: StaticScroller
   private unwidth: () => void
@@ -111,20 +116,32 @@ export class ExamplesPane {
     theme: 'light' | 'dark',
     exampleFormat?: ExampleFormat,
     links: ExamplesPaneLinks = {},
+    historyOnly = false,
   ) {
+    this.historyOnly = historyOnly
     this.el = document.createElement('aside')
     this.el.className = 'av-expane'
-    this.el.setAttribute('aria-label', 'Examples')
+    const label = historyOnly ? 'History' : 'Examples'
+    this.el.setAttribute('aria-label', label)
     body.appendChild(this.el)
     this.unwidth = examplesWidth(this.el, body)
     // the column scrolls with the component's scroller, as the lines do
-    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
+    this.sc = new StaticScroller(this.el, { label, className: 'lb-sc-hover' })
     this.block = createExamples(this.sc.el, {
       session: ctl.session,
       theme,
       ...(exampleFormat ? { exampleFormat } : {}),
       showLinks: !!links.showLinks,
       ...(links.usageHref ? { usageHref: links.usageHref } : {}),
+      // the History tab (task 007): the controller's history; on the Overview the column shows once a page answered
+      history: {
+        host: ctl.historyHost,
+        only: historyOnly,
+        shown: (on) => {
+          this.overviewHistory = on
+          this.el.hidden = this.entry === undefined && !on
+        },
+      },
     })
     this.links = !!links.showLinks
     const onUsage = links.onUsage
@@ -133,9 +150,13 @@ export class ExamplesPane {
     this.link = new ExamplesLink(this.block, ctl)
   }
 
-  /** show an entry's examples (again when the document was reloaded: `force`); no entry (the overview): no column */
+  /**
+   * show an entry's examples (again when the document was reloaded: `force`); no entry (the overview): no column, but
+   * for the document's history once its first page answered (task 007 D-05)
+   */
   show(entry: string | undefined, force = false): void {
-    this.el.hidden = entry === undefined
+    this.entry = entry
+    this.el.hidden = entry === undefined && !this.overviewHistory
     this.link.show(force, entry)
   }
 

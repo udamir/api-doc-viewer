@@ -13,7 +13,9 @@
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length); ?wordDiff=0 shows a changed description whole instead of only its
 // changed words marked (the changes bar's By words off); ?changeMarks=added-removed colours a replaced value as removed
-// and added instead of the changed colour (the Style popup's Changes). The hash
+// and added instead of the changed colour (the Style popup's Changes); ?history=1 gives the viewer the demo's history
+// provider (history.ts: the History tab and history mode on each example's own versions), answering after
+// ?historyDelay= ms (default 300), until the Style popup's History turns it off. The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
 // Hooks for the harnesses: `window.viewer` (the viewer), `#status` ("… loaded in N ms" once a document is ready, in
 // the status bar).
@@ -34,6 +36,7 @@ import type { ApiFile } from '../../../../src/core/files'
 import type { ApiInput } from '../../../../src/core/types'
 import { DOCS_LINK_RULES } from '../../examples/links-example'
 import { examples, type PortalExample } from '../examples'
+import { demoHistory } from './history'
 import { mountStatusBar } from './statusbar'
 import { mountToolbar } from './toolbar'
 
@@ -92,6 +95,7 @@ const LAYOUT = `<span class="dtb-seg dtb-layout" role="group" aria-label="Layout
 const SETTINGS = `
   <button type="button" id="show-schemas" class="avsb-tg" title="List the schemas, types and messages too, not only what a client calls"><span class="kn" aria-hidden="true"></span>Show schemas</button>
   <button type="button" id="show-links" class="avsb-tg" title="A Links tab beside the examples: the schemas an operation uses, what uses a schema"><span class="kn" aria-hidden="true"></span>Links tab</button>
+  <button type="button" id="show-history" class="avsb-tg" title="A History tab with the example's versions (a sample history): view one, or compare two"><span class="kn" aria-hidden="true"></span>History</button>
   <span class="avsb-f" title="How a replaced value is coloured in the changes"><span class="avsb-n" aria-hidden="true">Changes</span><span class="avsb-seg" id="change-marks" role="group" aria-label="Changes"><button type="button" data-marks="changed" title="A replaced value in a colour of its own on both sides">Changed</button><button type="button" data-marks="added-removed" title="A replaced value as removed (old) and added (new)">Added / removed</button></span></span>`
 
 /** mount the demo into `root` (the page's element); it reads and keeps its settings in the URL */
@@ -118,6 +122,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const afterFile = lead.querySelector<HTMLInputElement>('#after-file')!
   const showSchemasEl = settings.querySelector<HTMLButtonElement>('#show-schemas')!
   const showLinksEl = settings.querySelector<HTMLButtonElement>('#show-links')!
+  const showHistoryEl = settings.querySelector<HTMLButtonElement>('#show-history')!
   const changeMarksEl = settings.querySelector<HTMLElement>('#change-marks')!
   const host = $('#viewer')
   let theme: Theme = opts.theme ?? 'system'
@@ -186,6 +191,12 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // ?links=1 (off by default)
   let showLinks = q.get('links') === '1'
   showLinksEl.setAttribute('aria-pressed', String(showLinks))
+  // ?history=1 (off by default): the demo's provider, on the example shown now; ?historyDelay= ms before each answer
+  let shown: PortalExample | undefined
+  const historyDelay = Number(q.get('historyDelay') ?? 300)
+  const historyProvider = demoHistory(() => shown, Number.isFinite(historyDelay) ? historyDelay : 300)
+  let historyOn = q.get('history') === '1'
+  showHistoryEl.setAttribute('aria-pressed', String(historyOn))
 
   let viewer!: Viewer
   let bars: { destroy(): void }[] = []
@@ -203,6 +214,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       examples: examplesOpt,
       ...(showSchemas !== undefined ? { showSchemas } : {}),
       ...(showLinks ? { showLinks } : {}),
+      ...(historyOn ? { history: historyProvider } : {}),
       theme,
       // ?scroll=standard|preview: the viewer's own scrollbar; without it the viewer follows the page-wide style (the toolbar's Scrollbar)
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
@@ -310,6 +322,14 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     showLinksEl.setAttribute('aria-pressed', String(showLinks))
   })
 
+  // ---- the History tab (the demo's provider), from the popup's Viewer section
+  showHistoryEl.addEventListener('click', () => {
+    historyOn = !historyOn
+    setQuery('history', historyOn ? '1' : undefined)
+    viewer.setHistory(historyOn ? historyProvider : undefined)
+    showHistoryEl.setAttribute('aria-pressed', String(historyOn))
+  })
+
   // ---- how a replaced value is coloured, from the popup's Viewer section
   changeMarksEl.addEventListener('click', (e) => {
     const m = ((e.target as HTMLElement).closest('[data-marks]') as HTMLElement | null)?.dataset.marks
@@ -320,6 +340,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // ---- an example, or the files given
   async function load(id: string): Promise<void> {
     const ex = list.find((e) => e.id === id) ?? list[0]!
+    shown = ex
     status.textContent = 'loading…'
     started = performance.now()
     const params = new URLSearchParams(location.hash.slice(1))
@@ -365,6 +386,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   async function loadFiles(): Promise<void> {
     if (!afterFile.files?.length) return
     status.textContent = 'loading files…'
+    // your files have no history
+    shown = undefined
     started = performance.now()
     const after = await filesInput(afterFile.files)
     if (beforeFile.files?.length)

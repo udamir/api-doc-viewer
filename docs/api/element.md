@@ -60,7 +60,9 @@ Every attribute is observed. `layout`, `theme`, `mode`, `scroll`, `scroll-width`
 | `actions` | a host's buttons on each entry, as the shells' [`actions`](/api/#vieweroptions) (an array, or a function of the entry); a press is `av-action` |
 | `viewer` / `embed` | the shell's API |
 
-Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-action`, `av-link`, `av-copy-path` (viewer), with the shell's event as `detail`, typed by `ApiViewerElementEventMap` (`el.addEventListener('av-copy-path', (e) => e.detail.path)`). `av-link` is a click on a link in a description (both shells) or on a type name (embed); it is cancelable: `preventDefault()` on a description link keeps the browser from following it, so a host routes it itself. `av-copy-path` is `c` on a change of the changes bar's list, the viewer's `copyPath` event (`{ group, path }`): where the change is, for a host that copies it itself (a frame without clipboard access).
+**`history`** (a property, not an attribute: it holds functions): the host's [history provider](/guide/displays#history), for the viewer and the embed; set and unset in place (`el.history = { list, read }`). History mode's changes are the `av-history` event (`{ state, cause }`); a rebuild of the shell (a changed `pane` or embed attribute) puts back the document loaded and, with hash routing, the viewer reopens history mode from the route.
+
+Events: `av-ready`, `av-error`, `av-navigate` (viewer), `av-action`, `av-link`, `av-copy-path` (viewer), `av-history`, with the shell's event as `detail`, typed by `ApiViewerElementEventMap` (`el.addEventListener('av-copy-path', (e) => e.detail.path)`). `av-link` is a click on a link in a description (both shells) or on a type name (embed); it is cancelable: `preventDefault()` on a description link keeps the browser from following it, so a host routes it itself. `av-copy-path` is `c` on a change of the changes bar's list, the viewer's `copyPath` event (`{ group, path }`): where the change is, for a host that copies it itself (a frame without clipboard access).
 
 ```ts
 const session = createSession({ graphql: sdl })
