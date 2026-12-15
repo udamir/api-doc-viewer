@@ -13,7 +13,7 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `source`, `files`, `compare`, `set`, `limits`, `worker` | | | as [`createViewer`](/api/) |
 | `entry`, `read` | `string`, [`FileReader`](/api/types#fileset-setfile-filereader) | — | one file of a split spec by its path, its references read on demand: only what the pointer's entry needs is read ([Reading on demand](/guide/files#reading-on-demand)); `read` with `set`: the files its references need outside the set |
 | `mode` | `'diff' \| 'before' \| 'after'` | `'diff'` for a comparison | changes, or one side's documentation |
-| `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn |
+| `layout` | `'side-by-side' \| 'inline'` | `'side-by-side'` | how changes are drawn; below 640 px of the embed's width always inline, and at 640–899 px inline unless `setLayout('side-by-side')` is called there |
 | `portal` | `HTMLElement \| ShadowRoot` | the shell's root node | where its dropdowns, menus and tooltips open (a shadow root the stylesheet is adopted in; see [In a shadow root](/guide/styling#in-a-shadow-root)) |
 | `actions` | `EntryAction[] \| (c) => EntryAction[]` | | a host's buttons on the entry's title line, and beside each bar of a whole document's stack, as the viewer's [`actions`](/api/#vieweroptions); a press is the `action` event; `setActions` |
 | `disableWordDiff` | `boolean` | `false` | a comparison's changed descriptions whole instead of by words, as the viewer's [`disableWordDiff`](/api/#vieweroptions); `setWordDiff` |
@@ -44,6 +44,8 @@ The embedded shell: the lines of what one JSON pointer addresses, with no outlin
 | `destroy()` | |
 
 The embed scrolls itself: by default it is as tall as its lines up to `maxHeight` and scrolls past it; with `height: 'fill'` its host gives it a height. Either way the lines are drawn as they come into view (see [Scrolling and the scrollbar](/api/lines#scrolling-and-the-scrollbar)). DOM: the host gets `av-root av-embed` (`av-embed-auto` with `height: 'auto'`, `av-diff`, `av-inline`); the lines are in `.av-embed-in`; a message (nothing at the pointer, an error) is `.av-embed-msg`. A type name that is an entry of the document (a schema, a GraphQL type, a message) gets `av-link` on hover and emits `link` on click.
+
+The embed adapts to its own width as the viewer does ([Narrow screens and touch](/guide/displays#narrow-screens-and-touch)), but it has no compact bar, drawer or sheet: `hideCompactToolbar`, `setCompactToolbar`, `openNav`, `openPanel`, `closeOverlays` and `state().overlay` do not apply (`<api-viewer pointer>` ignores `hide-compact-toolbar`). Below 900 px an examples column (`examples: 'sidebar'`) moves under the lines, up to `60vh` high and scrolling on its own; at 900–1199 px it is narrower.
 
 ## Pointers
 

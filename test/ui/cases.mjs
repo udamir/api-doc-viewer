@@ -734,11 +734,11 @@ export const SCENARIOS = [
   // Stacked, the Embedded stories) with nothing wider than the shell. The shell follows the page's width (`resize`). The Embedded
   // stories (stories/shells/adaptive.stories.ts, Phase 6) are an embed with its examples in a panel beside the lines (the fixed
   // 380 px column of analysis F7 must adapt): `Embedded` the documentation of an operation, `EmbeddedChanges` its changes.
-  ...['operation', 'changes', 'stacked', 'embedded', 'embedded-changes'].map((story) => ({
+  ...['operation', 'changes', 'stacked', 'stacked-single', 'embedded', 'embedded-changes'].map((story) => ({
     id: `shells-adaptive--${story}`,
     name: '320 x 700',
     // Stacked: the open entry's lines hold an empty column layer or not, by when its first width came
-    ...(story === 'stacked' ? { omit: '.av-stk-b' } : {}),
+    ...(story === 'stacked' || story === 'stacked-single' ? { omit: '.av-stk-b' } : {}),
     // the Overview hidden behind an open entry: its virtual rows depend on when it was last laid out
     ...(story === 'changes' ? { omit: '.av-overview' } : {}),
     steps: [
@@ -756,6 +756,33 @@ export const SCENARIOS = [
       steps: [{ name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] }],
     })),
   ),
+  // api-viewer-next#008 Phase 7 (design.md T-21; R-10): the edge of the desktop layout. At 1200 px the shell is the desktop one
+  // (the outline docked, the examples column docked, no compact bar); at 1199 px the compact bar is on, the outline stays docked (the rail is the
+  // user's fold) and the examples are a closed side sheet
+  {
+    id: 'shells-adaptive--operation',
+    name: '1200 is the desktop layout',
+    args: 'width:1200px',
+    steps: [
+      { name: 'regions', check: 'regions', expect: ['outline: docked', 'sheet: docked', 'compact bar: off', 'inert: none', 'scrim: off'] },
+      { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+      { name: 'docked', check: 'docked' },
+    ],
+  },
+  {
+    id: 'shells-adaptive--operation',
+    name: '1199 is the compact bar and the closed side sheet',
+    args: 'width:1199px',
+    steps: [
+      {
+        name: 'regions',
+        check: 'regions',
+        expect: ['outline: docked', 'sheet: side closed', 'compact bar: on', 'inert: none', 'scrim: off'],
+      },
+      { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+      { name: 'docked', check: 'docked' },
+    ],
+  },
   {
     id: 'shells-examples--links-stacked',
     steps: [{ name: 'Links tab pressed', click: '.av-stk-ex [role="tab"][data-tab="links"]' }],

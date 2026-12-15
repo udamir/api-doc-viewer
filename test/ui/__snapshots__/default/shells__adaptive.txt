@@ -1301,3 +1301,93 @@
 -- every line of .av-stackpane (scrolled): 2
 <div.lb-r.lb-r-chg.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="Changed · annotation" data-hint="Changed · annotation" style="--s:var(--sev-a)">~</><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q.lb-wd><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p><ins.lb-wda>Version 2 adds owners' pets and paging cursors.</></></><.lb-more role=button tabindex=0 title aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
+
+### shells-adaptive--stacked-single
+<div.av-root.av-sidebar-on.av-stacked.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+ <div.av-body>
+  <aside.av-outline>
+   <div.av-sb-head>
+    <div.av-sb-bar>
+     <div.av-sb-search><svg aria-hidden=true><circle></><path></></><input.av-search type=text placeholder="Search 6 endpoints" aria-label="Search entries" value=""></><button.av-sb-clear title="Clear search (Esc)" hidden type=button aria-label="Clear search"><svg aria-hidden=true><path></></></></>
+     <button.av-sb-btn.av-sb-filter title="Filter changes" hidden type=button aria-expanded=false aria-haspopup=dialog aria-label="Filter changes"><svg aria-hidden=true><path></></></>
+     <button.av-sb-btn.av-sb-more title="View options" type=button aria-expanded=false aria-haspopup=menu aria-label="View options"><svg aria-hidden=true><circle></><circle></><circle></></></>
+    <div.av-sb-pop role=dialog hidden aria-label="Filter changes"></>
+    <div.av-sb-menu role=menu hidden aria-label="View options"></>
+   <div.av-outline-scroll>
+    <div.lb-sc.lb-sc-hover.lb-sc-list>
+     <div.lb-vp role=tree tabindex=0 aria-label=Entries>
+      <div.av-stack.lb-ly>
+       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=1 data-key=f:p:/owners style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>owners <.av-sb-cnt>(2)</></></>
+       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}\nGet an owner" aria-level=2 aria-selected=false data-i=2 data-key="e:p:/owners:GET /owners/{ownerId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Get an owner</></>
+       <div.av-o-entry role=treeitem title="GET /owners/{ownerId}/pets\nList an owner's pets" aria-level=2 aria-selected=false data-i=3 data-key="e:p:/owners:GET /owners/{ownerId}/pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List an owner's pets</></>
+       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=1 data-i=4 data-key=f:p:/pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(4)</></></>
+       <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=5 data-key="e:p:/pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</></>
+       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=6 data-key="e:p:/pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</></>
+       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=7 data-key="e:p:/pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</></>
+       <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=8 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</></>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-sb-empty hidden>Nothing here</>
+   <div.av-sb-resize role=separator tabindex=0 title="Drag to resize, double-click to reset" aria-label="Resize the sidebar" aria-orientation=vertical aria-valuemin=180></>
+  <main.av-main>
+   <div.av-entry-head></>
+   <div.av-overview>
+    <div.lb-sc.lb-sc-static>
+     <div.lb-vp tabindex=0 aria-label=Overview>
+      <div.lb-ly>
+       <div.av-ov>
+        <div.av-ov-empty>No document loaded.</>
+     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+    <div.av-ovt hidden>
+     <div.lb-sc.lb-sc-list>
+      <div.lb-vp role=treegrid tabindex=0 aria-label=Endpoints>
+       <div.av-ovt-rows.av-stack.lb-ly></>
+       <div.av-ovt-sticky hidden aria-hidden=true></>
+      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
+   <div.av-lines aria-label=Entry style=display:none>
+    <div.av-lines-in></>
+   <div.av-loading style=display:none><.av-spin></><.av-loading-text>Loading document…</></>
+  <div.av-stackpane aria-label=Entries>
+   <div.av-stk>
+    <div.lb-sc>
+     <div.lb-vp tabindex=0 aria-label=Entries>
+      <div.lb-ly>
+       <div.av-stack-list>
+        <div.av-stk-w data-i=0>
+         <section.av-stk-i.av-stk-sec data-id=document#0>
+          <button.av-stk-h type=button aria-expanded=true data-i=0><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc.lb-open></></><.av-stk-main>Info</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b>
+           <div.lb-nb.lb-nb-dark.lb-nb-tree.lb-nb-tround.lb-nbc-triangle.lb-root.lb-sw-segments.lb-theme data-theme=light>
+            <div.lb-docs.lb-inl.lb-pane role=tree>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
+             <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>
+        <div.av-stk-w data-i=1>
+         <h3.av-stk-g>/owners</>
+         <section.av-stk-i data-id="GET /owners/{ownerId}">
+          <button.av-stk-h type=button aria-expanded=false data-i=1><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}</><.av-stk-sub>Get an owner</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+        <div.av-stk-w data-i=2>
+         <section.av-stk-i data-id="GET /owners/{ownerId}/pets">
+          <button.av-stk-h type=button aria-expanded=false data-i=2><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/owners/{ownerId}/pets</><.av-stk-sub>List an owner's pets</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+        <div.av-stk-w data-i=3>
+         <h3.av-stk-g>/pets</>
+         <section.av-stk-i data-id="GET /pets">
+          <button.av-stk-h type=button aria-expanded=false data-i=3><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets</><.av-stk-sub>List pets</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+        <div.av-stk-w data-i=4>
+         <section.av-stk-i data-id="POST /pets">
+          <button.av-stk-h type=button aria-expanded=false data-i=4><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-post>POST</><.av-stk-main>/pets</><.av-stk-sub>Create a pet</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+        <div.av-stk-w data-i=5>
+         <section.av-stk-i data-id="GET /pets/{petId}">
+          <button.av-stk-h type=button aria-expanded=false data-i=5><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}</><.av-stk-sub>Info for a specific pet</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+        <div.av-stk-w data-i=6>
+         <section.av-stk-dep.av-stk-i data-id="GET /pets/{petId}/photos">
+          <button.av-stk-h type=button aria-expanded=false data-i=6><.av-stk-tw.lb-nb.lb-nbc-triangle.lb-theme aria-hidden=true data-theme=light><.lb-nbc></></><.av-b-method.av-badge.av-tok-get>GET</><.av-stk-main>/pets/{petId}/photos</><.av-stk-sub>List photos of a pet</><.av-stk-prob.lb-theme data-theme=light></></>
+          <div.av-stk-b hidden></>
+     <div.lb-mm.lb-mm-preview.lb-theme role=scrollbar aria-orientation=vertical></>
+-- every line of .av-stackpane (scrolled): 2
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>
+<div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L1><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Specification</><.lb-vals><.lb-tk-c>OpenAPI 3.1.0</></></></>

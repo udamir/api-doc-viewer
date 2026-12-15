@@ -49,10 +49,11 @@ interface ControllerState {
   mode: 'diff' | 'before' | 'after'
   entry: string | undefined                      // a workspace of several files: an entry key ('petstore:GET /pets')
   file?: string                                  // a workspace: the open entry's file, or the file whose overview is shown
-  layout: 'side-by-side' | 'inline'
+  layout: 'side-by-side' | 'inline'           // the layout picked
+  appliedLayout: 'side-by-side' | 'inline'    // the layout drawn: inline on a narrow viewer (the viewer limits it by its width)
   wordDiff: boolean                              // changed descriptions by words
   changeMarks: ChangeMarks                       // 'changed' | 'added-removed'
-  view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the layout in diff mode, else docs
+  view: 'docs' | 'side-by-side' | 'inline'       // how the lines are drawn: the applied layout in diff mode, else docs
   filters: DiffType[]                            // in severity order
   showUnchanged: boolean
   theme: 'light' | 'dark' | 'system'

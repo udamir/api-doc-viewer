@@ -87,6 +87,8 @@ export const Schema = story({
 })
 /** every entry stacked: placement rules as today; below 640 px the bars wrap */
 export const Stacked = story({ example: 'openapi', diff: true, sidebar: true, pane: 'stacked', examples: 'sidebar', layout: 'inline' })
+/** a single version (a documentation) stacked: the stack's bars and entries on a phone (api-viewer-next#008 T-15, Phase 6 F3) */
+export const StackedSingle = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'stacked', examples: 'sidebar' })
 
 const embed = (o: EmbedStory): StoryObj<AdaptiveArgs> => ({
   render: (a, { globals }) => embedStory({ ...o, ...(a.width ? { width: a.width } : {}) }, globals),

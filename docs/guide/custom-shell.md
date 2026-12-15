@@ -108,6 +108,11 @@ createExamples(document.querySelector('#side')!, { controller: viewer.controller
 ```
 
 What stays the viewer's own: its layout axes (sidebar on / off, single / stacked, the examples column), the overview
-table, routing, the sidebar's resize handle, its loading and error messages and its keys.
+table, routing, the sidebar's resize handle, its loading and error messages, its keys and its narrow layouts (the compact
+bar, the drawer and the sheets).
+
+Standalone components are not size containers: a custom shell keeps its own layout at every width (its own media or
+container queries place them). On a touch screen (a coarse pointer) they get the touch sizes all the same: 44 px rows,
+tabs and buttons, change paths on the row, no resize handles.
 
 See the [controller reference](/api/controller) for every option, method and event.

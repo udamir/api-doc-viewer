@@ -70,6 +70,29 @@ const embed = createEmbed(el, { session, pointer: '#/paths/~1pets/get', maxHeigh
 expandButton.onclick = () => embed.setSize({ maxHeight: 'none' })
 ```
 
+## Narrow screens and touch
+
+Both shells adapt to the width of their own host, not the window's: the shell's root is a CSS size container (`container: av / inline-size`), so a viewer in a 600 px column of a wide page lays itself out for 600 px. The root takes its width from its parent; in a shrink-to-fit parent (an inline-block, a `flex: none` item) give the host a width. Three fixed widths change the layout (they are not tokens):
+
+| Host width | Main viewer |
+| --- | --- |
+| 1200 px and wider | as on a desktop: sidebar, entry and the examples column side by side |
+| 900–1199 px | a **compact bar** above the viewer (the title and a panel button); the sidebar stays docked, and its rail button folds it to a column of method tokens; the examples column becomes a **side sheet** over the lines, opened from the bar |
+| 640–899 px | the sidebar becomes a **drawer** opened by the bar's menu button (the search button opens it in search mode; `/` and Ctrl/⌘ F too); the examples stay in the **side sheet**, opened by the bar's panel button; a comparison is drawn **inline** by default (Side by side still applies when picked) |
+| below 640 px | the examples sit in a **bottom sheet** that peeks 88 px high with its tabs (a tap or a drag opens it); comparisons are always inline, the changes bar is one compact row (status chip, previous / next, a menu with the counters and By words), and the overview shows its entries as cards |
+
+The drawer and the sheets are modal inside the viewer: the rest of it is inert, Tab stays inside and Escape, a tap outside or the close button closes them. The layout picked (`state().layout`) is kept when the width draws another; `state().appliedLayout` is the layout drawn. Resizing keeps the open entry, its opened lines and the reading position.
+
+```ts
+viewer.on('state', (s) => layoutButton.setAttribute('aria-pressed', String(s.appliedLayout === 'side-by-side')))
+```
+
+A host with a header of its own can leave the compact bar out (`hideCompactToolbar: true`) and drive the drawer and the sheet from its buttons with `openNav()`, `openPanel()` and `closeOverlays()`, reading `state().overlay` ([Host header](/api/#host-header)).
+
+On a touch screen (a coarse pointer) the rows, tabs, toggles and buttons are at least 44 px tall, change paths are shown on the row instead of in a tooltip, and the panes use the standard scrollbar instead of the preview (also below 900 px) and have no resize handles.
+
+The **embed** has no compact bar, drawer or sheet. Below 900 px its examples panel moves under the lines (up to `60vh`, scrolling on its own) and a comparison is drawn inline by default; at 900–1199 px the panel beside the lines is narrower.
+
 ## Several shells, one session
 
 ```ts

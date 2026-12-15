@@ -2,12 +2,12 @@
 
 ## 0.4.0 (unreleased)
 
-- **Description links:** `links.rules` turns ticket ids into links; `` `Pet` `` and ref links in descriptions open that schema, across files.
-- **Markdown:** descriptions render full CommonMark and GitHub Markdown (nested lists, quotes, bare URLs).
-- **Changes:** a changed description marks only its changed words (**By words** or `disableWordDiff` shows it whole); a replaced value is amber, old struck; `changeMarks: 'added-removed'` (`change-marks`) keeps red and green.
-- **Links tab:** `showLinks` adds `Examples | Links` to the right sidebar: the schemas an entry uses and where a schema is used, in separate sections, across files, with added/removed marks in comparisons.
-- **Schema examples:** schemas and Protobuf messages show a generated example.
-- **Overview:** the overview uses the full width; set `--av-overview-max-width` to cap it.
+- **Descriptions:** full CommonMark and GitHub Markdown; `links.rules` links ticket ids; `` `Pet` `` and ref links open that schema.
+- **Changes:** changed descriptions mark only changed words (`disableWordDiff`); replaced values are amber, old struck (`changeMarks` keeps red / green).
+- **Links tab and schema examples:** `showLinks` adds a Links tab (uses / used by); schemas and Protobuf messages get a generated example.
+- **Overview:** full width (`--av-overview-max-width` caps it); cards on phones.
+- **Phones and tablets:** fits the host's width (give it one): examples in a sheet below 1200 px; drawer, inline changes below 900; 44 px targets.
+- **Host header:** `hideCompactToolbar`, `openNav()`, `openPanel()`, `closeOverlays()`; `state().overlay` and `appliedLayout` report it.
 
 ## 0.3.5 (2026-12-11)
 

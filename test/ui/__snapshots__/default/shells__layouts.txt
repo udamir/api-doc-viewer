@@ -2368,6 +2368,13 @@
 
 ### shells-layouts--stacked-with-examples-narrow
 <div.av-inline.av-root.av-stacked.sb-live data-theme=light data-ui-ready=1 style=--av-sidebar-w:300px>
+ <div.av-tb>
+  <button.av-tb-btn.av-tb-menu title=Entries hidden type=button aria-expanded=false aria-label=Entries><svg aria-hidden=true><path></></></>
+  <div.av-tb-title>
+   <div.av-tb-t><.av-tb-tt>Pet store</></>
+   <div.av-tb-s>v2.0.0</>
+  <button.av-tb-btn.av-tb-search title="Search entries" hidden type=button aria-expanded=false aria-label="Search entries"><svg aria-hidden=true><circle></><path></></></>
+  <button.av-tb-btn.av-tb-panel title=Examples hidden type=button aria-expanded=false aria-label=Examples><svg aria-hidden=true><rect></><path></></></>
  <div.av-body>
   <aside.av-outline>
    <div.av-sb-head>
@@ -2467,8 +2474,6 @@
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L18><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-h>Allowed</><.lb-vals.lb-vv><.lb-tk-e>dog</><.lb-tk-e>cat</><.lb-tk-e>fish</></></></>
              <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L19 data-key=L19><.lb-g></><.lb-c style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
              <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=3 data-k=L20><.lb-g></><.lb-c style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
-             <div.lb-r.lb-r1.lb-rfield role=treeitem aria-level=3 data-k=L21><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-f.lb-lv2.lb-nbx style=left:55px></><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-n>name</><.lb-tk-t>string</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-             <div.lb-r.lb-r1.lb-rfield.lb-tg role=treeitem title="Show the fields of this type here" aria-expanded=false aria-level=3 data-act=cycle data-cycle="response-201/mt:application~1json/p:category/p:children/items" data-k=L22 data-key=L22><.lb-g></><.lb-c style="padding-left:64px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-e.lb-en.lb-l.lb-lv2.lb-nbx style=left:55px></><.lb-nbc aria-hidden=true></><.lb-tk-n>children</><.lb-tk-t>array[Category]</><.lb-lead aria-hidden=true></><.lb-tk-p.lb-tk-rec.lb-tk-right>recursive</><.lb-tk-opt>optional</></></>
      <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-stackpane (scrolled): 36
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-nbc.lb-space aria-hidden=true></><.lb-clamp.lb-lk.lb-mdc data-act=more data-key=L0:q><div.lb-md.lb-tk-q><p>Sample API for the <strong>api-viewer</> prototype. Pets, owners and a recursive <a.lb-sl title="Open Category" href=# data-av-link="" data-entry="schema Category"><code>Category</></> tree.</><p>Version 2 adds owners' pets and paging cursors.</></><.lb-more role=button tabindex=0 aria-expanded=false data-act=more data-key=L0:q>Show more</></></></>

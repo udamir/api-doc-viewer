@@ -76,15 +76,17 @@ const AXES: Record<DemoLayout, { pane: 'single' | 'stacked'; hideSidebar: boolea
 /** the entries that stay with show schemas off: what a client calls, and the document and its files */
 const CALLABLE = new Set(['operation', 'webhook', 'async-operation', 'rpc', 'graphql-field', 'document', 'file'])
 
-/** the demo's controls at the start of the bar: the example, or your files; the layout and, embedded, the entry */
+/** the demo's controls at the start of the bar: the example, or your files; embedded, the entry */
 const LEAD = `
   <select id="example" aria-label="Example"></select>
   <span class="dtb-files" hidden>
     <label class="dtb-btn dtb-file" title="The earlier version (leave empty to show one document)"><input id="before-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">Before</span><span class="dtb-file-n">choose a file</span></label>
     <label class="dtb-btn dtb-file" title="The later version, or the only document"><input id="after-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">After</span><span class="dtb-file-n">choose a file</span></label>
   </span>
-  <span class="dtb-seg dtb-layout" role="group" aria-label="Layout">${LAYOUTS.map(([v, t, title]) => `<button type="button" data-layout="${v}" title="${esc(title)}">${esc(t)}</button>`).join('')}</span>
   <select id="entry" class="dtb-entry" aria-label="Entry" hidden></select>`
+
+/** the layout switch, after the lead (in the bar's More menu on a phone) */
+const LAYOUT = `<span class="dtb-seg dtb-layout" role="group" aria-label="Layout">${LAYOUTS.map(([v, t, title]) => `<button type="button" data-layout="${v}" title="${esc(title)}">${esc(t)}</button>`).join('')}</span>`
 
 /** the demo's settings in the Style popup's Viewer section */
 const SETTINGS = `
@@ -101,6 +103,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   lead.className = 'dtb-lead-demo'
   lead.style.display = 'contents'
   lead.innerHTML = LEAD
+  const layoutBox = document.createElement('span')
+  layoutBox.style.display = 'contents'
+  layoutBox.innerHTML = LAYOUT
   const settings = document.createElement('span')
   settings.style.display = 'contents'
   settings.innerHTML = SETTINGS
@@ -166,7 +171,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   setQuery('pane', undefined)
   setQuery('sidebar', undefined)
   setQuery('layout', layout === 'sidebar' ? undefined : layout)
-  const layoutEl = lead.querySelector<HTMLElement>('.dtb-layout')!
+  const layoutEl = layoutBox.querySelector<HTMLElement>('.dtb-layout')!
   const entryEl = lead.querySelector<HTMLSelectElement>('#entry')!
   /** the layout the viewer's axes show (a stack is the stacked layout whatever the outline) */
   const layoutOf = (st: { pane: string; sidebar: boolean }): DemoLayout =>
@@ -209,7 +214,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     // the viewer's bars, the demo's own on the viewer's API: the one bar (the example, title, modes, expand /
     // collapse, the Style popup with every setting; no theme button: the theme follows the portal's) and the status bar (stats, load time, keys)
     bars = [
-      mountToolbar($('#toolbar'), viewer, { lead, settings, theme: false }),
+      mountToolbar($('#toolbar'), viewer, { lead, extra: layoutBox, settings, theme: false }),
       mountStatusBar($('#statusbar'), viewer, { extra: status }),
     ]
     // the layout and the settings changed in the popup are kept in the URL; the entry picker follows the navigation

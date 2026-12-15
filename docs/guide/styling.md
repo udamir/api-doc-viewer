@@ -124,6 +124,11 @@ Three tokens set the room around the content, on the viewer's root or any ancest
 An examples column that is hidden (`examples: 'hidden'`, or an entry without examples) takes no room: the lines fill
 its width.
 
+The viewer's and the embed's roots are size containers (`container: av / inline-size`, which adds layout containment):
+they lay themselves out by their own width at 640, 900 and 1200 px ([Narrow screens and touch](/guide/displays#narrow-screens-and-touch)).
+The widths are fixed (no tokens). A root in a shrink-to-fit parent needs a width of its own. On a touch screen the row
+heights grow to 44 px; standalone components are not containers.
+
 ### A host's tokens
 
 A host with a token system of its own maps it onto a small set: the shell's `--av-*` and the lines' tokens on
