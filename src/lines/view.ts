@@ -2271,6 +2271,8 @@ export class LinesView {
     if ((e.target as HTMLElement).closest?.('a[data-av-link]')) return
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')
     if (!el || !this.root.contains(el)) return
+    // a line or a section bar opens or closes from its chevron only (a fold's Show button is a button of its own)
+    if ((el.dataset.act === 'toggle' || el.dataset.act === 'cycle') && el.matches('.lb-r, .lb-sec') && !onChevron(e, el)) return
     this.act(el)
   }
 
@@ -2388,6 +2390,27 @@ export class LinesView {
 
 /** a share within its bounds, to 0.1 % (as the style keeps it: the view laid out at the share it keeps) */
 const clampShare = (f: number) => shareOf(f) ?? SHARE.dflt
+
+/** a touch screen's target for a chevron: 44 px square around it (the line's touch height) */
+const TOUCH_HALF = 22
+
+/**
+ * whether a click on a line or a section bar that opens or closes is on its chevron: only the chevron opens or closes
+ * it, a click on the rest (its text, which stays selectable) does nothing. A click from the keyboard or an assistive
+ * technology (`detail` 0) acts; a line without a chevron opens from anywhere on it. On a coarse pointer the chevron's
+ * target is 44 px square around it.
+ */
+function onChevron(e: MouseEvent, el: HTMLElement): boolean {
+  if (!e.detail) return true
+  const t = e.target as HTMLElement
+  if (t.closest('.lb-nbc')) return true
+  const shown = (from: Element) => [...from.querySelectorAll('.lb-nbc:not(.lb-space)')].find((c) => c.getClientRects().length > 0)
+  const chev = shown((t.closest('.lb-c, .lb-sec') as HTMLElement | null) ?? el)
+  if (!chev) return !shown(el)
+  if (typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return false
+  const r = chev.getBoundingClientRect()
+  return Math.abs(e.clientX - (r.left + r.width / 2)) <= TOUCH_HALF && Math.abs(e.clientY - (r.top + r.height / 2)) <= TOUCH_HALF
+}
 
 /** a selector that finds a focused control again after its markup was drawn again */
 function focusKey(el: HTMLElement): string | undefined {

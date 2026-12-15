@@ -50,7 +50,9 @@ export function variantStories(stories) {
   )
 }
 
-const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', nth })
+// a line opens or closes from its chevron only: the step clicks the nth line's chevron
+const CHEV = '.lb-nbc:not(.lb-space)'
+const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', inner: CHEV, nth })
 const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
 const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
 const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
@@ -439,7 +441,7 @@ export const SCENARIOS = [
     keepPlace: true,
     steps: [
       { name: 'docked at the first 1280 render', check: 'docked', record: 'docked' },
-      { name: 'open the closed row', click: '.lb-pane [data-act="toggle"][aria-expanded="false"]:not(.lb-fact)' },
+      { name: 'open the closed row', click: '.lb-pane [data-act="toggle"][aria-expanded="false"]:not(.lb-fact)', inner: CHEV },
       // a shorter page: the lines have room to scroll at every width (a wider pane wraps less, so its lines are shorter)
       { name: 'resize 1280 x 480', resize: 1280, height: 480 },
       { name: 'scroll the lines 300 px', pane: '.av-lines .lb-vp', scroll: 300 },

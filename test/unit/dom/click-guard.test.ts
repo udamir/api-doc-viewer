@@ -1,6 +1,6 @@
 // Selecting text is not a click: a drag over a line (the pointer moved, or a selection made), a double click (it selects
-// a word) or a triple click (the line) leaves every line, bar and row as it was; a plain click and the keyboard still
-// open and close.
+// a word) or a triple click (the line) leaves every line, bar and row as it was; a plain click on the chevron and the
+// keyboard still open and close. Only the chevron opens or closes: a click on the line's text does nothing.
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { ClickGuard, selectionIn } from '../../../src/lines/click-guard'
 import { LinesView } from '../../../src/lines/view'
@@ -84,18 +84,42 @@ describe('in a lines view', () => {
     el.style.height = '400px'
     new LinesView(el, parseLines(DSL), { view: 'docs', legend: false, height: 'auto', maxHeight: 'none', scroll: 'none' })
     const row = () => el.querySelector<HTMLElement>('[data-act="toggle"]')!
-    return { el, row, open: () => row().getAttribute('aria-expanded') === 'true' }
+    const chev = () => row().querySelector<HTMLElement>('.lb-nbc')!
+    return { el, row, chev, open: () => row().getAttribute('aria-expanded') === 'true' }
   }
 
-  it('a plain click closes and opens the line', () => {
+  it('a plain click on the chevron closes and opens the line', () => {
     const v = view()
     expect(v.open()).toBe(true)
-    down(v.row())
-    click(v.row())
+    down(v.chev())
+    click(v.chev())
     expect(v.open()).toBe(false)
-    down(v.row())
-    click(v.row())
+    down(v.chev())
+    click(v.chev())
     expect(v.open()).toBe(true)
+  })
+
+  it('a plain click on the line, not on its chevron, leaves it as it was', () => {
+    const v = view()
+    const name = v.row().querySelector<HTMLElement>('.lb-tk-n')!
+    for (const target of [v.row(), name]) {
+      down(target)
+      click(target)
+      expect(v.open()).toBe(true)
+    }
+    // closed, the same: a click on the line does not open it
+    down(v.chev())
+    click(v.chev())
+    expect(v.open()).toBe(false)
+    down(name)
+    click(v.row().querySelector<HTMLElement>('.lb-tk-n')!)
+    expect(v.open()).toBe(false)
+  })
+
+  it('a click from an assistive technology (detail 0) on the line toggles it', () => {
+    const v = view()
+    v.row().click()
+    expect(v.open()).toBe(false)
   })
 
   it('dragging over the line to select its text leaves it open', () => {
@@ -117,15 +141,38 @@ describe('in a lines view', () => {
   it('a double click (select a word) and a triple click (select the line) leave it open', () => {
     const v = view()
     for (const detail of [1, 2]) {
-      down(v.row())
-      click(v.row(), { detail })
+      down(v.chev())
+      click(v.chev(), { detail })
     }
     expect(v.open()).toBe(true)
     for (const detail of [1, 2, 3]) {
-      down(v.row())
-      click(v.row(), { detail })
+      down(v.chev())
+      click(v.chev(), { detail })
     }
     expect(v.open()).toBe(true)
+  })
+
+  it('a section bar (Request) opens and closes from its chevron only; Enter on the bar toggles it', () => {
+    const el = host()
+    el.style.height = '400px'
+    new LinesView(el, parseLines(['S=0 Request', '=_0 n:id | t:integer'].join('\n')), {
+      view: 'docs',
+      legend: false,
+      height: 'auto',
+      maxHeight: 'none',
+      scroll: 'none',
+    })
+    const bar = () => el.querySelector<HTMLElement>('.lb-rhline[data-act="toggle"]')!
+    const open = () => bar().getAttribute('aria-expanded') === 'true'
+    expect(open()).toBe(true)
+    down(bar())
+    click(bar())
+    expect(open()).toBe(true)
+    down(bar().querySelector('.lb-nbc')!)
+    click(bar().querySelector('.lb-nbc')!)
+    expect(open()).toBe(false)
+    bar().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    expect(open()).toBe(true)
   })
 
   it('Enter on the line still toggles it', () => {

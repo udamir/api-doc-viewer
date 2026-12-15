@@ -292,10 +292,12 @@ async function render(page, c) {
         if (SHOT) await shot(page, c, i + 1)
         continue
       }
-      const loc = page
+      const found = page
         .locator(st.click ?? st.focus)
         .filter({ visible: true })
         .nth(st.nth ?? 0)
+      // `inner`: the part of the element the step clicks (a line's chevron: only it opens or closes the line)
+      const loc = st.inner ? found.locator(st.inner).filter({ visible: true }).first() : found
       if (!(await loc.count())) {
         out.push(`! no element ${st.click ?? st.focus} #${st.nth ?? 0}`)
         continue
