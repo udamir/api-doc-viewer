@@ -1,7 +1,7 @@
 // History on a phone, fix cycle 1 of api-viewer-next#008 Phase 8 (work/verify-phase8.md):
-// - F1  below 640 px the bar's status is hidden (for screen readers only) once the version is shown, never while it
-//       loads: `data-status` on `.av-hb-status` and the stylesheet's rule (T-29).
-// - F2  at 320 px the side's badge keeps its width, only `current` ellipsizes (the stylesheet; geometry: UI case).
+// - F1  the bar's status is empty and out of the row once the version is shown (#007 UI text pass: the pickers name
+//       the versions), a spinner while it loads: `data-status` on `.av-hb-status` and the stylesheet's rule (T-29).
+// - F2  at 320 px the side's badge keeps its width; the pickers have no `current` badge (#007 UI text pass).
 // - F4  `SegPop`'s opt-in `matchWidth`: the list takes the element's width and left edge; without it, its own width.
 //       The embed's history bar below 640 px passes the pickers' row, at 768 nothing.
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
@@ -54,34 +54,31 @@ describe('F1 the loading status stays visible below 640 px', () => {
     void v.openHistory({ version: 'v2' })
     const status = () => el.querySelector<HTMLElement>('.av-hb .av-hb-status')
     await until(() => status()?.dataset.status === 'loading')
-    expect(status()!.textContent).toMatch(/^Loading /)
+    expect(status()!.textContent).toBe('Loading')
+    expect(status()!.querySelector('.av-hs-spin')).not.toBeNull()
     gate.resolve()
     await until(() => status()?.dataset.status === 'ready')
-    expect(status()!.textContent).toMatch(/^Showing /)
+    expect(status()!.textContent).toBe('')
   })
 
-  it('f1 the stylesheet hides the status below 640 px only when it is ready; loading takes a line of its own', () => {
+  it('f1 the stylesheet takes the status out of the row only when it is ready (never while loading)', () => {
     const rules = scanCss('src/dom/styles.css')
-    const phone = (r: { at: string[] }) => r.at.some((a) => /^@container av/.test(a) && a.replace(/\s+/g, '').includes('width<640px'))
     const hidden = rules.filter((r) => r.selectors.some((x) => x.includes('.av-hb-status')) && r.decls['clip-path'] === 'inset(50%)')
     expect(hidden.length).toBeGreaterThan(0)
-    for (const r of hidden) {
-      expect(phone(r)).toBe(true)
-      expect(r.selectors.every((x) => x.includes('[data-status=ready]'))).toBe(true)
-    }
-    const loading = rules.filter((r) => phone(r) && r.selectors.some((x) => x.includes('.av-hb-status[data-status=loading]')))
-    expect(loading.some((r) => r.decls['flex-basis'] === '100%')).toBe(true)
+    for (const r of hidden)
+      expect(r.selectors.filter((x) => x.includes('.av-hb-status')).every((x) => x.includes('[data-status=ready]'))).toBe(true)
+    expect(rules.some((r) => r.selectors.some((x) => x.includes('[data-status=loading]')) && r.decls.display === 'none')).toBe(false)
   })
 })
 
-describe('F2 at 320 px only `current` ellipsizes', () => {
-  it('f2 the side badge keeps its width (min-content) and is never ellipsized; current is', () => {
+describe('F2 at 320 px the side badge keeps its width', () => {
+  it('f2 the side badge keeps its width (min-content) and is never ellipsized; no current badge rule', () => {
     const rules = scanCss('src/dom/styles.css')
     const side = rules.filter((r) => r.selectors.some((x) => /\.av-hs-tag-(before|after)/.test(x) && x.includes('.av-hb-pick')))
     expect(side.some((r) => r.decls['min-width'] === 'min-content' || r.decls.flex === 'none')).toBe(true)
     expect(side.some((r) => r.decls['text-overflow'] === 'ellipsis')).toBe(false)
     const cur = rules.filter((r) => r.selectors.some((x) => x.includes('.av-hb-pick > .av-hs-tag-current')))
-    expect(cur.some((r) => r.decls['text-overflow'] === 'ellipsis')).toBe(true)
+    expect(cur).toEqual([])
   })
 })
 

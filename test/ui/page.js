@@ -762,7 +762,7 @@
     const exit = bar.querySelector(':scope > .av-hb-exit')
     if (exit)
       out.push(
-        `-- exit: ${exit.querySelector('.av-hb-exit-l') && drawn(exit.querySelector('.av-hb-exit-l')) ? 'label' : 'icon'} "${exit.getAttribute('aria-label')}"`,
+        `-- exit: ${exit.textContent.trim() && !exit.querySelector('svg') ? 'label' : 'icon'} "${exit.getAttribute('aria-label') ?? exit.textContent.trim()}"`,
       )
     const st = bar.querySelector(':scope > .av-hb-status')
     if (st) {

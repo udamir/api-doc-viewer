@@ -83,7 +83,7 @@ async function flow() {
   await historyIs(page, 'ready')
   let h = await historyOf(page)
   check('flow: a row click views the version', h.mode === 'view' && h.version === 'v1.5.0', h)
-  check('flow: the bar shows it', (await page.locator('.av-hb .av-hb-status').textContent()).includes('v1.5.0'))
+  check('flow: the bar shows it', (await page.locator('.av-hb .av-hb-pick[data-side="view"]').textContent()).includes('v1.5.0'))
   check('flow: the row is marked viewing', !!(await page.$('.av-expane li.av-hs-i[data-v="v1.5.0"] .av-hs-main[aria-current="true"]')))
   // a row's Diff icon: Diff with the current version
   await page.locator('.av-expane li.av-hs-i[data-v="v1.4.0"]').hover()

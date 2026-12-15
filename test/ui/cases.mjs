@@ -817,7 +817,7 @@ export const SCENARIOS = [
   // or its own width, the compact changes row under the bar); `hrows` (the History tab's rows, their height, the Diff
   // icons shown without hover).
   // T-29 below 640 px the bar is two rows (chip, View | Diff and the exit's icon; then the pickers sharing their row); at
-  // 768 one wrapped bar with the exit's label and the status; nothing wider than the shell; light and dark
+  // 768 one wrapped bar with Close (the status is empty once shown: #007 UI text pass); nothing wider than the shell; light and dark
   ...['history-view', 'history-diff'].flatMap((story) =>
     [390, 768].flatMap((w) =>
       ['light', 'dark'].map((theme) => ({
@@ -836,11 +836,11 @@ export const SCENARIOS = [
                     'row 1: chip, View | Diff, exit',
                     'row 2: pickers',
                     'pickers: a full row of their own',
-                    'exit: icon',
+                    'exit: label',
                     'status: for screen readers only',
                     ...(story === 'history-diff' ? ['pickers: two equal halves', 'changes row: under the bar'] : []),
                   ]
-                : ['exit: label', 'status: shown, not clipped'],
+                : ['exit: label', 'status: for screen readers only'],
             forbid: ['! status clipped', '! picker label clipped'],
           },
           { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
@@ -848,7 +848,7 @@ export const SCENARIOS = [
       })),
     ),
   ),
-  // T-29 the narrowest phones (fix cycle 1, F2): 360 nothing clipped; 320 only the `current` badge ellipsizes, the side's badge and the labels whole
+  // T-29 the narrowest phones (fix cycle 1, F2): 320 and 360 nothing clipped (no `current` badge since the #007 UI text pass)
   ...[320, 360].map((w) => ({
     id: 'shells-adaptive--history-diff',
     name: `${w}`,
@@ -857,7 +857,7 @@ export const SCENARIOS = [
       {
         name: 'the bar',
         check: 'hbar',
-        expect: ['history bar: 2 rows', 'pickers: two equal halves', ...(w === 320 ? ['! picker label clipped "current"'] : [])],
+        expect: ['history bar: 2 rows', 'pickers: two equal halves'],
         forbid: [
           '! picker label clipped "before"',
           '! picker label clipped "after"',
@@ -897,7 +897,7 @@ export const SCENARIOS = [
       { name: 'the rows', check: 'hrows', expect: ['history rows: 3, 48 px high'] },
       { name: 'v1.5.0 viewed', click: '.av-expane li.av-hs-i[data-v="v1.5.0"] .av-hs-main' },
       { name: 'Escape', key: 'Escape' },
-      { name: 'the bar', check: 'hbar', expect: ['history bar: 2 rows', 'exit: icon'] },
+      { name: 'the bar', check: 'hbar', expect: ['history bar: 2 rows', 'exit: label'] },
       { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
     ],
   },

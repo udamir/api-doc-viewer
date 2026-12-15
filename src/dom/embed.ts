@@ -431,14 +431,11 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     if (tab && !tab.closest('[hidden]')) return tab.focus()
     inner.querySelector<HTMLElement>('.lb-vp')?.focus({ preventScroll: true })
   }
-  /** a version's label (its row's), else its id */
-  const labelOf = (id: string | undefined) => (id === undefined ? 'the current version' : (hist.core.version(id)?.label ?? id))
-  /** what a pointer the version lacks reads in history mode (D-15): "Not in v1.4.0." */
+  /** what a pointer the version lacks reads in history mode (D-15; the bar's pickers name the versions) */
   const notIn = (): string | undefined => {
     const h = hist.state
     if (!h || historyMode() === undefined) return undefined
-    if (h.mode === 'view') return `Not in ${labelOf(h.version)}.`
-    return `Not in ${labelOf(h.from)} or ${labelOf(h.version)}.`
+    return h.mode === 'view' ? 'Not in this version.' : 'Not in either version.'
   }
   /**
    * the pointer to resolve: an `entry` + `read` embed's pointer is in its file; a version that is a workspace takes it
@@ -548,7 +545,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     resolution = r
     clear()
     const current = () => my === seq && !!session.info
-    // in history mode a pointer the version lacks: "Not in v1.4.0.", the bar and the panel stay (D-15)
+    // in history mode a pointer the version lacks: "Not in this version.", the bar and the panel stay (D-15)
     const absent = notIn()
     setAbsent(r.kind === 'missing' && absent !== undefined)
     if (r.kind === 'missing') {

@@ -845,7 +845,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     const l = c.loaded
     const o = outlineOf(c)
     const version = o?.version ? (/^v/i.test(o.version) ? o.version : `v${o.version}`) : undefined
-    // history mode: the version viewed, or the two compared (#008 § Cross-project contract)
+    // history mode: none (the bar's pickers show the versions)
     const sub = hbar.subtitle() ?? (l && versionLabel(l, st.mode)) ?? version
     const e = st.pane === 'single' ? openEntryRef() : undefined
     if (!e) return { title: o?.title ?? '', ...(sub ? { sub } : {}) }
@@ -1014,13 +1014,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   /** the next animation frame (a timer where there is none) */
   const frame = () =>
     new Promise<void>((r) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => r()) : setTimeout(r, 16)))
-  /** the version's label for the absent message */
-  const versionName = (id: string | undefined) => (id === undefined ? 'the current version' : (ctl.historyHost.version(id)?.label ?? id))
-  function absentText(entry: string): string {
-    const h = ctl.history
-    const name = c.loaded?.files ? parseEntryKey(entry).entry : entry
-    if (!h || h.mode === 'view') return `${name} is not in ${versionName(h?.version)}: it was added later, removed or renamed.`
-    return `${name} is in neither ${versionName(h.from)} nor ${versionName(h.version)}: it was added later, removed or renamed.`
+  /** the absent message: the entry and the versions are named by the sidebar and the bar's pickers already */
+  function absentText(): string {
+    return ctl.history?.mode === 'diff' ? 'Not in either version.' : 'Not in this version.'
   }
   // a search's query marked in the lines drawn (the entry pane and the stack)
   const marker = new LinesMarker(body)
@@ -1214,7 +1210,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       linesScroll.style.display = ''
       absentEl = document.createElement('div')
       absentEl.className = 'av-hb-absent'
-      absentEl.textContent = absentText(st.entryId)
+      absentEl.textContent = absentText()
       linesScroll.appendChild(absentEl)
       showExamples(st.entryId)
       stats()

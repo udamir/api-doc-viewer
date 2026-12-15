@@ -14,8 +14,8 @@
 //   heading and no tablist (Q-06). Its bar is `.av-hb`, the previous sibling of `.av-embed-body` in the embed's root.
 // - The stacked pane's columns are `.av-stk-ex[data-id=<entry id>]` (as today); with a provider each has a tablist with
 //   `data-tab` `examples` and `history`; the bar is the first child of `.av-stackpane` (not in `.av-main`).
-// - The embed's "missing in history mode" message is `.av-embed-msg` and starts with "Not in <label>" (D-11, design §
-//   Embed: "Not in v1.4.0."); the label is the list's label (`v3.0.0`).
+// - The embed's "missing in history mode" message is `.av-embed-msg`: "Not in this version." (View) or "Not in either
+//   version." (Diff); the pickers name the versions (#007 UI text pass, 2026-12-15; D-11 said "Not in v1.4.0.").
 // - The element: `el.history = provider` (a property, not an attribute) and the event `av-history` with the shell's
 //   `history` event as `detail`. A shell that is made again (RECREATE attribute) on an own session is loaded from an
 //   `src` url that a stubbed `fetch` answers.
@@ -114,7 +114,12 @@ describe('T-35 stacked (D-06)', () => {
     expect(exitBtn(el)).not.toBeNull()
     expect(pane.querySelector('.av-cb-row')).toBeNull()
     // the columns keep their tab and mark the version shown
-    await until(() => /viewing/i.test(text(rowsOf(col(el, 'GET /pets')!).find((li) => text(li).includes('v1.0.0')))))
+    await until(
+      () =>
+        !!rowsOf(col(el, 'GET /pets')!)
+          .find((li) => text(li).includes('v1.0.0'))
+          ?.classList.contains('av-hs-on'),
+    )
 
     // Diff: the same bar, still no changes row in the stack
     expect(await v.openHistory({ from: 'v1' })).toBe(true)
@@ -188,7 +193,7 @@ describe('T-36 embed (D-06, D-20, D-30, Q-06)', () => {
     expect(plain.querySelector('.av-expane')).toBeNull()
   })
 
-  it('T-36 a pointer the version lacks reads "Not in v3.0.0." in place of "Nothing at"; the bar and the exit stay', async () => {
+  it('T-36 a pointer the version lacks reads "Not in this version." in place of "Nothing at"; the bar and the exit stay', async () => {
     // the list marks `v4` current, so `v3` (no GET /legacy) is a version to read
     const versions = [
       version('v4', { label: 'v4.0.0', current: true }),
@@ -206,7 +211,7 @@ describe('T-36 embed (D-06, D-20, D-30, Q-06)', () => {
     await until(() => text(el.querySelector('.av-embed-in')).includes('Legacy listing'))
 
     expect(await hx(e).openHistory({ version: 'v3' })).toBe(true)
-    await until(() => /Not in v3\.0\.0/.test(text(el.querySelector('.av-embed-msg'))))
+    await until(() => /Not in this version\./.test(text(el.querySelector('.av-embed-msg'))))
     expect(text(el.querySelector('.av-embed-msg'))).not.toContain('Nothing at')
     expect(barShown(el)).toBe(true)
     expect(exitBtn(el)).not.toBeNull()

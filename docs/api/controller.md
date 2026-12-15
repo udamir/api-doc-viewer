@@ -100,8 +100,8 @@ function createHistoryBar(host: HTMLElement, options: { controller: Controller }
 ```
 
 The bar the viewer puts above the lines in history mode: a **History** chip, **View | Diff** (a radio group), the
-version picker (in Diff the before and after pickers with the swap button between them), a status line and the exit
-(**Current version**, or **Back to changes** when the document loaded is a comparison). Hidden (`root.hidden`) outside
+version picker (in Diff the before and after pickers with the swap button between them), a status (a spinner while
+loading, an error with Retry) and **Close** (back to the document loaded: the current version, or the comparison). Hidden (`root.hidden`) outside
 history mode. `root`, `destroy()`. DOM classes in [Components](/api/components#history-bar).
 
 ## createEntryView

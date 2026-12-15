@@ -7,14 +7,14 @@
 // - T-35  the examples sheet's name (`ExamplesPane.title`: the grab's name, the sheet header, the dialog's and the
 //         panel button's label) names History when the column has the tab. Gap 1.
 // - T-36  the sheet follows the Overview's history when its first page answers (`overlays.sync()`). Gap 2.
-// - T-29  the compact bar's subtitle in history mode (`viewing v2.0.0`, `v1.0.0 → v3.0.0`), the History tab in the
+// - T-29  the compact bar has no subtitle in history mode (the bar's pickers show the versions), the History tab in the
 //         peek, the bar in Diff with the changes bar's compact row under it, and the full-width listbox below 640.
 //
 // Assumptions the implementer may adjust (the behaviour matters, not the exact text or element):
 // - The sheet's name is built from the tabs present, as the design says ("the label names only the tabs present"):
 //   `Examples`, `Examples and links`, `Examples and history`, `Examples, links and history`, and `History` for a
 //   history-only column. (An Oxford-comma-free list, as the existing "Examples and links".)
-// - The subtitle is exactly `viewing <label>` (View) and `<before label> → <after label>` (Diff), the labels the list gives.
+// - In history mode the compact bar's subtitle is empty (#007 UI text pass: the pickers name the versions once).
 // - Below 640 the picker's list takes the width of the `.av-hb-picks` row: its element in `#lb-layer` gets an inline
 //   `width` (or `min-width`) equal to that row's width (happy-dom has no layout, the test stubs the rectangles);
 //   at 768 it keeps its own width (no inline width).
@@ -170,7 +170,7 @@ describe('T-36 the sheet follows the Overview’s history (peek and button) when
 })
 
 describe('T-29 the compact bar’s subtitle in history mode', () => {
-  const sub = (el: Element) => text(q(el, '.av-tb-s'))
+  const sub = (el: Element) => text(el.querySelector('.av-tb-s'))
   async function inHistory(w = 390) {
     const h = fakeHistory({ versions: [...THREE, version('v0', { label: 'v0.9.0' })] })
     const s = await petsSession()
@@ -178,41 +178,44 @@ describe('T-29 the compact bar’s subtitle in history mode', () => {
     return { ...n, h }
   }
 
-  it('t29 View: "viewing v2.0.0"; the plain subtitle is back after the exit', async () => {
+  it('t29 View: no subtitle (the picker shows the version); the plain subtitle is back after the exit', async () => {
     const { el, v } = await inHistory()
     const plain = sub(el)
-    expect(plain).not.toMatch(/viewing|→/)
+    expect(plain).not.toBe('')
     await v.openHistory({ version: 'v2' })
     await until(() => v.state().history?.status === 'ready')
-    expect(sub(el)).toBe('viewing v2.0.0')
+    expect(sub(el)).toBe('')
     await v.closeHistory()
     await until(() => sub(el) === plain)
   })
 
-  it('t29 Diff: "v1.0.0 → v3.0.0" (the after side is the current version), "v1.0.0 → v2.0.0" for two past versions', async () => {
+  it('t29 Diff: no subtitle, for the current version and for two past versions', async () => {
     const { el, v } = await inHistory()
     await v.openHistory({ from: 'v1' })
     await until(() => v.state().history?.status === 'ready')
-    expect(sub(el)).toBe('v1.0.0 → v3.0.0')
+    expect(sub(el)).toBe('')
     await v.openHistory({ from: 'v1', version: 'v2' })
-    await until(() => sub(el) === 'v1.0.0 → v2.0.0')
+    await until(() => v.state().history?.version === 'v2' && v.state().history?.status === 'ready')
+    expect(sub(el)).toBe('')
   })
 
-  it('t29 the swap and the exit are followed (Diff swapped: "v3.0.0 → v1.0.0")', async () => {
+  it('t29 the swap keeps no subtitle; the exit brings the plain one back', async () => {
     const { el, v } = await inHistory()
+    const plain = sub(el)
     await v.openHistory({ from: 'v1' })
-    await until(() => sub(el) === 'v1.0.0 → v3.0.0')
+    await until(() => sub(el) === '')
     q(el, '.av-hb-swap').click()
-    await until(() => sub(el) === 'v3.0.0 → v1.0.0')
+    await until(() => v.state().history?.from === 'v3')
+    expect(sub(el)).toBe('')
     q(el, '.av-hb-exit').click()
-    await until(() => !/→|viewing/.test(sub(el)))
+    await until(() => sub(el) === plain)
   })
 
   it('t29 at 768 too (the compact bar shows there), not at 1300 (no bar)', async () => {
     const a = await inHistory(768)
     await a.v.openHistory({ version: 'v2' })
     await until(() => a.v.state().history?.status === 'ready')
-    expect(sub(a.el)).toBe('viewing v2.0.0')
+    expect(sub(a.el)).toBe('')
     const b = await inHistory(1300)
     await b.v.openHistory({ version: 'v2' })
     await until(() => b.v.state().history?.version === 'v2')
@@ -242,7 +245,7 @@ describe('T-29 the bar and the History tab on a phone', () => {
     expect(li.filter((r) => r.querySelector('button.av-hs-diff')).length).toBe(2)
   })
 
-  it('t29 Diff: the bar has the chip, View | Diff, the pickers with the swap button, and the exit with its aria-label; its compact changes row is under it', async () => {
+  it('t29 Diff: the bar has the chip, View | Diff, the pickers with the swap button, and Close; its compact changes row is under it', async () => {
     const { el, v } = await phone()
     await v.openHistory({ from: 'v1' })
     await until(() => v.state().history?.status === 'ready')
@@ -258,8 +261,8 @@ describe('T-29 the bar and the History tab on a phone', () => {
       'av-hb-pick',
     ])
     const exit = q(bar, '.av-hb-exit')
-    expect(exit.getAttribute('aria-label')).toBe('Current version')
-    expect(text(exit.querySelector('.av-hb-exit-l'))).toBe('Current version')
+    expect(text(exit)).toBe('Close')
+    expect(exit.hasAttribute('title')).toBe(false)
     // the changes bar's compact row follows the history bar in the same pane (D-22), at 390 and not duplicated
     const compact = el.querySelector('.av-cb-compact')
     expect(compact, 'the compact changes bar in Diff').not.toBeNull()
@@ -272,7 +275,7 @@ describe('T-29 the bar and the History tab on a phone', () => {
     await v.openHistory({ from: 'v1' })
     await until(() => v.state().history?.status === 'ready')
     const pk = [...el.querySelectorAll<HTMLElement>('.av-hb-picks .av-hb-pick')]
-    expect(pk.map((b) => b.getAttribute('aria-label'))).toEqual(['Before v1.0.0', 'After v3.0.0 current'])
+    expect(pk.map((b) => b.getAttribute('aria-label'))).toEqual(['Before v1.0.0', 'After v3.0.0'])
     expect(q(el, '.av-hb-swap').getAttribute('aria-label')).toBe('Swap before and after')
   })
 })

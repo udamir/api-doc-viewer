@@ -9,8 +9,10 @@
 //   `.av-hb-picks button[aria-haspopup=listbox]` whose `aria-label` is "Version: …" (View) or "Before …" /
 //   "After …" (Diff; the badge and the label, changed 2026-12-15); its options are `[role=option]` in `#lb-layer`, the side on the other picker has
 //   `aria-disabled="true"`; the `before` / `after` badges are text inside the picker button.
-// - The exit is `.av-hb-exit` (text `Current version` or `Back to changes`); Retry is a button named `Retry` in the bar;
-//   the status is `.av-hb-status[aria-live=polite]`; the bar is `hidden` (or absent) outside history mode.
+// - The exit is `.av-hb-exit` named `Close` (#007 UI text pass, 2026-12-15: it returns to the current version or to the
+//   changes as before); Retry is a button named `Retry` in the bar; the status is `.av-hb-status[aria-live=polite]`,
+//   empty once shown (`data-status`), a spinner named `Loading` while loading; the bar is `hidden` (or absent) outside
+//   history mode. No `title` tooltips in the bar.
 // - The versions' labels come from the list (`v1.0.0`, …); the current side's label is the `current` row's (`v3.0.0`).
 // - T-58 (changed from the spec, see below): `openHistory` waits for the target's first page (Phase 2 deviation), so a
 //   route reloaded before any list opens only after the page arrived and never reads an id the list marks `current`.
@@ -158,39 +160,40 @@ describe('T-29 pickers and the View | Diff switch (AC-1, D-25, D-32)', () => {
 })
 
 describe('T-30 exit (AC-2)', () => {
-  it('T-30 a single document: Current version restores the original and focuses the History tab', async () => {
+  it('T-30 a single document: Close restores the original and focuses the History tab', async () => {
     const h = fakeHistory()
     const { s, el, v } = await setup(h)
     const original = s.input
     await enter(v, { version: 'v1' })
     await until(() => !!exitBtn(el))
-    expect(text(exitBtn(el))).toContain('Current version')
+    expect(text(exitBtn(el))).toBe('Close')
     exitBtn(el)!.click()
     await until(() => histOf(v) === undefined && s.input === original && !barShown(el))
     expect(tabNamed(el, 'History')).toBeTruthy()
     expect(document.activeElement).toBe(tabNamed(el, 'History'))
   })
 
-  it('T-30 from a comparison: Back to changes restores the comparison', async () => {
+  it('T-30 from a comparison: Close restores the comparison', async () => {
     const h = fakeHistory()
     const input = comparison()
     const { s, el, v } = await setup(h, { input, entry: 'schema Pet' })
     await enter(v, { from: 'v1' })
     await until(() => !!exitBtn(el))
-    expect(text(exitBtn(el))).toContain('Back to changes')
+    expect(text(exitBtn(el))).toBe('Close')
     exitBtn(el)!.click()
     await until(() => histOf(v) === undefined && s.input === input)
     expect(s.info?.diff).toBe(true)
     expect(barShown(el)).toBe(false)
   })
 
-  it('T-30 the exit button keeps its text in .av-hb-exit-l and an aria-label (#008 hooks)', async () => {
+  it('T-30 the exit button is the plain label Close: no icon, no tooltip; no title anywhere in the bar', async () => {
     const { el, v } = await setup(fakeHistory())
-    await enter(v, { version: 'v1' })
-    await until(() => !!exitBtn(el))
+    await enter(v, { from: 'v1' })
+    await until(() => !!exitBtn(el) && histOf(v)?.status === 'ready')
     const b = exitBtn(el)!
-    expect(b.querySelector('.av-hb-exit-l')!.textContent).toContain('Current version')
-    expect(b.getAttribute('aria-label')).toContain('Current version')
+    expect(b.textContent).toBe('Close')
+    expect(b.querySelector('svg')).toBeNull()
+    expect(barOf(el)!.querySelectorAll('[title]').length).toBe(0)
   })
 })
 
@@ -202,10 +205,11 @@ describe('T-31 status (D-22, D-25)', () => {
     const opening = api(v).openHistory({ version: 'v1' })
     await until(() => barShown(el))
     expect(statusOf(el)!.getAttribute('aria-live')).toBe('polite')
-    await until(() => /Loading v1/.test(text(statusOf(el))))
+    await until(() => statusOf(el)!.dataset.status === 'loading' && text(statusOf(el)) === 'Loading')
     h.gate.readFor.v1.resolve()
     await opening
-    await until(() => /Showing v1/.test(text(statusOf(el))))
+    await until(() => statusOf(el)!.dataset.status === 'ready')
+    expect(text(statusOf(el))).toBe('')
 
     // a failing read
     h.impl.read = (ctx) => {
@@ -215,7 +219,7 @@ describe('T-31 status (D-22, D-25)', () => {
     const failed = api(v).openHistory({ version: 'v2' })
     await failed
     await until(() => histOf(v)?.status === 'error')
-    expect(text(barOf(el))).toContain('v2.0.0 could not be loaded')
+    expect(text(statusOf(el))).toContain('Not loaded')
     expect(text(barOf(el))).toContain('gone')
     expect(exitBtn(el)).not.toBeNull()
     const retry = [...barOf(el)!.querySelectorAll<HTMLButtonElement>('button')].find((b) => text(b) === 'Retry')!
@@ -358,7 +362,7 @@ describe('T-60 swap (D-32, D-12)', () => {
     const sw = swapBtn(el)!
     expect(sw).not.toBeNull()
     expect(sw.getAttribute('aria-label')).toBe('Swap before and after')
-    expect(sw.getAttribute('title')).toBe('Swap before and after')
+    expect(sw.hasAttribute('title')).toBe(false)
     expect(sw.parentElement!.classList.contains('av-hb-picks')).toBe(true)
     const kids = [...sw.parentElement!.children]
     expect(kids.indexOf(sw)).toBeGreaterThan(kids.indexOf(picks(el)[0]!))
@@ -406,14 +410,14 @@ describe('T-60 swap (D-32, D-12)', () => {
     expect(h.calls.read.length).toBe(reads)
   })
 
-  it('T-60 no list marks a current row: the swap is aria-disabled with a title and does nothing; View has no swap', async () => {
+  it('T-60 no list marks a current row: the swap is aria-disabled and does nothing; View has no swap', async () => {
     const h = fakeHistory({ versions: THREE.map((x) => version(x.id, { label: x.label })) })
     const { s, el, v } = await setup(h)
     await enter(v, { from: 'v1' })
     await until(() => picks(el).length === 2)
     const sw = swapBtn(el)!
     expect(sw.getAttribute('aria-disabled')).toBe('true')
-    expect(sw.getAttribute('title')).toBe('Swap needs the current version in the list')
+    expect(sw.hasAttribute('title')).toBe(false)
     const loads: number[] = []
     s.on('loading', (e) => loads.push(e.generation))
     sw.click()

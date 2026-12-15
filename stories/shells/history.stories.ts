@@ -74,7 +74,7 @@ export const DiffPickerOpenDark = dark({ history: { open: { from: 'v1.5.0' }, pi
 const diffPast: Partial<LayoutStory> = { history: { open: { from: 'v1.4.0', version: 'v1.5.0' } } }
 export const DiffPast = viewer(diffPast)
 export const DiffPastDark = dark(diffPast)
-// 7a–7c. a comparison (Changes): the list tags its before and after; View and Diff from Changes ("Back to changes")
+// 7a–7c. a comparison (Changes): the list tags its before and after; View and Diff from Changes (Close returns to them)
 const changes = (h: LayoutStory['history']): Partial<LayoutStory> => ({ example: 'openapi', diff: true, history: h })
 export const ChangesList = viewer(changes({}))
 export const ChangesListDark = dark(changes({}))

@@ -8,7 +8,8 @@
 // - Enter / Space on a row's main button or Diff icon is handled on keydown (happy-dom does not turn a key into a
 //   click), as the Links list's rows are; Tab is not simulated (happy-dom has no focus traversal): the roving
 //   `tabindex` values are asserted instead.
-// - The tab's badge is text inside the History tab (`30+`); the header is text of the panel ("70 versions").
+// - The tab's badge is text inside the History tab (`30+`); the panel's header has no count (#007 UI text pass,
+//   2026-12-15: no `current` / `viewing` badges, no count in the header, no "End of history", ISO dates, no tooltips).
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { createController, type Controller } from '../../../src/dom/controller'
 import { createExamples, type ExamplesBlock } from '../../../src/dom/examples'
@@ -185,7 +186,7 @@ describe('T-22 states and badge (AC-3, D-18)', () => {
     expect(el.querySelector('[role="alert"]')).toBeNull()
   })
 
-  it('T-22 the tab’s badge counts the versions loaded (30+, 60+, 70) and the header says "70 versions"', async () => {
+  it('T-22 the tab’s badge counts the versions loaded (30+, 60+, 70); the header has no count', async () => {
     const h = fakeHistory({ versions: manyVersions(70) })
     const s = await page()
     const el = host()
@@ -194,7 +195,7 @@ describe('T-22 states and badge (AC-3, D-18)', () => {
     v.navigate({ entry: 'GET /pets' })
     await until(() => tabNamed(el, 'History')?.textContent!.includes('30+') === true)
     await openTab(el, 30)
-    expect(el.textContent).toContain('30+ versions')
+    expect(el.textContent).not.toMatch(/\d+\+? versions/)
     buttonNamed(el, 'Load more')!.click()
     await until(() => tabNamed(el, 'History')!.textContent!.includes('60+'))
     buttonNamed(el, 'Load more')!.click()
@@ -202,37 +203,38 @@ describe('T-22 states and badge (AC-3, D-18)', () => {
     const t = tabNamed(el, 'History')!.textContent!
     expect(t).toContain('70')
     expect(t).not.toContain('+')
-    expect(el.textContent).toContain('70 versions')
+    expect(el.textContent).not.toContain('70 versions')
   })
 })
 
 describe('T-23 rows (D-03, D-31)', () => {
   const DATE = '2026-03-05T12:00:00Z'
-  const medium = new Date(DATE).toLocaleDateString(undefined, { dateStyle: 'medium' })
+  const iso = '2026-03-05'
   const versions = () => [
     version('v3', { label: 'v3.0.0', current: true, date: DATE, author: 'Ann', message: 'Make Pet.id a uuid' }),
     version('v2', { label: 'v2.0.0', date: DATE, author: 'Bob', message: 'Add POST /pets' }),
     version('v1', { label: 'v1.0.0', date: DATE }),
   ]
 
-  it('T-23 a row: label, date in medium style, author and message; a bare version drops the missing parts; no dots or counts', async () => {
+  it('T-23 a row: label, ISO date, author and message; a bare version drops the missing parts; no dots or counts', async () => {
     const h = fakeHistory({ versions: versions() })
     const { el } = await blockOn(h)
     await until(() => lis(el).length === 3)
     const [r3, r2, r1] = lis(el) as [HTMLElement, HTMLElement, HTMLElement]
     expect(labelOf(r2)).toBe('v2.0.0')
     const meta2 = r2.querySelector('.av-hs-meta')!.textContent!
-    expect(meta2).toContain(medium)
+    expect(meta2).toContain(iso)
     expect(meta2).toContain('Bob')
     expect(meta2).toContain('Add POST /pets')
     const meta1 = r1.querySelector('.av-hs-meta')!.textContent!
-    expect(meta1).toContain(medium)
+    expect(meta1).toContain(iso)
     expect(meta1).not.toMatch(/Bob|Ann|Add POST/)
     expect(r1.querySelector('.av-hs-meta')).not.toBeNull()
     expect(labelOf(r3)).toBe('v3.0.0')
     expect(el.querySelector('.av-dot, .av-hs-dots, .av-hs-n')).toBeNull()
-    // the row's name carries the full text
+    // the row's name carries the full text; no tooltips
     expect(main(r2).getAttribute('aria-label') ?? main(r2).textContent).toContain('Add POST /pets')
+    expect(el.querySelectorAll('.av-hs [title]').length).toBe(0)
     expect(el.querySelector('ol.av-hs-list')!.getAttribute('aria-label')).toBe('Versions of GET /pets')
   })
 
@@ -250,15 +252,15 @@ describe('T-23 rows (D-03, D-31)', () => {
     ] as const) {
       expect(li.querySelectorAll('button.av-hs-diff').length).toBe(1)
       expect(diffBtn(li)!.getAttribute('aria-label')).toBe(`Compare ${lab} with the current version`)
-      expect(diffBtn(li)!.title).toBe(`Compare ${lab} with the current version`)
+      expect(diffBtn(li)!.hasAttribute('title')).toBe(false)
       expect(diffBtn(li)!.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
       expect(li.querySelector('.av-hs-acts')!.contains(diffBtn(li))).toBe(true)
     }
     // no From here / To here, no aria-pressed
     expect(el.querySelector('[aria-pressed]')).toBeNull()
     expect(el.textContent).not.toMatch(/From here|To here/)
-    // the current row says so
-    expect(tagsOf(r3)).toContain('current')
+    // no `current` badge (the row without a Diff icon is the current one)
+    expect(tagsOf(r3)).toEqual([])
   })
 
   it('T-23 the Diff icon is hidden by opacity (not display or the hidden attribute) and a hover-none rule shows it', async () => {
@@ -291,20 +293,21 @@ describe('T-23 rows (D-03, D-31)', () => {
     const { el } = await blockOn(h, { session: s })
     await until(() => lis(el).length === 3)
     const [r3, r2, r1] = lis(el)
-    expect(tagsOf(r3!)).toEqual(expect.arrayContaining(['current', 'after']))
+    expect(tagsOf(r3!)).toEqual(['after'])
     expect(tagsOf(r2!)).toEqual(['before'])
     expect(tagsOf(r1!)).toEqual([])
   })
 
-  it('T-23 history View: viewing on the viewed version, aria-current on its main button; no before / after', async () => {
+  it('T-23 history View: the viewed row is highlighted with aria-current on its main button; no badges', async () => {
     const h = fakeHistory({ versions: versions() })
     const { el, ctl } = await blockOn(h)
     await until(() => lis(el).length === 3)
     expect(await api(ctl).openHistory({ version: 'v2' })).toBe(true)
-    await until(() => tagsOf(lis(el)[1]!).includes('viewing'))
-    expect(tagsOf(lis(el)[1]!)).toEqual(['viewing'])
+    await until(() => lis(el)[1]!.classList.contains('av-hs-on'))
+    expect(tagsOf(lis(el)[1]!)).toEqual([])
     expect(main(lis(el)[1]!).getAttribute('aria-current')).toBe('true')
-    expect(tagsOf(lis(el)[0]!)).toEqual(['current'])
+    expect(tagsOf(lis(el)[0]!)).toEqual([])
+    expect(lis(el)[0]!.classList.contains('av-hs-on')).toBe(false)
     expect(el.querySelector('[aria-pressed]')).toBeNull()
   })
 
@@ -324,7 +327,7 @@ describe('T-23 rows (D-03, D-31)', () => {
     await until(() => tagsOf(lis(el)[1]!).includes('before') && !tagsOf(lis(el)[2]!).includes('before'))
     ;[r3, r2, r1] = lis(el) as [HTMLElement, HTMLElement, HTMLElement]
     expect(tagsOf(r2)).toEqual(['before'])
-    expect(tagsOf(r3)).toEqual(expect.arrayContaining(['current', 'after']))
+    expect(tagsOf(r3)).toEqual(['after'])
     expect(el.querySelectorAll('.av-hs-range').length).toBe(0)
   })
 
@@ -501,7 +504,7 @@ describe('T-26 keys and actions (D-25)', () => {
 })
 
 describe('T-27 load more', () => {
-  it('T-27 a click while slow: aria-busy and "Loading…"; rows appended; "End of history" at the end', async () => {
+  it('T-27 a click while slow: aria-busy and "Loading…"; rows appended; no Load more (and no footer text) at the end', async () => {
     const h = fakeHistory({ versions: manyVersions(70) })
     const s = await page()
     const el = host()
@@ -509,7 +512,6 @@ describe('T-27 load more', () => {
     await v.ready
     v.navigate({ entry: 'GET /pets' })
     await openTab(el, 30)
-    expect(el.textContent).not.toContain('End of history')
     h.gate.list = deferred()
     buttonNamed(el, 'Load more')!.click()
     await until(() => el.querySelector('button[aria-busy="true"]') !== null)
@@ -522,7 +524,8 @@ describe('T-27 load more', () => {
     buttonNamed(el, 'Load more')!.click()
     await until(() => lis(el).length === 70)
     expect(buttonNamed(el, 'Load more')).toBeUndefined()
-    expect(el.textContent).toContain('End of history')
+    expect(el.textContent).not.toContain('End of history')
+    expect(el.querySelector('ol.av-hs-list')!.nextElementSibling).toBeNull()
   })
 })
 

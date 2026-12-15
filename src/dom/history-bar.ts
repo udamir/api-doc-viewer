@@ -1,13 +1,13 @@
 // The history bar (task 007 D-02, D-19, D-25, D-32): in history mode it takes the changes bar's slot. A History chip,
 // View | Diff (a radiogroup with the changes bar's segment look), the version picker (View) or the before and after
-// pickers with the swap button between them (Diff), a status line (polite live region; an error with Retry) and the
-// exit (`Current version`, or `Back to changes` when the document was a comparison). In Diff the changes bar's own row
-// stays under it (drawn by the shell). Every part acts on the controller's history; hidden outside history mode.
+// pickers with the swap button between them (Diff), a status (a polite live region: empty when shown, a spinner while
+// loading, an error with Retry) and `Close` (back to the current version, or to the changes when the document was a
+// comparison). The pickers show version labels only. In Diff the changes bar's own row stays under it (drawn by the
+// shell). Every part acts on the controller's history; hidden outside history mode.
 import { tabKey } from '../lines/example-view'
 import { SegPop } from '../lines/seg-fit'
 import type { HistoryList, HistoryRoute, HistoryTarget, HistoryVersion } from '../session/history'
 import { type Controller, type ControllerImpl, type HistoryHost, type HistoryState, implOf } from './controller'
-import { dayOf } from './history-panel'
 import { esc } from './html'
 
 export interface HistoryBarOptions {
@@ -35,7 +35,9 @@ export interface HistoryBarInternal {
 
 /** @internal what the viewer reads from its bar */
 export interface HistoryBarPartApi extends HistoryBar {
-  /** the compact bar's subtitle in history mode: `viewing v1.5.0`, `v1.5.0 → v2.0.0`; undefined outside it */
+  /**
+   * the compact bar's subtitle in history mode: '' (none: the bar's pickers show the versions); undefined outside it
+   */
   subtitle(): string | undefined
 }
 
@@ -62,10 +64,8 @@ const ic = (d: string, s = 14, w = 2) =>
 const CLOCK = ic('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>', 13)
 const SWAP = ic('<path d="M7 4L3 8l4 4"/><path d="M3 8h14"/><path d="M17 20l4-4-4-4"/><path d="M21 16H7"/>')
 const CHEV = ic('<path d="M6 9l6 6 6-6"/>', 10, 2.6)
-const BACK = ic('<path d="M10 6l-6 6 6 6M4 12h16"/>', 12, 2.4)
 const SHA = /^[0-9a-f]{7,40}$/i
 const SWAP_TIP = 'Swap before and after'
-const SWAP_OFF = 'Swap needs the current version in the list'
 
 type Side = 'view' | 'before' | 'after'
 const keyOf = (t: HistoryTarget) => `${t.kind}\u0000${t.file ?? ''}\u0000${t.entry?.id ?? ''}\u0000${t.address}`
@@ -156,9 +156,7 @@ class HistoryBarPart implements HistoryBarPartApi {
   }
 
   subtitle(): string | undefined {
-    const h = this.state
-    if (!h) return undefined
-    return h.mode === 'view' ? `viewing ${this.label(h.version ?? '')}` : `${this.label(h.from ?? '')} → ${this.afterLabel(h)}`
+    return this.state ? '' : undefined
   }
 
   // ---------------------------------------------------------------- drawing
@@ -181,8 +179,6 @@ class HistoryBarPart implements HistoryBarPartApi {
     const picks = diff
       ? `${this.picker('before', h.from)}${this.swapHtml(h)}${this.picker('after', h.version)}`
       : this.picker('view', h.version)
-    const exitLabel = h.changes ? 'Back to changes' : 'Current version'
-    const exitTip = h.changes ? 'Leave history mode and return to the changes' : 'Leave history mode and return to the current version'
     const theme = this.src.theme()
     this.root.innerHTML =
       `<span class="lb-theme lb-root av-hb-th" data-theme="${theme}" hidden></span>` +
@@ -190,7 +186,7 @@ class HistoryBarPart implements HistoryBarPartApi {
       `<div class="av-hb-picks">${picks}<div class="lb-swpop" role="listbox" hidden></div></div>` +
       `<span class="av-hb-status" role="status" aria-live="polite" data-status="${h.status}">${this.statusHtml(h)}</span>` +
       (h.status === 'error' ? `<button type="button" class="av-hb-retry" data-k="retry">Retry</button>` : '') +
-      `<button type="button" class="av-hb-exit" data-k="exit" aria-label="${exitLabel}" title="${exitTip}">${BACK}<span class="av-hb-exit-l">${exitLabel}</span></button>`
+      `<button type="button" class="av-hb-exit" data-k="exit">Close</button>`
     if (focusKey) this.root.querySelector<HTMLElement>(`[data-k="${focusKey}"]`)?.focus({ preventScroll: true })
     this.o.drawn?.()
   }
@@ -202,32 +198,22 @@ class HistoryBarPart implements HistoryBarPartApi {
   private picker(side: Side, id: string | undefined): string {
     const h = this.state!
     const label = side === 'after' ? this.afterLabel(h) : id !== undefined ? this.label(id) : ''
-    const v =
-      side === 'after' ? (id !== undefined ? this.host.version(id) : this.currentRow) : id !== undefined ? this.host.version(id) : undefined
-    // the name holds the visible text (the side's badge, the label): `Before v2.0.0`, `After v3.0.0 current`
+    // the name holds the visible text (the side's badge, the label): `Before v2.0.0`, `Version: v1.5.0`
     const name = side === 'view' ? 'Version:' : side === 'before' ? 'Before' : 'After'
     const tag = side === 'view' ? '' : `<span class="av-hs-tag av-hs-tag-${side}">${side}</span>`
-    const cur = v?.current ? '<span class="av-hs-tag av-hs-tag-current">current</span>' : ''
-    const subText = side === 'view' && v ? `${dayOf(v.date)}${v.author ? ` · ${v.author}` : ''}` : ''
-    const sub = subText ? `<span class="av-hb-sub">${esc(subText)}</span>` : ''
-    const aria = `${name} ${label}${v?.current ? ' current' : ''}${subText ? ` ${subText}` : ''}`
-    return `<button type="button" class="av-hb-pick" data-k="pick-${side}" data-side="${side}" data-act="pop" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(aria)}">${[tag, this.labHtml(id, label), cur, sub].filter(Boolean).join(' ')}${CHEV}</button>`
+    return `<button type="button" class="av-hb-pick" data-k="pick-${side}" data-side="${side}" data-act="pop" aria-haspopup="listbox" aria-expanded="false" aria-label="${esc(`${name} ${label}`)}">${[tag, this.labHtml(id, label)].filter(Boolean).join(' ')}${CHEV}</button>`
   }
 
   private swapHtml(h: HistoryState): string {
     const off = h.version === undefined && !this.currentRow
-    const tip = off ? SWAP_OFF : SWAP_TIP
-    return `<button type="button" class="av-hb-swap" data-k="swap" aria-label="${SWAP_TIP}" title="${tip}"${off ? ' aria-disabled="true"' : ''}>${SWAP}</button>`
+    return `<button type="button" class="av-hb-swap" data-k="swap" aria-label="${SWAP_TIP}"${off ? ' aria-disabled="true"' : ''}>${SWAP}</button>`
   }
 
+  /** the status: nothing once shown (the pickers name the versions), a spinner while loading, an error's message */
   private statusHtml(h: HistoryState): string {
-    const what = h.mode === 'view' ? this.label(h.version ?? '') : `${this.label(h.from ?? '')} and ${this.afterLabel(h)}`
-    if (h.status === 'loading') return esc(`Loading ${what}…`)
-    if (h.status === 'error') {
-      const name = h.mode === 'view' ? this.label(h.version ?? '') : `${this.label(h.from ?? '')} → ${this.afterLabel(h)}`
-      return `<span class="av-hb-err">${esc(`${name} could not be loaded: ${h.error?.message ?? 'unknown error'}`)}</span>`
-    }
-    return esc(h.mode === 'view' ? `Showing ${what}` : `Comparing ${this.label(h.from ?? '')} with ${this.afterLabel(h)}`)
+    if (h.status === 'loading') return '<span class="av-hs-spin" aria-hidden="true"></span><span class="av-hb-sr">Loading</span>'
+    if (h.status === 'error') return `<span class="av-hb-err">${esc(`Not loaded: ${h.error?.message ?? 'unknown error'}`)}</span>`
+    return ''
   }
 
   /** the open picker's options: the versions the open target's list has loaded, the other side disabled */
@@ -236,16 +222,13 @@ class HistoryBarPart implements HistoryBarPartApi {
     const sel = side === 'view' ? h.version : side === 'before' ? h.from : this.afterId(h)
     const other = side === 'before' ? this.afterId(h) : side === 'after' ? h.from : undefined
     const vs = this.list?.versions ?? []
-    const opts = vs
+    return vs
       .map((v) => {
         const on = v.id === sel
         const dis = v.id === other
-        const meta = [dayOf(v.date), v.author].filter(Boolean).join(' · ')
-        return `<div role="option" tabindex="-1" class="lb-swo av-hb-opt${on ? ' lb-on' : ''}" aria-selected="${on}"${dis ? ' aria-disabled="true"' : ''} data-act="hb-pick" data-id="${esc(v.id)}" title="${esc(v.message ?? v.label)}"><span class="lb-ck">${on ? '✓' : ''}</span><span class="lb-label">${esc(v.label)}${v.current ? ' <span class="av-hs-tag av-hs-tag-current">current</span>' : ''}</span><span class="av-hb-om">${esc(meta)}</span></div>`
+        return `<div role="option" tabindex="-1" class="lb-swo av-hb-opt${on ? ' lb-on' : ''}" aria-selected="${on}"${dis ? ' aria-disabled="true"' : ''} data-act="hb-pick" data-id="${esc(v.id)}"><span class="lb-ck">${on ? '✓' : ''}</span><span class="lb-label">${esc(v.label)}</span></div>`
       })
       .join('')
-    const foot = this.list?.next !== undefined ? '<div class="av-hb-pf">Older versions: the History tab</div>' : ''
-    return opts + foot
   }
 
   // ---------------------------------------------------------------- actions

@@ -45,10 +45,9 @@ describe('T-29 the history bar below 640 px (two rows)', () => {
     expect(uncapped).toBe(true)
   })
 
-  it('t29 the exit label span is hidden below 640 and nowhere else (the button keeps its aria-label)', () => {
-    const hide = rules.filter((x) => reachesAny(x, '.av-hb-exit-l') && x.decls.display === 'none')
-    expect(hide.length, 'a display: none rule for .av-hb-exit-l').toBeGreaterThan(0)
-    expect(hide.every(inPhone)).toBe(true)
+  it('t29 Close keeps its text below 640 too (no icon-only exit; #007 UI text pass)', () => {
+    expect(rules.some((x) => reachesAny(x, '.av-hb-exit-l'))).toBe(false)
+    expect(rules.some((x) => inPhone(x) && reachesAny(x, '.av-hb-exit') && x.decls.display === 'none')).toBe(false)
   })
 })
 

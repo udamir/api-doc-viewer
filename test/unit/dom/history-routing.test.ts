@@ -6,7 +6,8 @@
 // Assumptions the design leaves open (the implementer may adjust the tests where these differ, not the behaviour):
 // - The viewer gets `openHistory(route)`, `closeHistory()` (Phase 4, 4.3), `ViewerEvents.history` and `navigate.history`;
 //   the reader's state is read from `controller.state().history`.
-// - The absent message is text in `.av-lines`: "GET /x is not in v1.0.0" (D-15), with the label of the version from the list.
+// - The absent message is text in `.av-lines`: "Not in this version." (D-15; #007 UI text pass: the sidebar names the
+//   entry and the picker the version).
 // - Scroll positions are checked on the component scrollers' viewports (`.av-lines .lb-vp`, `.av-outline-scroll .lb-vp`,
 //   `.av-ovt .lb-vp`, `.av-stackpane .lb-vp`) with the geometry helper's fixed 28 px lines: after exit the viewport's
 //   `scrollTop` is the saved one (the same line first in view, D-14). Folders are `.av-o-group` rows with `aria-expanded`.
@@ -198,7 +199,7 @@ describe('T-49 a route entry the current document lacks (D-29, F1)', () => {
     await until(() => histOf(v)?.status === 'ready')
     expect(histOf(v)!.absent).toBe(true)
     expect(v.controller.state().entry).toBe('GET /none')
-    await until(() => /GET \/none is not in v1\.0\.0/.test(text(el.querySelector('.av-lines'))))
+    await until(() => /Not in this version\./.test(text(el.querySelector('.av-lines'))))
     expect(barShown(el)).toBe(true)
   })
 })

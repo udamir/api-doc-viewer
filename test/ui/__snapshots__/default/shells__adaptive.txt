@@ -511,11 +511,11 @@
     <div.av-cb-seg.av-hb-seg role=radiogroup aria-label="History mode"><button.av-cb-lay role=radio tabindex=-1 type=button aria-checked=false data-k=view data-mode=view>View</><button.av-cb-lay role=radio tabindex=0 type=button aria-checked=true data-k=diff data-mode=diff>Diff</></>
     <div.av-hb-picks>
      <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="Before v1.5.0" data-act=pop data-k=pick-before data-side=before><.av-hs-tag.av-hs-tag-before>before</><.av-hb-lab>v1.5.0</><svg aria-hidden=true><path></></></>
-     <button.av-hb-swap title="Swap before and after" type=button aria-label="Swap before and after" data-k=swap><svg aria-hidden=true><path></><path></><path></><path></></></>
-     <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="After v2.0.0 current" data-act=pop data-k=pick-after data-side=after><.av-hs-tag.av-hs-tag-after>after</><.av-hb-lab>v2.0.0</><.av-hs-tag.av-hs-tag-current>current</><svg aria-hidden=true><path></></></>
+     <button.av-hb-swap type=button aria-label="Swap before and after" data-k=swap><svg aria-hidden=true><path></><path></><path></><path></></></>
+     <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="After v2.0.0" data-act=pop data-k=pick-after data-side=after><.av-hs-tag.av-hs-tag-after>after</><.av-hb-lab>v2.0.0</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite data-status=ready>Comparing v1.5.0 with v2.0.0</>
-    <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
+    <.av-hb-status role=status aria-live=polite data-status=ready></>
+    <button.av-hb-exit type=button data-k=exit>Close</>
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
      <div.av-cb-row>
@@ -581,7 +581,7 @@
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=false aria-level=2 data-act=toggle data-k=L16 data-key=L16><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc aria-hidden=true></><.lb-tk-n.lb-tk-par>category</><.lb-tk-l>Category</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
            <div.lb-r.lb-rdet role=treeitem aria-level=3 data-k=L17><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></><.lb-c.lb-ca style="padding-left:45px;--d:2"><.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-space aria-hidden=true></><div.lb-md.lb-tk-q><p>A category tree (recursive)</></></></>
            <div.lb-r.lb-rfield.lb-tg role=treeitem aria-expanded=true aria-level=2 data-act=toggle data-k=L21 data-key=L21><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></><.lb-c.lb-ca style="padding-left:38px;--d:1"><.lb-e.lb-lv1.lb-nbx style=left:29px></><.lb-nbc.lb-open aria-hidden=true></><.lb-tk-n.lb-tk-par>owner</><.lb-tk-l>Owner</><.lb-lead aria-hidden=true></><.lb-tk-opt>optional</></></>
-#hash lines 105-131 b105c1deb8384846
+#hash lines 105-130 bae6d82940a24c31
 -- every line of .av-lines (scrolled): 26
 <div.lb-r.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></><.lb-c.lb-ca style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g aria-label="" data-hint="" style=--s:transparent></><.lb-c.lb-cb style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></><.lb-c.lb-ca style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -744,11 +744,12 @@
              <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
         <div.av-hs-pane role=tabpanel hidden aria-labelledby=lbx1-th>
          <div.av-hs>
-          <div.av-hs-hd><.av-sb-m.av-tok-get aria-hidden=true data-b=GET></><.av-hs-hd-t title="Info for a specific pet">Info for a specific pet</><.av-hs-hd-n>3 versions</></>
+          <div.av-hs-hd><.av-sb-m.av-tok-get aria-hidden=true data-b=GET></><.av-hs-hd-t>Info for a specific pet</></>
           <ol.av-hs-list aria-label="Versions of GET /pets/{petId}">
-           <li.av-hs-cur.av-hs-i data-v=v2.0.0><button.av-hs-main tabindex=0 title="UUID ids for pets, kind is required on Pet" type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v2.0.0</><.av-hs-tag.av-hs-tag-current>current</></><.av-hs-meta>Dec 2, 2026 · Anna Keller · UUID ids for pets, kind is required on Pet</></><.av-hs-acts></></>
-           <li.av-hs-i data-v=v1.5.0><button.av-hs-main tabindex=-1 title="Add Pet.birthDate, say more about the name" type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.5.0</></><.av-hs-meta>Oct 14, 2026 · Marcus Webb · Add Pet.birthDate, say more about the name</></><.av-hs-acts><button.av-hs-diff tabindex=-1 title="Compare v1.5.0 with the current version" type=button aria-label="Compare v1.5.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
-#hash lines 138-140 63db5f46b06da0a4
+           <li.av-hs-cur.av-hs-i data-v=v2.0.0><button.av-hs-main tabindex=0 type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v2.0.0</></><.av-hs-meta>2026-12-02 · Anna Keller · UUID ids for pets, kind is required on Pet</></><.av-hs-acts></></>
+           <li.av-hs-i data-v=v1.5.0><button.av-hs-main tabindex=-1 type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.5.0</></><.av-hs-meta>2026-10-14 · Marcus Webb · Add Pet.birthDate, say more about the name</></><.av-hs-acts><button.av-hs-diff tabindex=-1 type=button aria-label="Compare v1.5.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
+           <li.av-hs-i data-v=v1.4.0><button.av-hs-main tabindex=-1 type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.4.0</></><.av-hs-meta>2026-08-21 · Priya Nair · List pets gets the kind filter, Pet gets tag</></><.av-hs-acts><button.av-hs-diff tabindex=-1 type=button aria-label="Compare v1.4.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
+    <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 30
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>
 <div.lb-r.lb-r1.lb-rdet role=treeitem aria-level=2 data-k=L1><.lb-g></><.lb-c style="padding-left:14px;--d:1"><.lb-nbc.lb-space aria-hidden=true></><.lb-tk-x>Info for a specific pet</></></>
@@ -814,10 +815,10 @@
     <.av-hb-chip><svg aria-hidden=true><path></><path></><path></></>History</>
     <div.av-cb-seg.av-hb-seg role=radiogroup aria-label="History mode"><button.av-cb-lay role=radio tabindex=0 type=button aria-checked=true data-k=view data-mode=view>View</><button.av-cb-lay role=radio tabindex=-1 type=button aria-checked=false data-k=diff data-mode=diff>Diff</></>
     <div.av-hb-picks>
-     <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="Version: v1.5.0 Oct 14, 2026 · Marcus Webb" data-act=pop data-k=pick-view data-side=view><.av-hb-lab>v1.5.0</><.av-hb-sub>Oct 14, 2026 · Marcus Webb</><svg aria-hidden=true><path></></></>
+     <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="Version: v1.5.0" data-act=pop data-k=pick-view data-side=view><.av-hb-lab>v1.5.0</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite data-status=ready>Showing v1.5.0</>
-    <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
+    <.av-hb-status role=status aria-live=polite data-status=ready></>
+    <button.av-hb-exit type=button data-k=exit>Close</>
    <div.av-entry-head></>
    <div.av-overview style=display:none>
     <div.lb-sc.lb-sc-static style=display:none>
@@ -899,12 +900,11 @@
          <div.av-lk-tabs.lb-xseg role=tablist aria-label="Sidebar view"><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=lk-tab data-tab=examples>Examples</><button.lb-xsg role=tab tabindex=-1 type=button aria-selected=false data-act=lk-tab data-tab=links>Links <.av-lk-n>5</></><button.lb-xsg role=tab tabindex=0 type=button aria-selected=true data-act=lk-tab data-tab=history>History <.av-lk-n>3</></></>
         <div.av-hs-pane role=tabpanel aria-labelledby=lbx1-th>
          <div.av-hs>
-          <div.av-hs-hd><.av-sb-m.av-tok-get aria-hidden=true data-b=GET></><.av-hs-hd-t title="Info for a specific pet">Info for a specific pet</><.av-hs-hd-n>3 versions</></>
+          <div.av-hs-hd><.av-sb-m.av-tok-get aria-hidden=true data-b=GET></><.av-hs-hd-t>Info for a specific pet</></>
           <ol.av-hs-list aria-label="Versions of GET /pets/{petId}">
-           <li.av-hs-cur.av-hs-i data-v=v2.0.0><button.av-hs-main tabindex=0 title="UUID ids for pets, kind is required on Pet" type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v2.0.0</><.av-hs-tag.av-hs-tag-current>current</></><.av-hs-meta>Dec 2, 2026 · Anna Keller · UUID ids for pets, kind is required on Pet</></><.av-hs-acts></></>
-           <li.av-hs-i.av-hs-on data-v=v1.5.0><button.av-hs-main tabindex=-1 title="Add Pet.birthDate, say more about the name" type=button aria-current=true data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.5.0</><.av-hs-tag.av-hs-tag-viewing>viewing</></><.av-hs-meta>Oct 14, 2026 · Marcus Webb · Add Pet.birthDate, say more about the name</></><.av-hs-acts><button.av-hs-diff tabindex=-1 title="Compare v1.5.0 with the current version" type=button aria-label="Compare v1.5.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
-           <li.av-hs-i data-v=v1.4.0><button.av-hs-main tabindex=-1 title="List pets gets the kind filter, Pet gets tag" type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.4.0</></><.av-hs-meta>Aug 21, 2026 · Priya Nair · List pets gets the kind filter, Pet gets tag</></><.av-hs-acts><button.av-hs-diff tabindex=-1 title="Compare v1.4.0 with the current version" type=button aria-label="Compare v1.4.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
-          <p.av-hs-end>End of history</>
+           <li.av-hs-cur.av-hs-i data-v=v2.0.0><button.av-hs-main tabindex=0 type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v2.0.0</></><.av-hs-meta>2026-12-02 · Anna Keller · UUID ids for pets, kind is required on Pet</></><.av-hs-acts></></>
+           <li.av-hs-i.av-hs-on data-v=v1.5.0><button.av-hs-main tabindex=-1 type=button aria-current=true data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.5.0</></><.av-hs-meta>2026-10-14 · Marcus Webb · Add Pet.birthDate, say more about the name</></><.av-hs-acts><button.av-hs-diff tabindex=-1 type=button aria-label="Compare v1.5.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
+           <li.av-hs-i data-v=v1.4.0><button.av-hs-main tabindex=-1 type=button data-act=hs-view><.av-hs-l1><.av-hs-lab>v1.4.0</></><.av-hs-meta>2026-08-21 · Priya Nair · List pets gets the kind filter, Pet gets tag</></><.av-hs-acts><button.av-hs-diff tabindex=-1 type=button aria-label="Compare v1.4.0 with the current version" data-act=hs-diff><svg aria-hidden=true><circle></><circle></><path></><path></></></></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
 -- every line of .av-lines (scrolled): 31
 <div.lb-r.lb-r1.lb-rop role=treeitem aria-level=1 data-k=L0><.lb-g></><.lb-c style="padding-left:12px;--d:0"><.lb-tk-m.lb-tk-m-get>GET</><.lb-tk-n>/pets/{petId}</></></>

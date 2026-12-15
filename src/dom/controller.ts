@@ -38,7 +38,7 @@ export interface HistoryState extends HistoryRoute {
   status: 'loading' | 'ready' | 'error'
   /** status 'error': why the versions could not be read, compared or shown */
   error?: { kind: string; message: string }
-  /** the document before history mode was a comparison: the exit reads "Back to changes" */
+  /** the document before history mode was a comparison: Close returns to the changes */
   changes: boolean
   /** the open entry is in neither version shown */
   absent?: boolean

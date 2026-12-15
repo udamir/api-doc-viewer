@@ -1,8 +1,8 @@
 // The History panel of the examples block (task 007 D-03, D-18, D-20, D-25, D-31): one target's versions (an entry's,
 // or the document's on the Overview), newest first, in rows of one fixed height. A click (Enter, Space) on a row views
 // that version; the row's Diff icon (shown on hover and focus, always without hover) compares it with the current one.
-// Badges: `current`, `viewing` (history View), `before` / `after` (history Diff, or a comparison's sides outside
-// history mode). Load more pages; loading, empty and error states. A roving list: the active row's main button and its
+// Badges: `before` / `after` only (history Diff, or a comparison's sides outside history mode); the version viewed is
+// the highlighted row. Dates are ISO (`2026-12-02`). Load more pages; loading, empty and error states. A roving list: the active row's main button and its
 // Diff icon are the list's Tab stops, ↑ / ↓ move between rows.
 import type { HistoryList, HistoryRoute, HistoryTarget, HistoryVersion } from '../session/history'
 import type { HistoryHost } from './controller'
@@ -34,17 +34,12 @@ export interface HistoryPanelEvents {
 const DIFF_ICON =
   '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="18" r="2.4"/><path d="M6 8.4v3.1a3 3 0 0 0 3 3h6.6"/><path d="M18 15.6V12"/></svg>'
 
-const DAY = (() => {
-  try {
-    return new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
-  } catch {
-    return undefined
-  }
-})()
-/** a version's date, medium style (an unreadable date as given) */
+/** a version's date, ISO `YYYY-MM-DD`: the date part as given, else the parsed date's (UTC); an unreadable date as given */
 export const dayOf = (iso: string): string => {
+  const head = /^\d{4}-\d{2}-\d{2}/.exec(iso)
+  if (head) return head[0]
   const d = new Date(iso)
-  return DAY && !Number.isNaN(d.getTime()) ? DAY.format(d) : iso
+  return Number.isNaN(d.getTime()) ? iso : d.toISOString().slice(0, 10)
 }
 /** a label that looks like a commit sha: monospace, muted */
 const SHA = /^[0-9a-f]{7,40}$/i
@@ -166,7 +161,7 @@ export class HistoryPanel {
         `<button type="button" class="av-hs-btn" data-act="hs-retry">Retry</button></div>`
     else if (l.status === 'none' || !l.versions.length) body = `<p class="av-hs-none lb-xs-none">No history for ${what}.</p>`
     else body = this.listHtml(l, t)
-    this.root.innerHTML = this.headHtml(l, t) + body
+    this.root.innerHTML = this.headHtml(t) + body
     this.tabbable()
     if (this.moreFrom !== undefined && l.more === undefined && l.status === 'ready') {
       const at = this.moreFrom
@@ -187,21 +182,13 @@ export class HistoryPanel {
     to?.focus({ preventScroll: true })
   }
 
-  private headHtml(l: HistoryList, t: HistoryTarget): string {
+  private headHtml(t: HistoryTarget): string {
     const info = this.o.describe(t)
     if (!info) return ''
-    const n = l.status === 'ready' ? l.versions.length : undefined
-    const count =
-      n === undefined || (!n && l.next === undefined)
-        ? ''
-        : `${n}${l.next !== undefined ? '+' : ''} version${n === 1 && l.next === undefined ? '' : 's'}`
     const badge = info.badge
       ? `<span class="av-sb-m av-tok-${esc(info.badge.tone)}" data-b="${esc(info.badge.text)}" aria-hidden="true"></span>`
       : ''
-    return (
-      `<div class="av-hs-hd">${badge}<span class="av-hs-hd-t" title="${esc(info.title)}">${esc(info.title)}</span>` +
-      `<span class="av-hs-hd-n">${count}</span></div>`
-    )
+    return `<div class="av-hs-hd">${badge}<span class="av-hs-hd-t">${esc(info.title)}</span></div>`
   }
 
   /** the sides history mode shows: the version viewed, or Diff's before and after (current: the row marked current) */
@@ -211,11 +198,7 @@ export class HistoryPanel {
     if (!st) {
       const cmp = this.o.comparison()
       return {
-        tags: (v: HistoryVersion) => [
-          ...(v.current ? ['current'] : []),
-          ...(cmp && v.current ? ['after'] : []),
-          ...(cmp && v.before ? ['before'] : []),
-        ],
+        tags: (v: HistoryVersion) => [...(cmp && v.current ? ['after'] : []), ...(cmp && v.before ? ['before'] : [])],
         viewing: undefined,
         before: undefined as string | undefined,
         after: undefined as string | undefined,
@@ -226,8 +209,6 @@ export class HistoryPanel {
     const after = st.mode === 'diff' ? (st.version ?? current) : undefined
     return {
       tags: (v: HistoryVersion) => [
-        ...(v.current ? ['current'] : []),
-        ...(view !== undefined && v.id === view ? ['viewing'] : []),
         ...(before !== undefined && v.id === before ? ['before'] : []),
         ...(after !== undefined && v.id === after ? ['after'] : []),
       ],
@@ -250,23 +231,23 @@ export class HistoryPanel {
     let rows = ''
     vs.forEach((v, i) => {
       const tags = s.tags(v)
-      const on = tags.some((x) => x !== 'current')
+      const on = tags.length > 0 || (s.viewing !== undefined && v.id === s.viewing)
       const cls = 'av-hs-i' + (v.current ? ' av-hs-cur' : '') + (on ? ' av-hs-on' : '') + (ranged && i > lo && i < hi ? ' av-hs-range' : '')
       const date = dayOf(v.date)
       const meta = [date, v.author, v.message].filter((x): x is string => !!x)
-      // the main button's name is its text (label, badges, date · author · message: the whole message)
+      // the main button's name is its text (label, badges, date · author · message)
       const lab = `<span class="av-hs-lab${SHA.test(v.label) ? ' av-hs-sha' : ''}">${esc(v.label)}</span>`
-      // spaces between the parts (not drawn in the flex lines): the name reads `v2.0.0 viewing 5 Mar 2026 · Bob · …`
+      // spaces between the parts (not drawn in the flex lines): the name reads `v1.5.0 before 2026-03-05 · Bob · …`
       const badges = tags.map((x) => ` <span class="av-hs-tag av-hs-tag-${x}">${x}</span>`).join('')
       const metaHtml = meta.map((x) => esc(x)).join(' · ')
       const cmp = `Compare ${v.label} with the current version`
       const diff = v.current
         ? ''
-        : `<button type="button" class="av-hs-diff" tabindex="-1" data-act="hs-diff" aria-label="${esc(cmp)}" title="${esc(cmp)}">${DIFF_ICON}</button>`
+        : `<button type="button" class="av-hs-diff" tabindex="-1" data-act="hs-diff" aria-label="${esc(cmp)}">${DIFF_ICON}</button>`
       rows +=
         `<li class="${cls}" data-v="${esc(v.id)}">` +
         `<button type="button" class="av-hs-main" tabindex="-1" data-act="hs-view"` +
-        `${s.viewing !== undefined && v.id === s.viewing ? ' aria-current="true"' : ''}${v.message ? ` title="${esc(v.message)}"` : ''}>` +
+        `${s.viewing !== undefined && v.id === s.viewing ? ' aria-current="true"' : ''}>` +
         `<span class="av-hs-l1">${lab}${badges}</span> <span class="av-hs-meta">${metaHtml}</span></button>` +
         `<span class="av-hs-acts">${diff}</span></li>`
     })
@@ -278,7 +259,7 @@ export class HistoryPanel {
         `<div class="av-hs-state"><p class="av-hs-err" role="alert"><b>More versions could not be loaded</b> <span>${esc(l.error)}</span></p>` +
         `<button type="button" class="av-hs-btn" data-act="hs-retry">Retry</button></div>`
     else if (l.next !== undefined) foot = `<button type="button" class="av-hs-more" data-act="hs-more">Load more</button>`
-    else foot = '<p class="av-hs-end">End of history</p>'
+    else foot = ''
     return `<ol class="av-hs-list" aria-label="${esc(`Versions of ${name}`)}">${rows}</ol>${foot}`
   }
 

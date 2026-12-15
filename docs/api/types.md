@@ -262,7 +262,7 @@ interface HistoryState extends HistoryRoute {
   mode: 'view' | 'diff'
   status: 'loading' | 'ready' | 'error'
   error?: { kind: string; message: string }
-  changes: boolean                                // the document loaded is a comparison: the exit reads "Back to changes"
+  changes: boolean                                // the document loaded is a comparison: Close returns to it
   absent?: boolean                                // the open entry is in neither version shown
 }
 ```
