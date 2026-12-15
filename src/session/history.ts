@@ -8,7 +8,7 @@ import type { ApiFile, FilePairing } from '../core/files'
 import { parseEntryKey } from '../core/files'
 import { type FileSetInput, isEntryInput, isSetCompare, isSetInput } from '../core/sets'
 import type { ApiInput } from '../core/types'
-import { type Mode, type Session, SessionError, type SessionInfo, type SessionInput } from './session'
+import { isCompare, type Mode, type Session, SessionError, type SessionInfo, type SessionInput } from './session'
 import { isFilesCompare, isFilesInput } from './workspace'
 
 /** what a history is asked for: an entry, or the whole document (a workspace: a file's overview) */
@@ -97,8 +97,6 @@ const TARGETS = 20
 
 type Kind = 'api' | 'files' | 'set'
 const kindOf = (c: HistoryContent): Kind => (Array.isArray(c) ? 'files' : isSetInput(c) ? 'set' : 'api')
-const isApiCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
-  !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
 /** the current side (one document, a comparison's after) and a comparison's before side of an input; none for an embed's entry input */
 export function sidesOf(input: SessionInput): { current?: HistoryContent; before?: HistoryContent } {
@@ -114,7 +112,7 @@ export function sidesOf(input: SessionInput): { current?: HistoryContent; before
   if (isSetInput(input)) return { current: input }
   if (isFilesCompare(input)) return { current: input.after, before: input.before }
   if (isFilesInput(input)) return { current: input.files }
-  if (isApiCompare(input)) return { current: input.after, before: input.before }
+  if (isCompare(input)) return { current: input.after, before: input.before }
   return { current: input }
 }
 
@@ -282,6 +280,8 @@ export class HistoryMode {
   private readonly contents = new ContentCache()
   private readonly listeners = new Set<(c: HistoryChange) => void>()
   private readonly own = new Set<number>()
+  /** the generations of the restore loads (`close`) among `own` */
+  private readonly restoring = new Set<number>()
   private saved: SessionInput | undefined
   private state: HistoryStateCore | undefined
   /** bumped by every open, close, host load, provider change and dispose: an older open stops */
@@ -289,6 +289,10 @@ export class HistoryMode {
   private openAc: AbortController | undefined
   /** set while the core calls `session.load`: its `loading` is the core's own */
   private starting = false
+  /** set while `close` calls `session.load`: its `loading` is a restore */
+  private closing = false
+  /** a version was loaded since the original was saved: ending history needs a restore */
+  private shown = false
   private disposed = false
   private readonly offLoading: () => void
 
@@ -298,8 +302,10 @@ export class HistoryMode {
   ) {
     this.provider = provider
     this.offLoading = session.on('loading', ({ generation }) => {
-      if (this.starting) this.own.add(generation)
-      else this.hostLoad()
+      if (this.starting) {
+        this.own.add(generation)
+        if (this.closing) this.restoring.add(generation)
+      } else this.hostLoad()
     })
   }
 
@@ -308,10 +314,20 @@ export class HistoryMode {
     return this.saved
   }
 
+  /**
+   * Replace the provider: lists, contents and reads in flight go. History mode ends: with a version shown the original
+   * is restored (reported once it settles, as `close`), else (an open still reading) it ends at once.
+   */
   setProvider(p: HistoryProvider | undefined): void {
     this.provider = p
     this.stop()
     this.dropAll()
+    if (this.disposed) return
+    if (this.shown && this.saved !== undefined) void this.close()
+    else {
+      this.saved = undefined
+      this.end('api')
+    }
   }
 
   watch(target: HistoryTarget, cb: (l: HistoryList) => void): () => void {
@@ -324,7 +340,7 @@ export class HistoryMode {
     } else {
       e = { target, status: 'loading', versions: [], watchers: new Set() }
       this.lists.set(key, e)
-      this.trim()
+      this.trim(key)
       this.fetch(e)
     }
     const entry = e
@@ -376,6 +392,11 @@ export class HistoryMode {
     return this.own.has(generation)
   }
 
+  /** a ready of the core's restore load (`close`): the original is back */
+  restores(generation: number): boolean {
+    return this.restoring.has(generation)
+  }
+
   /** read, pair and load a route; undefined: superseded, ended or failed (a failure is reported as `status: 'error'`) */
   async open(route: HistoryRoute, target: HistoryTarget): Promise<SessionInfo | undefined> {
     if (route.from === undefined && route.version === undefined) return this.close()
@@ -421,6 +442,7 @@ export class HistoryMode {
         input = pairInputs(from.content, to.content, [from.label, to.label], pairsOf(original))
       }
       if (!live()) return undefined
+      this.shown = true
       const info = await this.load(input)
       if (!live()) return undefined
       this.report({ state: { ...base, status: 'ready' }, cause: 'api' })
@@ -442,12 +464,21 @@ export class HistoryMode {
     const original = this.saved
     if (original === undefined || this.session.state === 'destroyed') {
       this.saved = undefined
+      this.shown = false
       this.end('api')
       return undefined
     }
-    const info = await this.load(original).catch(() => undefined)
+    this.closing = true
+    let p: Promise<SessionInfo>
+    try {
+      p = this.load(original)
+    } finally {
+      this.closing = false
+    }
+    const info = await p.catch(() => undefined)
     if (seq !== this.seq) return undefined
     this.saved = undefined
+    this.shown = false
     this.end('api')
     return info
   }
@@ -541,7 +572,9 @@ export class HistoryMode {
     this.stop()
     this.dropAll()
     this.own.clear()
+    this.restoring.clear()
     this.saved = undefined
+    this.shown = false
     this.end('load')
   }
 
@@ -552,12 +585,12 @@ export class HistoryMode {
     this.known.clear()
   }
 
-  /** at most TARGETS lists: the oldest nobody watches go */
-  private trim() {
+  /** at most TARGETS lists: the oldest nobody watches go (never `keep`, the list being watched) */
+  private trim(keep: string) {
     if (this.lists.size <= TARGETS) return
     for (const [k, e] of this.lists) {
       if (this.lists.size <= TARGETS) break
-      if (!e.watchers.size) {
+      if (!e.watchers.size && k !== keep) {
         e.ac?.abort()
         this.lists.delete(k)
       }

@@ -1063,11 +1063,15 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   function currentRoute(): ViewerRoute {
     const mode = c.loaded?.summary ? st.mode : undefined
     const k = c.loaded?.files && st.entryId ? parseEntryKey(st.entryId) : undefined
+    const h = ctl.history
+    const history = h
+      ? { history: { ...(h.from !== undefined ? { from: h.from } : {}), ...(h.version !== undefined ? { version: h.version } : {}) } }
+      : {}
     return k?.file !== undefined
-      ? { entry: k.entry, file: k.file, ...(mode ? { mode } : {}) }
+      ? { entry: k.entry, file: k.file, ...(mode ? { mode } : {}), ...history }
       : !st.entryId && ctl.file !== undefined
-        ? { file: ctl.file, ...(mode ? { mode } : {}) }
-        : { ...(st.entryId !== undefined ? { entry: st.entryId } : {}), ...(mode ? { mode } : {}) }
+        ? { file: ctl.file, ...(mode ? { mode } : {}), ...history }
+        : { ...(st.entryId !== undefined ? { entry: st.entryId } : {}), ...(mode ? { mode } : {}), ...history }
   }
   /** a history move (back / forward) opens its route; it is not written again */
   let fromHistory = false

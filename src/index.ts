@@ -69,6 +69,7 @@ export {
   type ControllerEvents,
   type ControllerOptions,
   type ControllerState,
+  type HistoryState,
   type ResponsesState,
 } from './dom/controller'
 

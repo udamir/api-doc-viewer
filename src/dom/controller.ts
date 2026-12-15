@@ -11,6 +11,17 @@ import type { ChangeGroup, DiffType } from '../core/types'
 import type { DocHit } from '../worker/search'
 import type { ChangeMarks, ViewMode } from '../lines/model'
 import type { LinesView, ResponsesState } from '../lines/view'
+import {
+  type HistoryChange,
+  type HistoryList,
+  HistoryMode,
+  type HistoryProvider,
+  type HistoryRoute,
+  type HistoryTarget,
+  type HistoryVersion,
+  sidesOf,
+  targetOf as historyTargetOf,
+} from '../session/history'
 import type { Mode, Session, SessionInfo } from '../session/session'
 
 /** the layout of a comparison's lines */
@@ -19,6 +30,40 @@ export type { ChangeMarks }
 export type Theme = 'light' | 'dark' | 'system'
 
 export type { ResponsesState }
+
+/** history mode: what the viewer shows instead of the document loaded (a past version, or two compared) */
+export interface HistoryState extends HistoryRoute {
+  /** 'view': the version `version`; 'diff': `from` (before) → `version` (after; none: the current one) */
+  mode: 'view' | 'diff'
+  status: 'loading' | 'ready' | 'error'
+  /** status 'error': why the versions could not be read, compared or shown */
+  error?: { kind: string; message: string }
+  /** the document before history mode was a comparison: the exit reads "Back to changes" */
+  changes: boolean
+  /** the open entry is in neither version shown */
+  absent?: boolean
+}
+
+/** @internal where a history route opens (the viewer's route on its first load: its entry and file, D-29) */
+export interface HistoryAt {
+  entry?: string
+  file?: string
+  cause?: 'user' | 'api' | 'load'
+}
+
+/** @internal what the history panel and bar use: the controller's history core and the target of what is open */
+export interface HistoryHost {
+  watch(target: HistoryTarget, cb: (l: HistoryList) => void): () => void
+  more(target: HistoryTarget): void
+  retry(target: HistoryTarget): void
+  /** any version a list returned (labels for the bar) */
+  version(id: string): HistoryVersion | undefined
+  /** the history target of the open entry, else of the overview shown */
+  target(): HistoryTarget
+  /** open a route as the reader (events with cause 'user') */
+  open(route: HistoryRoute): Promise<boolean>
+  close(): Promise<void>
+}
 
 export interface ControllerOptions {
   /** the comparison's layout (default 'side-by-side') */
@@ -49,6 +94,8 @@ export interface ControllerOptions {
    * the mode and entry open before when the new document has them). An entry the document does not have is none.
    */
   start?(info: SessionInfo): { mode?: Mode; entry?: string; file?: string }
+  /** the host's versions of an entry or of the document: the History tab and history mode (default none) */
+  history?: HistoryProvider
 }
 
 /** the reader's state (a copy) */
@@ -77,6 +124,8 @@ export interface ControllerState {
   change: { position: number; total: number } | undefined
   /** the open entry's responses as its lines show them (listed or a switch, the chosen one); undefined: none */
   responses: ResponsesState | undefined
+  /** history mode: the version shown or compared; undefined: the document loaded */
+  history?: HistoryState
 }
 
 export interface ControllerEvents {
@@ -114,6 +163,11 @@ export interface ControllerEvents {
   response: ResponsesState | undefined
   /** the text marked in the lines drawn (a search's query; undefined: none) */
   highlight: SearchQuery | undefined
+  /**
+   * history mode started, changed or ended (`state` undefined). `cause`: 'user' the reader (the panel, the bar), 'api'
+   * a call (`openHistory`, `closeHistory`, `setHistory`), 'load' a host load ended it or a route opened it
+   */
+  history: { state: HistoryState | undefined; cause: 'user' | 'api' | 'load' }
   /** after any of the above */
   state: ControllerState
 }
@@ -163,6 +217,17 @@ export interface Controller {
   setHighlight(query: SearchQuery | string | undefined): void
   /** show a response in the open entry's lines (a switch: its option picked); false when they have none of that status */
   pickResponse(status: string): boolean
+  /** set or unset the history provider; in history mode the document loaded is restored first */
+  setHistory(history: HistoryProvider | undefined): void
+  /**
+   * Show a past version (`{ version }`), or compare two (`{ from, version }`; no `version`: with the current one).
+   * Resolves true once shown: the route already shown is a no-op, one that failed is tried again, View of the version
+   * marked current is `closeHistory`. Waits for a host load in flight; false on a session with no document, or when
+   * the versions could not be read or compared (`state().history.status` 'error').
+   */
+  openHistory(route: HistoryRoute): Promise<boolean>
+  /** leave history mode: the document loaded before comes back with the mode, entry and opened rows it had */
+  closeHistory(): Promise<void>
   /** the open entry's lines view (an entry view on the controller draws it), undefined when none */
   readonly lines: LinesView | undefined
   on<E extends keyof ControllerEvents>(event: E, cb: (e: ControllerEvents[E]) => void): () => void
@@ -229,6 +294,25 @@ export class ControllerImpl implements Controller {
   private off: (() => void)[] = []
   private offResponses: (() => void) | undefined
   private media: MediaQueryList | undefined
+  /** the history core (lists, reads, its loads) */
+  readonly hist: HistoryMode
+  /** history mode's state (undefined: the document loaded) */
+  history: HistoryState | undefined
+  /** what history mode replaced: restored by the restore load */
+  private savedView: { mode: Mode; entry: string | undefined; file: string | undefined; cycle: Map<string, Set<string>> } | undefined
+  /** the open entry is in neither version shown (set by a history load) */
+  private absent = false
+  /** the cause of the core's changes: the last call's */
+  private histCause: 'user' | 'api' | 'load' = 'api'
+  /** bumped by every history open and close: an older one stops */
+  private histSeq = 0
+  private destroyed = false
+  /** stops an open waiting for its target's first page */
+  private cancelWait: (() => void) | undefined
+  /** where the next history load opens (a route's entry and file) */
+  private histAt: HistoryAt | undefined
+  /** the target history mode was opened for, and the watch on its list kept while in history (labels, current) */
+  private histTarget: { entry: string | undefined; file: string | undefined; target: HistoryTarget; stop: () => void } | undefined
 
   constructor(
     readonly session: Session,
@@ -243,11 +327,15 @@ export class ControllerImpl implements Controller {
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
+    this.hist = new HistoryMode(session, o.history)
+    this.history = undefined
+    this.savedView = undefined
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       this.media = window.matchMedia('(prefers-color-scheme: dark)')
       this.media.addEventListener('change', this.onMedia)
     }
     this.off.push(
+      this.hist.on((c) => this.onHistory(c)),
       session.on('ready', (i) => this.load(i)),
       session.on('destroy', () => {
         this.loaded = undefined
@@ -338,6 +426,7 @@ export class ControllerImpl implements Controller {
       appliedTheme: this.appliedTheme,
       change: this.change,
       responses: this.responses,
+      ...(this.history ? { history: { ...this.history } } : {}),
     }
   }
 
@@ -370,9 +459,224 @@ export class ControllerImpl implements Controller {
     this.seq++
   }
 
+  /** a history load: the version (View: mode 'after') or the comparison (Diff); the entry kept, `absent` when missing */
+  private adoptHistory(info: SessionInfo): void {
+    const at = this.histAt
+    this.histAt = undefined
+    this.loaded = info
+    // a new map: the saved one comes back with the restore
+    this.cycle = new Map()
+    this.stopped = undefined
+    this.groups = []
+    this.groupsFor = undefined
+    this.first = false
+    if (at) {
+      this.entry = at.entry
+      this.file = at.file
+    }
+    this.mode = this.history?.mode === 'diff' && info.summary ? 'diff' : 'after'
+    this.absent = this.entry !== undefined && !this.session.outline(this.mode)?.entries.has(this.entry)
+    if (this.entry === undefined) this.file = this.overviewFile(this.file)
+    this.seq++
+  }
+
+  /** in history mode: whether the open entry is in neither version shown, after a navigation (D-15) */
+  private refreshAbsent(): void {
+    const h = this.history
+    if (!h) return
+    const absent = this.entry !== undefined && !this.session.outline(this.mode)?.entries.has(this.entry)
+    if (absent === this.absent) return
+    this.absent = absent
+    const { absent: _, ...rest } = h
+    this.history = absent ? { ...rest, absent: true } : rest
+  }
+
+  /** the restore load: the mode, entry, file and opened rows history mode replaced */
+  private adoptRestore(info: SessionInfo): void {
+    const v = this.savedView
+    if (!v) return this.adopt(info)
+    this.loaded = info
+    this.cycle = v.cycle
+    this.stopped = undefined
+    this.groups = []
+    this.groupsFor = undefined
+    this.first = false
+    this.mode = info.summary ? v.mode : 'after'
+    this.entry = v.entry !== undefined && this.session.outline(this.mode)?.entries.has(v.entry) ? v.entry : undefined
+    this.file = this.entry === undefined ? this.overviewFile(v.file) : undefined
+    this.absent = false
+    this.seq++
+  }
+
   private load(info: SessionInfo): void {
-    this.adopt(info)
+    if (!this.hist.owns(info.generation)) this.adopt(info)
+    else if (this.hist.restores(info.generation)) this.adoptRestore(info)
+    else this.adoptHistory(info)
     this.emit('load', info)
+    this.changed()
+  }
+
+  // ------------------------------------------------------------------------------------------------ history
+
+  /** @internal the panel's and the bar's access to history */
+  readonly historyHost: HistoryHost = {
+    watch: (t, cb) => this.hist.watch(t, cb),
+    more: (t) => this.hist.more(t),
+    retry: (t) => this.hist.retry(t),
+    version: (id) => this.hist.version(id),
+    target: () => this.historyTarget(),
+    open: (route) => this.openWith(route, undefined, 'user'),
+    close: () => this.closeWith('user'),
+  }
+
+  /** the target of the open entry (or overview); in history mode the one opened while the reader stays on it */
+  private historyTarget(): HistoryTarget {
+    const h = this.histTarget
+    if (this.history && h && h.entry === this.entry && h.file === this.file) return h.target
+    return historyTargetOf(this.session, this.entry, this.file, this.mode)
+  }
+
+  /** a session with a document (a failed reload keeps the last one) */
+  private hasDocument(): boolean {
+    const st = this.session.state
+    return st !== 'empty' && st !== 'destroyed' && !(st === 'error' && !this.session.info)
+  }
+
+  setHistory(history: HistoryProvider | undefined): void {
+    this.histSeq++
+    this.cancelWait?.()
+    this.histCause = 'api'
+    this.unwatchTarget()
+    // history mode ends: the core restores the original (or stops an open still reading)
+    this.hist.setProvider(history)
+  }
+
+  openHistory(route: HistoryRoute, at?: HistoryAt): Promise<boolean> {
+    return this.openWith(route, at, at?.cause ?? 'api')
+  }
+
+  /** open a route; the list watched for it is let go when the call ends outside history mode */
+  private async openWith(route: HistoryRoute, at: HistoryAt | undefined, cause: 'user' | 'api' | 'load'): Promise<boolean> {
+    const seq = this.histSeq + 1
+    try {
+      return await this.openRoute(route, at, cause)
+    } finally {
+      if (seq === this.histSeq && !this.history && this.hist.original === undefined) this.unwatchTarget()
+    }
+  }
+
+  closeHistory(): Promise<void> {
+    return this.closeWith('api')
+  }
+
+  private async closeWith(cause: 'user' | 'api'): Promise<void> {
+    this.histSeq++
+    this.cancelWait?.()
+    if (!this.history && this.hist.original === undefined) return
+    this.histCause = cause
+    await this.hist.close()
+  }
+
+  private async openRoute(route: HistoryRoute, at: HistoryAt | undefined, cause: 'user' | 'api' | 'load'): Promise<boolean> {
+    const seq = ++this.histSeq
+    this.cancelWait?.()
+    if (this.destroyed || !this.hasDocument()) return false
+    // a host load in flight (not one of history's): its document is the one history starts from
+    if (!this.history && this.session.state === 'loading') {
+      await this.session.whenReady().catch(() => undefined)
+      if (seq !== this.histSeq || !this.hasDocument()) return false
+    }
+    const entry = at && 'entry' in at ? at.entry : this.entry
+    const file = at && 'file' in at ? at.file : this.file
+    const target = at && ('entry' in at || 'file' in at) ? historyTargetOf(this.session, entry, file, this.mode) : this.historyTarget()
+    // the target's first page: which version is current, and the labels (D-11, D-12)
+    if (!(await this.watchTarget(entry, file, target)) || seq !== this.histSeq) return false
+    const current = (id: string | undefined) => id !== undefined && !!this.hist.version(id)?.current
+    let r: HistoryRoute = {
+      ...(route.from !== undefined ? { from: route.from } : {}),
+      ...(route.version !== undefined ? { version: route.version } : {}),
+    }
+    // Diff with the version marked current is Diff with current (the canonical route)
+    if (r.from !== undefined && current(r.version)) r = { from: r.from }
+    // View of the current version: the document loaded
+    if (r.from === undefined && (r.version === undefined || current(r.version))) {
+      if (this.history || this.hist.original !== undefined) await this.closeWith(cause === 'load' ? 'api' : cause)
+      return true
+    }
+    const h = this.history
+    if (h && h.status === 'ready' && h.from === r.from && h.version === r.version) return true
+    this.histCause = cause
+    this.histAt = at && ('entry' in at || 'file' in at) ? { entry, file } : undefined
+    const info = await this.hist.open(r, target)
+    return info !== undefined && seq === this.histSeq
+  }
+
+  /**
+   * Watch the target's list while in history; resolves once its first page settled. False: a newer history call, a
+   * host load (it drops the lists) or the controller destroyed stopped the wait.
+   */
+  private watchTarget(entry: string | undefined, file: string | undefined, target: HistoryTarget): Promise<boolean> {
+    const old = this.histTarget
+    return new Promise<boolean>((resolve) => {
+      let settled = false
+      const done = (ok: boolean) => {
+        if (settled) return
+        settled = true
+        offLoading()
+        if (this.cancelWait === cancel) this.cancelWait = undefined
+        resolve(ok)
+      }
+      const cancel = () => done(false)
+      // a host load drops the lists: this list never answers
+      const offLoading = this.session.on('loading', ({ generation }) => {
+        if (!this.hist.owns(generation)) cancel()
+      })
+      this.cancelWait?.()
+      this.cancelWait = cancel
+      const stop = this.hist.watch(target, (l) => {
+        if (l.status !== 'loading') done(true)
+      })
+      this.histTarget = { entry, file, target, stop }
+      // the old watch goes after the new one started: the same target's list is kept
+      old?.stop()
+    })
+  }
+
+  private unwatchTarget(): void {
+    this.histTarget?.stop()
+    this.histTarget = undefined
+  }
+
+  /** the core's state changed: the controller's history state, the `history` and `state` events */
+  private onHistory(c: HistoryChange): void {
+    const cause = c.cause === 'load' ? 'load' : this.histCause
+    if (!c.state) {
+      this.history = undefined
+      this.savedView = undefined
+      this.histAt = undefined
+      this.absent = false
+      this.unwatchTarget()
+      this.emit('history', { state: undefined, cause })
+      this.changed()
+      return
+    }
+    if (!this.history) {
+      this.savedView = { mode: this.mode, entry: this.entry, file: this.file, cycle: this.cycle }
+      this.absent = false
+    }
+    const original = this.hist.original ?? this.session.input
+    const changes = original !== undefined && sidesOf(original).before !== undefined
+    const st = c.state
+    this.history = {
+      ...(st.from !== undefined ? { from: st.from } : {}),
+      ...(st.version !== undefined ? { version: st.version } : {}),
+      mode: st.mode,
+      status: st.status,
+      ...(st.error ? { error: { ...st.error } } : {}),
+      changes,
+      ...(this.absent ? { absent: true } : {}),
+    }
+    this.emit('history', { state: { ...this.history }, cause })
     this.changed()
   }
 
@@ -403,6 +707,7 @@ export class ControllerImpl implements Controller {
     this.seq++
     this.stopped = undefined
     this.pendingStep = undefined
+    this.refreshAbsent()
     this.emit('navigate', { entry: this.entry, mode: this.mode, ...(this.file !== undefined ? { file: this.file } : {}), previous })
     this.changed()
     this.fetchChanges()
@@ -646,6 +951,11 @@ export class ControllerImpl implements Controller {
   destroy(): void {
     // work in flight (a reveal, an entry opening) stops
     this.seq++
+    this.destroyed = true
+    this.histSeq++
+    this.cancelWait?.()
+    this.unwatchTarget()
+    this.hist.dispose(false)
     for (const f of this.off) f()
     this.off = []
     this.offResponses?.()
