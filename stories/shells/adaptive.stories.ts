@@ -90,6 +90,43 @@ export const Stacked = story({ example: 'openapi', diff: true, sidebar: true, pa
 /** a single version (a documentation) stacked: the stack's bars and entries on a phone (api-viewer-next#008 T-15, Phase 6 F3) */
 export const StackedSingle = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'stacked', examples: 'sidebar' })
 
+// History (task 007) on the narrow shells (api-viewer-next#008 Phase 8), with the stories' fake provider
+// (stories/shells/history.ts): below 640 px the history bar is two rows (the chip, View | Diff and the exit's icon,
+// then the pickers sharing a row, their lists as wide as it); the compact bar's subtitle names the versions shown
+/** View of a past version (v1.5.0): one picker, its date and author */
+export const HistoryView = story({
+  example: 'docs-openapi',
+  diff: false,
+  sidebar: true,
+  pane: 'single',
+  examples: 'sidebar',
+  entry: OPERATION,
+  showLinks: true,
+  history: { open: { version: 'v1.5.0' } },
+})
+/** Diff of a past version with the current one: the before and after pickers with the swap button between them */
+export const HistoryDiff = story({
+  example: 'docs-openapi',
+  diff: false,
+  sidebar: true,
+  pane: 'single',
+  examples: 'sidebar',
+  entry: OPERATION,
+  showLinks: true,
+  history: { open: { from: 'v1.5.0' } },
+})
+/** the History tab beside Examples and Links: in the phone's peek and the side sheet (D-08) */
+export const HistoryTab = story({
+  example: 'openapi-examples',
+  diff: false,
+  sidebar: true,
+  pane: 'single',
+  examples: 'sidebar',
+  entry: OPERATION,
+  showLinks: true,
+  history: { tab: 'examples' },
+})
+
 const embed = (o: EmbedStory): StoryObj<AdaptiveArgs> => ({
   render: (a, { globals }) => embedStory({ ...o, ...(a.width ? { width: a.width } : {}) }, globals),
 })

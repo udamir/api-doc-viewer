@@ -250,7 +250,7 @@
     <div.av-hb-picks>
      <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="Version: v1.5.0 Oct 14, 2026 · Marcus Webb" data-act=pop data-k=pick-view data-side=view><.av-hb-lab>v1.5.0</><.av-hb-sub>Oct 14, 2026 · Marcus Webb</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite>Showing v1.5.0</>
+    <.av-hb-status role=status aria-live=polite data-status=ready>Showing v1.5.0</>
     <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
    <div.av-entry-head></>
    <div.av-overview style=display:none>
@@ -369,7 +369,7 @@
      <button.av-hb-swap title="Swap before and after" type=button aria-label="Swap before and after" data-k=swap><svg aria-hidden=true><path></><path></><path></><path></></></>
      <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="After v2.0.0 current" data-act=pop data-k=pick-after data-side=after><.av-hs-tag.av-hs-tag-after>after</><.av-hb-lab>v2.0.0</><.av-hs-tag.av-hs-tag-current>current</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite>Comparing v1.5.0 with v2.0.0</>
+    <.av-hb-status role=status aria-live=polite data-status=ready>Comparing v1.5.0 with v2.0.0</>
     <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
@@ -479,7 +479,7 @@
       <div.av-hb-opt.lb-swo role=option tabindex=-1 title="UUID ids for pets, kind is required on Pet" aria-disabled=true aria-selected=false data-act=hb-pick data-id=v2.0.0><.lb-ck></><.lb-label>v2.0.0 <.av-hs-tag.av-hs-tag-current>current</></><.av-hb-om>Dec 2, 2026 · Anna Keller</></>
       <div.av-hb-opt.lb-on.lb-swo role=option tabindex=-1 title="Add Pet.birthDate, say more about the name" aria-selected=true data-act=hb-pick data-id=v1.5.0><.lb-ck>✓</><.lb-label>v1.5.0</><.av-hb-om>Oct 14, 2026 · Marcus Webb</></>
       <div.av-hb-opt.lb-swo role=option tabindex=-1 title="List pets gets the kind filter, Pet gets tag" aria-selected=false data-act=hb-pick data-id=v1.4.0><.lb-ck></><.lb-label>v1.4.0</><.av-hb-om>Aug 21, 2026 · Priya Nair</></>
-    <.av-hb-status role=status aria-live=polite>Comparing v1.5.0 with v2.0.0</>
+    <.av-hb-status role=status aria-live=polite data-status=ready>Comparing v1.5.0 with v2.0.0</>
     <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
@@ -576,7 +576,7 @@
      <button.av-hb-swap title="Swap before and after" type=button aria-label="Swap before and after" data-k=swap><svg aria-hidden=true><path></><path></><path></><path></></></>
      <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="After v2.0.0 current" data-act=pop data-k=pick-after data-side=after><.av-hs-tag.av-hs-tag-after>after</><.av-hb-lab>v2.0.0</><.av-hs-tag.av-hs-tag-current>current</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite>Comparing v1.4.0 with v2.0.0</>
+    <.av-hb-status role=status aria-live=polite data-status=ready>Comparing v1.4.0 with v2.0.0</>
     <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>
@@ -683,7 +683,7 @@
      <button.av-hb-swap title="Swap before and after" type=button aria-label="Swap before and after" data-k=swap><svg aria-hidden=true><path></><path></><path></><path></></></>
      <button.av-hb-pick type=button aria-expanded=false aria-haspopup=listbox aria-label="After v1.4.0" data-act=pop data-k=pick-after data-side=after><.av-hs-tag.av-hs-tag-after>after</><.av-hb-lab>v1.4.0</><svg aria-hidden=true><path></></></>
      <div.lb-swpop role=listbox hidden></>
-    <.av-hb-status role=status aria-live=polite>Comparing v2.0.0 with v1.4.0</>
+    <.av-hb-status role=status aria-live=polite data-status=ready>Comparing v2.0.0 with v1.4.0</>
     <button.av-hb-exit title="Leave history mode and return to the current version" type=button aria-label="Current version" data-k=exit><svg aria-hidden=true><path></></><.av-hb-exit-l>Current version</></>
    <div.av-entry-head>
     <div.av-cb role=region aria-label=Changes>

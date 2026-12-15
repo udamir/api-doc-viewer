@@ -159,6 +159,22 @@ const STORIES = [
   ['shells-adaptive--changes', '.av-entry-head .av-cb-more', undefined, 'width:390px', true],
   ['shells-adaptive--overview-changes', undefined, undefined, 'width:768px', true],
   ['shells-adaptive--operation', '.av-sb-rail', undefined, 'width:1024px', true],
+  // api-viewer-next#008 Phase 8: history on the narrow shells (the two-row bar, a picker's full-width list, the History
+  // tab in the sheet; the exit an icon named by its aria-label, the status kept for screen readers)
+  ...['light', 'dark'].flatMap((t) => {
+    const g = t === 'dark' ? 'theme:dark' : undefined
+    return [
+      ['shells-adaptive--history-view', undefined, g, 'width:390px'],
+      ['shells-adaptive--history-diff', undefined, g, 'width:390px'],
+      ['shells-adaptive--history-diff', '.av-hb-pick[data-side="before"]', g, 'width:390px'],
+      ['shells-adaptive--history-view', undefined, g, 'width:768px'],
+      ['shells-adaptive--history-diff', undefined, g, 'width:768px'],
+      ['shells-adaptive--history-tab', '.av-expane [role="tab"][data-tab="history"]', g, 'width:390px'],
+      ['shells-adaptive--history-tab', ['.av-tb-panel', '.av-expane [role="tab"][data-tab="history"]'], g, 'width:768px'],
+    ]
+  }),
+  ['shells-adaptive--history-diff', undefined, undefined, 'width:390px', true],
+  ['shells-adaptive--history-tab', '.av-expane [role="tab"][data-tab="history"]', undefined, 'width:390px', true],
   // T-41 (task 007): the History tab's states, the Overview, View, Diff with a picker open, the embed and the stack,
   // light and dark
   ...[

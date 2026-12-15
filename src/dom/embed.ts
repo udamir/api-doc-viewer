@@ -418,7 +418,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
         return () => themeCbs.delete(cb)
       },
     },
-    { afterExit: () => focusAfterExit() },
+    { afterExit: () => focusAfterExit(), phone: () => !!fit?.phone },
   )
   /** the bar above the lines in history mode only (the embed's markup outside it is unchanged) */
   function placeBar(on: boolean): void {

@@ -24,6 +24,19 @@ export interface HistoryBar {
 /** @internal the viewer's extras: where the focus goes once the exit restored the document */
 export interface HistoryBarInternal {
   afterExit?: () => void
+  /**
+   * the shell is narrower than 640 px (api-viewer-next#008): the pickers have a row of their own there, and a
+   * picker's list takes that row's width
+   */
+  phone?: () => boolean
+  /** the bar was drawn again (the shell's compact bar follows its subtitle) */
+  drawn?: () => void
+}
+
+/** @internal what the viewer reads from its bar */
+export interface HistoryBarPartApi extends HistoryBar {
+  /** the compact bar's subtitle in history mode: `viewing v1.5.0`, `v1.5.0 → v2.0.0`; undefined outside it */
+  subtitle(): string | undefined
 }
 
 /** @internal what a bar shows and drives: a history host (a controller's, the embed's), the theme, and redraws */
@@ -57,7 +70,7 @@ const SWAP_OFF = 'Swap needs the current version in the list'
 type Side = 'view' | 'before' | 'after'
 const keyOf = (t: HistoryTarget) => `${t.kind}\u0000${t.file ?? ''}\u0000${t.entry?.id ?? ''}\u0000${t.address}`
 
-class HistoryBarPart implements HistoryBar {
+class HistoryBarPart implements HistoryBarPartApi {
   readonly root: HTMLElement
   private host: HistoryHost
   private off: (() => void)[] = []
@@ -83,6 +96,7 @@ class HistoryBarPart implements HistoryBar {
     this.pop = new SegPop({
       theme: () => this.root.querySelector<HTMLElement>('.av-hb-th') ?? this.root,
       pick: (opt) => this.pick(opt),
+      matchWidth: () => (this.o.phone?.() ? this.root.querySelector('.av-hb-picks') : undefined),
     })
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
@@ -141,6 +155,12 @@ class HistoryBarPart implements HistoryBar {
     this.render()
   }
 
+  subtitle(): string | undefined {
+    const h = this.state
+    if (!h) return undefined
+    return h.mode === 'view' ? `viewing ${this.label(h.version ?? '')}` : `${this.label(h.from ?? '')} → ${this.afterLabel(h)}`
+  }
+
   // ---------------------------------------------------------------- drawing
 
   private render(): void {
@@ -149,6 +169,7 @@ class HistoryBarPart implements HistoryBar {
     this.root.hidden = !h
     if (!h) {
       this.root.innerHTML = ''
+      this.o.drawn?.()
       return
     }
     const active = document.activeElement
@@ -167,10 +188,11 @@ class HistoryBarPart implements HistoryBar {
       `<span class="lb-theme lb-root av-hb-th" data-theme="${theme}" hidden></span>` +
       `<span class="av-hb-chip">${CLOCK}History</span>${seg}` +
       `<div class="av-hb-picks">${picks}<div class="lb-swpop" role="listbox" hidden></div></div>` +
-      `<span class="av-hb-status" role="status" aria-live="polite">${this.statusHtml(h)}</span>` +
+      `<span class="av-hb-status" role="status" aria-live="polite" data-status="${h.status}">${this.statusHtml(h)}</span>` +
       (h.status === 'error' ? `<button type="button" class="av-hb-retry" data-k="retry">Retry</button>` : '') +
       `<button type="button" class="av-hb-exit" data-k="exit" aria-label="${exitLabel}" title="${exitTip}">${BACK}<span class="av-hb-exit-l">${exitLabel}</span></button>`
     if (focusKey) this.root.querySelector<HTMLElement>(`[data-k="${focusKey}"]`)?.focus({ preventScroll: true })
+    this.o.drawn?.()
   }
 
   private labHtml(id: string | undefined, label: string): string {
@@ -313,7 +335,7 @@ class HistoryBarPart implements HistoryBar {
 }
 
 /** @internal the viewer's bar: not placed (the shell moves `root` to the pane shown) */
-export function historyBarFor(ctl: ControllerImpl | HistoryBarSource, o: HistoryBarInternal = {}): HistoryBar {
+export function historyBarFor(ctl: ControllerImpl | HistoryBarSource, o: HistoryBarInternal = {}): HistoryBarPartApi {
   return new HistoryBarPart(undefined, 'historyHost' in ctl ? sourceOf(ctl) : ctl, o)
 }
 

@@ -109,6 +109,12 @@ export class ExamplesPane {
   private unwidth: () => void
   private links: boolean
   private chrome: SheetChrome | undefined
+  private hasHistory: () => boolean
+  /**
+   * @internal what the column shows or its name changed without a call of the shell (the Overview's history answered,
+   * the History tab came or went): the sheet follows (api-viewer-next#008 T-35, T-36)
+   */
+  onChange: (() => void) | undefined
 
   constructor(
     body: HTMLElement,
@@ -140,9 +146,12 @@ export class ExamplesPane {
         shown: (on) => {
           this.overviewHistory = on
           this.el.hidden = this.entry === undefined && !on
+          this.changed()
         },
+        changed: () => this.changed(),
       },
     })
+    this.hasHistory = () => ctl.historyHost.provided()
     this.links = !!links.showLinks
     const onUsage = links.onUsage
     if (onUsage) this.block.on('usage', (e) => onUsage(e))
@@ -158,6 +167,7 @@ export class ExamplesPane {
     this.entry = entry
     this.el.hidden = entry === undefined && !this.overviewHistory
     this.link.show(force, entry)
+    this.retitle()
   }
 
   /** a new document: the next show asks again */
@@ -175,9 +185,21 @@ export class ExamplesPane {
     this.retitle()
   }
 
-  /** the sheet's name: the tabs it has */
+  /**
+   * the sheet's name: the tabs it can have (Examples, Links, History; api-viewer-next#008 T-35). The Overview's column
+   * lists the document's history alone.
+   */
   get title(): string {
-    return this.links ? 'Examples and links' : 'Examples'
+    const history = this.hasHistory()
+    if (this.historyOnly || (this.entry === undefined && history)) return 'History'
+    const parts = ['Examples', ...(this.links ? ['links'] : []), ...(history ? ['history'] : [])]
+    return parts.length < 3 ? parts.join(' and ') : `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`
+  }
+
+  /** the column's name or content changed: its chrome, then the shell's sheet */
+  private changed(): void {
+    this.retitle()
+    this.onChange?.()
   }
 
   /** whether the column shows something (an entry's examples, not the overview) */
@@ -209,8 +231,12 @@ export class ExamplesPane {
   private retitle(): void {
     const c = this.chrome
     if (!c) return
-    c.grab.setAttribute('aria-label', this.title)
-    c.top.querySelector('.av-sheet-t')!.textContent = this.title
+    const t = this.title
+    if (c.grab.getAttribute('aria-label') === t) return
+    c.grab.setAttribute('aria-label', t)
+    c.top.querySelector('.av-sheet-t')!.textContent = t
+    // an open sheet's dialog keeps the same name
+    if (c.dlg.getAttribute('role') === 'dialog') c.dlg.setAttribute('aria-label', t)
   }
 
   destroy(): void {

@@ -666,7 +666,13 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   head.setShown(st.changesBar)
   // history mode's bar: the entry pane's first child, above the changes bar, on the Overview too (D-19)
   // (in the DOM only in history mode: the viewer's markup outside it is unchanged)
-  const hbar = historyBarFor(ctl, { afterExit: () => void focusAfterExit() })
+  // (below 640 px its pickers' lists take their row's width; the compact bar's subtitle follows it: api-viewer-next#008)
+  let hbarDrawn: (() => void) | undefined
+  const hbar = historyBarFor(ctl, {
+    afterExit: () => void focusAfterExit(),
+    phone: () => !!fit?.phone,
+    drawn: () => hbarDrawn?.(),
+  })
   /** the stack drawn last (the focus after an exit waits for the restore's) */
   let stackShown: Promise<unknown> = Promise.resolve()
   /** the absent state's message (D-15), in the lines' place */
@@ -723,6 +729,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
         },
         !exPanel,
       )
+    // the Overview's history answering, the History tab coming or going: the sheet follows (#008 T-35, T-36)
+    if (examplesPane) examplesPane.onChange = () => overlays.sync()
     overlays.sync()
   }
   /** where examples go changed (the axis, or the style it follows): the column, the stack and the entry's lines follow */
@@ -815,6 +823,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     const a = activeIn(host)
     return a instanceof HTMLElement && a !== a.ownerDocument.body ? a : undefined
   }
+  hbarDrawn = () => {
+    if (bar && !bar.el.hidden) bar.setTitle(barTitle())
+  }
   function applyBar(): void {
     const narrow = !!fit?.overlayRight
     if (narrow && !hideBar && !bar) {
@@ -834,7 +845,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     const l = c.loaded
     const o = outlineOf(c)
     const version = o?.version ? (/^v/i.test(o.version) ? o.version : `v${o.version}`) : undefined
-    const sub = (l && versionLabel(l, st.mode)) ?? version
+    // history mode: the version viewed, or the two compared (#008 § Cross-project contract)
+    const sub = hbar.subtitle() ?? (l && versionLabel(l, st.mode)) ?? version
     const e = st.pane === 'single' ? openEntryRef() : undefined
     if (!e) return { title: o?.title ?? '', ...(sub ? { sub } : {}) }
     const [text, token, title] = badgeOf(e)

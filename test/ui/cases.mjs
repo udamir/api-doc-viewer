@@ -810,4 +810,139 @@ export const SCENARIOS = [
       { name: 'back to the current version', click: '.av-hb-exit' },
     ],
   },
+  // api-viewer-next#008 Phase 8 (design.md T-29, T-37): history on the narrow shells. Stories (stories/shells/adaptive.stories.ts):
+  // `HistoryView` (v1.5.0 viewed), `HistoryDiff` (v1.5.0 → the current version), `HistoryTab` (Examples | Links | History).
+  // Checks (page.js): `hbar` (the history bar's rows by their top, the pickers' row and widths, the exit as a label or an
+  // icon, the status shown and not clipped or for screen readers only, an open picker's list as wide as the pickers' row
+  // or its own width, the compact changes row under the bar); `hrows` (the History tab's rows, their height, the Diff
+  // icons shown without hover).
+  // T-29 below 640 px the bar is two rows (chip, View | Diff and the exit's icon; then the pickers sharing their row); at
+  // 768 one wrapped bar with the exit's label and the status; nothing wider than the shell; light and dark
+  ...['history-view', 'history-diff'].flatMap((story) =>
+    [390, 768].flatMap((w) =>
+      ['light', 'dark'].map((theme) => ({
+        id: `shells-adaptive--${story}`,
+        name: `${w} ${theme}`,
+        args: `width:${w}px`,
+        ...(theme === 'dark' ? { globals: 'theme:dark' } : {}),
+        steps: [
+          {
+            name: 'the bar',
+            check: 'hbar',
+            expect:
+              w < 640
+                ? [
+                    'history bar: 2 rows',
+                    'row 1: chip, View | Diff, exit',
+                    'row 2: pickers',
+                    'pickers: a full row of their own',
+                    'exit: icon',
+                    'status: for screen readers only',
+                    ...(story === 'history-diff' ? ['pickers: two equal halves', 'changes row: under the bar'] : []),
+                  ]
+                : ['exit: label', 'status: shown, not clipped'],
+            forbid: ['! status clipped', '! picker label clipped'],
+          },
+          { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+        ],
+      })),
+    ),
+  ),
+  // T-29 the narrowest phones (fix cycle 1, F2): 360 nothing clipped; 320 only the `current` badge ellipsizes, the side's badge and the labels whole
+  ...[320, 360].map((w) => ({
+    id: 'shells-adaptive--history-diff',
+    name: `${w}`,
+    args: `width:${w}px`,
+    steps: [
+      {
+        name: 'the bar',
+        check: 'hbar',
+        expect: ['history bar: 2 rows', 'pickers: two equal halves', ...(w === 320 ? ['! picker label clipped "current"'] : [])],
+        forbid: [
+          '! picker label clipped "before"',
+          '! picker label clipped "after"',
+          '! picker label clipped "v',
+          ...(w === 360 ? ['! picker label clipped'] : []),
+        ],
+      },
+      { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+    ],
+  })),
+  // T-29 a picker's list: as wide as the pickers' row below 640 px, its own width at 768; an option picks
+  ...[390, 768].map((w) => ({
+    id: 'shells-adaptive--history-diff',
+    name: `picker list ${w}`,
+    args: `width:${w}px`,
+    steps: [
+      { name: 'before picker', click: '.av-hb-pick[data-side="before"]' },
+      {
+        name: 'the list',
+        check: 'hbar',
+        expect: [w < 640 ? "list: as wide as the pickers' row" : 'list: its own width'],
+        forbid: ["! list past the page's right edge"],
+      },
+      { name: 'v1.4.0 picked', click: '#lb-layer .av-hb-opt[data-id="v1.4.0"]' },
+      { name: 'the bar', check: 'hbar', expect: w < 640 ? ['history bar: 2 rows', 'pickers: two equal halves'] : ['exit: label'] },
+    ],
+  })),
+  // T-29 the History tab in the phone's peek opens the sheet on History (D-08); at 768 the panel button's side sheet
+  {
+    id: 'shells-adaptive--history-tab',
+    name: 'History tab in the peek 390',
+    args: 'width:390px',
+    steps: [
+      { name: 'peek', check: 'regions', expect: ['sheet: bottom peek 88'] },
+      { name: 'History tab in the peek', click: '.av-expane [role="tab"][data-tab="history"]' },
+      { name: 'open on History', check: 'regions', expect: ['sheet: bottom open', 'inert: outline, main'] },
+      { name: 'the rows', check: 'hrows', expect: ['history rows: 3, 48 px high'] },
+      { name: 'v1.5.0 viewed', click: '.av-expane li.av-hs-i[data-v="v1.5.0"] .av-hs-main' },
+      { name: 'Escape', key: 'Escape' },
+      { name: 'the bar', check: 'hbar', expect: ['history bar: 2 rows', 'exit: icon'] },
+      { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+    ],
+  },
+  {
+    id: 'shells-adaptive--history-tab',
+    name: 'History tab in the side sheet 768',
+    args: 'width:768px',
+    steps: [
+      { name: 'panel', click: '.av-tb-panel' },
+      { name: 'History tab', click: '.av-expane [role="tab"][data-tab="history"]' },
+      { name: 'open on History', check: 'regions', expect: ['sheet: side open'] },
+      { name: 'the rows', check: 'hrows', expect: ['history rows: 3, 48 px high'] },
+    ],
+  },
+  // T-29 touch: the bar's buttons, the History tab's rows and their Diff icons are 44 px targets; the icons show without hover
+  ...[390, 768].map((w) => ({
+    id: 'shells-adaptive--history-diff',
+    name: `touch targets ${w}`,
+    args: `width:${w}px`,
+    touch: true,
+    steps: [
+      { name: 'the bar', check: 'targets', expect: ['targets: 0 under 44'] },
+      { name: 'the bar', check: 'hbar', expect: w < 640 ? ['history bar: 2 rows', 'pickers: two equal halves'] : ['exit: label'] },
+    ],
+  })),
+  ...[390, 768].map((w) => ({
+    id: 'shells-adaptive--history-tab',
+    name: `touch targets ${w}`,
+    args: `width:${w}px`,
+    touch: true,
+    steps: [
+      ...(w < 640 ? [] : [{ name: 'panel', click: '.av-tb-panel' }]),
+      { name: 'History tab', click: '.av-expane [role="tab"][data-tab="history"]' },
+      { name: 'the rows', check: 'hrows', expect: ['history rows: 3, 48 px high', 'Diff icons shown: 2 of 2'] },
+      { name: 'the sheet', check: 'targets', expect: ['targets: 0 under 44'] },
+    ],
+  })),
+  // T-37 the bar's status in a narrow main column (merge gap): at 1200 and 1280 the docked desktop layout leaves the entry
+  // pane narrow; the status takes a line of its own rather than shrinking to "C…"
+  ...[1200, 1280].flatMap((w) =>
+    ['history-view', 'history-diff'].map((story) => ({
+      id: `shells-adaptive--${story}`,
+      name: `status not clipped ${w}`,
+      args: `width:${w}px`,
+      steps: [{ name: 'the bar', check: 'hbar', expect: ['status: shown, not clipped'], forbid: ['! status clipped'] }],
+    })),
+  ),
 ]
