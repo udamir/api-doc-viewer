@@ -28,6 +28,12 @@ import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
 import { LinesView } from '../lines/view'
 import { AUTO_MAX, type ScrollHeight, StaticScroller } from '../lines/scroller'
+import { isEntryInput, isSetCompare, isSetInput } from '../core/sets'
+import { isFilesCompare, isFilesInput } from '../session/workspace'
+import { type HistoryProvider, type HistoryRoute, type HistoryTarget, targetOf as historyTargetOf } from '../session/history'
+import type { HistoryHost, HistoryState } from './controller'
+import { HistoryRoutes } from './history-routes'
+import { historyBarFor } from './history-bar'
 
 export interface EmbedOptions {
   /** a session to draw (shared: not destroyed with the embed); else the embed makes its own */
@@ -115,6 +121,12 @@ export interface EmbedOptions {
    * `action` event. `setActions`.
    */
   actions?: EntryActions
+  /**
+   * the host's versions of what the embed shows (task 007): the examples panel gets a History tab (examples not in a
+   * panel: a panel with History only), and a version picked there shows it, with the history bar above the lines.
+   * `setHistory`.
+   */
+  history?: HistoryProvider
 }
 
 export interface EmbedEvents {
@@ -141,6 +153,12 @@ export interface EmbedEvents {
   error: { kind: string; message: string }
   /** one of a host's buttons was pressed (see the `actions` option) */
   action: EntryActionEvent
+  /**
+   * history mode started, changed or ended (`state` undefined). `cause`: 'user' the reader (the panel, the bar), 'api'
+   * a call (`openHistory`, `closeHistory`, `setHistory`), 'load' a host load ended it. History loads emit this, not
+   * `ready`.
+   */
+  history: { state: HistoryState | undefined; cause: 'user' | 'api' | 'load' }
 }
 
 export interface Embed {
@@ -167,6 +185,19 @@ export interface Embed {
   setLinks(links: LinkOptions | undefined): void
   /** the Links tab in the examples column, or not */
   setShowLinks(show: boolean): void
+  /** set or unset the history provider; in history mode the document loaded is restored first */
+  setHistory(history: HistoryProvider | undefined): void
+  /**
+   * Show a past version (`{ version }`), or compare two (`{ from, version }`; no `version`: with the current one):
+   * View draws the version's side, Diff the changes, whatever `mode` says. Resolves true once shown; View of the
+   * version marked current is `closeHistory`. An `entry` + `read` embed compares with the current version through the
+   * version its list marks current.
+   */
+  openHistory(route: HistoryRoute): Promise<boolean>
+  /** leave history mode: the document loaded before comes back, drawn in the embed's own mode */
+  closeHistory(): Promise<void>
+  /** history mode's state (undefined: the document loaded) */
+  readonly historyState: HistoryState | undefined
   expandAll(): void
   collapseAll(): void
   on<E extends keyof EmbedEvents>(event: E, cb: (e: EmbedEvents[E]) => void): () => void
@@ -232,8 +263,17 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const applyMarks = () => host.classList.toggle('lb-marks-ar', changeMarks === 'added-removed')
   applyMarks()
 
+  /** a mode the host set while in history mode (D-30: it works there as in the viewer; cleared as history moves) */
+  let histMode: Mode | undefined
+  /** what history mode draws (D-30): View the version, Diff the changes; none outside it and for the restore load */
+  const historyMode = (): Mode | undefined => {
+    const h = hist.state
+    const info = session.info
+    if (!h || (info && hist.core.restores(info.generation))) return undefined
+    return histMode ?? (h.mode === 'view' ? 'after' : 'diff')
+  }
   const currentMode = (): Mode => {
-    const m = mode ?? session.defaultMode()
+    const m = historyMode() ?? mode ?? session.defaultMode()
     return m !== 'after' && !session.info?.diff ? 'after' : m
   }
   const view = (): ViewMode => (currentMode() === 'diff' ? layout : 'docs')
@@ -278,6 +318,117 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     onAction: (e, id, anchor) => emit('action', { ...actionContext(session, e, currentMode()), id, anchor }),
   }
   const pane = new EntryPane(paneHost, inner)
+
+  // ---- history mode (task 007): the embed's own core; its target is what the pointer resolves to
+  let lastTarget: HistoryTarget | undefined
+  const targetNow = (): HistoryTarget => {
+    const r = resolution
+    if (r && r.kind !== 'missing') {
+      const t =
+        r.kind === 'document'
+          ? historyTargetOf(session, undefined, r.file, currentMode())
+          : historyTargetOf(session, r.entry, r.file, currentMode())
+      lastTarget = t
+      return t
+    }
+    return lastTarget ?? historyTargetOf(session, undefined, undefined, currentMode())
+  }
+  /** what the pointer addresses is not in the version shown (the state's `absent`) */
+  let absentNow = false
+  const histCbs = new Set<() => void>()
+  /** what the History panel and the bar show may have changed */
+  const notifyHistory = () => {
+    for (const cb of [...histCbs]) cb()
+  }
+  // the routes the controller uses too; the embed has one place: what its pointer resolves to
+  const hist = new HistoryRoutes(session, options.history, {
+    place: () => ({ entry: undefined, file: undefined }),
+    targetFor: () => targetNow(),
+    isCurrent: () => true,
+    absent: () => absentNow,
+    entered: () => {
+      absentNow = false
+    },
+    ended: () => {
+      absentNow = false
+    },
+    emit: (e) => {
+      histMode = undefined
+      placeBar(!!e.state)
+      emit('history', e)
+      notifyHistory()
+    },
+  })
+  /** the panel's and the bar's access to history */
+  const histHost: HistoryHost = {
+    watch: (t, cb) => hist.core.watch(t, cb),
+    more: (t) => hist.core.more(t),
+    retry: (t) => hist.core.retry(t),
+    version: (id) => hist.core.version(id),
+    target: () => hist.target(),
+    open: (route) => hist.open(route, undefined, 'user'),
+    close: () => hist.close('user'),
+    provided: () => hist.core.provided,
+    state: () => (hist.state ? { ...hist.state } : undefined),
+    on: (cb) => {
+      histCbs.add(cb)
+      return () => histCbs.delete(cb)
+    },
+  }
+  /** whether the version shown lacks what the pointer addresses (the panel and the bar stay, D-15) */
+  function setAbsent(absent: boolean): void {
+    if (absent === absentNow) return
+    absentNow = absent
+    const h = hist.state
+    if (!h) return
+    const { absent: _, ...rest } = h
+    hist.state = absent ? { ...rest, absent: true } : rest
+    notifyHistory()
+  }
+  const themeCbs = new Set<() => void>()
+  const bar = historyBarFor(
+    {
+      host: histHost,
+      theme: () => themeOf(),
+      on: (cb: () => void) => {
+        themeCbs.add(cb)
+        return () => themeCbs.delete(cb)
+      },
+    },
+    { afterExit: () => focusAfterExit() },
+  )
+  /** the bar above the lines in history mode only (the embed's markup outside it is unchanged) */
+  function placeBar(on: boolean): void {
+    if (!on) bar.root.remove()
+    else if (bar.root.nextElementSibling !== body) host.insertBefore(bar.root, body)
+  }
+  /** after the exit: the History tab when shown, else the lines */
+  function focusAfterExit(): void {
+    const tab = host.querySelector<HTMLElement>('.av-expane [role="tab"][data-tab="history"]')
+    if (tab && !tab.closest('[hidden]')) return tab.focus()
+    inner.querySelector<HTMLElement>('.lb-vp')?.focus({ preventScroll: true })
+  }
+  /** a version's label (its row's), else its id */
+  const labelOf = (id: string | undefined) => (id === undefined ? 'the current version' : (hist.core.version(id)?.label ?? id))
+  /** what a pointer the version lacks reads in history mode (D-15): "Not in v1.4.0." */
+  const notIn = (): string | undefined => {
+    const h = hist.state
+    if (!h || historyMode() === undefined) return undefined
+    if (h.mode === 'view') return `Not in ${labelOf(h.version)}.`
+    return `Not in ${labelOf(h.from)} or ${labelOf(h.version)}.`
+  }
+  /**
+   * the pointer to resolve: an `entry` + `read` embed's pointer is in its file; a version that is a workspace takes it
+   * as an address in that file (D-11)
+   */
+  const pointerNow = (): string => {
+    const original = hist.core.original
+    const input = session.input
+    // only a workspace version (a file list or a set, or two of them) holds the entry's file (D-11)
+    const workspace = isSetInput(input) || isSetCompare(input) || isFilesInput(input) || isFilesCompare(input)
+    if (!isEntryInput(original) || !workspace || !(pointer === '' || pointer.startsWith('#'))) return pointer
+    return `${original.entry}${pointer === '' ? '#' : pointer}`
+  }
   let stack: EntryStack | undefined
   let nodeView: LinesView | undefined
   let exBlock: ExamplesBlock | undefined
@@ -307,10 +458,17 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     inner.innerHTML = `<div class="av-embed-msg">${esc(text)}</div>`
   }
 
+  /** the entry the examples panel was last given */
+  let exEntry: string | undefined
+  /** the panel has History only (examples kept in the lines, Q-06) */
+  let exOnly = false
   function examplesFor(entry: string | undefined): void {
+    exEntry = entry
     // the whole document's stack: a column in each open entry (the stack's); one entry: its column beside it (a
-    // comparison: Before | After | Diff per example)
-    if (exAt() !== 'sidebar' || stack) {
+    // comparison: Before | After | Diff per example); with a history provider and examples in the lines, a panel with
+    // History only (task 007 Q-06)
+    const only = exAt() !== 'sidebar'
+    if ((only && !hist.core.provided) || stack || (exBlock && exOnly !== only)) {
       exWidth?.()
       exWidth = undefined
       exSc?.destroy()
@@ -319,7 +477,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exBlock?.destroy()
       exBlock = exSc = exEl = undefined
       host.classList.remove('av-ex-panel')
-      return
+      if ((only && !hist.core.provided) || stack) return
     }
     if (!exBlock) {
       exEl = document.createElement('aside')
@@ -329,11 +487,13 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
       exWidth = examplesWidth(exEl, body)
       host.classList.add('av-ex-panel')
+      exOnly = only
       exBlock = createExamples(exSc.el, {
         session,
         theme: themeOf(),
         ...(options.exampleFormat ? { exampleFormat: options.exampleFormat } : {}),
-        showLinks,
+        showLinks: showLinks && !only,
+        history: { host: histHost, only },
       })
       exBlock.on('usage', (e) => onUsage(e.entry, e.file, e.section))
     }
@@ -341,7 +501,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     void exBlock.show(entry, currentMode())
   }
 
-  async function draw(): Promise<Resolution | undefined> {
+  /** `quiet`: a history load's draw (no `ready`, D-30) */
+  async function draw(quiet = false): Promise<Resolution | undefined> {
     const my = ++seq
     const info = session.info
     host.classList.toggle('av-diff', currentMode() === 'diff')
@@ -352,7 +513,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     }
     let r: Resolution
     try {
-      r = await session.resolve(pointer, currentMode())
+      r = await session.resolve(pointerNow(), currentMode())
     } catch (e) {
       if (my !== seq) return undefined
       message(messageOf(e))
@@ -363,12 +524,19 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     resolution = r
     clear()
     const current = () => my === seq && !!session.info
+    // in history mode a pointer the version lacks: "Not in v1.4.0.", the bar and the panel stay (D-15)
+    const absent = notIn()
+    setAbsent(r.kind === 'missing' && absent !== undefined)
     if (r.kind === 'missing') {
+      if (absent !== undefined) {
+        message(absent)
+        return r
+      }
       message(`Nothing at ${r.pointer || '#'}.`)
       emit('error', { kind: 'missing', message: `nothing at ${r.pointer}` })
       return r
     }
-    emit('ready', { resolution: r })
+    if (!quiet) emit('ready', { resolution: r })
     if (r.kind === 'document') {
       // a workspace: `file#` that file's stack; `#` every file's, each after its band
       // the document's own parts (Info open, Security, Servers) at the top, each a section of the stack
@@ -503,9 +671,12 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   )
 
   const offSession = [
-    session.on('ready', () => {
+    session.on('ready', (info) => {
       cycleState.clear()
-      void draw()
+      // a history load or the restore: drawn without `ready` (D-30)
+      void draw(hist.core.owns(info.generation))
+      // a load (a host load drops the lists): the panel watches again
+      notifyHistory()
     }),
     session.on('error', (e) => {
       message(`${e.kind}: ${e.message}`)
@@ -525,6 +696,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     },
     setMode(m) {
       mode = m
+      if (hist.state) histMode = m
       void draw()
     },
     setLayout(l) {
@@ -556,6 +728,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     setTheme(t) {
       theme = t
       applyTheme()
+      for (const cb of [...themeCbs]) cb()
       const patch = { theme: themeOf() }
       pane.update(patch)
       stack?.update(patch)
@@ -596,6 +769,17 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       stack?.setSize(size.height, size.maxHeight)
       nodeView?.setSize(size.height, size.maxHeight)
     },
+    setHistory(h) {
+      hist.setProvider(h)
+      notifyHistory()
+      // the panel follows: History only comes or goes with the provider
+      if (resolution && resolution.kind !== 'missing') examplesFor(exEntry)
+    },
+    openHistory: (route) => hist.open(route, undefined, 'api'),
+    closeHistory: () => hist.close('api'),
+    get historyState() {
+      return hist.state ? { ...hist.state } : undefined
+    },
     expandAll() {
       if (stack) return stack.expandAll()
       if (nodeView) return nodeView.expandAll()
@@ -615,6 +799,11 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       setPortal(host, undefined)
       seq++
       for (const f of offSession) f()
+      bar.destroy()
+      themeCbs.clear()
+      // history mode: the original back into a session the embed does not destroy (D-28)
+      hist.dispose(!own)
+      histCbs.clear()
       inner.removeEventListener('mouseover', onOver)
       inner.removeEventListener('click', onClick)
       offLinks()

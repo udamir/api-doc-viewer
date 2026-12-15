@@ -130,7 +130,6 @@ export class OverviewTable {
 
   // ---------------------------------------------------------------------------------------------- state
 
-  /** a new document or mode: opened rows and loaded changes go, the table scrolls to its top */
   /** @internal the table's scroll offset (px) */
   get scrollY(): number {
     return this.list.sc.y
@@ -142,6 +141,7 @@ export class OverviewTable {
     this.list.sc.flush()
   }
 
+  /** a new document or mode: opened rows and loaded changes go, the table scrolls to its top */
   reset(): void {
     this.open.clear()
     this.changes = new Map()

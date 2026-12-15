@@ -15,6 +15,7 @@ import type { EntryRef, EntrySummary } from '../core/types'
 import { usageDirection } from '../core/usage-kinds'
 import type { Mode, Session } from '../session/session'
 import type { UsageLink } from '../worker/protocol'
+import type { HistoryHost } from './controller'
 import {
   emptyMarks,
   bucket,
@@ -113,6 +114,11 @@ export interface StackOptions {
     mode?: () => Mode
     href?: (entry: string) => string | undefined
   }
+  /**
+   * the History tab in the columns (task 007 D-06, D-20), set while a history provider is: every open entry then has a
+   * column, examples or not. `hostFor`: the history host of an entry's column (its list, a version picked there).
+   */
+  history?: { session: Session; hostFor(entry: string): HistoryHost }
   /** a heading above the stack (a document's title and version) */
   title?: { text: string; version?: string }
   /** lines drawn first, without a bar (a Protobuf file's own lines, above what it declares) */
@@ -595,9 +601,11 @@ export class EntryStack {
       const id = it.e.id
       const src = v.collectedExamples
       let c = this.cols.get(id)
-      // with the Links tab: a column for each entry that lists links, examples or not (D-19)
+      // with the Links tab: a column for each entry that lists links, examples or not (D-19); with History, every
+      // entry (task 007 D-20)
       const usage = this.opts.usage && usageDirection(it.e.kind) !== 'none' ? this.opts.usage : undefined
-      if (!src.length && !usage) {
+      const history = this.opts.history && it.e.kind !== 'section' ? this.opts.history : undefined
+      if (!src.length && !usage && !history) {
         // no examples (or none known yet): no column, the lines take the width
         if (c) this.dropColumn(id)
         continue
@@ -614,6 +622,7 @@ export class EntryStack {
           () => this.scroller.invalidate(),
           this.opts.lines().exampleFormat,
           usage,
+          history ? { session: history.session, host: history.hostFor(id) } : undefined,
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')
@@ -622,7 +631,15 @@ export class EntryStack {
         c.src = src
         c.stale()
       }
-      const h0 = v.contentHeight
+      // the History tab chosen: the column at least as tall as three of its rows, the entry's body grown to hold it
+      const floor = c.floor > 0 ? c.floor + 2 * STICK : 0
+      const body = c.el.parentElement
+      const mh = floor > v.contentHeight ? `${Math.ceil(floor)}px` : ''
+      if (body && body.style.minHeight !== mh) {
+        body.style.minHeight = mh
+        this.shifted(k)
+      }
+      const h0 = Math.max(v.contentHeight, floor)
       const base = this.topOf(k) + g.head
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
       // the responses a switch shows one at a time: the column shows the chosen one's examples
@@ -649,9 +666,18 @@ export class EntryStack {
     this.shifted()
   }
 
+  /** the History tab in the columns, or not (a provider set or unset): the columns are made again (task 007) */
+  setHistory(history: StackOptions['history']): void {
+    if (history === this.opts.history) return
+    this.opts = { ...this.opts, history }
+    for (const id of [...this.cols.keys()]) this.dropColumn(id)
+    this.shifted()
+  }
+
   private dropColumn(id: string) {
     const c = this.cols.get(id)
     if (!c) return
+    c.el.parentElement?.style.removeProperty('min-height')
     c.destroy()
     this.cols.delete(id)
     this.els.get(this.indexOf(id) + this.off)?.classList.remove('av-stk-x')

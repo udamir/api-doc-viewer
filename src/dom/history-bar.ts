@@ -26,6 +26,24 @@ export interface HistoryBarInternal {
   afterExit?: () => void
 }
 
+/** @internal what a bar shows and drives: a history host (a controller's, the embed's), the theme, and redraws */
+export interface HistoryBarSource {
+  host: HistoryHost
+  /** the theme applied (the pickers' lists take it) */
+  theme(): 'light' | 'dark'
+  /** called when the bar may need drawing again (the theme, the entry open); returns the unsubscribe */
+  on(cb: () => void): () => void
+}
+
+const sourceOf = (ctl: ControllerImpl): HistoryBarSource => ({
+  host: ctl.historyHost,
+  theme: () => ctl.appliedTheme,
+  on: (cb) => {
+    const offs = [ctl.on('theme', cb), ctl.on('navigate', cb)]
+    return () => offs.forEach((f) => f())
+  },
+})
+
 const ic = (d: string, s = 14, w = 2) =>
   `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`
 const CLOCK = ic('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/>', 13)
@@ -52,10 +70,10 @@ class HistoryBarPart implements HistoryBar {
 
   constructor(
     parent: HTMLElement | undefined,
-    private ctl: ControllerImpl,
+    private src: HistoryBarSource,
     private o: HistoryBarInternal = {},
   ) {
-    this.host = ctl.historyHost
+    this.host = src.host
     this.root = document.createElement('div')
     this.root.className = 'av-hb'
     this.root.setAttribute('role', 'region')
@@ -70,8 +88,7 @@ class HistoryBarPart implements HistoryBar {
     this.root.addEventListener('keydown', this.onKey)
     this.off.push(
       this.host.on(() => this.sync()),
-      ctl.on('theme', () => this.render()),
-      ctl.on('navigate', () => this.sync()),
+      src.on(() => this.sync()),
     )
     this.sync()
   }
@@ -145,7 +162,7 @@ class HistoryBarPart implements HistoryBar {
       : this.picker('view', h.version)
     const exitLabel = h.changes ? 'Back to changes' : 'Current version'
     const exitTip = h.changes ? 'Leave history mode and return to the changes' : 'Leave history mode and return to the current version'
-    const theme = this.ctl.appliedTheme
+    const theme = this.src.theme()
     this.root.innerHTML =
       `<span class="lb-theme lb-root av-hb-th" data-theme="${theme}" hidden></span>` +
       `<span class="av-hb-chip">${CLOCK}History</span>${seg}` +
@@ -296,11 +313,11 @@ class HistoryBarPart implements HistoryBar {
 }
 
 /** @internal the viewer's bar: not placed (the shell moves `root` to the pane shown) */
-export function historyBarFor(ctl: ControllerImpl, o: HistoryBarInternal = {}): HistoryBar {
-  return new HistoryBarPart(undefined, ctl, o)
+export function historyBarFor(ctl: ControllerImpl | HistoryBarSource, o: HistoryBarInternal = {}): HistoryBar {
+  return new HistoryBarPart(undefined, 'historyHost' in ctl ? sourceOf(ctl) : ctl, o)
 }
 
 /** the history bar of a controller, for a custom shell (as `createChangesBar`): hidden outside history mode */
 export function createHistoryBar(host: HTMLElement, options: HistoryBarOptions): HistoryBar {
-  return new HistoryBarPart(host, implOf(options.controller))
+  return new HistoryBarPart(host, sourceOf(implOf(options.controller)))
 }

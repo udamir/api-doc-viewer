@@ -6,6 +6,7 @@ import { exampleFormatOf } from '../lines/style'
 import type { ChangeMarks } from '../lines/model'
 import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
+import { type HistoryProvider, sessionEnding } from '../session/history'
 import { createEmbed, type Embed, type EmbedEvents } from './embed'
 import type { EntryActions } from './actions'
 import type { LinkRule } from '../core/link-rules'
@@ -95,6 +96,8 @@ export interface ApiViewerElementEventMap extends HTMLElementEventMap {
   'av-link': CustomEvent<ViewerEvents['link'] | EmbedEvents['link']>
   /** `c` on a change of the changes bar's list: where it is (the viewer only) */
   'av-copy-path': CustomEvent<ViewerEvents['copyPath']>
+  /** history mode started, changed or ended (the `history` property's versions) */
+  'av-history': CustomEvent<ViewerEvents['history'] | EmbedEvents['history']>
 }
 
 export class ApiViewerElement extends ElementBase {
@@ -188,6 +191,21 @@ export class ApiViewerElement extends ElementBase {
     this.given = v
     this.givenSeq++
     if (this.viewer || this.embed) this.load()
+  }
+
+  private hist?: HistoryProvider
+  /**
+   * the host's versions of an entry or of the document (data: it cannot be an attribute): the History tab and history
+   * mode; set and unset in place. Its changes are the `av-history` event.
+   */
+  get history(): HistoryProvider | undefined {
+    return this.hist
+  }
+  set history(v: HistoryProvider | undefined) {
+    if (v === this.hist) return
+    this.hist = v
+    this.viewer?.setHistory(v)
+    this.embed?.setHistory(v)
   }
 
   private acts?: EntryActions
@@ -392,7 +410,9 @@ export class ApiViewerElement extends ElementBase {
         ...sizeAttrs(a),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
+        ...(this.hist ? { history: this.hist } : {}),
       })
+      this.embed.on('history', (e) => this.dispatchEvent(new CustomEvent('av-history', { detail: e })))
       this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.embed.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
@@ -421,7 +441,9 @@ export class ApiViewerElement extends ElementBase {
         hideChangesBar: boolAttr(this, 'hide-changes-bar'),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
+        ...(this.hist ? { history: this.hist } : {}),
       })
+      this.viewer.on('history', (e) => this.dispatchEvent(new CustomEvent('av-history', { detail: e })))
       this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
@@ -435,6 +457,8 @@ export class ApiViewerElement extends ElementBase {
 
   /** drop the shell (and the own session with `dropSession`) */
   private teardown(dropSession: boolean): void {
+    // the own session goes with the shell: history mode restores nothing into it (D-28)
+    if ((dropSession || this.shared) && this.ownSession) sessionEnding(this.ownSession)
     this.viewer?.destroy()
     this.viewer = undefined
     this.embed?.destroy()

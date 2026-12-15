@@ -758,7 +758,6 @@
 .av-hb { flex: none; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--av-divider); font: 12px/1.45 var(--av-font); color: var(--av-text); }
 .av-hb[hidden] { display: none; }
 .av-hb:has(+ .av-entry-head:not(:empty)) { border-bottom: 0; padding-bottom: 0; }
-.av-stacked .av-main > .av-hb { display: none; }
 .av-hb-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font: 700 11px/18px var(--av-font); letter-spacing: 0.03em; text-transform: uppercase; color: var(--av-accent); background: color-mix(in srgb, currentColor 12%, transparent); }
 .av-hb-seg > [role="radio"][aria-checked="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
 .av-hb-seg > [role="radio"]:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }

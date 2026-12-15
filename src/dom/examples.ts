@@ -96,9 +96,11 @@ export interface ExamplesOptions {
   /**
    * @internal the History tab (task 007 D-20): the history host (a block on a controller: the controller's); `only`:
    * the block shows History only (a column beside examples kept in the lines); `shown`: told whether the block has
-   * something to show with no entry (the Overview's document history, once a page answered)
+   * something to show with no entry (the Overview's document history, once a page answered); `entry`: the entry the
+   * block's items are of when it is not `show`n one (a stacked column); `changed`: History's list or tabs changed (the
+   * column measures itself again)
    */
-  history?: { host: HistoryHost; only?: boolean; shown?: (on: boolean) => void }
+  history?: { host: HistoryHost; only?: boolean; shown?: (on: boolean) => void; entry?: string; changed?: () => void }
 }
 
 export interface ExamplesEvents {
@@ -183,13 +185,18 @@ class ExamplesPart implements ExamplesBlock {
   private pane: HTMLElement | undefined
   private tablist: HTMLElement | undefined
   /** the History tab (task 007): its host, its panel and tabpanel (made at first use, kept) */
-  private hist: { host: HistoryHost; only: boolean; shown?: (on: boolean) => void } | undefined
+  private hist: { host: HistoryHost; only: boolean; shown?: (on: boolean) => void; entry?: string; changed?: () => void } | undefined
   private hpanel: HistoryPanel | undefined
   private hpane: HTMLElement | undefined
   /** the tabs and the tab shown at the last draw (`tabs|selected`) */
   private tabsKey = ''
   /** what `shown` was last told */
   private hshown: boolean | undefined
+  /**
+   * a block of one entry's items (a stacked column) asks for its History list only once its History tab is chosen
+   * (many columns at once; the tab shows no count until then), then keeps watching it
+   */
+  private histAsked = false
 
   constructor(
     host: HTMLElement,
@@ -236,7 +243,13 @@ class ExamplesPart implements ExamplesBlock {
     if (ctl && !o.session) this.o = { ...o, session: ctl.session }
     const hh = o.history ?? (ctl ? { host: ctl.historyHost } : undefined)
     if (hh) {
-      this.hist = { host: hh.host, only: !!hh.only, ...(hh.shown ? { shown: hh.shown } : {}) }
+      this.hist = {
+        host: hh.host,
+        only: !!hh.only,
+        ...(hh.shown ? { shown: hh.shown } : {}),
+        ...(hh.entry !== undefined ? { entry: hh.entry } : {}),
+        ...(hh.changed ? { changed: hh.changed } : {}),
+      }
       // the provider set or unset, history mode changed, a load (the lists dropped): the tab follows
       this.offCtl.push(hh.host.on(() => this.syncHistory(true)))
     }
@@ -262,6 +275,8 @@ class ExamplesPart implements ExamplesBlock {
       )
       if (ctl.loaded) show()
     }
+    // a block of one entry's items (a stacked column): its History list from the start
+    if (this.hist?.entry !== undefined) this.syncHistory(false)
   }
 
   private link: ExamplesLink | undefined
@@ -454,7 +469,7 @@ class ExamplesPart implements ExamplesBlock {
   private historyOn(): boolean {
     const h = this.hist
     if (!h || !h.host.provided()) return false
-    if (this.shownEntry.entry !== undefined) return true
+    if (this.entryShown !== undefined) return true
     return this.hpanel?.list?.status === 'ready'
   }
 
@@ -462,7 +477,7 @@ class ExamplesPart implements ExamplesBlock {
   private tabList(): SideTabName[] {
     const only = !!this.hist?.only
     const tabs: SideTabName[] = []
-    if (!only && (this.shownEntry.entry !== undefined || !this.historyOn())) tabs.push('examples')
+    if (!only && (this.entryShown !== undefined || !this.historyOn())) tabs.push('examples')
     if (!only && this.tabsOn()) tabs.push('links')
     if (this.historyOn()) tabs.push('history')
     return tabs
@@ -474,6 +489,11 @@ class ExamplesPart implements ExamplesBlock {
     return tabs.includes(want) ? want : tabs.includes('examples') ? 'examples' : (tabs[0] ?? 'examples')
   }
 
+  /** the entry the block shows (`show`), else the one its items are of (a stacked column) */
+  private get entryShown(): string | undefined {
+    return this.shownEntry.entry ?? this.hist?.entry
+  }
+
   /** the History tab's list follows the open entry (or the Overview); `refresh`: watched again (the lists dropped) */
   private syncHistory(refresh: boolean): void {
     const h = this.hist
@@ -483,6 +503,8 @@ class ExamplesPart implements ExamplesBlock {
       this.hpanel?.show(undefined)
     } else {
       const panel = this.historyPanel()
+      if (h.entry !== undefined && !this.histAsked && this.selected(this.tabList()) !== 'history') return this.historyChanged()
+      this.histAsked = true
       const target = this.o.session?.info ? h.host.target() : undefined
       panel.show(target)
       if (refresh) panel.refresh()
@@ -501,13 +523,14 @@ class ExamplesPart implements ExamplesBlock {
     if (`${list.join(',')}|${sel}` !== this.tabsKey) this.render()
     else this.drawHead(list, sel)
     this.tellShown()
+    this.hist?.changed?.()
   }
 
   /** the host told whether the block has History to show with no entry */
   private tellShown(): void {
     const h = this.hist
     if (!h?.shown) return
-    const on = this.shownEntry.entry === undefined && this.historyOn()
+    const on = this.entryShown === undefined && this.historyOn()
     if (on === this.hshown) return
     this.hshown = on
     h.shown(on)
@@ -529,7 +552,7 @@ class ExamplesPart implements ExamplesBlock {
           const f = t.file !== undefined ? s?.info?.files?.find((x) => x.id === t.file) : undefined
           return { title: f?.title ?? s?.outline(block.shownEntry.mode)?.title ?? 'Document' }
         }
-        const entry = block.shownEntry.entry
+        const entry = block.entryShown
         const e = entry !== undefined ? block.o.session?.entry(entry, block.shownEntry.mode) : undefined
         if (!e) return t.entry ? { title: t.entry.title } : undefined
         const [text, tone] = badgeOf(e)
@@ -643,6 +666,8 @@ class ExamplesPart implements ExamplesBlock {
       this.drawHead(list, sel)
       this.clearBody(hp)
       placeHist()
+      // a stacked column's list, asked for once its tab is chosen
+      if (this.hist?.entry !== undefined && !this.histAsked) queueMicrotask(() => this.syncHistory(false))
       return
     }
     if (tabs && sel === 'links') {

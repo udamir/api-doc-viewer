@@ -7,7 +7,7 @@ import { messageOf } from '../core/errors'
 import type { ApiFile, FilePairing } from '../core/files'
 import { parseEntryKey } from '../core/files'
 import { type FileSetInput, isEntryInput, isSetCompare, isSetInput } from '../core/sets'
-import type { ApiInput } from '../core/types'
+import type { ApiInput, EntryRef } from '../core/types'
 import { isCompare, type Mode, type Session, SessionError, type SessionInfo, type SessionInput } from './session'
 import { isFilesCompare, isFilesInput } from './workspace'
 
@@ -152,6 +152,11 @@ export function targetOf(session: Session, key: string | undefined, file: string
     const f = file ?? (files?.length === 1 ? files[0]!.id : undefined)
     return { kind: 'overview', ...(f !== undefined ? { file: f } : {}), address: `${f ?? ''}#` }
   }
+  return entryTargetOf(e)
+}
+
+/** @internal the history target of an entry as an outline lists it (its id local to its file) */
+export function entryTargetOf(e: EntryRef): HistoryTarget {
   const id = e.file !== undefined ? parseEntryKey(e.id).entry : e.id
   return {
     kind: 'entry',
@@ -159,6 +164,13 @@ export function targetOf(session: Session, key: string | undefined, file: string
     ...(e.file !== undefined ? { file: e.file } : {}),
     address: `${e.file ?? ''}#${e.pointer}`,
   }
+}
+
+/** sessions about to be destroyed by their owner: history restores nothing into them */
+const ending = new WeakSet<Session>()
+/** @internal the owner destroys this session next (an element's own session): shells disposed now restore nothing (D-28) */
+export function sessionEnding(session: Session): void {
+  ending.add(session)
 }
 
 const abortError = () => new SessionError('cancelled', 'the read was cancelled')
@@ -493,11 +505,14 @@ export class HistoryMode {
     return info
   }
 
-  /** stop everything; `restore`: reload the original into the session (not awaited, nothing is reported) */
+  /**
+   * stop everything; `restore`: reload the original into the session (not awaited, nothing is reported) when a version
+   * replaced it, unless the session is being destroyed (`sessionEnding`)
+   */
   dispose(restore: boolean): void {
     if (this.disposed) return
     this.listeners.clear()
-    if (restore && this.saved !== undefined) void this.close()
+    if (restore && this.saved !== undefined && this.shown && !ending.has(this.session)) void this.close()
     else this.stop()
     this.disposed = true
     this.offLoading()

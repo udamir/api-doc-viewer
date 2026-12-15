@@ -382,6 +382,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
       return { mode: next.summary ? (r.mode && r.mode !== 'diff' ? r.mode : 'diff') : 'after', ...routeEntry(r, next) }
     },
   })
+  // its own session is destroyed with the viewer: nothing to restore into it (D-28)
+  ctl.ownsSession = own
 
   // ---------------------------------------------------------------- DOM skeleton
   host.classList.add('av-root')
@@ -608,6 +610,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   }
   const describe = (e: EntryRef) => descriptions.forFile(e.file)
   Object.assign(entryView.paneHost, actionHost, { describe })
+  /** the stacked pane's History tab in each open entry's column, while a provider is set (task 007 D-06, D-20) */
+  const stackHistory = (): StackOptions['history'] =>
+    ctl.hist.provided ? { session, hostFor: (entry) => ctl.historyHostFor(entry) } : undefined
   const paneHost: EntryPaneHost = {
     session,
     mode: () => st.mode,
@@ -615,7 +620,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     opened: (id) => ctl.opened(id),
     hideSchemas: options.hideSchemas,
     grouping: () => sidebar.grouping,
-    stackExtras,
+    stackExtras: () => ({ ...stackExtras(), history: stackHistory() }),
     onError: (message) => emit('error', { kind: 'lines', message }),
     ...actionHost,
     describe,
@@ -631,7 +636,9 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   head.setShown(st.changesBar)
   // history mode's bar: the entry pane's first child, above the changes bar, on the Overview too (D-19)
   // (in the DOM only in history mode: the viewer's markup outside it is unchanged)
-  const hbar = historyBarFor(ctl, { afterExit: () => focusAfterExit() })
+  const hbar = historyBarFor(ctl, { afterExit: () => void focusAfterExit() })
+  /** the stack drawn last (the focus after an exit waits for the restore's) */
+  let stackShown: Promise<unknown> = Promise.resolve()
   /** the absent state's message (D-15), in the lines' place */
   let absentEl: HTMLElement | undefined
   const stackPane = new StackPane(paneHost, stackEl, options.expand, (entry, e) =>
@@ -815,8 +822,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
   ctl.on('history', (e) => {
     if (e.state && !inHistory) saved = savePlace()
     inHistory = !!e.state
-    if (e.state && !hbar.root.isConnected) $('.av-main').prepend(hbar.root)
-    else if (!e.state) hbar.root.remove()
+    placeBar()
     applyHistory()
     if (!e.state) {
       saved = undefined
@@ -826,12 +832,43 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     emit('history', e)
     changed()
   })
-  /** after the exit: the History tab when shown, else the entry pane (D-25) */
-  function focusAfterExit(): void {
-    const tab = host.querySelector<HTMLElement>('.av-expane [role="tab"][data-tab="history"]')
-    if (tab && !tab.closest('[hidden]')) tab.focus()
-    else (entryView.view?.root ?? linesScroll).focus?.()
+  /**
+   * history mode's bar in the pane shown (D-19): the first child of `.av-main` (the single pane, the Overview too), or
+   * of `.av-stackpane` above the stack (D-06); out of the DOM outside history mode
+   */
+  function placeBar(): void {
+    if (!ctl.history) return hbar.root.remove()
+    const parent = st.pane === 'stacked' ? stackEl : $('.av-main')
+    if (parent.firstElementChild !== hbar.root) parent.prepend(hbar.root)
   }
+  /**
+   * after the exit: the History tab when shown (the column's, the open entry's column's in the stack), else the pane
+   * shown: the stack, the Overview's table or the entry (D-25). The stack is drawn again by the restore: its columns
+   * are there once it is shown and placed.
+   */
+  async function focusAfterExit(): Promise<void> {
+    const tab = host.querySelector<HTMLElement>('.av-expane [role="tab"][data-tab="history"]')
+    if (tab && !tab.closest('[hidden]')) return tab.focus()
+    if (st.pane === 'stacked') {
+      await stackShown
+      await frame()
+      await frame()
+      if (st.pane !== 'stacked' || ctl.history) return
+      const TAB = '[role="tab"][data-tab="history"]'
+      const own = st.entryId ? [...stackEl.querySelectorAll<HTMLElement>('.av-stk-ex')].find((c) => c.dataset.id === st.entryId) : undefined
+      const el =
+        own?.querySelector<HTMLElement>(TAB) ??
+        stackEl.querySelector<HTMLElement>(`.av-stk-ex ${TAB}`) ??
+        stackEl.querySelector<HTMLElement>('.av-stk .lb-vp')
+      return el?.focus({ preventScroll: true })
+    }
+    // the Overview: its table's viewport (the Overview scroller's own is not shown while the table is)
+    const pane = !st.entryId ? overviewEl.querySelector<HTMLElement>('.av-ovt .lb-vp') : (entryView.view?.root ?? linesScroll)
+    pane?.focus?.({ preventScroll: true })
+  }
+  /** the next animation frame (a timer where there is none) */
+  const frame = () =>
+    new Promise<void>((r) => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => r()) : setTimeout(r, 16)))
   /** the version's label for the absent message */
   const versionName = (id: string | undefined) => (id === undefined ? 'the current version' : (ctl.historyHost.version(id)?.label ?? id))
   function absentText(entry: string): string {
@@ -1269,6 +1306,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
 
   function showAll(): void {
     applyAxes()
+    placeBar()
     syncSidebar(sidebar, ctl)
     applyMode()
     sidebar.build()
@@ -1285,7 +1323,7 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
 
   function showStack(): void {
     stackGrouping = sidebar.grouping
-    void stackPane.show().then((ok) => {
+    stackShown = stackPane.show().then((ok) => {
       const y = pendingStackY
       pendingStackY = undefined
       // the restore load: the stack where it was (D-14)
@@ -1453,6 +1491,8 @@ export function createViewer(host: HTMLElement, given: ViewerOptions = {}): View
     closeHistory: () => ctl.closeHistory(),
     setHistory(h) {
       ctl.setHistory(h)
+      // the stacks' columns: History in each, or not
+      stackPane.stack?.setHistory(stackHistory())
       // the history-only column comes or goes with the provider
       const had = examplesPane
       applyAxes()
