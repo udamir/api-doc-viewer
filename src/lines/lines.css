@@ -181,7 +181,6 @@
 .lb-sum span{font:600 10.5px system-ui,-apple-system,"Segoe UI",sans-serif;padding:1px 6px;border-radius:4px;color:var(--s);background:color-mix(in srgb,var(--s) 12%,transparent)}
 .lb-sw-seg button .lb-label{white-space:nowrap}
 .lb-sw-dd{position:relative;flex-wrap:nowrap}
-@media (max-width:900px){.lb-panes{grid-template-columns:minmax(0,1fr)}}
 /* documentation has no change marks: no gutter column, lines start at the pane's edge */
 .lb-docs .lb-r{grid-template-columns:0 minmax(0,1fr)}
 .lb-docs .lb-g{visibility:hidden;overflow:hidden;padding:0}

@@ -360,11 +360,6 @@
 .av-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--av-border-strong); border-top-color: var(--av-accent); animation: av-spin 0.8s linear infinite; }
 @keyframes av-spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 860px) {
-  .av-body { grid-template-columns: 0 minmax(0, 1fr) auto; }
-  .av-outline { display: none; }
-}
-
 /* ---------------------------------------------------------------- an entry drawn as lines (docs/architecture/05) */
 .av-overview { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* the overview's endpoints table: a tree grid of rows on the overview's own scroller (src/dom/viewer/overview-table.ts) */
@@ -535,19 +530,19 @@
 .av-ex-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color 0.12s; }
 .av-ex-resize:hover::after, .av-ex-resize:focus-visible::after, .av-ex-resize.lb-drag::after { background: var(--av-accent); }
 /* the heading 10px from the top (3px, the column's 1px border, its 4px and 2px paddings): in the changes bar's row */
-.av-expane > .lb-sc > .lb-vp > .lb-ly { padding: 3px 12px 0; }
+.av-expane > .lb-sc > .lb-vp > .lb-ly, .av-expane > :where(.av-dlg) > .lb-sc > .lb-vp > .lb-ly { padding: 3px 12px 0; }
 /* the examples fill the sidebar's height: the last one's code reaches its bottom (no gap under it) */
-.av-expane > .lb-sc > .lb-vp > .lb-ly { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; }
+.av-expane > .lb-sc > .lb-vp > .lb-ly, .av-expane > :where(.av-dlg) > .lb-sc > .lb-vp > .lb-ly { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; }
 .av-expane .lb-ex { position: static; flex: 1 0 auto; max-width: none; max-height: none; padding-bottom: 0; background: none; }
-.av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
-.av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
-.av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
-/* the examples column while it shows nothing (the overview, an entry without examples): no width of its own */
-.av-ex-panel .av-body:has(> .av-expane[hidden]) { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 0; }
-.av-ex-panel:is(.av-sidebar-off, .av-stacked:not(.av-sidebar-on)) .av-body:has(> .av-expane[hidden]) { grid-template-columns: minmax(0, 1fr) 0; }
-@media (max-width: 860px) {
-  .av-ex-panel .av-body, .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr); }
-  .av-expane { display: none; }
+/* the third track exists only where the shell is 1200 px or wider (api-viewer-next#008 D-12); narrower, the column
+   leaves the grid (the adaptive sections at the end of this file) */
+@container av (width >= 1200px) {
+  .av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+  .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
+  .av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+  /* the examples column while it shows nothing (the overview, an entry without examples): no width of its own */
+  .av-ex-panel .av-body:has(> .av-expane[hidden]) { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 0; }
+  .av-ex-panel:is(.av-sidebar-off, .av-stacked:not(.av-sidebar-on)) .av-body:has(> .av-expane[hidden]) { grid-template-columns: minmax(0, 1fr) 0; }
 }
 
 /* ---------------------------------------------------------------- a standalone sidebar or examples block */
@@ -691,3 +686,37 @@
 .av-lk-more { all: unset; box-sizing: border-box; align-self: flex-start; margin: 2px 0 0 6px; padding: 2px 6px; border-radius: 4px; font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--av-accent); cursor: pointer; }
 .av-lk-more:hover { text-decoration: underline; }
 .av-lk-more:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+
+/* ================================================================ adaptive layout (api-viewer-next#008) */
+/* The shells lay themselves out from their own width, not the window's: the root is the size container `av`, queried
+   at 640 / 900 / 1200 px only (BREAKPOINTS in src/dom/adaptive.ts; a test keeps the two equal). Standalone
+   components are no containers: a custom shell keeps its own layout. The root takes its width from its parent. */
+.av-root:has(> .av-body), .av-root.av-embed { container: av / inline-size; }
+
+/* the dialog wrapper of the drawer and the sheets, built inside their aside below 1200 px only: without a role it is
+   no box (the aside's children are its flex items as before); as a dialog it is the aside's column */
+.av-dlg { display: contents; }
+.av-dlg[role=dialog] { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+
+/* 900-1199: two tracks, the sidebar and the entry (or the entry alone); the examples column leaves the grid */
+@container av (900px <= width < 1200px) {
+  .av-body, .av-stacked.av-sidebar-on .av-body { position: relative; grid-template-columns: min(var(--av-sidebar-w, 300px), 28cqi) minmax(0, 1fr); }
+  .av-sidebar-off .av-body, .av-stacked:not(.av-sidebar-on) .av-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* below 1200: the examples column is a side sheet over the entry, closed until it is opened */
+@container av (width < 1200px) {
+  .av-body > .av-expane { position: absolute; z-index: 35; top: 0; bottom: 0; right: 0; width: min(400px, 92%); background: var(--av-bg); transform: translateX(104%); visibility: hidden; }
+}
+
+/* below 900: the body is a positioned block, the panes fill it; the sidebar is a drawer, closed until it is opened */
+@container av (width < 900px) {
+  .av-body { display: block; position: relative; }
+  .av-body > :is(.av-main, .av-stackpane) { position: absolute; inset: 0; }
+  .av-outline { position: absolute; z-index: 40; top: 0; bottom: 0; left: 0; width: min(340px, 88%); transform: translateX(-104%); visibility: hidden; }
+}
+
+/* below 640 (the phone): the examples column is a bottom sheet, closed (no height) until it peeks or opens */
+@container av (width < 640px) {
+  .av-body > .av-expane { top: auto; left: 0; width: auto; height: 0; transform: none; }
+}
