@@ -28,6 +28,8 @@ import { followLinks, type LinkOptions } from './links'
 import { actionContext, actionsOf, type EntryActionEvent, type EntryActions } from './actions'
 import { LinesView } from '../lines/view'
 import { AUTO_MAX, type ScrollHeight, StaticScroller } from '../lines/scroller'
+import { type Fit, watchFit, watchMedia } from './adaptive'
+import type { WidthLimit } from './controller'
 
 export interface EmbedOptions {
   /** a session to draw (shared: not destroyed with the embed); else the embed makes its own */
@@ -173,6 +175,9 @@ export interface Embed {
   destroy(): void
 }
 
+/** the examples panel's largest height under the lines (below 900 px, D-25) */
+const PANEL_MAX = '60vh'
+
 export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const listeners = new Map<string, Set<(e: any) => void>>()
   const emit = <E extends keyof EmbedEvents>(e: E, v: EmbedEvents[E]) => listeners.get(e)?.forEach((cb) => cb(v))
@@ -236,7 +241,25 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     const m = mode ?? session.defaultMode()
     return m !== 'after' && !session.info?.diff ? 'after' : m
   }
-  const view = (): ViewMode => (currentMode() === 'diff' ? layout : 'docs')
+  // ---- the embed's width (api-viewer-next#008, D-25): no bar and no overlays; below 900 px the examples panel goes
+  // under the lines and the changes are drawn inline unless side by side was picked there (D-18, as the controller)
+  let fit: Fit | undefined
+  let limit: WidthLimit = 'none'
+  /** side by side was picked (`setLayout`) while the limit was 'inline-default': drawn there */
+  let pickedNarrow = false
+  /** the layout drawn: the choice (`layout`), limited by the width */
+  const applied = (): Layout =>
+    limit === 'inline'
+      ? 'inline'
+      : limit === 'inline-default'
+        ? layout === 'side-by-side' && pickedNarrow
+          ? 'side-by-side'
+          : 'inline'
+        : layout
+  const coarse = watchMedia('(pointer: coarse)', () => applyPreview())
+  /** a preview scrollbar is drawn as a standard one below 900 px or on a coarse pointer (D-21) */
+  const noPreview = () => !!fit?.overlayLeft || coarse.on
+  const view = (): ViewMode => (currentMode() === 'diff' ? applied() : 'docs')
   let scroll: ScrollOption = options.scroll ?? 'style'
   const cycleState = new Map<string, Set<string>>()
   const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => ({
@@ -253,6 +276,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     scroll,
     // the embed's own default when neither its option nor the page-wide style sets one
     scrollDefault: 'standard',
+    ...(noPreview() ? { disablePreview: true } : {}),
   })
   // descriptions: one cached renderer (link rules, schema links) for every lines view of the embed
   const descriptions = createDescriptions(session, currentMode, (e) => emit('error', e))
@@ -327,6 +351,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
       exEl.setAttribute('aria-label', 'Examples')
       body.appendChild(exEl)
       exSc = new StaticScroller(exEl, { label: 'Examples', className: 'lb-sc-hover' })
+      applyPanelHeight()
       exWidth = examplesWidth(exEl, body)
       host.classList.add('av-ex-panel')
       exBlock = createExamples(exSc.el, {
@@ -345,7 +370,7 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     const my = ++seq
     const info = session.info
     host.classList.toggle('av-diff', currentMode() === 'diff')
-    host.classList.toggle('av-inline', layout === 'inline')
+    host.classList.toggle('av-inline', applied() === 'inline')
     if (!info) {
       clear()
       return undefined
@@ -502,6 +527,44 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     { fileOf: (id) => session.entry(id, currentMode())?.file },
   )
 
+  /** the layout drawn: the root's class and the lines (the same views, redrawn in place) */
+  function applyLayout(): void {
+    host.classList.toggle('av-inline', applied() === 'inline')
+    const patch = { view: view() }
+    pane.update(patch)
+    stack?.update(patch)
+    nodeView?.update(patch)
+  }
+  /** the examples panel's scroller: below 900 px under the lines, as tall as its examples up to 60vh; else it fills */
+  function applyPanelHeight(): void {
+    if (fit?.overlayLeft) exSc?.sc.setHeight('auto', PANEL_MAX)
+    else exSc?.sc.setHeight('fill')
+  }
+  let previewOff = false
+  function applyPreview(): void {
+    const on = noPreview()
+    if (on === previewOff) return
+    previewOff = on
+    const patch = { disablePreview: on }
+    pane.update(patch)
+    stack?.update(patch)
+    nodeView?.update(patch)
+  }
+  // nothing is recreated across widths: CSS moves the panel, the scroller changes its sizing in place, and only a
+  // change of the layout drawn redraws the lines
+  const offFit = watchFit(host, (f) => {
+    const wasPanel = !!fit?.overlayLeft
+    const was = applied()
+    fit = f
+    const next: WidthLimit = f.phone ? 'inline' : f.overlayLeft ? 'inline-default' : 'none'
+    if (next !== limit) {
+      limit = next
+      if (applied() !== was) applyLayout()
+    }
+    if (f.overlayLeft !== wasPanel) applyPanelHeight()
+    applyPreview()
+  })
+
   const offSession = [
     session.on('ready', () => {
       cycleState.clear()
@@ -529,11 +592,10 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     },
     setLayout(l) {
       layout = l
-      host.classList.toggle('av-inline', layout === 'inline')
-      const patch = { view: view() }
-      pane.update(patch)
-      stack?.update(patch)
-      nodeView?.update(patch)
+      // side by side picked where it is drawn only when picked (640-899) is the reader's pick (D-18)
+      if (l === 'inline' || limit === 'none') pickedNarrow = false
+      else if (limit === 'inline-default') pickedNarrow = true
+      applyLayout()
     },
     setWordDiff(on) {
       if (!!on === wordDiff) return
@@ -614,6 +676,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
     destroy() {
       setPortal(host, undefined)
       seq++
+      offFit()
+      coarse.off()
       for (const f of offSession) f()
       inner.removeEventListener('mouseover', onOver)
       inner.removeEventListener('click', onClick)

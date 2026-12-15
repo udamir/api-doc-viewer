@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/html-vite'
-import { type LayoutStory, layoutStory } from './lib'
+import { embedStory, type EmbedStory, type LayoutStory, layoutStory } from './lib'
 
 // The main shell at the widths of its size classes (api-viewer-next#008): it lays itself out from its own width, so the
 // `width` arg (the host's width; empty: the page's) is what a phone, a tablet or a narrow desktop gives it. The UI runner
@@ -87,6 +87,19 @@ export const Schema = story({
 })
 /** every entry stacked: placement rules as today; below 640 px the bars wrap */
 export const Stacked = story({ example: 'openapi', diff: true, sidebar: true, pane: 'stacked', examples: 'sidebar', layout: 'inline' })
+
+const embed = (o: EmbedStory): StoryObj<AdaptiveArgs> => ({
+  render: (a, { globals }) => embedStory({ ...o, ...(a.width ? { width: a.width } : {}) }, globals),
+})
+const POINTER = '#/paths/~1pets~1{petId}/get'
+
+/**
+ * The embed (`createEmbed`) of an operation with its examples in a panel beside the lines: 320 px narrower at
+ * 900-1199 px, under the lines below 900 px (as tall as its examples, up to 60vh). It has no bar and no overlays.
+ */
+export const Embedded = embed({ example: 'openapi-examples', diff: false, pointer: POINTER, examples: 'sidebar' })
+/** the embed of an operation's changes, side by side chosen: drawn inline below 900 px (D-18), the panel under the lines */
+export const EmbeddedChanges = embed({ example: 'openapi', diff: true, pointer: POINTER, mode: 'diff', examples: 'sidebar' })
 
 /**
  * A host with its own header (api-viewer-next#008 D-32): `hideCompactToolbar` leaves the viewer's bar out, and the

@@ -312,12 +312,15 @@ export interface EmbedStory {
   /** the Links tab beside the examples column (design 002), the tab it starts on */
   showLinks?: boolean
   sideTab?: 'examples' | 'links'
+  /** the host's width, a CSS length (default: the page's) */
+  width?: string
 }
 
 /** the embed of one pointer: lines only */
 export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElement {
   reset()
   const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
+  if (o.width) host.style.width = o.width
   sideTabOf(o)
   void (async () => {
     const session = await sessionOf(o.example, o.diff)

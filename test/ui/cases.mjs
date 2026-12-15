@@ -730,6 +730,32 @@ export const SCENARIOS = [
       { name: 'the focus', check: 'focus', expect: ['-- focus: root'], forbid: ['-- focus: body'] },
     ],
   },
+  // api-viewer-next#008 Phase 6 (design.md T-15; R-01): 320 px wide, 700 px high, every layout (the Sidebar's Operation and Changes,
+  // Stacked, the Embedded stories) with nothing wider than the shell. The shell follows the page's width (`resize`). The Embedded
+  // stories (stories/shells/adaptive.stories.ts, Phase 6) are an embed with its examples in a panel beside the lines (the fixed
+  // 380 px column of analysis F7 must adapt): `Embedded` the documentation of an operation, `EmbeddedChanges` its changes.
+  ...['operation', 'changes', 'stacked', 'embedded', 'embedded-changes'].map((story) => ({
+    id: `shells-adaptive--${story}`,
+    name: '320 x 700',
+    // Stacked: the open entry's lines hold an empty column layer or not, by when its first width came
+    ...(story === 'stacked' ? { omit: '.av-stk-b' } : {}),
+    // the Overview hidden behind an open entry: its virtual rows depend on when it was last laid out
+    ...(story === 'changes' ? { omit: '.av-overview' } : {}),
+    steps: [
+      { name: 'resize 320 x 700', resize: 320, height: 700 },
+      { name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] },
+    ],
+  })),
+  // Phase 6 (design.md § Stories: Embedded at 390, 768, 1100): the panel under the lines below 900 px, 320 px wide at
+  // 900-1199; nothing wider than the embed
+  ...['embedded', 'embedded-changes'].flatMap((story) =>
+    [390, 768, 1100].map((w) => ({
+      id: `shells-adaptive--${story}`,
+      name: `${w}`,
+      args: `width:${w}px`,
+      steps: [{ name: 'fits', check: 'fits', expect: ['fits: page 0 · root 0 · panes 0'] }],
+    })),
+  ),
   {
     id: 'shells-examples--links-stacked',
     steps: [{ name: 'Links tab pressed', click: '.av-stk-ex [role="tab"][data-tab="links"]' }],

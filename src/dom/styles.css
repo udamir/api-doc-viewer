@@ -574,6 +574,15 @@
 .av-embed-auto { height: auto; }
 .av-embed-auto > .av-embed-body { flex: none; }
 .av-embed .av-expane { flex: none; width: var(--av-ex-w, 380px); }
+/* the embed by its own width (api-viewer-next#008, D-25): the panel narrower at 900-1199, under the lines below 900 */
+@container av (900px <= width < 1200px) {
+  .av-embed .av-expane { width: min(var(--av-ex-w, 380px), 320px); }
+}
+@container av (width < 900px) {
+  .av-embed-body { flex-direction: column; }
+  .av-embed .av-expane { width: auto; border-left: 0; border-top: 1px solid var(--av-divider); }
+  .av-embed .av-ex-resize { display: none; }
+}
 .av-embed .av-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .av-embed .av-link:hover { text-decoration-style: solid; }
 

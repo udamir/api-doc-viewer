@@ -121,6 +121,10 @@ const STORIES = [
   ['shells-adaptive--overview-changes', undefined, undefined, 'width:390px'],
   ['shells-adaptive--overview-changes', undefined, 'theme:dark', 'width:390px'],
   ['shells-adaptive--stacked', undefined, undefined, 'width:390px'],
+  // Phase 6: the embed with its examples panel under the lines
+  ['shells-adaptive--embedded', undefined, undefined, 'width:390px'],
+  ['shells-adaptive--embedded-changes', undefined, undefined, 'width:390px'],
+  ['shells-adaptive--embedded-changes', undefined, 'theme:dark', 'width:768px'],
 ]
 /** page-level rules: a story is a component in a host's page, not a page (the story's caption, .sb-cap, is Storybook's
  * frame, not the library: left out, its tag keeps the light colours under the dark toolbar theme) */
