@@ -32,12 +32,17 @@ const makeSession = async () => {
 
 type Limit = 'inline' | 'inline-default' | 'none'
 /** what Phase 2 adds to the controller */
-type Adaptive = Controller & { setWidthLimit(limit: Limit): void; readonly appliedLayout: Layout }
+type Adaptive = Controller & {
+  setWidthLimit(limit: Limit): void
+  readonly appliedLayout: Layout
+  readonly layout: Layout
+  readonly view: string
+}
 const adaptive = (c: Controller) => c as Adaptive
 
 describe('T-03 the applied compare layout: the controller', () => {
   const diff = async (layout?: Layout) => {
-    const ctl = createController(await makeSession(), { mode: 'diff', ...(layout ? { layout } : {}) })
+    const ctl = adaptive(createController(await makeSession(), { mode: 'diff', ...(layout ? { layout } : {}) }))
     cleanups.push(() => ctl.destroy())
     ctl.navigate({ entry: 'GET /pets', mode: 'diff' })
     return ctl
@@ -127,7 +132,7 @@ describe('T-03 the applied compare layout: the viewer', () => {
   const open = async (o: { layout?: Layout }) => {
     const el = host()
     el.style.height = '600px'
-    const v: Viewer = createViewer(el, { routing: 'none', session: await makeSession(), mode: 'diff', ...o })
+    const v: Viewer = createViewer(el, { routing: 'none', session: await makeSession(), ...o })
     cleanups.push(() => v.destroy())
     await new Promise<void>((r) => v.on('ready', () => r()))
     v.navigate({ entry: 'GET /pets', mode: 'diff' })

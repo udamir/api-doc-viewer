@@ -174,7 +174,7 @@ async function openBig(w: number) {
   const el = host()
   el.style.height = '600px'
   const shared = widths(w)
-  const v: Viewer = createViewer(el, { routing: 'none', session: await bigSession(), mode: 'diff', layout: 'side-by-side' })
+  const v: Viewer = createViewer(el, { routing: 'none', session: await bigSession(), layout: 'side-by-side' })
   cleanups.push(() => v.destroy())
   await new Promise<void>((r) => v.on('ready', () => r()))
   v.navigate({ entry: 'GET /pets', mode: 'diff' })
@@ -267,7 +267,7 @@ describe('T-10 the minimap is off where there is no room', () => {
     el.style.height = '600px'
     const shared = widths(width)
     const { createViewer: create } = await load()
-    const v = create(el, { routing: 'none', session: await bigSession(), mode: 'diff', scroll: 'preview' })
+    const v = create(el, { routing: 'none', session: await bigSession(), scroll: 'preview' })
     cleanups.push(() => v.destroy())
     await new Promise<void>((r) => v.on('ready', () => r()))
     v.navigate({ entry: 'GET /pets', mode: 'diff' })
@@ -312,7 +312,7 @@ describe('T-10 the minimap is off where there is no room', () => {
     el.style.height = '600px'
     const shared = widths(768)
     const { createViewer: create } = await load()
-    const v = create(el, { routing: 'none', session: await bigSession(), mode: 'diff', scroll: 'preview', pane: 'stacked' })
+    const v = create(el, { routing: 'none', session: await bigSession(), scroll: 'preview', pane: 'stacked' })
     cleanups.push(() => v.destroy())
     await new Promise<void>((r) => v.on('ready', () => r()))
     const stackMm = () => el.querySelector('.av-stackpane .lb-mm')

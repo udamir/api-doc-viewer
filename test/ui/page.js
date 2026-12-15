@@ -588,7 +588,21 @@
       '.av-ovt-sort',
       '.av-ovt-x',
       '.av-stk-h',
+      // history (task 007, api-viewer-next#008 Phase 8): the bar's buttons, the rows and their Diff icons, Retry, Load more
+      '.av-hb button',
+      '.av-hs-main',
+      '.av-hs-diff',
+      '.av-hs-btn',
+      '.av-hs-more',
     ]
+    /** the box a tap hits: the element's, grown by an absolutely placed ::before with negative insets (a hit area) */
+    const hit = (el) => {
+      const b = el.getBoundingClientRect()
+      const cs = getComputedStyle(el, '::before')
+      if (cs.content === 'none' || cs.position !== 'absolute') return b
+      const out = (v) => Math.max(0, -(parseFloat(v) || 0))
+      return { width: b.width + out(cs.left) + out(cs.right), height: b.height + out(cs.top) + out(cs.bottom) }
+    }
     const seen = new Set()
     const small = []
     for (const r of shellRoots())
@@ -596,7 +610,7 @@
         if (seen.has(el) || !drawn(el)) continue
         seen.add(el)
         // a control in a closed overlay, hidden to the reader, is not a target (its `visibility` is inherited: `drawn`)
-        const b = el.getBoundingClientRect()
+        const b = hit(el)
         if (b.width + 0.5 >= 44 && b.height + 0.5 >= 44) continue
         const name = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24)
         small.push(`! ${Math.round(b.width)}x${Math.round(b.height)} ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} "${name}"`)
@@ -690,7 +704,112 @@
     return out
   }
 
+  /**
+   * The history bar's layout (api-viewer-next#008 Phase 8, T-29, T-37): its rows (the parts drawn, grouped by their top),
+   * whether the pickers fill a row of their own, the pickers' widths, the exit (label or icon), the status (visible and
+   * not clipped, or kept for screen readers only), an open picker's list (as wide as the pickers' row or its own width),
+   * and the compact changes row under the bar.
+   */
+  function hbar() {
+    const bar = [...document.querySelectorAll('.av-hb')].find(drawn)
+    if (!bar) return ['-- history bar: none']
+    const PARTS = {
+      chip: '.av-hb-chip',
+      'View | Diff': '.av-hb-seg',
+      pickers: '.av-hb-picks',
+      status: '.av-hb-status',
+      Retry: '.av-hb-retry',
+      exit: '.av-hb-exit',
+    }
+    const parts = Object.entries(PARTS)
+      .map(([name, sel]) => ({ name, el: bar.querySelector(`:scope > ${sel}`) }))
+      .filter((p) => p.el && drawn(p.el) && p.el.getBoundingClientRect().width > 1)
+      .map((p) => ({ ...p, b: p.el.getBoundingClientRect() }))
+    const rows = []
+    for (const p of [...parts].sort((a, b) => a.b.top - b.b.top || a.b.left - b.b.left)) {
+      const row = rows.find((r) => Math.abs(r.top - p.b.top) < 8 || (p.b.top < r.bottom - 4 && p.b.bottom > r.top + 4))
+      if (row) {
+        row.parts.push(p)
+        row.bottom = Math.max(row.bottom, p.b.bottom)
+      } else rows.push({ top: p.b.top, bottom: p.b.bottom, parts: [p] })
+    }
+    const out = [`-- history bar: ${rows.length} row${rows.length === 1 ? '' : 's'}`]
+    rows.forEach((r, i) =>
+      out.push(
+        `-- row ${i + 1}: ${r.parts
+          .sort((a, b) => a.b.left - b.b.left)
+          .map((p) => p.name)
+          .join(', ')}`,
+      ),
+    )
+    const cs = getComputedStyle(bar)
+    const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const picks = bar.querySelector(':scope > .av-hb-picks')
+    if (picks && drawn(picks)) {
+      const pw = picks.getBoundingClientRect().width
+      const alone = rows.find((r) => r.parts.some((p) => p.name === 'pickers'))?.parts.length === 1
+      out.push(
+        alone && Math.abs(pw - inner) <= 1
+          ? '-- pickers: a full row of their own'
+          : `-- pickers: ${Math.round(pw)} of ${Math.round(inner)} px${alone ? '' : ', beside other parts'}`,
+      )
+      const pk = [...picks.querySelectorAll(':scope > .av-hb-pick')].map((e) => e.getBoundingClientRect().width)
+      if (pk.length === 2)
+        out.push(Math.abs(pk[0] - pk[1]) <= 1 ? '-- pickers: two equal halves' : `-- pickers: ${pk.map(Math.round).join(' + ')} px`)
+      for (const e of picks.querySelectorAll(':scope > .av-hb-pick :is(.av-hb-lab, .av-hs-tag)'))
+        if (e.scrollWidth > e.clientWidth + 1) out.push(`! picker label clipped "${e.textContent}"`)
+    }
+    const exit = bar.querySelector(':scope > .av-hb-exit')
+    if (exit)
+      out.push(
+        `-- exit: ${exit.querySelector('.av-hb-exit-l') && drawn(exit.querySelector('.av-hb-exit-l')) ? 'label' : 'icon'} "${exit.getAttribute('aria-label')}"`,
+      )
+    const st = bar.querySelector(':scope > .av-hb-status')
+    if (st) {
+      const b = st.getBoundingClientRect()
+      if (b.width <= 1) out.push('-- status: for screen readers only')
+      else if (st.scrollWidth > st.clientWidth + 1)
+        out.push(`! status clipped (${st.clientWidth} of ${st.scrollWidth} px) "${st.textContent}"`)
+      else out.push(`-- status: shown, not clipped "${st.textContent}"`)
+    }
+    const list = [...document.querySelectorAll('#lb-layer .lb-swpop')].find(drawn)
+    if (list && picks) {
+      const lb = list.getBoundingClientRect()
+      const pb = picks.getBoundingClientRect()
+      out.push(
+        Math.abs(lb.width - pb.width) <= 1 && Math.abs(lb.left - pb.left) <= 1
+          ? "-- list: as wide as the pickers' row"
+          : '-- list: its own width',
+      )
+      if (lb.right > document.documentElement.clientWidth + 0.5)
+        out.push(`! list past the page's right edge by ${Math.round(lb.right - document.documentElement.clientWidth)} px`)
+    }
+    const compact = [...bar.parentElement.querySelectorAll('.av-cb-compact')].find(drawn)
+    if (compact)
+      out.push(
+        compact.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1
+          ? '-- changes row: under the bar'
+          : '! changes row not under the bar',
+      )
+    return out
+  }
+
+  /**
+   * The History tab's rows (task 007 D-31, api-viewer-next#008 R-07): how many are drawn, their heights, and how many of
+   * their Diff icons are shown (opacity 1) without a hover: on touch every one is.
+   */
+  function hrows() {
+    const rows = [...document.querySelectorAll('.av-hs-list > .av-hs-i')].filter(drawn)
+    if (!rows.length) return ['-- history rows: none']
+    const hs = [...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)))]
+    const icons = rows.map((r) => r.querySelector('.av-hs-diff')).filter(Boolean)
+    const shown = icons.filter((i) => getComputedStyle(i).opacity === '1')
+    return [`-- history rows: ${rows.length}, ${hs.join(' / ')} px high`, `-- Diff icons shown: ${shown.length} of ${icons.length}`]
+  }
+
   window.__ui = {
+    hbar,
+    hrows,
     ready,
     snap,
     scrolled,

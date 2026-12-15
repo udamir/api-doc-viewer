@@ -207,6 +207,11 @@ export class SegPop {
       theme: () => HTMLElement
       /** an option chosen (a click, Enter or Space): its element in the list */
       pick: (option: HTMLElement) => void
+      /**
+       * the element whose width and left edge the list takes when it opens (default none: the list keeps its own width,
+       * under its button). Asked at each opening; undefined or null keeps the default for that one.
+       */
+      matchWidth?: () => Element | null | undefined
     },
   ) {
     document.addEventListener('click', this.onOutside, true)
@@ -248,7 +253,15 @@ export class SegPop {
     this.from = btn
     btn.setAttribute('aria-expanded', 'true')
     const r = btn.getBoundingClientRect()
-    pop.style.left = Math.max(8, Math.min(r.left, innerWidth - pop.offsetWidth - 8)) + 'px'
+    const m = this.o.matchWidth?.()?.getBoundingClientRect()
+    if (m && m.width > 0) {
+      pop.style.boxSizing = 'border-box'
+      pop.style.width = `${m.width}px`
+      pop.style.minWidth = '0'
+      pop.style.maxWidth = 'none'
+    }
+    const left = m && m.width > 0 ? m.left : r.left
+    pop.style.left = Math.max(8, Math.min(left, innerWidth - pop.offsetWidth - 8)) + 'px'
     pop.style.top = (r.bottom + 4 + pop.offsetHeight > innerHeight ? Math.max(8, r.top - 4 - pop.offsetHeight) : r.bottom + 4) + 'px'
     ;(
       pop.querySelector<HTMLElement>('.lb-swo:not([hidden])[aria-selected="true"]') ??

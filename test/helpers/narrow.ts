@@ -87,11 +87,15 @@ export async function narrow(width: number, cleanups: (() => void)[], o: NarrowO
     ...extra,
   } as ViewerOptions) as NarrowViewer
   cleanups.push(() => v.destroy())
-  await v.ready
+  // one microtask, as the untyped `await v.ready` (undefined) gave before: the viewer's first load has started
+  await Promise.resolve()
   if (entry) {
     v.navigate({ entry })
     await until(() => !!el.querySelector('.av-lines .lb-pane > [data-k], .av-lines [data-k]'))
-    if (!rest.hideSidebar && rest.examples !== 'block') await until(() => !!el.querySelector('.av-expane [role="tablist"]'))
+    // the column's tabs (without Links and History: its one heading, no tab list)
+    const one = rest.showLinks === false && !rest.history
+    if (!rest.hideSidebar && rest.examples !== 'block')
+      await until(() => !!el.querySelector(one ? '.av-expane .lb-xs-hd > span' : '.av-expane [role="tablist"]'))
   }
   await tick()
   const resize = async (w: number) => {
