@@ -30,6 +30,23 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        '400':
+          description: The pet is invalid${v2 ? ', for example a name longer than 40 characters' : ''}.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: >-
+            ${v2 ? 'A pet with the same name is already registered for this owner. Pick another name or update the existing pet.' : 'A pet with the same name already exists for this owner. Pick another name.'}
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '429':
+          description: Too many requests; wait for the limit to reset.
+          headers:
+            Retry-After:
+              description: Seconds until the limit resets${v2 ? ', at most 60' : ''}.
+              schema: { type: integer }
 components:
   schemas:
     NewPet:
@@ -49,6 +66,12 @@ components:
           type: string
           enum: [dog, cat, bird]
           description: The kind of pet.
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string, description: A machine-readable code. }
+        message: { type: string, description: ${JSON.stringify(`A readable reason${v2 ? ', in the language of the request' : ''}.`)} }
     Pet:
       type: object
       required: [id]
