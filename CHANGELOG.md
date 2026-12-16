@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.4.0 (unreleased)
+## 0.4.0 (2026-12-16)
 
 - **Descriptions:** full CommonMark and GitHub Markdown; `links.rules` links ticket ids; `` `Pet` `` and ref links open that schema, across files.
 - **Changes:** changed descriptions mark only changed words (`disableWordDiff`); replaced values are amber, old struck (`changeMarks` keeps red / green).
