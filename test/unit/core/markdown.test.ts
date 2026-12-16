@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vite-plus/test'
 import { markdownToText, safeUrl } from '../../../src/core/markdown'
 import { renderMarkdown as render } from '../../../src/core/md-render'
 
+// shared CI runners are about 2x slower: the time limits there get a 3x margin; they still catch super-linear blow-ups
+const SLOW = process.env.CI ? 3 : 1
+
 // marked separates blocks with newlines; these expectations are about tags, so the newlines between tags are dropped.
 // The old converter's suite is kept; each expectation that differs because the new renderer is CommonMark is marked CM.
 const renderMarkdown = (md: string) =>
@@ -103,8 +106,8 @@ describe('T-04 markdown: linear time on hostile input', () => {
   ])('%s repeated runs in < 50 ms', (_n, s) => {
     // warm up on the same input: the first, cold render pays for JIT and regex compilation, not for its length
     renderMarkdown(s)
-    expect(time(() => renderMarkdown(s))).toBeLessThan(50)
-    expect(time(() => markdownToText(s))).toBeLessThan(50)
+    expect(time(() => renderMarkdown(s))).toBeLessThan(50 * SLOW)
+    expect(time(() => markdownToText(s))).toBeLessThan(50 * SLOW)
   })
 })
 

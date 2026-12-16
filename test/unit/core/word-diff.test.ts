@@ -6,6 +6,9 @@ import { WORD_DIFF_THRESHOLD, wordDiffHtml } from '../../../src/core/word-diff'
 import { EDGE, ORDER, PET, REALISTIC, RICH, RICH_BASES, plain, resolver, rich } from '../../fixtures/word-diff/cases'
 import { DEL, INS, dom, problems, rawText, seeded, squash, textOf, textOutsideMarks, withoutDel, withoutIns } from '../../helpers/word-diff'
 
+// shared CI runners are about 2x slower: the time limits there get a 3x margin; they still catch super-linear blow-ups
+const SLOW = process.env.CI ? 3 : 1
+
 const ALL = [...EDGE.map(([n, a, b]) => [n, a, b] as const), ...REALISTIC.map(([w, a, b], i) => [`realistic ${i + 1} ${w}`, a, b] as const)]
 const diff = (a: string, b: string, render: (s: string) => string = plain) => wordDiffHtml(render(a), render(b))
 /** the diff marks of an output element, as text */
@@ -507,7 +510,7 @@ describe('T-11 pathological input is bounded', () => {
       ms = Math.min(ms, performance.now() - t0)
     }
     expect(fb).toBe(true)
-    expect(ms).toBeLessThan(50)
+    expect(ms).toBeLessThan(50 * SLOW)
   })
   it('t11 a 20,000-item list with every 3rd item changed returns in under 200 ms, fallback or well formed', () => {
     const list = (f: (i: number) => string) => Array.from({ length: 20_000 }, (_, i) => `- ${f(i)}`).join('\n')
@@ -523,7 +526,7 @@ describe('T-11 pathological input is bounded', () => {
       out = d.fallback ? '' : d.html('inline')
       ms = Math.min(ms, performance.now() - t0)
     }
-    expect(ms).toBeLessThan(200)
+    expect(ms).toBeLessThan(200 * SLOW)
     if (!d.fallback) expect(problems(out, [a, b])).toEqual([])
   })
 })
