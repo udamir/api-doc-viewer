@@ -86,31 +86,31 @@
   {
    "title": "SCHEMA Article",
    "note": "",
-   "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}",
    "source": "type: object\nrequired:\n  - id\n  - headline\nxml:\n  nodeType: element\n  name: article\nproperties:\n  id:\n    type: string\n    xml:\n      nodeType: attribute\n  headline:\n    type: string\n  body:\n    type: string\n    xml:\n      nodeType: cdata\n  section:\n    type: string\n  media:\n    oneOf:\n      - $ref: \"#/components/schemas/Photo\"\n      - $ref: \"#/components/schemas/Video\"\n      - $ref: \"#/components/schemas/Embed\"\n    discriminator:\n      propertyName: kind\n      mapping:\n        photo: \"#/components/schemas/Photo\"\n        video: \"#/components/schemas/Video\"\n      defaultMapping: \"#/components/schemas/Embed\""
   },
   {
    "title": "SCHEMA Photo",
    "note": "",
-   "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required",
+   "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"photo\",\"url\":\"https://example.com\"}",
    "source": "type: object\nrequired:\n  - kind\n  - url\nproperties:\n  kind:\n    const: photo\n  url:\n    type: string\n    format: uri"
   },
   {
    "title": "SCHEMA Video",
    "note": "",
-   "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required",
+   "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"video\",\"url\":\"https://example.com\",\"seconds\":0}",
    "source": "type: object\nrequired:\n  - kind\n  - url\n  - seconds\nproperties:\n  kind:\n    const: video\n  url:\n    type: string\n    format: uri\n  seconds:\n    type: integer"
   },
   {
    "title": "SCHEMA Embed",
    "note": "",
-   "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string",
+   "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"string\",\"html\":\"string\"}",
    "source": "type: object\nproperties:\n  kind:\n    type: string\n  html:\n    type: string"
   },
   {
    "title": "SCHEMA Update",
    "note": "",
-   "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null",
+   "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null\n=_1 z:example | h:Example | o:generated | c:{\"at\":\"2024-01-15T09:30:00Z\",\"text\":\"string\",\"articleId\":\"string\"}",
    "source": "type: object\nrequired:\n  - at\n  - text\nproperties:\n  at:\n    type: string\n    format: date-time\n  text:\n    type: string\n  articleId:\n    type:\n      - string\n      - \"null\""
   },
   {
@@ -228,7 +228,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+     "dsl": "=_0 l:Article\n=_1 n:id | t:string | P:Required\n=_1 n:headline | t:string | P:Required\n=_1 n:body | t:string\n=_1 n:section | t:string\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL> | P:Required\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL> | P:Required\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"body\":\"string\",\"section\":\"string\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}"
     },
     {
      "id": "schema Photo",
@@ -239,7 +239,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required"
+     "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL> | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"photo\",\"url\":\"https://example.com\"}"
     },
     {
      "id": "schema Video",
@@ -250,7 +250,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required"
+     "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL> | P:Required\n=_1 n:seconds | t:integer | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"video\",\"url\":\"https://example.com\",\"seconds\":0}"
     },
     {
      "id": "schema Embed",
@@ -261,7 +261,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string"
+     "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"string\",\"html\":\"string\"}"
     },
     {
      "id": "schema Update",
@@ -272,7 +272,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null"
+     "dsl": "=_0 l:Update\n=_1 n:at | t:string <date and time> | P:Required\n=_1 n:text | t:string | P:Required\n=_1 n:articleId | t:string or null\n=_1 z:example | h:Example | o:generated | c:{\"at\":\"2024-01-15T09:30:00Z\",\"text\":\"string\",\"articleId\":\"string\"}"
     }
    ]
   }

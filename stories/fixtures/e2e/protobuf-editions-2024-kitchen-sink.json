@@ -81,7 +81,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Duration\n=_1 q:Explicitly exported: importable from other files.\n=_1 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset"
+     "dsl": "=_0 l:Duration\n=_1 q:Explicitly exported: importable from other files.\n=_1 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"millis\":\"0\"}"
     },
     {
      "id": "messages:media.types.Cache",
@@ -93,7 +93,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Cache | p:local\n=_1 q:Local: usable only inside this file.\n=_1 o:#1 | n:key | t:string | p:may be unset"
+     "dsl": "=_0 l:Cache | p:local\n=_1 q:Local: usable only inside this file.\n=_1 o:#1 | n:key | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"key\":\"string\"}"
     },
     {
      "id": "messages:media.types.Holder",
@@ -105,7 +105,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Holder\n=_1 o:#1 | n:cache | l:Cache\n=_2 o:#1 | n:key | t:string | p:may be unset\n=_1 o:#2 | n:hidden | l:Hidden\n=_2 o:#1 | n:id | t:string | p:may be unset"
+     "dsl": "=_0 l:Holder\n=_1 o:#1 | n:cache | l:Cache\n=_2 o:#1 | n:key | t:string | p:may be unset\n=_1 o:#2 | n:hidden | l:Hidden\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"cache\":{\"key\":\"string\"},\"hidden\":{\"id\":\"string\"}}"
     },
     {
      "id": "messages:media.types.Holder.Visible",
@@ -117,7 +117,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Visible\n=_1 q:Nested and marked export, so other files may use it despite the default.\n=_1 o:#1 | n:id | t:string | p:may be unset"
+     "dsl": "=_0 l:Visible\n=_1 q:Nested and marked export, so other files may use it despite the default.\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}"
     },
     {
      "id": "messages:media.types.Holder.Hidden",
@@ -129,7 +129,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Hidden | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset"
+     "dsl": "=_0 l:Hidden | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}"
     },
     {
      "id": "enums:media.types.Codec",
@@ -188,7 +188,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Video\n=_1 q:A video. Exported, because the file default is LOCAL_ALL.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_1 o:#3 | n:length | l:Duration\n=_2 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 o:#4 | n:codec | l:Codec | p:may be unset\n=_2 h:Allowed | e:CODEC_UNSPECIFIED | e:CODEC_H264 | e:CODEC_AV1\n=_1 o:#5 | n:ref | l:Visible\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#6 | n:uploader_email | t:string | p:may be unset\n=_2 h:(redact) | c:email\n=_1 o:#7 | n:description | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#8 | n:tags | t:array[string]\n=_1 o:#9 | n:views | t:integer <32-bit>\n=_1 h:Reserved | c:20 | c:draft_title\n=_1 h:(owner_team) | c:video-platform"
+     "dsl": "=_0 l:Video\n=_1 q:A video. Exported, because the file default is LOCAL_ALL.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_1 o:#3 | n:length | l:Duration\n=_2 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 o:#4 | n:codec | l:Codec | p:may be unset\n=_2 h:Allowed | e:CODEC_UNSPECIFIED | e:CODEC_H264 | e:CODEC_AV1\n=_1 o:#5 | n:ref | l:Visible\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#6 | n:uploader_email | t:string | p:may be unset\n=_2 h:(redact) | c:email\n=_1 o:#7 | n:description | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#8 | n:tags | t:array[string]\n=_1 o:#9 | n:views | t:integer <32-bit>\n=_1 h:Reserved | c:20 | c:draft_title\n=_1 h:(owner_team) | c:video-platform\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"title\":\"string\",\"length\":{\"millis\":\"0\"},\"codec\":\"CODEC_UNSPECIFIED\",\"ref\":{\"id\":\"string\"},\"uploaderEmail\":\"string\",\"description\":\"string\",\"tags\":[\"string\"],\"views\":0}"
     },
     {
      "id": "messages:media.v1.Thumbnail",
@@ -200,7 +200,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Thumbnail | p:local\n=_1 q:Local to this file.\n=_1 o:#1 | n:jpeg | t:bytes | o:base64 in JSON | p:may be unset"
+     "dsl": "=_0 l:Thumbnail | p:local\n=_1 q:Local to this file.\n=_1 o:#1 | n:jpeg | t:bytes | o:base64 in JSON | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"jpeg\":\"U3dhZ2dlciByb2Nrcw==\"}"
     },
     {
      "id": "messages:media.v1.GetVideoRequest",
@@ -212,7 +212,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:GetVideoRequest\n=_1 o:#1 | n:id | t:string | p:may be unset"
+     "dsl": "=_0 l:GetVideoRequest\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}"
     },
     {
      "id": "enums:media.v1.Visibility",
@@ -232,49 +232,49 @@
   {
    "title": "MSG Duration",
    "note": "media.types.Duration",
-   "dsl": "=_0 l:Duration\n=_1 q:Explicitly exported: importable from other files.\n=_1 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset",
+   "dsl": "=_0 l:Duration\n=_1 q:Explicitly exported: importable from other files.\n=_1 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"millis\":\"0\"}",
    "source": "// Explicitly exported: importable from other files.\nexport message Duration {\n  int64 millis = 1;\n}"
   },
   {
    "title": "MSG Cache",
    "note": "media.types.Cache",
-   "dsl": "=_0 l:Cache | p:local\n=_1 q:Local: usable only inside this file.\n=_1 o:#1 | n:key | t:string | p:may be unset",
+   "dsl": "=_0 l:Cache | p:local\n=_1 q:Local: usable only inside this file.\n=_1 o:#1 | n:key | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"key\":\"string\"}",
    "source": "// Local: usable only inside this file.\nlocal message Cache {\n  string key = 1;\n}"
   },
   {
    "title": "MSG Holder",
    "note": "media.types.Holder",
-   "dsl": "=_0 l:Holder\n=_1 o:#1 | n:cache | l:Cache\n=_2 o:#1 | n:key | t:string | p:may be unset\n=_1 o:#2 | n:hidden | l:Hidden\n=_2 o:#1 | n:id | t:string | p:may be unset",
+   "dsl": "=_0 l:Holder\n=_1 o:#1 | n:cache | l:Cache\n=_2 o:#1 | n:key | t:string | p:may be unset\n=_1 o:#2 | n:hidden | l:Hidden\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"cache\":{\"key\":\"string\"},\"hidden\":{\"id\":\"string\"}}",
    "source": "message Holder {\n  Cache cache = 1;\n  // Nested and marked export, so other files may use it despite the default.\n  export message Visible {\n    string id = 1;\n  }\n  message Hidden {\n    string id = 1;\n  }\n  Hidden hidden = 2;\n}"
   },
   {
    "title": "MSG Visible",
    "note": "media.types.Holder.Visible",
-   "dsl": "=_0 l:Visible\n=_1 q:Nested and marked export, so other files may use it despite the default.\n=_1 o:#1 | n:id | t:string | p:may be unset",
+   "dsl": "=_0 l:Visible\n=_1 q:Nested and marked export, so other files may use it despite the default.\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}",
    "source": "// Nested and marked export, so other files may use it despite the default.\nexport message Visible {\n  string id = 1;\n}"
   },
   {
    "title": "MSG Hidden",
    "note": "media.types.Holder.Hidden",
-   "dsl": "=_0 l:Hidden | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset",
+   "dsl": "=_0 l:Hidden | p:local\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}",
    "source": "message Hidden {\n  string id = 1;\n}"
   },
   {
    "title": "MSG Video",
    "note": "media.v1.Video",
-   "dsl": "=_0 l:Video\n=_1 q:A video. Exported, because the file default is LOCAL_ALL.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_1 o:#3 | n:length | l:Duration\n=_2 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 o:#4 | n:codec | l:Codec | p:may be unset\n=_2 h:Allowed | e:CODEC_UNSPECIFIED | e:CODEC_H264 | e:CODEC_AV1\n=_1 o:#5 | n:ref | l:Visible\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#6 | n:uploader_email | t:string | p:may be unset\n=_2 h:(redact) | c:email\n=_1 o:#7 | n:description | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#8 | n:tags | t:array[string]\n=_1 o:#9 | n:views | t:integer <32-bit>\n=_1 h:Reserved | c:20 | c:draft_title\n=_1 h:(owner_team) | c:video-platform",
+   "dsl": "=_0 l:Video\n=_1 q:A video. Exported, because the file default is LOCAL_ALL.\n=_1 o:#1 | n:id | t:string | P:Required | o:on the wire\n=_1 o:#2 | n:title | t:string | p:may be unset\n=_1 o:#3 | n:length | l:Duration\n=_2 o:#1 | n:millis | t:integer <64-bit> | o:string in JSON | p:may be unset\n=_1 o:#4 | n:codec | l:Codec | p:may be unset\n=_2 h:Allowed | e:CODEC_UNSPECIFIED | e:CODEC_H264 | e:CODEC_AV1\n=_1 o:#5 | n:ref | l:Visible\n=_2 o:#1 | n:id | t:string | p:may be unset\n=_1 o:#6 | n:uploader_email | t:string | p:may be unset\n=_2 h:(redact) | c:email\n=_1 o:#7 | n:description | t:string | p:may be unset\n=_2 h:Features | c:(pb.cpp).string_type = CORD\n=_1 o:#8 | n:tags | t:array[string]\n=_1 o:#9 | n:views | t:integer <32-bit>\n=_1 h:Reserved | c:20 | c:draft_title\n=_1 h:(owner_team) | c:video-platform\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"title\":\"string\",\"length\":{\"millis\":\"0\"},\"codec\":\"CODEC_UNSPECIFIED\",\"ref\":{\"id\":\"string\"},\"uploaderEmail\":\"string\",\"description\":\"string\",\"tags\":[\"string\"],\"views\":0}",
    "source": "// A video. Exported, because the file default is LOCAL_ALL.\nexport message Video {\n  option (media.annotations.owner_team) = \"video-platform\";\n\n  string id = 1 [features.field_presence = LEGACY_REQUIRED];\n  string title = 2;\n  media.types.Duration length = 3;\n  media.types.Codec codec = 4;\n  media.types.Holder.Visible ref = 5;\n  string uploader_email = 6 [(media.annotations.redact) = \"email\"];\n  string description = 7 [features.(pb.cpp).string_type = CORD];\n  repeated string tags = 8;\n  int32 views = 9 [features.field_presence = IMPLICIT];\n  reserved 20;\n  reserved draft_title;\n}"
   },
   {
    "title": "MSG Thumbnail",
    "note": "media.v1.Thumbnail",
-   "dsl": "=_0 l:Thumbnail | p:local\n=_1 q:Local to this file.\n=_1 o:#1 | n:jpeg | t:bytes | o:base64 in JSON | p:may be unset",
+   "dsl": "=_0 l:Thumbnail | p:local\n=_1 q:Local to this file.\n=_1 o:#1 | n:jpeg | t:bytes | o:base64 in JSON | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"jpeg\":\"U3dhZ2dlciByb2Nrcw==\"}",
    "source": "// Local to this file.\nlocal message Thumbnail {\n  bytes jpeg = 1;\n}"
   },
   {
    "title": "MSG GetVideoRequest",
    "note": "media.v1.GetVideoRequest",
-   "dsl": "=_0 l:GetVideoRequest\n=_1 o:#1 | n:id | t:string | p:may be unset",
+   "dsl": "=_0 l:GetVideoRequest\n=_1 o:#1 | n:id | t:string | p:may be unset\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}",
    "source": "export message GetVideoRequest {\n  string id = 1;\n}"
   },
   {

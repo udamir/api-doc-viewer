@@ -37,7 +37,7 @@
   {
    "title": "GET /articles",
    "note": "List articles",
-   "dsl": "=_0 m:GET | N:/articles | w:Deprecated\n=_1 h:Summary | x:List articles\n=_1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n=_1 h:Allowed | e:world | e:sport\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string | o:lang=…\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "dsl": "=_0 m:GET | N:/articles\n=_1 h:Summary | x:List articles | w:Deprecated\n=_1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n=_1 h:Allowed | e:world | e:sport\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string | o:lang=…\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
    "source": "tags:\n  - articles\nsummary: List articles\noperationId: listArticles\ndeprecated: true\ndescription: Use `QUERY /articles`.\nparameters:\n  - name: section\n    in: query\n    schema:\n      type: string\n      enum:\n        - world\n        - sport\n  - name: lang\n    in: cookie\n    style: cookie\n    schema:\n      type: string\nresponses:\n  \"200\":\n    summary: Articles\n    content:\n      application/json:\n        schema:\n          type: array\n          items:\n            $ref: \"#/components/schemas/Article\""
   },
   {
@@ -79,25 +79,25 @@
   {
    "title": "SCHEMA Article",
    "note": "",
-   "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]",
+   "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}",
    "source": "type: object\nrequired:\n  - headline\n  - section\nxml:\n  nodeType: element\n  name: article\nproperties:\n  id:\n    type: string\n    readOnly: true\n    xml:\n      nodeType: attribute\n  headline:\n    type: string\n    maxLength: 100\n  section:\n    type: string\n    enum:\n      - world\n      - sport\n  media:\n    oneOf:\n      - $ref: \"#/components/schemas/Photo\"\n      - $ref: \"#/components/schemas/Video\"\n      - $ref: \"#/components/schemas/Embed\"\n    discriminator:\n      propertyName: kind\n      defaultMapping: \"#/components/schemas/Embed\""
   },
   {
    "title": "SCHEMA Photo",
    "note": "",
-   "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL>",
+   "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL>\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"photo\",\"url\":\"https://example.com\"}",
    "source": "type: object\nrequired:\n  - kind\nproperties:\n  kind:\n    const: photo\n  url:\n    type: string\n    format: uri"
   },
   {
    "title": "SCHEMA Video",
    "note": "",
-   "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL>\n=_1 n:seconds | t:integer | P:Required",
+   "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL>\n=_1 n:seconds | t:integer | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"video\",\"url\":\"https://example.com\",\"seconds\":0}",
    "source": "type: object\nrequired:\n  - kind\n  - seconds\nproperties:\n  kind:\n    const: video\n  url:\n    type: string\n    format: uri\n  seconds:\n    type: integer"
   },
   {
    "title": "SCHEMA Embed",
    "note": "",
-   "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string",
+   "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"string\",\"html\":\"string\"}",
    "source": "type: object\nproperties:\n  kind:\n    type: string\n  html:\n    type: string"
   },
   {
@@ -117,7 +117,7 @@
       "token": "get"
      },
      "heading": "news · articles",
-     "dsl": "=_0 m:GET | N:/articles | w:Deprecated\n=_1 h:Summary | x:List articles\n=_1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n=_1 h:Allowed | e:world | e:sport\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string | o:lang=…\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+     "dsl": "=_0 m:GET | N:/articles\n=_1 h:Summary | x:List articles | w:Deprecated\n=_1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n=_1 h:Access | x:OAuth 2 with | c:news:read | o:or | N:API key in query | c:key | w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n=_1 h:Allowed | e:world | e:sport\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string | o:lang=…\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
     },
     {
      "id": "POST /articles",
@@ -202,7 +202,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]"
+     "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n=_2 h:Length | e:≤ 100\n=_1 n:section | t:string | P:Required\n=_2 h:Allowed | e:world | e:sport\n=_1 n:media | t:one of\n=_2 h:Chosen by | n:kind | o:otherwise Embed\nT=2 *Photo | Video | Embed\n[ 0\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:photo\n=_2 n:url | t:string <URL>\n]\n[ 1\n=_2 n:kind | t:string | P:Required\n=_3 h:Always | c:video\n=_2 n:url | t:string <URL>\n=_2 n:seconds | t:integer | P:Required\n]\n[ 2\n=_2 n:kind | t:string\n=_2 n:html | t:string\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}"
     },
     {
      "id": "schema Photo",
@@ -213,7 +213,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL>"
+     "dsl": "=_0 l:Photo\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:photo\n=_1 n:url | t:string <URL>\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"photo\",\"url\":\"https://example.com\"}"
     },
     {
      "id": "schema Video",
@@ -224,7 +224,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL>\n=_1 n:seconds | t:integer | P:Required"
+     "dsl": "=_0 l:Video\n=_1 n:kind | t:string | P:Required\n=_2 h:Always | c:video\n=_1 n:url | t:string <URL>\n=_1 n:seconds | t:integer | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"video\",\"url\":\"https://example.com\",\"seconds\":0}"
     },
     {
      "id": "schema Embed",
@@ -235,7 +235,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string"
+     "dsl": "=_0 l:Embed\n=_1 n:kind | t:string\n=_1 n:html | t:string\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"string\",\"html\":\"string\"}"
     }
    ]
   }
@@ -244,7 +244,7 @@
   {
    "title": "GET /articles",
    "note": "List articles · changed · 5 breaking, 1 risky, 3 non-breaking, 1 deprecated, 2 annotation",
-   "dsl": "~d0 m:GET | n:/articles | +w:Deprecated\n=_1 h:Summary | x:List articles\n+a1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n~n1 h:Access | x:OAuth 2 with | c:news:read | o:or | -x:API key in query | +N:API key in query | c:key | +w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n~b1 h:Allowed | e:world | e:sport | -e:weather\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string\n~b1 h:Sent as | c:lang=… | -o:percent-encoded\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n~n2 h:Length | -e:≤ 120 | +e:≤ 100\n~n1 n:section | t:string | +P:Required\n~n2 h:Allowed | e:world | e:sport | -e:weather\n=_1 n:media | t:one of\n~r2 h:Chosen by | n:kind | +o:otherwise Embed\nT=2 Photo | *!b2 Video | +Embed\n[ 0\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:photo\n#_2 n:url | t:string <URL>\n]\n[ 1\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:video\n#_2 n:url | t:string <URL>\n+b2 n:seconds | t:integer | P:Required\n]\n[ 2\n+_2 n:kind | t:string\n+_2 n:html | t:string\n]",
+   "dsl": "=_0 m:GET | n:/articles\n~d1 h:Summary | x:List articles | +w:Deprecated\n+a1 q:Use `QUERY /articles`.\n=_1 h:Operation | c:listArticles\n=_1 h:Tags | e:articles\n~n1 h:Access | x:OAuth 2 with | c:news:read | o:or | -x:API key in query | +N:API key in query | c:key | +w:Deprecated\nS_0 Query :: 1 parameter\n=_0 n:section | t:string\n~b1 h:Allowed | e:world | e:sport | -e:weather\nS_0 Cookie :: 1 parameter\n=_0 n:lang | t:string\n~b1 h:Sent as | c:lang=… | -o:percent-encoded\nR=_ 200 OK :: Articles\n=_0 t:Body | c:application/json | t:array[Article]\n=_1 z:example | h:Example | o:generated | c:[{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}]\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n~n2 h:Length | -e:≤ 120 | +e:≤ 100\n~n1 n:section | t:string | +P:Required\n~n2 h:Allowed | e:world | e:sport | -e:weather\n=_1 n:media | t:one of\n~r2 h:Chosen by | n:kind | +o:otherwise Embed\nT=2 Photo | *!b2 Video | +Embed\n[ 0\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:photo\n#_2 n:url | t:string <URL>\n]\n[ 1\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:video\n#_2 n:url | t:string <URL>\n+b2 n:seconds | t:integer | P:Required\n]\n[ 2\n+_2 n:kind | t:string\n+_2 n:html | t:string\n]",
    "source": "breaking · [Removed] possible value `weather` in query parameter `section`\nbreaking · [Replaced] `style` of cookie parameter `lang` from `form` to `cookie`\nnon-breaking · [Added] required status to `[].section` in Response 200 content (application/json)\nnon-breaking · [Replaced] maxLength validator of `[].headline` from `120` to `100` in Response 200 content (application/json)\nnon-breaking · [Removed] possible value `weather` from `[].section` in Response 200 content (application/json)\nbreaking · [Added] oneOf schema to `[].media` in Response 200 content (application/json)\nrisky · [Added] discriminator defaultMapping `#/components/schemas/Embed` to `[].media` in Response 200 content (application/json)\nannotation · [Added] annotation (description) `Use 'QUERY /articles'.` to operation `GET /articles`\ndeprecated · [Added] deprecated status to operation `GET /articles`\nannotation · [Added] annotation (nodeType) in schema component `Article`\nbreaking · [Added] required status to `seconds` in schema component `Video`\nbreaking · [Added] property `seconds` in schema component `Video`"
   },
   {
@@ -286,25 +286,25 @@
   {
    "title": "SCHEMA Article",
    "note": "changed · 6 breaking, 1 risky, 1 annotation",
-   "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n~b2 h:Length | -e:≤ 120 | +e:≤ 100\n~b1 n:section | t:string | +P:Required\n~b2 h:Allowed | e:world | e:sport | -e:weather\n=_1 n:media | t:one of\n~r2 h:Chosen by | n:kind | +o:otherwise Embed\nT=2 Photo | *!b2 Video | +Embed\n[ 0\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:photo\n#_2 n:url | t:string <URL>\n]\n[ 1\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:video\n#_2 n:url | t:string <URL>\n+b2 n:seconds | t:integer | P:Required\n]\n[ 2\n+_2 n:kind | t:string\n+_2 n:html | t:string\n]",
+   "dsl": "=_0 l:Article\n=_1 n:id | t:string | i:Response only\n=_1 n:headline | t:string | P:Required\n~b2 h:Length | -e:≤ 120 | +e:≤ 100\n~b1 n:section | t:string | +P:Required\n~b2 h:Allowed | e:world | e:sport | -e:weather\n=_1 n:media | t:one of\n~r2 h:Chosen by | n:kind | +o:otherwise Embed\nT=2 Photo | *!b2 Video | +Embed\n[ 0\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:photo\n#_2 n:url | t:string <URL>\n]\n[ 1\n._2 2 fields\n#_2 n:kind | t:string | P:Required\n#_3 h:Always | c:video\n#_2 n:url | t:string <URL>\n+b2 n:seconds | t:integer | P:Required\n]\n[ 2\n+_2 n:kind | t:string\n+_2 n:html | t:string\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"headline\":\"string\",\"section\":\"world\",\"media\":{\"kind\":\"photo\",\"url\":\"https://example.com\"}}",
    "source": "breaking · [Added] required status to `section` in schema component `Article`\nannotation · [Added] annotation (nodeType) in schema component `Article`\nbreaking · [Replaced] maxLength validator of `headline` from `120` to `100` in schema component `Article`\nbreaking · [Removed] possible value `weather` from `section` in schema component `Article`\nbreaking · [Added] oneOf schema to `media` in schema component `Article`\nrisky · [Added] discriminator defaultMapping `#/components/schemas/Embed` to `media` in schema component `Article`\nbreaking · [Added] required status to `seconds` in schema component `Video`\nbreaking · [Added] property `seconds` in schema component `Video`"
   },
   {
    "title": "SCHEMA Photo",
    "note": "unchanged",
-   "dsl": "=_0 l:Photo\n._1 2 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:photo\n#_1 n:url | t:string <URL>",
+   "dsl": "=_0 l:Photo\n._1 2 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:photo\n#_1 n:url | t:string <URL>\n=_1 z:example | h:Example | o:generated | c:{\"kind\":\"photo\",\"url\":\"https://example.com\"}",
    "source": "no changes"
   },
   {
    "title": "SCHEMA Video",
    "note": "changed · 2 breaking",
-   "dsl": "=_0 l:Video\n._1 2 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:video\n#_1 n:url | t:string <URL>\n+b1 n:seconds | t:integer | P:Required",
+   "dsl": "=_0 l:Video\n._1 2 fields\n#_1 n:kind | t:string | P:Required\n#_2 h:Always | c:video\n#_1 n:url | t:string <URL>\n+b1 n:seconds | t:integer | P:Required\n=_1 z:example | h:Example | o:generated | -c:{\"kind\":\"video\",\"url\":\"https://example.com\"} | +c:{\"kind\":\"video\",\"url\":\"https://example.com\",\"seconds\":0}",
    "source": "breaking · [Added] required status to `seconds` in schema component `Video`\nbreaking · [Added] property `seconds` in schema component `Video`"
   },
   {
    "title": "SCHEMA Embed",
    "note": "added · 1 non-breaking",
-   "dsl": "+n0 l:Embed\n+_1 n:kind | t:string\n+_1 n:html | t:string",
+   "dsl": "+n0 l:Embed\n+_1 n:kind | t:string\n+_1 n:html | t:string\n+_1 z:example | h:Example | o:generated | c:{\"kind\":\"string\",\"html\":\"string\"}",
    "source": "non-breaking · [Added] schema component `Embed`"
   },
   {

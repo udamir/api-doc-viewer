@@ -226,7 +226,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer"
+     "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_1 z:example | h:Example | o:generated | c:{\"userId\":\"string\",\"email\":\"user@example.com\",\"plan\":\"free\"}"
     },
     {
      "id": "schema:Referrer",
@@ -237,7 +237,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF"
+     "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF\n=_1 z:example | h:Example | o:generated | c:{\"code\":\"string\"}"
     }
    ]
   },
@@ -286,13 +286,13 @@
   {
    "title": "SCHEMA User",
    "note": "",
-   "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer",
+   "dsl": "=_0 l:User\n=_1 n:userId | t:string | P:Required\n=_1 n:email | t:string <email address> | P:Required\n=_1 n:plan | t:string\n=_2 h:Allowed | e:free | e:pro\n=_2 h:Default | c:free\n=_1 n:referrer | t:any value | l:Referrer\n=_1 z:example | h:Example | o:generated | c:{\"userId\":\"string\",\"email\":\"user@example.com\",\"plan\":\"free\"}",
    "source": "type: object\nrequired:\n  - userId\n  - email\nproperties:\n  userId:\n    type: string\n  email:\n    type: string\n    format: email\n  plan:\n    type: string\n    enum:\n      - free\n      - pro\n    default: free\n  referrer:\n    $ref: \"#/components/schemas/Referrer\""
   },
   {
    "title": "SCHEMA Referrer",
    "note": "",
-   "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF",
+   "dsl": "=_0 l:Referrer\n=_1 n:code | t:string\n=_2 h:Pattern | c:^[A-Z0-9]{6}$ | o:e.g. ABCDEF\n=_1 z:example | h:Example | o:generated | c:{\"code\":\"string\"}",
    "source": "schemaFormat: application/schema+json;version=draft-07\nschema:\n  type: object\n  properties:\n    code:\n      type: string\n      pattern: ^[A-Z0-9]{6}$"
   }
  ],

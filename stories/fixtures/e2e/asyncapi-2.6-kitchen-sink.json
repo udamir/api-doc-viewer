@@ -165,7 +165,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string"
+     "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_1 z:example | h:Example | o:generated | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"method\":\"card\",\"card\":{\"last4\":\"stri\",\"brand\":\"visa\"},\"metadata\":{\"key\":\"string\"}}"
     },
     {
      "id": "schema:Money",
@@ -176,7 +176,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC"
+     "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 z:example | h:Example | o:generated | c:{\"value\":0.5,\"currency\":\"string\"}"
     },
     {
      "id": "schema:Card",
@@ -187,7 +187,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex"
+     "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex\n=_1 z:example | h:Example | o:generated | c:{\"last4\":\"stri\",\"brand\":\"visa\"}"
     }
    ]
   },
@@ -218,19 +218,19 @@
   {
    "title": "SCHEMA Payment",
    "note": "",
-   "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string",
+   "dsl": "=_0 l:Payment\n=_1 n:paymentId | t:string <UUID> | P:Required\n=_1 n:amount | l:Money | P:Required\n=_2 n:value | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 n:method | t:string | P:Required\n=_2 h:Allowed | e:card | e:sepa | e:wallet\n=_1 n:card | t:one of\nT=2 *Card | null\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n=_2 n:brand | t:string\n=_3 h:Allowed | e:visa | e:mastercard | e:amex\n]\n=_1 n:metadata | t:object\n=_2 h:Keys | x:up to 20 keys\n=_2 e:any key | t:string\n=_1 z:example | h:Example | o:generated | c:{\"paymentId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"amount\":{\"value\":0.5,\"currency\":\"string\"},\"method\":\"card\",\"card\":{\"last4\":\"stri\",\"brand\":\"visa\"},\"metadata\":{\"key\":\"string\"}}",
    "source": "type: object\nrequired:\n  - paymentId\n  - amount\n  - method\nproperties:\n  paymentId:\n    type: string\n    format: uuid\n  amount:\n    $ref: \"#/components/schemas/Money\"\n  method:\n    type: string\n    enum:\n      - card\n      - sepa\n      - wallet\n  card:\n    oneOf:\n      - $ref: \"#/components/schemas/Card\"\n      - type: \"null\"\n  metadata:\n    type: object\n    additionalProperties:\n      type: string\n    maxProperties: 20"
   },
   {
    "title": "SCHEMA Money",
    "note": "",
-   "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC",
+   "dsl": "=_0 l:Money\n=_1 n:value | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Pattern | c:^[A-Z]{3}$ | o:e.g. ABC\n=_1 z:example | h:Example | o:generated | c:{\"value\":0.5,\"currency\":\"string\"}",
    "source": "type: object\nrequired:\n  - value\n  - currency\nproperties:\n  value:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    pattern: ^[A-Z]{3}$"
   },
   {
    "title": "SCHEMA Card",
    "note": "",
-   "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex",
+   "dsl": "=_0 l:Card\n=_1 n:last4 | t:string\n=_2 h:Length | e:= 4\n=_1 n:brand | t:string\n=_2 h:Allowed | e:visa | e:mastercard | e:amex\n=_1 z:example | h:Example | o:generated | c:{\"last4\":\"stri\",\"brand\":\"visa\"}",
    "source": "type: object\nproperties:\n  last4:\n    type: string\n    minLength: 4\n    maxLength: 4\n  brand:\n    type: string\n    enum:\n      - visa\n      - mastercard\n      - amex"
   }
  ],

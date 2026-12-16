@@ -96,61 +96,61 @@
   {
    "title": "SCHEMA Isbn",
    "note": "",
-   "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"",
+   "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\n=_1 z:example | h:Example | o:generated | c:\"9780261103573\"",
    "source": "$id: https://bookshop.example.com/schemas/isbn\ntype: string\npattern: ^97[89][0-9]{10}$\nexamples:\n  - \"9780261103573\""
   },
   {
    "title": "SCHEMA Book",
    "note": "",
-   "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed",
+   "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}",
    "source": "type: object\nrequired:\n  - isbn\n  - title\n  - format\n$comment: Titles are stored in NFC\nproperties:\n  isbn:\n    $ref: \"#/components/schemas/Isbn\"\n  title:\n    type: string\n  subtitle:\n    type:\n      - string\n      - \"null\"\n  kind:\n    const: book\n  year:\n    type: integer\n    minimum: 1450\n  authors:\n    type: array\n    minItems: 1\n    items:\n      $ref: \"#/components/schemas/Person\"\n  dimensions:\n    type: array\n    prefixItems:\n      - type: number\n        title: Width\n      - type: number\n        title: Height\n    items: false\n  format:\n    type: string\n    enum:\n      - hardcover\n      - paperback\n      - ebook\n  fileSize:\n    type: integer\n  labels:\n    type: object\n    propertyNames:\n      pattern: ^[a-z]+$\n    patternProperties:\n      ^x-:\n        type: string\n    additionalProperties:\n      type: integer\n  price:\n    $ref: \"#/components/schemas/Price\"\n  anything: true\n  nothing: false\nif:\n  properties:\n    format:\n      const: ebook\nthen:\n  required:\n    - fileSize\nelse:\n  properties:\n    fileSize: false\ndependentRequired:\n  subtitle:\n    - title\nunevaluatedProperties: false"
   },
   {
    "title": "SCHEMA Person",
    "note": "",
-   "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>",
+   "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"born\":\"2024-01-15\"}",
    "source": "type: object\n$anchor: person\nproperties:\n  name:\n    type: string\n  born:\n    type: string\n    format: date\ndependentSchemas:\n  born:\n    properties:\n      died:\n        type: string\n        format: date"
   },
   {
    "title": "SCHEMA Price",
    "note": "",
-   "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP",
+   "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 z:example | h:Example | o:generated | c:{\"amount\":9.99,\"currency\":\"EUR\"}",
    "source": "type: object\nrequired:\n  - amount\n  - currency\nproperties:\n  amount:\n    type: number\n    exclusiveMinimum: 0\n  currency:\n    type: string\n    enum:\n      - EUR\n      - USD\n      - GBP\nexamples:\n  - amount: 9.99\n    currency: EUR"
   },
   {
    "title": "SCHEMA Review",
    "note": "",
-   "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean",
+   "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean\n=_1 z:example | h:Example | o:generated | c:{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}",
    "source": "type: object\nproperties:\n  stars:\n    type: integer\n    minimum: 1\n    maximum: 5\n  text:\n    type: string\n    deprecated: true\n  body:\n    type: string\n    contentMediaType: text/markdown\n  featured:\n    type: boolean"
   },
   {
    "title": "SCHEMA Tree",
    "note": "",
-   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive",
+   "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive\n=_1 z:example | h:Example | o:generated | c:{\"label\":\"string\",\"children\":[]}",
    "source": "$dynamicAnchor: node\ntype: object\nproperties:\n  label:\n    type: string\n  children:\n    type: array\n    items:\n      $dynamicRef: \"#node\""
   },
   {
    "title": "SCHEMA Order",
    "note": "",
-   "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]",
+   "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"notifyUrl\":\"https://example.com\",\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}",
    "source": "type: object\nrequired:\n  - lines\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  notifyUrl:\n    type: string\n    format: uri\n    writeOnly: true\n  lines:\n    type: array\n    items:\n      type: object\n      required:\n        - isbn\n        - quantity\n      properties:\n        isbn:\n          $ref: \"#/components/schemas/Isbn\"\n        quantity:\n          type: integer\n          minimum: 1\n          default: 1\n  payment:\n    oneOf:\n      - $ref: \"#/components/schemas/CardPayment\"\n      - $ref: \"#/components/schemas/GiftCard\"\n    discriminator:\n      propertyName: method\n      mapping:\n        card: \"#/components/schemas/CardPayment\"\n        gift: \"#/components/schemas/GiftCard\""
   },
   {
    "title": "SCHEMA CardPayment",
    "note": "",
-   "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required",
+   "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"method\":\"card\",\"token\":\"string\"}",
    "source": "type: object\nrequired:\n  - method\n  - token\nproperties:\n  method:\n    const: card\n  token:\n    type: string"
   },
   {
    "title": "SCHEMA GiftCard",
    "note": "",
-   "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16",
+   "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16\n=_1 z:example | h:Example | o:generated | c:{\"method\":\"gift\",\"code\":\"stringxxxxxxxxxx\"}",
    "source": "type: object\nrequired:\n  - method\n  - code\nproperties:\n  method:\n    const: gift\n  code:\n    type: string\n    minLength: 16\n    maxLength: 16"
   },
   {
    "title": "SCHEMA ShipmentEvent",
    "note": "",
-   "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null",
+   "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null\n=_1 z:example | h:Example | o:generated | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"string\",\"trackingUrl\":\"https://example.com\"}",
    "source": "type: object\nproperties:\n  orderId:\n    type: string\n    format: uuid\n  carrier:\n    type: string\n  trackingUrl:\n    type:\n      - string\n      - \"null\"\n    format: uri"
   },
   {
@@ -269,7 +269,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\""
+     "dsl": "=_0 l:Isbn | t:string\n=_1 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_1 h:Examples | c:\"9780261103573\"\n=_1 z:example | h:Example | o:generated | c:\"9780261103573\""
     },
     {
      "id": "schema Book",
@@ -280,7 +280,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed"
+     "dsl": "=_0 l:Book\n=_1 n:isbn | t:string | l:Isbn | P:Required\n=_2 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_2 h:Examples | c:\"9780261103573\"\n=_1 n:title | t:string | P:Required\n=_1 n:subtitle | t:string or null\n=_2 h:Then also | x:title becomes required\n=_1 n:kind | t:string\n=_2 h:Always | c:book\n=_1 n:year | t:integer\n=_2 h:Range | e:≥ 1450\n=_1 n:authors | t:array[Person]\n=_2 h:Size | x:at least 1 item\n=_2 n:name | t:string\n=_2 n:born | t:string <date>\n=_2 o:When | n:born | o:is present\n=_3 n:died | t:string <date>\n=_1 n:dimensions | t:array[2]\n=_2 o:#0 | n:Width | t:number\n=_2 o:#1 | n:Height | t:number\n=_2 o:No more items\n=_1 n:format | t:string | P:Required\n=_2 h:Allowed | e:hardcover | e:paperback | e:ebook\n=_1 n:fileSize | t:integer\n=_1 n:labels | t:object\n=_2 h:Key names | c:^[a-z]+$\n=_2 e:key ~ ^x- | t:string\n=_2 e:other keys | t:integer\n=_1 n:price | l:Price\n=_2 n:amount | t:number | P:Required\n=_3 h:Range | e:> 0\n=_2 n:currency | t:string | P:Required\n=_3 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 n:anything | t:any value\n=_1 n:nothing | t:nothing allowed\n=_1 o:When | n:format | o:is | c:ebook\n=_2 n:fileSize | t:integer | P:Required\n=_1 o:Otherwise\n=_2 n:fileSize | t:nothing allowed\n=_1 o:No other keys allowed\n=_1 z:example | h:Example | o:generated | c:{\"isbn\":\"9780261103573\",\"title\":\"string\",\"subtitle\":\"string\",\"kind\":\"book\",\"year\":1450,\"authors\":[{\"name\":\"string\",\"born\":\"2024-01-15\"}],\"dimensions\":[0,0],\"format\":\"hardcover\",\"fileSize\":0,\"labels\":{\"key\":0},\"price\":{\"amount\":9.99,\"currency\":\"EUR\"},\"anything\":{},\"nothing\":null}"
     },
     {
      "id": "schema Person",
@@ -291,7 +291,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>"
+     "dsl": "=_0 l:Person\n=_1 n:name | t:string\n=_1 n:born | t:string <date>\n=_1 o:When | n:born | o:is present\n=_2 n:died | t:string <date>\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"born\":\"2024-01-15\"}"
     },
     {
      "id": "schema Price",
@@ -302,7 +302,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP"
+     "dsl": "=_0 l:Price\n=_1 n:amount | t:number | P:Required\n=_2 h:Range | e:> 0\n=_1 n:currency | t:string | P:Required\n=_2 h:Allowed | e:EUR | e:USD | e:GBP\n=_1 z:example | h:Example | o:generated | c:{\"amount\":9.99,\"currency\":\"EUR\"}"
     },
     {
      "id": "schema Review",
@@ -313,7 +313,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean"
+     "dsl": "=_0 l:Review\n=_1 n:stars | t:integer\n=_2 h:Range | e:≥ 1 | e:≤ 5\n=_1 N:text | t:string | w:Deprecated\n=_1 n:body | t:string\n=_2 h:Media type | c:text/markdown\n=_1 n:featured | t:boolean\n=_1 z:example | h:Example | o:generated | c:{\"stars\":1,\"text\":\"string\",\"body\":\"string\",\"featured\":true}"
     },
     {
      "id": "schema Tree",
@@ -324,7 +324,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive"
+     "dsl": "=_0 l:Tree\n=_1 n:label | t:string\n=_1 n:children | t:array[Tree] | p:recursive\n=_1 z:example | h:Example | o:generated | c:{\"label\":\"string\",\"children\":[]}"
     },
     {
      "id": "schema Order",
@@ -335,7 +335,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]"
+     "dsl": "=_0 l:Order\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:notifyUrl | t:string <URL> | i:Request only\n=_1 n:lines | t:array[object] | P:Required\n=_2 n:isbn | t:string | l:Isbn | P:Required\n=_3 h:Pattern | c:^97[89][0-9]{10}$ | o:e.g. 9780123456789\n=_3 h:Examples | c:\"9780261103573\"\n=_2 n:quantity | t:integer | P:Required\n=_3 h:Range | e:≥ 1\n=_3 h:Default | c:1\n=_1 n:payment | t:one of\n=_2 h:Chosen by | n:method\nT=2 *CardPayment | GiftCard\n[ 0\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:card\n=_2 n:token | t:string | P:Required\n]\n[ 1\n=_2 n:method | t:string | P:Required\n=_3 h:Always | c:gift\n=_2 n:code | t:string | P:Required\n=_3 h:Length | e:= 16\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"notifyUrl\":\"https://example.com\",\"lines\":[{\"isbn\":\"9780261103573\",\"quantity\":1}],\"payment\":{\"method\":\"card\",\"token\":\"string\"}}"
     },
     {
      "id": "schema CardPayment",
@@ -346,7 +346,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required"
+     "dsl": "=_0 l:CardPayment\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:card\n=_1 n:token | t:string | P:Required\n=_1 z:example | h:Example | o:generated | c:{\"method\":\"card\",\"token\":\"string\"}"
     },
     {
      "id": "schema GiftCard",
@@ -357,7 +357,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16"
+     "dsl": "=_0 l:GiftCard\n=_1 n:method | t:string | P:Required\n=_2 h:Always | c:gift\n=_1 n:code | t:string | P:Required\n=_2 h:Length | e:= 16\n=_1 z:example | h:Example | o:generated | c:{\"method\":\"gift\",\"code\":\"stringxxxxxxxxxx\"}"
     },
     {
      "id": "schema ShipmentEvent",
@@ -368,7 +368,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null"
+     "dsl": "=_0 l:ShipmentEvent\n=_1 n:orderId | t:string <UUID>\n=_1 n:carrier | t:string\n=_1 n:trackingUrl | t:string <URL> or null\n=_1 z:example | h:Example | o:generated | c:{\"orderId\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"carrier\":\"string\",\"trackingUrl\":\"https://example.com\"}"
     }
    ]
   }
