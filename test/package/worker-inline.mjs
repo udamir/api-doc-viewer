@@ -29,11 +29,13 @@ for (const [name, from] of [
   ['yaml', import.meta.url],
   ['marked', import.meta.url],
   ['diff', import.meta.url],
+  ['focus-trap', import.meta.url],
 ]) {
   deps[name] = dirOf(name, from)
 }
 deps['allof-merge'] = dirOf('allof-merge', join(deps['api-smart-diff'], 'package.json'))
 deps['json-crawl'] = dirOf('json-crawl', join(deps['api-smart-diff'], 'package.json'))
+deps.tabbable = dirOf('tabbable', join(deps['focus-trap'], 'package.json'))
 const entryOf = (dir) => {
   const p = require(join(dir, 'package.json'))
   const e = p.exports?.['.'] ?? p.exports
