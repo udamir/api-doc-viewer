@@ -166,6 +166,8 @@ export class EntryViewPart implements LinesTarget {
     return {
       view: c.view,
       labels: c.loaded?.labels ?? ['before', 'after'],
+      // history mode's bar names the versions: no column labels repeating them
+      ...(c.history ? { hideColumnLabels: true } : {}),
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
       disableWordDiff: !c.wordDiff,

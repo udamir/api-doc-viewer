@@ -161,7 +161,7 @@ export class HistoryPanel {
         `<button type="button" class="av-hs-btn" data-act="hs-retry">Retry</button></div>`
     else if (l.status === 'none' || !l.versions.length) body = `<p class="av-hs-none lb-xs-none">No history for ${what}.</p>`
     else body = this.listHtml(l, t)
-    this.root.innerHTML = this.headHtml(t) + body
+    this.root.innerHTML = body
     this.tabbable()
     if (this.moreFrom !== undefined && l.more === undefined && l.status === 'ready') {
       const at = this.moreFrom
@@ -180,15 +180,6 @@ export class HistoryPanel {
     const to =
       li?.querySelector<HTMLElement>(back.part === 'diff' ? 'button.av-hs-diff' : 'button.av-hs-main') ?? li?.querySelector('button')
     to?.focus({ preventScroll: true })
-  }
-
-  private headHtml(t: HistoryTarget): string {
-    const info = this.o.describe(t)
-    if (!info) return ''
-    const badge = info.badge
-      ? `<span class="av-sb-m av-tok-${esc(info.badge.tone)}" data-b="${esc(info.badge.text)}" aria-hidden="true"></span>`
-      : ''
-    return `<div class="av-hs-hd">${badge}<span class="av-hs-hd-t">${esc(info.title)}</span></div>`
   }
 
   /** the sides history mode shows: the version viewed, or Diff's before and after (current: the row marked current) */

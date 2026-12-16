@@ -60,6 +60,8 @@ export interface LinesViewOptions {
   describe?: (markdown: string) => string
   /** column labels of side by side */
   labels?: [string, string]
+  /** no column labels above the lines (history mode: its bar names the versions compared); default false */
+  hideColumnLabels?: boolean
   /** a fixed style (stories, tests); default: the page-wide viewer style */
   style?: Partial<ViewerStyle>
   theme?: 'light' | 'dark' | 'system'
@@ -1260,7 +1262,8 @@ export class LinesView {
       const legend = this.opts.legend && this.opts.view !== 'docs' ? Legend() : ''
       const vs: LineView[] = []
       for (let i = from; i < to; i++) vs.push(this.at(i))
-      this.block.innerHTML = legend + Pane(vs, ctx, this.opts.labels, (l, j) => this.exExtra(l, from + j))
+      this.block.innerHTML =
+        legend + Pane(vs, ctx, this.opts.hideColumnLabels ? false : this.opts.labels, (l, j) => this.exExtra(l, from + j))
       this.drawnEls.clear()
       this.win = { from, to }
       fresh = this.collect(this.block.querySelectorAll(':scope > .lb-pane > [data-k]'))

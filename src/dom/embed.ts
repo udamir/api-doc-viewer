@@ -304,6 +304,8 @@ export function createEmbed(host: HTMLElement, options: EmbedOptions): Embed {
   const lineOptions = (): Omit<LinesViewOptions, 'frame' | 'height'> => ({
     view: view(),
     labels: session.info?.labels ?? ['before', 'after'],
+    // history mode's bar names the versions: no column labels repeating them
+    ...(historyMode() ? { hideColumnLabels: true } : {}),
     theme: themeOf(),
     showUnchanged: !hideUnchanged,
     disableWordDiff: !wordDiff,

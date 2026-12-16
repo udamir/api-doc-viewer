@@ -4,7 +4,7 @@
 //
 // Assumptions the implementer may adjust (not the behaviour):
 // - F-01: the provider answers per target (`target.kind`), so the rows' labels say which target a list is for; the
-//   History column's header names the open entry's title (`Owner`), as for any entry.
+//   History column has no header naming the entry (removed in the #007 UI text pass): its rows say which entry it is.
 // - F-04: "the shown pane" on the Overview is `.av-overview` (the element holding the Overview table); the focus may be
 //   on it or on something inside it.
 import { afterEach, describe, expect, it } from 'vite-plus/test'
@@ -76,7 +76,6 @@ describe("F-01 the absent state lists the open entry's history, not the document
       expect(tabNamed(el, 'History')).toBeTruthy()
       expect(own(el)).toBe(true)
       expect(noDoc(el)).toBe(true)
-      expect(text(el.querySelector('.av-expane'))).toContain('Owner')
     })
 
   it('F-01 entering history on the entry that is absent in the version keeps its rows (guard)', async () => {

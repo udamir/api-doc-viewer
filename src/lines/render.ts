@@ -577,11 +577,12 @@ export function Line(l: LineView, ctx: RenderContext): string {
 export function Pane(
   lines: LineView[],
   ctx: RenderContext,
-  labels: [string, string] = ['Before', 'After'],
+  labels: [string, string] | false = ['Before', 'After'],
   extra?: (l: LineView, k: number) => string,
 ): string {
-  const ph =
-    ctx.view === 'side-by-side'
+  const ph = !labels
+    ? ''
+    : ctx.view === 'side-by-side'
       ? `<div class="lb-cols"><span></span><span>${esc(labels[0])}</span><span>${esc(labels[1])}</span></div>`
       : ctx.view === 'inline'
         ? `<div class="lb-cols lb-cols1"><span></span><span>Inline changes</span></div>`
