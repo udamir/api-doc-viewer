@@ -8,12 +8,12 @@
 // no outline, picked in the bar), with the earlier ?pane=stacked and ?sidebar=0 read as stacked and embedded;
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
-// types and messages too (?showSchemas=0 hides them; without it, the format's default); ?links=1 adds the Links tab
+// types and messages too (?showSchemas=0 hides them; without it, the format's default); ?links=0 removes the Links tab
 // beside the examples (the schemas an operation uses, what uses a schema); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
 // the stacks within a width (px or a CSS length); ?wordDiff=0 shows a changed description whole instead of only its
 // changed words marked (the changes bar's By words off); ?changeMarks=added-removed colours a replaced value as removed
-// and added instead of the changed colour (the Style popup's Changes); ?history=1 gives the viewer the demo's history
+// and added instead of the changed colour (the Style popup's Changes); ?history=0 takes away the demo's history
 // provider (history.ts: the History tab and history mode on each example's own versions), answering after
 // ?historyDelay= ms (default 300), until the Style popup's History turns it off. The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
@@ -188,14 +188,14 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
   const schemasHidden = () => !(viewer.outline()?.showSchemas ?? showSchemas)
   const showHidden = () => showSchemasEl.setAttribute('aria-pressed', String(!schemasHidden()))
-  // ?links=1 (off by default)
-  let showLinks = q.get('links') === '1'
+  // on by default; ?links=0 turns it off
+  let showLinks = q.get('links') !== '0'
   showLinksEl.setAttribute('aria-pressed', String(showLinks))
-  // ?history=1 (off by default): the demo's provider, on the example shown now; ?historyDelay= ms before each answer
+  // on by default (?history=0 turns it off): the demo's provider, on the example shown now; ?historyDelay= ms before each answer
   let shown: PortalExample | undefined
   const historyDelay = Number(q.get('historyDelay') ?? 300)
   const historyProvider = demoHistory(() => shown, Number.isFinite(historyDelay) ? historyDelay : 300)
-  let historyOn = q.get('history') === '1'
+  let historyOn = q.get('history') !== '0'
   showHistoryEl.setAttribute('aria-pressed', String(historyOn))
 
   let viewer!: Viewer
@@ -317,7 +317,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // ---- the Links tab, from the popup's Viewer section
   showLinksEl.addEventListener('click', () => {
     showLinks = !showLinks
-    setQuery('links', showLinks ? '1' : undefined)
+    setQuery('links', showLinks ? undefined : '0')
     viewer.setShowLinks(showLinks)
     showLinksEl.setAttribute('aria-pressed', String(showLinks))
   })
@@ -325,7 +325,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   // ---- the History tab (the demo's provider), from the popup's Viewer section
   showHistoryEl.addEventListener('click', () => {
     historyOn = !historyOn
-    setQuery('history', historyOn ? '1' : undefined)
+    setQuery('history', historyOn ? undefined : '0')
     viewer.setHistory(historyOn ? historyProvider : undefined)
     showHistoryEl.setAttribute('aria-pressed', String(historyOn))
   })

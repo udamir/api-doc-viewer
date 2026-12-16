@@ -1,8 +1,8 @@
 // Time to an entry's first lines, every entry of a demo example opened in turn (3 rounds): from navigate() to the first
 // line in the DOM, to the main thread free again, to the next frame and the one after (medians).
 // usage: node test/perf/open-entries.mjs [example=openapi]
-// T-37: QUERY='?links=1' against the default (no `usage` request off; the Links count soon after the first lines on).
-// QUERY: the demo's URL parameters (QUERY='?links=1'); with the Links tab on, also the time to its count (`badge`).
+// T-37: QUERY='?links=0' against the default (no `usage` request off; the Links count soon after the first lines on).
+// QUERY: the demo's URL parameters (QUERY='?links=0' turns the Links tab off); with the Links tab on, also the time to its count (`badge`).
 // `usage` counts the usage requests sent to the worker.
 // The docs portal's demo page (test/perf/demo-page.mjs): CURRENT_URL (a page URL) or CURRENT_PORT (a running portal,
 // pnpm dev / docs:preview), else the built portal (pnpm docs:build) served here. BEFORE_URL or BEFORE_PORT: an older
