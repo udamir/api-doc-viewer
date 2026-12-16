@@ -358,6 +358,7 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
     : ref.pointer.slice(0, ref.pointer.lastIndexOf('/'))
   const ch = (s: Side) => (at(c, chPtr, s) ?? {}) as any
   const chKey = v3 ? chPtr.split('/').pop()! : String(ref.subtitle ?? '')
+  const summaryOf = (s: Side) => (typeof op(s).summary === 'string' && op(s).summary ? String(op(s).summary) : undefined)
   const head = (s: Side): Token[] => {
     const o = op(s)
     if (!isObject(o) || !keysOf(o).length) return []
@@ -365,7 +366,8 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
     return [
       tok('method', method(s)),
       addr === undefined ? tok('note', 'address set at runtime') : tok('name', String(addr)),
-      ...(o.deprecated ? [tok('deprecated', 'Deprecated')] : []),
+      // a summary carries the Deprecated badge beside it: this line stays one line
+      ...(o.deprecated && !summaryOf(s) ? [tok('deprecated', 'Deprecated')] : []),
     ]
   }
   push(
@@ -386,9 +388,14 @@ export function asyncOperation(c: Ctx, secs: TSection[]): Line[] {
   )
   push(
     out,
-    lineOf(1, (s) => labelled('Summary', typeof op(s).summary === 'string' && op(s).summary ? [tok('text', op(s).summary)] : []), {
-      sev: sevAt(c, join(ref.pointer, 'summary')),
-    }),
+    lineOf(
+      1,
+      (s) => {
+        const sm = summaryOf(s)
+        return labelled('Summary', sm ? [tok('text', sm), ...(op(s).deprecated ? [tok('deprecated', 'Deprecated')] : [])] : [])
+      },
+      { sev: sevAt(c, join(ref.pointer, 'summary'), join(ref.pointer, 'deprecated')) },
+    ),
   )
   push(out, descriptionLine(c, sectionOf(secs, 'description'), 1))
   const opId = (s: Side) =>

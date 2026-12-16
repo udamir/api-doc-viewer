@@ -11,7 +11,19 @@ import { bodyLines, bodyLinesGen, fold, kidGroups, partLine, withOptions } from 
 import { type Ctx, oneLine, roleOf, type Side, type TNode, tok, type TSection, type Whole, worst } from './context'
 import { labelled } from './details'
 import { protoMessageOf, protoSource } from './embed'
-import { descriptionLine, entryValue, keyvalue, kv, operationLine, sectionInh, sectionLine, sectionOf, tagsOf } from './entries'
+import {
+  deprecatedOn,
+  deprecationPtrs,
+  descriptionLine,
+  entryValue,
+  keyvalue,
+  kv,
+  operationLine,
+  sectionInh,
+  sectionLine,
+  sectionOf,
+  tagsOf,
+} from './entries'
 import { chainSeverity, IGNORED_HEADERS, ownAct, rowNotes, xmlNotes } from './fields'
 import { typeOf, unescapeKey } from './phrases'
 import { lineOf, push } from './tokens'
@@ -490,14 +502,25 @@ export function* openapiOperationGen(c: Ctx, secs: TSection[], stream: boolean):
       () => path,
       (s) => [...(ref.kind === 'webhook' ? [tok('note', 'webhook')] : []), ...badges(s)],
       [join(ref.pointer, 'tags')],
+      (s) => !!keyvalue(c, summary, s),
     ),
   )
-  // the summary is the endpoint's title: an attribute line, not words on the method line
+  // the summary is the endpoint's title: an attribute line, not words on the method line; a deprecated endpoint's
+  // badge stands beside it (the method line stays one line)
+  const bothSummarized = !!keyvalue(c, summary, 'before') && !!keyvalue(c, summary, 'after')
   push(
     out,
-    lineOf(1, (s) => labelled('Summary', keyvalue(c, summary, s) ? [tok('text', keyvalue(c, summary, s)!)] : []), {
-      sev: worst(summary?.change, summary?.mark?.type),
-    }),
+    lineOf(
+      1,
+      (s) =>
+        labelled(
+          'Summary',
+          keyvalue(c, summary, s)
+            ? [tok('text', keyvalue(c, summary, s)!), ...(deprecatedOn(c, s) ? [tok('deprecated', 'Deprecated')] : [])]
+            : [],
+        ),
+      { sev: worst(summary?.change, summary?.mark?.type, bothSummarized ? sevAt(c, ...deprecationPtrs(c)) : undefined) },
+    ),
   )
   push(out, descriptionLine(c, sectionOf(secs, 'description'), 1))
   const id = kv(op, 'operationId')
