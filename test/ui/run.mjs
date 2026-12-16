@@ -296,8 +296,10 @@ async function render(page, c) {
         .locator(st.click ?? st.focus)
         .filter({ visible: true })
         .nth(st.nth ?? 0)
-      // `inner`: the part of the element the step clicks (a line's chevron: only it opens or closes the line)
-      const loc = st.inner ? found.locator(st.inner).filter({ visible: true }).first() : found
+      // `inner`: the part of the element the step clicks (a line's chevron, a clamp's Show more: only it opens or closes);
+      // an element without that part is clicked itself
+      const part = st.inner ? found.locator(st.inner).filter({ visible: true }).first() : undefined
+      const loc = part && (await part.count()) ? part : found
       if (!(await loc.count())) {
         out.push(`! no element ${st.click ?? st.focus} #${st.nth ?? 0}`)
         continue

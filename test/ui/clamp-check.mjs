@@ -57,12 +57,15 @@ try {
     )
     ok(long.length > 0 && long.every((c) => c.more && c.button), `${name}: the long description has Show more`)
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `clamp-${name.replace(/ /g, '-')}.png`), fullPage: true })
-    // a click opens it
+    // a click on its Show more opens it (only Show more opens and closes a clamp)
     const before = long[0]?.h ?? 0
-    await page.locator('.lb-clamp:not(.lb-jc)', { hasText: /^LONG/ }).first().click()
+    await page.locator('.lb-clamp:not(.lb-jc)', { hasText: /^LONG/ }).first().locator('.lb-more').click()
     await page.waitForTimeout(200)
     const after = (await clamps(page)).find((c) => c.text.startsWith('LONG'))
-    ok(!!after && after.h > before + 20 && after.more, `${name}: a click opens the long one (${before} → ${after?.h} px), Show less`)
+    ok(
+      !!after && after.h > before + 20 && after.more,
+      `${name}: a click on Show more opens the long one (${before} → ${after?.h} px), Show less`,
+    )
     // narrow: the short ones are cut and get Show more; wide again: it goes
     if (name === 'documentation') {
       await page.setViewportSize({ width: 420, height: 1000 })

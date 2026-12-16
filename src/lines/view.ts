@@ -2273,6 +2273,9 @@ export class LinesView {
     if (!el || !this.root.contains(el)) return
     // a line or a section bar opens or closes from its chevron only (a fold's Show button is a button of its own)
     if ((el.dataset.act === 'toggle' || el.dataset.act === 'cycle') && el.matches('.lb-r, .lb-sec') && !onChevron(e, el)) return
+    // a clamped text opens and closes from its Show more / Show less only; its text stays selectable (the keyboard and
+    // an assistive technology, detail 0, still act on the whole clamp)
+    if (el.dataset.act === 'more' && el.matches('.lb-clamp') && e.detail && !(e.target as HTMLElement).closest('.lb-more')) return
     this.act(el)
   }
 

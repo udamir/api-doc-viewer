@@ -151,6 +151,24 @@ describe('T-18 the clamp on the merged text', () => {
     expect(open()).toEqual([false, false])
     v.destroy()
   })
+  it('a pointer click on the clamped text does nothing; one on Show more opens and closes it', () => {
+    const h = host()
+    const v = new LinesView(h, wdoc(OLD600, NEW600), { view: 'side-by-side' })
+    const open = () => [...h.querySelectorAll('.lb-clamp.lb-mdc')].map((c) => c.classList.contains('lb-open'))
+    const press = (el: Element) => {
+      el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 10, clientY: 10 }))
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: 10, clientY: 10, detail: 1 }))
+    }
+    press(h.querySelector('.lb-cb .lb-clamp > :not(.lb-more)')!)
+    expect(open()).toEqual([false, false])
+    press(h.querySelector('.lb-cb .lb-clamp > .lb-more')!)
+    expect(open()).toEqual([true, true])
+    press(h.querySelector('.lb-ca .lb-clamp > :not(.lb-more)')!)
+    expect(open()).toEqual([true, true])
+    press(h.querySelector('.lb-ca .lb-clamp > .lb-more')!)
+    expect(open()).toEqual([false, false])
+    v.destroy()
+  })
   it('t18 fitClamps keeps the button when the merged text is cut and drops it when it fits', () => {
     const [cut] = cell(clamp(120, 48))
     const [fits] = cell(clamp(40, 48, { key: 'L9:q' }))

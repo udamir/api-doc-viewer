@@ -54,7 +54,7 @@ export function variantStories(stories) {
 const CHEV = '.lb-nbc:not(.lb-space)'
 const T = (nth = 0) => ({ name: 'toggle a line', click: '.lb-pane [data-act="toggle"]:not(.lb-fact)', inner: CHEV, nth })
 const PICK = { name: 'pick another option', click: '.lb-pane .lb-swseg [data-act="pick"][aria-selected="false"]' }
-const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])' }
+const MORE = { name: 'show more', click: '.lb-pane [data-act="more"]:not([hidden])', inner: '.lb-more' }
 const FOLD = { name: 'open a fold', click: '.lb-pane .lb-fact' }
 const POP = { name: 'open a dropdown', click: '.lb-pane [data-act="pop"]:not([hidden])' }
 const POPPICK = { name: 'pick in the dropdown', click: '#lb-layer [data-act="pick"][aria-selected="false"]' }
