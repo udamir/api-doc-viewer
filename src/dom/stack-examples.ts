@@ -8,8 +8,11 @@
  */
 import { type ExampleItem, exampleSides, placeOf } from '../lines/examples'
 import { StaticScroller } from '../lines/scroller'
-import type { ExampleFormat } from '../lines/style'
+import { type ExampleFormat, onStyle } from '../lines/style'
 import { createExamples, type ExamplesBlock, type Theme } from './examples'
+import type { HistoryHost } from './controller'
+import type { Session } from '../session/session'
+import type { StackOptions } from './stack'
 
 /** px between a column and the top of the view, and between a column and its entry's top and bottom */
 export const STICK = 8
@@ -66,6 +69,10 @@ export class EntryColumn {
     go: (where: string, index: number) => void,
     resized: () => void,
     exampleFormat?: ExampleFormat,
+    /** the Links tab (design 002 D-19): its session, what a chosen item does, the mode */
+    usage?: StackOptions['usage'],
+    /** the History tab (task 007 D-06): the session and this entry's history host */
+    history?: { session: Session; host: HistoryHost },
   ) {
     this.el = document.createElement('aside')
     this.el.className = 'av-stk-ex'
@@ -73,11 +80,59 @@ export class EntryColumn {
     // one per stack item: named after its entry, so each landmark's name is its own
     this.el.setAttribute('aria-label', `Examples: ${id}`)
     host.appendChild(this.el)
-    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover' })
+    this.sc = new StaticScroller(this.el, { label: 'Examples', className: 'lb-sc-hover', sizedLater: true })
+    // History's list or tabs changed: the column's height (and its floor) follows
+    const changed = () =>
+      queueMicrotask(() => {
+        if (this.dead) return
+        this.measureFloor()
+        this.sc.changed()
+      })
     // one response's examples: the one at the reading line, or the lines' chosen one
-    this.block = createExamples(this.sc.el, { theme, go: true, oneResponse: true, ...(exampleFormat ? { exampleFormat } : {}) })
+    this.block = createExamples(this.sc.el, {
+      theme,
+      go: true,
+      oneResponse: true,
+      ...(exampleFormat ? { exampleFormat } : {}),
+      ...(usage ? { session: usage.session, showLinks: true, ...(usage.href ? { usageHref: usage.href } : {}) } : {}),
+      ...(history ? { session: history.session, history: { host: history.host, entry: id, changed } } : {}),
+    })
     this.block.on('go', (g) => go(g.where, g.index))
+    if (usage) {
+      this.block.on('usage', (e) => usage.onUsage(e.entry, e.file, e.section))
+      // the Links tab's content (its answer, a tab chosen, a group opened, the filter) changes the column's height
+      void this.block.showUsage(id, usage.mode?.()).then(changed)
+    }
+    if (usage || history) {
+      this.block.root.addEventListener('click', changed)
+      this.block.root.addEventListener('input', changed)
+    }
+    // the tab chosen page-wide (another column's click): the floor follows
+    if (history) this.offStyle = onStyle(changed)
     this.sc.onHeight = resized
+  }
+
+  /**
+   * the History tab chosen: the least height (px) that shows its header and three rows (task 007, a short entry's
+   * column would show one); 0 for the Examples and Links tabs (their column keeps the entry's height as its cap)
+   */
+  floor = 0
+  private dead = false
+  private offStyle: (() => void) | undefined
+
+  private measureFloor(): void {
+    if (!this.el.querySelector('[role="tab"][data-tab="history"][aria-selected="true"]')) {
+      this.floor = 0
+      return
+    }
+    const rows = this.el.querySelectorAll<HTMLElement>('.av-hs-pane li.av-hs-i, .av-hs-pane .av-hs-sk')
+    const last = rows[Math.min(2, rows.length - 1)] ?? this.el.querySelector<HTMLElement>('.av-hs-pane')
+    if (!last) {
+      this.floor = 0
+      return
+    }
+    const top = this.sc.el.getBoundingClientRect().top
+    this.floor = Math.max(0, Math.ceil(last.getBoundingClientRect().bottom - top + 16))
   }
 
   /** the content's height (px), as last read */
@@ -167,6 +222,8 @@ export class EntryColumn {
   }
 
   destroy(): void {
+    this.dead = true
+    this.offStyle?.()
     this.sc.onHeight = undefined
     this.block.destroy()
     this.sc.destroy()

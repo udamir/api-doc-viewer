@@ -11,7 +11,8 @@ import type { DiffMarks } from '../../src/core/types'
 import { RowModel } from '../../src/core/rows'
 import { loadAdapter } from '../../src/formats/registry'
 import { handle } from '../../src/worker/handle'
-import { EXAMPLES } from '../../docs/.vitepress/examples/examples'
+import { EXAMPLES, type Example } from '../../docs/.vitepress/examples/examples'
+import { DOCS_LINKS } from '../../docs/.vitepress/examples/links-example'
 
 /** the viewer's stub handling, headless: reveal a pointer, loading stubbed parts through the worker handler */
 async function revealWithStubs(
@@ -49,7 +50,16 @@ const fail = (msg: string) => {
   console.log(`  ✗ ${msg}`)
 }
 
-for (const ex of EXAMPLES) {
+/** the files of the docs-links workspace, each checked as one document (design.md T-35) */
+const LINK_FILES: Example[] = DOCS_LINKS.after().map((f, i) => ({
+  id: `docs-links/${f.path}`,
+  label: f.path!,
+  group: 'Several files',
+  before: () => DOCS_LINKS.before()[i]!.source!,
+  after: () => f.source!,
+}))
+
+for (const ex of [...EXAMPLES, ...LINK_FILES]) {
   const t0 = performance.now()
   const res = ex.before
     ? await handle({ id: 1, type: 'compare', before: await ex.before(), after: await ex.after() })
@@ -188,5 +198,48 @@ for (const ex of EXAMPLES) {
       `  transfer ${(JSON.stringify({ ...res, outlines: { after: { ...outline, entries: [...outline.entries] } } }).length / 1e6).toFixed(2)} MB`,
     )
 }
+// T-39
+// ---- the Links tab's request (src/worker/usage-request.ts), every entry of every example -----------------------------
+// uses: the schemas an operation reaches; usedBy: the entries that use a schema; none: the rest (D-11)
+const USES = new Set(['operation', 'webhook', 'async-operation', 'graphql-field', 'rpc'])
+const USED_BY = new Set(['schema', 'type', 'message', 'messages', 'enums', 'extensions'])
+for (const ex of EXAMPLES) {
+  const res = ex.before
+    ? await handle({ id: 1, type: 'compare', before: await ex.before(), after: await ex.after() })
+    : await handle({ id: 1, type: 'load', input: await ex.after() })
+  if (res.type !== 'compared' && res.type !== 'loaded') continue
+  const doc = res.type === 'compared' ? 'merged' : 'after'
+  const outline = res.outlines[doc]
+  if (!outline) continue
+  const t0 = performance.now()
+  const seen = { uses: 0, usedBy: 0, none: 0, items: 0 }
+  let bad = 0
+  for (const e of outline.entries.values()) {
+    const r = await handle({ id: 2, type: 'usage', doc, entry: e.id })
+    if (r.type !== 'usage') {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id}: ${r.type === 'error' ? r.message : r.type}`)
+      continue
+    }
+    const want = USES.has(e.kind) ? 'uses' : USED_BY.has(e.kind) ? 'usedBy' : 'none'
+    // the sections of each kind (R-11): an operation `uses`, a schema `uses` + `usedInOperations` + `usedInSchemas`
+    const links = r.sections.map((x) => x.link).join()
+    const wantLinks = { uses: 'uses', usedBy: 'uses,usedInOperations,usedInSchemas', none: '' }[want]
+    if (links !== wantLinks) {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} (${e.kind}) has sections [${links}], expected [${wantLinks}]`)
+      continue
+    }
+    const items = r.sections.flatMap((x) => x.items)
+    if (items.some((i) => !outline.entries.has(i.entry))) {
+      if (bad++ < 3) fail(`${ex.id}: usage of ${e.id} lists an entry the outline does not have`)
+    }
+    if (res.type === 'loaded' && items.some((i) => i.change)) fail(`${ex.id}: usage of ${e.id} marks a change without a comparison`)
+    seen[want]++
+    seen.items += items.length
+  }
+  console.log(
+    `  usage ${ex.id.padEnd(14)} uses ${String(seen.uses).padStart(5)}  usedBy ${String(seen.usedBy).padStart(5)}  none ${String(seen.none).padStart(5)}  items ${String(seen.items).padStart(6)}  ${(performance.now() - t0).toFixed(0)} ms`,
+  )
+}
+
 console.log(failures ? `\n${failures} failure(s)` : '\nall checks passed')
 process.exit(failures ? 1 : 0)

@@ -38,6 +38,7 @@ import {
 import { distinctOf } from './viewer/filters'
 import { fileShown, fileVersion } from '../core/files'
 import { VirtualList } from './virtual-list'
+import { cssPx, watchMedia } from './adaptive'
 
 type Theme = 'light' | 'dark' | 'system'
 export type { SidebarFilter, SidebarStatus }
@@ -125,7 +126,15 @@ export interface Sidebar {
   destroy(): void
 }
 
-/** row height, px */
+/** what the rail's button and rows call (api-viewer-next#008 D-17) */
+export interface RailHooks {
+  /** the button: fold or expand the column */
+  toggle(): void
+  /** a row activated while folded: expand the column */
+  expand(): void
+}
+
+/** row height, px, without the token `--av-tree-row-h` (D-19) */
 const ROW_H = 26
 const STATUS_LABEL: Record<string, string> = { added: 'Added', removed: 'Removed', changed: 'Changed' }
 /** a content match's kind of text, as its row names it */
@@ -148,6 +157,10 @@ const TAB_EMPTY: Record<SearchTab, string> = {
 }
 
 const ICON = {
+  railClose:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+  railOpen:
+    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   chevron:
     '<svg class="av-sb-chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
   search:
@@ -237,6 +250,8 @@ export class SidebarPart implements Sidebar {
   private vp: HTMLElement
   private listeners = new Map<string, Set<(e: any) => void>>()
   private off: (() => void)[] = []
+  /** a row's height, px: the token on the root (44 px on a coarse pointer), read at each build */
+  private rowH = ROW_H
   private searchEl: HTMLInputElement
   /** the search field's clear button (shown while it has text) */
   private clearBtn: HTMLButtonElement
@@ -274,6 +289,10 @@ export class SidebarPart implements Sidebar {
   private hitAt = -1
   /** a search's flat list: its entries come from several files (each row then names its file) */
   private manyFiles = false
+  /** the sidebar is an overlay (a drawer below 900 px, api-viewer-next#008): Escape without a query passes on */
+  private overlay = false
+  /** the rail (900-1199 px, D-17): its button once offered, and whether the column is folded */
+  private rail: { on: boolean; btn: HTMLButtonElement; hooks: RailHooks } | undefined
 
   constructor(host: HTMLElement, o: SidebarOptions, managed = false) {
     const ctl = o.controller ? implOf(o.controller) : undefined
@@ -328,8 +347,13 @@ export class SidebarPart implements Sidebar {
     })
     this.vp = this.list.sc.viewport
     this.vp.setAttribute('role', 'tree')
+    // renamed for the tabs' aria-controls: the list's scrollbar, which names the viewport, follows
+    const was = this.vp.id
     this.vp.id = `${this.uid}-tree`
+    for (const el of this.list.sc.root.querySelectorAll(`[aria-controls="${was}"]`)) el.setAttribute('aria-controls', this.vp.id)
     this.wire()
+    // another pointer: the rows' height from the tokens it brings (D-19)
+    this.off.push(watchMedia('(pointer: coarse)', () => this.build()).off)
     if (!managed && ctl) {
       // connected: the controller's state, the reader's picks and filters go to it
       const sync = () => {
@@ -459,6 +483,8 @@ export class SidebarPart implements Sidebar {
     })
     this.searchEl.addEventListener('keydown', (ev) => {
       if (ev.key === 'Escape') {
+        // a drawer: an empty field passes Escape on (the drawer closes), the field keeps the focus until then
+        if (this.overlay && !this.query) return
         ev.preventDefault()
         ev.stopPropagation()
         if (this.query) this.setQuery('')
@@ -687,7 +713,7 @@ export class SidebarPart implements Sidebar {
   private onTreeKey(ev: KeyboardEvent) {
     if (ev.altKey || ev.ctrlKey || ev.metaKey) return
     const r = this.rows[this.cur]
-    const page = Math.max(1, Math.floor(this.list.sc.view / ROW_H) - 1)
+    const page = Math.max(1, Math.floor(this.list.sc.view / this.rowH) - 1)
     switch (ev.key) {
       case 'ArrowDown':
         this.moveTo(this.cur + 1)
@@ -729,6 +755,8 @@ export class SidebarPart implements Sidebar {
         if (r) this.activate(this.cur)
         break
       case 'Escape':
+        // a drawer without a query: Escape passes on and closes it
+        if (this.overlay && !this.query) return
         if (this.query) this.setQuery('')
         this.focusSearch()
         break
@@ -742,6 +770,14 @@ export class SidebarPart implements Sidebar {
   private activate(i: number, toggle = false) {
     const r = this.rows[i]
     if (!r) return
+    // the rail: a row expands the column and keeps the focus on it (its name was hidden), nothing opens
+    if (this.rail?.on) {
+      this.rail.hooks.expand()
+      this.cur = i
+      this.vp.focus({ preventScroll: true })
+      this.moveTo(i)
+      return
+    }
     if (r.k === 'overview') this.pick(undefined)
     else if (r.k === 'more') this.pick(r.parent)
     else if (r.k === 'hit') {
@@ -881,8 +917,8 @@ export class SidebarPart implements Sidebar {
       const i = (((start + dir * k) % n) + n) % n
       if (this.rows[i]?.k !== kind) continue
       this.hitAt = this.cur = i
-      const y = i * ROW_H
-      this.list.sc.reveal(y, y + ROW_H, 'nearest')
+      const y = i * this.rowH
+      this.list.sc.reveal(y, y + this.rowH, 'nearest')
       this.list.sc.flush()
       this.activate(i)
       return
@@ -925,8 +961,8 @@ export class SidebarPart implements Sidebar {
   private moveTo(i: number) {
     if (!this.rows.length) return
     this.cur = Math.max(0, Math.min(this.rows.length - 1, i))
-    const y = this.cur * ROW_H
-    this.list.sc.reveal(y, y + ROW_H, 'nearest')
+    const y = this.cur * this.rowH
+    this.list.sc.reveal(y, y + this.rowH, 'nearest')
     this.list.sc.flush()
     this.markCur()
   }
@@ -1058,6 +1094,7 @@ export class SidebarPart implements Sidebar {
 
   /** the rows: the tree under the search and the filters, its folders open or closed, the selection revealed */
   build(): void {
+    this.rowH = cssPx(this.root, '--av-tree-row-h', ROW_H)
     const tree = this.currentTree()
     const diff = this.diffUi()
     if (!tree) {
@@ -1146,7 +1183,7 @@ export class SidebarPart implements Sidebar {
       }
     }
     if (this.cur >= this.rows.length) this.cur = this.rows.length - 1
-    this.heights.build(new Float64Array(this.rows.length).fill(ROW_H))
+    this.heights.build(new Float64Array(this.rows.length).fill(this.rowH))
     this.list.refresh()
     this.markCur()
     this.statusOfHits()
@@ -1268,8 +1305,8 @@ export class SidebarPart implements Sidebar {
   /** scroll a row into view, a third down when it was out of view */
   private revealRow(i: number) {
     const sc = this.list.sc
-    const y = i * ROW_H
-    if (y < sc.y || y + ROW_H > sc.y + sc.view) sc.scrollTo(y - sc.view / 3)
+    const y = i * this.rowH
+    if (y < sc.y || y + this.rowH > sc.y + sc.view) sc.scrollTo(y - sc.view / 3)
   }
 
   private renderRow(el: HTMLElement, i: number): void {
@@ -1418,6 +1455,28 @@ export class SidebarPart implements Sidebar {
     this.toReveal = this.selected
   }
 
+  /** @internal the folders the reader opened and closed (a copy of the whole map: `true` and `false` entries; D-14) */
+  folderState(): Map<string, boolean> {
+    return new Map(this.open)
+  }
+
+  /** @internal put a folder map back (after `reset`): the folders it names take its state, the others their default */
+  setFolderState(state: ReadonlyMap<string, boolean>): void {
+    for (const [id, open] of state) this.open.set(id, open)
+  }
+
+  /** @internal the tree's scroll offset (px) */
+  get scrollY(): number {
+    return this.list.sc.y
+  }
+
+  /** @internal scroll the tree to an offset (nothing is revealed after it) */
+  setScrollY(y: number): void {
+    this.toReveal = undefined
+    this.list.sc.scrollTo(y)
+    this.list.sc.flush()
+  }
+
   refresh(): void {
     this.renderHead()
     this.build()
@@ -1488,6 +1547,40 @@ export class SidebarPart implements Sidebar {
   focusSearch(select = false): void {
     this.searchEl.focus()
     if (select) this.searchEl.select()
+  }
+
+  /** @internal the tree takes the focus, at the open entry's row (a drawer opened, api-viewer-next#008) */
+  focusTree(): void {
+    this.vp.focus({ preventScroll: true })
+  }
+
+  /** @internal the sidebar is a drawer (api-viewer-next#008 D-13): Escape without a query passes on, to close it */
+  setOverlay(on: boolean): void {
+    this.overlay = on
+  }
+
+  /**
+   * @internal the rail (api-viewer-next#008 D-17): the column folded to its method tokens. The first call adds the
+   * button at the end of the search row (`hooks.toggle` on a press); in rail mode a row's activation calls
+   * `hooks.expand` instead of opening its entry.
+   */
+  setRail(on: boolean, hooks: RailHooks): void {
+    if (!this.rail) {
+      const btn = document.createElement('button')
+      btn.type = 'button'
+      btn.className = 'av-sb-rail'
+      btn.addEventListener('click', () => this.rail?.hooks.toggle())
+      this.root.querySelector('.av-sb-bar')!.append(btn)
+      this.rail = { on: !on, btn, hooks }
+    }
+    this.rail.hooks = hooks
+    if (this.rail.on === on) return
+    this.rail.on = on
+    const label = on ? 'Expand the sidebar' : 'Collapse the sidebar to a rail'
+    this.rail.btn.setAttribute('aria-label', label)
+    this.rail.btn.title = label
+    this.rail.btn.setAttribute('aria-expanded', String(!on))
+    this.rail.btn.innerHTML = on ? ICON.railOpen : ICON.railClose
   }
 
   on<E extends keyof SidebarEvents>(event: E, cb: (e: SidebarEvents[E]) => void): () => void {

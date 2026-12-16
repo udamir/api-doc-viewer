@@ -80,6 +80,52 @@
 /* the status bar: stats on the left, the viewer's keys on the right */
 .dsb { display: flex; gap: 16px; align-items: center; height: 22px; padding: 0 10px; border-top: 1px solid var(--dtb-border); background: var(--dtb-panel); font: 11px var(--dtb-font-mono); color: var(--dtb-text-faint); white-space: nowrap; overflow: hidden; box-sizing: border-box; }
 .dsb-keys { margin-left: auto; }
+/* one ellipsized line at any width; the keys only where there is room (a phone has no keyboard) */
+.dsb { container-type: inline-size; }
+.dsb > * { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dsb > .dsb-keys { flex: none; }
+@container (width < 640px) { .dsb-keys { display: none; } }
+
+/* the bar's groups: the lead, then the rest (.dtb-group); below 640 px of the bar's own width (toolbar.ts sets
+   .dtb-narrow) the rest moves into the More menu and the bar is one row of 44 px targets */
+.dtb { container-type: inline-size; }
+.dtb-group, .dtb-extra { display: contents; }
+.dtb-more { position: relative; }
+.dtb-more[hidden] { display: none; }
+.dtb-more > summary { list-style: none; }
+.dtb-more > summary::-webkit-details-marker { display: none; }
+.dtb.dtb-narrow { flex-wrap: nowrap; padding: 5px 8px; gap: 6px; min-height: 0; }
+.dtb-narrow .dtb-lead { flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; gap: 6px; }
+.dtb-narrow .dtb-lead select { flex: 1 1 0; min-width: 0; max-width: none; min-height: 44px; font-size: 14px; }
+/* your files: their two buttons on a row of their own under the picker */
+.dtb-narrow .dtb-lead:has(.dtb-files:not([hidden])) { flex-wrap: wrap; }
+.dtb-narrow .dtb-files:not([hidden]) { flex: 1 0 100%; }
+.dtb-narrow .dtb-file { flex: 1 1 0; min-width: 0; min-height: 44px; }
+.dtb-narrow .dtb-more > summary { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px; }
+.dtb-more[open] > summary { color: var(--dtb-accent); border-color: var(--dtb-accent); }
+.dtb-more-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 50;
+  width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 140px);
+  overflow: hidden auto;
+  padding: 10px;
+  border: 1px solid var(--dtb-border);
+  border-radius: 10px;
+  background: var(--dtb-panel);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+.dtb-more:not([open]) .dtb-more-pop { display: none; }
+.dtb-more-pop > .dtb-group { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.dtb-more-pop .dtb-spacer { display: none; }
+.dtb-more-pop .dtb-seg { display: flex; }
+.dtb-more-pop .dtb-seg[style*='none'] { display: none; }
+.dtb-more-pop .dtb-seg button { flex: 1 1 0; padding: 0 6px; }
+.dtb-more-pop button, .dtb-more-pop select, .dtb-more-pop summary { min-height: 44px; min-width: 44px; }
+.dtb-more-pop .dtb-style > summary { display: flex; align-items: center; justify-content: center; }
+.dtb-more-pop .dtb-style-pop { position: static; margin-top: 8px; max-width: none; width: auto; }
 
 /* the style bar (stylebar.ts): the eight viewer style parameters; segments for choices, pill toggles for on / off; colours from the viewer's line tokens (.lb-theme) */
 .avsb{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:7px 10px;border:1px solid var(--border);border-radius:10px;background:var(--subtle);color:var(--text);font:500 12px/1.3 system-ui,-apple-system,"Segoe UI",sans-serif;box-sizing:border-box;max-width:100%}

@@ -21,7 +21,7 @@
   const VOLATILE_STYLE = new Set(['height', 'min-height', 'max-height', 'top', 'transform', 'width', '--lb-flash-delay'])
   /** the one line per element: a line row of a pane, a section bar, a column header, a row of the overview's table */
   const ROW = '.lb-pane > *, .av-stk-h, .av-o-entry, .av-o-group, .av-ovt-row'
-  const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected']
+  const ATTRS = ['role', 'tabindex', 'title', 'hidden', 'open', 'type', 'href', 'placeholder', 'disabled', 'checked', 'selected', 'inert']
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
   const frames = (n = 2) =>
@@ -190,8 +190,14 @@
     return false
   }
 
+  /** a scenario's `omit` selector: those elements are written as one marker line (set for one snapshot) */
+  let omit
   function walk(el, depth, out) {
     if (el.matches(SKIP)) return
+    if (omit && el.matches(omit)) {
+      out.push(' '.repeat(Math.min(depth, 30)) + `-- omitted ${q(omit)}`)
+      return
+    }
     // a shadow host (the shell mounted in a shadow root): its root's children, under a marker line
     if (el.shadowRoot) {
       const pad = ' '.repeat(Math.min(depth, 30))
@@ -225,7 +231,8 @@
   }
 
   /** the normalized DOM of the story (its root and the popup layer), as lines */
-  function snap() {
+  function snap(leaveOut) {
+    omit = leaveOut
     const out = []
     const root = document.getElementById('storybook-root')
     if (document.body.classList.contains('sb-show-errordisplay'))
@@ -246,7 +253,7 @@
    * back to the top. Independent of the window size and of how many lines are drawn ahead. The pane scrolls itself:
    * it is moved through its scroller (the viewport's `__scroller`), the way a wheel moves it.
    */
-  async function scrolled(paneSel, maxRows = 4000) {
+  async function scrolled(paneSel, maxRows = 4000, keepPlace = false) {
     const pane = document.querySelector(paneSel)
     const vp = pane?.querySelector('.lb-vp')
     const sc = vp?.__scroller
@@ -275,6 +282,8 @@
       }
       return { met, fresh }
     }
+    // `keepPlace` (a case's option): the pane goes back where it was, so a later step starts where the reader left it
+    const was = keepPlace ? sc.y : 0
     to(0)
     await settle()
     let step = Math.max(200, sc.view)
@@ -292,7 +301,7 @@
       to(sc.y + step)
       await settle()
     }
-    to(0)
+    to(was)
     await settle()
     return [...rows.values()]
   }
@@ -407,5 +416,418 @@
     ]
   }
 
-  window.__ui = { ready, snap, scrolled, quiet, frames, overlaps, chipsInColumn, exColumns, exState, highlights }
+  /** the shells' roots in the story (the main viewer's and the embed's: the size containers of api-viewer-next#008) */
+  const shellRoots = () =>
+    [...document.querySelectorAll('#storybook-root .av-root')].filter((r) => r.matches(':has(> .av-body), .av-embed'))
+  /** an element drawn (not hidden, not invisible, not empty) */
+  const drawn = (el) => {
+    if (el.hidden) return false
+    const cs = getComputedStyle(el)
+    const r = el.getBoundingClientRect()
+    return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0
+  }
+
+  /**
+   * Whether everything fits its width (api-viewer-next#008 AC-1): how far the page scrolls sideways, how far a shell's
+   * root overflows, and how many of its panes drawn stick out of the root or overflow sideways (a viewport in the pane:
+   * its lines, its tree; a resize handle straddling the pane's edge is no overflow). Overlays closed (hidden) are not counted. px, rounded: 0 is the verdict.
+   */
+  function fits() {
+    const px = (n) => Math.max(0, Math.round(n))
+    const de = document.documentElement
+    const page = px(Math.max(de.scrollWidth, document.body.scrollWidth) - de.clientWidth)
+    let root = 0
+    const bad = []
+    for (const r of shellRoots()) {
+      const rr = r.getBoundingClientRect()
+      root = Math.max(root, px(r.scrollWidth - r.clientWidth), px(rr.right - de.clientWidth))
+      const panes = [...r.querySelectorAll(':scope > .av-body > *, :scope > .av-embed-in, :scope > .av-entry-head')].filter(drawn)
+      for (const p of panes) {
+        const b = p.getBoundingClientRect()
+        const over = Math.max(
+          px(b.right - rr.right),
+          px(rr.left - b.left),
+          ...[...p.querySelectorAll('.lb-vp')].filter(drawn).map((v) => px(v.scrollWidth - v.clientWidth)),
+        )
+        if (over) bad.push(`! pane .${p.classList[0]} overflows ${over} px`)
+      }
+    }
+    return [`-- fits: page ${page} · root ${root} · panes ${bad.length}`, ...bad]
+  }
+
+  /**
+   * The docked layout of the main shell (api-viewer-next#008 T-23): the boxes of the sidebar, its scroller, the entry
+   * pane and the examples column (from the root's top left), and the examples layer's computed padding and min-height.
+   * A shell that was narrow and is wide again must give the same lines as one that never was.
+   */
+  function docked() {
+    const r = shellRoots()[0]
+    if (!r) return ['-- docked: no shell']
+    const rr = r.getBoundingClientRect()
+    const box = (sel) => {
+      const el = r.querySelector(sel)
+      if (!el) return `-- docked ${sel}: none`
+      const b = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      const at = `${Math.round(b.left - rr.left)},${Math.round(b.top - rr.top)} ${Math.round(b.width)}x${Math.round(b.height)}`
+      return `-- docked ${sel}: ${at} ${cs.position}${cs.visibility === 'hidden' ? ' hidden' : ''}${el.hidden ? ' [hidden]' : ''}`
+    }
+    const out = ['.av-outline', '.av-outline-scroll', '.av-main', '.av-expane'].map(box)
+    const ly = r.querySelector('.av-expane .lb-sc > .lb-vp > .lb-ly')
+    if (ly) {
+      const cs = getComputedStyle(ly)
+      out.push(`-- docked examples layer: padding ${cs.padding} · min-height ${cs.minHeight}`)
+    }
+    return out
+  }
+
+  /**
+   * Where each region of the main shell is (api-viewer-next#008 T-16, T-17, T-34), one line each, from the classes of the
+   * root and what is drawn: `outline:` docked | rail | drawer closed | drawer open | drawer search | none; `sheet:` none |
+   * docked | bottom peek <px> | bottom open | side closed | side open; `inert:` the parts of the body that are inert (main,
+   * outline, pane, stack) or none; `scrim:` on | off; `compact bar:` on | off. The widths decide closed from docked.
+   */
+  function regions() {
+    const r = shellRoots().find((x) => x.querySelector(':scope > .av-body'))
+    if (!r) return ['-- regions: no shell']
+    const has = (c) => r.classList.contains(c)
+    const w = r.getBoundingClientRect().width
+    const body = r.querySelector(':scope > .av-body')
+    const outline = body.querySelector(':scope > .av-outline')
+    const pane = body.querySelector(':scope > .av-expane')
+    let o = 'none'
+    if (outline)
+      o = has('av-left-search')
+        ? 'drawer search'
+        : has('av-left-open')
+          ? 'drawer open'
+          : has('av-left-rail')
+            ? 'rail'
+            : w < 900
+              ? 'drawer closed'
+              : 'docked'
+    let sh = 'none'
+    if (pane && !pane.hidden) {
+      const h = Math.round(pane.getBoundingClientRect().height)
+      if (w >= 1200) sh = 'docked'
+      else if (w < 640) sh = has('av-right-open') ? 'bottom open' : has('av-right-peek') ? `bottom peek ${h}` : 'bottom closed'
+      else sh = has('av-right-open') ? 'side open' : 'side closed'
+    }
+    const names = { 'av-main': 'main', 'av-outline': 'outline', 'av-expane': 'pane', 'av-stackpane': 'stack' }
+    const inert = [...body.children]
+      .filter((c) => c.hasAttribute('inert'))
+      .map((c) => names[[...c.classList].find((k) => names[k])] ?? c.className)
+    const scrim = r.querySelector('.av-scrim')
+    const bar = r.querySelector(':scope > .av-tb')
+    return [
+      '-- regions',
+      `-- outline: ${o}`,
+      `-- sheet: ${sh}`,
+      `-- inert: ${inert.length ? inert.join(', ') : 'none'}`,
+      `-- scrim: ${scrim && drawn(scrim) ? 'on' : 'off'}`,
+      `-- compact bar: ${bar && drawn(bar) ? 'on' : 'off'}`,
+    ]
+  }
+
+  /**
+   * The phone peek (api-viewer-next#008 D-06, R-07): its height, the grab's and the tabs' sizes, and whether every tab
+   * lies inside the peek. `-- peek: none` when the sheet is not at peek.
+   */
+  function peek() {
+    const r = shellRoots().find((x) => x.querySelector(':scope > .av-body > .av-expane'))
+    if (!r?.classList.contains('av-right-peek')) return ['-- peek: none']
+    const pane = r.querySelector(':scope > .av-body > .av-expane').getBoundingClientRect()
+    const size = (b) => `${Math.round(b.width)}x${Math.round(b.height)}`
+    const grab = r.querySelector('.av-expane .av-sheet-grab')
+    const tabs = [...r.querySelectorAll('.av-expane [role="tab"]')].filter(drawn).map((t) => t.getBoundingClientRect())
+    const out = tabs.filter((b) => b.top < pane.top - 0.5 || b.bottom > pane.bottom + 0.5)
+    return [
+      `-- peek: ${Math.round(pane.height)}`,
+      `-- grab: ${grab && drawn(grab) ? size(grab.getBoundingClientRect()) : 'none'}`,
+      `-- tabs: ${tabs.map(size).join(', ') || 'none'}`,
+      tabs.length && !out.length ? '-- tab row inside' : `! tab row outside the peek (${out.length} of ${tabs.length})`,
+    ]
+  }
+
+  /**
+   * The touch targets of the shell (api-viewer-next#008 T-19, R-07): every control drawn that the design lists (the
+   * compact bar, the sidebar's buttons, tree rows, tabs, segments, steps, switch segments, toggle rows, folds, copy,
+   * the sheet's close and grab, the overview's sort header and toggles) must be at least 44 × 44 px (rows: their
+   * height; a row's width is the list's). One line `-- targets: N under 44 (of M)` and one `! WxH selector text` per
+   * target under. Run it in a `touch` scenario: the sizes are those of the coarse pointer.
+   */
+  function targets() {
+    const SELECTORS = [
+      '.av-tb button',
+      '.av-outline button',
+      '.av-outline .av-sb-search input',
+      '.av-o-entry',
+      '.av-o-group',
+      '.av-o-hit',
+      '.av-o-ovw',
+      '.av-sb-tab',
+      '.lb-xs-t',
+      '.av-lk-tabs > *',
+      '.av-expane [role="tab"]',
+      '.av-cb-lay',
+      '.av-cb-wd',
+      '.av-cb-step',
+      '.av-cb-more',
+      '.av-cb-cnt',
+      '.lb-xseg button',
+      '.lb-xfmt button',
+      '.lb-swi',
+      '.lb-swmore',
+      '.lb-r[data-act="toggle"]',
+      '.lb-tg',
+      '.lb-fact',
+      '.lb-xd-fold',
+      '.lb-xcp',
+      '.av-sheet-grab',
+      '.av-sheet-x',
+      '.av-ovt-sort',
+      '.av-ovt-x',
+      '.av-stk-h',
+      // history (task 007, api-viewer-next#008 Phase 8): the bar's buttons, the rows and their Diff icons, Retry, Load more
+      '.av-hb button',
+      '.av-hs-main',
+      '.av-hs-diff',
+      '.av-hs-btn',
+      '.av-hs-more',
+    ]
+    /** the box a tap hits: the element's, grown by an absolutely placed ::before with negative insets (a hit area) */
+    const hit = (el) => {
+      const b = el.getBoundingClientRect()
+      const cs = getComputedStyle(el, '::before')
+      if (cs.content === 'none' || cs.position !== 'absolute') return b
+      const out = (v) => Math.max(0, -(parseFloat(v) || 0))
+      return { width: b.width + out(cs.left) + out(cs.right), height: b.height + out(cs.top) + out(cs.bottom) }
+    }
+    const seen = new Set()
+    const small = []
+    for (const r of shellRoots())
+      for (const el of r.querySelectorAll(SELECTORS.join(','))) {
+        if (seen.has(el) || !drawn(el)) continue
+        seen.add(el)
+        // a control in a closed overlay, hidden to the reader, is not a target (its `visibility` is inherited: `drawn`)
+        const b = hit(el)
+        if (b.width + 0.5 >= 44 && b.height + 0.5 >= 44) continue
+        const name = (el.getAttribute('aria-label') || el.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 24)
+        small.push(`! ${Math.round(b.width)}x${Math.round(b.height)} ${el.tagName.toLowerCase()}.${[...el.classList].join('.')} "${name}"`)
+      }
+    return [`-- targets: ${small.length} under 44 (of ${seen.size})`, ...small]
+  }
+
+  /**
+   * How the change paths are drawn where they are listed (api-viewer-next#008 T-19, D-20): the open change list's rows
+   * (`.av-cb-list .av-group`, a path is `.av-cpath`) and the overview's change rows (`.av-ovt-change`, `.av-ovt-cp`).
+   * `-- change paths (list): inline` when every row has its path (and there is one), else `not inline (n of m)`;
+   * `-- change paths (overview): …` the same; `none listed` when nothing is open.
+   */
+  function paths() {
+    const of = (rows, path) => {
+      const all = [...document.querySelectorAll(rows)].filter(drawn)
+      const inline = all.filter((r) => r.querySelector(path)).length
+      return !all.length ? 'none listed' : inline === all.length ? 'inline' : `not inline (${inline} of ${all.length})`
+    }
+    return [
+      `-- change paths (list): ${of('#storybook-root .av-cb-list .av-group', '.av-cpath')}`,
+      `-- change paths (overview): ${of('#storybook-root .av-ovt-change', '.av-ovt-cp')}`,
+    ]
+  }
+
+  /**
+   * The resizers and the minimap that are drawn (api-viewer-next#008 T-20, R-08, D-21): `-- resizers: none` or one line
+   * per visible one (`.av-sb-resize`, `.av-ex-resize`, `.lb-xdiv`, `.lb-exs-rz`, `.av-cb-grip`), and `-- minimap:
+   * preview | standard | none` (the lines' scrollbar of the entry pane). Not part of `regions`, so the baselines of T-16,
+   * T-17 and T-34 stay as they are.
+   */
+  function resizers() {
+    const out = []
+    for (const el of document.querySelectorAll('#storybook-root :is(.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip)'))
+      if (drawn(el)) out.push(`-- resizer drawn: .${[...el.classList].join('.')}`)
+    const mm = document.querySelector('#storybook-root .av-lines .lb-mm')
+    const mode = !mm ? 'none' : mm.classList.contains('lb-mm-preview') ? 'preview' : 'standard'
+    return [out.length ? `-- resizers: ${out.length}` : '-- resizers: none', ...out, `-- minimap: ${mode}`]
+  }
+
+  /**
+   * Where the focus is (api-viewer-next#008 Phase 3 Lows): `body`, the shell's `root`, or the element as
+   * `tag.classes`, with `[in the peek's clipped content]` for an element inside the phone peek's examples pane that is
+   * not its tab row, grab or close (the pane shows only that), and `[resizer]` for a resizer. Used by the `tabs` step
+   * (Tab order) and after an Escape (`focus: root`).
+   */
+  function focus() {
+    const a = document.activeElement
+    if (!a || a === document.body || a === document.documentElement) return ['-- focus: body']
+    if (shellRoots().includes(a)) return ['-- focus: root']
+    const flags = []
+    const r = a.closest('.av-root')
+    const pane = a.closest('.av-expane')
+    if (r?.classList.contains('av-right-peek') && pane && !a.matches('[role="tab"], .av-sheet-grab, .av-sheet-x'))
+      flags.push("[in the peek's clipped content]")
+    if (a.matches('.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip')) flags.push('[resizer]')
+    return [
+      `-- focus: ${a.tagName.toLowerCase()}${a.classList.length ? '.' + [...a.classList].join('.') : ''}${flags.length ? ' ' + flags.join(' ') : ''}`,
+    ]
+  }
+
+  /**
+   * Where the reader is in the entry pane (api-viewer-next#008 AC-2): the line at the top of the view and how far it is
+   * above the view's top (px), then every open row of the pane (collected by scrolling it, then put back exactly where
+   * it was, so the place is unchanged).
+   */
+  async function place() {
+    const vp = document.querySelector('.av-lines .lb-vp')
+    const sc = vp?.__scroller
+    if (!sc || !visible(vp)) return ['-- place: no lines']
+    const top = vp.getBoundingClientRect().top
+    const first = [...vp.querySelectorAll('.lb-pane > [data-k]')].find((r) => r.getBoundingClientRect().bottom > top + 0.5)
+    const y = sc.y
+    const out = [
+      `-- place: top line ${first?.dataset.k ?? 'none'}, ${first ? Math.round(top - first.getBoundingClientRect().top) : 0} px above the view, scrolled ${y > 0 ? 'down' : 'to the top'}`,
+    ]
+    const open = new Set()
+    const to = (v) => {
+      sc.scrollTo(v)
+      sc.flush()
+    }
+    for (let at = 0; ; at += Math.max(100, sc.view / 2)) {
+      to(at)
+      await frames(2)
+      for (const r of vp.querySelectorAll('.lb-pane > [data-act="toggle"][aria-expanded="true"]')) open.add(r.dataset.k)
+      if (sc.y >= sc.max - 1) break
+    }
+    to(y)
+    await frames(2)
+    out.push(`-- open rows: ${[...open].sort().join(' ') || 'none'}`)
+    return out
+  }
+
+  /**
+   * The history bar's layout (api-viewer-next#008 Phase 8, T-29, T-37): its rows (the parts drawn, grouped by their top),
+   * whether the pickers fill a row of their own, the pickers' widths, the exit (label or icon), the status (visible and
+   * not clipped, or kept for screen readers only), an open picker's list (as wide as the pickers' row or its own width),
+   * and the compact changes row under the bar.
+   */
+  function hbar() {
+    const bar = [...document.querySelectorAll('.av-hb')].find(drawn)
+    if (!bar) return ['-- history bar: none']
+    const PARTS = {
+      chip: '.av-hb-chip',
+      'View | Diff': '.av-hb-seg',
+      pickers: '.av-hb-picks',
+      status: '.av-hb-status',
+      Retry: '.av-hb-retry',
+      exit: '.av-hb-exit',
+    }
+    const parts = Object.entries(PARTS)
+      .map(([name, sel]) => ({ name, el: bar.querySelector(`:scope > ${sel}`) }))
+      .filter((p) => p.el && drawn(p.el) && p.el.getBoundingClientRect().width > 1)
+      .map((p) => ({ ...p, b: p.el.getBoundingClientRect() }))
+    const rows = []
+    for (const p of [...parts].sort((a, b) => a.b.top - b.b.top || a.b.left - b.b.left)) {
+      const row = rows.find((r) => Math.abs(r.top - p.b.top) < 8 || (p.b.top < r.bottom - 4 && p.b.bottom > r.top + 4))
+      if (row) {
+        row.parts.push(p)
+        row.bottom = Math.max(row.bottom, p.b.bottom)
+      } else rows.push({ top: p.b.top, bottom: p.b.bottom, parts: [p] })
+    }
+    const out = [`-- history bar: ${rows.length} row${rows.length === 1 ? '' : 's'}`]
+    rows.forEach((r, i) =>
+      out.push(
+        `-- row ${i + 1}: ${r.parts
+          .sort((a, b) => a.b.left - b.b.left)
+          .map((p) => p.name)
+          .join(', ')}`,
+      ),
+    )
+    const cs = getComputedStyle(bar)
+    const inner = bar.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+    const picks = bar.querySelector(':scope > .av-hb-picks')
+    if (picks && drawn(picks)) {
+      const pw = picks.getBoundingClientRect().width
+      const alone = rows.find((r) => r.parts.some((p) => p.name === 'pickers'))?.parts.length === 1
+      out.push(
+        alone && Math.abs(pw - inner) <= 1
+          ? '-- pickers: a full row of their own'
+          : `-- pickers: ${Math.round(pw)} of ${Math.round(inner)} px${alone ? '' : ', beside other parts'}`,
+      )
+      const pk = [...picks.querySelectorAll(':scope > .av-hb-pick')].map((e) => e.getBoundingClientRect().width)
+      if (pk.length === 2)
+        out.push(Math.abs(pk[0] - pk[1]) <= 1 ? '-- pickers: two equal halves' : `-- pickers: ${pk.map(Math.round).join(' + ')} px`)
+      for (const e of picks.querySelectorAll(':scope > .av-hb-pick :is(.av-hb-lab, .av-hs-tag)'))
+        if (e.scrollWidth > e.clientWidth + 1) out.push(`! picker label clipped "${e.textContent}"`)
+    }
+    const exit = bar.querySelector(':scope > .av-hb-exit')
+    if (exit)
+      out.push(
+        `-- exit: ${exit.textContent.trim() && !exit.querySelector('svg') ? 'label' : 'icon'} "${exit.getAttribute('aria-label') ?? exit.textContent.trim()}"`,
+      )
+    const st = bar.querySelector(':scope > .av-hb-status')
+    if (st) {
+      const b = st.getBoundingClientRect()
+      if (b.width <= 1) out.push('-- status: for screen readers only')
+      else if (st.scrollWidth > st.clientWidth + 1)
+        out.push(`! status clipped (${st.clientWidth} of ${st.scrollWidth} px) "${st.textContent}"`)
+      else out.push(`-- status: shown, not clipped "${st.textContent}"`)
+    }
+    const list = [...document.querySelectorAll('#lb-layer .lb-swpop')].find(drawn)
+    if (list && picks) {
+      const lb = list.getBoundingClientRect()
+      const pb = picks.getBoundingClientRect()
+      out.push(
+        Math.abs(lb.width - pb.width) <= 1 && Math.abs(lb.left - pb.left) <= 1
+          ? "-- list: as wide as the pickers' row"
+          : '-- list: its own width',
+      )
+      if (lb.right > document.documentElement.clientWidth + 0.5)
+        out.push(`! list past the page's right edge by ${Math.round(lb.right - document.documentElement.clientWidth)} px`)
+    }
+    const compact = [...bar.parentElement.querySelectorAll('.av-cb-compact')].find(drawn)
+    if (compact)
+      out.push(
+        compact.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 1
+          ? '-- changes row: under the bar'
+          : '! changes row not under the bar',
+      )
+    return out
+  }
+
+  /**
+   * The History tab's rows (task 007 D-31, api-viewer-next#008 R-07): how many are drawn, their heights, and how many of
+   * their Diff icons are shown (opacity 1) without a hover: on touch every one is.
+   */
+  function hrows() {
+    const rows = [...document.querySelectorAll('.av-hs-list > .av-hs-i')].filter(drawn)
+    if (!rows.length) return ['-- history rows: none']
+    const hs = [...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)))]
+    const icons = rows.map((r) => r.querySelector('.av-hs-diff')).filter(Boolean)
+    const shown = icons.filter((i) => getComputedStyle(i).opacity === '1')
+    return [`-- history rows: ${rows.length}, ${hs.join(' / ')} px high`, `-- Diff icons shown: ${shown.length} of ${icons.length}`]
+  }
+
+  window.__ui = {
+    hbar,
+    hrows,
+    ready,
+    snap,
+    scrolled,
+    quiet,
+    frames,
+    overlaps,
+    chipsInColumn,
+    exColumns,
+    exState,
+    highlights,
+    fits,
+    docked,
+    place,
+    regions,
+    targets,
+    peek,
+    paths,
+    resizers,
+    focus,
+  }
 })()

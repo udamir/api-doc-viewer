@@ -829,3 +829,15 @@ describe('the search line', () => {
     expect(d.el.querySelector<HTMLButtonElement>('.av-sb-more')!.hidden).toBe(false)
   })
 })
+
+describe('the list scrollbar', () => {
+  it('names the tree it scrolls: its aria-controls follows the tree id (phase-5 axe finding)', async () => {
+    const d = sidebarOn(await session(await ex('openapi').after()))
+    const tree = d.el.querySelector<HTMLElement>('[role="tree"]')!
+    const bar = d.el.querySelector<HTMLElement>('.lb-mm[aria-controls]')
+    expect(tree.id).toMatch(/-tree$/)
+    expect(bar!.getAttribute('aria-controls')).toBe(tree.id)
+    for (const el of d.el.querySelectorAll('[aria-controls]'))
+      expect(document.getElementById(el.getAttribute('aria-controls')!)).not.toBeNull()
+  })
+})

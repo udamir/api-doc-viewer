@@ -210,7 +210,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent."
+     "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_1 z:example | h:Example | o:generated | c:{\"lumens\":0,\"sentAt\":\"2024-01-15T09:30:00Z\"}"
     },
     {
      "id": "schema:sentAt",
@@ -221,7 +221,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent."
+     "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent.\n=_1 z:example | h:Example | o:generated | c:2024-01-15T09:30:00Z"
     }
    ]
   },
@@ -252,13 +252,13 @@
   {
    "title": "SCHEMA lightMeasuredPayload",
    "note": "",
-   "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.",
+   "dsl": "=_0 l:lightMeasuredPayload\n=_1 n:lumens | t:integer\n=_2 q:Light intensity measured in lumens.\n=_2 h:Range | e:≥ 0\n=_1 n:sentAt | t:string <date and time> | l:sentAt\n=_2 q:Date and time when the message was sent.\n=_1 z:example | h:Example | o:generated | c:{\"lumens\":0,\"sentAt\":\"2024-01-15T09:30:00Z\"}",
    "source": "type: object\nproperties:\n  lumens:\n    type: integer\n    minimum: 0\n    description: Light intensity measured in lumens.\n  sentAt:\n    $ref: \"#/components/schemas/sentAt\""
   },
   {
    "title": "SCHEMA sentAt",
    "note": "",
-   "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent.",
+   "dsl": "=_0 l:sentAt | t:string <date and time>\n=_1 q:Date and time when the message was sent.\n=_1 z:example | h:Example | o:generated | c:2024-01-15T09:30:00Z",
    "source": "type: string\nformat: date-time\ndescription: Date and time when the message was sent."
   }
  ],

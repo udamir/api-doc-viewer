@@ -3,10 +3,14 @@ import { SCROLL_MODES, type ScrollMode, type ScrollOption, type ScrollOptions } 
 import { zoomOf } from '../lines/preview'
 import { AUTO_MAX, type ScrollHeight } from '../lines/scroller'
 import { exampleFormatOf } from '../lines/style'
+import type { ChangeMarks } from '../lines/model'
 import type { FileEntryInput, FileSetCompareInput, FileSetInput } from '../core/sets'
 import { createSession, type Mode, type Session, type SessionInput } from '../session/session'
+import { type HistoryProvider, sessionEnding } from '../session/history'
 import { createEmbed, type Embed, type EmbedEvents } from './embed'
 import type { EntryActions } from './actions'
+import type { LinkRule } from '../core/link-rules'
+import type { LinkOptions } from './links'
 import { createViewer, type ExamplesAt, type Layout, type Theme, type Viewer, type ViewerEvents } from './viewer'
 
 const input = (v: string): ApiInput => ({ url: v })
@@ -44,6 +48,8 @@ const scrollOf = (v: string | null): ScrollMode | 'style' | undefined =>
   SCROLL_MODES.includes(v as ScrollMode) || v === 'style' ? (v as ScrollMode | 'style') : undefined
 /** the attributes that make the `scroll` option */
 const SCROLL_ATTRS = ['scroll', 'scroll-width', 'scroll-zoom', 'scroll-zoom-controls']
+/** the change-marks attribute: 'added-removed', else (absent or another value) 'changed' */
+const changeMarksOf = (v: string | null): ChangeMarks => (v === 'added-removed' ? 'added-removed' : 'changed')
 /**
  * The `scroll` option of the attributes: `scroll` (the mode), `scroll-width` (px), `scroll-zoom` ('auto', 'fit' or px
  * per line), `scroll-zoom-controls` (present: on). A mode alone is the mode; undefined: none set (the page-wide style's).
@@ -66,6 +72,9 @@ function scrollAttrs(a: (n: string) => string | null): ScrollOption | undefined 
  * `<api-viewer src="spec.yaml" pointer="#/paths/~1pets/get">` draws that operation's lines only, as tall as they are
  * up to `max-height` (default 80vh; px or a CSS length), or filling the element with `height="fill"`.
  * `changes-bar="false"`: the main shell without the changes bar above an entry's lines (the embed has none).
+ * `link-rules='[{"pattern":"\\bBLR-\\d+\\b","href":"https://yt.example.com/issue/$0"}]'` (a JSON array; the
+ * `linkRules` property wins while set) links ticket ids in descriptions; `disable-schema-links` keeps code spans from
+ * linking to schemas. Both apply in place.
  * Attributes take URLs; several whitespace-separated URLs are several files, one workspace
  * (`<api-viewer src="petstore.yaml common.yaml">`; `before` / `after` two sets compared file by file, `pointer` an
  * address such as `petstore#/paths/~1pets/get`). The `session` property shares a session between elements (and takes
@@ -87,6 +96,8 @@ export interface ApiViewerElementEventMap extends HTMLElementEventMap {
   'av-link': CustomEvent<ViewerEvents['link'] | EmbedEvents['link']>
   /** `c` on a change of the changes bar's list: where it is (the viewer only) */
   'av-copy-path': CustomEvent<ViewerEvents['copyPath']>
+  /** history mode started, changed or ended (the `history` property's versions) */
+  'av-history': CustomEvent<ViewerEvents['history'] | EmbedEvents['history']>
 }
 
 export class ApiViewerElement extends ElementBase {
@@ -99,6 +110,8 @@ export class ApiViewerElement extends ElementBase {
     'pointer',
     'mode',
     'layout',
+    'disable-word-diff',
+    'change-marks',
     'theme',
     'filters',
     'pane',
@@ -107,6 +120,7 @@ export class ApiViewerElement extends ElementBase {
     'example-format',
     'show-unchanged',
     'show-schemas',
+    'show-links',
     'expand',
     'routing',
     'worker',
@@ -120,6 +134,9 @@ export class ApiViewerElement extends ElementBase {
     'sidebar-width',
     'stack-max-width',
     'hide-changes-bar',
+    'hide-compact-toolbar',
+    'link-rules',
+    'disable-schema-links',
   ]
   /** a listener of one of the element's events gets its `detail` typed (`ApiViewerElementEventMap`) */
   override addEventListener<K extends keyof ApiViewerElementEventMap>(
@@ -177,6 +194,21 @@ export class ApiViewerElement extends ElementBase {
     if (this.viewer || this.embed) this.load()
   }
 
+  private hist?: HistoryProvider
+  /**
+   * the host's versions of an entry or of the document (data: it cannot be an attribute): the History tab and history
+   * mode; set and unset in place. Its changes are the `av-history` event.
+   */
+  get history(): HistoryProvider | undefined {
+    return this.hist
+  }
+  set history(v: HistoryProvider | undefined) {
+    if (v === this.hist) return
+    this.hist = v
+    this.viewer?.setHistory(v)
+    this.embed?.setHistory(v)
+  }
+
   private acts?: EntryActions
   /** a host's buttons on each entry (data: they cannot be attributes); a press is the `av-action` event */
   get actions(): EntryActions | undefined {
@@ -186,6 +218,66 @@ export class ApiViewerElement extends ElementBase {
     this.acts = v
     this.viewer?.setActions(v)
     this.embed?.setActions(v)
+  }
+
+  private rulesGiven?: readonly LinkRule[]
+  /** link rules as data; wins over the `link-rules` attribute (a JSON array) while set */
+  get linkRules(): readonly LinkRule[] | undefined {
+    return this.rulesGiven
+  }
+  set linkRules(v: readonly LinkRule[] | undefined) {
+    if (v === this.rulesGiven) return
+    this.rulesGiven = v
+    this.applyLinks()
+  }
+
+  /** set by the shell's `link` listener: the host cancelled `av-link` (owned here, so it survives every setLinks) */
+  private linkTaken = false
+  /** the `link-rules` text last read, and its rules (a bad one is reported once, then reads as none) */
+  private rulesText: string | null = null
+  private rulesParsed: readonly LinkRule[] | undefined
+  /** the rules: the property, else the attribute's JSON */
+  private rulesOf(): readonly LinkRule[] | undefined {
+    if (this.rulesGiven) return this.rulesGiven
+    const text = this.getAttribute('link-rules')
+    if (text === this.rulesText) return this.rulesParsed
+    this.rulesText = text
+    this.rulesParsed = undefined
+    if (text === null || text.trim() === '') return undefined
+    let v: unknown
+    try {
+      v = JSON.parse(text)
+    } catch (err) {
+      this.linkProblem(`link-rules is not JSON: ${err instanceof Error ? err.message : String(err)}`)
+      return undefined
+    }
+    if (!Array.isArray(v)) {
+      this.linkProblem('link-rules is not a JSON array')
+      return undefined
+    }
+    return (this.rulesParsed = v as LinkRule[])
+  }
+  private linkProblem(message: string): void {
+    // after the shell is made and the listeners added (the shell reports its own problems in a microtask too)
+    queueMicrotask(() => this.dispatchEvent(new CustomEvent('av-error', { detail: { kind: 'link-rule', message } })))
+  }
+  /**
+   * The shell's whole link options, made again on every change: `setLinks` replaces them, so `onClick` always goes
+   * with the rules (cancelling `av-link` keeps working after `link-rules` changes)
+   */
+  private linkOptions(): LinkOptions {
+    const rules = this.rulesOf()
+    return {
+      onClick: () => this.linkTaken,
+      ...(rules ? { rules } : {}),
+      ...(boolAttr(this, 'disable-schema-links') ? { disableSchemaLinks: true } : {}),
+    }
+  }
+  private applyLinks(): void {
+    if (!this.viewer && !this.embed) return
+    const links = this.linkOptions()
+    this.viewer?.setLinks(links)
+    this.embed?.setLinks(links)
   }
 
   connectedCallback(): void {
@@ -216,6 +308,8 @@ export class ApiViewerElement extends ElementBase {
     if (this.viewer) {
       const v = this.viewer
       if (d.has('layout') && a('layout')) v.setLayout(a('layout') as Layout)
+      if (d.has('disable-word-diff')) v.setWordDiff(!boolAttr(this, 'disable-word-diff'))
+      if (d.has('change-marks')) v.setChangeMarks(changeMarksOf(a('change-marks')))
       if (d.has('theme') && a('theme')) v.setTheme(a('theme') as Theme)
       if (d.has('filters')) v.setFilters((list(a('filters')) ?? []) as DiffType[])
       if (d.has('pane')) v.setPane(a('pane') === 'stacked' ? 'stacked' : 'single')
@@ -227,20 +321,26 @@ export class ApiViewerElement extends ElementBase {
         v.setSidebarWidth(lengthOf(a('sidebar-width')) as number)
       if (d.has('stack-max-width')) v.setStackMaxWidth(lengthOf(a('stack-max-width')))
       if (d.has('hide-changes-bar')) v.setChangesBar(!boolAttr(this, 'hide-changes-bar'))
+      if (d.has('hide-compact-toolbar')) v.setCompactToolbar(!boolAttr(this, 'hide-compact-toolbar'))
+      if (d.has('show-links')) v.setShowLinks(boolAttr(this, 'show-links'))
     }
     if (this.embed) {
       const e = this.embed
       if (d.has('layout') && a('layout')) e.setLayout(a('layout') as Layout)
+      if (d.has('disable-word-diff')) e.setWordDiff(!boolAttr(this, 'disable-word-diff'))
+      if (d.has('change-marks')) e.setChangeMarks(changeMarksOf(a('change-marks')))
       if (d.has('theme') && a('theme')) e.setTheme(a('theme') as Theme)
       if (d.has('mode') && a('mode')) e.setMode(a('mode') as Mode)
       if (SCROLL_ATTRS.some((n) => d.has(n))) e.setScroll(scrollAttrs(a) ?? 'style')
       if (d.has('height') || d.has('max-height')) e.setSize({ height: 'auto', maxHeight: AUTO_MAX, ...sizeAttrs(a) })
+      if (d.has('show-links')) e.setShowLinks(boolAttr(this, 'show-links'))
       if (d.has('pointer')) void e.setPointer(a('pointer') ?? '')
       if (d.has('examples') || d.has('filters') || d.has('stack-max-width')) {
         this.recreate()
         return
       }
     }
+    if (d.has('link-rules') || d.has('disable-schema-links')) this.applyLinks()
     if ([...d].some((n) => RELOAD.has(n))) this.load()
   }
 
@@ -291,34 +391,40 @@ export class ApiViewerElement extends ElementBase {
     // an unknown value is ignored (the style's, else the default)
     const exampleFormat = exampleFormatOf(a('example-format'))
     // a description link: `av-link` (cancelable) first; preventDefault() on it keeps the browser from following it
-    let linkTaken = false
-    const links = { onClick: () => linkTaken }
+    const links = this.linkOptions()
     if (this.hasAttribute('pointer')) {
       this.embed = createEmbed(this, {
         session,
         pointer: a('pointer') ?? '',
         ...(mode ? { mode } : {}),
         layout: (a('layout') as Layout) ?? undefined,
+        disableWordDiff: boolAttr(this, 'disable-word-diff'),
+        changeMarks: changeMarksOf(a('change-marks')),
         theme,
         showUnchanged: boolAttr(this, 'show-unchanged'),
         ...(examples ? { examples } : {}),
         ...(exampleFormat ? { exampleFormat } : {}),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         ...(a('show-schemas') !== null ? { showSchemas: boolAttr(this, 'show-schemas') } : {}),
+        showLinks: boolAttr(this, 'show-links'),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...sizeAttrs(a),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
+        ...(this.hist ? { history: this.hist } : {}),
       })
+      this.embed.on('history', (e) => this.dispatchEvent(new CustomEvent('av-history', { detail: e })))
       this.embed.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.embed.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.embed.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
-      this.embed.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.embed.on('link', (e) => (this.linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
     } else {
       this.viewer = createViewer(this, {
         session,
         layout: (a('layout') as Layout) ?? undefined,
+        disableWordDiff: boolAttr(this, 'disable-word-diff'),
+        changeMarks: changeMarksOf(a('change-marks')),
         theme,
         filters: list(a('filters')) as DiffType[] | undefined,
         routing: (a('routing') as 'hash' | 'none') ?? 'none',
@@ -329,19 +435,23 @@ export class ApiViewerElement extends ElementBase {
         showUnchanged: boolAttr(this, 'show-unchanged'),
         expand: (a('expand') as 'none' | 'all' | 'first') ?? undefined,
         ...(a('show-schemas') !== null ? { showSchemas: boolAttr(this, 'show-schemas') } : {}),
+        showLinks: boolAttr(this, 'show-links'),
         disableKeys: boolAttr(this, 'disable-keys'),
         ...(scrollAttrs(a) ? { scroll: scrollAttrs(a) } : {}),
         ...(typeof lengthOf(a('sidebar-width')) === 'number' ? { sidebarWidth: lengthOf(a('sidebar-width')) as number } : {}),
         ...(lengthOf(a('stack-max-width')) !== undefined ? { stackMaxWidth: lengthOf(a('stack-max-width')) } : {}),
         hideChangesBar: boolAttr(this, 'hide-changes-bar'),
+        hideCompactToolbar: boolAttr(this, 'hide-compact-toolbar'),
         links,
         ...(this.acts ? { actions: this.acts } : {}),
+        ...(this.hist ? { history: this.hist } : {}),
       })
+      this.viewer.on('history', (e) => this.dispatchEvent(new CustomEvent('av-history', { detail: e })))
       this.viewer.on('ready', (e) => this.dispatchEvent(new CustomEvent('av-ready', { detail: e })))
       this.viewer.on('error', (e) => this.dispatchEvent(new CustomEvent('av-error', { detail: e })))
       this.viewer.on('action', (e) => this.dispatchEvent(new CustomEvent('av-action', { detail: e })))
       this.viewer.on('navigate', (e) => this.dispatchEvent(new CustomEvent('av-navigate', { detail: e })))
-      this.viewer.on('link', (e) => (linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
+      this.viewer.on('link', (e) => (this.linkTaken = !this.dispatchEvent(new CustomEvent('av-link', { detail: e, cancelable: true }))))
       this.viewer.on('copyPath', (e) => this.dispatchEvent(new CustomEvent('av-copy-path', { detail: e })))
       if (mode) this.viewer.on('ready', () => this.viewer?.navigate({ mode }))
     }
@@ -350,6 +460,8 @@ export class ApiViewerElement extends ElementBase {
 
   /** drop the shell (and the own session with `dropSession`) */
   private teardown(dropSession: boolean): void {
+    // the own session goes with the shell: history mode restores nothing into it (D-28)
+    if ((dropSession || this.shared) && this.ownSession) sessionEnding(this.ownSession)
     this.viewer?.destroy()
     this.viewer = undefined
     this.embed?.destroy()

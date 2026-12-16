@@ -132,3 +132,37 @@ describe('worker lines request', () => {
     expect(after.store.itemOf('L' + at)).toBeGreaterThanOrEqual(0)
   })
 })
+
+describe('schema examples in the lines', () => {
+  const ops = async () => {
+    dropProductions()
+    const text = (await import('node:fs')).readFileSync(new URL('../fixtures/usage/ops.yaml', import.meta.url), 'utf8')
+    const res = await handle({ id: 1, type: 'load', input: { text, name: 'ops.yaml' } })
+    if (res.type !== 'loaded') throw new Error(res.type === 'error' ? res.message : res.type)
+  }
+
+  it('T-20 a schema entry: the lines and the examples are one production (its Example), locate finds a line in it', async () => {
+    await ops()
+    const r = await handle({ id: ++seq, type: 'examples', doc: 'after', entry: 'schema Order', opened: [] })
+    if (r.type !== 'examples') throw new Error(r.type === 'error' ? r.message : r.type)
+    expect(r.items).toHaveLength(1)
+    const { done } = await stream({
+      type: 'lines',
+      doc: 'after',
+      entry: 'schema Order',
+      opened: [],
+      variant: { docs: true, annotations: true, optionsList: false },
+    })
+    expect(done.examples).toHaveLength(1)
+    const at = await handle({
+      id: ++seq,
+      type: 'locate',
+      doc: 'after',
+      entry: 'schema Order',
+      opened: [],
+      pointers: ['/components/schemas/Order/properties/id'],
+    })
+    if (at.type !== 'located') throw new Error(at.type === 'error' ? at.message : at.type)
+    expect(at.how).toBe('exact')
+  })
+})

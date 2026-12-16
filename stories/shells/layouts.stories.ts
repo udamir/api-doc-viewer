@@ -19,12 +19,12 @@ export const SingleWithoutChangesBar = story({ example: 'openapi', diff: true, s
 /** the examples as a block after each section (the pet store's documentation) */
 export const SingleWithExamplesBlock = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'block', entry: 'POST /pets' })
 export const SingleWithExamplesColumn = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'single', examples: 'sidebar', entry: 'POST /pets' })
-// a comparison's examples column: Before | After | Diff per changed example (here generated examples, one side each)
+// a comparison's examples column: one Before | After | Diff for its examples, beside JSON | YAML under the heading (here generated examples, one side each)
 export const SingleWithExamplesColumnChanges = story({ example: 'openapi', diff: true, sidebar: true, pane: 'single', examples: 'sidebar', entry: 'POST /pets' })
 export const StackedWithExamplesColumn = story({ example: 'openapi', diff: true, sidebar: false, pane: 'stacked', examples: 'sidebar', entry: 'POST /pets' })
 export const StackedWithSidebarAndExamples = story({ example: 'docs-openapi', diff: false, sidebar: true, pane: 'stacked', examples: 'sidebar', entry: 'POST /pets' })
 // examples 'sidebar' in the stacked pane: a column in each open entry, at the top of the view within its entry, with the
-// examples of the section read (documentation; a comparison: Before | After | Diff per example; below 720 px in the
+// examples of the section read (documentation; a comparison: one Before | After | Diff for every example; below 720 px in the
 // lines; dark)
 export const StackedWithExamplesPerEntry = story({ example: 'docs-openapi', diff: false, sidebar: false, pane: 'stacked', examples: 'sidebar', entry: 'POST /pets' })
 export const StackedWithExamplesPerEntryChanges = story({ example: 'openapi', diff: true, sidebar: false, pane: 'stacked', examples: 'sidebar', entry: 'POST /pets', layout: 'inline' })
@@ -79,3 +79,17 @@ export const SingleWithActions = story({
 })
 /** a host's buttons beside each bar of the stack */
 export const StackedWithActions = story({ example: 'openapi', diff: true, sidebar: false, pane: 'stacked', examples: 'style', actions: ACTIONS })
+
+/** a comparison's changed descriptions by words (the default; the changes bar's By words toggle pressed) */
+export const SingleWordDiff = story({ example: 'word-diff', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'pets:schema NewPet', layout: 'side-by-side' })
+export const SingleWordDiffInline = story({ example: 'word-diff', diff: true, sidebar: false, pane: 'single', examples: 'style', entry: 'pets:schema NewPet', layout: 'inline' })
+export const SingleWordDiffDark = story({
+  example: 'word-diff',
+  diff: true,
+  sidebar: false,
+  pane: 'single',
+  examples: 'style',
+  entry: 'pets:schema NewPet',
+  layout: 'side-by-side',
+  theme: 'dark',
+})

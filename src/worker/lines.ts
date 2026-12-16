@@ -226,7 +226,12 @@ async function production(
   if (entry.kind === 'document' || prev?.done) {
     // a document is split into parts (one chunk each); a part opened on demand is built whole and keyed against the
     // production before it
-    const built = await buildEntryLines(src, entry, { key: req.doc, opened: set, lazyNames: true, ...(o.page ? { pace: pause } : {}) })
+    const built = await buildEntryLines(src, entry, {
+      key: req.doc,
+      opened: set,
+      lazyNames: true,
+      ...(o.page ? { pace: pause } : {}),
+    })
     if (!built) return `no lines for ${req.entry}`
     p.lines = built.lines
     if (prev?.done && entry.kind !== 'document') rekey(prev, built.lines, p)

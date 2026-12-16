@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "People",
+  "$defs": {
+    "Address": { "type": "object", "properties": { "city": { "type": "string" } } },
+    "Person": { "type": "object", "properties": { "home": { "$ref": "#/$defs/Address" } } }
+  },
+  "$ref": "#/$defs/Person"
+}

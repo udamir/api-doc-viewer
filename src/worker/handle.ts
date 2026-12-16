@@ -23,6 +23,7 @@ import { isNodeId, nodeEntry, resolvePointer } from './nodes'
 import { handleValueDiff } from './value-diffs'
 import { loadWorkspace } from './workspace'
 import { searchSession } from './search'
+import { handleUsage } from './usage-request'
 
 let gen = 0
 
@@ -166,6 +167,11 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
           cancelled.delete(req.id)
         }
       }
+      if (req.type === 'usage') {
+        const s = sessionOf(req)
+        if (!s) return { id: req.id, type: 'error', kind: 'parse', message: 'nothing loaded' }
+        return await handleUsage(req, s, files)
+      }
       if (req.type === 'workspace') {
         const w = await loadWorkspace(req, gen + 1, o.read ? { read: o.read } : {})
         if ('type' in w) return { ...w, id: req.id }
@@ -209,6 +215,7 @@ export function createHandler(cache: LinesCache = new LinesCache()): Handler {
               req.type === 'changes' ||
               req.type === 'facts' ||
               req.type === 'search' ||
+              req.type === 'usage' ||
               req.type === 'valueDiff'
             ? 'lines'
             : 'compare'

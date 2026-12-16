@@ -55,8 +55,9 @@ response switch shows the examples of the response shown.
 ## JSON or YAML
 
 Every example whose value is a JSON object or array has a small **JSON | YAML** toggle: on the right of the Examples
-heading of a block, a column, the examples sidebar and `createExamples` (one toggle for all their examples), at the end
-at the end of the title line of an Example tab's panel, and above a parameter's or a schema's object example in the
+heading of a block or a column, on the control row under the heading (or the Examples | Links tabs) of the examples
+sidebar, the stacked layout's examples columns and `createExamples` (one toggle for all their examples), at the end
+of the title line of an Example tab's panel, and above a parameter's or a schema's object example in the
 lines. YAML shows the same value as YAML: `key: value`, `- ` items (an item
 that is an object starts on its dash line), indentation instead of braces. In a comparison it is the same value diff
 drawn in YAML syntax — the rows, the add / remove / change marks, `old → new`, word marks and folds are those of the
@@ -99,15 +100,16 @@ examples: green only additions, red only removals, amber a change.
 
 <LiveViewer example="openapi-examples" mode="changes" pointer="#/paths/~1pets~1{petId}/get" examples="sidebar" layout="side-by-side" height="560px" />
 
-One small **Examples** heading with the JSON | YAML toggle, then each example as:
+One small **Examples** heading (or the Examples | Links tabs), then one control row for every example: a comparison's
+**Before | After | Diff** on the left (when a changed example is shown; it opens on Diff, and the choice is kept for the
+next entry) and the JSON | YAML toggle on the right (when an example has a JSON value). Then each example as:
 
 1. its title row: the section's title (`Request`, `200 OK`, with the name of its only example: `200 OK · A dog`), the
    *generated* badge when it is made from the schema, and *added* or *removed* when it is on one side only;
-2. its control row, when it has one: the named examples' dropdown on the left (a section with several), a comparison's
-   **Before | After | Diff** on the right (a changed example; a change dot on Diff; it opens on Diff);
+2. the named examples' dropdown, on a row of its own (a section with several);
 3. its code, on the lines' own background (`--lb-code-bg`, the main body's), in the light and the dark theme.
 
-Before and After show that version as written, pretty-printed. An unchanged example has no control; a renamed one reads
+Before and After show that version as written, pretty-printed. Before | After | Diff does not change an unchanged, added or removed example; a renamed one reads
 `old → new`. The sidebar has no response selector: it shows the examples of the response the lines show on their
 switch (when the lines list every response, the one last chosen there, else the first). Copy is an icon in the code's
 corner, on hover or focus. The examples fill the sidebar's height and its own scrollbar (shown on hover, no track)
@@ -117,6 +119,10 @@ rounded as the section bands, with the titles of the examples of the section at 
 The sidebar is 380 px wide; drag its inner (left) edge to make it wider or narrower (260–720 px; focus it and use ← /
 →, a double click goes back to 380). The width is kept page-wide (the style's `examplesSidebar`): the view's own
 sidebar, the viewer's examples column and the embed's panel all follow it.
+
+## Schema examples
+
+A schema entry has a generated example too: OpenAPI, AsyncAPI and JSON Schema schemas and Protobuf messages (a schema's own `example` first). It is made when the entry's lines are, in the worker, and costs about 0.02–0.07 ms per schema opened. It is marked *generated* and switches between JSON and YAML like the others. GraphQL types get none.
 
 ## Sizes at a glance
 

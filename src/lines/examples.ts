@@ -182,7 +182,8 @@ class SideCollector {
         generated: l.tokens.some((t) => t.kind === 'note' && t.text === 'generated'),
         parts: [],
       }
-      const title = name ?? text(l.tokens, 'text')
+      // an example outside every section (a schema entry's, design 002 D-18) is titled by its label
+      const title = name ?? (text(l.tokens, 'text') || (!this.where && label ? label : ''))
       if (title) cur.title = title
       // a generated example titled under an option of the lines' own switch: that option's example
       const own = l.opts?.[l.opts.length - 1]

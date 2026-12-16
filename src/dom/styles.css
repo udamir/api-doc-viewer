@@ -6,7 +6,20 @@
   --av-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --av-font-mono: ui-monospace, "SF Mono", "Fira Code", Menlo, Consolas, monospace;
   --av-row-h: 24px;
+  /* the History tab's rows (task 007 D-31): one height in every state; the Diff icon's slot, always reserved */
+  --av-hs-row-h: 48px;
+  --av-hs-act-w: 32px;
   --av-indent: 16px;
+  /* the fixed rows of the lists (internal, D-19): the sidebar's tree, the change list, the overview's table; JS reads
+     them for its height index, a coarse pointer raises them (the section at the end) */
+  --av-tree-row-h: 26px;
+  --av-change-row-h: 26px;
+  --av-ovt-entry-h: 34px;
+  --av-ovt-group-h: 32px;
+  --av-ovt-cols-h: 32px;
+  --av-ovt-change-h: 28px;
+  /* the phone sheet's peek: the grab and the tab row, 88 px on every pointer (D-06) */
+  --av-peek-h: 88px;
   /* the radius of a band: a section's (Request, Responses), a stacked entry's bar, an example block or column */
   --av-band-radius: 6px;
   --av-bg: #ffffff;
@@ -81,9 +94,9 @@
   --av-sev-deprecated: #e2c440;
   --av-sev-annotation: #c08ae8;
   --av-sev-unclassified: #6fb0f2;
-  --av-add-bg: #15301f;
+  --av-add-bg: #10301e;
   --av-add-fg: #5fd08f;
-  --av-remove-bg: #3a1a1f;
+  --av-remove-bg: #3a1618;
   --av-remove-fg: #f27b87;
   --av-change-bg: #352d12;
   --av-change-token: #5a4a14;
@@ -173,9 +186,9 @@
 .av-sb-pop .av-sb-reset { width: 100%; margin-top: 6px; padding: 4px; border: 0; border-top: 1px solid var(--av-border); background: none; color: var(--av-accent); cursor: pointer; }
 .av-sb-pop .av-sb-reset:disabled { color: var(--av-text-faint); cursor: default; }
 .av-outline-scroll { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-/* the sidebar's width: a handle on its right edge (drag, arrow keys; double click: the default width) */
-.av-sb-resize { position: absolute; z-index: 6; top: 0; bottom: 0; right: -4px; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
-.av-sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color 0.12s; }
+/* the sidebar's width: a handle inside its right edge, so it never covers the lines' change markers right of it (drag, arrow keys; double click: the default width) */
+.av-sb-resize { position: absolute; z-index: 6; top: 0; bottom: 0; right: 0; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
+.av-sb-resize::after { content: ""; position: absolute; top: 0; bottom: 0; right: 0; width: 2px; background: transparent; transition: background-color 0.12s; }
 .av-sb-resize:hover::after, .av-sb-resize:focus-visible::after, .av-sb-resizing .av-sb-resize::after { background: var(--av-accent); }
 .av-sb-resizing, .av-sb-resizing * { cursor: col-resize !important; user-select: none !important; }
 .av-sidebar-root .av-sb-resize { display: none; }
@@ -187,7 +200,7 @@
 .av-stack { position: absolute; top: 0; left: 0; right: 0; will-change: transform; }
 
 /* tree rows: 26 px; folders: chevron, folder icon, "name (count)"; entries: the badge as colored text, the title */
-.av-o-group, .av-o-entry, .av-o-ovw { display: flex; align-items: center; height: 26px; margin: 0 6px; padding-right: 8px; border-radius: 6px; cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap; }
+.av-o-group, .av-o-entry, .av-o-ovw { display: flex; align-items: center; height: var(--av-tree-row-h); margin: 0 6px; padding-right: 8px; border-radius: 6px; cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap; }
 .av-o-group { gap: 5px; font-weight: 500; }
 .av-o-entry, .av-o-ovw { gap: 6px; }
 .av-o-entry:hover, .av-o-group:hover, .av-o-ovw:hover { background: var(--av-bg-sunken); }
@@ -253,7 +266,7 @@
 .av-cb-cnt { font: inherit; display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; border: 1px solid transparent; background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
 .av-cb-cnt:hover { color: var(--av-text); background: var(--av-bg-sunken); }
 .av-cb-cnt.av-off { opacity: .5; background: none; }
-.av-cb-cnt:focus-visible, .av-cb-lay:focus-visible, .av-cb-step:focus-visible, .av-cb-exp:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-cb-cnt:focus-visible, .av-cb-lay:focus-visible, .av-cb-wd:focus-visible, .av-examples :is(.lb-xs-hd, .lb-xbar) > :is(.lb-xseg, .lb-xfmt) > button:focus-visible, .av-cb-step:focus-visible, .av-cb-exp:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
 .av-cb-exp { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 4px; color: var(--av-text-muted); cursor: pointer; border-radius: 4px; padding: 2px 4px; }
 .av-cb-exp:not(.av-status):hover { color: var(--av-text); }
 .av-cb-chev { width: 10px; display: inline-block; }
@@ -263,9 +276,13 @@
 .av-cb-n { font-variant-numeric: tabular-nums; letter-spacing: 0; padding: 0 6px; border-radius: 999px; background: color-mix(in srgb, currentColor 16%, transparent); }
 .av-cb-exp .av-cb-chev { width: 8px; text-align: center; }
 .av-cb-tools { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.av-cb-seg { box-sizing: border-box; display: inline-flex; gap: 2px; min-height: var(--av-ctl-h, auto); padding: 2px; border: var(--av-ctl-border, 0); border-radius: var(--av-ctl-radius, 7px); background: var(--av-bg-sunken); overflow: hidden; }
-.av-cb-lay { font: inherit; border: 0; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); padding: 3px 9px; background: none; color: var(--av-text-muted); cursor: pointer; }
-.av-cb-lay[aria-pressed="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
+/* the segmented control, also the examples sidebar's tabs (Examples | Links) and its control row (Before | After | Diff,
+   JSON | YAML): one size beside the bar */
+.av-cb-seg, .av-examples :is(.lb-xs-hd, .lb-xbar) > :is(.lb-xseg, .lb-xfmt) { box-sizing: border-box; display: inline-flex; gap: 2px; min-height: var(--av-ctl-h, auto); padding: 2px; border: var(--av-ctl-border, 0); border-radius: var(--av-ctl-radius, 7px); background: var(--av-bg-sunken); overflow: hidden; }
+/* the By words group keeps its distance from the layout switch */
+.av-cb-seg:has(> .av-cb-wd) { margin-right: 8px; }
+.av-cb-lay, .av-cb-wd, .av-examples :is(.lb-xs-hd, .lb-xbar) > :is(.lb-xseg, .lb-xfmt) > button { font: inherit; border: 0; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); padding: 3px 9px; background: none; color: var(--av-text-muted); cursor: pointer; }
+.av-cb-lay[aria-pressed="true"], .av-cb-wd[aria-pressed="true"], .av-examples .lb-xs-hd > .lb-xseg > [aria-selected="true"], .av-examples .lb-xbar > :is(.lb-xseg, .lb-xfmt) > [aria-checked="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
 .av-cb-nav { display: inline-flex; align-items: center; gap: 4px; }
 .av-cb-step { box-sizing: border-box; font: inherit; width: 24px; height: var(--av-ctl-h, 22px); border-radius: calc(var(--av-ctl-radius, 7px) - 2px); border: 1px solid transparent; background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
 .av-cb-step:hover { color: var(--av-text); background: var(--av-bg-sunken); }
@@ -278,11 +295,11 @@
 .av-cb-grip:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -1px; }
 .av-cb-resizing { user-select: none; }
 .av-glist { margin-top: 6px; border-radius: 8px; background: var(--av-bg-subtle); }
-.av-glist .av-group { display: flex; gap: 8px; align-items: center; height: 26px; box-sizing: border-box; padding: 0 8px; white-space: nowrap; cursor: pointer; }
+.av-glist .av-group { display: flex; gap: 8px; align-items: center; height: var(--av-change-row-h); box-sizing: border-box; padding: 0 8px; white-space: nowrap; cursor: pointer; }
 .av-glist .av-group:hover { background: var(--av-bg-sunken); }
 .av-glist .av-group:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
 .av-glist .av-cdesc { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.av-glist .av-group-path { height: 52px; }
+.av-glist .av-group-path { height: max(52px, var(--av-change-row-h)); }
 .av-cmain { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .av-cmain > .av-cdesc { flex: none; }
 .av-cpath { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 11px var(--av-font-mono); color: var(--av-text-faint); }
@@ -300,12 +317,34 @@
 .av-md p { margin: 0 0 4px; } .av-md p:last-child { margin: 0; } .av-md ul { margin: 0 0 4px; padding-left: 18px; }
 .av-md pre { margin: 4px 0; padding: 6px 8px; background: var(--av-bg-sunken); border-radius: 4px; overflow: auto; }
 .av-md a { color: var(--av-accent); }
+.av-md ol { margin: 0 0 4px; padding-left: 18px; }
+.av-md li > ul, .av-md li > ol { margin: 0; }
+.av-md ul ul { list-style-type: circle; } .av-md ul ul ul { list-style-type: square; }
+.av-md blockquote { margin: 0 0 4px; padding-left: 8px; border-left: 3px solid var(--av-border); color: var(--av-text-faint); }
+.av-md blockquote:last-child { margin-bottom: 0; }
+.av-md hr { height: 0; margin: 6px 0; border: 0; border-top: 1px solid var(--av-border); }
+.av-md s { color: var(--av-text-faint); }
+/* description links (design.md D-04), as in the lines (lines.css) */
+.av-md a { text-underline-offset: 2px; }
+.av-md a:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; border-radius: 3px; }
+.av-md a.lb-sl { color: var(--av-accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+.av-md a.lb-sl:has(> code) { color: inherit; text-decoration: none; }
+.av-md a.lb-sl > code { color: var(--av-accent); text-decoration: underline dotted; text-underline-offset: 3px; }
+.av-md a.lb-sl:hover, .av-md a.lb-sl:hover > code { text-decoration-style: solid; }
+.av-md a.lb-sl:hover > code { background: color-mix(in srgb, var(--av-accent) 12%, var(--av-bg-sunken)); }
+.av-md a.lb-rl:hover { text-decoration-thickness: 2px; }
+.av-md .lb-ext { display: inline-block; position: relative; box-sizing: border-box; width: 8px; height: 8px; margin: 0 1px 0 3px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; vertical-align: 0; opacity: .75; }
+.av-md .lb-ext::before { content: ""; position: absolute; top: -2px; right: -2px; box-sizing: border-box; width: 5px; height: 5px; border-top: 1.5px solid currentColor; border-right: 1.5px solid currentColor; }
+.av-md .lb-ext::after { content: ""; position: absolute; top: 2px; left: 1px; width: 7px; height: 1.5px; background: currentColor; transform: rotate(-45deg); }
+.av-md:is(.lb-ins, .lb-del) a, .av-md :is(.lb-ins, .lb-del) a { color: inherit; text-decoration-line: underline; }
+.av-md:is(.lb-ins, .lb-del) a.lb-sl > code, .av-md :is(.lb-ins, .lb-del) a.lb-sl > code { color: inherit; background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent); }
+.av-md.lb-del a, .av-md .lb-del a, .av-md.lb-del a.lb-sl > code, .av-md .lb-del a.lb-sl > code { text-decoration-line: line-through; }
 
 .av-dim { filter: grayscale(1); opacity: 0.55; }
 
 
 /* overview */
-.av-ov { max-width: 1040px; margin: 0 auto; padding: 28px 32px 60px; }
+.av-ov { margin: 0 auto; padding: 28px 32px 60px; }
 .av-ov h1 { font-size: 26px; margin: 4px 0 8px; }
 .av-ov h2 { font-size: 15px; margin: 26px 0 8px; text-transform: capitalize; }
 .av-ov-kicker, .av-ov-sub { font-size: 12px; color: var(--av-text-faint); text-transform: uppercase; letter-spacing: 0.05em; }
@@ -334,11 +373,6 @@
 .av-spin { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--av-border-strong); border-top-color: var(--av-accent); animation: av-spin 0.8s linear infinite; }
 @keyframes av-spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 860px) {
-  .av-body { grid-template-columns: 0 minmax(0, 1fr) auto; }
-  .av-outline { display: none; }
-}
-
 /* ---------------------------------------------------------------- an entry drawn as lines (docs/architecture/05) */
 .av-overview { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* the overview's endpoints table: a tree grid of rows on the overview's own scroller (src/dom/viewer/overview-table.ts) */
@@ -347,7 +381,7 @@
 .av-ovt .lb-vp:focus-visible { outline: 0; box-shadow: none; }
 /* --av-overview-max-width: the widest the table's rows are, centred ('none': the whole width); --av-overview-inset: px
    kept free on each side of them */
-.av-ovt-rows > * { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
+.av-ovt-rows > * { max-width: var(--av-overview-max-width, none); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; }
 .av-ovt-head .av-ov { max-width: none; padding: 28px 32px 14px; }
 .av-ovt-row {
   --cols: 22px minmax(150px, 1.25fr) 52px minmax(150px, 1.6fr) minmax(130px, 2fr);
@@ -355,10 +389,10 @@
 }
 .av-ovt-diff .av-ovt-row { --cols: 22px minmax(150px, 1.2fr) 52px minmax(150px, 1.5fr) minmax(120px, 1.8fr) 128px; }
 .av-ovt-row > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.av-ovt-cols { height: 32px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--av-text-faint); border-bottom: 1px solid var(--av-border); }
+.av-ovt-cols { height: var(--av-ovt-cols-h); font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--av-text-faint); border-bottom: 1px solid var(--av-border); }
 .av-ovt-sticky { position: absolute; top: 0; left: 0; right: 0; z-index: 2; background: var(--av-bg); }
 .av-ovt-sticky[hidden] { display: none; }
-.av-ovt-sticky > .av-ovt-row { max-width: var(--av-overview-max-width, 1240px); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
+.av-ovt-sticky > .av-ovt-row { max-width: var(--av-overview-max-width, none); width: calc(100% - 2 * var(--av-overview-inset, 0px)); margin: 0 auto; box-sizing: border-box; border-bottom: 0; }
 .av-ovt-sort { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 2px 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .av-ovt-sort:hover { color: var(--av-text); }
 .av-ovt-si { flex-shrink: 0; fill: currentColor; opacity: 0; }
@@ -368,11 +402,11 @@
 .av-ovt-cols [aria-sort="ascending"] .av-ovt-sd, .av-ovt-cols [data-s="ascending"] .av-ovt-sd, .av-ovt-cols [aria-sort="descending"] .av-ovt-su, .av-ovt-cols [data-s="descending"] .av-ovt-su { opacity: 0.25; }
 .av-ovt-cur.av-ovt-cols .av-ovt-hcur .av-ovt-sort { box-shadow: 0 0 0 1px var(--av-accent); border-radius: 3px; }
 .av-ovt-entry, .av-ovt-sub { border-bottom: 1px solid color-mix(in srgb, var(--av-border) 45%, transparent); }
-.av-ovt-group { height: 32px; background: var(--av-chrome-bg); }
+.av-ovt-group { height: var(--av-ovt-group-h); background: var(--av-chrome-bg); }
 .av-ovt-gc { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; padding-left: calc(var(--d, 0) * 16px); }
 .av-ovt-gc .av-sb-fi { color: var(--av-text-muted); }
 .av-ovt-n { color: var(--av-text-faint); font-size: 11px; }
-.av-ovt-entry { height: 34px; cursor: pointer; }
+.av-ovt-entry { height: var(--av-ovt-entry-h); cursor: pointer; }
 .av-ovt-entry:hover, .av-ovt-change:hover { background: var(--av-bg-subtle); }
 .av-ovt-open { background: var(--av-selected); }
 .av-ovt-nc { padding-left: calc(max(var(--d, 1) - 1, 0) * 16px); }
@@ -388,7 +422,7 @@
 .av-ovt-d { color: var(--av-text-muted); }
 .av-ovt-ch { display: flex; align-items: center; gap: 8px; }
 .av-ovt-sub { font-size: 12px; }
-.av-ovt-change { height: 28px; cursor: pointer; }
+.av-ovt-change { height: var(--av-ovt-change-h); cursor: pointer; }
 .av-ovt-cc, .av-ovt-full, .av-ovt-note > div { grid-column: 2 / -1; padding-left: calc(max(var(--d, 1) - 1, 0) * 16px + 4px); }
 .av-ovt-cc { display: flex; align-items: center; gap: 8px; }
 .av-ovt-cd { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -396,7 +430,7 @@
 .av-ovt-cp { flex: 1; white-space: nowrap; }
 .av-ovt-descrow { padding-top: 6px; padding-bottom: 8px; }
 .av-ovt-full { white-space: normal; color: var(--av-text-muted); line-height: 1.45; }
-.av-ovt-note { height: 28px; color: var(--av-text-faint); font-style: italic; }
+.av-ovt-note { height: var(--av-ovt-change-h); color: var(--av-text-faint); font-style: italic; }
 .av-ovt-cur { box-shadow: inset 0 0 0 1px var(--av-accent); }
 /* a narrow overview: the columns narrow, then the description goes (the tooltip of the name keeps the entry's title) */
 @container (max-width: 900px) {
@@ -413,7 +447,7 @@
 .av-lines { flex: 1; min-height: 0; outline: none; display: flex; flex-direction: column; }
 .av-lines-in { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 /* the pane's padding scrolls with the lines: it is the scroller's layer's */
-.av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 12px 16px 40px; }
+.av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 12px 16px 40px var(--lb-mk, 16px); }
 .av-lines-in > .lb-root { background: transparent; }
 
 /* ---------------------------------------------------------------- stacked display: entries one under another */
@@ -489,6 +523,9 @@
    places at the top of the view within the entry in each frame (a transform) */
 .av-stk-b { position: relative; }
 .av-stk-x > .av-stk-i > .av-stk-b { padding-right: calc(min(40%, 360px) + 16px); }
+/* a change's marker hangs in the strip left of the lines (--lb-mk, 16px): the strip is never narrower, in the
+   documentation too, so Doc and Diff put the lines at the same x at every width */
+.av-stk .av-stk-b { padding-left: var(--lb-mk, 16px); }
 /* the column is the examples sidebar (its heading, items and spacing), rounded as the section bands */
 .av-stk-ex { position: absolute; top: 0; right: 8px; width: min(40%, 360px); display: flex; flex-direction: column; border-radius: var(--av-band-radius); background: var(--av-chrome-bg); overflow: hidden; will-change: transform; }
 .av-stk-ex .lb-ex { position: static; max-width: none; max-height: none; padding: 0; background: none; }
@@ -508,19 +545,20 @@
 .av-ex-resize { position: absolute; z-index: 6; top: 0; bottom: 0; left: -5px; width: 8px; cursor: col-resize; touch-action: none; outline: none; }
 .av-ex-resize::after { content: ""; position: absolute; top: 0; bottom: 0; left: 3px; width: 2px; background: transparent; transition: background-color 0.12s; }
 .av-ex-resize:hover::after, .av-ex-resize:focus-visible::after, .av-ex-resize.lb-drag::after { background: var(--av-accent); }
-.av-expane > .lb-sc > .lb-vp > .lb-ly { padding: 12px 12px 0; }
+/* the heading 10px from the top (3px, the column's 1px border, its 4px and 2px paddings): in the changes bar's row */
+.av-expane > .lb-sc > .lb-vp > .lb-ly, .av-expane > :where(.av-dlg) > .lb-sc > .lb-vp > .lb-ly { padding: 3px 12px 0; }
 /* the examples fill the sidebar's height: the last one's code reaches its bottom (no gap under it) */
-.av-expane > .lb-sc > .lb-vp > .lb-ly { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; }
+.av-expane > .lb-sc > .lb-vp > .lb-ly, .av-expane > :where(.av-dlg) > .lb-sc > .lb-vp > .lb-ly { box-sizing: border-box; min-height: 100%; display: flex; flex-direction: column; }
 .av-expane .lb-ex { position: static; flex: 1 0 auto; max-width: none; max-height: none; padding-bottom: 0; background: none; }
-.av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
-.av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
-.av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
-/* the examples column while it shows nothing (the overview, an entry without examples): no width of its own */
-.av-ex-panel .av-body:has(> .av-expane[hidden]) { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 0; }
-.av-ex-panel:is(.av-sidebar-off, .av-stacked:not(.av-sidebar-on)) .av-body:has(> .av-expane[hidden]) { grid-template-columns: minmax(0, 1fr) 0; }
-@media (max-width: 860px) {
-  .av-ex-panel .av-body, .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr); }
-  .av-expane { display: none; }
+/* the third track exists only where the shell is 1200 px or wider (api-viewer-next#008 D-12); narrower, the column
+   leaves the grid (the adaptive sections at the end of this file) */
+@container av (width >= 1200px) {
+  .av-ex-panel .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+  .av-ex-panel.av-sidebar-off .av-body, .av-ex-panel.av-stacked .av-body { grid-template-columns: minmax(0, 1fr) var(--av-ex-w, 380px); }
+  .av-ex-panel.av-stacked.av-sidebar-on .av-body { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) var(--av-ex-w, 380px); }
+  /* the examples column while it shows nothing (the overview, an entry without examples): no width of its own */
+  .av-ex-panel .av-body:has(> .av-expane[hidden]) { grid-template-columns: var(--av-sidebar-w, 300px) minmax(0, 1fr) 0; }
+  .av-ex-panel:is(.av-sidebar-off, .av-stacked:not(.av-sidebar-on)) .av-body:has(> .av-expane[hidden]) { grid-template-columns: minmax(0, 1fr) 0; }
 }
 
 /* ---------------------------------------------------------------- a standalone sidebar or examples block */
@@ -533,7 +571,7 @@
 /* ---------------------------------------------------------------- the embedded shell: lines only */
 .av-embed-body { flex: 1; min-height: 0; display: flex; }
 .av-embed-in { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
-.av-embed-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 8px 12px 16px; }
+.av-embed-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 8px 12px 16px var(--lb-mk, 16px); }
 .av-embed-in > .av-stk > .lb-sc > .lb-vp > .lb-ly { padding: 0 12px; }
 .av-embed-in > .av-stk .av-stack-list { padding: 8px 0 16px; }
 .av-embed-in > .lb-root { background: transparent; }
@@ -542,6 +580,15 @@
 .av-embed-auto { height: auto; }
 .av-embed-auto > .av-embed-body { flex: none; }
 .av-embed .av-expane { flex: none; width: var(--av-ex-w, 380px); }
+/* the embed by its own width (api-viewer-next#008, D-25): the panel narrower at 900-1199, under the lines below 900 */
+@container av (900px <= width < 1200px) {
+  .av-embed .av-expane { width: min(var(--av-ex-w, 380px), 320px); }
+}
+@container av (width < 900px) {
+  .av-embed-body { flex-direction: column; }
+  .av-embed .av-expane { width: auto; border-left: 0; border-top: 1px solid var(--av-divider); }
+  .av-embed .av-ex-resize { display: none; }
+}
 .av-embed .av-link { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
 .av-embed .av-link:hover { text-decoration-style: solid; }
 
@@ -571,7 +618,7 @@
 @media (forced-colors: active) { .av-root ::highlight(av-find) { background-color: Mark; color: MarkText; } }
 /* what the search found, said to assistive technology (the tabs show the counts): not drawn */
 .av-sb-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.av-o-hit { display: flex; align-items: center; gap: 6px; height: 26px; margin: 0 6px; padding-right: 8px; border-radius: 6px; cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--av-text-muted); }
+.av-o-hit { display: flex; align-items: center; gap: 6px; height: var(--av-tree-row-h); margin: 0 6px; padding-right: 8px; border-radius: 6px; cursor: pointer; user-select: none; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--av-text-muted); }
 .av-o-hit:hover { background: var(--av-bg-sunken); }
 .av-sb-hf { flex-shrink: 0; width: 46px; color: var(--av-text-faint); font: 600 9.5px/1 var(--av-font-mono); text-transform: uppercase; letter-spacing: 0.03em; }
 .av-sb-hs { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -604,3 +651,407 @@
 .av-ov-kv code { font: 12px var(--av-font-mono); }
 .av-ov-kv .av-ov-ins { color: var(--av-add-fg); }
 .av-ov-kv .av-ov-del { color: var(--av-remove-fg); text-decoration: line-through; }
+
+/* the Links tab of the examples sidebar (design 002 D-03, D-05, D-06, D-07): its count, the panel, groups and rows */
+/* the heading's controls in the changes bar's font (.av-cb: the viewer's font, 12px); the heading as high as its controls */
+.av-examples :is(.lb-xs-hd, .lb-xbar) > :is(.lb-xseg, .lb-xfmt) { font: 400 12px/1.45 var(--av-font); letter-spacing: normal; }
+.av-examples :is(.lb-xs-hd, .lb-xbar) > :is(.lb-xseg, .lb-xfmt) > button { letter-spacing: normal; }
+.av-examples .lb-xs-hd { min-height: calc(12px * 1.45 + 10px); }
+/* the Examples content's control row: as high as the heading's controls */
+.av-examples .lb-xbar { min-height: calc(12px * 1.45 + 10px); }
+.av-lk-tabs .lb-xsg { gap: 6px; }
+.av-lk-n { font: 600 10px/16px var(--av-font-mono); padding: 0 5px; border-radius: 999px; background: color-mix(in srgb, var(--av-text) 8%, transparent); color: color-mix(in srgb, var(--av-text-muted) 70%, var(--av-text)); }
+/* a comparison's count: the accent, mixed toward the text so the 10px number keeps 4.5:1 on the selected tab (dark too) */
+.av-lk-n.av-lk-nc { background: color-mix(in srgb, var(--av-accent) 16%, transparent); color: color-mix(in srgb, var(--av-accent) 40%, var(--av-text)); }
+.av-lk-xp { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+.av-lk-pane { min-width: 0; outline: 0; }
+.av-lk { --av-lk-out: var(--av-accent); --av-lk-in: var(--av-method-rpc); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* a section per kind of link (R-11): outgoing (Uses schemas) and incoming (Used in ...) told apart by arrow, accent and rule */
+.av-lk-sec { --av-lk-c: var(--av-lk-out); display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-left: 8px; margin-left: 2px; border-left: 2px solid color-mix(in srgb, var(--av-lk-c) 55%, transparent); }
+.av-lk-sec[data-dir='in'] { --av-lk-c: var(--av-lk-in); }
+.av-lk-sh { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 7px; width: 100%; min-height: 24px; padding-right: 4px; border-radius: 6px; cursor: pointer; font: 600 12.5px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--av-text); }
+.av-lk-sh:hover { background: color-mix(in srgb, var(--av-text) 4%, transparent); }
+.av-lk-sh:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-lk-sh > .av-lk-chev { margin-left: auto; color: var(--av-text-muted); }
+.av-lk-sh[aria-expanded='false'] > .av-lk-chev { transform: rotate(-90deg); }
+.av-lk-dir { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 20px; height: 20px; border-radius: 6px; color: var(--av-lk-c); background: color-mix(in srgb, var(--av-lk-c) 14%, transparent); }
+.av-lk-st { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-lk-sn { flex: none; padding: 0 6px; border-radius: 999px; font: 600 10.5px/16px var(--av-font-mono); color: var(--av-lk-c); background: color-mix(in srgb, var(--av-lk-c) 13%, transparent); }
+.av-lk-ss { flex: none; margin: 0 -4px; color: var(--av-text-faint); font-weight: 400; }
+.av-lk-sum { flex: none; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.av-lk-sa { color: var(--av-add-fg); }
+.av-lk-sr { color: var(--av-remove-fg); }
+.av-lk-sec .av-lk-g { padding-left: 2px; }
+.av-lk-sec > .av-lk-none { margin: 0; padding: 0 0 2px 2px; }
+.av-lk-filter { flex: none; width: 100%; box-sizing: border-box; }
+.av-lk-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.av-lk-gr { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.av-lk-g { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 6px; width: 100%; padding: 0 6px; min-height: 22px; border-radius: 6px; cursor: pointer; font: 600 11px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; color: var(--av-text-muted); }
+.av-lk-g:hover { color: var(--av-text); background: color-mix(in srgb, var(--av-text) 4%, transparent); }
+.av-lk-g:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-lk-chev { flex: none; transition: transform 0.12s; }
+.av-lk-g[aria-expanded='false'] .av-lk-chev { transform: rotate(-90deg); }
+.av-lk-gn { font-weight: 400; letter-spacing: 0; color: var(--av-text-faint); font-size: 11px; }
+.av-lk-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.av-lk-i { display: flex; align-items: flex-start; gap: 6px; padding: 5px 8px 5px 6px; border-radius: 6px; color: var(--av-text); text-decoration: none; cursor: pointer; min-width: 0; }
+.av-lk-i:hover { background: color-mix(in srgb, var(--av-text) 6%, transparent); }
+.av-lk-i:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-lk-i > .av-sb-m { margin-top: 3px; }
+.av-lk-i > .av-sb-m::before { content: attr(data-b); }
+.av-lk-m { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.av-lk-t { font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-lk-p { font: 11.5px/1.35 var(--av-font-mono); color: var(--av-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-lk-n2 { color: var(--av-text-faint); }
+.av-lk-file { margin-top: 2px; max-width: 45%; }
+.av-lk-tag { flex: none; margin-top: 2px; font-weight: 600; }
+.av-lk-add > .av-lk-i { background: color-mix(in srgb, var(--av-add-fg) 7%, transparent); }
+.av-lk-rem > .av-lk-i { background: color-mix(in srgb, var(--av-remove-fg) 7%, transparent); }
+.av-lk-add .av-lk-t { color: var(--av-add-fg); }
+.av-lk-rem .av-lk-t { color: var(--av-remove-fg); text-decoration: line-through; }
+.av-lk-more { all: unset; box-sizing: border-box; align-self: flex-start; margin: 2px 0 0 6px; padding: 2px 6px; border-radius: 4px; font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--av-accent); cursor: pointer; }
+.av-lk-more:hover { text-decoration: underline; }
+.av-lk-more:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+
+/* ================================================================ adaptive layout (api-viewer-next#008) */
+/* The shells lay themselves out from their own width, not the window's: the root is the size container `av`, queried
+   at 640 / 900 / 1200 px only (BREAKPOINTS in src/dom/adaptive.ts; a test keeps the two equal). Standalone
+   components are no containers: a custom shell keeps its own layout. The root takes its width from its parent. */
+.av-root:has(> .av-body), .av-root.av-embed { container: av / inline-size; }
+
+/* the dialog wrapper of the drawer and the sheets, built inside their aside below 1200 px only: without a role it is
+   no box (the aside's children are its flex items as before); as a dialog it is the aside's column */
+.av-dlg { display: contents; }
+.av-dlg[role=dialog] { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+
+/* 900-1199: two tracks, the sidebar and the entry (or the entry alone); the examples column leaves the grid */
+@container av (900px <= width < 1200px) {
+  .av-body, .av-stacked.av-sidebar-on .av-body { position: relative; grid-template-columns: min(var(--av-sidebar-w, 300px), 28cqi) minmax(0, 1fr); }
+  .av-sidebar-off .av-body, .av-stacked:not(.av-sidebar-on) .av-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* below 1200: the examples column is a side sheet over the entry, closed until it is opened; the body clips what is
+   moved out of it (a closed sheet or drawer), so the root never scrolls sideways (AC-1) */
+@container av (width < 1200px) {
+  .av-body { overflow: clip; }
+  .av-body > .av-expane { position: absolute; z-index: 35; top: 0; bottom: 0; right: 0; width: min(400px, 92%); background: var(--av-bg); transform: translateX(104%); visibility: hidden; }
+}
+
+/* below 900: the body is a positioned block, the panes fill it; the sidebar is a drawer, closed until it is opened */
+@container av (width < 900px) {
+  .av-body { display: block; position: relative; }
+  .av-body > :is(.av-main, .av-stackpane) { position: absolute; inset: 0; }
+  .av-outline { position: absolute; z-index: 40; top: 0; bottom: 0; left: 0; width: min(340px, 88%); transform: translateX(-104%); visibility: hidden; }
+}
+
+/* below 640 (the phone): the examples column is a bottom sheet, closed (no height) until it peeks or opens */
+@container av (width < 640px) {
+  .av-body > .av-expane { top: auto; left: 0; width: auto; height: 0; transform: none; }
+}
+
+/* the entry pane below 900 (D-27): narrower paddings, and long values wrap instead of running out of their line (the
+   lines are measured, so their heights follow); a JSON value block and a clamped text keep their own wrapping */
+@container av (width < 900px) {
+  .av-entry-head { padding: 0 12px; }
+  /* the left: the change marker's strip (--lb-mk), in Doc and Diff alike */
+  .av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 8px 10px 32px var(--lb-mk, 16px); }
+  .av-lines :is(.lb-c, .lb-tk-x) { overflow-wrap: anywhere; }
+  .av-lines :is(.lb-tk-c, .lb-tk-o, .lb-tk-e, .lb-tk-n, .lb-tk-t):not(.lb-tk-json, .lb-clamp > *) { white-space: normal; overflow: visible; text-overflow: clip; max-width: 100%; overflow-wrap: anywhere; }
+  .av-lines .lb-vals { flex-wrap: wrap; min-width: 0; }
+  .av-lines .lb-cols { font-size: 11px; }
+}
+@container av (width < 640px) {
+  .av-lines-in > .lb-root > .lb-main > .lb-sc > .lb-vp > .lb-ly { padding: 6px 8px 28px var(--lb-mk, 16px); }
+}
+
+/* ---------------------------------------------------------------- the compact bar, the drawer, the sheets, the rail */
+/* built below 1200 px only (the compact bar, the sheet's grab and header, the rail button) and kept if the shell grows
+   again: hidden there. The scrim exists while an overlay is open. */
+.av-tb { flex: none; align-items: center; height: 52px; padding: 0 4px; border-bottom: 1px solid var(--av-divider); background: var(--av-chrome-bg); position: relative; z-index: 45; }
+.av-tb-btn { all: unset; box-sizing: border-box; position: relative; flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; color: var(--av-text-muted); cursor: pointer; }
+.av-tb-btn:hover, .av-tb-btn[aria-expanded="true"] { background: var(--av-bg-sunken); color: var(--av-text); }
+.av-tb-btn:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-tb-title { flex: 1; min-width: 0; display: flex; flex-direction: column; padding: 0 6px; line-height: 1.25; }
+.av-tb-t { display: flex; align-items: center; gap: 7px; min-width: 0; font-weight: 600; font-size: 14px; white-space: nowrap; overflow: hidden; }
+.av-tb-tt { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.av-tb-t .av-sb-m { width: auto; }
+.av-tb-s { font: 11px var(--av-font-mono); color: var(--av-text-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-scrim { position: absolute; inset: 0; z-index: 30; background: rgb(8 12 20 / 0.42); }
+.av-sheet-grab { all: unset; box-sizing: border-box; flex: none; width: 100%; height: 24px; align-items: center; justify-content: center; cursor: grab; touch-action: none; }
+.av-sheet-grab::before { content: ""; width: 38px; height: 4px; border-radius: 2px; background: var(--av-border-strong); }
+.av-sheet-grab:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-sheet-top { flex: none; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 16px; border-bottom: 1px solid var(--av-divider); }
+.av-sheet-t { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.av-sb-rail { all: unset; box-sizing: border-box; flex: none; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 6px; color: var(--av-text-muted); cursor: pointer; }
+.av-sb-rail:hover { background: var(--av-bg); color: var(--av-text); }
+.av-sb-rail:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-tb, .av-tb[hidden], .av-tb-btn[hidden], .av-sheet-grab, .av-sheet-top, .av-sb-rail { display: none; }
+
+/* below 1200: the compact bar; the open side sheet over the entry, with its header (title and close button) */
+@container av (width < 1200px) {
+  .av-tb:not([hidden]) { display: flex; }
+  .av-right-open .av-body > .av-expane { transform: none; visibility: visible; box-shadow: -10px 0 36px rgb(0 0 0 / 0.28); }
+  .av-expane .av-sheet-top { display: flex; }
+}
+
+/* 900-1199: the sidebar stays a column and folds to a rail of method tokens (its button at the end of the search row) */
+@container av (900px <= width < 1200px) {
+  .av-sb-rail { display: inline-flex; }
+  .av-left-rail .av-body, .av-left-rail.av-stacked.av-sidebar-on .av-body { grid-template-columns: 56px minmax(0, 1fr); }
+  .av-left-rail .av-outline :is(.av-sb-search, .av-sb-filter, .av-sb-more, .av-sb-tabs, .av-sb-status, .av-o-title, .av-sb-cnt, .av-sb-dot, .av-sb-fdot, .av-sb-st, .av-sb-chev, .av-sb-efile, .av-sb-resize) { display: none; }
+  .av-left-rail .av-outline .av-sb-bar { justify-content: center; }
+  /* a row's name stays its accessible name (a tree item needs one): hidden from sight only */
+  .av-left-rail .av-outline .av-sb-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .av-left-rail .av-outline .av-sb-head { padding: 10px 6px 6px; }
+  .av-left-rail .av-outline :is(.av-o-entry, .av-o-group, .av-o-ovw, .av-o-hit) { justify-content: center; margin: 0 4px; padding: 0 !important; }
+  .av-left-rail .av-outline .av-sb-m { width: auto; font-size: 9.5px; }
+}
+
+/* below 900: the drawer open over the entry (wider in search mode); the scrim over the rest, under the drawer */
+@container av (width < 900px) {
+  .av-left-open .av-outline, .av-left-search .av-outline { transform: none; visibility: visible; box-shadow: 10px 0 36px rgb(0 0 0 / 0.28); }
+  .av-left-search .av-outline { width: min(560px, 100%); }
+  .av-left-search .av-outline .av-sb-search { border-color: var(--av-accent); }
+  .av-left-open .av-scrim, .av-left-search .av-scrim { z-index: 38; }
+}
+
+/* below 640: the bottom sheet, peeking 88 px with its tab row (the entry ends above it) or open at 82 % of the body;
+   the grab replaces the header */
+@container av (width < 640px) {
+  .av-right-peek .av-body > .av-expane, .av-right-open .av-body > .av-expane { visibility: visible; border-left: 0; border-top: 1px solid var(--av-divider); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgb(0 0 0 / 0.16); overflow: hidden; }
+  .av-right-peek .av-body > .av-expane { height: var(--av-peek-h); }
+  .av-right-open .av-body > .av-expane { height: 82%; }
+  .av-right-peek .av-body > :is(.av-main, .av-stackpane) { bottom: var(--av-peek-h); }
+  .av-right-peek .av-expane .lb-sc { pointer-events: none; }
+  .av-right-peek .av-expane :is(.lb-xs-hd, .av-sheet-grab) { pointer-events: auto; }
+  /* the peek shows the tab row only: the clipped content (and the scroller's own stops) leave the Tab order */
+  .av-right-peek .av-expane .lb-sc { visibility: hidden; }
+  .av-right-peek .av-expane .lb-xs-hd { visibility: visible; }
+  .av-expane .av-sheet-grab { display: flex; }
+  .av-expane .av-sheet-top { display: none; }
+}
+
+/* motion: the drawer and the side sheet slide (not for readers who ask for less motion) */
+@media (prefers-reduced-motion: no-preference) {
+  @container av (width < 1200px) {
+    .av-body > .av-expane { transition: transform 0.24s ease, visibility 0s 0.24s; }
+    .av-right-open .av-body > .av-expane { transition-delay: 0s; }
+  }
+  @container av (width < 900px) {
+    .av-outline { transition: transform 0.22s ease, visibility 0s 0.22s; }
+    .av-left-open .av-outline, .av-left-search .av-outline { transition-delay: 0s; }
+  }
+}
+
+/* ---------------------------------------------------------------- the changes bar, the overview and the stack narrow */
+/* the changes bar's compact row, built below 640 px only (D-22): the chip, summary dots, previous / next and the
+   "Filters and view options" button; its menu (a disclosure) drops over the lines with the filters and By words */
+.av-cb-compact .av-cb-row { position: relative; gap: 6px 8px; }
+.av-cb-compact .av-cb-nav { margin-left: auto; }
+.av-cb-compact .av-cb-pos { min-width: 40px; }
+.av-cb-sumdots { display: inline-flex; align-items: center; gap: 3px; }
+.av-cb-sumdots > .av-dot { width: 7px; height: 7px; }
+.av-cb-more { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 32px; height: var(--av-ctl-h, 22px); border: 1px solid transparent; border-radius: calc(var(--av-ctl-radius, 7px) - 2px); background: var(--av-bg-subtle); color: var(--av-text-muted); cursor: pointer; }
+.av-cb-more:hover, .av-cb-more[aria-expanded="true"] { background: var(--av-bg-sunken); color: var(--av-text); }
+.av-cb-more[aria-expanded="true"] { border-color: var(--av-border-strong); }
+.av-cb-more:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-cb-opts { position: absolute; z-index: 44; top: calc(100% + 8px); left: 0; right: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px 12px 12px; border: 1px solid var(--av-border-strong); border-radius: 12px; background: var(--av-bg); box-shadow: 0 10px 32px rgb(0 0 0 / 0.28); }
+.av-cb-opts[hidden] { display: none; }
+.av-cb-oh { font: 600 10.5px/1.4 var(--av-font); letter-spacing: 0.06em; text-transform: uppercase; color: var(--av-text-muted); }
+.av-cb-opts > .av-cb-counts { gap: 6px; }
+.av-cb-opts > .av-cb-seg:has(> .av-cb-wd) { margin: 0; }
+.av-cb-note { margin: 0; font-size: 11.5px; line-height: 1.4; color: var(--av-text-muted); }
+
+/* 640-899: the overview's description column goes (the av container: a desktop table is untouched) */
+@container av (640px <= width < 900px) {
+  .av-ovt-row { --cols: 22px minmax(130px, 1.3fr) 52px minmax(120px, 1.5fr); padding: 0 16px; }
+  .av-ovt-diff .av-ovt-row { --cols: 22px minmax(130px, 1.3fr) 52px minmax(120px, 1.4fr) 112px; }
+  .av-ovt-d, .av-ovt-hd { display: none; }
+}
+
+/* below 640: the overview's stats in 3 columns; its entries are cards (D-23, measured rows while `.av-ovt-cards`):
+   the name with the change badge or dots, the method and path, the description in 2 lines; no column headers. The
+   card is the row's ::before, so the row's own height (what the list measures) holds the space between cards. The
+   stack's bars wrap and its paddings narrow (D-24). */
+@container av (width < 640px) {
+  .av-ovt-head .av-ov { padding: 18px 14px 10px; }
+  .av-ov-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+  .av-ov-stat { padding: 8px 10px; }
+  .av-ov-stat b { font-size: 18px; }
+  .av-ov-stat span { font-size: 11.5px; }
+  .av-ovt-cards :is(.av-ovt-cols, .av-ovt-sticky) { display: none; }
+  .av-ovt-cards .av-ovt-row { --cols: 0 minmax(0, 1fr); column-gap: 0; padding: 0 14px; }
+  .av-ovt-cards .av-ovt-group { background: none; }
+  .av-ovt-cards .av-ovt-entry { position: relative; isolation: isolate; height: auto; grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto; grid-template-areas: "nm nm ch" "mt pa pa" "ds ds ds"; gap: 0 8px; padding: 16px 26px; border-bottom: 0; background: none; box-shadow: none; }
+  .av-ovt-cards .av-ovt-entry::before { content: ""; position: absolute; z-index: -1; inset: 5px 12px; border: 1px solid var(--av-border); border-radius: 12px; background: var(--av-bg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.04); }
+  .av-ovt-cards .av-ovt-entry:hover::before { background: var(--av-bg-subtle); }
+  .av-ovt-cards .av-ovt-entry.av-ovt-cur::before { border-color: var(--av-accent); }
+  .av-ovt-cards .av-ovt-entry > :nth-child(1) { display: none; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-nc { grid-area: nm; padding-left: 0; white-space: normal; overflow-wrap: anywhere; }
+  .av-ovt-cards .av-ovt-name { font-size: 14px; }
+  .av-ovt-cards .av-ovt-entry > :nth-child(3) { grid-area: mt; margin-top: 4px; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-path { grid-area: pa; margin-top: 4px; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-d { grid-area: ds; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-d:not(:empty) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; margin-top: 4px; white-space: normal; font-size: 12.5px; line-height: 1.4; }
+  .av-ovt-cards .av-ovt-entry > .av-ovt-ch { grid-area: ch; justify-self: end; }
+  .av-stk > .lb-sc > .lb-vp > .lb-ly { padding: 0 min(var(--av-stack-inset, 20px), 8px); }
+  .av-stack-list { padding: 10px 0 32px; }
+  .av-stk-h { flex-wrap: wrap; gap: 4px 8px; padding: 8px 10px; }
+  .av-stk-h .av-stk-sub { order: 1; flex-basis: 100%; padding-left: 24px; white-space: normal; overflow-wrap: anywhere; }
+  .av-stk-b { padding: 4px 2px 8px; }
+}
+
+/* ---------------------------------------------------------------- touch: a coarse pointer, no hover (D-19 to D-21) */
+/* below 900 px the resizers have no room: the panes they size are overlays (D-21); a width or height stored stays */
+@container av (width < 900px) {
+  :is(.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip) { display: none; }
+}
+
+/* a coarse pointer: 44 px targets (R-07). The lists' fixed rows come from the tokens (JS reads them again when the
+   pointer changes); controls get a 44 px box, their look unchanged where it can be (min sizes, no extra margins).
+   The resizers are hidden: a finger cannot hold an 8 px edge (D-21). */
+@media (pointer: coarse) {
+  .av-root {
+    --av-tree-row-h: 44px;
+    --av-change-row-h: 44px;
+    --av-ovt-entry-h: 44px;
+    --av-ovt-group-h: 40px;
+    --av-ovt-cols-h: 44px;
+    --av-ovt-change-h: 44px;
+  }
+  :is(.av-sb-resize, .av-ex-resize, .lb-xdiv, .lb-exs-rz, .av-cb-grip) { display: none; }
+  .av-root :is(.av-sb-btn, .av-sb-rail, .av-sb-clear, .av-cb-more, .av-cb-step, .av-ovt-x, .av-sheet-x) { min-width: 44px; min-height: 44px; }
+  .av-root :is(.av-cb-lay, .av-cb-wd, .av-cb-cnt, .av-cb-exp, .av-sb-tab, .av-ovt-sort, .lb-xs-t, .av-lk-tabs > *, .av-expane [role="tab"]) { min-height: 44px; min-width: 44px; box-sizing: border-box; }
+  .av-root .av-sb-search { height: auto; min-height: 44px; }
+  .av-root .av-search { min-height: 44px; }
+  .av-root .av-sheet-grab { height: 44px; }
+  .av-root .av-stk-h { min-height: 48px; }
+}
+/* the phone peek stays 88 px on a coarse pointer (D-06): the grab is the whole header under the tab row (its handle
+   at the top, a drag or tap anywhere off the tabs moves it), and the tab row sits at the bottom with its 44 px tabs (a
+   drag from a tab moves it too, a tap picks the tab) */
+@media (pointer: coarse) {
+  @container av (width < 640px) {
+    .av-right-peek .av-expane .av-sheet-grab { position: absolute; z-index: 0; inset: 0 0 auto; height: 100%; align-items: flex-start; padding-top: 12px; }
+    .av-right-peek .av-expane .lb-sc { position: relative; z-index: 1; margin-top: calc(var(--av-peek-h) - 59px); }
+    .av-right-peek .av-expane .lb-xs-hd { pointer-events: none; }
+    /* a drag that starts on a tab moves the sheet (overlays.ts), not the page: no pan there; a tap still picks it */
+    .av-right-peek .av-expane .lb-xs-hd [role="tab"] { pointer-events: auto; touch-action: none; }
+  }
+}
+
+/* no hover: what a hover would show is shown (D-20); the change paths are drawn inline by the lists themselves */
+@media (hover: none) {
+  .av-root .lb-sc:not(:hover) > .lb-mm-standard:not(.lb-mm-drag, :focus-visible) .lb-mm-th, .av-root .lb-sc-hover > .lb-mm-standard .lb-mm-th { opacity: 1; }
+}
+
+/* the History tab (task 007): a target's versions in rows of one fixed height (D-31); a click views a version, the
+   row's Diff icon (shown on hover, on focus, and always without hover) compares it with the current one. States
+   change only colours, backgrounds and inset outlines, never a row's height or its parts' widths. */
+.av-hs { display: flex; flex-direction: column; gap: 6px; min-width: 0; font: 12px/1.45 var(--av-font); color: var(--av-text); }
+.av-hs-pane { min-width: 0; outline: 0; }
+.av-hs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.av-hs-i { position: relative; box-sizing: border-box; height: var(--av-hs-row-h); flex: none; display: grid; grid-template-columns: minmax(0, 1fr) var(--av-hs-act-w); align-items: center; border-radius: 6px; }
+.av-hs-i:hover { background: color-mix(in srgb, var(--av-text) 5%, transparent); }
+.av-hs-i.av-hs-range { background: color-mix(in srgb, var(--av-accent) 4%, transparent); }
+.av-hs-i.av-hs-on { background: var(--av-nav-selected); }
+.av-hs-main { all: unset; box-sizing: border-box; height: 100%; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 4px 0 10px; border-radius: 6px; cursor: pointer; }
+.av-hs-main:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-hs-l1 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 18px; overflow: hidden; white-space: nowrap; }
+.av-hs-lab { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 600 12.5px/18px var(--av-font-mono); color: var(--av-text); }
+.av-hs-lab.av-hs-sha { font-weight: 500; color: var(--av-text-muted); }
+.av-hs-tag { flex: none; padding: 0 5px; border-radius: 4px; font: 600 9.5px/15px var(--av-font); letter-spacing: 0.04em; text-transform: uppercase; color: color-mix(in srgb, var(--av-text-muted) 60%, var(--av-text)); background: color-mix(in srgb, currentColor 10%, transparent); }
+.av-hs-tag.av-hs-tag-after { color: color-mix(in srgb, var(--av-accent) 75%, var(--av-text)); }
+.av-hs-meta { height: 16px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; line-height: 16px; color: var(--av-text-muted); }
+.av-hs-acts { display: flex; align-items: center; justify-content: center; height: 100%; }
+.av-hs-diff { all: unset; position: relative; box-sizing: border-box; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: 6px; color: var(--av-text-muted); cursor: pointer; }
+.av-hs-acts > .av-hs-diff { opacity: 0; }
+.av-hs-i:hover .av-hs-diff, .av-hs-i:focus-within .av-hs-diff { opacity: 1; }
+@media (hover: none) {
+  .av-hs-acts > .av-hs-diff { opacity: 1; }
+}
+/* a touch target of 44 px (#008) around the 26 px icon (the inset counts from inside its 1 px border): the hit area grows, the icon and the 48 px row do not */
+.av-hs-diff::before { content: ""; position: absolute; inset: -1px; }
+@media (hover: none), (pointer: coarse) {
+  .av-root { --av-hs-act-w: 44px; }
+  .av-hs-diff::before { inset: -10px; }
+}
+.av-hs-diff:hover { color: var(--av-accent); background: var(--av-bg); border-color: var(--av-border); }
+.av-hs-diff:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: -2px; }
+.av-hs-skel { display: flex; flex-direction: column; gap: 1px; }
+.av-hs-sk { box-sizing: border-box; height: var(--av-hs-row-h); display: flex; flex-direction: column; justify-content: center; gap: 6px; padding-left: 10px; }
+.av-hs-sk > i { display: block; height: 9px; border-radius: 4px; background: var(--av-bg-sunken); animation: av-hs-pulse 1.3s ease-in-out infinite; }
+.av-hs-sk > i:nth-child(1) { width: 38%; height: 11px; }
+.av-hs-sk > i:nth-child(2) { width: 62%; }
+.av-hs-sk > i:nth-child(3) { display: none; }
+@keyframes av-hs-pulse { 50% { opacity: 0.45; } }
+.av-hs-state { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 6px 4px; }
+.av-hs-err { margin: 0; color: var(--av-text-muted); }
+.av-hs-err > b { color: color-mix(in srgb, var(--av-sev-breaking) 80%, var(--av-text)); font-weight: 600; }
+.av-hs-btn, .av-hs-more { all: unset; box-sizing: border-box; padding: 3px 12px; border: 1px solid var(--av-border); border-radius: 6px; background: var(--av-bg); color: var(--av-text); font: 500 12px/1.45 var(--av-font); cursor: pointer; }
+.av-hs-more { align-self: stretch; margin: 2px 4px 0; text-align: center; color: var(--av-accent); }
+.av-hs-btn:hover, .av-hs-more:hover { background: var(--av-bg-sunken); }
+.av-hs-more[aria-busy="true"] { color: var(--av-text-muted); cursor: default; }
+.av-hs-btn:focus-visible, .av-hs-more:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-hs-spin { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: -1px; border: 2px solid var(--av-border-strong, var(--av-border)); border-top-color: var(--av-accent); border-radius: 50%; animation: av-hs-rot 0.8s linear infinite; }
+@keyframes av-hs-rot { to { transform: rotate(360deg); } }
+.av-hs-none { margin: 4px; color: var(--av-text-faint); font-size: 11.5px; }
+@media (prefers-reduced-motion: reduce) {
+  .av-hs-sk > i, .av-hs-spin { animation: none; }
+}
+/* the history bar (task 007, src/dom/history-bar.ts, D-19, D-32): the changes bar's slot, above it in history Diff */
+.av-hb { flex: none; display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap; padding: 10px 18px; border-bottom: 1px solid var(--av-divider); font: 12px/1.45 var(--av-font); color: var(--av-text); }
+.av-hb[hidden] { display: none; }
+.av-hb:has(+ .av-entry-head:not(:empty)) { border-bottom: 0; padding-bottom: 0; }
+.av-hb-chip { flex: none; display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px 2px 6px; border-radius: 999px; font: 700 11px/18px var(--av-font); letter-spacing: 0.03em; text-transform: uppercase; color: var(--av-accent); background: color-mix(in srgb, currentColor 12%, transparent); }
+.av-hb-seg > [role="radio"][aria-checked="true"] { background: var(--av-seg-on); box-shadow: var(--av-seg-on-shadow); color: var(--av-text); font-weight: 600; }
+.av-hb-seg > [role="radio"]:focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+.av-hb-picks { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.av-hb-pick, .av-hb-swap, .av-hb-exit, .av-hb-retry { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; min-height: var(--av-ctl-h, 24px); border-radius: var(--av-ctl-radius, 7px); border: 1px solid var(--av-border); background: var(--av-bg); color: var(--av-text); font: 12px/1.45 var(--av-font); cursor: pointer; }
+.av-hb-pick { gap: 6px; min-width: 0; max-width: 340px; padding: 2px 6px 2px 7px; }
+.av-hb-pick:hover { border-color: var(--av-border-strong); }
+.av-hb-pick[aria-expanded="true"] { border-color: var(--av-accent); }
+.av-hb-pick > svg { flex: none; color: var(--av-text-faint); }
+.av-hb-lab { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 12.5px/18px var(--av-font-mono); }
+.av-hb-lab.av-hb-sha { font-weight: 500; color: var(--av-text-muted); }
+.av-hb-swap { justify-content: center; width: var(--av-ctl-h, 24px); color: var(--av-text-muted); }
+.av-hb-swap:hover { color: var(--av-accent); border-color: var(--av-border-strong); }
+.av-hb-swap[aria-disabled="true"] { opacity: 0.45; cursor: default; color: var(--av-text-muted); border-color: var(--av-border); }
+.av-hb-status { display: inline-flex; align-items: center; min-width: 0; color: var(--av-text-muted); }
+/* shown: an empty live region, out of the row (kept in the accessibility tree so the next status is announced) */
+.av-hb-status[data-status=ready], .av-hb-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a failure: its message on a line of its own under the controls, Retry after it */
+.av-hb-status:has(> .av-hb-err) { order: 10; flex: 1 1 60%; white-space: normal; }
+.av-hb-retry { order: 11; }
+.av-hb-err { color: var(--av-sev-breaking); }
+.av-hb-retry { padding: 2px 10px; }
+.av-hb-exit { margin-left: auto; padding: 2px 10px; border-color: var(--av-border-strong); font-weight: 500; }
+.av-hb-retry:hover, .av-hb-exit:hover { background: var(--av-bg-sunken); }
+:is(.av-hb-pick, .av-hb-swap, .av-hb-exit, .av-hb-retry):focus-visible { outline: var(--av-focus-ring, 2px solid var(--av-accent)); outline-offset: 1px; }
+/* below 640 px (api-viewer-next#008): two rows, the chip, View | Diff and Close, then the pickers sharing a row of
+   their own (their lists as wide as it, history-bar.ts); a failure keeps its line with Retry */
+@container av (width < 640px) {
+  .av-hb { gap: 8px; padding: 8px 12px; }
+  .av-hb-picks { order: 1; flex-basis: 100%; width: 100%; }
+  .av-hb-picks { align-items: stretch; }
+  .av-hb-pick { flex: 1 1 0; max-width: none; }
+  /* a before / after picker in half a phone's row: its badges on a line, the version's label under them */
+  .av-hb-pick:is([data-side="before"], [data-side="after"]) { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "tag . chev" "lab lab chev"; gap: 1px 4px; align-items: center; justify-items: start; padding: 3px 6px 3px 8px; }
+  .av-hb-pick > :is(.av-hs-tag-before, .av-hs-tag-after) { grid-area: tag; }
+  .av-hb-pick > :is(.av-hs-tag-before, .av-hs-tag-after) { min-width: min-content; }
+  .av-hb-pick > .av-hb-lab { grid-area: lab; max-width: 100%; }
+  .av-hb-pick > svg { grid-area: chev; }
+  .av-hb-exit { justify-content: center; padding: 2px 8px; }
+}
+/* a coarse pointer: the bar's and the History tab's buttons are 44 px targets (R-07; View | Diff is .av-cb-lay) */
+@media (pointer: coarse) {
+  .av-root :is(.av-hb-pick, .av-hb-swap, .av-hb-exit, .av-hb-retry, .av-hs-btn, .av-hs-more) { min-height: 44px; }
+  .av-root :is(.av-hb-swap, .av-hb-exit) { min-width: 44px; }
+}
+#lb-layer .av-hb-opt { grid-template-columns: 14px minmax(0, 1fr); }
+#lb-layer .av-hb-opt[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+/* history mode: the read-only cue, a stripe on the entry pane's left edge (decoration only, D-25) */
+.av-root { --av-history-accent: color-mix(in srgb, var(--av-accent) 55%, transparent); }
+.av-history .av-main { box-shadow: inset 3px 0 0 var(--av-history-accent); }
+/* the absent state (D-15): the entry is in neither version shown */
+.av-hb-absent { margin: 28px 18px; color: var(--av-text-muted); font: 13px/1.5 var(--av-font); }
+.av-lines:has(> .av-hb-absent) > .av-lines-in { display: none; }

@@ -134,7 +134,7 @@ const SHAPE: Record<SchemaShape, string> = {
 }
 
 /** [badge text, color token, meaning] of an entry, all the same width in the sidebar's badge column */
-function badgeOf(e: EntryRef): [string, string, string] {
+export function badgeOf(e: EntryRef): [string, string, string] {
   const tok = e.badge?.token ?? ''
   const text = (e.badge?.text ?? '').toUpperCase()
   switch (e.kind) {

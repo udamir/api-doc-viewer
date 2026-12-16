@@ -35,3 +35,12 @@ export const MissingPointer = story({ example: 'docs-openapi', diff: false, poin
 export const ShortNodeAutoHeight = story({ example: 'docs-openapi', diff: false, pointer: '#/components/schemas/Pet/properties/name' })
 export const LongEntryMaxHeight = story({ example: 'docs-openapi', diff: false, pointer: '#/paths/~1pets/post', maxHeight: 320 })
 export const FillsItsHost = story({ example: 'docs-openapi', diff: false, pointer: '#/paths/~1pets/post', height: 'fill' })
+// the Links tab beside the examples column (`showLinks`): a click is a `link` event of kind 'usage'
+export const OpenApiWithLinks = story({
+  example: 'docs-openapi',
+  diff: false,
+  pointer: '#/paths/~1pets/post',
+  examples: 'sidebar',
+  showLinks: true,
+  sideTab: 'links',
+})

@@ -2,4 +2,4 @@
 // public surface.
 export { capLines, fromRows, fromRowsChunks, rowNames, rowValues, streams } from './from-rows/index'
 export type { RowsInput } from './from-rows/context'
-export { diffTokens } from './from-rows/tokens'
+export { diffTokens, pairMarks } from './from-rows/tokens'

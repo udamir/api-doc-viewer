@@ -92,6 +92,12 @@ async function open(input: { before: ApiInput; after: ApiInput }, entry: string,
 }
 const pos = (el: HTMLElement) => el.querySelector('.av-entry-head .av-cb-pos')?.textContent ?? ''
 const flashed = (el: HTMLElement) => [...el.querySelectorAll<HTMLElement>('.lb-pane > .lb-flash')]
+/** a row's text as the new side reads it: a description by words (inline) holds the removed words too */
+const newSide = (r: HTMLElement) => {
+  const c = r.cloneNode(true) as HTMLElement
+  for (const d of c.querySelectorAll('del.lb-wdr')) d.remove()
+  return (c.textContent ?? '').replace(/\s+/g, ' ')
+}
 const unflash = (el: HTMLElement) => {
   for (const x of flashed(el)) x.classList.remove('lb-flash')
 }
@@ -101,7 +107,7 @@ const newText = (g: ChangeGroup) => /(?:\[Added\] description `([^`]+)`|to `([^`
 async function shown(el: HTMLElement, g: ChangeGroup) {
   const want = newText(g)
   await until(() =>
-    flashed(el).some((r) => /lb-r-(add|chg|rem)/.test(r.className) && (want === undefined || (r.textContent ?? '').includes(want))),
+    flashed(el).some((r) => /lb-r-(add|chg|rem)/.test(r.className) && (want === undefined || newSide(r).includes(want))),
   ).catch(() => {
     throw new Error(
       `not shown: ${g.description} → ${flashed(el)

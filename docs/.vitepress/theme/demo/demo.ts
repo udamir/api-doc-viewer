@@ -8,19 +8,35 @@
 // no outline, picked in the bar), with the earlier ?pane=stacked and ?sidebar=0 read as stacked and embedded;
 // ?examples=block|tab|sidebar puts examples with each section, behind a tab or in a column ('panel', the earlier name
 // of 'sidebar', is read as it), until the Style popup's Examples picks another; ?showSchemas=1 lists the schemas,
-// types and messages too (?showSchemas=0 hides them; without it, the format's default); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
+// types and messages too (?showSchemas=0 hides them; without it, the format's default); ?links=1 adds the Links tab
+// beside the examples (the schemas an operation uses, what uses a schema); ?worker=0 runs conversion, comparison and the lines on the page (time-sliced); ?scroll=standard|preview
 // the viewer's own scrollbar (default: the page-wide style's, the Style popup's Scrollbar); ?stackMaxWidth=960 centres
-// the stacks within a width (px or a CSS length). The hash
+// the stacks within a width (px or a CSS length); ?wordDiff=0 shows a changed description whole instead of only its
+// changed words marked (the changes bar's By words off); ?changeMarks=added-removed colours a replaced value as removed
+// and added instead of the changed colour (the Style popup's Changes); ?history=1 gives the viewer the demo's history
+// provider (history.ts: the History tab and history mode on each example's own versions), answering after
+// ?historyDelay= ms (default 300), until the Style popup's History turns it off. The hash
 // holds the example (#example=<id>) beside the viewer's own entry and mode.
 // Hooks for the harnesses: `window.viewer` (the viewer), `#status` ("… loaded in N ms" once a document is ready, in
 // the status bar).
 // the viewer's stylesheet, imported as a host does (`import 'api-doc-viewer/style.css'`)
 import '../../../../src/dom/styles.css'
 import '../../../../src/lines/lines.css'
-import { createSession, createViewer, type ExamplesAt, type Group, type Mode, type Theme, type Viewer } from '../../../../src'
+import {
+  type ChangeMarks,
+  createSession,
+  createViewer,
+  type ExamplesAt,
+  type Group,
+  type Mode,
+  type Theme,
+  type Viewer,
+} from '../../../../src'
 import type { ApiFile } from '../../../../src/core/files'
 import type { ApiInput } from '../../../../src/core/types'
+import { DOCS_LINK_RULES } from '../../examples/links-example'
 import { examples, type PortalExample } from '../examples'
+import { demoHistory } from './history'
 import { mountStatusBar } from './statusbar'
 import { mountToolbar } from './toolbar'
 
@@ -63,19 +79,24 @@ const AXES: Record<DemoLayout, { pane: 'single' | 'stacked'; hideSidebar: boolea
 /** the entries that stay with show schemas off: what a client calls, and the document and its files */
 const CALLABLE = new Set(['operation', 'webhook', 'async-operation', 'rpc', 'graphql-field', 'document', 'file'])
 
-/** the demo's controls at the start of the bar: the example, or your files; the layout and, embedded, the entry */
+/** the demo's controls at the start of the bar: the example, or your files; embedded, the entry */
 const LEAD = `
   <select id="example" aria-label="Example"></select>
   <span class="dtb-files" hidden>
     <label class="dtb-btn dtb-file" title="The earlier version (leave empty to show one document)"><input id="before-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">Before</span><span class="dtb-file-n">choose a file</span></label>
     <label class="dtb-btn dtb-file" title="The later version, or the only document"><input id="after-file" type="file" multiple accept="${FILES}" /><span class="dtb-file-k">After</span><span class="dtb-file-n">choose a file</span></label>
   </span>
-  <span class="dtb-seg dtb-layout" role="group" aria-label="Layout">${LAYOUTS.map(([v, t, title]) => `<button type="button" data-layout="${v}" title="${esc(title)}">${esc(t)}</button>`).join('')}</span>
   <select id="entry" class="dtb-entry" aria-label="Entry" hidden></select>`
+
+/** the layout switch, after the lead (in the bar's More menu on a phone) */
+const LAYOUT = `<span class="dtb-seg dtb-layout" role="group" aria-label="Layout">${LAYOUTS.map(([v, t, title]) => `<button type="button" data-layout="${v}" title="${esc(title)}">${esc(t)}</button>`).join('')}</span>`
 
 /** the demo's settings in the Style popup's Viewer section */
 const SETTINGS = `
-  <button type="button" id="show-schemas" class="avsb-tg" title="List the schemas, types and messages too, not only what a client calls"><span class="kn" aria-hidden="true"></span>Show schemas</button>`
+  <button type="button" id="show-schemas" class="avsb-tg" title="List the schemas, types and messages too, not only what a client calls"><span class="kn" aria-hidden="true"></span>Show schemas</button>
+  <button type="button" id="show-links" class="avsb-tg" title="A Links tab beside the examples: the schemas an operation uses, what uses a schema"><span class="kn" aria-hidden="true"></span>Links tab</button>
+  <button type="button" id="show-history" class="avsb-tg" title="A History tab with the example's versions (a sample history): view one, or compare two"><span class="kn" aria-hidden="true"></span>History</button>
+  <span class="avsb-f" title="How a replaced value is coloured in the changes"><span class="avsb-n" aria-hidden="true">Changes</span><span class="avsb-seg" id="change-marks" role="group" aria-label="Changes"><button type="button" data-marks="changed" title="A replaced value in a colour of its own on both sides">Changed</button><button type="button" data-marks="added-removed" title="A replaced value as removed (old) and added (new)">Added / removed</button></span></span>`
 
 /** mount the demo into `root` (the page's element); it reads and keeps its settings in the URL */
 export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Promise<Demo> {
@@ -86,6 +107,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   lead.className = 'dtb-lead-demo'
   lead.style.display = 'contents'
   lead.innerHTML = LEAD
+  const layoutBox = document.createElement('span')
+  layoutBox.style.display = 'contents'
+  layoutBox.innerHTML = LAYOUT
   const settings = document.createElement('span')
   settings.style.display = 'contents'
   settings.innerHTML = SETTINGS
@@ -97,6 +121,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   const beforeFile = lead.querySelector<HTMLInputElement>('#before-file')!
   const afterFile = lead.querySelector<HTMLInputElement>('#after-file')!
   const showSchemasEl = settings.querySelector<HTMLButtonElement>('#show-schemas')!
+  const showLinksEl = settings.querySelector<HTMLButtonElement>('#show-links')!
+  const showHistoryEl = settings.querySelector<HTMLButtonElement>('#show-history')!
+  const changeMarksEl = settings.querySelector<HTMLElement>('#change-marks')!
   const host = $('#viewer')
   let theme: Theme = opts.theme ?? 'system'
 
@@ -126,6 +153,14 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     v === 'panel' ? 'sidebar' : v === 'block' || v === 'tab' || v === 'sidebar' ? v : 'style'
   const scroll = q.get('scroll')
   const stackMaxWidth = q.get('stackMaxWidth')
+  // ?wordDiff=0: changed descriptions whole, not by words (the changes bar's By words keeps it in the URL)
+  let wordDiff = q.get('wordDiff') !== '0'
+  // ?changeMarks=added-removed: a replaced value as removed and added (the Style popup's Changes keeps it in the URL)
+  let changeMarks: ChangeMarks = q.get('changeMarks') === 'added-removed' ? 'added-removed' : 'changed'
+  const showMarks = () =>
+    changeMarksEl
+      .querySelectorAll<HTMLElement>('[data-marks]')
+      .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.marks === changeMarks)))
   // the viewer's settings from the URL (afterwards the viewer keeps them; made again, it starts from them). The layout:
   // ?layout=sidebar|stacked|embedded; the earlier ?pane=stacked and ?sidebar=0 (the perf and scroll harnesses use them)
   // are read as stacked and embedded
@@ -141,7 +176,7 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   setQuery('pane', undefined)
   setQuery('sidebar', undefined)
   setQuery('layout', layout === 'sidebar' ? undefined : layout)
-  const layoutEl = lead.querySelector<HTMLElement>('.dtb-layout')!
+  const layoutEl = layoutBox.querySelector<HTMLElement>('.dtb-layout')!
   const entryEl = lead.querySelector<HTMLSelectElement>('#entry')!
   /** the layout the viewer's axes show (a stack is the stacked layout whatever the outline) */
   const layoutOf = (st: { pane: string; sidebar: boolean }): DemoLayout =>
@@ -153,6 +188,15 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   /** whether schemas are hidden now, as the viewer says (its sidebar's Show schemas changes it too) */
   const schemasHidden = () => !(viewer.outline()?.showSchemas ?? showSchemas)
   const showHidden = () => showSchemasEl.setAttribute('aria-pressed', String(!schemasHidden()))
+  // ?links=1 (off by default)
+  let showLinks = q.get('links') === '1'
+  showLinksEl.setAttribute('aria-pressed', String(showLinks))
+  // ?history=1 (off by default): the demo's provider, on the example shown now; ?historyDelay= ms before each answer
+  let shown: PortalExample | undefined
+  const historyDelay = Number(q.get('historyDelay') ?? 300)
+  const historyProvider = demoHistory(() => shown, Number.isFinite(historyDelay) ? historyDelay : 300)
+  let historyOn = q.get('history') === '1'
+  showHistoryEl.setAttribute('aria-pressed', String(historyOn))
 
   let viewer!: Viewer
   let bars: { destroy(): void }[] = []
@@ -164,19 +208,25 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     viewer = createViewer(host, {
       session,
       routing: 'hash',
+      // ticket ids AV-<n> in descriptions open that issue (the docs-links example)
+      links: { rules: DOCS_LINK_RULES },
       ...AXES[layout],
       examples: examplesOpt,
       ...(showSchemas !== undefined ? { showSchemas } : {}),
+      ...(showLinks ? { showLinks } : {}),
+      ...(historyOn ? { history: historyProvider } : {}),
       theme,
       // ?scroll=standard|preview: the viewer's own scrollbar; without it the viewer follows the page-wide style (the toolbar's Scrollbar)
       ...(scroll === 'standard' || scroll === 'preview' ? { scroll } : {}),
       // ?stackMaxWidth=960 (px or a CSS length): the stacks' content centred within it
       ...(stackMaxWidth ? { stackMaxWidth: /^\d+$/.test(stackMaxWidth) ? Number(stackMaxWidth) : stackMaxWidth } : {}),
+      ...(wordDiff ? {} : { disableWordDiff: true }),
+      ...(changeMarks === 'changed' ? {} : { changeMarks }),
     })
     // the viewer's bars, the demo's own on the viewer's API: the one bar (the example, title, modes, expand /
     // collapse, the Style popup with every setting; no theme button: the theme follows the portal's) and the status bar (stats, load time, keys)
     bars = [
-      mountToolbar($('#toolbar'), viewer, { lead, settings, theme: false }),
+      mountToolbar($('#toolbar'), viewer, { lead, extra: layoutBox, settings, theme: false }),
       mountStatusBar($('#statusbar'), viewer, { extra: status }),
     ]
     // the layout and the settings changed in the popup are kept in the URL; the entry picker follows the navigation
@@ -190,6 +240,9 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
       if (entriesOf !== of) entriesOf = fillEntries(st.mode) ? of : ''
       entryEl.value = st.entry ?? ''
       showHidden()
+      if (st.wordDiff !== wordDiff) setQuery('wordDiff', (wordDiff = st.wordDiff) ? undefined : '0')
+      if (st.changeMarks !== changeMarks) setQuery('changeMarks', (changeMarks = st.changeMarks) === 'changed' ? undefined : changeMarks)
+      showMarks()
       // the Style popup's Examples handed the placement back to the style: ?examples no longer applies
       if (st.examples === 'style' && new URL(location.href).searchParams.has('examples')) setQuery('examples', undefined)
     })
@@ -261,9 +314,33 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
     showHidden()
   })
 
+  // ---- the Links tab, from the popup's Viewer section
+  showLinksEl.addEventListener('click', () => {
+    showLinks = !showLinks
+    setQuery('links', showLinks ? '1' : undefined)
+    viewer.setShowLinks(showLinks)
+    showLinksEl.setAttribute('aria-pressed', String(showLinks))
+  })
+
+  // ---- the History tab (the demo's provider), from the popup's Viewer section
+  showHistoryEl.addEventListener('click', () => {
+    historyOn = !historyOn
+    setQuery('history', historyOn ? '1' : undefined)
+    viewer.setHistory(historyOn ? historyProvider : undefined)
+    showHistoryEl.setAttribute('aria-pressed', String(historyOn))
+  })
+
+  // ---- how a replaced value is coloured, from the popup's Viewer section
+  changeMarksEl.addEventListener('click', (e) => {
+    const m = ((e.target as HTMLElement).closest('[data-marks]') as HTMLElement | null)?.dataset.marks
+    if (m === 'changed' || m === 'added-removed') viewer.setChangeMarks(m)
+  })
+  showMarks()
+
   // ---- an example, or the files given
   async function load(id: string): Promise<void> {
     const ex = list.find((e) => e.id === id) ?? list[0]!
+    shown = ex
     status.textContent = 'loading…'
     started = performance.now()
     const params = new URLSearchParams(location.hash.slice(1))
@@ -309,6 +386,8 @@ export async function mountDemo(root: HTMLElement, opts: DemoOptions = {}): Prom
   async function loadFiles(): Promise<void> {
     if (!afterFile.files?.length) return
     status.textContent = 'loading files…'
+    // your files have no history
+    shown = undefined
     started = performance.now()
     const after = await filesInput(afterFile.files)
     if (beforeFile.files?.length)

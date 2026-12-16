@@ -1,0 +1,13 @@
+asyncapi: 2.6.0
+info: { title: Events, version: '1' }
+channels:
+  orders.paid:
+    subscribe:
+      operationId: onOrderPaid
+      message: { $ref: '#/components/messages/orderPaid' }
+components:
+  messages:
+    orderPaid:
+      payload: { $ref: '#/components/schemas/OrderPaid' }
+  schemas:
+    OrderPaid: { type: object, properties: { id: { type: string } } }

@@ -218,7 +218,7 @@ type Theme = 'light' | 'dark' | 'system'
 ## ViewerRoute, RouteAdapter
 
 ```ts
-interface ViewerRoute { entry?: string; file?: string; mode?: Mode }
+interface ViewerRoute { entry?: string; file?: string; mode?: Mode; history?: HistoryRoute }
 interface RouteAdapter {
   read(): ViewerRoute                                        // the route each load starts at
   write(route: ViewerRoute, how: 'push' | 'replace'): void   // every move: 'push' when the entry, file or mode changed
@@ -226,7 +226,62 @@ interface RouteAdapter {
 }
 ```
 
-The viewer's `routing` option ([Routing](/guide/displays#routing)).
+The viewer's `routing` option ([Routing](/guide/displays#routing)). `history` is [history mode](#history)'s route (the hash keys `history` and `historyFrom`), not the browser's back / forward history; an adapter that drops it keeps working, and only a reload in history mode then returns to the current version.
+
+## History
+
+The `history` option of the viewer, the embed, the controller and the element ([History](/guide/displays#history)).
+
+```ts
+interface HistoryProvider {
+  list(ctx: HistoryListContext): Promise<HistoryPage | null>   // a target's versions, newest first, a page at a time; null: no history for it
+  read(ctx: HistoryReadContext): Promise<HistoryContent>       // the whole document (or files) at a version
+  pageSize?: number                                            // versions per page (default 30)
+}
+interface HistoryListContext { target: HistoryTarget; cursor?: string; limit: number; signal: AbortSignal }
+interface HistoryReadContext { target: HistoryTarget; version: string; signal: AbortSignal }
+interface HistoryTarget {
+  kind: 'entry' | 'overview'
+  entry?: { id: string; kind: string; title: string; pointer: string }   // kind 'entry': operation, schema, message, rpc, type…
+  file?: string                                   // a workspace: the file's id (a file set: its path)
+  address: string                                 // '#/paths/~1pets/get', 'specs/pets.yaml#/components/schemas/Pet'; the overview: '#' or 'file#'
+}
+interface HistoryPage { versions: HistoryVersion[]; next?: string }   // next: the cursor of the next page
+interface HistoryVersion {
+  id: string                                      // the host's id (commit sha, tag): what the route and read carry
+  label: string                                   // what rows, pickers and the lines show
+  date: string                                    // ISO 8601, shown as a medium date in the reader's locale
+  author?: string
+  message?: string
+  current?: boolean                               // the version shown (one document), or a comparison's after
+  before?: boolean                                // a comparison's before
+}
+type HistoryContent = ApiInput | ApiFile[] | FileSetInput
+interface HistoryRoute { version?: string; from?: string }   // View: version; Diff: from (before) → version (after; none: the current one)
+interface HistoryState extends HistoryRoute {
+  mode: 'view' | 'diff'
+  status: 'loading' | 'ready' | 'error'
+  error?: { kind: string; message: string }
+  changes: boolean                                // the document loaded is a comparison: Close returns to it
+  absent?: boolean                                // the open entry is in neither version shown
+}
+```
+
+The viewer aborts a request it no longer needs (`signal`) and ignores a late answer. A version marked `current` (or `before`) is never read: the viewer uses the side it has. A `read` should give the same kind of content as the document loaded (one document, a list of files, a file set); a Diff pairs two versions as the loaded comparison pairs its files. A minimal provider over a repository's API:
+
+```ts
+const cache = new Map<string, Promise<HistoryContent>>()
+const history: HistoryProvider = {
+  list: async ({ target, cursor, limit, signal }) => {
+    const r = await fetch(`/repo/log?path=${encodeURIComponent(target.address)}&after=${cursor ?? ''}&n=${limit}`, { signal })
+    return r.ok ? r.json() : null
+  },
+  read: ({ version }) => {
+    if (!cache.has(version)) cache.set(version, fetch(`/repo/raw/${version}/openapi.yaml`).then(async (r) => ({ text: await r.text() })))
+    return cache.get(version)!
+  },
+}
+```
 
 ## EntryAction, EntryActionContext
 
@@ -247,14 +302,25 @@ type EntryActionEvent = EntryActionContext & { id: string; anchor: HTMLElement }
 
 ```ts
 interface LinkContext {
-  href: string         // as written in the description ('../docs/auth.md', 'https://…'); '#' for a refused scheme
+  href: string         // as written in the description ('../docs/auth.md', 'https://…'); '#' for a refused scheme;
+                       // a schema link: its entry's route under hash routing ('#entry=…'), else '#'
   text: string
   entry?: string       // the entry whose description it is (an entry key in a workspace); none in an overview
   file?: string        // a workspace: that entry's file, or the file of the overview shown
+  origin: 'text' | 'rule' | 'schema'   // written by the author, made by a link rule, or a schema link
+  schema?: { entry: string; file?: string }   // a schema link: the entry it opens and its file
 }
 interface LinkOptions {
-  target?: '_blank' | '_self'                              // external http(s) links (default '_blank'); relative and '#' links open in the page
+  target?: '_blank' | '_self'                              // external http(s) links (default '_blank'); relative links open in the page
   onClick?(c: LinkContext, e: MouseEvent): boolean         // true: the host handled the click
+  rules?: LinkRule[]                                       // text such as ticket ids made into links, in order (default none)
+  disableSchemaLinks?: boolean                             // code spans never link to schemas (explicit ref links still do)
+}
+interface LinkRule {
+  pattern: string      // a RegExp source: '\\b[A-Z][A-Z0-9]+-\\d+\\b'
+  flags?: string       // any of 'i', 'm', 's', 'u' ('g' and 'y' are ignored)
+  href: string         // $0 the match, $1…$9 its groups (URL-encoded), $$ a dollar sign
+  title?: string       // the tooltip, same substitutions (not encoded); default the href
 }
 ```
 

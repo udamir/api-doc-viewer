@@ -21,13 +21,14 @@ import {
   MARK_TYPES,
   type MarkType,
   type MinimapSource,
+  noPreview,
   sameBar,
   type ScrollMode,
   type ScrollOption,
   scrollOptions,
 } from './minimap'
 import { C, K, type PreviewLine, type PreviewRows, pushToken, resetLine } from './preview'
-import type { Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
+import type { ChangeMarks, Line, TitleAction, LineView, Severity, ViewMode, ViewToken } from './model'
 import { esc, hashKey, Legend, Line as LineHtml, Pane, type RenderContext } from './render'
 import { AUTO_MAX, type ScrollHeight, Scroller, StaticScroller } from './scroller'
 import { isSource, type LinesSource, type LinesStream, localSource, type Variant } from './source'
@@ -48,16 +49,37 @@ import {
   writeStyle,
 } from './style'
 import { pageDiffer, type ValueDiffer } from './value-diffs'
+import { type WordDiff, wordDiffHtml } from '../core/word-diff'
+
+/** the period of the placeholder hatch down a column: 12px stripes at -45° (lines.css `.lb-hatch`) */
+const HATCH_PERIOD = 12 * Math.SQRT2
 
 export interface LinesViewOptions {
   view: ViewMode
+  /** @internal renders a description's Markdown (the shell's cached renderer) */
+  describe?: (markdown: string) => string
   /** column labels of side by side */
   labels?: [string, string]
+  /** no column labels above the lines (history mode: its bar names the versions compared); default false */
+  hideColumnLabels?: boolean
   /** a fixed style (stories, tests); default: the page-wide viewer style */
   style?: Partial<ViewerStyle>
   theme?: 'light' | 'dark' | 'system'
   /** show the changes legend above the pane */
   legend?: boolean
+  /**
+   * a comparison's replaced descriptions show the whole old and new text (default false: only their changed words are
+   * marked, inline one merged text (removed words struck, added words underlined), side by side each column its own
+   * text with its own marks; a description whose two texts share too little keeps the whole texts). No effect in
+   * documentation.
+   */
+  disableWordDiff?: boolean
+  /**
+   * how a comparison colours a replaced value and a replaced run of words (api-viewer-next#006): 'changed' (default) a
+   * colour of its own on both sides, the old one struck; 'added-removed' the old one as removed and the new one as added.
+   * A class on the view's root (`lb-marks-ar`): switching it redraws nothing.
+   */
+  changeMarks?: ChangeMarks
   /**
    * 'fill' (default): the view fills its host (which must give it a height: a view of 0 px logs one warning) and
    * scrolls its lines itself, with a minimap. 'auto': the view is as tall as its lines up to `maxHeight`, then scrolls
@@ -77,6 +99,11 @@ export interface LinesViewOptions {
   scroll?: ScrollOption
   /** @internal the scrollbar when neither `scroll` nor the viewer style sets one (default 'preview'; the embed's 'standard') */
   scrollDefault?: ScrollMode
+  /**
+   * @internal a resolved 'preview' scrollbar is drawn as 'standard' (default false): the shells set it where there is
+   * no room for a preview (below 900 px) or on a coarse pointer (api-viewer-next#008, D-21)
+   */
+  disablePreview?: boolean
   /** a wheel gesture that starts at an edge stays in the view (default false: it scrolls the page) */
   isolateScroll?: boolean
   /** @internal a stack draws the view in its own scroller */
@@ -216,6 +243,9 @@ export class LinesView {
   private ownSource: boolean
   private opts: LinesViewOptions
   private more = new Set<string>()
+  /** word diffs of the drawn replaced descriptions, by their two rendered texts; cleared with the lines */
+  private words = new Map<string, WordDiff>()
+  private wordsWarned = false
   /** the list of a switch or a picker, open in one layer above the page (no line paints over it) */
   private pop = new SegPop({ theme: () => this.root, pick: (o) => this.act(o) })
   private offStyle: () => void
@@ -418,7 +448,8 @@ export class LinesView {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style)
+    const o = scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', this.style)
+    return this.opts.disablePreview && o.mode === 'preview' ? noPreview(o) : o
   }
 
   /**
@@ -447,6 +478,13 @@ export class LinesView {
   }
 
   update(patch: Partial<LinesViewOptions> & { lines?: LinesInput }) {
+    // the change marks' colours: a class on the root (and the scrollbar's preview drawn again), nothing else redrawn
+    if ('changeMarks' in patch) {
+      this.opts = { ...this.opts, changeMarks: patch.changeMarks }
+      this.root.classList.toggle('lb-marks-ar', patch.changeMarks === 'added-removed')
+      this.sc?.minimap?.invalidate()
+      if (Object.keys(patch).length === 1) return
+    }
     if (patch.lines !== undefined) {
       this.setSource(patch.lines)
       this.picks.clear()
@@ -459,8 +497,18 @@ export class LinesView {
     }
     // other change types shown: previous / next starts again from the top
     if ('changeTypes' in patch && typesMask(patch.changeTypes) !== typesMask(this.opts.changeTypes)) this.cursor = -1
+    // a preview drawn as a standard bar or back: only the bar changes (the lines and the position stay)
+    if ('disablePreview' in patch && !!patch.disablePreview !== !!this.opts.disablePreview) {
+      this.opts = { ...this.opts, disablePreview: !!patch.disablePreview }
+      if (patch.scroll === undefined) this.applyScroll()
+      if (Object.keys(patch).length === 1) return
+    }
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
     if ('valueDiff' in patch && this.ex) this.ex.setDiffer(this.differOf(patch.valueDiff))
+    // the descriptions rewrap: the line at the top stays (the lines drawn are measured again by this render's draw)
+    if ('disableWordDiff' in patch && !!patch.disableWordDiff !== !!this.opts.disableWordDiff && this.proj) this.captureAnchor()
+    // side by side and inline switched (the shell's width, a reader's pick): the line at the top stays
+    if (patch.view !== undefined && patch.view !== this.opts.view && this.proj) this.captureAnchor()
     const { lines: _l, frame: _f, height: _h, maxHeight: _m, ...rest } = patch
     this.opts = { ...this.opts, ...rest }
     this.render()
@@ -482,6 +530,24 @@ export class LinesView {
     this.stream = this.wanted = undefined
     this.captureAnchor()
     this.proj = undefined
+    this.words.clear()
+  }
+
+  /** the cached word diff of two rendered descriptions; a failure draws today's display, said once */
+  private wordDiff = (before: string, after: string): WordDiff => {
+    const key = before + '\0' + after
+    let d = this.words.get(key)
+    if (!d) {
+      try {
+        d = wordDiffHtml(before, after)
+      } catch (e) {
+        if (!this.wordsWarned) console.warn('[api-doc-viewer] A description word diff failed; the whole texts are shown.', e)
+        this.wordsWarned = true
+        throw e
+      }
+      this.words.set(key, d)
+    }
+    return d
   }
 
   /** the variant of the structure for the current view and style */
@@ -513,7 +579,14 @@ export class LinesView {
     this.closePop()
     const style = this.style
     const exFormat = (this.exFormat = exampleShown(this.opts.exampleFormat ?? style.exampleFormat, style.exampleFormatPick))
-    const ctx: RenderContext = { view: this.opts.view, style, more: this.more, exFormat }
+    const ctx: RenderContext = {
+      view: this.opts.view,
+      style,
+      more: this.more,
+      exFormat,
+      ...(this.opts.describe ? { md: this.opts.describe } : {}),
+      ...(!this.opts.disableWordDiff && this.opts.view !== 'docs' ? { words: this.wordDiff } : {}),
+    }
     this.ctx = ctx
     const st = this.source.stream(this.variant(ctx.style))
     if (st !== this.stream) {
@@ -558,7 +631,12 @@ export class LinesView {
     this.exV++
     const own = this.mode === 'own' ? (this.opts.height === 'auto' ? ' lb-auto' : ' lb-fill') : ''
     this.root.className =
-      styleClasses(ctx.style) + ' lb-root' + own + (panel ? ' lb-withex lb-xside' : '') + (this.exBlock() === 'column' ? ' lb-xcols' : '')
+      styleClasses(ctx.style) +
+      ' lb-root' +
+      own +
+      (panel ? ' lb-withex lb-xside' : '') +
+      (this.exBlock() === 'column' ? ' lb-xcols' : '') +
+      (this.opts.changeMarks === 'added-removed' ? ' lb-marks-ar' : '')
     if (this.ex && this.exBlock() === 'column') this.root.style.setProperty('--lb-xshare', String(this.ex.share))
     else this.root.style.removeProperty('--lb-xshare')
     if (panel && ctx.style.examplesSidebar !== undefined) this.root.style.setProperty('--lb-exs-w', `${ctx.style.examplesSidebar}px`)
@@ -1184,7 +1262,8 @@ export class LinesView {
       const legend = this.opts.legend && this.opts.view !== 'docs' ? Legend() : ''
       const vs: LineView[] = []
       for (let i = from; i < to; i++) vs.push(this.at(i))
-      this.block.innerHTML = legend + Pane(vs, ctx, this.opts.labels, (l, j) => this.exExtra(l, from + j))
+      this.block.innerHTML =
+        legend + Pane(vs, ctx, this.opts.hideColumnLabels ? false : this.opts.labels, (l, j) => this.exExtra(l, from + j))
       this.drawnEls.clear()
       this.win = { from, to }
       fresh = this.collect(this.block.querySelectorAll(':scope > .lb-pane > [data-k]'))
@@ -1326,6 +1405,7 @@ export class LinesView {
   private measure(els: readonly Element[]): boolean {
     const p = this.proj
     if (!p) return false
+    this.hatchPhase()
     const seen = new Map<number, number>()
     for (const el of els) {
       const key = (el as HTMLElement).dataset.k!
@@ -1347,10 +1427,57 @@ export class LinesView {
     return true
   }
 
+  /** the placeholder stripes continue from row to row: each row holding one gets its top in the stripes' period
+   *  (`--hy`, 12√2 px down the -45° hatch), which shifts its gradient to one origin for the whole layer */
+  private hatchPhase(): void {
+    const layer = this.sc?.layer
+    if (!layer) return
+    const cells = layer.querySelectorAll<HTMLElement>('.lb-c.lb-hatch')
+    if (!cells.length) return
+    const top = layer.getBoundingClientRect().top
+    for (const c of cells) {
+      const row = c.parentElement
+      if (!row) continue
+      const y = row.getBoundingClientRect().top - top
+      const hy = (((y % HATCH_PERIOD) + HATCH_PERIOD) % HATCH_PERIOD).toFixed(2)
+      const was = row.style.getPropertyValue('--hy')
+      // phase 0 is the stylesheet's default: no property (and no style written where there is no layout)
+      if (hy === '0.00' || hy === HATCH_PERIOD.toFixed(2)) {
+        if (was) row.style.removeProperty('--hy')
+      } else if (was !== hy) row.style.setProperty('--hy', hy)
+    }
+  }
+
   // ---- scrolling ------------------------------------------------------------------------------------------------------
   /** the position of the lines (px from the top; a framed view: 0) */
   get scrollTop(): number {
     return this.sc?.y ?? 0
+  }
+
+  /**
+   * The first line in view: its key and how far (px) the view starts below its top; undefined before lines are drawn.
+   * `scrollTo(key, { align: 'start' })` and then that offset put the view back where it was (history mode's restore).
+   */
+  topLine(): { key: string; offset: number } | undefined {
+    const p = this.proj
+    if (!p || !p.count) return undefined
+    const top = this.scrollTop
+    const k = Math.min(p.count - 1, p.lineAt(Math.max(0, top - this.chromeTop)))
+    return { key: p.keyOf(p.visible[k]!), offset: Math.max(0, top - this.lineTop(k)) }
+  }
+
+  /** @internal a framed view: the line at px `y` of it, its key and px into it (the stack's place, D-14) */
+  lineAtPx(y: number): { key: string; offset: number } | undefined {
+    const p = this.proj
+    if (!p || !p.count) return undefined
+    const k = Math.min(p.count - 1, p.lineAt(Math.max(0, y - this.chromeTop)))
+    return { key: p.keyOf(p.visible[k]!), offset: y - this.lineTop(k) }
+  }
+
+  /** @internal a framed view: px of a visible line's top in it (by key); undefined when it is not shown */
+  pxOfLine(key: string): number | undefined {
+    const k = this.keyIndex(key)
+    return k < 0 ? undefined : this.lineTop(k)
   }
 
   /** the content px of visible position k's top */
@@ -2041,9 +2168,11 @@ export class LinesView {
       const line = el.closest<HTMLElement>('.lb-pane > [data-k]')?.dataset.k
       if (line) this.anchorLine(line)
     } else if (act === 'ex-side') {
-      ex.sideTabs.set(el.dataset.ex ?? '', (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff')
+      const tab = (el.dataset.tab as 'before' | 'after' | 'diff') ?? 'diff'
+      if (ex.side === tab) return true
+      ex.side = tab
       this.panelColumn()
-      if (el.id) refocus(`#${CSS.escape(el.id.replace(/-(before|after|diff)$/, '-' + el.dataset.tab))}`)
+      refocus(`.lb-xbar [data-act="ex-side"][data-tab="${tab}"]`)
       return true
     } else return false
     const id = el.id
@@ -2073,7 +2202,7 @@ export class LinesView {
       this.pop.toggle(t)
       return
     }
-    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt')
+    const radio = t.getAttribute?.('role') === 'radio' && !!t.closest('.lb-xfmt, .lb-xside')
     if (!radio && (t.getAttribute?.('role') !== 'tab' || !t.closest('.lb-xtabs, .lb-xseg'))) return
     const to = tabKey(e, t)
     if (!to) return
@@ -2141,8 +2270,15 @@ export class LinesView {
   private onClick = (e: MouseEvent) => {
     // selecting text (a drag, a double or triple click) opens or closes nothing
     if (!this.guard.allow(e)) return
+    // a description's link is the shell's (followLinks): it never toggles the description it is in (design.md D-15)
+    if ((e.target as HTMLElement).closest?.('a[data-av-link]')) return
     const el = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')
     if (!el || !this.root.contains(el)) return
+    // a line or a section bar opens or closes from its chevron only (a fold's Show button is a button of its own)
+    if ((el.dataset.act === 'toggle' || el.dataset.act === 'cycle') && el.matches('.lb-r, .lb-sec') && !onChevron(e, el)) return
+    // a clamped text opens and closes from its Show more / Show less only; its text stays selectable (the keyboard and
+    // an assistive technology, detail 0, still act on the whole clamp)
+    if (el.dataset.act === 'more' && el.matches('.lb-clamp') && e.detail && !(e.target as HTMLElement).closest('.lb-more')) return
     this.act(el)
   }
 
@@ -2152,7 +2288,11 @@ export class LinesView {
       e.preventDefault()
       this.act(el)
     }
-    if (e.key === 'Escape') this.closePop()
+    // consumed when a list was open: a sheet or drawer around the lines stays open (api-viewer-next#008)
+    if (e.key === 'Escape' && this.pop.button) {
+      e.preventDefault()
+      this.closePop()
+    }
   }
 
   private act(el: HTMLElement) {
@@ -2197,8 +2337,10 @@ export class LinesView {
       return
     }
     if (act === 'more') {
+      // a description with links has its toggle on Show more: the clamp says whether it fits
+      const clamp = el.classList.contains('lb-more') && el.parentElement?.classList.contains('lb-clamp') ? el.parentElement : el
       // a description that fits has nothing more to show
-      if (el.hasAttribute('data-fit')) return
+      if (clamp.hasAttribute('data-fit')) return
       if (this.more.has(key)) this.more.delete(key)
       else this.more.add(key)
       this.render()
@@ -2255,6 +2397,27 @@ export class LinesView {
 /** a share within its bounds, to 0.1 % (as the style keeps it: the view laid out at the share it keeps) */
 const clampShare = (f: number) => shareOf(f) ?? SHARE.dflt
 
+/** a touch screen's target for a chevron: 44 px square around it (the line's touch height) */
+const TOUCH_HALF = 22
+
+/**
+ * whether a click on a line or a section bar that opens or closes is on its chevron: only the chevron opens or closes
+ * it, a click on the rest (its text, which stays selectable) does nothing. A click from the keyboard or an assistive
+ * technology (`detail` 0) acts; a line without a chevron opens from anywhere on it. On a coarse pointer the chevron's
+ * target is 44 px square around it.
+ */
+function onChevron(e: MouseEvent, el: HTMLElement): boolean {
+  if (!e.detail) return true
+  const t = e.target as HTMLElement
+  if (t.closest('.lb-nbc')) return true
+  const shown = (from: Element) => [...from.querySelectorAll('.lb-nbc:not(.lb-space)')].find((c) => c.getClientRects().length > 0)
+  const chev = shown((t.closest('.lb-c, .lb-sec') as HTMLElement | null) ?? el)
+  if (!chev) return !shown(el)
+  if (typeof matchMedia !== 'function' || !matchMedia('(pointer: coarse)').matches) return false
+  const r = chev.getBoundingClientRect()
+  return Math.abs(e.clientX - (r.left + r.width / 2)) <= TOUCH_HALF && Math.abs(e.clientY - (r.top + r.height / 2)) <= TOUCH_HALF
+}
+
 /** a selector that finds a focused control again after its markup was drawn again */
 function focusKey(el: HTMLElement): string | undefined {
   if (el.id) return `#${CSS.escape(el.id)}`
@@ -2306,10 +2469,17 @@ export function fitClamps(clamps: readonly HTMLElement[]) {
   for (const c of open) c.classList.remove('lb-open')
   // reads (one layout); a clamp not laid out (hidden, no width) is left as it is
   const over = new Map<HTMLElement, boolean>()
+  // a word diff's marks behind a closed clamp (design.md D-12): counted like a value list's changes
+  const hidden = new Map<HTMLElement, { add: number; rem: number }>()
   for (const c of clamps) {
     const body = c.firstElementChild as HTMLElement | null
     if (!body || !c.isConnected || body.clientWidth === 0) continue
     over.set(c, body.scrollHeight > body.clientHeight + 1)
+    if (!body.classList.contains('lb-wd')) continue
+    const limit = body.getBoundingClientRect().top + body.clientHeight
+    const below = (sel: string) =>
+      open.includes(c) ? 0 : [...body.querySelectorAll<HTMLElement>(sel)].filter((m) => m.getBoundingClientRect().top >= limit - 1).length
+    hidden.set(c, { add: below('ins.lb-wda'), rem: below('del.lb-wdr') })
   }
   for (const c of open) c.classList.add('lb-open')
   // one line's old and new value in one cell (inline): cut when either is
@@ -2325,16 +2495,22 @@ export function fitClamps(clamps: readonly HTMLElement[]) {
   // writes
   for (const c of over.keys()) {
     const isCut = cut.get(group(c))!.get(c.dataset.key ?? '')!
+    // a description with links: the button is its Show more (design.md D-15)
+    const b = c.classList.contains('lb-lk') ? c.querySelector<HTMLElement>(':scope > .lb-more') : c
+    if (isCut) c.removeAttribute('data-fit')
+    else c.setAttribute('data-fit', '')
+    const h = hidden.get(c)
+    const more = h && c.querySelector<HTMLElement>(':scope > .lb-more')
+    if (h && more) moreLabel(more, c.classList.contains('lb-open'), h.add, h.rem)
+    if (!b) continue
     if (isCut) {
-      c.removeAttribute('data-fit')
-      c.setAttribute('role', 'button')
-      c.tabIndex = 0
-      c.setAttribute('aria-expanded', String(c.classList.contains('lb-open')))
+      b.setAttribute('role', 'button')
+      b.tabIndex = 0
+      b.setAttribute('aria-expanded', String(c.classList.contains('lb-open')))
     } else {
-      c.setAttribute('data-fit', '')
-      c.removeAttribute('role')
-      c.removeAttribute('tabindex')
-      c.removeAttribute('aria-expanded')
+      b.removeAttribute('role')
+      b.removeAttribute('tabindex')
+      b.removeAttribute('aria-expanded')
     }
   }
 }
@@ -2367,12 +2543,17 @@ function fitValues(lists: readonly HTMLElement[] | HTMLElement) {
     if (!m) continue
     const { btn, open, over, add, rem } = m
     btn.hidden = !open && !over
-    btn.classList.toggle('lb-mchg', add + rem > 0)
-    btn.innerHTML = open
-      ? 'Show less'
-      : 'Show more' + (add ? ` <span class="lb-mk-add">+${add}</span>` : '') + (rem ? ` <span class="lb-mk-rem">−${rem}</span>` : '')
-    btn.title = add + rem ? `${add ? add + ' added' : ''}${add && rem ? ', ' : ''}${rem ? rem + ' removed' : ''} below` : ''
+    moreLabel(btn, open, add, rem)
   }
+}
+
+/** Show more / Show less, with the changes behind it in their colours ("Show more +2 −1", "2 added, 1 removed below") */
+function moreLabel(btn: HTMLElement, open: boolean, add: number, rem: number) {
+  btn.classList.toggle('lb-mchg', add + rem > 0)
+  btn.innerHTML = open
+    ? 'Show less'
+    : 'Show more' + (add ? ` <span class="lb-mk-add">+${add}</span>` : '') + (rem ? ` <span class="lb-mk-rem">−${rem}</span>` : '')
+  btn.title = add + rem ? `${add ? add + ' added' : ''}${add && rem ? ', ' : ''}${rem ? rem + ' removed' : ''} below` : ''
 }
 
 /** mount lines into an element */

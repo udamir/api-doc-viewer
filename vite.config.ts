@@ -148,7 +148,7 @@ export default defineConfig({
           writeStyles()
         },
       },
-      deps: { neverBundle: [/^(api-smart-diff|graphql|gqlapi|protoapi|yaml)(\/|$)/] },
+      deps: { neverBundle: [/^(api-smart-diff|diff|graphql|gqlapi|marked|protoapi|yaml)(\/|$)/] },
       outputOptions: { comments: { legal: true, annotation: true, jsdoc: false } },
       alias: { './spawn': fileURLToPath(new URL('./src/worker/spawn.lib.ts', import.meta.url)) },
     },

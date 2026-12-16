@@ -27,6 +27,43 @@ describe('routing', () => {
   })
 })
 
+describe('T-05 route history fields (D-12)', () => {
+  const params = (h: string) => new URLSearchParams(h.replace(/^#/, ''))
+  const base = { entry: 'GET /pets', mode: 'after' as const }
+
+  it('T-05 View writes history=<id>; Diff with current writes historyFrom with an empty history; both; none removes them', () => {
+    const view = params(writeRoute('#example=x', { ...base, history: { version: 'v1' } } as never))
+    expect(view.get('history')).toBe('v1')
+    expect(view.has('historyFrom')).toBe(false)
+    expect(view.get('example')).toBe('x')
+    expect(view.get('entry')).toBe('GET /pets')
+
+    const cur = params(writeRoute('#example=x', { ...base, history: { from: 'v1' } } as never))
+    expect(cur.get('historyFrom')).toBe('v1')
+    expect(cur.has('history')).toBe(true)
+    expect(cur.get('history')).toBe('')
+
+    const both = params(writeRoute('#example=x', { ...base, history: { from: 'a', version: 'b' } } as never))
+    expect([both.get('historyFrom'), both.get('history')]).toEqual(['a', 'b'])
+
+    const none = params(writeRoute('#example=x&history=v1&historyFrom=v0', base))
+    expect(none.has('history')).toBe(false)
+    expect(none.has('historyFrom')).toBe(false)
+    expect(none.get('example')).toBe('x')
+  })
+
+  it('T-05 readRoute reads each form back; the round trip is equal', () => {
+    expect(readRoute('#entry=x&history=v1')).toMatchObject({ history: { version: 'v1' } })
+    expect(readRoute('#historyFrom=v1&history=')).toMatchObject({ history: { from: 'v1' } })
+    expect(readRoute('#historyFrom=a&history=b')).toMatchObject({ history: { from: 'a', version: 'b' } })
+    expect((readRoute('#entry=x&mode=diff') as { history?: unknown }).history).toBeUndefined()
+    for (const history of [{ version: 'v1' }, { from: 'v1' }, { from: 'a', version: 'b' }]) {
+      const h = writeRoute('#example=x', { ...base, history } as never)
+      expect(readRoute(h)).toEqual({ ...base, history })
+    }
+  })
+})
+
 describe('overview', () => {
   it('the head: the totals of a comparison and its labels, escaped', async () => {
     const { outline, summary, format } = await compared()

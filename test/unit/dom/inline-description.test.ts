@@ -3,8 +3,10 @@
 import { describe, expect, it } from 'vite-plus/test'
 import { layout } from '../../../src/lines/layout'
 import type { ViewMode } from '../../../src/lines/model'
+import { overviewHeadHtml } from '../../../src/dom/viewer/overview'
 import { Pane } from '../../../src/lines/render'
 import { DEFAULT_STYLE } from '../../../src/lines/style'
+import { LinesView } from '../../../src/lines/view'
 import { parseLines } from '../../helpers/dsl'
 
 const LONG_OLD = 'Old words. '.repeat(20).trim()
@@ -65,5 +67,39 @@ describe('a replaced description, side by side', () => {
     expect(cells[0]!.querySelector('.lb-ins')).toBeNull()
     expect(cells[1]!.querySelector('.lb-tk-q.lb-ins')).not.toBeNull()
     expect(cells[1]!.querySelector('.lb-del')).toBeNull()
+  })
+})
+
+describe('T-36 one seam for descriptions', () => {
+  const lines = parseLines(['=_0 n:Event', '=_1 n:id | q:Some *text*'].join('\n'))
+  const draw = (md?: (t: string) => string) =>
+    els(Pane(layout(lines, 'docs'), { view: 'docs', style: DEFAULT_STYLE, more: new Set<string>(), md }, ['v1', 'v2']))
+
+  it('t36 the description token renders what ctx.md returns', () => {
+    const d = draw((t) => '<i>' + t + '</i>')
+    const q = d.querySelector('.lb-tk-q')!
+    expect(q.querySelector('i')?.textContent).toBe('Some *text*')
+    expect(q.querySelector('em')).toBeNull()
+  })
+  it('t36 without ctx.md it renders renderMarkdown', () => {
+    const q = draw().querySelector('.lb-tk-q')!
+    expect(q.querySelector('em')?.textContent).toBe('text')
+  })
+  it('t36 a LinesView draws descriptions through its describe option', () => {
+    const h = document.createElement('div')
+    h.style.height = '400px'
+    document.body.append(h)
+    const view = new LinesView(h, lines, { view: 'docs', describe: (t) => '<i>' + t + '</i>' })
+    expect(h.querySelector('.lb-tk-q i')?.textContent).toBe('Some *text*')
+    view.destroy()
+    h.remove()
+  })
+  it('t36 the overview head renders the description through describe', () => {
+    const outline = { title: 'T', description: 'Hello *x*', format: 'openapi', stats: [], groupings: [], groups: {}, entries: new Map() }
+    const plain = overviewHeadHtml({ format: 'openapi', outline } as any)
+    expect(plain).toContain('<em>x</em>')
+    const html = overviewHeadHtml({ format: 'openapi', outline, describe: (t: string) => '<i>' + t + '</i>' } as any)
+    expect(html).toContain('<i>Hello *x*</i>')
+    expect(html).not.toContain('<em>')
   })
 })

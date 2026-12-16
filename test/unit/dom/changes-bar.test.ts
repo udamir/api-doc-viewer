@@ -1,7 +1,7 @@
 // The changes bar: counters that filter, the layout switch, previous / next with the position, the change list
 // (expand / collapse, a row per change: dot, description, ×N; a click reveals the next usage), its height set with the
 // handle (keys, double click, bounds) and kept page-wide.
-import { afterEach, describe, expect, it } from 'vite-plus/test'
+import { afterEach, describe, expect, it, vi } from 'vite-plus/test'
 import {
   CHANGE_ROW,
   type ChangesBarEvents,
@@ -15,6 +15,9 @@ import {
 } from '../../../src/dom/changes-bar'
 import type { ChangeGroup, DiffType } from '../../../src/core/types'
 import { frames, host } from '../../helpers/geometry'
+import { createController } from '../../../src/dom/controller'
+import { createSession } from '../../../src/session/session'
+import { compared } from '../../helpers/word-diff-session'
 
 afterEach(() => {
   document.body.innerHTML = ''
@@ -243,5 +246,83 @@ describe('the changes bar', () => {
     expect(bar.root.hidden).toBe(true)
     bar.destroy()
     expect(h.querySelector('.av-cb')).toBeNull()
+  })
+})
+
+// T-23 (api-viewer-next#004): the By words toggle
+describe('T-23 the By words toggle', () => {
+  const wd = (h: HTMLElement) => h.querySelector<HTMLButtonElement>('.av-cb-wd')
+
+  it('t23 a button before the layout group, not pressed; a click emits wordDiff with the opposite value', () => {
+    const h = host()
+    const bar = createChangesBar(h, { expanded: true })
+    const seen: unknown[] = []
+    bar.on('wordDiff' as never, ((e: unknown) => seen.push(e)) as never)
+    bar.update({ status: 'changed', counts: [2, 0, 1, 0, 1, 0], groups: GROUPS, layout: 'side-by-side', wordDiff: false } as never)
+    const b = wd(h)!
+    expect(b).not.toBeNull()
+    expect(b.textContent).toBe('By words')
+    expect(b.getAttribute('aria-pressed')).toBe('false')
+    expect(b.type).toBe('button')
+    const tools = h.querySelector('.av-cb-tools')!
+    expect(b.closest('.av-cb-tools')).toBe(tools)
+    const lay = h.querySelector('.av-cb-lay')!
+    expect(b.compareDocumentPosition(lay) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(b.closest('.av-cb-seg')).not.toBe(lay.closest('.av-cb-seg'))
+    expect(b.closest('.av-cb-seg')!.getAttribute('role')).toBe('group')
+    click(b)
+    expect(seen).toEqual([{ on: true }])
+    bar.update({ status: 'changed', counts: [2, 0, 1, 0, 1, 0], groups: GROUPS, layout: 'side-by-side', wordDiff: true } as never)
+    expect(wd(h)!.getAttribute('aria-pressed')).toBe('true')
+    click(wd(h)!)
+    expect(seen).toEqual([{ on: true }, { on: false }])
+  })
+
+  it('t23 no button when the data has no wordDiff', () => {
+    const { h } = make()
+    expect(wd(h)).toBeNull()
+  })
+
+  it('t23 on a controller: a click flips ctl.state().wordDiff and the button; focus stays on it after the redraw; the keys work', async () => {
+    const s = createSession(compared(), { worker: false })
+    await s.whenReady()
+    const ctl = createController(s)
+    const h = host()
+    const bar = createChangesBar(h, { controller: ctl })
+    try {
+      ctl.navigate({ entry: 'GET /pets' })
+      await vi.waitFor(() => expect(wd(h)).not.toBeNull())
+      // on by default
+      expect(wd(h)!.getAttribute('aria-pressed')).toBe('true')
+      wd(h)!.focus()
+      click(wd(h)!)
+      expect(ctl.state().wordDiff).toBe(false)
+      await vi.waitFor(() => expect(wd(h)!.getAttribute('aria-pressed')).toBe('false'))
+      await frames()
+      expect(document.activeElement).toBe(wd(h))
+      // a keyboard press on a button is a click
+      wd(h)!.click()
+      await frames()
+      expect(ctl.state().wordDiff).toBe(true)
+      expect(document.activeElement).toBe(wd(h))
+    } finally {
+      bar.destroy()
+      ctl.destroy()
+      s.destroy()
+    }
+  })
+
+  it('t23 not in documentation (no comparison)', async () => {
+    const s = createSession({ document: compared().after.document }, { worker: false })
+    await s.whenReady()
+    const ctl = createController(s)
+    const h = host()
+    const bar = createChangesBar(h, { controller: ctl })
+    ctl.navigate({ entry: 'GET /pets' })
+    await frames()
+    expect(h.querySelector('.av-cb-wd')).toBeNull()
+    bar.destroy()
+    ctl.destroy()
+    s.destroy()
   })
 })

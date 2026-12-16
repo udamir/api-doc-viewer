@@ -21,7 +21,7 @@
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=6 data-key="e:p:/pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=7 data-key="e:p:/pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=2 aria-selected=false data-i=8 data-key="e:p:/pets:DELETE /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>
 ## step 1: open a folder
@@ -49,7 +49,7 @@
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=6 data-key="e:p:/pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=7 data-key="e:p:/pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=2 aria-selected=false data-i=8 data-key="e:p:/pets:DELETE /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>
 -- focus <div.lb-vp role=tree tabindex=0 aria-activedescendant=av-sb-1-0 aria-label=Entries>
@@ -71,7 +71,7 @@
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=6 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -96,11 +96,11 @@
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>5</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>2</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>5</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>2</></>
     <button.av-sb-reset type=button disabled>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
@@ -111,7 +111,7 @@
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=6 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
@@ -137,11 +137,11 @@
     <label.av-sb-opt><input type=checkbox checked value=true></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>5</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>2</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>5</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>2</></>
     <button.av-sb-reset type=button>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
@@ -170,11 +170,11 @@
     <label.av-sb-opt><input type=checkbox checked value=true></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>5</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox checked value=true></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox checked value=true></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>2</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>5</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>2</></>
     <button.av-sb-reset type=button>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
@@ -203,11 +203,11 @@
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-removed></><>Removed</><.av-sb-n>1</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-sb-sw.av-sb-sw-changed></><>Changed</><.av-sb-n>5</></>
     <div.av-sb-pop-h>Severity</>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-breaking></><>Breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-risky></><>Risky</><.av-sb-n>1</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>5</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-non-breaking></><>Non-breaking</><.av-sb-n>6</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-deprecated></><>Deprecated</><.av-sb-n>2</></>
-    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>1</></>
+    <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-annotation></><>Annotation</><.av-sb-n>5</></>
     <label.av-sb-opt><input type=checkbox value=false></><i.av-dot.av-t-unclassified></><>Unclassified</><.av-sb-n>2</></>
     <button.av-sb-reset type=button disabled>Reset filters</>
    <div.av-sb-menu role=menu hidden aria-label="View options"></>
@@ -218,7 +218,7 @@
       <div.av-o-ovw.av-o-sel role=treeitem title="Pet store (overview)" aria-level=1 aria-selected=true data-i=0 data-key=ov style=padding-left:10px><svg.av-sb-oi aria-hidden=true><rect></><rect></><rect></><rect></></><.av-o-title>Overview</><.av-dot.av-sb-dot.av-t-annotation title=Annotation></></>
       <div.av-o-group.av-sb-open role=treeitem title="Everything about pets" aria-expanded=true aria-level=1 data-i=1 data-key=f:g:tag:pets style=padding-left:6px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>pets <.av-sb-cnt>(5)</></></>
       <div.av-o-group.av-sb-open role=treeitem title aria-expanded=true aria-level=2 data-i=2 data-key=f:g:tag:pets/photos style=padding-left:18px><svg.av-sb-chev aria-hidden=true><path></></><svg.av-sb-fi aria-hidden=true><path></><path></></><.av-sb-name>photos <.av-sb-cnt>(1)</></></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=3 aria-selected=false data-i=3 data-key="e:g:tag:pets/photos:GET /pets/{petId}/photos" style=padding-left:36px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets\nList pets" aria-level=2 aria-selected=false data-i=4 data-key="e:g:tag:pets:GET /pets" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List pets</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=5 data-key="e:g:tag:pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=6 data-key="e:g:tag:pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>

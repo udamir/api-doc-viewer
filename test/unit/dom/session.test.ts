@@ -1,8 +1,13 @@
 // The headless session (src/session/session.ts) in page mode: load, compare, reload, superseded loads, destroy, two
 // sessions apart, lines sources closed with their generation, pointers and examples.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vite-plus/test'
 import { EXAMPLES } from '../../../docs/.vitepress/examples/examples'
+import { multiSet } from '../../../docs/.vitepress/examples/multi-relations'
 import { createSession, type Session } from '../../../src/session/session'
+import { createHandler } from '../../../src/worker/handle'
+import type { Request, Response } from '../../../src/worker/protocol'
 
 const ex = (id: string) => EXAMPLES.find((e) => e.id === id)!
 const sessions: Session[] = []
@@ -125,5 +130,108 @@ describe('session', () => {
     expect(s.outline()).toBeUndefined()
     await expect(s.load(await ex('openapi').after())).rejects.toMatchObject({ kind: 'destroyed' })
     expect(s.lines('GET /pets').stream({ docs: true, annotations: true, optionsList: false }).error).toBe('closed')
+  })
+})
+
+/** a worker that runs the page handler and records its requests (as test/unit/dom/worker-factory.test.ts) */
+class FakeWorker {
+  onmessage: ((e: MessageEvent<Response>) => void) | null = null
+  onmessageerror: (() => void) | null = null
+  onerror: ((e: ErrorEvent) => void) | null = null
+  posted: Request[] = []
+  private h = createHandler()
+  constructor() {
+    setTimeout(() => this.onmessage?.({ data: { id: 0, type: 'ready' } } as MessageEvent<Response>), 0)
+  }
+  postMessage(req: Request) {
+    this.posted.push(req)
+    void this.h
+      .handle(req, (r) => this.onmessage?.({ data: r } as MessageEvent<Response>), { page: true })
+      .then((r) => this.onmessage?.({ data: r } as MessageEvent<Response>))
+  }
+  terminate() {}
+  addEventListener() {}
+}
+
+describe('session.usage', () => {
+  const ops = () => ({ text: readFileSync(join(import.meta.dirname, '../fixtures/usage/ops.yaml'), 'utf8'), name: 'ops.yaml' })
+  const bare = <T extends { ms: number }>({ ms: _ms, ...rest }: T) => rest
+
+  it('T-21 the same links in worker and page mode; the entry and the mode named; ids as the outline has them', async () => {
+    const made: FakeWorker[] = []
+    const w = track(createSession(ops(), { worker: () => made[made.push(new FakeWorker()) - 1] as unknown as Worker }))
+    const p = track(createSession(ops(), { worker: false }))
+    await Promise.all([w.whenReady(), p.whenReady()])
+    for (const key of ['POST /orders', 'GET /orders', 'schema Money', 'schema Order', 'schema Node']) {
+      const a = await w.usage(key)
+      const b = await p.usage(key)
+      expect(bare(a)).toEqual(bare(b))
+      expect(a).toMatchObject({ entry: key, mode: 'after' })
+    }
+    const order = await p.usage('POST /orders')
+    expect(order.sections.map((x) => x.link)).toEqual(['uses'])
+    expect(order.sections[0]!.items.map((i) => [i.entry, i.place])).toEqual([
+      ['schema NewOrder', 'Request body'],
+      ['schema Item', 'NewOrder.items[]'],
+      ['schema Money', 'Item.price'],
+      ['schema Order', 'Response 201'],
+    ])
+    expect(order).toMatchObject({ added: 0, removed: 0 })
+    const money = await p.usage('schema Money', 'after')
+    expect(money.sections.map((x) => [x.link, x.items.map((i) => i.entry)])).toEqual([
+      ['uses', []],
+      ['usedInOperations', ['GET /prices']],
+      ['usedInSchemas', ['schema Item', 'schema Order']],
+    ])
+    expect((await p.usage('document')).sections).toEqual([])
+  })
+
+  it('T-21 a second call is served from the cache: one request per entry and mode', async () => {
+    const made: FakeWorker[] = []
+    const s = track(createSession(ops(), { worker: () => made[made.push(new FakeWorker()) - 1] as unknown as Worker }))
+    await s.whenReady()
+    const usageRequests = () => made[0]!.posted.filter((r) => r.type === 'usage')
+    const first = await s.usage('POST /orders')
+    expect(usageRequests()).toHaveLength(1)
+    const again = await s.usage('POST /orders')
+    expect(usageRequests()).toHaveLength(1)
+    expect(again).toEqual(first)
+    await s.usage('POST /orders', 'after')
+    expect(usageRequests()).toHaveLength(1)
+    await s.usage('schema Money')
+    expect(usageRequests()).toHaveLength(2)
+    // a reload drops the cache
+    await s.load(ops())
+    await s.usage('POST /orders')
+    expect(usageRequests()).toHaveLength(3)
+  })
+
+  it('T-21 a comparison: diff mode marks, before and after modes do not', async () => {
+    const dir = join(import.meta.dirname, '../fixtures/usage')
+    const f = (name: string) => ({ text: readFileSync(join(dir, name), 'utf8'), name })
+    const s = track(createSession({ before: f('ops-v1.yaml'), after: f('ops-v2.yaml') }, { worker: false }))
+    await s.whenReady()
+    const diff = await s.usage('POST /orders')
+    expect(diff).toMatchObject({ mode: 'diff', added: 2, removed: 2 })
+    expect(
+      diff.sections[0]!.items.filter((i) => i.change === 'removed')
+        .map((i) => i.entry)
+        .sort(),
+    ).toEqual(['schema Gone', 'schema Result'])
+    const before = await s.usage('POST /orders', 'before')
+    expect(before).toMatchObject({ mode: 'before', added: 0, removed: 0 })
+    expect(before.sections[0]!.items.map((i) => i.entry)).toContain('schema Order')
+  })
+
+  it('T-21 a workspace returns entry keys', async () => {
+    const s = track(createSession(undefined, { worker: false }))
+    await s.load({ files: multiSet('multi-openapi-shared')!.after() })
+    const r = await s.usage('common:schema Money')
+    expect(r.entry).toBe('common:schema Money')
+    const items = r.sections.flatMap((x) => x.items)
+    expect(items.length).toBeGreaterThan(0)
+    for (const i of items) expect(i.entry).toMatch(/^[a-z]+:/)
+    expect(r.sections.find((x) => x.link === 'usedInSchemas')!.items.map((i) => i.entry)).toContain('orders:schema Order')
+    expect(await s.usage('common:schema Money')).toEqual(r)
   })
 })

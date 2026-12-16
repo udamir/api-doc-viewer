@@ -2,7 +2,8 @@
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
   <div.lb-xs>
-   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-h.lb-xs-hd><>Examples</></>
+   <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
    <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
     <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
     <div.lb-xcode>
@@ -38,12 +39,52 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e2 data-i=2>
+    <div.lb-xs-h><.lb-xs-t>400 Bad Request</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e2 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e3 data-i=3>
+    <div.lb-xs-h><.lb-xs-t>409 Conflict</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e3 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-xs-i data-ex=e4 data-i=4>
+    <div.lb-xs-h><.lb-xs-t>Any other status</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e4 data-side=after><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"code": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 
 ### shells-components--examples-async-api
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-root.lb-theme aria-label=Examples data-theme=light>
   <div.lb-xs>
-   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-h.lb-xs-hd><>Examples</></>
+   <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
    <div.lb-ex-i.lb-xs-i data-ex=e0 data-i=0>
     <div.lb-xs-h><.lb-xs-t>Message · UserSignedUp</><.lb-xgen.lb-xw title="Made from the schema: the document has no example">generated</></>
     <div.lb-xcode>
@@ -69,7 +110,8 @@
 <div.av-examples-root.av-root.sb-live data-theme=light data-ui-ready=1 style=max-width:640px>
  <aside.av-examples.lb-ex.lb-ex-diff.lb-root.lb-theme aria-label=Examples data-theme=light>
   <div.lb-xs>
-   <div.lb-ex-h.lb-xs-hd><>Examples</><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
+   <div.lb-ex-h.lb-xs-hd><>Examples</></>
+   <div.lb-xbar.lb-xs-c role=group aria-label="Examples view"><.lb-xseg.lb-xside role=radiogroup aria-label="Show each example"><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=before>Before</><button.lb-xsg role=radio tabindex=-1 type=button aria-checked=false data-act=ex-side data-tab=after>After</><button.lb-xsg role=radio tabindex=0 type=button aria-checked=true data-act=ex-side data-tab=diff>Diff</></><.lb-xgap></><.lb-xfmt role=radiogroup aria-label="Show the value as"><button.lb-xfm role=radio tabindex=0 type=button aria-checked=true data-act=ex-fmt data-ex=e0 data-fmt=json>JSON</><button.lb-xfm role=radio tabindex=-1 type=button aria-checked=false data-act=ex-fmt data-ex=e0 data-fmt=yaml>YAML</></></>
    <div.lb-ex-i.lb-ex-unchanged.lb-xs-i data-ex=e0 data-i=0>
     <div.lb-xs-h><.lb-xs-t>Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
     <div.lb-xcode>
@@ -105,6 +147,63 @@
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"vaccinated": </><.lb-xj-l>false</><.lb-xj-p>,</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"birthDate": </><.lb-xj-s>"2024-01-15"</></></></>
        <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e2 data-i=2>
+    <div.lb-xs-h><.lb-xs-t>400 Bad Request</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+    <div.lb-xs-p>
+     <div.lb-xcode>
+      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e2 data-side=after><svg aria-hidden=true><rect></><path></></></>
+      <div.lb-xbody>
+       <div.lb-xd.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"code": </><.lb-xd-was><.lb-xj-n>0</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"string"</></><.lb-xj-p>,</></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e3 data-i=3>
+    <div.lb-xs-h><.lb-xs-t>409 Conflict</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+    <div.lb-xs-p>
+     <div.lb-xcode>
+      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e3 data-side=after><svg aria-hidden=true><rect></><path></></></>
+      <div.lb-xbody>
+       <div.lb-xd.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"code": </><.lb-xd-was><.lb-xj-n>0</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"string"</></><.lb-xj-p>,</></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-i.lb-ex-removed.lb-xs-i data-ex=e4 data-i=4>
+    <div.lb-xs-h><.lb-xs-t>422 Unprocessable Content</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</><.lb-xw.lb-xw-rem>removed</></>
+    <div.lb-xcode>
+     <button.lb-xcp title="Copy the before value" type=button aria-label="Copy the before value" data-act=ex-copy data-ex=e4 data-side=before><svg aria-hidden=true><rect></><path></></></>
+     <div.lb-xbody>
+      <div.lb-xd.lb-xd-pre.lb-xd-u>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"fields": </><.lb-xj-p>[</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"name": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-k>"reason": </><.lb-xj-s>"string"</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+       <div.lb-xd-l><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
+   <div.lb-ex-changed.lb-ex-i.lb-xs-i data-ex=e5 data-i=5>
+    <div.lb-xs-h><.lb-xs-t>Any other status</><.lb-xgen.lb-xw title="Made from the schema on both sides: not a change of its own, it follows the schema's">generated</></>
+    <div.lb-xs-p>
+     <div.lb-xcode>
+      <button.lb-xcp title="Copy the value" type=button aria-label="Copy the value" data-act=ex-copy data-ex=e5 data-side=after><svg aria-hidden=true><rect></><path></></></>
+      <div.lb-xbody>
+       <div.lb-xd.lb-xd-u>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>{</></></></>
+        <div.lb-xd-chg.lb-xd-l><.lb-xd-s aria-hidden=true>~</><.lb-xd-code><.lb-xj-k>"code": </><.lb-xd-was><.lb-xj-n>0</></><.lb-xd-arr aria-hidden=true> → </><.lb-xd-now><.lb-xj-s>"string"</></><.lb-xj-p>,</></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-k>"message": </><.lb-xj-s>"string"</><.lb-xj-p>,</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-k>"details": </><.lb-xj-p>[</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-s>"string"</></></></>
+        <div.lb-xd-add.lb-xd-l><.lb-xd-s aria-hidden=true>+</><.lb-xd-code><.lb-xd-t><.lb-xj-p>]</></></></>
+        <div.lb-xd-l><.lb-xd-s aria-hidden=true></><.lb-xd-code><.lb-xd-t><.lb-xj-p>}</></></></>
 
 ### shells-components--sidebar
 <div.av-root.av-sidebar-root.sb-live data-theme=light data-ui-ready=1>
@@ -155,6 +254,6 @@
       <div.av-o-entry role=treeitem title="POST /pets\nCreate a pet" aria-level=2 aria-selected=false data-i=6 data-key="e:p:/pets:POST /pets" style=padding-left:24px><.av-sb-m.av-tok-post>POST</><.av-o-title>Create a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="GET /pets/{petId}\nInfo for a specific pet" aria-level=2 aria-selected=false data-i=7 data-key="e:p:/pets:GET /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>Info for a specific pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
       <div.av-o-entry role=treeitem title="DELETE /pets/{petId}\nDelete a pet" aria-level=2 aria-selected=false data-i=8 data-key="e:p:/pets:DELETE /pets/{petId}" style=padding-left:24px><.av-sb-m.av-tok-delete>DEL</><.av-o-title>Delete a pet</><.av-sb-removed.av-sb-st>Removed</></>
-      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-deprecated title=Deprecated></></>
+      <div.av-o-dep.av-o-entry role=treeitem title="GET /pets/{petId}/photos\nList photos of a pet\n(deprecated)" aria-level=2 aria-selected=false data-i=9 data-key="e:p:/pets:GET /pets/{petId}/photos" style=padding-left:24px><.av-sb-m.av-tok-get>GET</><.av-o-title>List photos of a pet</><.av-dot.av-sb-dot.av-t-breaking title=Breaking></></>
     <div.lb-mm.lb-mm-standard.lb-theme role=scrollbar aria-orientation=vertical></>
   <div.av-sb-empty hidden>Nothing matches</>

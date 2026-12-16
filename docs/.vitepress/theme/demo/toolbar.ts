@@ -1,6 +1,7 @@
 // The demo's one bar over a viewer, built on the package's public API only: what the host puts first (the demo's
-// example picker and files), the mode switch (Changes and the two versions), expand /
-// collapse all, the Style popup and the theme. The settings are in the Style popup: the viewer's own (hide unchanged,
+// example picker and files), the host's other controls (the demo's layout), the mode switch (Changes and the two
+// versions), expand / collapse all, the Style popup and the theme. Below 640 px of its own width the bar keeps one row:
+// the host's lead and a More disclosure that holds the rest. The settings are in the Style popup: the viewer's own (hide unchanged,
 // and what the host adds there) and the page-wide viewer style (stylebar.ts). Side by
 // side / inline and the change-type filters are on the viewer's changes bar. The library has no toolbar: this is what
 // a host writes. It follows the viewer with its `state` event; every control calls a viewer method.
@@ -13,9 +14,14 @@ export interface ToolbarOptions {
   theme?: boolean
   /** the host's controls at the start of the bar (kept by the host: the bar only places them) */
   lead?: HTMLElement
+  /** the host's controls after the lead (kept by the host); in the More menu on a narrow bar */
+  extra?: HTMLElement
   /** the host's settings, added to the popup's Viewer section */
   settings?: HTMLElement
 }
+
+/** below this width of its own the bar is one row: the lead and a More menu with the rest */
+const NARROW = 640
 
 const esc = (s: unknown): string =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
@@ -29,6 +35,8 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   root.className = 'dtb'
   root.innerHTML = `
       <span class="dtb-lead"></span>
+      <span class="dtb-group">
+      <span class="dtb-extra"></span>
       <div class="dtb-seg dtb-modes" role="tablist"></div>
       <button type="button" class="dtb-btn dtb-expand" title="Expand all (e)">Expand all</button>
       <button type="button" class="dtb-btn dtb-collapse" title="Collapse all (E)">Collapse</button>
@@ -42,10 +50,48 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
           <button type="button" class="avsb-tg dtb-hide" title="Unchanged fields start folded (in the changes)"><span class="kn" aria-hidden="true"></span>Hide unchanged</button>
         </div>
       </div></details>
-      ${opts.theme === false ? '' : '<button type="button" class="dtb-btn dtb-theme" title="Theme"></button>'}`
+      ${opts.theme === false ? '' : '<button type="button" class="dtb-btn dtb-theme" title="Theme"></button>'}
+      </span>
+      <details class="dtb-more" hidden><summary class="dtb-btn" title="Layout, mode, expand and collapse, style">More</summary><div class="dtb-more-pop"></div></details>`
   host.appendChild(root)
   const $ = <T extends HTMLElement>(sel: string) => root.querySelector(sel) as T
   if (opts.lead) $('.dtb-lead').appendChild(opts.lead)
+  if (opts.extra) $('.dtb-extra').appendChild(opts.extra)
+  // a narrow bar: the group moves into the More menu, and back when the bar is wide again
+  const group = $('.dtb-group')
+  const more = $<HTMLDetailsElement>('.dtb-more')
+  const morePop = $('.dtb-more-pop')
+  const groupAt = group.nextSibling
+  let narrow = false
+  const fit = (width: number) => {
+    if (width <= 0 || width < NARROW === narrow) return
+    narrow = width < NARROW
+    root.classList.toggle('dtb-narrow', narrow)
+    more.hidden = !narrow
+    if (narrow) morePop.appendChild(group)
+    else {
+      more.open = false
+      root.insertBefore(group, groupAt)
+    }
+  }
+  const ro = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver((es) => fit(es[0]!.contentRect.width))
+  ro?.observe(root)
+  fit(root.clientWidth)
+  // More closes on a pick (not on the settings in the Style popup), on Escape and on a tap outside it
+  morePop.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement
+    if (t.closest('button') && !t.closest('.dtb-style')) more.open = false
+  })
+  more.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !more.open) return
+    e.preventDefault()
+    more.open = false
+    more.querySelector('summary')!.focus()
+  })
+  const outside = (e: PointerEvent) => {
+    if (more.open && !more.contains(e.target as Node)) more.open = false
+  }
+  document.addEventListener('pointerdown', outside)
   const viewerEl = $('.dtb-viewer')
   if (opts.settings) viewerEl.appendChild(opts.settings)
   const modesEl = $('.dtb-modes')
@@ -110,6 +156,8 @@ export function mountToolbar(host: HTMLElement, viewer: Viewer, opts: ToolbarOpt
   return {
     destroy() {
       offState()
+      ro?.disconnect()
+      document.removeEventListener('pointerdown', outside)
       styleBar.destroy()
       root.remove()
     },

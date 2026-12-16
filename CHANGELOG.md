@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (2026-12-16)
+
+- **Descriptions:** full CommonMark and GitHub Markdown; `links.rules` links ticket ids; `` `Pet` `` and ref links open that schema, across files.
+- **Changes:** changed descriptions mark only changed words (`disableWordDiff`); replaced values are amber, old struck (`changeMarks` keeps red / green).
+- **Links tab and schema examples:** `showLinks` adds a Links tab (uses / used by); schemas and Protobuf messages get a generated example.
+- **History:** a `history` provider adds a History tab with an entry's or the document's versions: view one, compare any two, go back in one click.
+- **Phones and tablets:** fits the host's width (give it one): examples in a sheet below 1200 px; drawer, inline changes below 900; 44 px targets.
+- **Host header and overview:** `hideCompactToolbar`, `openNav()`, `openPanel()`, `closeOverlays()`, `state().overlay`; the overview fills the width.
+
 ## 0.3.5 (2026-12-11)
 
 - **Breaking:** boolean options that defaulted to `true` are renamed to default to `false`, and the old names are removed: `sidebar`→`hideSidebar`, `changesBar`→`hideChangesBar`, `keys`→`disableKeys`, `hideUnchanged`→`showUnchanged`, `hideSchemas`→`showSchemas` (attributes likewise, e.g. `hide-sidebar`, `show-schemas`).

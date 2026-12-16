@@ -7,21 +7,86 @@
  */
 import { DIFF_TYPES } from '../core/diff-types'
 import type { SearchQuery } from '../core/search'
-import type { ChangeGroup, DiffType } from '../core/types'
+import type { ChangeGroup, DiffType, EntryRef } from '../core/types'
 import type { DocHit } from '../worker/search'
-import type { ViewMode } from '../lines/model'
+import type { ChangeMarks, ViewMode } from '../lines/model'
 import type { LinesView, ResponsesState } from '../lines/view'
+import {
+  entryTargetOf,
+  type HistoryList,
+  HistoryMode,
+  type HistoryProvider,
+  type HistoryRoute,
+  type HistoryTarget,
+  type HistoryVersion,
+  targetOf as historyTargetOf,
+} from '../session/history'
 import type { Mode, Session, SessionInfo } from '../session/session'
+import { type HistoryPlace, HistoryRoutes } from './history-routes'
 
 /** the layout of a comparison's lines */
 export type Layout = 'side-by-side' | 'inline'
+export type { ChangeMarks }
 export type Theme = 'light' | 'dark' | 'system'
 
 export type { ResponsesState }
 
+/** history mode: what the viewer shows instead of the document loaded (a past version, or two compared) */
+export interface HistoryState extends HistoryRoute {
+  /** 'view': the version `version`; 'diff': `from` (before) → `version` (after; none: the current one) */
+  mode: 'view' | 'diff'
+  status: 'loading' | 'ready' | 'error'
+  /** status 'error': why the versions could not be read, compared or shown */
+  error?: { kind: string; message: string }
+  /** the document before history mode was a comparison: Close returns to the changes */
+  changes: boolean
+  /** the open entry is in neither version shown */
+  absent?: boolean
+}
+
+/** @internal where a history route opens (the viewer's route on its first load: its entry and file, D-29) */
+export interface HistoryAt {
+  entry?: string
+  file?: string
+  cause?: 'user' | 'api' | 'load'
+}
+
+/** @internal what the history panel and bar use: the controller's history core and the target of what is open */
+export interface HistoryHost {
+  watch(target: HistoryTarget, cb: (l: HistoryList) => void): () => void
+  more(target: HistoryTarget): void
+  retry(target: HistoryTarget): void
+  /** any version a list returned (labels for the bar) */
+  version(id: string): HistoryVersion | undefined
+  /** the history target of the open entry, else of the overview shown */
+  target(): HistoryTarget
+  /** open a route as the reader (events with cause 'user') */
+  open(route: HistoryRoute): Promise<boolean>
+  close(): Promise<void>
+  /** a provider is set */
+  provided(): boolean
+  /** history mode's state (undefined: the document loaded) */
+  state(): HistoryState | undefined
+  /**
+   * called when what the panel shows may change: the provider set or unset, history mode changed, a load (a host load
+   * drops the lists and their watchers: watch again)
+   */
+  on(cb: () => void): () => void
+}
+
 export interface ControllerOptions {
   /** the comparison's layout (default 'side-by-side') */
   layout?: Layout
+  /**
+   * a comparison's replaced descriptions show the whole old and new text (default false: only their changed words
+   * marked; a description whose texts share too little keeps the whole texts); `setWordDiff`
+   */
+  disableWordDiff?: boolean
+  /**
+   * how a comparison colours a replaced value and a replaced run of words: 'changed' (default) a colour of its own on
+   * both sides, 'added-removed' the old one removed and the new one added; `setChangeMarks`
+   */
+  changeMarks?: ChangeMarks
   /** the change types kept (default every type) */
   filters?: DiffType[]
   /** unchanged fields shown (default false: folded) */
@@ -38,6 +103,8 @@ export interface ControllerOptions {
    * the mode and entry open before when the new document has them). An entry the document does not have is none.
    */
   start?(info: SessionInfo): { mode?: Mode; entry?: string; file?: string }
+  /** the host's versions of an entry or of the document: the History tab and history mode (default none) */
+  history?: HistoryProvider
 }
 
 /** the reader's state (a copy) */
@@ -49,6 +116,15 @@ export interface ControllerState {
   /** a workspace: the open entry's file; no entry open: the file whose overview is shown (undefined: the workspace's) */
   file?: string
   layout: Layout
+  /**
+   * the comparison's layout drawn: `layout`, or 'inline' where the shell is too narrow for side by side (below 640 px
+   * always; below 900 px unless the reader picked side by side there)
+   */
+  appliedLayout: Layout
+  /** a comparison's replaced descriptions show their changed words marked */
+  wordDiff: boolean
+  /** how a replaced value is coloured: 'changed' or 'added-removed' */
+  changeMarks: ChangeMarks
   /** how the lines are drawn: 'docs' (documentation), or the comparison's layout in diff mode */
   view: ViewMode
   /** the change types kept, in severity order */
@@ -62,6 +138,8 @@ export interface ControllerState {
   change: { position: number; total: number } | undefined
   /** the open entry's responses as its lines show them (listed or a switch, the chosen one); undefined: none */
   responses: ResponsesState | undefined
+  /** history mode: the version shown or compared; undefined: the document loaded */
+  history?: HistoryState
 }
 
 export interface ControllerEvents {
@@ -81,6 +159,10 @@ export interface ControllerEvents {
   }
   filters: { types: DiffType[] }
   layout: { layout: Layout }
+  /** replaced descriptions by words turned on or off */
+  wordDiff: { on: boolean }
+  /** the colouring of replaced values switched */
+  changeMarks: { marks: ChangeMarks }
   /** unchanged fields shown or folded */
   showUnchanged: { show: boolean }
   /** the theme set, or the system's changed under 'system' (`system`: true) */
@@ -95,6 +177,11 @@ export interface ControllerEvents {
   response: ResponsesState | undefined
   /** the text marked in the lines drawn (a search's query; undefined: none) */
   highlight: SearchQuery | undefined
+  /**
+   * history mode started, changed or ended (`state` undefined). `cause`: 'user' the reader (the panel, the bar), 'api'
+   * a call (`openHistory`, `closeHistory`, `setHistory`), 'load' a host load ended it or a route opened it
+   */
+  history: { state: HistoryState | undefined; cause: 'user' | 'api' | 'load' }
   /** after any of the above */
   state: ControllerState
 }
@@ -110,6 +197,10 @@ export interface Controller {
    */
   navigate(target: { entry?: string; mode?: Mode; file?: string }): void
   setLayout(layout: Layout): void
+  /** a comparison's replaced descriptions show their changed words marked (true) or the whole texts */
+  setWordDiff(on: boolean): void
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  setChangeMarks(marks: ChangeMarks): void
   /** the change types kept: the lines, their scrollbar, previous / next, the bar's list and the sidebar's marks */
   setFilters(types: DiffType[]): void
   /** unchanged fields shown (true) or folded */
@@ -140,6 +231,17 @@ export interface Controller {
   setHighlight(query: SearchQuery | string | undefined): void
   /** show a response in the open entry's lines (a switch: its option picked); false when they have none of that status */
   pickResponse(status: string): boolean
+  /** set or unset the history provider; in history mode the document loaded is restored first */
+  setHistory(history: HistoryProvider | undefined): void
+  /**
+   * Show a past version (`{ version }`), or compare two (`{ from, version }`; no `version`: with the current one).
+   * Resolves true once shown: the route already shown is a no-op, one that failed is tried again, View of the version
+   * marked current is `closeHistory`. Waits for a host load in flight; false on a session with no document, or when
+   * the versions could not be read or compared (`state().history.status` 'error').
+   */
+  openHistory(route: HistoryRoute): Promise<boolean>
+  /** leave history mode: the document loaded before comes back with the mode, entry and opened rows it had */
+  closeHistory(): Promise<void>
   /** the open entry's lines view (an entry view on the controller draws it), undefined when none */
   readonly lines: LinesView | undefined
   on<E extends keyof ControllerEvents>(event: E, cb: (e: ControllerEvents[E]) => void): () => void
@@ -156,6 +258,12 @@ export interface LinesTarget {
   openPart(entry: string, rowId: string, current: () => boolean): Promise<boolean>
   revealLine(entry: string, key: string, part: number | undefined, current: () => boolean): Promise<boolean>
 }
+
+/**
+ * @internal how the shell's width limits the comparison's layout drawn (api-viewer-next#008, D-18): 'inline' below
+ * 640 px (always inline), 'inline-default' at 640-899 (inline unless side by side was picked there), 'none' at 900+
+ */
+export type WidthLimit = 'inline' | 'inline-default' | 'none'
 
 /** wait (a few frames, up to 3 s) until `ok()` */
 export async function until(ok: () => boolean, ms = 3000): Promise<boolean> {
@@ -174,6 +282,12 @@ export class ControllerImpl implements Controller {
   /** a workspace: the file whose overview is shown (no entry open) */
   file: string | undefined
   layout: Layout
+  /** how the shell's width limits the layout drawn (`setWidthLimit`) */
+  private limit: WidthLimit = 'none'
+  /** side by side was picked while the limit was 'inline-default': drawn there (D-18) */
+  private pickedNarrow = false
+  wordDiff: boolean
+  changeMarks: ChangeMarks
   filters: Set<DiffType>
   hideUnchanged: boolean
   theme: Theme
@@ -204,6 +318,28 @@ export class ControllerImpl implements Controller {
   private off: (() => void)[] = []
   private offResponses: (() => void) | undefined
   private media: MediaQueryList | undefined
+  /** history mode's routes around the core (shared with the embed) */
+  private readonly routes: HistoryRoutes
+  /** the history core (lists, reads, its loads) */
+  readonly hist: HistoryMode
+  /** history mode's state (undefined: the document loaded) */
+  get history(): HistoryState | undefined {
+    return this.routes.state
+  }
+  /** what history mode replaced: restored by the restore load */
+  private savedView: { mode: Mode; entry: string | undefined; file: string | undefined; cycle: Map<string, Set<string>> } | undefined
+  /** the open entry is in neither version shown (set by a history load) */
+  private absent = false
+  private destroyed = false
+  /** where the next history load opens (a route's entry and file) */
+  private histAt: HistoryPlace | undefined
+  /**
+   * the original document's entries (its outlines' maps, kept on entering history): the target of an entry the versions
+   * shown lack (the absent state, D-15) is the one the document named
+   */
+  private origEntries: (Map<string, EntryRef> | undefined)[] = []
+  /** @internal the shell destroys the session with the controller (its own): `destroy()` restores nothing (D-28) */
+  ownsSession = false
 
   constructor(
     readonly session: Session,
@@ -213,9 +349,41 @@ export class ControllerImpl implements Controller {
     this.entry = undefined
     this.file = undefined
     this.layout = o.layout ?? 'side-by-side'
+    this.wordDiff = !o.disableWordDiff
+    this.changeMarks = o.changeMarks === 'added-removed' ? 'added-removed' : 'changed'
     this.filters = new Set(o.filters ?? DIFF_TYPES)
     this.hideUnchanged = !(o.showUnchanged ?? false)
     this.theme = o.theme ?? 'system'
+    this.routes = new HistoryRoutes(session, o.history, {
+      place: (at) => ({
+        entry: at && 'entry' in at ? at.entry : this.entry,
+        file: at && 'file' in at ? at.file : this.file,
+      }),
+      targetFor: (pl) => this.targetFor(pl.entry, pl.file),
+      isCurrent: (pl) => pl.entry === this.entry && pl.file === this.file,
+      absent: () => this.absent,
+      opening: (at) => {
+        this.histAt = at
+      },
+      entered: () => {
+        this.savedView = { mode: this.mode, entry: this.entry, file: this.file, cycle: this.cycle }
+        this.absent = false
+        // the original's outlines (the session still holds them: the core reports before it loads)
+        this.origEntries = [this.session.outline('after')?.entries, this.session.outline('before')?.entries]
+      },
+      ended: () => {
+        this.savedView = undefined
+        this.origEntries = []
+        this.histAt = undefined
+        this.absent = false
+      },
+      emit: (e) => {
+        this.emit('history', e)
+        this.changed()
+      },
+    })
+    this.hist = this.routes.core
+    this.savedView = undefined
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       this.media = window.matchMedia('(prefers-color-scheme: dark)')
       this.media.addEventListener('change', this.onMedia)
@@ -257,7 +425,27 @@ export class ControllerImpl implements Controller {
 
   /** the lines' view: the layout of a comparison in diff mode, else documentation */
   get view(): ViewMode {
-    return this.mode === 'diff' && this.loaded?.summary ? this.layout : 'docs'
+    return this.mode === 'diff' && this.loaded?.summary ? this.appliedLayout : 'docs'
+  }
+
+  /** @internal the comparison's layout drawn: the choice, limited by the shell's width (D-18) */
+  get appliedLayout(): Layout {
+    if (this.limit === 'inline') return 'inline'
+    if (this.limit === 'inline-default') return this.layout === 'side-by-side' && this.pickedNarrow ? 'side-by-side' : 'inline'
+    return this.layout
+  }
+
+  /**
+   * @internal the shell's width class changed: the layout drawn follows it (a `layout` event when it changed); the
+   * choice (`layout`) stays
+   */
+  setWidthLimit(limit: WidthLimit): void {
+    if (limit === this.limit) return
+    const was = this.appliedLayout
+    this.limit = limit
+    if (this.appliedLayout === was) return
+    this.emit('layout', { layout: this.layout })
+    this.changed()
   }
 
   get appliedTheme(): 'light' | 'dark' {
@@ -302,6 +490,9 @@ export class ControllerImpl implements Controller {
       entry: this.entry,
       ...(file !== undefined ? { file } : {}),
       layout: this.layout,
+      appliedLayout: this.appliedLayout,
+      wordDiff: this.wordDiff,
+      changeMarks: this.changeMarks,
       view: this.view,
       filters: this.types,
       showUnchanged: !this.hideUnchanged,
@@ -309,6 +500,7 @@ export class ControllerImpl implements Controller {
       appliedTheme: this.appliedTheme,
       change: this.change,
       responses: this.responses,
+      ...(this.history ? { history: { ...this.history } } : {}),
     }
   }
 
@@ -341,10 +533,136 @@ export class ControllerImpl implements Controller {
     this.seq++
   }
 
+  /** a history load: the version (View: mode 'after') or the comparison (Diff); the entry kept, `absent` when missing */
+  private adoptHistory(info: SessionInfo): void {
+    const at = this.histAt
+    this.histAt = undefined
+    this.loaded = info
+    // a new map: the saved one comes back with the restore
+    this.cycle = new Map()
+    this.stopped = undefined
+    this.groups = []
+    this.groupsFor = undefined
+    this.first = false
+    if (at) {
+      this.entry = at.entry
+      this.file = at.file
+    }
+    this.mode = this.history?.mode === 'diff' && info.summary ? 'diff' : 'after'
+    this.absent = this.entry !== undefined && !this.session.outline(this.mode)?.entries.has(this.entry)
+    if (this.entry === undefined) this.file = this.overviewFile(this.file)
+    this.seq++
+  }
+
+  /** in history mode: whether the open entry is in neither version shown, after a navigation (D-15) */
+  private refreshAbsent(): void {
+    const h = this.history
+    if (!h) return
+    const absent = this.entry !== undefined && !this.session.outline(this.mode)?.entries.has(this.entry)
+    if (absent === this.absent) return
+    this.absent = absent
+    const { absent: _, ...rest } = h
+    this.routes.state = absent ? { ...rest, absent: true } : rest
+  }
+
+  /** the restore load: the mode, entry, file and opened rows history mode replaced */
+  private adoptRestore(info: SessionInfo): void {
+    const v = this.savedView
+    if (!v) return this.adopt(info)
+    this.loaded = info
+    this.cycle = v.cycle
+    this.stopped = undefined
+    this.groups = []
+    this.groupsFor = undefined
+    this.first = false
+    this.mode = info.summary ? v.mode : 'after'
+    this.entry = v.entry !== undefined && this.session.outline(this.mode)?.entries.has(v.entry) ? v.entry : undefined
+    this.file = this.entry === undefined ? this.overviewFile(v.file) : undefined
+    this.absent = false
+    this.seq++
+  }
+
   private load(info: SessionInfo): void {
-    this.adopt(info)
+    if (!this.hist.owns(info.generation)) this.adopt(info)
+    else if (this.hist.restores(info.generation)) this.adoptRestore(info)
+    else this.adoptHistory(info)
     this.emit('load', info)
     this.changed()
+  }
+
+  // ------------------------------------------------------------------------------------------------ history
+
+  /** the history host's listeners told of a provider change */
+  private readonly providerCbs = new Set<() => void>()
+
+  /** @internal the panel's and the bar's access to history */
+  readonly historyHost: HistoryHost = {
+    watch: (t, cb) => this.hist.watch(t, cb),
+    more: (t) => this.hist.more(t),
+    retry: (t) => this.hist.retry(t),
+    version: (id) => this.hist.version(id),
+    target: () => this.historyTarget(),
+    open: (route) => this.routes.open(route, undefined, 'user'),
+    close: () => this.routes.close('user'),
+    provided: () => this.hist.provided,
+    state: () => (this.history ? { ...this.history } : undefined),
+    on: (cb) => {
+      this.providerCbs.add(cb)
+      const offs = [this.on('history', () => cb()), this.on('load', () => cb())]
+      return () => {
+        this.providerCbs.delete(cb)
+        for (const f of offs) f()
+      }
+    },
+  }
+
+  /** @internal what moved history last: the cause of its loads (the viewer's `navigate` event: 'load' replaces the route) */
+  get historyCause(): 'user' | 'api' | 'load' {
+    return this.routes.cause
+  }
+
+  /** the target of the open entry (or overview); in history mode the one opened while the reader stays on it */
+  private historyTarget(): HistoryTarget {
+    return this.routes.target()
+  }
+
+  /** an entry's target (none: the overview's); in history mode an entry the versions lack: the original's (D-15) */
+  private targetFor(entry: string | undefined, file: string | undefined): HistoryTarget {
+    const t = historyTargetOf(this.session, entry, file, this.mode)
+    if (t.kind === 'entry' || entry === undefined || !this.history) return t
+    for (const m of this.origEntries) {
+      const e = m?.get(entry)
+      if (e) return entryTargetOf(e)
+    }
+    return t
+  }
+
+  /**
+   * @internal the history host of one entry (a stacked column, D-06): its list is that entry's, and a version picked
+   * there opens history mode at that entry
+   */
+  historyHostFor(entry: string): HistoryHost {
+    const base = this.historyHost
+    return {
+      ...base,
+      target: () => this.targetFor(entry, undefined),
+      open: (route) => this.routes.open(route, entry === this.entry ? undefined : { entry }, 'user'),
+    }
+  }
+
+  setHistory(history: HistoryProvider | undefined): void {
+    // history mode ends: the core restores the original (or stops an open still reading)
+    this.routes.setProvider(history)
+    for (const cb of [...this.providerCbs]) cb()
+  }
+
+  openHistory(route: HistoryRoute, at?: HistoryAt): Promise<boolean> {
+    if (this.destroyed) return Promise.resolve(false)
+    return this.routes.open(route, at, at?.cause ?? 'api')
+  }
+
+  closeHistory(): Promise<void> {
+    return this.routes.close('api')
   }
 
   // ------------------------------------------------------------------------------------------------ navigation
@@ -374,6 +692,7 @@ export class ControllerImpl implements Controller {
     this.seq++
     this.stopped = undefined
     this.pendingStep = undefined
+    this.refreshAbsent()
     this.emit('navigate', { entry: this.entry, mode: this.mode, ...(this.file !== undefined ? { file: this.file } : {}), previous })
     this.changed()
     this.fetchChanges()
@@ -430,7 +749,26 @@ export class ControllerImpl implements Controller {
 
   setLayout(layout: Layout): void {
     this.layout = layout
+    // side by side picked where it is drawn only when picked (640-899); inline, or a pick where it is drawn anyway,
+    // needs no flag (a pick on a phone keeps it as it is: drawn once the shell is wide enough)
+    if (layout === 'inline' || this.limit === 'none') this.pickedNarrow = false
+    else if (this.limit === 'inline-default') this.pickedNarrow = true
     this.emit('layout', { layout })
+    this.changed()
+  }
+
+  setWordDiff(on: boolean): void {
+    if (!!on === this.wordDiff) return
+    this.wordDiff = !!on
+    this.emit('wordDiff', { on: this.wordDiff })
+    this.changed()
+  }
+
+  setChangeMarks(marks: ChangeMarks): void {
+    const m: ChangeMarks = marks === 'added-removed' ? 'added-removed' : 'changed'
+    if (m === this.changeMarks) return
+    this.changeMarks = m
+    this.emit('changeMarks', { marks: m })
     this.changed()
   }
 
@@ -602,8 +940,11 @@ export class ControllerImpl implements Controller {
   destroy(): void {
     // work in flight (a reveal, an entry opening) stops
     this.seq++
+    this.destroyed = true
+    // nothing follows the session any more; a session the shell does not destroy gets the original back (D-28)
     for (const f of this.off) f()
     this.off = []
+    this.routes.dispose(!this.ownsSession)
     this.offResponses?.()
     this.offResponses = undefined
     this.media?.removeEventListener('change', this.onMedia)

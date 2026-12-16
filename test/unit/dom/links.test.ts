@@ -71,7 +71,7 @@ describe('description links', () => {
     await until(() => !!anchor(el, 'auth'))
     // handled by the host: the browser does nothing
     expect(click(anchor(el, 'auth')!)).toBe(false)
-    expect(seen[0]).toEqual({ href: '../docs/auth.md', text: 'auth', entry: opId(s) })
+    expect(seen[0]).toEqual({ href: '../docs/auth.md', text: 'auth', entry: opId(s), origin: 'text' })
     take = false
     const site = anchor(el, 'site')!
     expect(click(site)).toBe(true)
@@ -87,7 +87,8 @@ describe('description links', () => {
     expect(cdn.target).toBe('_self')
     for (const text of ['auth', 'top']) {
       const a = anchor(el, text)!
-      expect(click(a)).toBe(true)
+      // a `#…` link never reaches the browser (design.md D-12); a relative one does
+      expect(click(a)).toBe(text === 'auth')
       expect(a.target).toBe('')
       expect(a.hasAttribute('rel')).toBe(false)
     }
@@ -102,7 +103,7 @@ describe('description links', () => {
     v.on('link', (l) => seen.push(l))
     await until(() => !!anchor(el, 'the guide'))
     expect(click(anchor(el, 'the guide')!)).toBe(true)
-    expect(seen).toEqual([{ href: 'docs/guide.md', text: 'the guide' }])
+    expect(seen).toEqual([{ href: 'docs/guide.md', text: 'the guide', origin: 'text' }])
     v.navigate({ entry: opId(s) })
     await until(() => !!anchor(el, 'site'))
     click(anchor(el, 'site')!)
@@ -160,5 +161,50 @@ describe('description links', () => {
       ['description', '../docs/auth.md'],
       ['description', 'https://example.com/x'],
     ])
+  })
+})
+
+describe('T-20 hash hrefs never change the route', () => {
+  const HASHES = {
+    ...DOC,
+    paths: {
+      '/pets': {
+        get: {
+          summary: 'List pets',
+          description: 'Jump [top](#top) or [n](#/components/schemas/Nope).',
+          responses: { '200': { description: 'ok' } },
+        },
+      },
+    },
+  }
+  it('t20 clicking a `#...` link is prevented, leaves the hash and the open entry alone, and says origin text', async () => {
+    history.replaceState(null, '', '#')
+    const s = await page({ text: JSON.stringify(HASHES) })
+    const el = host()
+    const seen: LinkContext[] = []
+    const v = createViewer(el, { session: s, routing: 'hash', hideSidebar: true })
+    cleanups.push(() => v.destroy())
+    v.on('link', (l) => seen.push(l))
+    await until(() => !!el.querySelector('.av-ovt-name'))
+    v.navigate({ entry: opId(s) })
+    await until(() => !!anchor(el, 'top'))
+    const hash = location.hash
+    const open = v.state().entry
+    expect(open).toBe(opId(s))
+    for (const [text, href] of [
+      ['top', '#top'],
+      ['n', '#/components/schemas/Nope'],
+    ] as const) {
+      const a = anchor(el, text)!
+      expect(a.getAttribute('href')).toBe(href)
+      expect(click(a)).toBe(false)
+      expect(location.hash).toBe(hash)
+      expect(v.state().entry).toBe(open)
+    }
+    expect(seen.map((l) => [l.origin, l.href])).toEqual([
+      ['text', '#top'],
+      ['text', '#/components/schemas/Nope'],
+    ])
+    history.replaceState(null, '', '#')
   })
 })

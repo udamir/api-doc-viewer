@@ -55,9 +55,14 @@ describe('the index', () => {
     // one hit per location within an entry, though Pet is used in several places
     for (const e of new Set(r.hits.map((h) => h.entry))) expect(r.hits.filter((h) => h.entry === e)).toHaveLength(1)
     expect(r.entries).toBe(new Set(r.hits.map((h) => h.entry)).size)
-    // nested: Pet uses Owner, so an operation returning a Pet has Owner's fields too
+    // nested: Pet uses Owner, so an operation returning a Pet has Owner's fields too (and the default response's
+    // `x-request-id` header, by the shared response's $ref)
     const id = await s.search({ text: 'id', in: ['name'] })
-    expect(id.hits.filter((h) => h.entry === 'GET /pets').map((h) => h.path)).toEqual(['Pet › id', 'Owner › id'])
+    expect(id.hits.filter((h) => h.entry === 'GET /pets').map((h) => h.path)).toEqual([
+      'components › responses › UnexpectedError › headers › x-request-id',
+      'Pet › id',
+      'Owner › id',
+    ])
     // a parameter's schema by $ref, and the request body by $ref
     const p = await open({
       document: {

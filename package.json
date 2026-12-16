@@ -1,6 +1,6 @@
 {
   "name": "api-doc-viewer",
-  "version": "0.3.5",
+  "version": "0.4.0",
   "description": "Light, framework-free viewer for OpenAPI, AsyncAPI, GraphQL, Protocol Buffers and JSON Schema: documentation and changes (side by side or inline) on api-smart-diff 2.0, one reading vocabulary for every format",
   "keywords": [
     "openapi",
@@ -76,6 +76,7 @@
     "test:ui:update": "node test/ui/run.mjs --update",
     "test:a11y": "node test/a11y/run.mjs",
     "test:clamp": "node test/ui/clamp-check.mjs",
+    "test:demo": "node test/ui/demo-check.mjs",
     "check": "vpx test/checks/check.ts",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
@@ -91,6 +92,7 @@
     "prepublishOnly": "pnpm lint && pnpm test && pnpm verify && pnpm build:lib && pnpm test:package",
     "perf": "node test/perf/perf.mjs",
     "test:scroll": "node test/perf/scroll-check.mjs && node test/perf/resize-check.mjs",
+    "test:history": "node test/perf/history-check.mjs",
     "lint": "vp check",
     "format": "vp fmt",
     "docs:build": "vitepress build docs",
@@ -99,7 +101,10 @@
   "dependencies": {
     "api-ref-bundler": "1.1.0",
     "api-smart-diff": "2.0.2",
+    "diff": "9.0.0",
+    "focus-trap": "8.2.6",
     "gqlapi": "0.6.0",
+    "marked": "18.4.1",
     "protoapi": "0.1.0",
     "yaml": "2.9.1"
   },

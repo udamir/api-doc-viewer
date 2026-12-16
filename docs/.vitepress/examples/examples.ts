@@ -48,11 +48,8 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Pet' }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
     post:
       tags: [pets]
       summary: Create a pet
@@ -63,7 +60,24 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/NewPet' }
       responses:
-        '201': { description: Created }
+        '201':
+          description: Created
+          headers:
+            Location:
+              description: The URL of the new pet
+              schema: { type: string, format: uri }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: A pet with this name already exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: The pet failed validation
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ValidationError' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
   /pets/{petId}:
     parameters:
       - name: petId
@@ -80,12 +94,15 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
     delete:
       tags: [pets]
       summary: Delete a pet
       operationId: deletePet
       responses:
         '204': { description: Deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
   /pets/{petId}/photos:
     get:
       tags: [pets/photos]
@@ -98,6 +115,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { type: string, format: uri } }
+        '404': { $ref: '#/components/responses/NotFound' }
   /owners/{ownerId}:
     get:
       tags: [owners]
@@ -110,7 +128,31 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Owner' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
 components:
+  responses:
+    BadRequest:
+      description: The request is malformed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: The resource was not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UnexpectedError:
+      description: unexpected error
+      headers:
+        x-request-id: { $ref: '#/components/headers/RequestId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  headers:
+    RequestId:
+      description: The id of the request, for support
+      schema: { type: string }
   schemas:
     Kind:
       type: string
@@ -156,6 +198,18 @@ components:
       properties:
         code: { type: integer, format: int32 }
         message: { type: string }
+    ValidationError:
+      type: object
+      required: [message, fields]
+      properties:
+        message: { type: string }
+        fields:
+          type: array
+          items:
+            type: object
+            properties:
+              name: { type: string, description: The invalid field }
+              reason: { type: string }
 `
 
 const petsAfter = `openapi: 3.1.0
@@ -201,11 +255,8 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/Pet' }
-        default:
-          description: unexpected error
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
     post:
       tags: [pets]
       summary: Create a pet
@@ -218,9 +269,20 @@ paths:
       responses:
         '201':
           description: Created
+          headers:
+            Location:
+              description: The URL of the new pet
+              schema: { type: string, format: uri }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409':
+          description: A pet with this name already exists for this owner
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
   /pets/{petId}:
     parameters:
       - name: petId
@@ -237,6 +299,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Pet' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
   /pets/{petId}/photos:
     get:
       tags: [pets/photos]
@@ -250,6 +314,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { type: string, format: uri } }
+        '404': { $ref: '#/components/responses/NotFound' }
   /owners/{ownerId}:
     get:
       tags: [owners]
@@ -262,6 +327,8 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Owner' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
   /owners/{ownerId}/pets:
     get:
       tags: [owners]
@@ -274,7 +341,34 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Pet' } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
 components:
+  responses:
+    BadRequest:
+      description: The request is malformed or failed validation
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    NotFound:
+      description: The resource was not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    UnexpectedError:
+      description: unexpected error
+      headers:
+        x-request-id: { $ref: '#/components/headers/RequestId' }
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema: { type: integer }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  headers:
+    RequestId:
+      description: The id of the request, for support
+      schema: { type: string, format: uuid }
   schemas:
     Kind:
       type: string
@@ -318,9 +412,9 @@ components:
       type: object
       required: [code, message]
       properties:
-        code: { type: integer, format: int32 }
+        code: { type: string, description: 'A machine-readable code, e.g. NOT_FOUND' }
         message: { type: string }
-        details: { type: array, items: { type: string } }
+        details: { type: array, items: { type: string }, description: What was wrong, one line per field }
 `
 
 const asyncBefore = `asyncapi: 3.0.0
@@ -660,7 +754,8 @@ const grpcAfter = grpcBefore
   .replace('  int64 volume = 4;\n', '  int64 volume = 4;\n  google.protobuf.Timestamp at = 6;\n')
 
 // ---- the pet store with examples: the same two versions, with a request example, response examples and named
-// examples that change between them (a value edited, a property added, an item moved, a named example renamed)
+// examples that change between them (a value edited, a property added, an item moved, a named example renamed), on
+// the success responses and the error responses alike
 const GET_PET = `      summary: Info for a specific pet
       operationId: showPetById
       responses:
@@ -675,56 +770,112 @@ const LIST_PETS = `              schema:
                 items: { $ref: '#/components/schemas/Pet' }
         default:`
 const withExamples = (text: string, add: [string, string][]) => add.reduce((t, [at, more]) => t.replace(at, at + more), text)
-const petsExBefore = withExamples(petsBefore, [
-  [POST_PET, `\n            example: { name: Rex, kind: dog, tag: good boy }`],
-  [
-    GET_PET,
-    `
+/** adds `yaml` (an example or named examples) under the JSON body's `schema:` that follows `header`, at that schema's indent */
+const withResponseExamples = (text: string, add: [string, string][]) =>
+  add.reduce((t, [header, yaml]) => {
+    const h = t.indexOf(header)
+    if (h < 0) throw new Error(`no ${header}`)
+    const s = t.indexOf('schema:', t.indexOf('application/json:', h))
+    const pad = ' '.repeat(s - t.lastIndexOf('\n', s) - 1)
+    const e = t.indexOf('\n', s)
+    return (
+      t.slice(0, e) +
+      yaml
+        .split('\n')
+        .map((l) => `\n${pad}${l}`)
+        .join('') +
+      t.slice(e)
+    )
+  }, text)
+const petsExBefore = withResponseExamples(
+  withExamples(petsBefore, [
+    [POST_PET, `\n            example: { name: Rex, kind: dog, tag: good boy }`],
+    [
+      GET_PET,
+      `
               examples:
                 dog:
                   summary: A dog
                   value: { id: 10, name: Rex, kind: dog, tag: good boy, vaccinated: false, owner: { id: 7, email: ann@example.com } }
                 bird:
                   value: { id: 11, name: Tweety, kind: bird, vaccinated: true }`,
-  ],
-  [
-    LIST_PETS.replace('\n        default:', ''),
-    `
+    ],
+    [
+      LIST_PETS.replace('\n        default:', ''),
+      `
               example:
                 - { id: 10, name: Rex, kind: dog }
                 - { id: 11, name: Tweety, kind: bird }
                 - { id: 12, name: Tom, kind: cat }`,
-  ],
-])
-const petsExAfter = withExamples(petsAfter, [
-  [POST_PET, `\n            example: { name: Rex, kind: dog }`],
+    ],
+  ]),
   [
-    `        '201':
-          description: Created
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Pet' }`,
-    `\n              example: { id: 3fa85f64-5717-4562-b3fc-2c963f66afa6, name: Rex, kind: dog, vaccinated: false }`,
+    ["        '409':", 'example: { code: 409, message: A pet named Rex already exists }'],
+    [
+      "        '422':",
+      `example:
+  message: The pet failed validation
+  fields:
+    - { name: name, reason: must not be empty }
+    - { name: kind, reason: must be one of dog, cat, bird }`,
+    ],
+    ['    BadRequest:', "example: { code: 400, message: 'limit must be at most 100' }"],
+    ['    NotFound:', 'example: { code: 404, message: Pet 42 not found }'],
+    [
+      '    UnexpectedError:',
+      `examples:
+  timeout:
+    summary: The database timed out
+    value: { code: 503, message: Try again later }
+  internal:
+    value: { code: 500, message: Internal error }`,
+    ],
   ],
-  [
-    GET_PET,
-    `
+)
+const petsExAfter = withResponseExamples(
+  withExamples(petsAfter, [
+    [POST_PET, `\n            example: { name: Rex, kind: dog }`],
+    [
+      GET_PET,
+      `
               examples:
                 dog:
                   summary: A dog
                   value: { id: 3fa85f64-5717-4562-b3fc-2c963f66afa6, name: Rex, kind: dog, vaccinated: true, owner: { id: 7, email: ann@example.org }, birthDate: '2021-04-01' }
                 parrot:
                   value: { id: 11, name: Tweety, kind: bird, vaccinated: true }`,
-  ],
-  [
-    LIST_PETS.replace('\n        default:', ''),
-    `
+    ],
+    [
+      LIST_PETS.replace('\n        default:', ''),
+      `
               example:
                 - { id: 12, name: Tom, kind: cat }
                 - { id: 10, name: Rex, kind: dog, vaccinated: true }
                 - { id: 13, name: Nemo, kind: fish }`,
+    ],
+  ]),
+  [
+    ["        '201':", 'example: { id: 3fa85f64-5717-4562-b3fc-2c963f66afa6, name: Rex, kind: dog, vaccinated: false }'],
+    ["        '409':", 'example: { code: NAME_TAKEN, message: A pet named Rex already exists for owner 7 }'],
+    [
+      '    BadRequest:',
+      `example:
+  code: BAD_REQUEST
+  message: The request failed validation
+  details: ['limit: must be at most 50', 'kind: required']`,
+    ],
+    ['    NotFound:', 'example: { code: NOT_FOUND, message: Pet 3fa85f64-5717-4562-b3fc-2c963f66afa6 not found }'],
+    [
+      '    UnexpectedError:',
+      `examples:
+  unavailable:
+    summary: The database timed out
+    value: { code: UNAVAILABLE, message: Try again later, details: [retry after 30 s] }
+  internal:
+    value: { code: INTERNAL, message: Internal error }`,
+    ],
   ],
-])
+)
 
 export const EXAMPLES: Example[] = [
   {

@@ -4,6 +4,7 @@ import './lines/lines.css'
 // ---- the session: parse, normalize, compare, outlines, lines sources, pointers, examples (headless) -----------------------
 export { createSession, SessionError } from './session/session'
 export { setWorkerFactory } from './worker/factory'
+export type { UsageItem, UsageLink, UsageSection } from './worker/protocol'
 export type {
   EntryExamples,
   EntryFacts,
@@ -12,6 +13,7 @@ export type {
   DocSearchOptions,
   DocSearchResult,
   EntryInfo,
+  EntryUsage,
   FilesCompareInput,
   FilesInput,
   LinesSourceHooks,
@@ -29,6 +31,18 @@ export type {
   SessionState,
   WorkerFactory,
 } from './session/session'
+
+// ---- history (a host's versions of an entry or of the document) ------
+export type {
+  HistoryContent,
+  HistoryListContext,
+  HistoryPage,
+  HistoryProvider,
+  HistoryReadContext,
+  HistoryRoute,
+  HistoryTarget,
+  HistoryVersion,
+} from './session/history'
 
 // ---- several documents in one session (a workspace): files, entry keys (`file:entry`), addresses (`file#/pointer`) ------
 export { entryKey, parseAddress, parseEntryKey } from './core/files'
@@ -55,11 +69,13 @@ export {
   type ControllerEvents,
   type ControllerOptions,
   type ControllerState,
+  type HistoryState,
   type ResponsesState,
 } from './dom/controller'
 
 // ---- the shells: the main viewer (layout axes), the embed by JSON pointer, the custom element ------------------------------
 export { createViewer } from './dom/viewer'
+export type { ChangeMarks } from './lines/model'
 export type {
   ExamplesAt,
   Layout,
@@ -77,6 +93,7 @@ export type {
   ViewerStats,
 } from './dom/viewer'
 export { createEmbed, type Embed, type EmbedEvents, type EmbedOptions } from './dom/embed'
+export type { LinkRule, LinkRuleProblem } from './core/link-rules'
 export type { LinkContext, LinkOptions } from './dom/links'
 export type { EntryAction, EntryActionContext, EntryActionEvent, EntryActions } from './dom/actions'
 export { ApiViewerElement, defineApiViewer } from './dom/element'
@@ -102,6 +119,7 @@ export {
   type ChangesLayout,
   type ChangePathDisplay,
 } from './dom/changes-bar'
+export { createHistoryBar, type HistoryBar, type HistoryBarOptions } from './dom/history-bar'
 export { createEntryView, type EntryView, type EntryViewEvents, type EntryViewExamples, type EntryViewOptions } from './dom/entry-view'
 export { pairExamples, type ExamplePair } from './lines/examples'
 export { diffExampleValues, type ValueDiffer } from './lines/value-diffs'

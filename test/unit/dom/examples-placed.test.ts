@@ -280,12 +280,16 @@ describe("examples 'sidebar'", () => {
     await settle()
     const items = h.querySelectorAll('.lb-xs .lb-xs-i')
     expect(items.length).toBe(2)
-    const tabs = [...items[0]!.querySelectorAll<HTMLElement>('[role="tab"]')]
-    expect(tabs.map((t) => t.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true'])
+    // one Before | After | Diff for every example, on the control row under the heading (none in an item)
+    expect(h.querySelector('.lb-xs > .lb-xs-hd')!.nextElementSibling!.classList.contains('lb-xbar')).toBe(true)
+    expect(h.querySelector('.lb-xs-hd .lb-xfmt')).toBeNull()
+    expect(items[0]!.querySelector('[data-act="ex-side"]')).toBeNull()
+    const radios = [...h.querySelectorAll<HTMLElement>('.lb-xbar [data-act="ex-side"]')]
+    expect(radios.map((t) => t.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true'])
     expect(items[0]!.querySelector('.lb-xd-u')).toBeTruthy()
     expect(items[0]!.querySelector('.lb-xd-sbs')).toBeNull()
-    tabs[0]!.click()
-    expect(h.querySelectorAll('.lb-xs .lb-xs-i')[0]!.querySelector('[data-tab="before"]')!.getAttribute('aria-selected')).toBe('true')
+    radios[0]!.click()
+    expect(h.querySelector('.lb-xbar [data-tab="before"]')!.getAttribute('aria-checked')).toBe('true')
   })
 
   it('documentation: the pretty example, no control', () => {

@@ -16,14 +16,17 @@ import {
   type DiffType,
   type EntryViewExamples,
   type ExamplesAt,
+  type LinkOptions,
   type ScrollOption,
   type Session,
   type SidebarFilter,
+  type Viewer,
 } from '../../src'
 import type { Mode } from '../../src/session/session'
-import type { ExampleFormat } from '../../src/lines/style'
+import { type ExampleFormat, writeStyle } from '../../src/lines/style'
 import { component } from '../frame'
 import { LIVE_EXAMPLES } from '../live'
+import { type HistoryStory, storyHistory } from './history'
 
 let current: { destroy(): void }[] = []
 
@@ -82,6 +85,31 @@ async function sessionOf(id: string, diff: boolean): Promise<Session> {
     const s = createSession()
     current.push(s)
     const input = diff ? { before: toSet(m.before()), after: toSet(m.after()), labels: ['v1', 'v2'] as [string, string] } : { set: toSet(m.after()) }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  if (id === 'docs-links') {
+    const { DOCS_LINKS } = await import('../../docs/.vitepress/examples/links-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: DOCS_LINKS.before(), after: DOCS_LINKS.after(), labels: ['v1', 'v2'] as [string, string] } : { files: DOCS_LINKS.after() }
+    void s.load(input).catch(() => undefined)
+    return s
+  }
+  // long values (api-viewer-next#008): the pet store's v2.0.0 and a v2.1.0 with long texts, names and patterns
+  if (id === 'long-values') {
+    const { longValues } = await import('./long-values')
+    const s = createSession()
+    current.push(s)
+    const m = await longValues()
+    void s.load(diff ? m : m.after).catch(() => undefined)
+    return s
+  }
+  if (id === 'word-diff') {
+    const { WORD_DIFF } = await import('../../docs/.vitepress/examples/word-diff-example')
+    const s = createSession()
+    current.push(s)
+    const input = diff ? { before: WORD_DIFF.before(), after: WORD_DIFF.after(), labels: ['v1', 'v2'] as [string, string] } : { files: WORD_DIFF.after() }
     void s.load(input).catch(() => undefined)
     return s
   }
@@ -165,14 +193,42 @@ export interface LayoutStory {
   changePath?: ChangePathDisplay
   /** a host's buttons on each entry */
   actions?: EntryAction[]
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
+  /** a comparison's changed descriptions whole instead of by words (the changes bar's By words toggle off) */
+  disableWordDiff?: boolean
+  /** how a replaced value is coloured (default 'changed') */
+  changeMarks?: 'changed' | 'added-removed'
+  /** the Links tab beside the examples (design 002); the tab it starts on (page-wide style, default Examples) */
+  showLinks?: boolean
+  sideTab?: 'examples' | 'links'
+  /** no compact bar below 1200 px (a host with its own header, api-viewer-next#008) */
+  hideCompactToolbar?: boolean
+  /** the shell's height (default: the page's) */
+  height?: string
+  /** the viewer once made (a host's own header wires its buttons to it) */
+  onViewer?: (v: Viewer) => void
+  /** a history provider (task 007, the stories' fake one) and what the story does with it */
+  history?: HistoryStory
 }
+
+/** the sidebar tab a Links story starts on (page-wide: set before the shell draws, every Links story sets it) */
+const sideTabOf = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }) => {
+  if (o.showLinks) writeStyle({ sideTab: o.sideTab ?? 'examples' })
+}
+/** what a Links story waits for: the tab's count, and on the Links tab its rows (or its empty text) */
+const linksReady = (o: { showLinks?: boolean; sideTab?: 'examples' | 'links' }, scope: string): string[] =>
+  o.showLinks ? [`${scope} .av-lk-n`, ...(o.sideTab === 'links' ? [`${scope} .av-lk-i, ${scope} .av-lk-none`] : [])] : []
 
 /** the main shell in one combination of its layout axes */
 export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElement {
   reset()
-  const host = hostOf()
+  const host = hostOf(o.height)
   if (o.width) host.style.width = o.width
   for (const [k, v] of Object.entries(o.tokens ?? {})) host.style.setProperty(k, v)
+  sideTabOf(o)
+  const hist = o.history && storyHistory(o.example, o.diff, o.history)
+  if (o.history) writeStyle({ sideTab: o.history.tab ?? 'history' })
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const v = createViewer(host, {
@@ -191,11 +247,21 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
       ...(o.actions ? { actions: o.actions } : {}),
       ...(o.exampleFormat ? { exampleFormat: o.exampleFormat } : {}),
       ...(o.filters ? { filters: o.filters } : {}),
+      ...(o.links ? { links: o.links } : {}),
+      ...(o.disableWordDiff ? { disableWordDiff: true } : {}),
+      ...(o.changeMarks ? { changeMarks: o.changeMarks } : {}),
+      ...(o.showLinks ? { showLinks: true } : {}),
+      ...(o.hideCompactToolbar ? { hideCompactToolbar: true } : {}),
+      ...(hist ? { history: hist.provider } : {}),
     })
     current.push(v)
+    o.onViewer?.(v)
+    let first = true
     v.on('ready', () => {
       if (o.entry) v.navigate({ entry: o.entry })
       else if (o.file) v.navigate({ file: o.file })
+      if (first && o.history?.open) void v.openHistory(o.history.open)
+      first = false
     })
     const sels = [
       o.pane === 'stacked'
@@ -210,16 +276,80 @@ export function layoutStory(o: LayoutStory, g: Record<string, string>): HTMLElem
     ]
     // examples in a sidebar: the column beside the entry, or in the stacked pane the revealed entry's own column (none
     // below the minimum width)
-    const side = o.examples === 'sidebar'
+    // (on the Links tab the examples are not drawn: its rows are waited for instead)
+    const side = o.examples === 'sidebar' && !(o.showLinks && o.sideTab === 'links') && !(o.history && (o.history.tab ?? 'history') !== 'examples')
     if (side && o.pane === 'single') sels.push('.av-expane .lb-ex-i, .av-expane .lb-ex-none')
     // (a comparison's lines carry no generated examples: a stacked entry without examples of its own has no column)
     if (side && o.pane === 'stacked' && o.entry && !o.width && !o.diff)
-      sels.push(o.examplesDrawn && o.examplesDrawn > 1 ? `.av-stk-ex .lb-ex-i:nth-of-type(${o.examplesDrawn})` : '.av-stk-ex .lb-ex-i')
+      // the n-th example (siblings: the control row comes before the first)
+      sels.push('.av-stk-ex .lb-ex-i' + ' ~ .lb-ex-i'.repeat(Math.max(0, (o.examplesDrawn ?? 1) - 1)))
     // a block or a tab: the entry's first example placed
     if ((o.examples === 'block' || o.examples === 'tab') && o.entry) sels.push('.lb-xcol .lb-xcode, .lb-xb .lb-xcode')
-    readyAll(host, sels)
+    sels.push(...linksReady(o, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane'))
+    if (hist) historyReady(host, sels, o.history!, o.pane === 'stacked' ? '.av-stk-ex' : '.av-expane', hist.answered, () => v.state().history)
+    else readyAll(host, sels)
   })()
   return component(host, 'Viewer')
+}
+
+/**
+ * What a history story waits for: the list in the state it shows (or the tab, on another tab), history mode shown and
+ * no history load running, an open picker's options. It keeps watching, so the runner waits again while a step loads
+ * a version (the interaction scenarios); the story's own steps (Load more, a picker, a row focused) run once.
+ */
+function historyReady(
+  host: HTMLElement,
+  sels: string[],
+  h: HistoryStory,
+  scope: string,
+  answered: Promise<void>,
+  state: () => { status: string } | undefined,
+) {
+  const tab = h.tab ?? 'history'
+  const list = !h.list || h.list === 'versions' || h.list === 'long' || h.list === 'long-more-hang'
+  if (h.absent) sels = [...sels.filter((s) => !s.includes('.lb-pane > [data-k]')), '.av-hb-absent']
+  // no document history: no column (neither the History list nor the Links count)
+  if (h.noOverview) sels = sels.filter((s) => !s.includes('av-hs') && !s.includes('av-lk'))
+  else if (tab !== 'history') sels.push(`${scope} [role="tab"][data-tab="history"]`)
+  else if (h.open) sels.push(`${scope} li.av-hs-i`, '.av-hb')
+  else
+    sels.push(
+      `${scope} ${list ? 'li.av-hs-i' : h.list === 'hang' ? '.av-hs-skel' : h.list === 'error' ? '.av-hs-err' : '.av-hs-none'}`,
+    )
+  let isAnswered = false
+  const steps = { more: !h.more, picker: !h.picker, focus: !h.focus }
+  let settled = false
+  const check = () => {
+    const st = state()
+    // once drawn, only a history load in flight makes the story busy (a scenario's steps change everything else)
+    if (settled) return void (host.dataset.uiReady = st?.status === 'loading' ? '0' : '1')
+    const shown = h.open ? st?.status === 'ready' : st?.status !== 'loading'
+    let ok = sels.every((s) => host.querySelector(s)) && shown && (!h.noOverview || isAnswered)
+    if (ok && !steps.more) {
+      steps.more = true
+      host.querySelector<HTMLButtonElement>(`${scope} button.av-hs-more`)?.click()
+    }
+    if (ok && h.more) ok = !!host.querySelector(`${scope} button.av-hs-more[aria-busy="true"]`)
+    if (ok && !steps.picker) {
+      steps.picker = true
+      host.querySelector<HTMLButtonElement>(`.av-hb-pick[data-side="${h.picker}"]`)?.click()
+    }
+    if (ok && h.picker) ok = !!document.querySelector('#lb-layer .av-hb-opt')
+    if (ok && !steps.focus) {
+      steps.focus = true
+      host.querySelector<HTMLButtonElement>(`${scope} li.av-hs-i[data-v="${h.focus}"] .av-hs-main`)?.focus()
+    }
+    settled = ok
+    host.dataset.uiReady = ok ? '1' : '0'
+  }
+  void answered.then(() => {
+    isAnswered = true
+    setTimeout(check, 50)
+  })
+  const mo = new MutationObserver(check)
+  mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['aria-busy', 'class'] })
+  current.push({ destroy: () => mo.disconnect() })
+  check()
 }
 
 /** ready once every selector is in the host */
@@ -246,12 +376,26 @@ export interface EmbedStory {
   maxHeight?: number | string
   /** the scrollbar (default: the embed's, 'standard'): a mode, or a mode with its zoom and width */
   scroll?: ScrollOption
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
+  theme?: 'light' | 'dark'
+  /** the Links tab beside the examples column (design 002), the tab it starts on */
+  showLinks?: boolean
+  sideTab?: 'examples' | 'links'
+  /** the host's width, a CSS length (default: the page's) */
+  width?: string
+  /** a history provider (task 007, the stories' fake one) and what the story does with it */
+  history?: HistoryStory
 }
 
 /** the embed of one pointer: lines only */
 export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElement {
   reset()
   const host = hostOf(o.height === 'fill' ? '640px' : 'auto')
+  if (o.width) host.style.width = o.width
+  sideTabOf(o)
+  const hist = o.history && storyHistory(o.example, o.diff, o.history)
+  if (o.history) writeStyle({ sideTab: o.history.tab ?? 'history' })
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
     const e = createEmbed(host, {
@@ -262,11 +406,24 @@ export function embedStory(o: EmbedStory, g: Record<string, string>): HTMLElemen
       ...(o.height ? { height: o.height } : {}),
       ...(o.maxHeight !== undefined ? { maxHeight: o.maxHeight } : {}),
       ...(o.scroll ? { scroll: o.scroll } : {}),
-      theme: themeOf(g),
+      ...(o.links ? { links: o.links } : {}),
+      ...(o.showLinks ? { showLinks: true } : {}),
+      ...(hist ? { history: hist.provider } : {}),
+      theme: o.theme ?? themeOf(g),
       layout: g.layout === 'inline' ? 'inline' : 'side-by-side',
     })
     current.push(e)
-    readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
+    if (hist) {
+      if (o.history!.open) {
+        const route = o.history!.open
+        const off = e.on('ready', () => {
+          off()
+          void e.openHistory(route)
+        })
+      }
+      historyReady(host, ['.av-embed-in .lb-pane > [data-k]'], o.history!, '.av-expane', hist.answered, () => e.historyState)
+    } else if (o.showLinks) readyAll(host, ['.av-embed-in .lb-pane > [data-k]', ...linksReady(o, '.av-expane')])
+    else readyWhen(host, '.av-embed-in .lb-pane > [data-k], .av-embed-in .av-stk-h, .av-embed-msg')
   })()
   return component(host, 'Embed')
 }
@@ -369,7 +526,7 @@ export function pageScrollStory(o: { example: string; entry: string; pointer: st
  * change list (`groups` changes; open or not, at `listHeight` px). Its events change what it shows, as a host would.
  */
 export function changesBarStory(
-  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay },
+  o: { groups: number; expanded?: boolean; listHeight?: number; changePath?: ChangePathDisplay; wordDiff?: boolean },
   g: Record<string, string>,
 ): HTMLElement {
   reset()
@@ -395,6 +552,7 @@ export function changesBarStory(
   let filters: DiffType[] = ['breaking', 'risky', 'non-breaking', 'deprecated', 'annotation', 'unclassified']
   let layout: 'side-by-side' | 'inline' = g.layout === 'inline' ? 'inline' : 'side-by-side'
   let position = 0
+  let wordDiff = o.wordDiff
   const bar = createChangesBar(host, {
     forgetHeight: true,
     ...(o.expanded !== undefined ? { expanded: o.expanded } : {}),
@@ -403,13 +561,26 @@ export function changesBarStory(
   })
   current.push(bar)
   const draw = () =>
-    bar.update({ status: 'changed', counts, groups, filters, layout, position: { position, total: o.groups + 2 }, base: '/paths/~1pets/post' })
+    bar.update({
+      status: 'changed',
+      counts,
+      groups,
+      filters,
+      layout,
+      position: { position, total: o.groups + 2 },
+      base: '/paths/~1pets/post',
+      ...(wordDiff !== undefined ? { wordDiff } : {}),
+    })
   bar.on('filters', (f) => {
     filters = f.types
     draw()
   })
   bar.on('layout', (l) => {
     layout = l.layout
+    draw()
+  })
+  bar.on('wordDiff', (w) => {
+    wordDiff = w.on
     draw()
   })
   bar.on('step', (s) => {
@@ -450,6 +621,8 @@ export interface OverviewStory {
   /** the table sorted by a column (its header clicked once: ascending, twice: descending) */
   sort?: { col: 'name' | 'method' | 'path' | 'query' | 'changes'; dir: 'asc' | 'desc' }
   theme?: 'light' | 'dark'
+  /** links in descriptions: rules, schema links */
+  links?: LinkOptions
 }
 
 /** the main shell on its overview page: the document's head and its endpoints table */
@@ -458,7 +631,7 @@ export function overviewStory(o: OverviewStory, g: Record<string, string>): HTML
   const host = hostOf()
   void (async () => {
     const session = await sessionOf(o.example, o.diff)
-    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g) })
+    const v = createViewer(host, { session, routing: 'none', theme: o.theme ?? themeOf(g), ...(o.links ? { links: o.links } : {}) })
     current.push(v)
     const sels = ['.av-ovt[data-facts="1"] .av-ovt-entry']
     v.on('ready', () => {

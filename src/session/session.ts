@@ -38,6 +38,7 @@ import type {
   LocatedResponse,
   ReadAnswer,
   Resolution,
+  UsageResponse,
   WorkerFile,
   WorkerSet,
   WorkspaceResponse,
@@ -168,6 +169,9 @@ export interface SessionEvents {
 /** what a stack needs before an entry's lines: a document's parts and title, a Protobuf file's declarations */
 export type EntryInfo = Omit<EntryInfoResponse, 'id' | 'type'>
 
+/** the links of an entry (the Links tab), one section per kind of link: what it uses, the operations and schemas it is used in */
+export type EntryUsage = Omit<UsageResponse, 'id' | 'type'> & { entry: string; mode: Mode }
+
 /** an entry's examples: documentation, or both sides of a comparison and their pairs */
 export interface EntryExamples {
   entry: string
@@ -195,6 +199,8 @@ export interface Session {
   readonly state: SessionState
   /** the last load that succeeded (kept while a reload runs, and after a reload failed) */
   readonly info: SessionInfo | undefined
+  /** the input of the load shown (the last that succeeded; kept after a failed reload) */
+  readonly input: SessionInput | undefined
   /** load (or reload) a document or a comparison; rejects with a SessionError */
   load(input: SessionInput): Promise<SessionInfo>
   /** settles with the current load (at once when ready; rejects when the session failed or was destroyed) */
@@ -211,9 +217,24 @@ export interface Session {
   /** a workspace's file (a comparison: a pair, by its id) */
   file(id: string): FileInfo | undefined
   /** an entry's lines streamed from the worker; `opened`: rows opened on demand (the caller's state, kept by it) */
-  lines(entry: string, o?: { mode?: Mode; part?: number; opened?: Set<string>; hooks?: LinesSourceHooks }): LinesSource
+  lines(
+    entry: string,
+    o?: {
+      mode?: Mode
+      part?: number
+      opened?: Set<string>
+      hooks?: LinesSourceHooks
+    },
+  ): LinesSource
   /** what a stack needs before an entry's lines */
   entryInfo(entry: string, mode?: Mode): Promise<EntryInfo>
+  /**
+   * The links of an entry in sections by kind of link: an operation's `uses` (the schemas it reaches, each at its first
+   * use); a schema's `uses` (the schemas it references directly), `usedInOperations` and `usedInSchemas` (the entries
+   * that use it directly); a comparison in `diff` mode marks added and removed links per section. Kept per load and
+   * mode; a workspace gives entry keys.
+   */
+  usage(entry: string, mode?: Mode): Promise<EntryUsage>
   /** an entry's examples; in diff mode both sides' documentation examples and their pairs */
   examples(entry: string, mode?: Mode, opened?: Set<string>): Promise<EntryExamples>
   /**
@@ -256,7 +277,8 @@ export function versionLabel(info: Pick<SessionInfo, 'diff' | 'labels'> | undefi
 /** the document of a mode (the diff is the merged document) */
 const docKey = (m: Mode): DocKey => (m === 'diff' ? 'merged' : m)
 
-const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
+/** @internal a comparison of two documents (`{ before, after }` of `ApiInput`s) */
+export const isCompare = (x: SessionInput): x is { before: ApiInput; after: ApiInput; labels?: [string, string] } =>
   !!x && typeof x === 'object' && 'before' in x && 'after' in x
 
 /** a reader's answer in the protocol's terms (a `FileReadError`'s kind kept; anything else thrown: unavailable) */
@@ -321,6 +343,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   })
   let state: SessionState = 'empty'
   let info: SessionInfo | undefined
+  /** the input of the load shown (`session.input`): set with `info` */
+  let loadedInput: SessionInput | undefined
   let outlines: Partial<Record<DocKey, Outline>> = {}
   /** a workspace of several files (undefined: one document or one comparison) */
   let ws: Workspace | undefined
@@ -331,6 +355,8 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
   /** per load: change lists and facts asked for */
   let changeCache = new Map<string, ChangeGroup[]>()
   let factsCache = new Map<Mode, Promise<Map<string, EntryFacts>>>()
+  /** the links of entries, per mode and entry key, for the load */
+  let usageCache = new Map<string, Promise<EntryUsage>>()
 
   const closeSources = () => {
     for (const s of sources) s.close()
@@ -604,6 +630,9 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
     get info() {
       return info
     },
+    get input() {
+      return loadedInput
+    },
     load(inp) {
       if (state === 'destroyed') return Promise.reject(new SessionError('destroyed', 'the session was destroyed'))
       // what was loaded stays usable until the new load is ready (the worker keeps it until then too)
@@ -616,10 +645,12 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
           closeSources()
           changeCache = new Map()
           factsCache = new Map()
+          usageCache = new Map()
           const i = r.info
           outlines = r.outlines
           ws = r.ws
           info = i
+          loadedInput = inp
           state = 'ready'
           emit('ready', i)
           return i
@@ -686,6 +717,25 @@ export function createSession(input?: SessionInput, options: SessionOptions = {}
       // a workspace: the declarations by entry key
       if (file !== undefined && rest.declarations) rest.declarations = rest.declarations.map((d) => ({ ...d, id: keyed(file, d.id) }))
       return rest
+    },
+    usage(key, mode) {
+      ready()
+      const m = mode ?? session.defaultMode()
+      const ck = `${m}\n${key}`
+      let p = usageCache.get(ck)
+      if (!p) {
+        const { file, entry } = at(key)
+        p = client.request({ type: 'usage', doc: docKey(m), entry, ...(file !== undefined ? { file } : {}) }).then((res) => {
+          if (res.type === 'error') throw new SessionError(res.kind, res.message)
+          const { id: _i, type: _t, ...rest } = res
+          // a workspace answers with entry keys
+          return { ...rest, entry: key, mode: m }
+        })
+        const cache = usageCache
+        p.catch(() => cache.delete(ck))
+        cache.set(ck, p)
+      }
+      return p
     },
     async examples(key, mode, opened) {
       const i = ready()

@@ -12,12 +12,17 @@
 import { ClickGuard } from '../lines/click-guard'
 import { badgeHtml, esc } from './html'
 import type { EntryRef, EntrySummary } from '../core/types'
+import { usageDirection } from '../core/usage-kinds'
+import type { Mode, Session } from '../session/session'
+import type { UsageLink } from '../worker/protocol'
+import type { HistoryHost } from './controller'
 import {
   emptyMarks,
   bucket,
   MARK_TYPES,
   type MarkType,
   type MinimapMarks,
+  noPreview,
   sameBar,
   type ScrollMode,
   type ScrollOption,
@@ -100,10 +105,29 @@ export function sectionItems(lines: readonly Line[], idPrefix: string): StackIte
 
 export interface StackOptions {
   items: StackItem[]
+  /**
+   * the Links tab in the columns (design 002 D-19): the session, what a chosen item does, the mode the links are of
+   * (unset: the session's default); every open operation or schema entry then has a column, examples or not
+   */
+  usage?: {
+    session: Session
+    onUsage(entry: string, file?: string, section?: UsageLink): void
+    mode?: () => Mode
+    href?: (entry: string) => string | undefined
+  }
+  /**
+   * the History tab in the columns (task 007 D-06, D-20), set while a history provider is: every open entry then has a
+   * column, examples or not. `hostFor`: the history host of an entry's column (its list, a version picked there).
+   */
+  history?: { session: Session; hostFor(entry: string): HistoryHost }
   /** a heading above the stack (a document's title and version) */
   title?: { text: string; version?: string }
   /** lines drawn first, without a bar (a Protobuf file's own lines, above what it declares) */
   lead?: LinesSource
+  /** the entry whose lines `lead` is (its descriptions are rendered for its file) */
+  leadEntry?: EntryRef
+  /** the description renderer for an entry's lines (the shell's cached one, for the entry's file) */
+  describe?(e: EntryRef): ((markdown: string) => string) | undefined
   /** the entry's lines, or a source of them (the viewer's worker); undefined when it cannot be drawn here */
   load: (e: EntryRef) => Promise<Line[] | LinesSource | undefined>
   /**
@@ -188,6 +212,13 @@ const BAR = 50
 const KEEP = 6
 /** change type index (0 breaking … 5 unclassified) to the minimap's codes */
 const TYPE_CODE = [1, 2, 3, 4, 5, 6]
+
+/** @internal a stack's place (`EntryStack.viewPlace`): the slot at the top, px into it, the line at the top in it */
+export interface StackPlace {
+  slot: number
+  off: number
+  line?: { key: string; offset: number }
+}
 
 export class EntryStack {
   readonly root: HTMLDivElement
@@ -301,7 +332,12 @@ export class EntryStack {
       const el = document.createElement('div')
       el.className = 'av-stk-lead'
       this.els.set(s, el)
-      this.lead = new LinesView(el, opts.lead, { ...this.linesOptions(true), frame: this.frameOf(() => s) })
+      const describe = opts.leadEntry ? opts.describe?.(opts.leadEntry) : undefined
+      this.lead = new LinesView(el, opts.lead, {
+        ...this.linesOptions(true),
+        ...(describe ? { describe } : {}),
+        frame: this.frameOf(() => s),
+      })
     }
     this.scroller.flush()
   }
@@ -573,7 +609,11 @@ export class EntryStack {
       const id = it.e.id
       const src = v.collectedExamples
       let c = this.cols.get(id)
-      if (!src.length) {
+      // with the Links tab: a column for each entry that lists links, examples or not (D-19); with History, every
+      // entry (task 007 D-20)
+      const usage = this.opts.usage && usageDirection(it.e.kind) !== 'none' ? this.opts.usage : undefined
+      const history = this.opts.history && it.e.kind !== 'section' ? this.opts.history : undefined
+      if (!src.length && !usage && !history) {
         // no examples (or none known yet): no column, the lines take the width
         if (c) this.dropColumn(id)
         continue
@@ -589,6 +629,8 @@ export class EntryStack {
           (where) => void this.revealExample(id, where),
           () => this.scroller.invalidate(),
           this.opts.lines().exampleFormat,
+          usage,
+          history ? { session: history.session, host: history.hostFor(id) } : undefined,
         )
         this.cols.set(id, c)
         wrap.classList.add('av-stk-x')
@@ -597,7 +639,15 @@ export class EntryStack {
         c.src = src
         c.stale()
       }
-      const h0 = v.contentHeight
+      // the History tab chosen: the column at least as tall as three of its rows, the entry's body grown to hold it
+      const floor = c.floor > 0 ? c.floor + 2 * STICK : 0
+      const body = c.el.parentElement
+      const mh = floor > v.contentHeight ? `${Math.ceil(floor)}px` : ''
+      if (body && body.style.minHeight !== mh) {
+        body.style.minHeight = mh
+        this.shifted(k)
+      }
+      const h0 = Math.max(v.contentHeight, floor)
       const base = this.topOf(k) + g.head
       const at = v.sectionIndexAt(Math.min(Math.max(0, read - base), Math.max(0, h0 - 1)))
       // the responses a switch shows one at a time: the column shows the chosen one's examples
@@ -616,9 +666,26 @@ export class EntryStack {
     }
   }
 
+  /** the Links tab in the columns, or not: the columns are made again (D-19) */
+  setUsage(usage: StackOptions['usage']): void {
+    if (usage === this.opts.usage) return
+    this.opts = { ...this.opts, usage }
+    for (const id of [...this.cols.keys()]) this.dropColumn(id)
+    this.shifted()
+  }
+
+  /** the History tab in the columns, or not (a provider set or unset): the columns are made again (task 007) */
+  setHistory(history: StackOptions['history']): void {
+    if (history === this.opts.history) return
+    this.opts = { ...this.opts, history }
+    for (const id of [...this.cols.keys()]) this.dropColumn(id)
+    this.shifted()
+  }
+
   private dropColumn(id: string) {
     const c = this.cols.get(id)
     if (!c) return
+    c.el.parentElement?.style.removeProperty('min-height')
     c.destroy()
     this.cols.delete(id)
     this.els.get(this.indexOf(id) + this.off)?.classList.remove('av-stk-x')
@@ -1006,6 +1073,85 @@ export class EntryStack {
     return this.index.has(id)
   }
 
+  /** @internal the entries open now (history mode's restore opens them again, D-14) */
+  get openedIds(): string[] {
+    return [...this.openIds]
+  }
+
+  /**
+   * @internal where the view is: the slot at its top and px into it; inside an open entry's lines, the line at the top
+   * and px into it (the lines above it may be measured or not: the line keeps its place) (history mode's restore, D-14)
+   */
+  get viewPlace(): StackPlace {
+    this.readPad()
+    this.prefix()
+    const y = this.scroller.y
+    const slot = Math.min(Math.max(0, this.heights.length - 1), this.at(y - this.pad.top))
+    const off = y - this.topOf(slot)
+    const v = this.viewAt(slot)
+    const g = this.geom.get(slot)
+    const line = v && g && off >= g.head ? v.lineAtPx(off - g.head) : undefined
+    return line ? { slot, off, line } : { slot, off }
+  }
+
+  /** the px of a place in the stack now (its line's, when that line is drawn) */
+  private placeY(place: StackPlace, slot: number): number {
+    const v = place.line && this.viewAt(slot)
+    const g = this.geom.get(slot)
+    const at = v && g && place.line ? v.pxOfLine(place.line.key) : undefined
+    return this.topOf(slot) + (at !== undefined ? g!.head + at + place.line!.offset : place.off)
+  }
+
+  /**
+   * @internal Open the entries, then put the view back at `place` (from `viewPlace` of a stack with the same items): the
+   * entries drawn there load first (up to 3 s), so the place is found in their lines, not by an estimate.
+   */
+  async restore(open: readonly string[], place: StackPlace): Promise<void> {
+    await Promise.all(open.filter((id) => this.has(id)).map((id) => this.open(id)))
+    const slot = Math.min(place.slot, Math.max(0, this.heights.length - 1))
+    // each round draws the slots at the place; the open ones among them load, and the place is set again
+    for (let round = 0; round < 6 && !this.destroyed; round++) {
+      this.prefix()
+      let y = this.placeY(place, slot)
+      // a stack just shown may not be laid out yet (no viewport, no room to scroll): waited for, up to 30 frames
+      for (let n = 0; n < 30 && !this.destroyed && this.scroller.max < y && this.root.isConnected; n++) {
+        await new Promise((r) => requestAnimationFrame(r))
+        this.prefix()
+        y = this.placeY(place, slot)
+      }
+      this.scroller.scrollTo(y)
+      this.scroller.flush()
+      // the draw measured the slots there: the place holds unless their heights moved it or entries there still load
+      this.prefix()
+      if (!this.loading.size && Math.abs(this.scroller.y - this.placeY(place, slot)) < 1) return this.hold(place, slot)
+      for (const t0 = performance.now(); this.loading.size && !this.destroyed && performance.now() - t0 < 3000;) {
+        await new Promise((r) => requestAnimationFrame(r))
+      }
+    }
+  }
+
+  /**
+   * Keep a restored place while the slots above it are measured (up to 30 frames, until 5 frames go by without a
+   * move); the reader's own scroll ends it.
+   */
+  private async hold(place: StackPlace, slot: number): Promise<void> {
+    let y = this.scroller.y
+    for (let n = 0, still = 0; n < 30 && still < 5 && !this.destroyed; n++) {
+      await new Promise((r) => requestAnimationFrame(r))
+      if (this.destroyed || Math.abs(this.scroller.y - y) >= 1) return
+      this.prefix()
+      const want = this.placeY(place, slot)
+      if (Math.abs(want - y) < 1) {
+        still++
+        continue
+      }
+      still = 0
+      this.scroller.scrollTo(want)
+      this.scroller.flush()
+      y = this.scroller.y
+    }
+  }
+
   private parts(id: string) {
     const s = this.indexOf(id) + this.off
     const sec = s >= this.off ? this.elOf(s).querySelector<HTMLElement>('.av-stk-i') : null
@@ -1067,8 +1213,10 @@ export class EntryStack {
       else show(problemCounts(lines))
     }
     const openPart = isSource(lines) ? undefined : this.opts.openPart
+    const describe = this.opts.describe?.(it.e)
     const view = new LinesView(p.body, lines, {
       ...this.linesOptions(),
+      ...(describe ? { describe } : {}),
       hideProblemSummary: true,
       // lines that arrive later (a source streams them) change the entry's height: the stack follows
       frame: this.frameOf(() => this.indexOf(id) + this.off),
@@ -1115,7 +1263,10 @@ export class EntryStack {
 
   /** the scrollbar the options and the style give now: the option, else the style's, else the default */
   private scrollNow() {
-    return scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', { ...readStyle(), ...this.opts.lines().style })
+    const lines = this.opts.lines()
+    const o = scrollOptions(this.opts.scroll, this.opts.scrollDefault ?? 'preview', { ...readStyle(), ...lines.style })
+    // no room for a preview, or a coarse pointer (the shell says so in the lines' options): a standard bar
+    return lines.disablePreview ? noPreview(o) : o
   }
 
   /** the scrollbar: another mode ('style': as the page-wide style says), or the same with other ticks (the change types marked) */
@@ -1157,6 +1308,8 @@ export class EntryStack {
     for (const v of this.views.values()) v.update(rest)
     this.lead?.update(rest)
     if (patch.scroll !== undefined) this.setScroll(patch.scroll)
+    // a preview drawn as a standard bar or back (the host's lines options hold the new setting)
+    else if ('disablePreview' in patch) this.applyScroll()
     // another mode, the examples or the style: the examples follow
     if ('examples' in patch || 'style' in patch || patch.view !== undefined) this.syncExamples()
     // another theme: the columns follow it

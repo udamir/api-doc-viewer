@@ -59,13 +59,29 @@ export function entryValue(c: Ctx, key: string, s: Side): unknown {
   return at(c, join(c.in.view.ref.pointer, key), s)
 }
 
-const deprecatedOn = (c: Ctx, s: Side) => {
+/** where an entry says it is deprecated (OpenAPI `deprecated`, a `deprecation` object) */
+export const deprecationPtrs = (c: Ctx): Pointer[] => [
+  join(c.in.view.ref.pointer, 'deprecated'),
+  join(c.in.view.ref.pointer, 'deprecation'),
+]
+
+export const deprecatedOn = (c: Ctx, s: Side) => {
   const v = entryValue(c, 'deprecated', s) ?? entryValue(c, 'deprecation', s)
   return v === true || isObject(v)
 }
 
-/** the operation line: method badge, path or name, summary; deprecated names are struck */
-export function operationLine(c: Ctx, method: string, name: (s: Side) => string, extra: (s: Side) => Token[], sevPtrs: Pointer[]): Line {
+/**
+ * the operation line: method badge, path or name; deprecated names are struck. `summarized`: the sides whose summary
+ * line carries the Deprecated badge (beside the summary), so this line keeps to one line without it
+ */
+export function operationLine(
+  c: Ctx,
+  method: string,
+  name: (s: Side) => string,
+  extra: (s: Side) => Token[],
+  sevPtrs: Pointer[],
+  summarized: (s: Side) => boolean = () => false,
+): Line {
   const m = c.marks.get(c.in.view.ref.pointer)
   // the container renamed (a path whose parameter was renamed): the before side reads the old key
   const pm = c.marks.get(parent(c.in.view.ref.pointer))
@@ -83,13 +99,14 @@ export function operationLine(c: Ctx, method: string, name: (s: Side) => string,
       tok('method', method),
       tok(depBoth ? 'deprecatedName' : 'name', nm),
       ...extra(s),
-      ...(dep ? [tok('deprecated', 'Deprecated')] : []),
+      ...(dep && !summarized(s) ? [tok('deprecated', 'Deprecated')] : []),
     ]
   }
+  const depPtrs = summarized('before') && summarized('after') ? [] : deprecationPtrs(c)
   return tagLine(
     lineOf(0, side, {
       own: m?.action === 'rename' ? m : m ? undefined : renamedIn,
-      sev: sevAt(c, ...sevPtrs, join(c.in.view.ref.pointer, 'deprecated'), join(c.in.view.ref.pointer, 'deprecation')),
+      sev: sevAt(c, ...sevPtrs, ...depPtrs),
     })!,
     c.in.view.ref.pointer,
   )

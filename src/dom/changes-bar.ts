@@ -12,13 +12,15 @@ import { DIFF_LABEL, DIFF_TYPES } from '../core/diff-types'
 import { HeightIndex } from '../core/heights'
 import type { ChangeGroup, DiffType } from '../core/types'
 import { type Controller, type ControllerImpl, implOf } from './controller'
+import { activeIn, inPath } from '../lines/root'
 import { esc } from './html'
 import { distinctOf } from './viewer/filters'
 import { VirtualList } from './virtual-list'
+import { cssPx, shownPath, watchMedia } from './adaptive'
 
 export type ChangesLayout = 'side-by-side' | 'inline'
 
-/** a row of the change list, px */
+/** a row of the change list, px, without the token `--av-change-row-h` (D-19) */
 export const CHANGE_ROW = 26
 /** the change list's height: the fewest and the most rows it shows, and the default */
 export const LIST_MIN_ROWS = 2
@@ -63,6 +65,8 @@ export interface ChangesBarData {
   filters?: readonly DiffType[]
   /** the comparison's layout: the switch shows it; undefined: no switch */
   layout?: ChangesLayout
+  /** replaced descriptions by words: the By words toggle shows it; undefined: no toggle */
+  wordDiff?: boolean
   /** where previous / next stopped: `position` of `total` (0: none yet); undefined: no navigation */
   position?: { position: number; total: number }
   /** the entry's pointer: an inline change path is shown from there */
@@ -96,6 +100,8 @@ export interface ChangesBarEvents {
   filters: { types: DiffType[] }
   /** the layout switch */
   layout: { layout: ChangesLayout }
+  /** the By words toggle: replaced descriptions by words on or off */
+  wordDiff: { on: boolean }
   /** previous (-1) or next (1) change */
   step: { dir: 1 | -1 }
   /** a change of the list was clicked: its line, at that usage */
@@ -136,16 +142,42 @@ class ChangesBarPart implements ChangesBar {
   /** the usage each change was last shown at */
   private usage = new Map<string, number>()
   private open: boolean
-  private h: number
+  /** the By words toggle had the focus when it was clicked: it gets it back after the redraw it causes */
+  private refocusWords = false
+  /** the list's height the reader or the host chose (undefined: the default, LIST_ROWS rows) */
+  private chosenH: number | undefined
+  /** the list's height, px: the one chosen, else LIST_ROWS rows (rows of the row drawn where there is no hover) */
+  private get h(): number {
+    return this.chosenH ?? clampListHeight(LIST_ROWS * (this.hoverNone.on ? this.rowH : this.base))
+  }
+  private set h(v: number) {
+    this.chosenH = v
+  }
+  /** a one-line row, px: the token on the root (44 px on a coarse pointer), read at each draw */
+  private base = CHANGE_ROW
+  /** the pointer and hover of the device: the rows' height and how a tooltip path is drawn (D-19, D-20) */
+  private coarse = watchMedia('(pointer: coarse)', () => this.redraw())
+  private hoverNone = watchMedia('(hover: none)', () => this.redraw())
+  /** drawn at least once (a media change draws again only then) */
+  private drawn = false
   private listeners = new Map<string, Set<(e: any) => void>>()
   private readonly id = `av-cb-${++uid}`
   private drag: { y: number; h: number; id: number } | undefined
   private raf = 0
   private sig = ''
-  private pathAt: ChangePathDisplay
+  /** where the host wants the change paths */
+  private pathChosen: ChangePathDisplay
+  /** where they are drawn: a tooltip is inline where there is no hover (D-20) */
+  private get pathAt(): ChangePathDisplay {
+    return shownPath(this.pathChosen, this.hoverNone.on)
+  }
+  /** the compact row of a phone (D-22): its menu holds the counts and By words */
+  private compact = false
+  /** the compact row's menu is open (kept across redraws) */
+  private menu = false
   /** a change's row: one line, two with the path inline */
   private get rowH(): number {
-    return this.pathAt === 'inline' ? CHANGE_ROW * 2 : CHANGE_ROW
+    return this.pathAt === 'inline' ? Math.max(CHANGE_ROW * 2, this.base) : this.base
   }
 
   constructor(
@@ -158,8 +190,9 @@ class ChangesBarPart implements ChangesBar {
     this.root.setAttribute('aria-label', 'Changes')
     host.appendChild(this.root)
     this.open = o.expanded ?? false
-    this.pathAt = o.changePath ?? 'tooltip'
-    this.h = clampListHeight(o.listHeight ?? (!o.forgetHeight ? readListHeight() : undefined) ?? LIST_ROWS * CHANGE_ROW)
+    this.pathChosen = o.changePath ?? 'tooltip'
+    const chosen = o.listHeight ?? (!o.forgetHeight ? readListHeight() : undefined)
+    this.chosenH = chosen === undefined ? undefined : clampListHeight(chosen)
     this.root.addEventListener('click', this.onClick)
     this.root.addEventListener('keydown', this.onKey)
     this.root.addEventListener('pointerdown', this.onDown)
@@ -189,6 +222,7 @@ class ChangesBarPart implements ChangesBar {
       ctl.on('navigate', draw),
       ctl.on('filters', draw),
       ctl.on('layout', draw),
+      ctl.on('wordDiff', draw),
       ctl.on('changes', draw),
       ctl.on('position', (p) => {
         if (!this.root.hidden) this.setPosition(p ?? { position: 0, total: 0 })
@@ -253,12 +287,53 @@ class ChangesBarPart implements ChangesBar {
   }
 
   setChangePath(display: ChangePathDisplay): void {
-    if (display === this.pathAt) return
-    this.pathAt = display
+    if (display === this.pathChosen) return
+    this.pathChosen = display
     this.render()
   }
 
+  /**
+   * @internal the compact row below 640 px (api-viewer-next#008 D-22): the status chip, summary dots, previous / next
+   * and a "Filters and view options" button whose menu holds the type counts, By words and a note in place of the
+   * layout switch. Off: the bar's own row, unchanged.
+   */
+  setCompact(on: boolean): void {
+    if (on === this.compact) return
+    this.compact = on
+    this.root.classList.toggle('av-cb-compact', on)
+    if (!on) this.showMenu(false)
+    this.render()
+  }
+
+  /** the compact row's menu shown or hidden in place (no redraw: the focus stays where it is) */
+  private showMenu(on: boolean, focusButton = false) {
+    if (on !== this.menu) {
+      this.menu = on
+      const doc = this.root.ownerDocument
+      if (on) doc.addEventListener('click', this.onOutside, true)
+      else doc.removeEventListener('click', this.onOutside, true)
+    }
+    const more = this.root.querySelector<HTMLElement>('.av-cb-more')
+    more?.setAttribute('aria-expanded', String(on))
+    const m = this.root.querySelector<HTMLElement>('.av-cb-opts')
+    if (m) m.hidden = !on
+    if (focusButton) more?.focus()
+  }
+
+  /** a click outside the bar closes the menu; the focus goes back to its button */
+  private onOutside = (ev: MouseEvent) => {
+    if (!this.menu || inPath(ev, this.root)) return
+    this.showMenu(false, true)
+  }
+
+  /** a pointer or hover change: drawn again with the rows it brings */
+  private redraw() {
+    if (this.drawn) this.render()
+  }
+
   private render() {
+    this.drawn = true
+    this.base = cssPx(this.root, '--av-change-row-h', CHANGE_ROW)
     const d = this.data
     const filters = this.filters()
     const st = d.status && d.status !== 'unchanged' ? d.status : ''
@@ -280,6 +355,10 @@ class ChangesBarPart implements ChangesBar {
           )
           .join('')}</div>`
       : ''
+    const words =
+      d.wordDiff !== undefined
+        ? `<div class="av-cb-seg" role="group" aria-label="Description changes"><button type="button" class="av-cb-wd" aria-pressed="${d.wordDiff}" title="Mark the changed words inside changed descriptions">By words</button></div>`
+        : ''
     const nav = d.position
       ? `<div class="av-cb-nav" role="group" aria-label="Changes in the lines"><button type="button" class="av-cb-step" data-dir="-1" title="Previous change (p)" aria-label="Previous change">↑</button><span class="av-cb-pos" aria-live="polite">${posText(d.position)}</span><button type="button" class="av-cb-step" data-dir="1" title="Next change (n)" aria-label="Next change">↓</button></div>`
       : ''
@@ -291,18 +370,42 @@ class ChangesBarPart implements ChangesBar {
       : st
         ? `<span class="av-status av-s-${esc(st)}">${esc(st)}</span>`
         : ''
-    const tools = layout || nav ? `<span class="av-cb-tools">${layout}${nav}</span>` : ''
-    const row =
-      status || counts || tools
-        ? `<div class="av-cb-row">${status}${counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''}${tools}</div>`
+    const countsHtml = counts ? `<span class="av-cb-counts" role="group" aria-label="Filter by change type">${counts}</span>` : ''
+    let row: string
+    if (this.compact) {
+      // the phone's row (D-22): the chip, the dots, previous / next, the menu with the filters and By words
+      const dots = d.counts ? DIFF_TYPES.map((t, i) => (d.counts![i] ? `<i class="av-dot av-t-${t}"></i>` : '')).join('') : ''
+      const note = d.layout ? '<p class="av-cb-note">Side by side needs a wider screen; changes are shown inline here.</p>' : ''
+      const opts = countsHtml || words || note
+      const mid = `${this.id}-opts`
+      const more = opts
+        ? `<button type="button" class="av-cb-more" aria-expanded="${this.menu}" aria-controls="${mid}" aria-label="Filters and view options" title="Filters and view options">${MORE_ICON}</button><div class="av-cb-opts" id="${mid}" role="group" aria-label="Filters and view options"${this.menu ? '' : ' hidden'}>${countsHtml ? `<span class="av-cb-oh" aria-hidden="true">Show only</span>${countsHtml}` : ''}${words}${note}</div>`
         : ''
+      row =
+        status || dots || nav || more
+          ? `<div class="av-cb-row">${status}${dots ? `<span class="av-cb-sumdots" aria-hidden="true">${dots}</span>` : ''}${nav}${more}</div>`
+          : ''
+    } else {
+      const tools = words || layout || nav ? `<span class="av-cb-tools">${words}${layout}${nav}</span>` : ''
+      row = status || counts || tools ? `<div class="av-cb-row">${status}${countsHtml}${tools}</div>` : ''
+    }
     const h = Math.min(this.h, n * this.rowH + 2)
     const list = open
       ? `<div class="av-cb-list" id="${this.id}"><div class="av-glist" style="height:${h}px"></div><div class="av-cb-grip" role="separator" tabindex="0" aria-orientation="horizontal" aria-label="Resize the change list" aria-valuemin="${LIST_MIN_ROWS * CHANGE_ROW}" aria-valuemax="${LIST_MAX_ROWS * CHANGE_ROW}" aria-valuenow="${this.h}" aria-valuetext="${rowsText(this.h)}" title="Drag to resize, double-click to reset"></div></div>`
       : ''
     this.list?.destroy()
     this.list = undefined
+    const refocus =
+      this.refocusWords ||
+      (!!document.activeElement && document.activeElement.matches('.av-cb-wd') && this.root.contains(document.activeElement))
+    this.refocusWords = false
+    // the compact row: a control of the menu keeps the focus across the redraw a filter causes
+    const act = activeIn(this.root)
+    const back = this.compact && act && this.root.contains(act) ? controlOf(act) : undefined
     this.root.innerHTML = row + list
+    if (refocus) this.root.querySelector<HTMLElement>('.av-cb-wd')?.focus()
+    else if (back) this.root.querySelector<HTMLElement>(back)?.focus()
+    if (this.menu && !this.root.querySelector('.av-cb-opts')) this.showMenu(false)
     this.root.hidden = !row
     const box = this.root.querySelector<HTMLElement>('.av-glist')
     if (box) {
@@ -372,6 +475,10 @@ class ChangesBarPart implements ChangesBar {
 
   private onClick = (ev: MouseEvent) => {
     const t = ev.target as HTMLElement
+    if (t.closest('.av-cb-more')) {
+      this.showMenu(!this.menu)
+      return
+    }
     const cnt = t.closest<HTMLElement>('.av-cb-cnt')
     if (cnt) {
       const type = cnt.dataset.type as DiffType
@@ -381,6 +488,14 @@ class ChangesBarPart implements ChangesBar {
       else next = now.length === 1 && now[0] === type ? [...DIFF_TYPES] : [type]
       if (!next.length) next = [...DIFF_TYPES]
       this.emit('filters', { types: DIFF_TYPES.filter((x) => next.includes(x)) })
+      return
+    }
+    const wd = t.closest<HTMLElement>('.av-cb-wd')
+    if (wd) {
+      // the bar redraws for the new state: the focus stays on the toggle
+      this.refocusWords = document.activeElement === wd
+      this.emit('wordDiff', { on: wd.getAttribute('aria-pressed') !== 'true' })
+      this.refocusWords = false
       return
     }
     const lay = t.closest<HTMLElement>('.av-cb-lay')
@@ -406,6 +521,12 @@ class ChangesBarPart implements ChangesBar {
 
   private onKey = (ev: KeyboardEvent) => {
     const t = ev.target as HTMLElement
+    // Escape closes the compact row's menu (consumed: an overlay around the bar stays open)
+    if (ev.key === 'Escape' && this.menu) {
+      ev.preventDefault()
+      this.showMenu(false, true)
+      return
+    }
     if (t.classList.contains('av-cb-grip')) {
       const step = ev.shiftKey ? STEP * 4 : STEP
       let h: number
@@ -483,6 +604,9 @@ class ChangesBarPart implements ChangesBar {
   }
 
   destroy(): void {
+    this.coarse.off()
+    this.hoverNone.off()
+    this.showMenu(false)
     cancelAnimationFrame(this.raf)
     this.list?.destroy()
     this.list = undefined
@@ -514,6 +638,19 @@ export function pathText(pointer: string, base?: string): string {
     .join(' › ')
 }
 
+/** the compact row's "Filters and view options" button: three dots */
+const MORE_ICON =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
+
+/** a control of the bar as a selector that finds it again after a redraw (undefined: not one) */
+function controlOf(el: Element): string | undefined {
+  const c = el.closest<HTMLElement>('.av-cb-cnt, .av-cb-wd, .av-cb-more, .av-cb-step, .av-cb-exp')
+  if (!c) return undefined
+  if (c.classList.contains('av-cb-cnt')) return `.av-cb-cnt[data-type="${c.dataset.type}"]`
+  if (c.classList.contains('av-cb-step')) return `.av-cb-step[data-dir="${c.dataset.dir}"]`
+  return c.classList.contains('av-cb-wd') ? '.av-cb-wd' : c.classList.contains('av-cb-more') ? '.av-cb-more' : '.av-cb-exp'
+}
+
 const rowsText = (h: number) => `${Math.round(h / CHANGE_ROW)} rows`
 
 const posText = (p: { position: number; total: number }) =>
@@ -533,7 +670,9 @@ export function barData(ctl: ControllerImpl): ChangesBarData | undefined {
     counts: distinctOf(s),
     groups: ctl.groupsOf(id),
     filters: [...ctl.filters],
-    layout: ctl.layout,
+    // the switch shows the layout drawn (inline where the shell is too narrow)
+    layout: ctl.appliedLayout,
+    wordDiff: ctl.wordDiff,
     position: ctl.change ?? { position: 0, total: 0 },
     ...baseOf(ctl, id!),
   }
@@ -554,6 +693,7 @@ export function wireBar(bar: ChangesBar, ctl: ControllerImpl): () => void {
     }),
     bar.on('filters', (f) => ctl.setFilters(f.types)),
     bar.on('layout', (l) => ctl.setLayout(l.layout)),
+    bar.on('wordDiff', (w) => ctl.setWordDiff(w.on)),
     bar.on('step', (st) => void ctl.nextChange(st.dir)),
   ]
   return () => {

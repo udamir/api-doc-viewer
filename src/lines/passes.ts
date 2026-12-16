@@ -129,14 +129,14 @@ export function typeSegments(tokens: ViewToken[]): ViewToken[] {
     }
     // each part keeps the mark of the token it comes from (`t:string | +t:or null` → string, +null); a token that does
     // not start with `or` continues the part before it
-    const parts: { text: string; mark?: TokenMark }[] = []
+    const parts: { text: string; mark?: TokenMark; replaced?: boolean }[] = []
     for (const x of run) {
       const lead = /^or /.test(x.text)
       splitOr(lead ? x.text.slice(3) : x.text).forEach((p, k) => {
         const text = p.trim()
         if (!text) return
         if (k === 0 && !lead && parts.length) parts[parts.length - 1]!.text += ' ' + text
-        else parts.push({ text, ...(x.mark ? { mark: x.mark } : {}) })
+        else parts.push({ text, ...(x.mark ? { mark: x.mark } : {}), ...(x.replaced ? { replaced: true } : {}) })
       })
     }
     // several types: `one of [integer | string]` (the renderer writes `one of` when a side shows more than one)
@@ -148,6 +148,9 @@ export function typeSegments(tokens: ViewToken[]): ViewToken[] {
 }
 
 // ---- pass 4: badges to the right end, * after the name ---------------------------------------------------------------
+/** a token's change mark, to copy onto a token made from it */
+export const markOf = (t: { mark?: TokenMark; replaced?: boolean }): { mark?: TokenMark; replaced?: boolean } =>
+  t.mark ? (t.replaced ? { mark: t.mark, replaced: true } : { mark: t.mark }) : {}
 export function badges(tokens: ViewToken[]): ViewToken[] {
   const req = tokens.filter((t) => t.kind === 'required')
   const dep = tokens.filter((t) => t.kind === 'deprecated')
@@ -159,13 +162,13 @@ export function badges(tokens: ViewToken[]): ViewToken[] {
     rest.forEach((t, i) => {
       if (t.kind === 'name' || t.kind === 'deprecatedName') ni = i
     })
-    if (ni >= 0) rest.splice(ni + 1, 0, { kind: 'star', text: '*', ...(req[0]!.mark ? { mark: req[0]!.mark } : {}) })
+    if (ni >= 0) rest.splice(ni + 1, 0, { kind: 'star', text: '*', ...markOf(req[0]!) })
   }
   return [
     ...rest,
     ...pills,
     ...dep,
-    ...req.map((t): ViewToken => ({ kind: 'requiredText', text: String(t.text).toLowerCase(), ...(t.mark ? { mark: t.mark } : {}) })),
+    ...req.map((t): ViewToken => ({ kind: 'requiredText', text: String(t.text).toLowerCase(), ...markOf(t) })),
   ]
 }
 

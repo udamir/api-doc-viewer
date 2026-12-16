@@ -81,7 +81,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit."
+     "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.\n=_1 z:example | h:Example | o:generated | c:{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}"
     },
     {
      "id": "enums:shop.common.v1.Currency",
@@ -279,7 +279,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:boolean\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON"
+     "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:boolean\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON\n=_1 z:example | h:Example | o:generated | c:{\"fDouble\":0,\"fFloat\":0,\"fInt32\":0,\"fInt64\":\"0\",\"fUint32\":0,\"fUint64\":\"0\",\"fSint32\":0,\"fSint64\":\"0\",\"fFixed32\":0,\"fFixed64\":\"0\",\"fSfixed32\":0,\"fSfixed64\":\"0\",\"fBool\":true,\"fString\":\"string\",\"fBytes\":\"U3dhZ2dlciByb2Nrcw==\"}"
     },
     {
      "id": "messages:shop.v1.Product",
@@ -291,7 +291,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: boolean | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 z:entity | n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:boolean\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true"
+     "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: boolean | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 z:entity | n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:boolean\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"name\":\"string\",\"subtitle\":\"string\",\"state\":\"STATE_UNSPECIFIED\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0},\"variants\":[{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}],\"tags\":[\"string\"],\"ratings\":[0],\"labels\":{\"key\":\"string\"},\"variantsById\":{\"key\":{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}},\"priceByFlag\":{\"key\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}},\"ownerMail\":\"string\",\"legacyRank\":0,\"downloadUrl\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.Product.Variant",
@@ -303,7 +303,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit."
+     "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 z:example | h:Example | o:generated | c:{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}"
     },
     {
      "id": "messages:shop.v1.Address",
@@ -315,7 +315,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string"
+     "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string\n=_1 z:example | h:Example | o:generated | c:{\"lines\":[\"string\"],\"postalCode\":\"string\",\"country\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.GetProductRequest",
@@ -327,7 +327,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string"
+     "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.ListProductsRequest",
@@ -339,7 +339,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string"
+     "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string\n=_1 z:example | h:Example | o:generated | c:{\"pageSize\":0,\"pageToken\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.ProductSummary",
@@ -351,7 +351,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string"
+     "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"name\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.ListProductsResponse",
@@ -363,7 +363,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string"
+     "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string\n=_1 z:example | h:Example | o:generated | c:{\"products\":[{\"id\":\"string\",\"name\":\"string\"}],\"nextPageToken\":\"string\"}"
     },
     {
      "id": "messages:shop.v1.ProductEvent",
@@ -375,7 +375,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED"
+     "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 z:example | h:Example | o:generated | c:{\"productId\":\"string\",\"state\":\"STATE_UNSPECIFIED\"}"
     },
     {
      "id": "messages:shop.v1.StockUpdate",
@@ -387,7 +387,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag"
+     "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\n=_1 z:example | h:Example | o:generated | c:{\"sku\":\"string\",\"delta\":0}"
     },
     {
      "id": "messages:shop.v1.StockSummary",
@@ -399,7 +399,7 @@
       "tone": "kind",
       "token": "messages"
      },
-     "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>"
+     "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>\n=_1 z:example | h:Example | o:generated | c:{\"updated\":0}"
     },
     {
      "id": "enums:shop.v1.Product.State",
@@ -419,73 +419,73 @@
   {
    "title": "MSG Money",
    "note": "shop.common.v1.Money",
-   "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.",
+   "dsl": "=_0 l:Money\n=_1 q:An amount of money.\n=_1 o:#1 | n:currency | l:Currency\n=_2 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_1 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_2 q:Whole units.\n=_1 o:#3 | n:nanos | t:integer <32-bit>\n=_2 q:Billionths of a unit.\n=_1 z:example | h:Example | o:generated | c:{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}",
    "source": "// An amount of money.\nmessage Money {\n  Currency currency = 1;\n  // Whole units.\n  int64 units = 2;\n  // Billionths of a unit.\n  int32 nanos = 3;\n}"
   },
   {
    "title": "MSG Scalars",
    "note": "shop.v1.Scalars",
-   "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:boolean\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON",
+   "dsl": "=_0 l:Scalars\n=_1 q:Every scalar type, in declaration order.\n=_1 o:#1 | n:f_double | t:number <double precision>\n=_1 o:#2 | n:f_float | t:number <single precision>\n=_1 o:#3 | n:f_int32 | t:integer <32-bit>\n=_1 o:#4 | n:f_int64 | t:integer <64-bit> | o:string in JSON\n=_1 o:#5 | n:f_uint32 | t:integer <32-bit, unsigned>\n=_1 o:#6 | n:f_uint64 | t:integer <64-bit, unsigned> | o:string in JSON\n=_1 o:#7 | n:f_sint32 | t:integer <32-bit> | o:zigzag\n=_1 o:#8 | n:f_sint64 | t:integer <64-bit> | o:zigzag | o:string in JSON\n=_1 o:#9 | n:f_fixed32 | t:integer <32-bit, unsigned> | o:fixed width\n=_1 o:#10 | n:f_fixed64 | t:integer <64-bit, unsigned> | o:fixed width | o:string in JSON\n=_1 o:#11 | n:f_sfixed32 | t:integer <32-bit> | o:fixed width\n=_1 o:#12 | n:f_sfixed64 | t:integer <64-bit> | o:fixed width | o:string in JSON\n=_1 o:#13 | n:f_bool | t:boolean\n=_1 o:#14 | n:f_string | t:string\n=_1 o:#15 | n:f_bytes | t:bytes | o:base64 in JSON\n=_1 z:example | h:Example | o:generated | c:{\"fDouble\":0,\"fFloat\":0,\"fInt32\":0,\"fInt64\":\"0\",\"fUint32\":0,\"fUint64\":\"0\",\"fSint32\":0,\"fSint64\":\"0\",\"fFixed32\":0,\"fFixed64\":\"0\",\"fSfixed32\":0,\"fSfixed64\":\"0\",\"fBool\":true,\"fString\":\"string\",\"fBytes\":\"U3dhZ2dlciByb2Nrcw==\"}",
    "source": "// Every scalar type, in declaration order.\nmessage Scalars {\n  double f_double = 1;\n  float f_float = 2;\n  int32 f_int32 = 3;\n  int64 f_int64 = 4;\n  uint32 f_uint32 = 5;\n  uint64 f_uint64 = 6;\n  sint32 f_sint32 = 7;\n  sint64 f_sint64 = 8;\n  fixed32 f_fixed32 = 9;\n  fixed64 f_fixed64 = 10;\n  sfixed32 f_sfixed32 = 11;\n  sfixed64 f_sfixed64 = 12;\n  bool f_bool = 13;\n  string f_string = 14;\n  bytes f_bytes = 15;\n}"
   },
   {
    "title": "MSG Product",
    "note": "shop.v1.Product",
-   "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: boolean | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 z:entity | n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:boolean\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true",
+   "dsl": "=_0 l:Product\n=_1 q:A product in the catalogue.\n=_1 o:#1 | n:id | t:string\n=_2 q:Trailing comment: the product id.\n=_1 o:#2 | n:name | t:string\n=_2 q:Implicit presence: an empty name is \"not set\".\n=_1 o:#3 | n:subtitle | t:string | p:may be unset\n=_2 q:Explicit presence: unset differs from an empty string.\n=_1 o:#4 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 o:#5 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 o:#6 | n:variants | t:array[Variant]\n=_2 o:#1 | n:sku | t:string\n=_2 o:#2 | n:price | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#7 | n:tags | t:array[string]\n=_1 o:#8 | n:ratings | t:array[integer <32-bit>] | o:expanded\n=_1 o:#9 | n:labels | t:map\n=_2 e:key: string | t:string\n=_1 o:#10 | n:variants_by_id | t:map\n=_2 e:key: integer <64-bit> | l:Variant\n=_3 o:#1 | n:sku | t:string\n=_3 o:#2 | n:price | l:Money\n=_4 o:#1 | n:currency | l:Currency\n=_5 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_4 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_5 q:Whole units.\n=_4 o:#3 | n:nanos | t:integer <32-bit>\n=_5 q:Billionths of a unit.\n=_1 o:#11 | n:price_by_flag | t:map\n=_2 e:key: boolean | l:Money\n=_3 o:#1 | n:currency | l:Currency\n=_4 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_3 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_4 q:Whole units.\n=_3 o:#3 | n:nanos | t:integer <32-bit>\n=_4 q:Billionths of a unit.\n=_1 o:#12 | n:owner_email | t:string\n=_2 h:(sensitive) | c:true\n=_2 h:JSON name | c:ownerMail\n=_1 o:#13 | N:legacy_rank | t:integer <32-bit> | w:Deprecated\n=_1 z:entity | n:delivery | t:one of | o:or none\nT=2 *download_url · #14 | ship_to · #15 | pickup · #16\n[ 0\n=_2 o:#14 | n:download_url | t:string\n]\n[ 1\n=_2 o:#15 | n:ship_to | l:Address\n=_3 o:#1 | n:lines | t:array[string]\n=_3 o:#2 | n:postal_code | t:string\n=_3 o:#3 | n:country | t:string\n]\n[ 2\n=_2 o:#16 | n:pickup | t:boolean\n]\n=_1 h:Reserved | c:20 | c:30 to 39 | c:color | c:size\n=_1 h:(cacheable) | c:true\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"name\":\"string\",\"subtitle\":\"string\",\"state\":\"STATE_UNSPECIFIED\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0},\"variants\":[{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}],\"tags\":[\"string\"],\"ratings\":[0],\"labels\":{\"key\":\"string\"},\"variantsById\":{\"key\":{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}},\"priceByFlag\":{\"key\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}},\"ownerMail\":\"string\",\"legacyRank\":0,\"downloadUrl\":\"string\"}",
    "source": "// A product in the catalogue.\nmessage Product {\n  option (shop.common.v1.cacheable) = true;\n\n  // Lifecycle of a product.\n  enum State {\n    STATE_UNSPECIFIED = 0;\n    DRAFT = 1;\n    ACTIVE = 2;\n    // Alias of ACTIVE kept for old clients.\n    LIVE = 2;\n    RETIRED = 3 [deprecated = true];\n    reserved 4, 10 to 12;\n    reserved \"ARCHIVED\";\n    option allow_alias = true;\n  }\n\n  // A variant of the product, nested.\n  message Variant {\n    string sku = 1;\n    shop.common.v1.Money price = 2;\n  }\n\n  string id = 1; // Trailing comment: the product id.\n  // Implicit presence: an empty name is \"not set\".\n  string name = 2;\n  // Explicit presence: unset differs from an empty string.\n  optional string subtitle = 3;\n  State state = 4;\n  shop.common.v1.Money price = 5;\n  repeated Variant variants = 6;\n  repeated string tags = 7;\n  repeated int32 ratings = 8 [packed = false];\n  map<string, string> labels = 9;\n  map<int64, Variant> variants_by_id = 10;\n  map<bool, shop.common.v1.Money> price_by_flag = 11;\n  string owner_email = 12 [(shop.common.v1.sensitive) = true, json_name = \"ownerMail\"];\n  int32 legacy_rank = 13 [deprecated = true];\n\n  // How the product is delivered: exactly one way, or none.\n  oneof delivery {\n    option (shop.common.v1.exclusive_ui) = true;\n    string download_url = 14;\n    Address ship_to = 15;\n    bool pickup = 16;\n  }\n\n  reserved 20, 30 to 39;\n  reserved \"color\", \"size\";\n}"
   },
   {
    "title": "MSG Variant",
    "note": "shop.v1.Product.Variant",
-   "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.",
+   "dsl": "=_0 l:Variant | p:local\n=_1 q:A variant of the product, nested.\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:price | l:Money\n=_2 o:#1 | n:currency | l:Currency\n=_3 h:Allowed | e:CURRENCY_UNSPECIFIED | e:EUR | e:USD\n=_2 o:#2 | n:units | t:integer <64-bit> | o:string in JSON\n=_3 q:Whole units.\n=_2 o:#3 | n:nanos | t:integer <32-bit>\n=_3 q:Billionths of a unit.\n=_1 z:example | h:Example | o:generated | c:{\"sku\":\"string\",\"price\":{\"currency\":\"CURRENCY_UNSPECIFIED\",\"units\":\"0\",\"nanos\":0}}",
    "source": "// A variant of the product, nested.\nmessage Variant {\n  string sku = 1;\n  shop.common.v1.Money price = 2;\n}"
   },
   {
    "title": "MSG Address",
    "note": "shop.v1.Address",
-   "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string",
+   "dsl": "=_0 l:Address\n=_1 q:A postal address.\n=_1 o:#1 | n:lines | t:array[string]\n=_1 o:#2 | n:postal_code | t:string\n=_1 o:#3 | n:country | t:string\n=_1 z:example | h:Example | o:generated | c:{\"lines\":[\"string\"],\"postalCode\":\"string\",\"country\":\"string\"}",
    "source": "// A postal address.\nmessage Address {\n  repeated string lines = 1;\n  string postal_code = 2;\n  string country = 3;\n}"
   },
   {
    "title": "MSG GetProductRequest",
    "note": "shop.v1.GetProductRequest",
-   "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string",
+   "dsl": "=_0 l:GetProductRequest\n=_1 o:#1 | n:id | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\"}",
    "source": "message GetProductRequest { string id = 1; }"
   },
   {
    "title": "MSG ListProductsRequest",
    "note": "shop.v1.ListProductsRequest",
-   "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string",
+   "dsl": "=_0 l:ListProductsRequest\n=_1 o:#1 | n:page_size | t:integer <32-bit>\n=_1 o:#2 | n:page_token | t:string\n=_1 z:example | h:Example | o:generated | c:{\"pageSize\":0,\"pageToken\":\"string\"}",
    "source": "message ListProductsRequest { int32 page_size = 1; string page_token = 2; }"
   },
   {
    "title": "MSG ProductSummary",
    "note": "shop.v1.ProductSummary",
-   "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string",
+   "dsl": "=_0 l:ProductSummary\n=_1 q:A short view of a product, for lists.\n=_1 o:#1 | n:id | t:string\n=_1 o:#2 | n:name | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"string\",\"name\":\"string\"}",
    "source": "// A short view of a product, for lists.\nmessage ProductSummary { string id = 1; string name = 2; }"
   },
   {
    "title": "MSG ListProductsResponse",
    "note": "shop.v1.ListProductsResponse",
-   "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string",
+   "dsl": "=_0 l:ListProductsResponse\n=_1 o:#1 | n:products | t:array[ProductSummary]\n=_2 o:#1 | n:id | t:string\n=_2 o:#2 | n:name | t:string\n=_1 o:#2 | n:next_page_token | t:string\n=_1 z:example | h:Example | o:generated | c:{\"products\":[{\"id\":\"string\",\"name\":\"string\"}],\"nextPageToken\":\"string\"}",
    "source": "message ListProductsResponse { repeated ProductSummary products = 1; string next_page_token = 2; }"
   },
   {
    "title": "MSG ProductEvent",
    "note": "shop.v1.ProductEvent",
-   "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED",
+   "dsl": "=_0 l:ProductEvent\n=_1 o:#1 | n:product_id | t:string\n=_1 o:#2 | n:state | l:State\n=_2 h:Allowed | e:STATE_UNSPECIFIED | e:DRAFT | e:ACTIVE | e:LIVE | e:RETIRED\n=_1 z:example | h:Example | o:generated | c:{\"productId\":\"string\",\"state\":\"STATE_UNSPECIFIED\"}",
    "source": "message ProductEvent { string product_id = 1; Product.State state = 2; }"
   },
   {
    "title": "MSG StockUpdate",
    "note": "shop.v1.StockUpdate",
-   "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag",
+   "dsl": "=_0 l:StockUpdate\n=_1 o:#1 | n:sku | t:string\n=_1 o:#2 | n:delta | t:integer <32-bit> | o:zigzag\n=_1 z:example | h:Example | o:generated | c:{\"sku\":\"string\",\"delta\":0}",
    "source": "message StockUpdate { string sku = 1; sint32 delta = 2; }"
   },
   {
    "title": "MSG StockSummary",
    "note": "shop.v1.StockSummary",
-   "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>",
+   "dsl": "=_0 l:StockSummary\n=_1 o:#1 | n:updated | t:integer <32-bit>\n=_1 z:example | h:Example | o:generated | c:{\"updated\":0}",
    "source": "message StockSummary { int32 updated = 1; }"
   },
   {

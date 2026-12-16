@@ -6,7 +6,7 @@
  *
  * Columns grow by doubling, so appending a chunk is O(chunk); an insertion rebuilds them once, O(n).
  */
-import { MARKS, SWITCH_KIND, TOKEN_KINDS, TYPES_KIND, fromWire } from './columns'
+import { MARKS, REPLACED_BIT, SWITCH_KIND, TOKEN_KINDS, TYPES_KIND, fromWire } from './columns'
 import type { StoreChunk, SwitchDesc } from './structure'
 import type { ViewToken } from '../model'
 
@@ -167,9 +167,10 @@ export class EntryStore {
   private token(k: number, m: number, t: number): ViewToken {
     if (k === SWITCH_KIND) return { kind: 'switch', text: '', desc: t } as unknown as ViewToken
     if (k === TYPES_KIND) return { kind: 'types', text: '', parts: this.side[t] as { text: string }[] }
-    const mark = MARKS[m]
+    const mark = MARKS[m & (REPLACED_BIT - 1)]
     const text = this.strings[t]!
-    return (mark ? { kind: TOKEN_KINDS[k]!, text, mark } : { kind: TOKEN_KINDS[k]!, text }) as ViewToken
+    if (!mark) return { kind: TOKEN_KINDS[k]!, text } as ViewToken
+    return (m & REPLACED_BIT ? { kind: TOKEN_KINDS[k]!, text, mark, replaced: true } : { kind: TOKEN_KINDS[k]!, text, mark }) as ViewToken
   }
 
   /** apply a chunk */

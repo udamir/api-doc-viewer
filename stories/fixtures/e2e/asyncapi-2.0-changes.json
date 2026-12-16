@@ -185,7 +185,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20"
+     "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_1 z:example | h:Example | o:generated | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}"
     },
     {
      "id": "schema:Money",
@@ -196,7 +196,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3"
+     "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3\n=_1 z:example | h:Example | o:generated | c:{\"amount\":0,\"currency\":\"str\"}"
     }
    ]
   },
@@ -227,13 +227,13 @@
   {
    "title": "SCHEMA Order",
    "note": "",
-   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20",
+   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n=_1 n:total | l:Money\n=_2 n:amount | t:number | P:Required\n=_2 n:currency | t:string | P:Required\n=_3 h:Length | e:= 3\n=_1 n:status | t:string\n=_2 h:Allowed | e:open | e:paid | e:refunded\n=_1 n:couponCode | t:string | P:Required\n=_2 h:Length | e:≤ 20\n=_1 z:example | h:Example | o:generated | c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}",
    "source": "type: object\nrequired:\n  - orderId\n  - couponCode\nproperties:\n  orderId:\n    type: string\n  total:\n    $ref: \"#/components/schemas/Money\"\n  status:\n    type: string\n    enum:\n      - open\n      - paid\n      - refunded\n  couponCode:\n    type: string\n    maxLength: 20"
   },
   {
    "title": "SCHEMA Money",
    "note": "",
-   "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3",
+   "dsl": "=_0 l:Money\n=_1 n:amount | t:number | P:Required\n=_1 n:currency | t:string | P:Required\n=_2 h:Length | e:= 3\n=_1 z:example | h:Example | o:generated | c:{\"amount\":0,\"currency\":\"str\"}",
    "source": "type: object\nrequired:\n  - amount\n  - currency\nproperties:\n  amount:\n    type: number\n  currency:\n    type: string\n    minLength: 3\n    maxLength: 3"
   }
  ],
@@ -319,13 +319,13 @@
   {
    "title": "SCHEMA Order",
    "note": "changed · 7 breaking, 1 risky, 1 non-breaking",
-   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer",
+   "dsl": "=_0 l:Order\n=_1 n:orderId | t:string | P:Required\n~b1 n:total | -t:number | l:Money\n+b2 n:amount | t:number | P:Required\n+b2 n:currency | t:string | P:Required\n+_3 h:Length | e:= 3\n=_1 n:status | t:string\n~n2 h:Allowed | e:open | e:paid | +e:refunded\n+b1 n:couponCode | t:string | P:Required\n+_2 h:Length | e:≤ 20\n-r1 n:legacyId | t:integer\n=_1 z:example | h:Example | o:generated | -c:{\"orderId\":\"string\",\"total\":0,\"legacyId\":0,\"status\":\"open\"} | +c:{\"orderId\":\"string\",\"total\":{\"amount\":0,\"currency\":\"str\"},\"status\":\"open\",\"couponCode\":\"string\"}",
    "source": "breaking · [Added] required status to `couponCode` in schema component `Order`\nrisky · [Removed] property `legacyId` in schema component `Order`\nbreaking · [Replaced] type definition of `total` from `number` to `object` in schema component `Order`\nbreaking · [Added] required status to `total.amount` in schema component `Order`\nbreaking · [Added] required status to `total.currency` in schema component `Order`\nbreaking · [Added] property `amount` to `total` in schema component `Order`\nbreaking · [Added] property `currency` to `total` in schema component `Order`\nnon-breaking · [Added] possible value `refunded` to `status` in schema component `Order`\nbreaking · [Added] property `couponCode` in schema component `Order`"
   },
   {
    "title": "SCHEMA Money",
    "note": "added · 1 non-breaking",
-   "dsl": "+n0 l:Money\n+_1 n:amount | t:number | P:Required\n+_1 n:currency | t:string | P:Required\n+_2 h:Length | e:= 3",
+   "dsl": "+n0 l:Money\n+_1 n:amount | t:number | P:Required\n+_1 n:currency | t:string | P:Required\n+_2 h:Length | e:= 3\n+_1 z:example | h:Example | o:generated | c:{\"amount\":0,\"currency\":\"str\"}",
    "source": "non-breaking · [Added] schema component `Money`"
   }
  ],

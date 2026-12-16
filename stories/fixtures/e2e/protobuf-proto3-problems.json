@@ -32,7 +32,7 @@
       "token": "messages"
      },
      "heading": "Messages",
-     "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5"
+     "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"code\":\"string\",\"shade\":0,\"label\":\"string\",\"internal\":\"string\"}"
     },
     {
      "id": "enums:broken.v1.Color",
@@ -52,7 +52,7 @@
   {
    "title": "MSG Paint",
    "note": "broken.v1.Paint",
-   "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5",
+   "dsl": "=_0 l:Paint\n=_1 o:#1 | n:name | t:string\n=_1 o:#1 | n:code | t:string | X:Field number 1 is used by name and code\n=_2 q:Same number twice.\n=_1 o:#5 | n:shade | t:integer <32-bit> | X:Field shade = 5 uses a reserved number or name\n=_2 q:Number taken from the reserved list.\n=_1 o:#6 | n:label | t:string | Y:Unknown option not_defined\n=_2 h:not_defined | c:true\n=_2 q:Unknown option.\n=_1 o:#19500 | n:internal | t:string | X:Field number 19500 is not allowed\n=_2 q:Field number in the range reserved for the protobuf implementation.\n=_1 h:Reserved | c:5\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"code\":\"string\",\"shade\":0,\"label\":\"string\",\"internal\":\"string\"}",
    "source": "message Paint {\n  string name = 1;\n  // Same number twice.\n  string code = 1;\n  // Number taken from the reserved list.\n  int32 shade = 5;\n  // Unknown option.\n  string label = 6 [(not_defined) = true];\n  // Field number in the range reserved for the protobuf implementation.\n  string internal = 19500;\n  reserved 5;\n}"
   },
   {

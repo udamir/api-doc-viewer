@@ -73,6 +73,8 @@ export class EntryViewPart implements LinesTarget {
   readonly pane: EntryPane
   readonly paneHost: EntryPaneHost
   private scroll: ScrollOption | undefined
+  /** a preview scrollbar drawn as a standard one (the shell: no room, or a coarse pointer) */
+  private noPreview = false
   private examples: EntryViewExamples | undefined
   private exampleFormat: ExampleFormat | undefined
   private off: (() => void)[] = []
@@ -112,6 +114,7 @@ export class EntryViewPart implements LinesTarget {
       this.standalone = host
       host.classList.add('av-root', 'av-entry-root')
       host.dataset.theme = ctl.appliedTheme
+      host.classList.toggle('lb-marks-ar', ctl.changeMarks === 'added-removed')
     }
     this.off.push(
       ctl.on('load', () => this.show()),
@@ -119,6 +122,11 @@ export class EntryViewPart implements LinesTarget {
       ctl.on('navigate', () => this.show()),
       ctl.on('filters', () => this.update(this.minimap())),
       ctl.on('layout', () => this.update({ view: ctl.view })),
+      ctl.on('wordDiff', (e) => this.update({ disableWordDiff: !e.on })),
+      ctl.on('changeMarks', (e) => {
+        this.standalone?.classList.toggle('lb-marks-ar', e.marks === 'added-removed')
+        this.update({ changeMarks: e.marks })
+      }),
       ctl.on('showUnchanged', (e) => this.update({ showUnchanged: e.show })),
       ctl.on('theme', (t) => {
         if (this.standalone) this.standalone.dataset.theme = t.applied
@@ -158,14 +166,29 @@ export class EntryViewPart implements LinesTarget {
     return {
       view: c.view,
       labels: c.loaded?.labels ?? ['before', 'after'],
+      // history mode's bar names the versions: no column labels repeating them
+      ...(c.history ? { hideColumnLabels: true } : {}),
       theme: c.appliedTheme,
       showUnchanged: !c.hideUnchanged,
+      disableWordDiff: !c.wordDiff,
+      changeMarks: c.changeMarks,
       ...(this.examples !== undefined ? { examples: this.examples } : {}),
       ...(this.exampleFormat ? { exampleFormat: this.exampleFormat } : {}),
       // example value diffs in the session's worker
       valueDiff: (pairs) => c.session.valueDiffs(pairs),
       ...this.minimap(),
+      ...(this.noPreview ? { disablePreview: true } : {}),
     }
+  }
+
+  /**
+   * @internal a preview scrollbar drawn as a standard one (true) or as chosen: the views drawn from now on, and the
+   * views drawn (the shell's stack follows the lines' options)
+   */
+  useNoPreview(on: boolean): void {
+    if (on === this.noPreview) return
+    this.noPreview = on
+    this.update({ disablePreview: on })
   }
 
   /** @internal the scrollbar of the views drawn from now on (the caller updates the views drawn) */
@@ -212,6 +235,8 @@ export class EntryViewPart implements LinesTarget {
    * responses of its lines are followed once drawn. Resolves whether it was drawn (false: the reader moved on).
    */
   async open(e: EntryRef, hooks: EntryPaneHooks = {}): Promise<boolean> {
+    // drawn again in place (an option that changes the lines): the lines drawn before go first
+    this.close()
     const c = this.ctl
     const seq = c.opening()
     const mode = c.mode
@@ -281,7 +306,7 @@ export class EntryViewPart implements LinesTarget {
     if (i >= 0) this.ctl.targets.splice(i, 1)
     this.listeners.clear()
     if (this.standalone) {
-      this.standalone.classList.remove('av-root', 'av-entry-root')
+      this.standalone.classList.remove('av-root', 'av-entry-root', 'lb-marks-ar')
       delete this.standalone.dataset.theme
     }
   }

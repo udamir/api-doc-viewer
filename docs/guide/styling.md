@@ -92,9 +92,9 @@ Custom properties: on `.av-root` the shell's `--av-font`, `--av-font-mono`, `--a
 (`--av-sev-breaking`, `--av-sev-risky`, `--av-sev-non-breaking`, `--av-sev-deprecated`, `--av-sev-annotation`,
 `--av-sev-unclassified`) the methods (`--av-method-get`, …) and the sidebar's kinds and schema shapes (`--av-method-kind`), the sidebar's width `--av-sidebar-w` (set by the viewer: use `sidebarWidth`), a search's matches `--av-find-bg`, `--av-find-fg` (in the sidebar, and in the lines as `::highlight(av-find)`); on `.lb-theme` the lines' tokens `--bg`, `--subtle`,
 `--panel`, `--border`, `--text`, `--muted`, `--faint`, `--accent`, `--sev-b`, `--sev-r`, `--sev-n`, `--sev-d`, `--sev-a`,
-`--sev-u`, `--add-bg`, `--add-fg`, `--rem-bg`, `--rem-fg`, `--chg-bg`, `--m-get`, … and the field look `--fl-name`,
+`--sev-u`, `--add-bg`, `--add-fg`, `--rem-bg`, `--rem-fg`, `--chg-bg`, the changed colour of a replaced value `--chg-fg` (text), `--chg-old`, `--chg-new` (the old and new value), `--chg-band` (its line), `--m-get`, … and the field look `--fl-name`,
 `--fl-type`, `--fl-req`, `--fl-opt`, `--fl-chip`, `--fl-line`. Dark values apply under `[data-theme="dark"]` (or the
-system's dark mode with `theme: 'system'`).
+system's dark mode with `theme: 'system'`). A replaced value is drawn with `--lb-was-bg`, `--lb-was-fg` (old) and `--lb-now-bg`, `--lb-now-fg` (new), which point at the changed colour, or at the removed and added colours under `.lb-marks-ar` (`changeMarks: 'added-removed'`); its tokens carry `lb-was` / `lb-now` beside `lb-del` / `lb-ins`, and a replaced run in a description `lb-wdc`.
 
 ### Controls
 
@@ -118,11 +118,16 @@ Three tokens set the room around the content, on the viewer's root or any ancest
 | Property | What | Default |
 | --- | --- | --- |
 | `--av-stack-inset` | the space left and right of the stacked entries (a host that frames the viewer itself sets `0`) | `20px` |
-| `--av-overview-max-width` | the widest the overview's rows grow | `1240px` |
+| `--av-overview-max-width` | the widest the overview's rows grow, centred | `none` (full width) |
 | `--av-overview-inset` | the space left and right of the overview's rows | `0px` |
 
 An examples column that is hidden (`examples: 'hidden'`, or an entry without examples) takes no room: the lines fill
 its width.
+
+The viewer's and the embed's roots are size containers (`container: av / inline-size`, which adds layout containment):
+they lay themselves out by their own width at 640, 900 and 1200 px ([Narrow screens and touch](/guide/displays#narrow-screens-and-touch)).
+The widths are fixed (no tokens). A root in a shrink-to-fit parent needs a width of its own. On a touch screen the row
+heights grow to 44 px; standalone components are not containers.
 
 ### A host's tokens
 
@@ -216,8 +221,8 @@ marks, on `.lb-theme`:
 | `--ex-block-bg` | the example's surface: the block after a section, the column beside it, the Example tab's panel (around the code, which is on `--lb-code-bg`) | `#eef2f8`; dark `#1b2230` |
 | `--ex-block-head` | a part's label in an example's code (Headers, Payload) | `#5a6479`; dark `#a3adbf` |
 | `--lb-xin` | the left edge inside a block, a column or a tab panel: its heading, title line and code | `18px` |
-| `--lb-xd-add-tok`, `--lb-xd-rem-tok` | the tint of a new and an old value, of a word added or removed | `--add-fg` at 24%, `--rem-fg` at 20% |
-| `--lb-xd-chg-row` | a row with a changed value | `--chg-bg` at 70% |
+| `--lb-xd-add-tok`, `--lb-xd-rem-tok` | the tint of a value or word added or removed (and of a replaced one with `changeMarks: 'added-removed'`; otherwise a replaced one uses `--lb-now-bg`, `--lb-was-bg`) | `--add-fg` at 24%, `--rem-fg` at 20% |
+| `--lb-xd-chg-row` | a row with a changed value | `--chg-band` |
 | `--lb-xd-hatch` | a row the other side has (side by side): its hatch, readable on the surface | `--text` at 8% |
 | `--lb-xdot-chg` | the change dot (the Example tab, the sidebar's Diff, a changed example's header) | `--chg-bg` at 25% over amber |
 | `--lb-xd-mono` | the code's font | 12px / 1.55, monospace |

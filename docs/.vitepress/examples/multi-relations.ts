@@ -659,6 +659,8 @@ const commonV2 = `components:
       properties:
         code: { type: string }
         message: { type: string }
+        details: { type: array, items: { type: string } }
+        traceId: { type: string, description: The trace to quote to support }
     Money:
       type: object
       required: [amount, currency]
@@ -694,9 +696,30 @@ const responsesV1 = `components:
       name: pageToken
       in: query
       schema: { type: string }
+  headers:
+    RequestId:
+      description: The id of the request, for support
+      schema: { type: string }
   responses:
+    BadRequest:
+      description: The request is malformed
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
     NotFound:
       description: Not found
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
+    Conflict:
+      description: The item changed in the meantime
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
+    Unexpected:
+      description: An unexpected error
+      headers:
+        x-request-id: { $ref: '#/components/headers/RequestId' }
       content:
         application/json:
           schema: { $ref: './common.yaml#/components/schemas/Error' }
@@ -713,9 +736,33 @@ const responsesV2 = `components:
       name: pageToken
       in: query
       schema: { type: string }
+  headers:
+    RequestId:
+      description: The id of the request, for support
+      schema: { type: string, format: uuid }
   responses:
+    BadRequest:
+      description: The request is malformed or failed validation
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
     NotFound:
       description: No such item
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
+    Conflict:
+      description: The item changed in the meantime
+      content:
+        application/json:
+          schema: { $ref: './common.yaml#/components/schemas/Error' }
+    Unexpected:
+      description: An unexpected error
+      headers:
+        x-request-id: { $ref: '#/components/headers/RequestId' }
+        Retry-After:
+          description: Seconds to wait before retrying
+          schema: { type: integer }
       content:
         application/json:
           schema: { $ref: './common.yaml#/components/schemas/Error' }
@@ -744,6 +791,8 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Order' }
                   page: { $ref: './common.yaml#/components/schemas/Pagination' }
+        '400': { $ref: './responses.yaml#/components/responses/BadRequest' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
   /orders/{orderId}:
     get:
       summary: Find an order
@@ -756,6 +805,12 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Order' }
         '404': { $ref: './responses.yaml#/components/responses/NotFound' }
+        '410':
+          description: The order was archived
+          content:
+            application/json:
+              schema: { $ref: './common.yaml#/components/schemas/Error' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
 components:
   schemas:
     Order:
@@ -790,6 +845,8 @@ paths:
                     type: array
                     items: { $ref: '#/components/schemas/Order' }
                   page: { $ref: './common.yaml#/components/schemas/Pagination' }
+        '400': { $ref: './responses.yaml#/components/responses/BadRequest' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
   /orders/{orderId}:
     get:
       summary: Find an order
@@ -802,6 +859,7 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Order' }
         '404': { $ref: './responses.yaml#/components/responses/NotFound' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
     delete:
       summary: Cancel an order
       parameters:
@@ -809,6 +867,12 @@ paths:
       responses:
         '204': { description: Cancelled }
         '404': { $ref: './responses.yaml#/components/responses/NotFound' }
+        '409':
+          description: The order has shipped and can no longer be cancelled
+          content:
+            application/json:
+              schema: { $ref: './common.yaml#/components/schemas/Error' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
 components:
   schemas:
     Order:
@@ -841,6 +905,11 @@ paths:
                 properties:
                   id: { type: string }
                   amount: { $ref: './common.yaml#/components/schemas/Money' }
+        '404':
+          description: No such invoice
+          content:
+            application/json:
+              schema: { $ref: './common.yaml#/components/schemas/Error' }
         default:
           description: An error
           content:
@@ -869,6 +938,16 @@ paths:
                   id: { type: string }
                   amount: { $ref: './common.yaml#/components/schemas/Money' }
                   tax: { $ref: './common.yaml#/components/schemas/Money' }
+        '403':
+          description: The invoice belongs to another account
+          content:
+            application/json:
+              schema: { $ref: './common.yaml#/components/schemas/Error' }
+        '404':
+          description: No such invoice
+          content:
+            application/json:
+              schema: { $ref: './common.yaml#/components/schemas/Error' }
         default:
           description: An error
           content:
@@ -902,6 +981,8 @@ paths:
                         id: { type: string }
                         address: { $ref: './common.yaml#/components/schemas/Address' }
                   page: { $ref: './common.yaml#/components/schemas/Pagination' }
+        '400': { $ref: './responses.yaml#/components/responses/BadRequest' }
+        default: { $ref: './responses.yaml#/components/responses/Unexpected' }
 `
 
 const customersApiV2 = customersApiV1.replace('version: 0.3.0', 'version: 0.4.0')
@@ -961,6 +1042,11 @@ const petsPathV1 = `get:
           schema:
             type: array
             items: { $ref: '../schemas/pet.yaml' }
+    default:
+      description: An unexpected error
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 post:
   summary: Add a pet
   requestBody:
@@ -969,7 +1055,22 @@ post:
       application/json:
         schema: { $ref: '../schemas/pet.yaml' }
   responses:
-    '201': { description: Added }
+    '201':
+      description: Added
+      headers:
+        Location:
+          description: The URL of the new pet
+          schema: { type: string, format: uri }
+    '400':
+      description: The pet is invalid
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    '409':
+      description: A pet with this name exists
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 `
 
 const petsPathV2 = `get:
@@ -986,6 +1087,16 @@ const petsPathV2 = `get:
           schema:
             type: array
             items: { $ref: '../schemas/pet.yaml' }
+    '400':
+      description: Unknown species
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    default:
+      description: An unexpected error
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 post:
   summary: Add a pet
   requestBody:
@@ -994,7 +1105,27 @@ post:
       application/json:
         schema: { $ref: '../schemas/pet.yaml' }
   responses:
-    '201': { description: Added }
+    '201':
+      description: Added
+      headers:
+        Location:
+          description: The URL of the new pet
+          schema: { type: string, format: uri }
+    '400':
+      description: The pet is invalid
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    '409':
+      description: A pet with this name exists
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    default:
+      description: An unexpected error
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 `
 
 const petPathV1 = `parameters:
@@ -1007,10 +1138,20 @@ get:
       content:
         application/json:
           schema: { $ref: '../schemas/pet.yaml' }
+    '404':
+      description: No pet with this id
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 delete:
   summary: Remove a pet
   responses:
     '204': { description: Removed }
+    '404':
+      description: No pet with this id
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 `
 
 const petPathV2 = `parameters:
@@ -1023,6 +1164,11 @@ get:
       content:
         application/json:
           schema: { $ref: '../schemas/pet.yaml' }
+    '404':
+      description: No pet with this id
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 patch:
   summary: Change a pet
   requestBody:
@@ -1031,10 +1177,30 @@ patch:
         schema: { $ref: '../schemas/pet.yaml' }
   responses:
     '200': { description: Changed }
+    '400':
+      description: The change is invalid
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    '404':
+      description: No pet with this id
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 delete:
   summary: Remove a pet
   responses:
     '204': { description: Removed }
+    '404':
+      description: No pet with this id
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
+    '409':
+      description: The pet is reserved and cannot be removed
+      content:
+        application/json:
+          schema: { $ref: '../schemas/error.yaml' }
 `
 
 const petSchemaV1 = `type: object
@@ -1054,6 +1220,21 @@ properties:
   species: { type: string, enum: [dog, cat] }
   price: { $ref: './money.yaml' }
   shelter: { $ref: '../../shared/schemas/address.yaml' }
+`
+
+const errorSchemaV1 = `type: object
+required: [code, message]
+properties:
+  code: { type: integer }
+  message: { type: string }
+`
+
+const errorSchemaV2 = `type: object
+required: [code, message]
+properties:
+  code: { type: string, description: 'A machine-readable code, e.g. NOT_FOUND' }
+  message: { type: string }
+  details: { type: array, items: { type: string } }
 `
 
 const moneySchemaV1 = `type: object
@@ -1370,6 +1551,7 @@ export const MULTI_SETS: MultiSet[] = [
       text('api/paths/pets.yaml', petsPathV1),
       text('api/paths/pet.yaml', petPathV1),
       text('api/schemas/pet.yaml', petSchemaV1),
+      text('api/schemas/error.yaml', errorSchemaV1),
       text('api/schemas/money.yaml', moneySchemaV1),
       text('shared/schemas/address.yaml', addressSchemaV1),
     ],
@@ -1378,6 +1560,7 @@ export const MULTI_SETS: MultiSet[] = [
       text('api/paths/pets.yaml', petsPathV2),
       text('api/paths/pet.yaml', petPathV2),
       text('api/schemas/pet.yaml', petSchemaV2),
+      text('api/schemas/error.yaml', errorSchemaV2),
       text('api/schemas/money.yaml', moneySchemaV2),
       text('shared/schemas/address.yaml', addressSchemaV2),
     ],

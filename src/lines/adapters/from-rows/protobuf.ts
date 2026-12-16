@@ -321,3 +321,17 @@ export function protoMemberExample(c: Ctx, oneof: string, m: TNode, depth: numbe
   })
   return l ? examples([l]) : []
 }
+
+/**
+ * A message entry's generated example (design 002 D-18): the message in the Protobuf JSON mapping, its
+ * first oneof's first member set, made from each side's own document.
+ */
+export function protoMessageExample(c: Ctx, ptr: Pointer, depth: number): Line[] {
+  const l = generatedLine(c, depth, c.whole, (s) => {
+    const doc = protoDocAt(c, s)
+    if (doc === undefined) return []
+    const msg = sidePtr(c, ptr, s)
+    return get(doc, msg) === undefined ? [] : exampleTokens(protoSampleOf(doc, msg))
+  })
+  return l ? examples([l]) : []
+}

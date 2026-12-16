@@ -78,7 +78,7 @@
   {
    "title": "DELETE /patients/{patientId}",
    "note": "Remove a patient",
-   "dsl": "=_0 m:DELETE | N:/patients/{patientId} | w:Deprecated\n=_1 h:Summary | x:Remove a patient\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body",
+   "dsl": "=_0 m:DELETE | N:/patients/{patientId}\n=_1 h:Summary | x:Remove a patient | w:Deprecated\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body",
    "source": "tags:\n  - patients\nsummary: Remove a patient\noperationId: deletePatient\ndeprecated: true\ndescription: Patients are archived now; use `POST /patients/{patientId}/archive`.\nresponses:\n  \"204\":\n    description: Removed"
   },
   {
@@ -144,55 +144,55 @@
   {
    "title": "SCHEMA Patient",
    "note": "",
-   "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string",
+   "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}",
    "source": "type: object\ndescription: An animal treated at the clinic.\nrequired:\n  - id\n  - name\n  - species\nexternalDocs:\n  url: https://clinic.example.com/docs/patient\nxml:\n  name: patient\nproperties:\n  id:\n    type: integer\n    format: int64\n    readOnly: true\n    xml:\n      attribute: true\n  name:\n    type: string\n    minLength: 1\n    maxLength: 60\n  species:\n    type: string\n    enum:\n      - dog\n      - cat\n      - bird\n      - reptile\n  birthDate:\n    type: string\n    format: date\n  weightKg:\n    type: number\n    format: float\n    exclusiveMinimum: true\n    minimum: 0\n    multipleOf: 0.1\n  chip:\n    type: string\n    nullable: true\n    pattern: ^[0-9]{15}$\n  tags:\n    type: array\n    uniqueItems: true\n    maxItems: 10\n    items:\n      type: string\n    xml:\n      name: tags\n      wrapped: true\n  owner:\n    $ref: \"#/components/schemas/Owner\"\n  notes:\n    type: string\n    writeOnly: true\n    description: Internal notes\n    never returned: null\n  legacyCode:\n    type: string\n    deprecated: true\n  attributes:\n    type: object\n    additionalProperties:\n      type: string\nexample:\n  id: 7\n  name: Rex\n  species: dog"
   },
   {
    "title": "SCHEMA Owner",
    "note": "",
-   "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed",
+   "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"email\":\"user@example.com\",\"phone\":\"string\"}",
    "source": "type: object\nrequired:\n  - name\nadditionalProperties: false\nproperties:\n  name:\n    type: string\n  email:\n    type: string\n    format: email\n  phone:\n    type: string\n    x-sensitive: true"
   },
   {
    "title": "SCHEMA PhotoMeta",
    "note": "",
-   "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string",
+   "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string\n=_1 z:example | h:Example | o:generated | c:{\"takenAt\":\"2024-01-15T09:30:00Z\",\"camera\":\"string\"}",
    "source": "type: object\nproperties:\n  takenAt:\n    type: string\n    format: date-time\n  camera:\n    type: string"
   },
   {
    "title": "SCHEMA Filter",
    "note": "",
-   "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string",
+   "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string\n=_1 z:example | h:Example | o:generated | c:{\"field\":\"string\",\"op\":\"eq\",\"value\":\"string\"}",
    "source": "type: object\nrequired:\n  - field\nproperties:\n  field:\n    type: string\n  op:\n    type: string\n    enum:\n      - eq\n      - lt\n      - gt\n    default: eq\n  value:\n    type: string"
   },
   {
    "title": "SCHEMA Appointment",
    "note": "",
-   "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:boolean | o:from this schema\n=_3 h:Default | c:true\n]",
+   "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:boolean | o:from this schema\n=_3 h:Default | c:true\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}",
    "source": "type: object\nrequired:\n  - patientId\n  - slot\n  - kind\nproperties:\n  id:\n    type: string\n    format: uuid\n    readOnly: true\n  patientId:\n    type: integer\n    format: int64\n  slot:\n    type: string\n    format: date-time\n  callbackUrl:\n    type: string\n    format: uri\n  kind:\n    oneOf:\n      - $ref: \"#/components/schemas/Checkup\"\n      - $ref: \"#/components/schemas/Surgery\"\n    discriminator:\n      propertyName: type\n      mapping:\n        checkup: \"#/components/schemas/Checkup\"\n        surgery: \"#/components/schemas/Surgery\""
   },
   {
    "title": "SCHEMA Visit",
    "note": "",
-   "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30",
+   "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30}",
    "source": "type: object\nrequired:\n  - type\nproperties:\n  type:\n    type: string\n  durationMin:\n    type: integer\n    minimum: 15\n    maximum: 240\n    default: 30\ndiscriminator:\n  propertyName: type"
   },
   {
    "title": "SCHEMA Checkup",
    "note": "",
-   "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema",
+   "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}",
    "source": "allOf:\n  - $ref: \"#/components/schemas/Visit\"\n  - type: object\n    properties:\n      vaccines:\n        type: array\n        items:\n          type: string"
   },
   {
    "title": "SCHEMA Surgery",
    "note": "",
-   "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:boolean | o:from this schema\n=_2 h:Default | c:true",
+   "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:boolean | o:from this schema\n=_2 h:Default | c:true\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30,\"surgeon\":\"string\",\"anesthesia\":true}",
    "source": "allOf:\n  - $ref: \"#/components/schemas/Visit\"\n  - type: object\n    required:\n      - surgeon\n    properties:\n      surgeon:\n        type: string\n      anesthesia:\n        type: boolean\n        default: true"
   },
   {
    "title": "SCHEMA Invoice",
    "note": "",
-   "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string",
+   "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string\n=_1 z:example | h:Example | o:generated | c:{\"number\":\"string\",\"total\":0,\"currency\":\"EUR\",\"paidWith\":{\"last4\":\"stri\"}}",
    "source": "type: object\nproperties:\n  number:\n    type: string\n  total:\n    type: number\n    minimum: 0\n  currency:\n    type: string\n    enum:\n      - EUR\n      - USD\n    default: EUR\n  paidWith:\n    anyOf:\n      - type: object\n        title: Card\n        properties:\n          last4:\n            type: string\n            minLength: 4\n            maxLength: 4\n      - type: object\n        title: Cash\n        properties:\n          receipt:\n            type: string\n  discount:\n    not:\n      type: string"
   },
   {
@@ -260,7 +260,7 @@
       "tone": "method",
       "token": "delete"
      },
-     "dsl": "=_0 m:DELETE | N:/patients/{patientId} | w:Deprecated\n=_1 h:Summary | x:Remove a patient\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body"
+     "dsl": "=_0 m:DELETE | N:/patients/{patientId}\n=_1 h:Summary | x:Remove a patient | w:Deprecated\n=_1 q:Patients are archived now; use `POST /patients/{patientId}/archive`.\n=_1 h:Operation | c:deletePatient\n=_1 h:Tags | e:patients\n=_1 h:Access | x:OAuth 2 with | c:clinic:read | o:or | x:API key in header | c:X-Api-Key\nS_0 Path :: 1 parameter\n=_0 n:patientId | t:integer <64-bit> | P:Required\n=_1 q:Patient number\n=_1 h:Range | e:≥ 1\nR=_ 204 No Content\n=_0 q:Removed\n=_0 o:No body"
     },
     {
      "id": "PATCH /patients/{patientId}",
@@ -395,7 +395,7 @@
       "token": "schema"
      },
      "heading": "Schemas",
-     "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string"
+     "dsl": "=_0 l:Patient\n=_1 q:An animal treated at the clinic.\n=_1 h:Docs | c:https://clinic.example.com/docs/patient\n=_1 n:id | t:integer <64-bit> | P:Required | i:Response only\n=_1 n:name | t:string | P:Required\n=_2 h:Length | e:≥ 1 | e:≤ 60\n=_1 n:species | t:string | P:Required\n=_2 h:Allowed | e:dog | e:cat | e:bird | e:reptile\n=_1 n:birthDate | t:string <date>\n=_1 n:weightKg | t:number <single precision>\n=_2 h:Range | e:> 0\n=_2 h:Step | x:multiple of 0.1\n=_1 n:chip | t:string or null\n=_2 h:Pattern | c:^[0-9]{15}$ | o:e.g. 012345678901234\n=_1 n:tags | t:array[string]\n=_2 h:Size | x:up to 10 items, no duplicates\n=_1 n:owner | l:Owner\n=_2 n:name | t:string | P:Required\n=_2 n:email | t:string <email address>\n=_2 n:phone | t:string\n=_3 h:x-sensitive | c:true\n=_2 o:No other keys allowed\n=_1 n:notes | t:string | i:Request only\n=_2 q:Internal notes\n=_1 N:legacyCode | t:string | w:Deprecated\n=_1 n:attributes | t:object\n=_2 e:any key | t:string\n=_1 z:example | h:Example | o:generated | c:{\"id\":7,\"name\":\"Rex\",\"species\":\"dog\"}"
     },
     {
      "id": "schema Owner",
@@ -406,7 +406,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed"
+     "dsl": "=_0 l:Owner\n=_1 n:name | t:string | P:Required\n=_1 n:email | t:string <email address>\n=_1 n:phone | t:string\n=_2 h:x-sensitive | c:true\n=_1 o:No other keys allowed\n=_1 z:example | h:Example | o:generated | c:{\"name\":\"string\",\"email\":\"user@example.com\",\"phone\":\"string\"}"
     },
     {
      "id": "schema PhotoMeta",
@@ -417,7 +417,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string"
+     "dsl": "=_0 l:PhotoMeta\n=_1 n:takenAt | t:string <date and time>\n=_1 n:camera | t:string\n=_1 z:example | h:Example | o:generated | c:{\"takenAt\":\"2024-01-15T09:30:00Z\",\"camera\":\"string\"}"
     },
     {
      "id": "schema Filter",
@@ -428,7 +428,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string"
+     "dsl": "=_0 l:Filter\n=_1 n:field | t:string | P:Required\n=_1 n:op | t:string\n=_2 h:Allowed | e:eq | e:lt | e:gt\n=_2 h:Default | c:eq\n=_1 n:value | t:string\n=_1 z:example | h:Example | o:generated | c:{\"field\":\"string\",\"op\":\"eq\",\"value\":\"string\"}"
     },
     {
      "id": "schema Appointment",
@@ -439,7 +439,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:boolean | o:from this schema\n=_3 h:Default | c:true\n]"
+     "dsl": "=_0 l:Appointment\n=_1 n:id | t:string <UUID> | i:Response only\n=_1 n:patientId | t:integer <64-bit> | P:Required\n=_1 n:slot | t:string <date and time> | P:Required\n=_1 n:callbackUrl | t:string <URL>\n=_1 n:kind | t:one of | P:Required\n=_2 h:Chosen by | n:type\nT=2 *Checkup | Surgery\n[ 0\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:vaccines | t:array[string] | o:from this schema\n]\n[ 1\n=_2 n:type | t:string | P:Required | o:from Visit\n=_2 n:durationMin | t:integer | o:from Visit\n=_3 h:Range | e:≥ 15 | e:≤ 240\n=_3 h:Default | c:30\n=_2 n:surgeon | t:string | P:Required | o:from this schema\n=_2 n:anesthesia | t:boolean | o:from this schema\n=_3 h:Default | c:true\n]\n=_1 z:example | h:Example | o:generated | c:{\"id\":\"3fa85f64-5717-4562-b3fc-2c963f66afa6\",\"patientId\":0,\"slot\":\"2024-01-15T09:30:00Z\",\"callbackUrl\":\"https://example.com\",\"kind\":{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}}"
     },
     {
      "id": "schema Visit",
@@ -450,7 +450,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30"
+     "dsl": "=_0 l:Visit\n=_1 h:Chosen by | n:type | x:Checkup, Surgery\n=_1 n:type | t:string | P:Required\n=_1 n:durationMin | t:integer\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30}"
     },
     {
      "id": "schema Checkup",
@@ -461,7 +461,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema"
+     "dsl": "=_0 l:Checkup | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:vaccines | t:array[string] | o:from this schema\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30,\"vaccines\":[\"string\"]}"
     },
     {
      "id": "schema Surgery",
@@ -472,7 +472,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:boolean | o:from this schema\n=_2 h:Default | c:true"
+     "dsl": "=_0 l:Surgery | t:combined from | l:Visit\n=_1 n:type | t:string | P:Required | o:from Visit\n=_1 n:durationMin | t:integer | o:from Visit\n=_2 h:Range | e:≥ 15 | e:≤ 240\n=_2 h:Default | c:30\n=_1 n:surgeon | t:string | P:Required | o:from this schema\n=_1 n:anesthesia | t:boolean | o:from this schema\n=_2 h:Default | c:true\n=_1 z:example | h:Example | o:generated | c:{\"type\":\"string\",\"durationMin\":30,\"surgeon\":\"string\",\"anesthesia\":true}"
     },
     {
      "id": "schema Invoice",
@@ -483,7 +483,7 @@
       "tone": "kind",
       "token": "schema"
      },
-     "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string"
+     "dsl": "=_0 l:Invoice\n=_1 n:number | t:string\n=_1 n:total | t:number\n=_2 h:Range | e:≥ 0\n=_1 n:currency | t:string\n=_2 h:Allowed | e:EUR | e:USD\n=_2 h:Default | c:EUR\n=_1 n:paidWith | t:any of\nT=2 *Card | Cash\n[ 0\n=_2 n:last4 | t:string\n=_3 h:Length | e:= 4\n]\n[ 1\n=_2 n:receipt | t:string\n]\n=_1 n:discount | t:any value\n=_2 h:Must not be | t:string\n=_1 z:example | h:Example | o:generated | c:{\"number\":\"string\",\"total\":0,\"currency\":\"EUR\",\"paidWith\":{\"last4\":\"stri\"}}"
     }
    ]
   }

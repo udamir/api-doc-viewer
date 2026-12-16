@@ -10,7 +10,8 @@ import type { Mode, Session, SessionInfo } from '../../session/session'
 import { type ExamplesPlace, examplesPlaceOf, readStyle } from '../../lines/style'
 import type { SidebarPart } from '../sidebar'
 
-import type { Layout, Theme } from '../controller'
+import type { ChangeMarks, HistoryState, Layout, Theme } from '../controller'
+import type { HistoryRoute } from '../../session/history'
 import type { LinkContext } from '../links'
 import type { EntryActionEvent } from '../actions'
 
@@ -59,6 +60,15 @@ export interface ViewerState {
   file?: string
   pane: Pane
   layout: Layout
+  /**
+   * the comparison's layout drawn: `layout`, or 'inline' where the viewer is too narrow for side by side (below 640 px
+   * always; below 900 px unless side by side was picked there)
+   */
+  appliedLayout: Layout
+  /** a comparison's replaced descriptions show their changed words marked */
+  wordDiff: boolean
+  /** how a replaced value is coloured: 'changed' (a colour of its own) or 'added-removed' */
+  changeMarks: ChangeMarks
   sidebar: boolean
   /** the sidebar's width, px */
   sidebarWidth: number
@@ -72,6 +82,8 @@ export interface ViewerState {
   scroll: ScrollMode
   /** the theme drawn: `theme`, with 'system' resolved */
   appliedTheme: 'light' | 'dark'
+  /** history mode (the host's versions): the version shown or the two compared; absent outside it */
+  history?: HistoryState
   /** the changes bar above an entry's lines in a comparison (shown, or left out of the layout) */
   changesBar: boolean
   /**
@@ -79,6 +91,12 @@ export interface ViewerState {
    * view options): 'tag', 'path', 'kind', 'channel', 'service', 'flat'; '' the format's own
    */
   grouping: string
+  /**
+   * what is open over the viewer below 1200 px (api-viewer-next#008): 'nav' the drawer of entries, 'search' the drawer
+   * in search mode, 'panel' the examples and links sheet; 'none' nothing (also a docked column, and the phone sheet's
+   * peek). The `state` event follows every change, so a host's own buttons keep their `aria-expanded`.
+   */
+  overlay: 'none' | 'nav' | 'search' | 'panel'
 }
 
 /** a mode the document drawn has, with the label a switch shows ('Changes', or the label of a version) */
@@ -110,9 +128,22 @@ export interface ViewerEvents {
   ready: { format: FormatId }
   /**
    * the viewer moved: `cause` 'user' (the reader), 'api' (the host's `navigate()`), 'load' (where a load landed);
-   * `how` 'push' when the route (entry, file, mode) changed, else 'replace'
+   * `how` 'push' when the route (entry, file, mode, history) changed, else 'replace'. `history`: history mode's route
+   * (the host's versions shown, not the browser's back / forward history); absent outside history mode.
    */
-  navigate: { entry?: string; mode: Mode; file?: string; cause: 'user' | 'api' | 'load'; how: 'push' | 'replace' }
+  navigate: {
+    entry?: string
+    mode: Mode
+    file?: string
+    cause: 'user' | 'api' | 'load'
+    how: 'push' | 'replace'
+    history?: HistoryRoute
+  }
+  /**
+   * history mode (the host's versions, see the `history` option) started, changed or ended (`state` undefined).
+   * `cause`: 'user' the reader, 'api' a call, 'load' a host load ended it or the route opened it.
+   */
+  history: { state: HistoryState | undefined; cause: 'user' | 'api' | 'load' }
   /** after any change of the state: navigation, a setter, a load, the system theme */
   state: ViewerState
   error: { kind: string; message: string }
@@ -138,6 +169,8 @@ interface ViewState {
   mode: Mode
   entryId: string | undefined
   layout: Layout
+  /** the comparison's layout drawn (the controller's, limited by the viewer's width) */
+  readonly appliedLayout: Layout
   filters: Set<DiffType>
   hideUnchanged: boolean
   theme: Theme
@@ -166,8 +199,8 @@ export interface ViewerCtx {
 /** the outline of the document drawn */
 export const outlineOf = (c: ViewerCtx): Outline | undefined => (c.loaded ? c.session.outline(c.state.mode) : undefined)
 
-/** the lines' view: the layout of a comparison in diff mode, else documentation */
-export const linesMode = (c: ViewerCtx): ViewMode => (c.state.mode === 'diff' && c.loaded?.summary ? c.state.layout : 'docs')
+/** the lines' view: the layout drawn of a comparison in diff mode, else documentation */
+export const linesMode = (c: ViewerCtx): ViewMode => (c.state.mode === 'diff' && c.loaded?.summary ? c.state.appliedLayout : 'docs')
 
 export const themeOf = (c: ViewerCtx): 'light' | 'dark' => (c.host.dataset.theme === 'dark' ? 'dark' : 'light')
 
